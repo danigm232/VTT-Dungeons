@@ -98,10 +98,10 @@ mesa, los mapas o los dispositivos físicos.
 
 - **Babylon web:** `INICIAR.cmd`; fuentes en `apps/`, `engine/` y `campaigns/`;
   aplicación instalada en `dist/` y guardados en `data/`.
-- **Godot nativo:** `JUGAR-GODOT.cmd`; proyectos editables en
-  `prototypes/godot-pecio/project.godot` y
-  `prototypes/godot-retiro/project.godot`. Los dos atajos `ABRIR-…-GODOT.cmd`
-  siguen disponibles. Sus avances y límites están en `PROJECT_STATE.md`.
+- **Godot nativo:** abre `JUGAR-MESA-GODOT.cmd` en la raíz para jugar. Los
+  proyectos editables de Pecio, Retiro y Campamentos están en `prototypes/`.
+  Las herramientas de revisión por mapa y los visores están en
+  [scripts/godot-tools](../scripts/godot-tools).
 - **Pruebas y arte original:** no mover carpetas históricas de `prototypes/`
   ni materiales de `tmp/` por su nombre: hay importaciones entre herramientas
   y fuentes reutilizadas. Las compilaciones y perfiles temporales se tratan

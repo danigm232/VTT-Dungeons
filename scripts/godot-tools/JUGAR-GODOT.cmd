@@ -2,7 +2,7 @@
 setlocal EnableDelayedExpansion
 title Dungeons and Dragons VTT - Godot Engine 4
 color 0B
-cd /d "%~dp0"
+cd /d "%~dp0..\.."
 set "USE_CONSOLE=0"
 for %%A in (%*) do (
     if /i "%%~A"=="--headless" set "USE_CONSOLE=1"
@@ -107,70 +107,70 @@ timeout /t 2 >nul
 goto opt_1
 
 :opt_1
-set "TARGET_PATH=%~dp0prototypes\godot-pecio"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-pecio"
 set "EXTRA_FLAGS=-- --role=player"
 goto launch
 
 :opt_2
-set "TARGET_PATH=%~dp0prototypes\godot-pecio"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-pecio"
 set "EXTRA_FLAGS=-- --role=dm"
 goto launch
 
 :opt_3
-set "TARGET_PATH=%~dp0prototypes\godot-pecio"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-pecio"
 set "EXTRA_FLAGS=-- --role=projector"
 goto launch
 
 :opt_4
-set "TARGET_PATH=%~dp0prototypes\godot-retiro"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-retiro"
 set "EXTRA_FLAGS=-- --role=player"
 goto launch
 
 :opt_5
-set "TARGET_PATH=%~dp0prototypes\godot-retiro"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-retiro"
 set "EXTRA_FLAGS=-- --role=dm"
 goto launch
 
 :opt_6
-set "TARGET_PATH=%~dp0prototypes\godot-retiro"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-retiro"
 set "EXTRA_FLAGS=-- --role=projector"
 goto launch
 
 :opt_7
-set "TARGET_PATH=%~dp0prototypes\godot-campamentos"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-campamentos"
 set "EXTRA_FLAGS=-- --role=player"
 goto launch
 
 :opt_8
-set "TARGET_PATH=%~dp0prototypes\godot-campamentos"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-campamentos"
 set "EXTRA_FLAGS=-- --role=dm"
 goto launch
 
 :opt_9
-set "TARGET_PATH=%~dp0prototypes\godot-campamentos"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-campamentos"
 set "EXTRA_FLAGS=-- --role=projector"
 goto launch
 
 :handle_cmdline_pecio
-set "TARGET_PATH=%~dp0prototypes\godot-pecio"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-pecio"
 set "EXTRA_FLAGS="
 for /f "tokens=1*" %%A in ("%*") do set "EXTRA_FLAGS=%%B"
 goto launch
 
 :handle_cmdline_retiro
-set "TARGET_PATH=%~dp0prototypes\godot-retiro"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-retiro"
 set "EXTRA_FLAGS="
 for /f "tokens=1*" %%A in ("%*") do set "EXTRA_FLAGS=%%B"
 goto launch
 
 :handle_cmdline_campamentos
-set "TARGET_PATH=%~dp0prototypes\godot-campamentos"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-campamentos"
 set "EXTRA_FLAGS="
 for /f "tokens=1*" %%A in ("%*") do set "EXTRA_FLAGS=%%B"
 goto launch
 
 :handle_cmdline_default
-set "TARGET_PATH=%~dp0prototypes\godot-pecio"
+set "TARGET_PATH=%~dp0..\..\prototypes\godot-pecio"
 set "EXTRA_FLAGS=%*"
 goto launch
 

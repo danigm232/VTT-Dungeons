@@ -56,7 +56,8 @@ func _ready() -> void:
 	tooltip_text = "Lanzar d20 de práctica"
 	var serif := SystemFont.new()
 	serif.font_names = PackedStringArray(["Georgia", "Liberation Serif", "serif"])
-	_font = serif
+	_font = load("res://assets/ui/fonts/Almendra-Bold.ttf") as Font
+	if _font == null: _font = serif
 	mouse_entered.connect(queue_redraw)
 	mouse_exited.connect(queue_redraw)
 	focus_entered.connect(queue_redraw)
@@ -207,12 +208,12 @@ func _draw_idle_die(alpha: float, hovered: bool) -> void:
 		draw_line(seg[0], seg[1], edge, 1.7, true)
 	if _font == null:
 		return
-	var facet_col := Color(0.86, 0.64, 0.33, 0.72 * alpha)
+	var facet_col := Color(0.92, 0.72, 0.40, 0.84 * alpha)
 	for facet in IDLE_SIDE_FACETS:
-		_draw_centered_text(str(facet[0]), facet[1], 9, facet_col, float(facet[2]))
+		_draw_centered_text(str(facet[0]), facet[1], 11, facet_col, float(facet[2]))
 	var label_str := str(_natural_value) if _has_roll else "20"
-	var text_col := Color(1.0, 0.95, 0.77, alpha)
-	_draw_centered_text(label_str, Vector2(110.0, 116.5), 25, text_col, 0.0)
+	var text_col := Color(1.0, 0.96, 0.80, alpha)
+	_draw_centered_text(label_str, Vector2(110.0, 116.5), 27, text_col, 0.0)
 
 func _draw_tumbling_icosahedron(progress: float) -> void:
 	var sorted := project_faces(progress, 1.4, Vector2(110.0, 110.0))

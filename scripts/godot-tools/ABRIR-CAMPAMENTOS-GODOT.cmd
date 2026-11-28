@@ -1,8 +1,8 @@
 @echo off
 setlocal EnableDelayedExpansion
 title Campamentos de Descanso 2.5D - Godot Engine 4
-cd /d "%~dp0"
-set "TARGET=%~dp0prototypes\godot-campamentos"
+cd /d "%~dp0..\.."
+set "TARGET=%~dp0..\..\prototypes\godot-campamentos"
 
 if not "%~1"=="" (
     call "%~dp0JUGAR-GODOT.cmd" campamentos %*

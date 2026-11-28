@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mando Stormwreck</title>
+<style>
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; color: #f6edda; background: #091719; font: 17px system-ui, sans-serif; }
+main { width: min(100%, 680px); margin: auto; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+h1 { font: 700 25px Georgia, serif; margin: 0 }
+p { margin: .4em 0; color: #bccdcb }
+form, section { margin-top: 12px }
+label { display: grid; gap: 4px; margin: 8px 0 }
+button, input, select { color: inherit; background: #123033; border: 1px solid #577777; border-radius: 8px; min-height: 46px; font: inherit; padding: 8px 12px; }
+button { touch-action: manipulation; cursor: pointer }
+button:disabled { opacity: .5 }
+button.primary { border-color: #d3ad63; background: #3e3624; }
+.controls { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(125px, 1fr); align-items: center; gap: 16px; }
+#pad { position: relative; justify-self: center; width: min(100%, 180px); aspect-ratio: 1; background: #10282c; border: 2px solid #5f8488; border-radius: 50%; touch-action: none; user-select: none; }
+#knob { pointer-events: none; position: absolute; left: 50%; top: 50%; width: 39%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px solid #e1ba71; background: #756040; border-radius: 50%; }
+#die { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end }
+#die label { margin: 0; min-width: 0; }
+#die button { grid-column: 1/-1 }
+#status { min-height: 1.4em; color: #eecd90 }
+ol { font-size: 15px; padding-inline-start: 24px }
+@media (orientation:landscape) and (max-height:500px) {
+  #play { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  #map { grid-column: 1/-1; }
+  #pad { width: min(100%, 130px) }
+  #log { grid-column: 1/-1 }
+}
+</style>
+<main>
+  <h1>Stormwreck · Mando</h1>
+  <p id="status" role="status"></p>
+  <form id="join">
+    <label>Personaje<select id="actor"><option value="mia">Mía</option><option value="mike">Mike</option><option value="maria">Trinity</option></select></label>
+    <button class="primary">Entrar</button>
+  </form>
+  <section id="play" hidden>
+    <p id="map"></p>
+    <div class="controls">
+      <div id="pad" aria-label="Joystick"><div id="knob"></div></div>
+      <button id="interact" class="primary">Interactuar</button>
+    </div>
+    <form id="die">
+      <label>Dado<select id="sides"><option>d20</option><option>d4</option><option>d6</option><option>d8</option><option>d10</option><option>d12</option><option>d100</option></select></label>
+      <label>Resultado<input id="value" type="number" min="1" max="20" inputmode="numeric" required></label>
+      <button>Enviar tirada física al DM</button>
+    </form>
+    <div id="log"><ol id="history" aria-label="Registro personal"></ol><button id="leave">Salir del personaje</button></div>
+  </section>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const status = byId('status');
+const key = 'stormwreck.table.session';
+let token = sessionStorage.getItem(key) || '';
+let state, heartbeat = 0, pendingCommand = false, pointer = null, sequence = Date.now();
+let direction = { x: 0, y: 0 };
+
+async function send(event, fields = {}) {
+  const response = await fetch('/control', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event, token, epoch: state?.epoch, ...fields }),
+    signal: AbortSignal.timeout(3500),
+  });
+  const data = await response.json();
+  if (response.status === 401) {
+    token = '';
+    sessionStorage.removeItem(key);
+    showJoin();
+  }
+  if (data.token) {
+    token = data.token;
+    sessionStorage.setItem(key, token);
+  }
+  if (data.state && (!state || data.state.epoch >= state.epoch)) render(data.state);
+  if (!response.ok) throw new Error(data.error || 'Error de conexión');
+  return data;
+}
+
+function render(next) {
+  state = next;
+  byId('join').hidden = true;
+  byId('play').hidden = false;
+  byId('map').textContent = next.label + ' · ' + next.map;
+  byId('interact').disabled = !next.ready;
+  byId('history').replaceChildren(...next.rolls.map(item => {
+    const line = document.createElement('li');
+    const outcome = { accepted: 'registrada', rejected: 'descartada', pending: 'pendiente del DM', expired: 'cancelada al viajar', out_of_range: 'sin objetivo al alcance' };
+    line.textContent = (item.kind === 'roll' ? 'd' + item.sides + ' = ' + item.value : 'Interacción') + ' · ' + outcome[item.status];
+    return line;
+  }));
+}
+
+function showJoin() {
+  state = undefined;
+  byId('join').hidden = false;
+  byId('play').hidden = true;
+}
+
+async function poll() {
+  if (!token || heartbeat) return;
+  heartbeat = 1;
+  try {
+    await send('state');
+    if (!state?.ready) status.textContent = 'Preparando escenario…';
+    else if (status.textContent === 'Reconectando…' || status.textContent === 'Preparando escenario…') status.textContent = '';
+  } catch (error) {
+    status.textContent = token ? 'Reconectando…' : error.message;
+  } finally { heartbeat = 0; }
+}
+
+byId('join').addEventListener('submit', async event => {
+  event.preventDefault();
+  try {
+    await send('join', { actor: byId('actor').value });
+    status.textContent = '';
+  } catch (error) { status.textContent = error.message; }
+});
+
+const pad = byId('pad');
+function updatePad(event) {
+  const rect = pad.getBoundingClientRect();
+  let x = (event.clientX - rect.left - rect.width / 2) / (rect.width * .37);
+  let y = (event.clientY - rect.top - rect.height / 2) / (rect.height * .37);
+  const length = Math.hypot(x, y);
+  if (length < .16) x = y = 0;
+  else if (length > 1) { x /= length; y /= length; }
+  direction = { x, y };
+  byId('knob').style.left = (50 + x * 29) + '%';
+  byId('knob').style.top = (50 + y * 29) + '%';
+}
+
+function sendMove() {
+  if (!token || !state?.ready) return;
+  void send('move', { ...direction, seq: ++sequence }).catch(() => {});
+}
+
+pad.addEventListener('pointerdown', event => {
+  if (pointer !== null) return;
+  pointer = event.pointerId;
+  pad.setPointerCapture(pointer);
+  updatePad(event);
+  sendMove();
+});
+pad.addEventListener('pointermove', event => {
+  if (pointer === event.pointerId) updatePad(event);
+});
+function stop() {
+  if (pointer === null) return;
+  pointer = null;
+  direction = { x: 0, y: 0 };
+  byId('knob').style.left = byId('knob').style.top = '50%';
+  sendMove();
+}
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(event, stop);
+addEventListener('blur', stop);
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+setInterval(() => { if (pointer !== null) sendMove(); }, 90);
+
+async function command(event, payload) {
+  if (pendingCommand || !state?.ready) return false;
+  pendingCommand = true;
+  try {
+    await send(event, { ...payload, command_id: Date.now() + '-' + Math.random() });
+    status.textContent = 'Enviado al DM.';
+    return true;
+  } catch (error) {
+    status.textContent = error.message;
+    return false;
+  } finally { pendingCommand = false; }
+}
+byId('interact').onclick = () => void command('interact');
+byId('sides').onchange = () => { byId('value').max = byId('sides').value.slice(1); };
+byId('die').onsubmit = async event => {
+  event.preventDefault();
+  if (await command('roll', { sides: Number(byId('sides').value.slice(1)), value: Number(byId('value').value) })) byId('value').value = '';
+};
+byId('leave').onclick = async () => {
+  try {
+    stop();
+    await send('leave');
+    token = '';
+    sessionStorage.removeItem(key);
+    showJoin();
+    status.textContent = 'Personaje liberado.';
+  } catch (error) { status.textContent = error.message; }
+};
+setInterval(poll, 900);
+void poll();
+</script>
+</html>

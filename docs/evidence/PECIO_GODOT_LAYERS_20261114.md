@@ -38,7 +38,7 @@ El inventario completo por malla, propietario, material, transformación y triá
 - Suites existentes: integridad, alineación de cuatro puertas, paridad de cámara y animaciones. Logs y códigos de salida en la carpeta de evidencia; los resultados vigentes se recogen en `regressions.json`.
 - Capturas originales Forward+, 1280×720, misma cámara/FOV, semilla 14112026 y simulación congelada: conjunto, popa, proa, C1–C9, cofa, cráneo y marinero. Tres series: antes, candidata y greybox.
 - El antes se reconstruye en un proyecto temporal aislado a partir de las fuentes originales guardadas, sin restaurar ni intercambiar archivos en el prototipo activo. Recursos e importaciones copiados localmente; no se modifica la mesa habitual.
-- Comparativas superpuestas con clic/toque, teclado y ampliación mediante `scripts/lib/visual-comparison.mjs`; originales y SHA-256 en `manifest.json`. `REVISAR-PECIO-CAPAS.cmd` abre el informe, `ABRIR-PECIO-GODOT.cmd` el juego.
+- Comparativas superpuestas con clic/toque, teclado y ampliación mediante `scripts/lib/visual-comparison.mjs`; originales y SHA-256 en `manifest.json`. `scripts/godot-tools/REVISAR-PECIO-CAPAS.cmd` abre el informe, `scripts/godot-tools/ABRIR-PECIO-GODOT.cmd` el juego.
 - La interacción del informe no se pudo comprobar en el navegador integrado: conexión loopback rechazada y página de error bloqueada por su política. No se intentó sortear esa restricción. La escena sí se renderiza y sus PNG se inspeccionan con el motor real.
 
 ## Procedencia y conservación
@@ -111,7 +111,7 @@ Se conserva la transición existente de 75 a 100 m, sin nuevos muestreos de prof
 
 ### Límite de la revisión del informe
 
-Se intentó comprobar la interacción en Chrome conectado. La URL loopback no resultó accesible y la apertura del archivo local fue rechazada expresamente por la política de URL del navegador (protocolo no permitido). Se detuvo la prueba de navegador sin eludir esa restricción. La validación estática del HTML y sus recursos no se presenta como prueba de clic/toque/zoom. El usuario puede abrir el archivo local con `REVISAR-PECIO-CAPAS.cmd`.
+Se intentó comprobar la interacción en Chrome conectado. La URL loopback no resultó accesible y la apertura del archivo local fue rechazada expresamente por la política de URL del navegador (protocolo no permitido). Se detuvo la prueba de navegador sin eludir esa restricción. La validación estática del HTML y sus recursos no se presenta como prueba de clic/toque/zoom. El usuario puede abrir el archivo local con `scripts/godot-tools/REVISAR-PECIO-CAPAS.cmd`.
 
 **Resultado final observado:** seis suites y siete tandas de render con salida 0 y sin errores en la candidata aislada. 105 capturas de acabado, 15 de construcción y las dos originales del horizonte, además de las 45 imágenes históricas de construcción/greybox. Validador final: 167 originales con hashes y dimensiones verificados, 149 referencias locales existentes, dos scripts del HTML con sintaxis válida y 32 comparativas superpuestas. Fuentes de la candidata cotejadas con sus hashes; las siete series conservan idénticas cámaras, pies y configuración de captura. Estos resultados no certifican FPS sostenidos, M7 físico ni la nueva interfaz compartida en curso.
 

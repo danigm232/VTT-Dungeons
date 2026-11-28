@@ -153,8 +153,14 @@ func _detect_scene_context() -> void:
 		selected_zone_id = "beach" if is_retreat else "c1"
 	inventory_bridge = preload("res://inventory/inventory_bridge.gd").new(self)
 	if not is_retreat:
-		world_state = PecioWorldState.new()
-		world_state.load_state()
+		var table := get_node_or_null("/root/StormwreckTable")
+		if table:
+			world_state = PecioWorldState.new("")
+			var map_state: Dictionary = table.scene_states.get(main_ctrl.scene_file_path, {})
+			world_state.apply_dict(map_state.get("pecio", {}))
+		else:
+			world_state = PecioWorldState.new()
+			world_state.load_state()
 		_apply_harpy_world_presence(world_state.harpy_present, false)
 
 	_apply_external_ui_coordination()

@@ -1,5 +1,7 @@
 extends CanvasLayer
 signal map_entered(scene_path: String)
+signal map_leaving(scene: Node)
+signal map_load_failed(scene_path: String)
 ## Persistent loading entry point shared by initial boot and future map commands.
 const Session = preload("res://loading/loading_session.gd")
 const Stage = preload("res://loading/loading_stage.gd")
@@ -54,7 +56,7 @@ func _ready() -> void:
 	var port = 47922 if app_name.contains("Campamentos") else (47920 if app_name.contains("Pecio") else 47921)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--loading-port="): port = int(arg.trim_prefix("--loading-port="))
-	if not "--loading-review" in OS.get_cmdline_user_args():
+	if not "--loading-review" in OS.get_cmdline_user_args() and not ProjectSettings.has_setting("autoload/StormwreckTable"):
 		var err = http.start(session, port)
 		if err != OK: push_warning("Controles móviles no disponibles en puerto %d" % port)
 	_build_ui()
@@ -85,7 +87,9 @@ func _build_ui() -> void:
 	status.offset_top = -64
 	status.offset_right = 560
 	status.offset_bottom = -16
-	status.add_theme_font_size_override("font_size", 15)
+	status.add_theme_font_size_override("font_size", 16)
+	var ui_font := load("res://assets/ui/fonts/Almendra-Regular.ttf") as Font
+	if ui_font != null: status.add_theme_font_override("font", ui_font)
 	status.add_theme_color_override("font_color", Color("e7e0d0"))
 	status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	status.add_theme_constant_override("shadow_offset_x", 1)
@@ -145,11 +149,14 @@ func _style_loading_button(btn: Button, accent: bool) -> void:
 	btn.add_theme_color_override("font_color", Color("f1e4c6"))
 	btn.add_theme_color_override("font_hover_color", Color("ffffff"))
 	btn.add_theme_color_override("font_disabled_color", Color("7a8b8e"))
-	btn.add_theme_font_size_override("font_size", 18 if accent else 15)
+	btn.add_theme_font_size_override("font_size", 19 if accent else 16)
+	var btn_font := load("res://assets/ui/fonts/Almendra-Bold.ttf") as Font
+	if btn_font != null: btn.add_theme_font_override("font", btn_font)
 
 func load_map(path: String, destination: String, _reason: String = "map") -> void:
-	if map_pending: return
+	if map_pending or (panel.visible and session.entry.get("closed", false)): return
 	if is_instance_valid(loaded_map):
+		map_leaving.emit(loaded_map)
 		loaded_map.process_mode = Node.PROCESS_MODE_DISABLED
 		var active_ui = loaded_map.find_child("VttRoleUi", true, false)
 		if active_ui != null:
@@ -183,8 +190,7 @@ func load_map(path: String, destination: String, _reason: String = "map") -> voi
 	var err = ResourceLoader.load_threaded_request(path, "PackedScene")
 	load_requested = err == OK
 	if err != OK:
-		map_pending = false
-		status.text = "No se pudo cargar el mapa. F8 para reintentar."
+		_recover_failed_map()
 		push_error("Loading request failed: " + path)
 
 func _process(_delta: float) -> void:
@@ -196,9 +202,8 @@ func _process(_delta: float) -> void:
 			attach_phase_text = "Preparando personajes… 35 %"
 			_attach_map.call_deferred()
 		elif state == ResourceLoader.THREAD_LOAD_FAILED or state == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-			map_pending = false
-			attach_phase_text = ""
-			status.text = "Error de carga. F8 para reintentar."
+			_recover_failed_map()
+			return
 	var personal = session.state("desktop")
 	if session.entry.skill == "performance" and int(session.entry.resolved) >= 0 and not session.entry.closed and sound_entry != session.entry.id and Time.get_ticks_msec() - int(session.entry.resolved) >= 1600:
 		sound_entry = session.entry.id
@@ -225,12 +230,13 @@ func _process(_delta: float) -> void:
 			status.text = spinner + " Cargando el mapa… %d %%" % int((float(load_progress[0]) if not load_progress.is_empty() else 0) * 35.0)
 	elif session.projector_ready:
 		status.text = "Mapa preparado" if role == "player" else "Mapa preparado · Continuar en las pantallas personales"
-	if role != "player" and not review:
+	if role != "player" and not review and http.available:
 		var ips: Array = []
 		for ip in IP.get_local_addresses():
 			if ":" not in ip and not ip.begins_with("127.") and not ip.begins_with("169.254."): ips.append("http://%s:%d" % [ip, http.port])
 		status.text += "\nControles: " + (" · ".join(ips) if not ips.is_empty() else "http://127.0.0.1:%d" % http.port)
-	if not review and session.complete(): _finish()
+	if not review and (session.complete() or (ProjectSettings.has_setting("autoload/StormwreckTable") and session.projector_ready and not session.entry.closed)):
+		_finish()
 
 func _collect_prebuilders(node: Node, out: Array[Node]) -> void:
 	for child in node.get_children():
@@ -238,30 +244,45 @@ func _collect_prebuilders(node: Node, out: Array[Node]) -> void:
 	if node.has_method("prebuild"):
 		out.append(node)
 
+func _recover_failed_map() -> void:
+	map_pending = false
+	map_attaching = false
+	load_requested = false
+	attach_phase_text = ""
+	session.entry.closed = true
+	panel.hide()
+	stage.release_art()
+	if is_instance_valid(loaded_map):
+		loaded_map.process_mode = Node.PROCESS_MODE_INHERIT
+	map_load_failed.emit(loading_path)
+
 func _attach_map() -> void:
 	attach_phase_text = "Preparando personajes… 36 %"
 	await get_tree().process_frame
 	var packed = ResourceLoader.load_threaded_get(loading_path) as PackedScene
 	if packed == null:
-		map_pending = false
-		attach_phase_text = ""
-		status.text = "No se pudo preparar el mapa. F8 para reintentar."
+		_recover_failed_map()
 		return
 	var old_map = loaded_map
 	loaded_map = packed.instantiate()
 
+	var sprite_catalog = CharacterSpriteCatalog
+	for prefix in ["pecio", "campamentos"]:
+		if loading_path.begins_with("res://%s/" % prefix):
+			sprite_catalog = load("res://%s/scripts/character_sprite_catalog.gd" % prefix)
+			break
 	var extra_keys: Array[String] = []
 	if not local_character.is_empty():
-		extra_keys.append(CharacterSpriteCatalog.resolve_character_key(local_character))
-	var req_keys: Array[String] = CharacterSpriteCatalog.collect_required_keys(loaded_map, extra_keys)
+		extra_keys.append(sprite_catalog.resolve_character_key(local_character))
+	var req_keys: Array[String] = sprite_catalog.collect_required_keys(loaded_map, extra_keys)
 	var resident_ids: Array[String] = []
-	if loaded_map != null and loaded_map.find_child("RetreatLayoutBuilder", true, false) != null:
+	if sprite_catalog == CharacterSpriteCatalog and loaded_map != null and loaded_map.find_child("RetreatLayoutBuilder", true, false) != null:
 		for rid in preload("res://scripts/retreat_resident_directory.gd").RESIDENTS:
 			resident_ids.append("sw-" + str(rid))
 	if not req_keys.is_empty() or not resident_ids.is_empty():
-		var job := CharacterSpriteCatalog.build_prewarm_job(req_keys, resident_ids)
+		var job: Dictionary = sprite_catalog.build_prewarm_job(req_keys) if resident_ids.is_empty() else sprite_catalog.build_prewarm_job(req_keys, resident_ids)
 		var worker := Thread.new()
-		if worker.start(CharacterSpriteCatalog.run_prewarm_job.bind(job)) == OK:
+		if worker.start(sprite_catalog.run_prewarm_job.bind(job)) == OK:
 			_prewarm_thread = worker
 			var start_ms := Time.get_ticks_msec()
 			while worker.is_alive():
@@ -271,13 +292,13 @@ func _attach_map() -> void:
 				await get_tree().process_frame
 			var prewarm_res: Dictionary = worker.wait_to_finish()
 			_prewarm_thread = null
-			CharacterSpriteCatalog.apply_prewarm_result(prewarm_res)
+			sprite_catalog.apply_prewarm_result(prewarm_res)
 		else:
-			CharacterSpriteCatalog.apply_prewarm_result(CharacterSpriteCatalog.run_prewarm_job(job))
+			sprite_catalog.apply_prewarm_result(sprite_catalog.run_prewarm_job(job))
 		for idx in range(req_keys.size()):
 			var pct := 70 + int(float(idx + 1) / float(req_keys.size()) * 8.0)
 			attach_phase_text = "Cargando texturas de personajes… %d %%" % pct
-			CharacterSpriteCatalog.get_character_clips(req_keys[idx])
+			sprite_catalog.get_character_clips(req_keys[idx])
 			await get_tree().process_frame
 
 	var used_camp_async := false
@@ -286,6 +307,10 @@ func _attach_map() -> void:
 		loaded_map.set("defer_async_build", true)
 
 	var retreat_builder = loaded_map.find_child("RetreatLayoutBuilder", true, false)
+	if is_instance_valid(old_map) and ProjectSettings.has_setting("autoload/StormwreckTable"):
+		get_tree().root.remove_child(old_map)
+		old_map.queue_free()
+		old_map = null
 	if used_camp_async:
 		attach_phase_text = "Construyendo campamento… 80 %"
 		await get_tree().process_frame
@@ -328,6 +353,7 @@ func _attach_map() -> void:
 	_capture_proof("startup-ready")
 
 func _finish() -> void:
+	if session.entry.get("closed", false): return
 	session.entry.closed = true
 	sound.stop()
 	var fade = create_tween()

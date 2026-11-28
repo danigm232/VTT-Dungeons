@@ -6,13 +6,13 @@ Candidata local 2.5D sobre el mapa existente. Motor comprobado: Godot 4.7.2, For
 
 El [roadmap maestro](../../ROADMAP_V1.md) incorpora el port de las 18 microescenas y la ampliación a tiradas enfrentadas. [Contrato de integración Godot](../../docs/design/GODOT_SKILL_LOADING_20261114.md): carga inicial y cambios de mapa, escena compartida en el proyector, dado y lanzamiento en la pantalla del protagonista presente, observadores con fundido/indicador/Continuar compacto. En los duelos, cada uno de los dos participantes recibe su propio dado. La selección excluye a personajes de jugadores ausentes, incluso como visitantes de Percepción.
 
-**Implementado el port nativo.** El arranque pasa por `loading/loading_boot.tscn`: 18 habilidades, atlas originales y preparación real del mapa. Proyector con viñeta, controles personales con d20/Continuar y sesión local que filtra presentes y valida tiradas. Abrir `PROBAR-CARGAS-GODOT.cmd` para revisar todas las escenas. Incluye dos demostraciones enfrentadas reutilizando los recursos actuales. [Uso, pruebas y límites de integración](loading/README.md). La conexión local de los controles de carga no equivale a migrar las cuentas y los guardados de campaña.
+**Implementado el port nativo.** El arranque pasa por `loading/loading_boot.tscn`: 18 habilidades, atlas originales y preparación real del mapa. Proyector con viñeta, controles personales con d20/Continuar y sesión local que filtra presentes y valida tiradas. Abrir `scripts/godot-tools/PROBAR-CARGAS-GODOT.cmd` para revisar todas las escenas. Incluye dos demostraciones enfrentadas reutilizando los recursos actuales. [Uso, pruebas y límites de integración](loading/README.md). La conexión local de los controles de carga no equivale a migrar las cuentas y los guardados de campaña.
 
 ## Abrir y revisar
 
-- Desde la raíz de Dungeons, `ABRIR-PECIO-GODOT.cmd` abre el juego.
+- Desde la raíz de Dungeons, `scripts/godot-tools/ABRIR-PECIO-GODOT.cmd` abre el juego.
 - `ABRIR-PECIO-CAPAS.cmd` abre la candidata aislada de acabado de las seis capas, conservada al entrar cambios paralelos de interfaz en este proyecto. Su validación se reproduce añadiendo `-ProjectPath runtime/godot-pecio-horizon-review-20261114` al script de verificación desde la raíz.
-- `REVISAR-PECIO-CAPAS.cmd` abre las comparativas y el selector de ambientes.
+- `scripts/godot-tools/REVISAR-PECIO-CAPAS.cmd` abre las comparativas y el selector de ambientes.
 - **WASD** para moverse; **Q/E** para girar; rueda para zoom; **T** para interactuar; **I/B** para mochila; **V** para la antorcha; **1/2/3** para el grupo.
 - **Ambiente · F6** abre los controles de día/atardecer/noche y despejado/lluvia/tormenta/bruma. **Efectos suaves** reduce partículas y agitación textil. Son controles visuales locales.
 

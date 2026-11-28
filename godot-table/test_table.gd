@@ -1,0 +1,141 @@
+extends SceneTree
+
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(value: bool, label: String) -> void:
+	checks += 1
+	if value:
+		print("PASS ", label)
+	else:
+		failures += 1
+		printerr("FAIL ", label)
+
+func go(table: Node, destination: String) -> bool:
+	if not table.switch_map(destination):
+		check(false, "requested map " + destination)
+		return false
+	var deadline := Time.get_ticks_msec() + 190000
+	while table.scene_id != destination and Time.get_ticks_msec() < deadline:
+		await process_frame
+	var ready: bool = table.scene_id == destination and is_instance_valid(table.ui)
+	check(ready, "entered " + destination)
+	return ready
+
+func send_test(table: Node, body: Dictionary) -> Array:
+	var request := HTTPRequest.new()
+	request.timeout = 10
+	root.add_child(request)
+	request.request("http://127.0.0.1:%d/control" % table.lan.port,
+		["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(body))
+	var result: Array = await request.request_completed
+	request.queue_free()
+	var wire: String = result[3].get_string_from_utf8()
+	return [result[1], JSON.parse_string(wire) if not wire.is_empty() else null]
+
+func resume_seat(table: Node, token: String) -> Array:
+	var result: Array
+	for attempt in range(3):
+		result = await send_test(table, {"event": "state", "token": token})
+		if result[0] != 0:
+			break
+		print("LAN transport interrupted during scene activation, retry ", attempt + 1)
+		await create_timer(0.3).timeout
+	return result
+
+func run() -> void:
+	var table := root.get_node_or_null("StormwreckTable")
+	check(table != null, "single persistent table")
+	if "--table-lan-smoke" in OS.get_cmdline_user_args():
+		if table: await smoke_lan(table)
+		print("TABLE CHECKS=", checks, " FAILURES=", failures)
+		quit(int(failures > 0))
+		return
+	if not table or not await go(table, "retiro"):
+		quit(1)
+		return
+	table.ui.clock_running = false
+	table.ui.clock_seconds = 44802
+	table.ui.apply_hp_delta("mia", -3)
+	table.ui.inventory_bridge.items_for_actor("mia")["test-coin"] = {"name": "Moneda de prueba", "count": 2}
+	var first_door: Node = null
+	for door in table.active_map.find_children("*", "Node3D", true, false):
+		if door.has_method("set_open") and "is_open" in door:
+			first_door = door
+			break
+	check(first_door != null, "Retiro door found")
+	var door_path: NodePath
+	var door_open := false
+	if first_door:
+		door_path = table.active_map.get_path_to(first_door)
+		door_open = not first_door.is_open
+		first_door.set_open(door_open, false)
+	var mike: Dictionary = {}
+	if table.lan.available:
+		var deny: Array = await send_test(table, {"event": "move", "actor": "mike", "epoch": table.epoch})
+		check(deny[0] == 401, "movement requires a seat token")
+		var join: Array = await send_test(table, {"event": "join", "actor": "mike"})
+		check(join[0] == 200, "Mike joins without an invitation")
+		mike = join[1] if join[1] is Dictionary else {}
+		var duplicate: Array = await send_test(table, {"event": "join", "actor": "mike"})
+		check(duplicate[0] == 409, "second device cannot claim Mike")
+		var wrong: Array = await send_test(table, {"event": "move", "actor": "mia", "token": mike.get("token", ""), "epoch": table.epoch, "x": 1, "y": 0})
+		check(wrong[0] == 403, "Mike cannot control Mia")
+		var roll: Array = await send_test(table, {"event": "roll", "token": mike.get("token", ""), "epoch": table.epoch, "sides": 20, "value": 13, "command_id": "physical-1"})
+		check(roll[0] == 200 and table.rolls.size() == 1, "physical roll reaches DM once")
+		table._resolve_roll(true)
+		var resume: Array = await send_test(table, {"event": "state", "token": mike.get("token", "")})
+		check(resume[0] == 200 and resume[1].state.rolls[0].status == "accepted", "same seat sees DM result after reconnect")
+	var destinations := [] if "--table-retreat-only" in OS.get_cmdline_user_args() else ["camp-a1", "pecio", "retiro"]
+	for destination in destinations:
+		if not await go(table, destination):
+			quit(1)
+			return
+		check(table.ui.clock_seconds == 44802, "clock preserved in " + destination)
+		check(table.ui.combat_controller.rules.actors.mia.hp == 8, "Mia's HP preserved in " + destination)
+		check(table.ui.inventory_bridge.items_for_actor("mia").get("test-coin", {}).get("count", 0) == 2, "Mia's backpack preserved in " + destination)
+		check(not table.ui.inventory_bridge.items_for_actor("mike").has("test-coin"), "Mike has separate backpack")
+		if not mike.is_empty():
+			var presence: Array = await resume_seat(table, mike.token)
+			check(presence[0] == 200, "mobile seat retained in " + destination)
+	if not destinations.is_empty() and not door_path.is_empty():
+		var restored: Node = table.active_map.get_node_or_null(door_path)
+		check(is_instance_valid(restored) and restored.is_open == door_open, "door state restored on return")
+	if not mike.is_empty():
+		var resumed: Array = await resume_seat(table, mike.token)
+		check(resumed[0] == 200 and resumed[1].state.epoch == table.epoch,
+			"connection uses the current map epoch")
+		var body: Node3D = table.ui.tokens_by_node.get("WizardToken")
+		var before := body.global_position
+		var movement: Array = await send_test(table, {"event": "move", "token": mike.token, "epoch": table.epoch, "x": 1, "y": 0, "seq": 1})
+		check(movement[0] == 200 and table.movement.has("mike"), "mobile movement reaches correct token")
+		await create_timer(0.6).timeout
+		check(not table.movement.has("mike"), "motion expires when traffic stops")
+		var offset := body.global_position - before
+		check(Vector2(offset.x, offset.z).length() > 0.02, "native token translates with mobile input")
+	print("TABLE CHECKS=", checks, " FAILURES=", failures)
+	quit(int(failures > 0))
+
+func smoke_lan(table: Node) -> void:
+	check(table.lan.available, "LAN listener available")
+	if not table.lan.available: return
+	var denied := await send_test(table, {"event": "move", "actor": "mike"})
+	check(denied[0] == 401, "movement requires a seat token")
+	var admitted := await send_test(table, {"event": "join", "actor": "mike"})
+	check(admitted[0] == 200, "seat acquired without invitation")
+	if admitted[0] != 200: return
+	var token: String = admitted[1].token
+	var occupied := await send_test(table, {"event": "join", "actor": "mike"})
+	check(occupied[0] == 409, "seat cannot be reprovisioned concurrently")
+	var foreign := await send_test(table, {"event": "move", "token": token, "actor": "mia"})
+	check(foreign[0] == 403, "cannot send actions for another hero")
+	var snapshot := await send_test(table, {"event": "state", "token": token})
+	check(snapshot[0] == 200 and snapshot[1].state.actor == "mike", "seat reconnects by token")
+	check(not snapshot[1].state.ready, "controller sees loading state")
+	var stale := await send_test(table, {"event": "move", "token": token, "x": 1, "seq": 1})
+	check(stale[0] == 409, "movement waits for a loaded map")
+	var released := await send_test(table, {"event": "leave", "token": token})
+	check(released[0] == 200, "seat released explicitly")

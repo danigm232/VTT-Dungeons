@@ -4,9 +4,9 @@ Implementación compartida para Godot, 14/11/2026. El catálogo contiene las 18 
 
 ## Probar
 
-- Desde la raíz del repositorio, abrir `PROBAR-CARGAS-GODOT.cmd`: selector de las 18 escenas, personaje, éxito/fallo, movimiento reducido y dos modalidades enfrentadas (equilibrio y música). Es un visor de demostración, separado del estado de campaña.
+- Desde la raíz del repositorio, abrir `scripts/godot-tools/PROBAR-CARGAS-GODOT.cmd`: selector de las 18 escenas, personaje, éxito/fallo, movimiento reducido y dos modalidades enfrentadas (equilibrio y música). Es un visor de demostración, separado del estado de campaña.
 - La apertura normal de Pecio/Retiro entra por `loading_boot.tscn` y prepara el mapa en paralelo. El proceso persistente es `/root/SkillLoading`.
-- Para la mesa compartida, abrir **una instancia en modo Proyector** desde `JUGAR-GODOT.cmd`. La dirección para conectar los controles personales aparece abajo. Abrirla desde los móviles de la misma red, elegir personaje y entrar. Puertos locales por defecto: Pecio 47920, Retiro 47921; `--loading-port=...` permite cambiarlos.
+- Para la mesa compartida, abrir **una instancia en modo Proyector** desde `scripts/godot-tools/JUGAR-GODOT.cmd`. La dirección para conectar los controles personales aparece abajo. Abrirla desde los móviles de la misma red, elegir personaje y entrar. Puertos locales por defecto: Pecio 47920, Retiro 47921; `--loading-port=...` permite cambiarlos.
 - La viñeta aparece en el proyector; el dado, su lanzamiento, el indicador y Continuar compacto aparecen en la pantalla personal correspondiente. Los observadores reciben solo el indicador y Continuar. La entrada se completa cuando el mapa está preparado y los jugadores conectados confirman.
 - El modo Jugador de una instancia local ofrece el dado/Continuar de escritorio como alternativa independiente. No abrir varias instancias servidor esperando que sus sesiones sean la misma.
 - `--character=maria` o el ID de otro personaje configura el control local; `--loading-reduced` reduce movimiento. En modo DM, F10 permite entrar a un prototipo sin inventar jugadores remotos; F8 reintenta una carga fallida.
@@ -32,4 +32,4 @@ Pruebas: `loading/test_loading.gd` comprueba el modelo y las 108 combinaciones d
 
 ## Corrección selectiva del 25/11/2026
 
-Mike usa su identidad canónica y el comerciante conserva su aspecto en todos los estados de Persuasión. Las otras 34 combinaciones de Mía/Trinity se conservan. Se incluye el dado nativo de Antigravity. Reabrir el proyecto o el visor `PROBAR-CARGAS-GODOT.cmd` para cargar la nueva candidata. [Comparaciones y recursos](../../../docs/evidence/GODOT_SKILL_LOADING_20261114.md#corrección-selectiva-instalada--25112026).
+Mike usa su identidad canónica y el comerciante conserva su aspecto en todos los estados de Persuasión. Las otras 34 combinaciones de Mía/Trinity se conservan. Se incluye el dado nativo de Antigravity. Reabrir el proyecto o el visor `scripts/godot-tools/PROBAR-CARGAS-GODOT.cmd` para cargar la nueva candidata. [Comparaciones y recursos](../../../docs/evidence/GODOT_SKILL_LOADING_20261114.md#corrección-selectiva-instalada--25112026).

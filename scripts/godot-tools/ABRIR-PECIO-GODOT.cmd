@@ -1,6 +1,6 @@
 @echo off
 setlocal
-cd /d "%~dp0"
+cd /d "%~dp0..\.."
 set "USE_CONSOLE=0"
 for %%A in (%*) do (
     if /i "%%~A"=="--headless" set "USE_CONSOLE=1"
@@ -53,5 +53,5 @@ if not defined GODOT_EXE (
     pause
     exit /b 1
 )
-"%GODOT_EXE%" --path "%~dp0prototypes\godot-pecio" %*
+"%GODOT_EXE%" --path "%~dp0..\..\prototypes\godot-pecio" %*
 exit /b %ERRORLEVEL%

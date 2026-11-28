@@ -85,7 +85,9 @@ func _build_ui() -> void:
 	status.offset_top = -64
 	status.offset_right = 560
 	status.offset_bottom = -16
-	status.add_theme_font_size_override("font_size", 15)
+	status.add_theme_font_size_override("font_size", 16)
+	var ui_font := load("res://assets/ui/fonts/Almendra-Regular.ttf") as Font
+	if ui_font != null: status.add_theme_font_override("font", ui_font)
 	status.add_theme_color_override("font_color", Color("e7e0d0"))
 	status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	status.add_theme_constant_override("shadow_offset_x", 1)
@@ -145,7 +147,9 @@ func _style_loading_button(btn: Button, accent: bool) -> void:
 	btn.add_theme_color_override("font_color", Color("f1e4c6"))
 	btn.add_theme_color_override("font_hover_color", Color("ffffff"))
 	btn.add_theme_color_override("font_disabled_color", Color("7a8b8e"))
-	btn.add_theme_font_size_override("font_size", 18 if accent else 15)
+	btn.add_theme_font_size_override("font_size", 19 if accent else 16)
+	var btn_font := load("res://assets/ui/fonts/Almendra-Bold.ttf") as Font
+	if btn_font != null: btn.add_theme_font_override("font", btn_font)
 
 func load_map(path: String, destination: String, _reason: String = "map") -> void:
 	if map_pending: return

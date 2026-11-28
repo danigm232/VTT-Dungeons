@@ -19,7 +19,7 @@ func items() -> Dictionary:
 	return items_for_actor(session.actor_id if session.is_open else ui.selected_actor_id)
 
 func items_for_actor(actor_id: String) -> Dictionary:
-	if ui.inv_mgr and "items" in ui.inv_mgr:
+	if ui.inv_mgr and "items" in ui.inv_mgr and not ui.has_meta("stormwreck_personal_inventory"):
 		return ui.inv_mgr.items
 	var actor: Dictionary = {}
 	for candidate in ui.actors:

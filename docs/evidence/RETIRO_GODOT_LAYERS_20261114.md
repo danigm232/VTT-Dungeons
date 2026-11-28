@@ -248,7 +248,7 @@ Paridad con la geometría ampliada en `RETREAT_ZONE_VIEWS` / `CAMERA_PRESETS`:
    - `output/godot-retiro-layout-20261114/retiro-a5.png`
 
 ### Ejecución Local
-- Desde la raíz de Dungeons, `ABRIR-RETIRO-GODOT.cmd` abre el escenario interactivo en Godot 4 Forward+.
+- Desde la raíz de Dungeons, `scripts/godot-tools/ABRIR-RETIRO-GODOT.cmd` abre el escenario interactivo en Godot 4 Forward+.
 - Controles:
   - **WASD:** Desplazamiento táctico del clérigo.
   - **Q / E:** Rotación orbital de cámara en pasos de 45°.

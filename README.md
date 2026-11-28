@@ -21,20 +21,33 @@ Los encargos iniciales para sus sesiones separadas de Codex son [Dani / D0](docs
 | Quiero abrir… | Archivo en la raíz |
 | --- | --- |
 | VTT web Babylon, con mesa LAN para móviles y proyector | `INICIAR.cmd` |
-| Pecio, Retiro o Campamentos nativos de Godot, con selector de rol | `JUGAR-GODOT.cmd` |
-| Visor de las pantallas de habilidades de Godot | `PROBAR-CARGAS-GODOT.cmd` |
+| Mesa Stormwreck unificada de Godot, con mando en navegador y ventana de proyector | `JUGAR-MESA-GODOT.cmd` |
 | Revisión y limpieza de residuos antiguos | `MANTENIMIENTO.cmd` |
 
+Para la mesa unificada abre [JUGAR-MESA-GODOT.cmd](JUGAR-MESA-GODOT.cmd) en el
+PC del DM. El primer arranque prepara e importa los mapas. Mantén el móvil y
+el PC en la misma red privada. En el panel **Mesa Stormwreck**, escanea el
+QR o abre el enlace que aparece, elige un héroe libre y pulsa **Entrar**.
+El acceso en LAN está abierto. El DM aprueba las interacciones y registra las tiradas físicas
+desde el mismo panel.
+
+En **Viajar al mapa seleccionado** se elige el Retiro, el Pecio o cualquiera
+de los cinco campamentos. **Abrir ventana de proyector** muestra el mismo mundo
+en otra ventana que puedes mover a la segunda pantalla. Pulsa **F11** en
+esa ventana para verla a pantalla completa. **F6** alterna el panel de la mesa
+en la ventana del DM.
+
+Las herramientas de revisión de Godot están en [scripts/godot-tools](scripts/godot-tools).
 Los proyectos editables de Godot están en `prototypes/godot-pecio/`,
 `prototypes/godot-retiro/` y `prototypes/godot-campamentos/`; sus funciones locales y los pendientes de integración
 con la mesa web se detallan en [PROJECT_STATE.md](PROJECT_STATE.md). El
 [mapa de carpetas](docs/WORKSPACE_MAINTENANCE.md) identifica las fuentes,
 guardados y archivos temporales de ambos motores.
 
-Si acabas de clonar el repositorio, instala **Godot 4.7.2** y abre en el editor
-el archivo `project.godot` del proyecto que vayas a usar. Espera a que termine
-la importación inicial de recursos antes de jugar con `JUGAR-GODOT.cmd` o editar
-el mapa. La carpeta `.godot` se genera en cada ordenador y no se sube a Git.
+Si acabas de clonar el repositorio, instala **Godot 4.7.2** y usa
+`JUGAR-MESA-GODOT.cmd` para preparar el proyecto unificado. Para editar un mapa,
+abre su `project.godot` en el editor. La carpeta `.godot` se genera en cada
+ordenador y no se sube a Git.
 El catálogo y las fuentes compartidas de personajes están en
 `prototypes/godot-shared/characters/`; su proceso obligatorio de producción y
 revisión está en [CHARACTER_ASSET_PIPELINE.md](docs/CHARACTER_ASSET_PIPELINE.md).

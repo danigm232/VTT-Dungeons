@@ -1,12 +1,13 @@
 extends SceneTree
-## A standalone inspector of the installed loading stage.
+## Standalone inspector of the installed loading stage (skills, variants, contests, phase jumps, contacts & audio).
 
 const Stage = preload("res://loading/loading_stage.gd")
 const Session = preload("res://loading/loading_session.gd")
+const Tones = preload("res://loading/performance_tones.gd")
 
 class Reviewer extends Control:
 	const FPS := 60
-	const OUTCOMES := ["Ambiente", "Éxito", "Fallo"]
+	const OUTCOMES := ["Ambiente", "Éxito", "Fallo", "Duelo (2 jugadores)"]
 	const HEROES := ["mike", "mia", "maria"]
 	const HERO_LABELS := ["Mike", "Mía", "Trinity"]
 	const PHASES := {
@@ -18,12 +19,17 @@ class Reviewer extends Control:
 	var data: Dictionary
 	var session
 	var stage
+	var sound: AudioStreamPlayer
 	var skill_menu: OptionButton
 	var hero_menu: OptionButton
 	var outcome_menu: OptionButton
 	var guest_menu: OptionButton
 	var speed_menu: OptionButton
 	var zoom_menu: OptionButton
+	var loop_toggle: CheckButton
+	var reduced_toggle: CheckButton
+	var debug_toggle: CheckButton
+	var audio_toggle: CheckButton
 	var preview: Control
 	var dragging := false
 	var pan := Vector2.ZERO
@@ -35,12 +41,18 @@ class Reviewer extends Control:
 	var playhead := 0.0
 	var tick := 0
 	var last_tick := 0
+	var action_duration := 3.8
 	var clock_starts := {}
 	var poses := PackedInt32Array()
+	var scene_sigs := PackedStringArray()
+	var audio_triggered := false
 
 	func setup() -> void:
 		data = JSON.parse_string(FileAccess.get_file_as_string("res://loading/catalog.json"))
 		session = Session.new(data)
+		sound = AudioStreamPlayer.new()
+		add_child(sound)
+		var ui_font := load("res://assets/ui/fonts/Almendra-Regular.ttf") as Font
 		var background := ColorRect.new()
 		background.color = Color("0a1d21")
 		add_child(background)
@@ -56,14 +68,19 @@ class Reviewer extends Control:
 		var skills := PackedStringArray()
 		for skill in data.scenes:
 			skills.append("%02d · %s" % [skills.size() + 1, skill.name])
-		skill_menu = menu(header, "Habilidad", skills)
-		hero_menu = menu(header, "Personaje", PackedStringArray(HERO_LABELS))
-		outcome_menu = menu(header, "Resultado", PackedStringArray(OUTCOMES))
-		guest_menu = menu(header, "Quién se esconde", PackedStringArray())
-		speed_menu = menu(header, "Velocidad", ["¼×", "½×", "1×"])
+		skill_menu = menu(header, "Habilidad", skills, ui_font)
+		hero_menu = menu(header, "Personaje", PackedStringArray(HERO_LABELS), ui_font)
+		outcome_menu = menu(header, "Resultado", PackedStringArray(OUTCOMES), ui_font)
+		guest_menu = menu(header, "Quién se esconde", PackedStringArray(), ui_font)
+		speed_menu = menu(header, "Velocidad", ["¼×", "½×", "1×"], ui_font)
 		speed_menu.select(2)
-		zoom_menu = menu(header, "Ampliación", ["1×", "1½×", "2×"])
+		zoom_menu = menu(header, "Ampliación", ["1×", "1½×", "2×"], ui_font)
 		zoom_menu.item_selected.connect(func(_index): pan = Vector2.ZERO; fit_preview())
+
+		loop_toggle = toggle_btn(header, "Bucle", false, func(_v): pass)
+		reduced_toggle = toggle_btn(header, "Reducido", false, func(v): stage.reduced = v; render_tick())
+		debug_toggle = toggle_btn(header, "Contactos", false, func(v): stage.debug_overlay = v; stage.queue_redraw())
+		audio_toggle = toggle_btn(header, "Audio", true, func(v): if not v: sound.stop())
 
 		preview = Control.new()
 		preview.clip_contents = true
@@ -78,14 +95,20 @@ class Reviewer extends Control:
 		stage.set_process(false)
 
 		var controls := HFlowContainer.new()
-		controls.add_theme_constant_override("h_separation", 7)
+		controls.add_theme_constant_override("h_separation", 6)
 		layout.add_child(controls)
-		play = button(controls, "Reproducir", toggle)
-		button(controls, "Volver al inicio", restart)
-		button(controls, "‹ Fotograma", func(): step(-1))
-		button(controls, "Fotograma ›", func(): step(1))
-		button(controls, "‹ Dibujo del personaje", func(): step_drawing(-1))
-		button(controls, "Dibujo del personaje ›", func(): step_drawing(1))
+		play = button(controls, "Reproducir", toggle, ui_font)
+		button(controls, "Volver al inicio", restart, ui_font)
+		button(controls, "‹ Fotograma", func(): step(-1), ui_font)
+		button(controls, "Fotograma ›", func(): step(1), ui_font)
+		button(controls, "‹ Dibujo héroe", func(): step_drawing(-1), ui_font)
+		button(controls, "Dibujo héroe ›", func(): step_drawing(1), ui_font)
+		button(controls, "‹ Cambio escena", func(): step_scene(-1), ui_font)
+		button(controls, "Cambio escena ›", func(): step_scene(1), ui_font)
+		button(controls, "Ambiente", func(): jump_phase("ambient"), ui_font)
+		button(controls, "Preparación", func(): jump_phase("prepare"), ui_font)
+		button(controls, "Acción", func(): jump_phase("action"), ui_font)
+		button(controls, "Desenlace", func(): jump_phase("settled"), ui_font)
 
 		timeline = HSlider.new()
 		timeline.step = 1
@@ -94,9 +117,11 @@ class Reviewer extends Control:
 		timeline.value_changed.connect(func(value): pause(); seek(int(value)))
 		layout.add_child(timeline)
 		status = Label.new()
+		if ui_font != null: status.add_theme_font_override("font", ui_font)
 		layout.add_child(status)
 		var help := Label.new()
-		help.text = "Espacio · reproducir o pausar    |    ← → · fotograma    |    Mayús + ← → · dibujo    |    Arrastra para mover la vista ampliada"
+		if ui_font != null: help.add_theme_font_override("font", ui_font)
+		help.text = "Espacio · reproducir/pausar  |  ← → · fotograma  |  Mayús+← → · dibujo héroe  |  Ctrl+← → · cambio escena (PNJ/props)  |  Arrastra para mover vista ampliada"
 		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		help.modulate = Color("a7c4bc")
 		layout.add_child(help)
@@ -109,33 +134,64 @@ class Reviewer extends Control:
 		refresh(true)
 		fit_preview()
 
-	func menu(row: HFlowContainer, name: String, values: PackedStringArray) -> OptionButton:
+	func menu(row: HFlowContainer, name: String, values: PackedStringArray, f: Font = null) -> OptionButton:
 		var box := VBoxContainer.new()
 		row.add_child(box)
 		var label := Label.new()
 		label.text = name
 		label.modulate = Color("b7d0c7")
+		if f != null: label.add_theme_font_override("font", f)
 		box.add_child(label)
 		var selector := OptionButton.new()
-		selector.custom_minimum_size.y = 34
+		selector.custom_minimum_size.y = 32
 		selector.get_popup().max_size.y = 560
+		if f != null: selector.add_theme_font_override("font", f)
 		for title in values: selector.add_item(title)
 		selector.item_selected.connect(func(_index): selector.release_focus())
 		box.add_child(selector)
 		return selector
 
-	func button(row: HFlowContainer, title: String, action: Callable) -> Button:
+	func toggle_btn(row: HFlowContainer, title: String, initial: bool, action: Callable) -> CheckButton:
+		var cb := CheckButton.new()
+		cb.text = title
+		cb.button_pressed = initial
+		cb.toggled.connect(func(v): cb.release_focus(); action.call(v))
+		row.add_child(cb)
+		return cb
+
+	func button(row: HFlowContainer, title: String, action: Callable, f: Font = null) -> Button:
 		var control := Button.new()
 		control.text = title
-		control.custom_minimum_size.y = 35
+		control.custom_minimum_size.y = 32
+		if f != null: control.add_theme_font_override("font", f)
 		control.pressed.connect(action)
 		row.add_child(control)
 		return control
 
+	func jump_phase(target: String) -> void:
+		pause()
+		if outcome_menu.selected == 0:
+			seek(0)
+			return
+		match target:
+			"ambient": seek(0)
+			"prepare": seek(int(1.38 * FPS))
+			"action": seek(int((1.6 + action_duration * 0.55) * FPS))
+			"settled": seek(mini(last_tick, int((1.6 + action_duration + 0.5) * FPS)))
+
 	func refresh(reset_guest: bool) -> void:
 		pause()
+		sound.stop()
+		audio_triggered = false
 		var skill: Dictionary = data.scenes[skill_menu.selected]
 		actor = HEROES[hero_menu.selected]
+		var contest := outcome_menu.selected == 3
+		if contest and skill.id not in ["acrobatics", "performance"]:
+			var target_id := "acrobatics" if (skill_menu.selected % 2 == 0) else "performance"
+			var idx: int = data.scenes.find_custom(func(s): return s.id == target_id)
+			if idx >= 0:
+				skill_menu.select(idx)
+				skill = data.scenes[idx]
 		var visitors := ["owl", "goblin", "mouse", "kobold"]
 		var visitor_names := ["Lechuza", "Trasgo", "Ratón", "Kobold"]
 		for i in range(HEROES.size()):
@@ -146,18 +202,28 @@ class Reviewer extends Control:
 			guest_menu.clear()
 			for name in visitor_names: guest_menu.add_item(name)
 			guest_menu.select(0)
-		(guest_menu.get_parent() as Control).visible = skill.id == "perception"
-		session.begin(skill.id, "Visor de animaciones · " + HERO_LABELS[hero_menu.selected])
-		session.entry.participants = [actor]
-		session.entry.variant = visitors[guest_menu.selected] if skill.id == "perception" else "owl"
+		(guest_menu.get_parent() as Control).visible = skill.id == "perception" and not contest
+		var partner: String = str(HEROES[(hero_menu.selected + 1) % HEROES.size()])
+		var title_tag: String = "Visor de animaciones · " + (str(HERO_LABELS[hero_menu.selected]) + " vs " + str(HERO_LABELS[(hero_menu.selected + 1) % HEROES.size()]) if contest else str(HERO_LABELS[hero_menu.selected]))
+		session.begin(skill.id, title_tag, false)
+		if contest:
+			session.entry.mode = "contest"
+			session.entry.participants = [actor, partner]
+			session.entry.rolls[actor] = {"natural": 18, "total": 18, "at": 0}
+			session.entry.rolls[partner] = {"natural": 9, "total": 9, "at": 0}
+			session.entry.resolved = 0
+		else:
+			session.entry.participants = [actor]
+			session.entry.variant = visitors[guest_menu.selected] if skill.id == "perception" else "owl"
 		stage.scene = skill
-		var success := outcome_menu.selected == 1
+		var success := outcome_menu.selected == 1 or contest
 		var action_key := "success" if success else "failure"
 		var action: Dictionary = skill.successAnimation if success else skill.failureAnimation
-		if outcome_menu.selected != 0:
+		if outcome_menu.selected in [1, 2]:
 			var value := 20 if success else 1
 			session.entry.rolls[actor] = {"natural": value, "total": value, "at": 0}
-		var duration := 6.4 if outcome_menu.selected == 0 else 1.6 + float(action.get("durationMs", 3800)) / 1000.0 + 4.0
+		action_duration = float(action.get("durationMs", 3800)) / 1000.0
+		var duration := 6.4 if outcome_menu.selected == 0 else 1.6 + action_duration + 4.0
 		last_tick = ceili(duration * FPS)
 		index_drawings(skill, action_key, action)
 		timeline.max_value = last_tick
@@ -192,11 +258,36 @@ class Reviewer extends Control:
 		var index := Stage.playback_frame(clip.frames.size(), clip.fps, elapsed, clip.loop, choice.get("pose", -1))
 		return int(clip.frames[index])
 
+	func _prop_sig(skill: Dictionary, action_key: String) -> String:
+		var parts: PackedStringArray = []
+		var resolved: bool = str(stage.phase) not in ["ambient", "roll", "prepare"]
+		var cycle: int = int(stage.clock * 3.8) % 4
+		for prop in skill.props:
+			var m: Dictionary = stage._motion(prop, action_key)
+			if float(m.opacity) < 0.001: continue
+			var art := str(prop.art)
+			if art == "owl": art = str(session.entry.variant)
+			var cue := float(m.cue)
+			if art == "mechanism":
+				parts.append("mech:%d" % (9 if cue < 0 else 8 + mini(3, int(cue * 3.99))))
+			elif art == "owl":
+				parts.append("owl:%d" % (13 + int([0, 1, 2, 1][int(stage.clock * 9) % 4]) if cue > 0.6 else 12))
+			elif art == "horse":
+				var order: Array = [0, 1, 2, 1]
+				if cue > 0.65: order = [6, 8, 6, 8] if float(data.actors[actor].height) < 75 else [5, 7, 5, 7]
+				elif cue > 0.1: order = [2, 3, 4, 3]
+				elif cue < -0.4: order = [10, 11, 10, 11] if stage.phase.begins_with("settled") else [8, 9, 10, 11]
+				parts.append("horse:%d" % order[cycle])
+			elif art in ["guard", "sleepy-guard", "bandit", "traveler", "audience"]:
+				parts.append("%s:%d:%d" % [art, 1 if resolved else 0, int(stage.clock * 4.4) % 8 if resolved else cycle])
+			elif art in ["goblin", "kobold", "mouse"]:
+				parts.append("%s:%d" % [art, 2 + int(stage.clock * 7.5) % 6 if (resolved and not stage.success) else 1])
+		return ",".join(parts)
+
 	func index_drawings(skill: Dictionary, action_key: String, action: Dictionary) -> void:
-		# Capture each clip's first visible tick so that seeking in either direction
-		# gives the same sprite as playing every preceding tick in order.
 		clock_starts.clear()
 		poses.resize(last_tick + 1)
+		scene_sigs.resize(last_tick + 1)
 		var hero_motion := {"ambient": skill.actor.get("ambient", []), action_key: action.get("actor", [])}
 		var visitor: String = session.entry.variant
 		var visitor_prop: Dictionary = {}
@@ -213,11 +304,13 @@ class Reviewer extends Control:
 			poses[i] = -1
 			if float(motion.opacity) > 0.001:
 				poses[i] = remember_clip(actor, stage._selection(actor))
+			var v_id := -1
 			if not visitor_prop.is_empty() and stage._motion(visitor_prop, action_key).opacity > 0.001:
 				var role := "walk" if action_key == "success" else "run"
 				if stage.phase.begins_with("settled") or action_key == "success" and stage.progress > 0.62:
 					role = "idle"
-				remember_clip(visitor, data.actors[visitor].guest[role])
+				v_id = remember_clip(visitor, data.actors[visitor].guest[role])
+			scene_sigs[i] = "%d|%d|%s" % [poses[i], v_id, _prop_sig(skill, action_key)]
 		stage.role_clocks = clock_starts.duplicate()
 
 	func seek(value: int) -> void:
@@ -230,9 +323,17 @@ class Reviewer extends Control:
 		stage.override_elapsed = stage.clock
 		stage._set_phase(actor)
 		timeline.set_value_no_signal(tick)
-		var drawing := "Fuera de escena" if poses[tick] < 0 else "Dibujo #%d" % poses[tick]
-		status.text = "%s   ·   %.3f s   ·   Fotograma %d / %d   ·   %s" % [
-			PHASES[stage.phase], stage.clock, tick + 1, last_tick + 1, drawing,
+		var choice: Dictionary = stage._selection(actor)
+		var drawing := "Fuera de escena"
+		if poses[tick] >= 0:
+			var f: Dictionary = data.frames[poses[tick]]
+			var clip: Dictionary = data.selections[int(choice.clip)]
+			var sc := float(data.actors[actor].height) / float(clip.referenceHeight)
+			drawing = "Dibujo #%d (atlas %d · clip #%d · %s · ×%.2f)" % [poses[tick], int(f.atlas), int(choice.clip), str(choice.role), sc]
+		var extra_props: Array = stage.last_debug_info.get("props", [])
+		var prop_txt := "" if extra_props.is_empty() else "   ·   Escena: " + ", ".join(PackedStringArray(extra_props))
+		status.text = "%s   ·   %.3f s   ·   Fotograma %d / %d   ·   %s%s" % [
+			PHASES[stage.phase], stage.clock, tick + 1, last_tick + 1, drawing, prop_txt,
 		]
 		stage.queue_redraw()
 
@@ -246,11 +347,14 @@ class Reviewer extends Control:
 			return
 		if tick == last_tick:
 			seek(0)
+			audio_triggered = false
 		playing = true
 		play.text = "Pausar"
 
 	func restart() -> void:
 		pause()
+		sound.stop()
+		audio_triggered = false
 		seek(0)
 
 	func step(direction: int) -> void:
@@ -265,6 +369,14 @@ class Reviewer extends Control:
 		if next >= 0 and next <= last_tick:
 			seek(next)
 
+	func step_scene(direction: int) -> void:
+		pause()
+		var next := tick + direction
+		while next >= 0 and next <= last_tick and scene_sigs[next] == scene_sigs[tick]:
+			next += direction
+		if next >= 0 and next <= last_tick:
+			seek(next)
+
 	func _process(delta: float) -> void:
 		if not playing:
 			return
@@ -274,8 +386,16 @@ class Reviewer extends Control:
 		if next != tick:
 			tick = next
 			render_tick()
+			if audio_toggle.button_pressed and not audio_triggered and stage.scene.id == "performance" and outcome_menu.selected != 0 and stage.clock >= 1.6:
+				audio_triggered = true
+				sound.stream = Tones.make(outcome_menu.selected != 2)
+				sound.play()
 		if tick == last_tick:
-			pause()
+			if loop_toggle.button_pressed:
+				audio_triggered = false
+				seek(0)
+			else:
+				pause()
 
 	func _input(event: InputEvent) -> void:
 		if not event is InputEventKey or not event.pressed or not is_instance_valid(play):
@@ -290,7 +410,8 @@ class Reviewer extends Control:
 				restart()
 			KEY_LEFT, KEY_RIGHT:
 				var direction := -1 if event.keycode == KEY_LEFT else 1
-				if event.shift_pressed: step_drawing(direction)
+				if event.ctrl_pressed: step_scene(direction)
+				elif event.shift_pressed: step_drawing(direction)
 				else: step(direction)
 			_:
 				return
@@ -301,8 +422,8 @@ func _initialize() -> void:
 
 func open() -> void:
 	root.title = "Animaciones de carga · Godot"
-	root.min_size = Vector2i(690, 610)
-	root.size = Vector2i(1360, 850)
+	root.min_size = Vector2i(760, 620)
+	root.size = Vector2i(1360, 860)
 	var reviewer := Reviewer.new()
 	root.add_child(reviewer)
 	reviewer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

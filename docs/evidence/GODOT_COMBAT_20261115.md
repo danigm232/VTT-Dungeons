@@ -83,7 +83,7 @@ Otras sesiones ya ocupaban puertos del puente móvil de cargas (47920/47921); su
 
 ## Uso y mantenimiento
 
-Abrir `JUGAR-GODOT.cmd` y elegir Pecio o Retiro. F2: DM; F1: jugador; F3: proyector. Desde el DM, añadir las miniaturas opcionales, iniciar combate y elegir implicados. Cada jugador introduce su iniciativa en F1; el DM registra las de PNJ en F2. El selector de identidad permite controlar Silverfarben una vez añadido. K abre ataques y L magia; no ejecutan ataques libres.
+Abrir `scripts/godot-tools/JUGAR-GODOT.cmd` y elegir Pecio o Retiro. F2: DM; F1: jugador; F3: proyector. Desde el DM, añadir las miniaturas opcionales, iniciar combate y elegir implicados. Cada jugador introduce su iniciativa en F1; el DM registra las de PNJ en F2. El selector de identidad permite controlar Silverfarben una vez añadido. K abre ataques y L magia; no ejecutan ataques libres.
 
 Los ajustes del DM permiten modificar CA efectiva, condiciones, movimiento, espacios y munición para las resoluciones de mesa. Guardar antes del ensayo y cargar después permite repetirlo con las mismas fichas presentes; este guardado todavía no recrea una campaña ni miniaturas ausentes de una sesión nueva.
 

@@ -1,5 +1,12 @@
 # Microescenas nativas de Godot · implementación del 14/11/2026
 
+## Visor de animaciones fotograma a fotograma · 28/11/2026
+
+[Visor de animaciones](../../scripts/godot-tools/REVISAR-ANIMACIONES-GODOT.cmd). Usa las escenas y texturas instaladas en el Pecio. Incluye ambiente, éxito y fallo para cada protagonista, variantes de Percepción, tres velocidades, línea temporal, avance y retroceso a pasos de 1/60 s, salto entre dibujos del protagonista, ampliación y arrastre. Abre en Medicina con Mike y la tirada de éxito seleccionada.
+
+Verificados 162 recorridos, las ocho poses corregidas de Medicina, los pasos individuales, reproducción, teclado, línea temporal y ampliación. En Godot Forward+ se comparó un mismo instante de Medicina antes y después de buscar hacia atrás con resultado de píxeles idéntico.
+
+
 ## Anatomía de Mike en Medicina · 27/11/2026
 
 La revisión anterior pasó por alto la bota duplicada. En una pasada visual separada, los 712 recortes del atlas se examinaron en cuadrículas de ocho columnas y los ocho dibujos de Medicina de Mike se revisaron a resolución original y con ampliación del borde de la túnica y las botas. En estos ocho se confirmó el mismo error de silueta. No se confirmó un defecto equivalente en otros dibujos.
@@ -117,7 +124,7 @@ Registros de ejecución: `tmp/godot-loading-capture.log`, `tmp/godot-loading-rou
 
 ## Uso y límites
 
-Abrir **`PROBAR-CARGAS-GODOT.cmd`** desde la raíz para revisar las 18 animaciones y los dos duelos. Para la sesión compartida, abrir el modo Proyector de `JUGAR-GODOT.cmd`: abajo aparece la dirección que deben abrir los móviles en la misma red. [Instrucciones del módulo](../../prototypes/godot-pecio/loading/README.md).
+Abrir **`scripts/godot-tools/PROBAR-CARGAS-GODOT.cmd`** desde la raíz para revisar las 18 animaciones y los dos duelos. Para la sesión compartida, abrir el modo Proyector de `scripts/godot-tools/JUGAR-GODOT.cmd`: abajo aparece la dirección que deben abrir los móviles en la misma red. [Instrucciones del módulo](../../prototypes/godot-pecio/loading/README.md).
 
 La conexión es la sesión local de carga del prototipo Godot. No se han migrado las cuentas, guardados ni todo el HUD móvil del servidor web Socket.IO. Solo se incluyen los personajes con recursos en el catálogo Godot de esta campaña; el exportador usa el roster y sus URLs/alturas, mientras el renderer y la selección funcionan por ID. Otros personajes/campañas requieren incorporar sus recursos reales, sin inventar modificadores ni mostrar visitantes ausentes. Los modificadores oficiales todavía no se conectan a este adaptador: las tiradas son naturales.
 

@@ -1,0 +1,167 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const destination = path.join(root, 'runtime', 'godot-table');
+const manifest = path.join(destination, '.table-build.json');
+const previous = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : {};
+const legacyFiles = new Set(Array.isArray(previous) ? previous : []);
+const maps = [['retiro', ''], ['pecio', 'pecio/'], ['campamentos', 'campamentos/']];
+const scriptsOnly = process.argv.includes('--scripts-only');
+if (scriptsOnly && !fs.existsSync(manifest)) throw new Error('Prepara primero el proyecto completo');
+const md5 = data => createHash('md5').update(data).digest('hex');
+const git = (...args) => execFileSync('git', ['-c', `safe.directory=${root.replaceAll('\\', '/').replace(/\/$/, '')}`, ...args], {
+  cwd: root, maxBuffer: 32 * 1024 * 1024,
+}).toString().split('\0').filter(Boolean);
+
+function write(relative, content) {
+  const output = path.join(destination, relative);
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  if (!fs.existsSync(output) || !fs.readFileSync(output).equals(content)) fs.writeFileSync(output, content);
+}
+
+// GDScript global names are scoped per Godot project. Map sources each had
+// their own namespaces. Preserve identifiers inside strings and node paths.
+const gdTokens = /"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#[^\r\n]*|[$%][A-Za-z_]\w*(?:\/[\w@-]+)*|[A-Za-z_]\w*/g;
+const textFiles = /\.(?:gd|tscn|tres|gdshader|gdshaderinc|json|import|material)$/i;
+const written = Object.assign(Object.create(null), scriptsOnly && !Array.isArray(previous) ? previous : {});
+function emit(relative, content) {
+  const bytes = Buffer.isBuffer(content) ? content : Buffer.from(content);
+  const fingerprint = createHash('sha256').update(bytes).digest('hex');
+  if (previous[relative] !== fingerprint || !fs.existsSync(path.join(destination, relative))) write(relative, bytes);
+  written[relative] = fingerprint;
+}
+function emitBinary(relative, sourcePath) {
+  const info = fs.statSync(sourcePath);
+  const fingerprint = `binary:${info.size}:${info.mtimeMs}`;
+  const target = path.join(destination, relative);
+  const existing = fs.statSync(target, { throwIfNoEntry: false });
+  const unchanged = existing && (previous[relative] === fingerprint ||
+    (legacyFiles.has(relative) && existing.size === info.size && existing.mtimeMs >= info.mtimeMs));
+  if (!unchanged) {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(sourcePath, target);
+  }
+  written[relative] = fingerprint;
+}
+function relocate(data, prefix) {
+  return data.replaceAll('../godot-shared/', 'shared/')
+    .replace(/res:\/\/(?!\.\.|\.godot\/)/g, `res://${prefix}`);
+}
+
+function prepareImport(data, sourceData, file, prefix, base) {
+  const asset = file.slice(0, -'.import'.length);
+  const assetPath = 'res://' + asset;
+  const sourceHash = md5(assetPath);
+  const targetHash = md5('res://' + prefix + asset);
+  const sourceName = path.posix.basename(asset) + '-' + sourceHash;
+  const targetName = path.posix.basename(asset) + '-' + targetHash;
+  // Texture, font and audio imports are self-contained. Imported scenes can
+  // retain project paths, so only reuse their cache in the unrelocated map.
+  if (!prefix || /importer="(?:texture|font_data_dynamic|wav|ogg_vorbis|mp3|image)"/.test(sourceData)) {
+    const localCache = path.join(root, base, '.godot/imported');
+    const destCache = path.join(destination, '.godot/imported');
+    const marker = path.join(localCache, sourceName + '.md5');
+    const sourceAsset = path.join(root, base, asset);
+    if (fs.existsSync(sourceAsset) && fs.existsSync(marker) && !fs.existsSync(path.join(destCache, targetName + '.md5'))) {
+      const markerData = fs.readFileSync(marker, 'utf8');
+      const expectedHash = /^source_md5="([^"]+)"/m.exec(markerData)?.[1];
+      const files = [...new Set([...sourceData.matchAll(/res:\/\/\.godot\/imported\/([^"]+)"/g)].map(match => match[1]))];
+      if (expectedHash && files.length && files.every(name => name.startsWith(sourceName) && fs.existsSync(path.join(localCache, name))) &&
+          md5(fs.readFileSync(sourceAsset)) === expectedHash) {
+        fs.mkdirSync(destCache, { recursive: true });
+        for (const name of files) fs.copyFileSync(path.join(localCache, name), path.join(destCache, name.replace(sourceName, targetName)));
+        fs.copyFileSync(marker, path.join(destCache, targetName + '.md5'));
+      }
+    }
+  }
+  return data.replaceAll('/' + sourceName + '.', '/' + targetName + '.');
+}
+
+for (const [map, prefix] of maps) {
+  const base = `prototypes/godot-${map}/`;
+  const files = git('ls-files', '-z', '--', base).map(file => file.slice(base.length));
+  const classes = new Map();
+  if (prefix) {
+    for (const file of files.filter(name => name.endsWith('.gd'))) {
+      const source = fs.readFileSync(path.join(root, base, file), 'utf8');
+      const declaration = /^\s*class_name\s+(\w+)/m.exec(source);
+      if (declaration) classes.set(declaration[1], `Map_${map}_${declaration[1]}`);
+    }
+  }
+  for (const file of files) {
+    if (file === 'project.godot' || file.startsWith('addons/') || file.startsWith('.') ||
+        /(^|\/)(?:test_|capture_|audit_|verify_|benchmark_).*\.(?:gd|uid)$/.test(file) ||
+        (prefix && file.endsWith('.gd.uid'))) continue;
+    if (scriptsOnly && !file.endsWith('.gd')) continue;
+    const sourcePath = path.join(root, base, file);
+    if (!textFiles.test(file)) {
+      emitBinary(prefix + file, sourcePath);
+      continue;
+    }
+    const sourceData = fs.readFileSync(sourcePath, 'utf8');
+    let data = sourceData;
+    if (file.endsWith('.gd')) data = data.replace(gdTokens, token => classes.get(token) ?? token);
+    // Relocate anchored paths, retaining external tooling paths that leave res://.
+    data = relocate(data, prefix);
+    if (file.endsWith('.import')) {
+      data = prepareImport(data, sourceData, file, prefix, base);
+      if (prefix) data = data.replace(/^uid="uid:\/\/[^"]+"\r?\n/gm, '');
+    }
+    if (prefix && /\.(?:tscn|tres)$/.test(file)) data = data.replace(/ uid="uid:\/\/[^"]+"/g, '');
+    emit(prefix + file, data);
+  }
+  if (map !== 'pecio' && !scriptsOnly) {
+    const shared = 'prototypes/godot-shared/retreat_a1/';
+    for (const file of git('ls-files', '-z', '--', shared)) {
+      const source = fs.readFileSync(path.join(root, file));
+      emit(`${prefix}shared/retreat_a1/${path.basename(file)}`, relocate(source.toString('utf8'), prefix));
+    }
+  }
+}
+
+const integration = path.join(root, 'godot-table');
+for (const file of fs.readdirSync(integration)) {
+  emit(`table/${file}`, fs.readFileSync(path.join(integration, file)));
+}
+const adapters = Object.entries(os.networkInterfaces()).flatMap(([name, addresses]) =>
+  (addresses ?? []).filter(ip => ip.family === 'IPv4' && !ip.internal && !ip.address.startsWith('169.254.'))
+    .map(ip => ({ name, address: ip.address })));
+const address = process.env.DUNGEONS_TABLE_ADDRESS ||
+  adapters.find(ip => /wi-?fi|wlan|wireless/i.test(ip.name))?.address ||
+  adapters.find(ip => /ethernet/i.test(ip.name) && !/virtual|vethernet/i.test(ip.name))?.address ||
+  adapters[0]?.address || '127.0.0.1';
+const port = Number(process.env.DUNGEONS_TABLE_PORT || 47930);
+if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Puerto de mesa no válido');
+emit('table/network.json', JSON.stringify({ address, port }));
+try {
+  const { default: qr } = await import('qrcode');
+  emit('table/join-qr.png', await qr.toBuffer(`http://${address}:${port}`, { width: 230 }));
+} catch (error) {
+  if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
+}
+const baseProject = fs.readFileSync(path.join(root, 'prototypes/godot-retiro/project.godot'), 'utf8');
+emit('project.godot', baseProject
+  .replace(/^config\/name=.*$/m, 'config/name="Dungeons · Mesa Stormwreck"')
+  .replace(/^run\/main_scene=.*$/m, 'run/main_scene="res://table/boot.tscn"')
+  .replace(/^(SkillLoading=.*)$/m, '$1\nStormwreckTable="*res://table/table.gd"')
+  .replace(/^\[editor_plugins\][\s\S]*$/m, '[editor]\n\nimport/use_multiple_threads=false\n'));
+
+// Only files previously produced by this builder belong to this manifest.
+if (scriptsOnly && Array.isArray(previous)) {
+  // Preserve an older full manifest until the next complete assembly.
+  console.log(`Scripts actualizados en ${destination}`);
+  process.exit(0);
+}
+if (!scriptsOnly && fs.existsSync(manifest)) {
+  for (const file of Array.isArray(previous) ? previous : Object.keys(previous)) {
+    const absolute = path.resolve(destination, file);
+    if (!Object.hasOwn(written, file) && absolute.startsWith(destination + path.sep) && fs.existsSync(absolute)) fs.unlinkSync(absolute);
+  }
+}
+fs.writeFileSync(manifest, JSON.stringify(written));
+console.log(`Mesa Godot preparada en ${destination} (${Object.keys(written).length} archivos)`);

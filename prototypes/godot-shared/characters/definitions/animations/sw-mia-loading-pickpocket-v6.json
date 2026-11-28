@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "id": "sw-mia-loading-pickpocket-v6",
+  "name": "mia · pickpocket de carga · identidad v6",
+  "anatomy": "humanoid-dwarf",
+  "dependencies": [
+    "mia"
+  ],
+  "review": {
+    "visual": "internally reviewed: canonical identity and distinct phases; loading v7 integration pending native capture verification",
+    "userAcceptance": "pending",
+    "evidence": [],
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified"
+  },
+  "instructions": "Create draft, search reuse, complete source/style/scale fields, adopt only after validation. Technical success is not artistic acceptance.",
+  "kind": "animation",
+  "character": "mia",
+  "action": "retreat_loading_pickpocket",
+  "direction": "se",
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-pickpocket-v6/2fb195e4e61f/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-pickpocket-v6/2fb195e4e61f/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-pickpocket-v6/2fb195e4e61f/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-pickpocket-v6/2fb195e4e61f/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-pickpocket-v6/2fb195e4e61f/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-pickpocket-v6/2fb195e4e61f/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-pickpocket-v6/2fb195e4e61f/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-pickpocket-v6/2fb195e4e61f/08.webp"
+  ],
+  "fps": 1,
+  "loop": false,
+  "pivot": [
+    0.5,
+    0.8944591029023746
+  ],
+  "compatibility": {
+    "anatomies": [
+      "humanoid-dwarf"
+    ],
+    "equipment": false,
+    "overlays": false
+  },
+  "events": [],
+  "initialFrame": 0,
+  "transition": "preserve support pivot",
+  "referenceHeight": 282,
+  "reuseSearch": {
+    "required": true,
+    "command": "node scripts/character-pipeline.mjs reuse --query sw-mia-loading-pickpocket-v6"
+  },
+  "campaign": "stormwreck-isle",
+  "production": {
+    "stage": "defined-before-generation",
+    "method": "built-in image_gen, identity-preserve",
+    "originalIdentity": "campaigns/stormwreck-isle/public/art/characters/base-v1/mia/idle-01.png",
+    "prompt": "Identity-preserving production game sprites derived from the attached canonical character. The EXACT adult stocky dwarf cleric Mía: strong male dwarven face, blue eyes, red braided hair, HUGE red beard, chainmail and steel armour, white tabard with gold sun, brown boots, gold sun shield and mace. Do NOT remove beard, feminize, make taller or redesign armour. Shield and mace are deliberately secured on his back/belt when both hands work, not overlaid. Preserve chainmail, tabard and armour in every pose. Eight chronological STORY frames, hero LEFT and the SAME adult young brown-haired human traveler RIGHT in green waistcoat, beige sleeves, brown trousers and boots. 1 hero crouches near traveler pocket, traveler faces right unaware; 2 hero reaches into traveler side pocket with fingertips, 3 withdraws small brown purse discreetly, 4 shows stolen purse with mischievous satisfaction; 5 attempt goes wrong and traveler starts to turn, 6 traveler catches hero wrist gently, 7 hero looks surprised with open empty hands, 8 traveler looks suspicious and hero shrugs innocently. Same two identities and clothing in every frame. Real hand-pocket contact, no detached purse overlay, correct relative stature, grounded feet. Fixed southeast three-quarter view of hero facing RIGHT, exactly the canonical face, proportions, costume, palette and pixel-painted rendering of the reference, no redesign. A regular EXACT FOUR columns by TWO rows grid, eight complete isolated frames in reading order. ALL figures fully visible inside their cells with generous transparent safety margins. Constant body scale in all frames, shortened crouched silhouette is NOT a smaller person. Wide landscape sheet: each cell contains BOTH complete figures with transparent separation from other cells; hero always left, NPC always right. Real transparent background; no ground, shadows, labels, numbers, borders or text. High detail at native size, ideally 350+ pixels for standing human figure per cell. Do not use old loading-character designs.",
+    "equipmentState": "Shield and mace are deliberately secured on his back/belt when both hands work, not overlaid. Preserve chainmail, tabard and armour in every pose.",
+    "paired": true,
+    "heldPoseLibrary": true,
+    "minimumVisibleStandingPixels": 200,
+    "minimumDistinctFrames": 8,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-mia-loading-pickpocket-v6-2fb195e4e61f.png",
+    "originalSha256": "2fb195e4e61f3bc1f162ef5f5bf39d32b05381955f1f245c88cfa86aeac81f81",
+    "importReport": "output/stormwreck-motion-detail/sw-mia-loading-pickpocket-v6-2fb195e4e61f.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "minimumDistinctFrames": 8
+}
