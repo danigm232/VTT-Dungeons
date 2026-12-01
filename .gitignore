@@ -43,6 +43,8 @@ OneDrive_1_12-9-2026/
 /prototypes/godot-campamentos/.godot/
 !/prototypes/godot-shared/
 /prototypes/godot-shared/.godot/
+!/prototypes/godot-travel/
+/prototypes/godot-travel/.godot/
 /tmp_*.txt
 
 __pycache__/
