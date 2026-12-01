@@ -416,8 +416,10 @@ func _populate_segment_elements(route: TravelRoute, seg: TravelSegment, x0: floa
 		_spawn_prop(props_container, "camp_canvas_props.png", Vector2(camp_x, 588), Vector2(1.1, 1.1), 3)
 
 	if seg.biome_id == "tidal_coves" and not boat_mode:
-		_spawn_prop(cliffs_trees_container, "sea_arch.png", Vector2(lerpf(x0, x1, 0.62), 548), Vector2(1.35, 1.35), -8)
-		_spawn_prop(props_container, "cliff_waterfall.png", Vector2(lerpf(x0, x1, 0.28), 510), Vector2(1.1, 1.1), -6)
+		_spawn_prop(cliffs_trees_container, "sea_arch.png", Vector2(lerpf(x0, x1, 0.62), 558), Vector2(1.35, 1.35), -8)
+		var wf_x := lerpf(x0, x1, 0.28)
+		_spawn_prop(walk_path_container, "basalt_cliff_tall.png", Vector2(wf_x, 540), Vector2(1.25, 1.25), -9)
+		_spawn_prop(walk_path_container, "cliff_waterfall.png", Vector2(wf_x, 545), Vector2(1.05, 1.05), -7)
 
 	if seg.shared_location_id == TravelTypes.SHARED_HOT_SPRINGS_ID:
 		var hs_x := lerpf(x0, x1, 0.52)

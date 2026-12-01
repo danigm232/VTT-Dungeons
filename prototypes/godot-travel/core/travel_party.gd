@@ -103,6 +103,7 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 			"sprite": spr,
 			"glow": glow,
 			"hero_key": hero_key,
+			"target_h": target_h,
 			"base_scale": base_scale,
 			"phase": float(idx) * 1.37,
 			"order_idx": idx,
@@ -190,6 +191,12 @@ func _refresh_animations() -> void:
 			var total := sf.get_frame_count(desired)
 			if total > 0:
 				spr.frame = (cur_frame + int(info["order_idx"])) % total
+		var anim_scale := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, desired, float(info.get("target_h", 132.0)))
+		if not is_equal_approx(spr.scale.x, anim_scale):
+			spr.scale = Vector2(anim_scale, anim_scale)
+			var frame_tex := sf.get_frame_texture(desired, 0)
+			if frame_tex:
+				spr.offset = Vector2(0, -0.48 * float(frame_tex.get_height()))
 		var speed_scale := 1.0
 		if is_moving:
 			speed_scale = 1.25 if is_running else 0.92
