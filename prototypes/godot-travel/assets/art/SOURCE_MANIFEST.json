@@ -1,0 +1,525 @@
+{
+  "generator": "scripts/build-travel-2d-art.mjs",
+  "generatedAt": "2026-12-01",
+  "license": "CC0-1.0 / Proyecto Dungeons original",
+  "visualReference": "docs/design/TRAVEL_2D_VISUAL_REFERENCES_20261201.md",
+  "assets": [
+    {
+      "file": "island_ridge_far.png",
+      "width": 640,
+      "height": 180,
+      "bytes": 4193,
+      "sha256": "e515f041e9908a3c99dee8ef4cb705770dcf33bb63c97a4d7387ea0f04297be4",
+      "palette": [
+        "#495c73",
+        "#3c4e63",
+        "#2c3c4f"
+      ],
+      "inspiration": "Kingdom Two Crowns / Octopath Traveler distant volcanic coast",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "distant_archipelago.png",
+      "width": 640,
+      "height": 160,
+      "bytes": 1401,
+      "sha256": "153de050ff48b5e9033f360a4604065c829d9689231cda1f8c952d517b529b3f",
+      "palette": [
+        "#5e7288",
+        "#485b70",
+        "#364659"
+      ],
+      "inspiration": "Sea of Stars horizon sea stacks",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "clouds_strip.png",
+      "width": 640,
+      "height": 128,
+      "bytes": 3516,
+      "sha256": "807cee9fa2d7e0aa7e409f12c8e73e6b14f4c8869904c946fe65e04f95e76aac",
+      "palette": [
+        "#f4f1ea",
+        "#d9dee6",
+        "#aab7c8"
+      ],
+      "inspiration": "Sea of Stars / Octopath layered clouds",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "retiro_cloister.png",
+      "width": 360,
+      "height": 220,
+      "bytes": 6425,
+      "sha256": "bb641ccc42b4e43e183e331e865607ef706650f0bc17f24942be13e0306eb087",
+      "palette": [
+        "#e0c492",
+        "#c6a473",
+        "#a9543c",
+        "#373a42"
+      ],
+      "inspiration": "retiro-overview.png warm stone sanctuary & cliff terraces",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "retiro_pier.png",
+      "width": 300,
+      "height": 140,
+      "bytes": 2241,
+      "sha256": "2889eef419c65deb3649f24beb53a1b3a00942b212127aee276d304249f45c23",
+      "palette": [
+        "#7c573a",
+        "#5c3e28",
+        "#ffdf88",
+        "#bfa273"
+      ],
+      "inspiration": "retiro-pier-boat.png weathered wooden dock & lantern",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "retiro_waypost.png",
+      "width": 76,
+      "height": 100,
+      "bytes": 402,
+      "sha256": "c8352b4df9d6c15674144614d52cfc5ac81b2e66ea8abdf7bef548f5b382ff84",
+      "palette": [
+        "#8c6240",
+        "#634329",
+        "#ead9b8"
+      ],
+      "inspiration": "retiro-pleamar-low.png wooden directional sign",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "pine_tree_0.png",
+      "width": 144,
+      "height": 216,
+      "bytes": 2156,
+      "sha256": "0699624fa60c983aa25272c41f34524176e52e8f7b6957656185098d408fb34a",
+      "palette": [
+        "#547e4c",
+        "#3a5f38",
+        "#244127",
+        "#4e3424"
+      ],
+      "inspiration": "Eastward / retiro-pleamar-high coastal conifers (4 archetypes)",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "pine_tree_1.png",
+      "width": 144,
+      "height": 216,
+      "bytes": 2227,
+      "sha256": "d78065585213c13270858f0883b48ebb55faf86dc2793a650d09a14b824c0fd1",
+      "palette": [
+        "#547e4c",
+        "#3a5f38",
+        "#244127",
+        "#4e3424"
+      ],
+      "inspiration": "Eastward / retiro-pleamar-high coastal conifers (4 archetypes)",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "pine_tree_2.png",
+      "width": 144,
+      "height": 216,
+      "bytes": 2669,
+      "sha256": "5da87417065160080dcd0c2ad424656483212b6ea33aa185f3971465be482567",
+      "palette": [
+        "#547e4c",
+        "#3a5f38",
+        "#244127",
+        "#4e3424"
+      ],
+      "inspiration": "Eastward / retiro-pleamar-high coastal conifers (4 archetypes)",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "pine_tree_3.png",
+      "width": 144,
+      "height": 216,
+      "bytes": 2627,
+      "sha256": "c9bacc448f73ab8a025da193da38b5a64cce2c035d8971c0ec544ad7133138bd",
+      "palette": [
+        "#547e4c",
+        "#3a5f38",
+        "#244127",
+        "#4e3424"
+      ],
+      "inspiration": "Eastward / retiro-pleamar-high coastal conifers (4 archetypes)",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "fern_cluster.png",
+      "width": 88,
+      "height": 56,
+      "bytes": 399,
+      "sha256": "3bc906f4f451ab212ae12c8d618aed457c61d4c60d8c7fb7c4c6b51c4746cb3e",
+      "palette": [
+        "#719f59",
+        "#4b7740",
+        "#294927"
+      ],
+      "inspiration": "Coastal woodland undergrowth",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "coastal_shrub.png",
+      "width": 92,
+      "height": 64,
+      "bytes": 621,
+      "sha256": "1d16ad478d771b6605999689f01d96895c0d84aa60009779a66cb5dc310a02dc",
+      "palette": [
+        "#678c52",
+        "#45673b",
+        "#274126"
+      ],
+      "inspiration": "Cliff coastal brush",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "reeds_tuft.png",
+      "width": 64,
+      "height": 68,
+      "bytes": 507,
+      "sha256": "64e526b95911bb46de1c845ed95b30573cd0662aeb175ca11ea63ac7df95d58e",
+      "palette": [
+        "#8ea964",
+        "#5d7b41",
+        "#374f28"
+      ],
+      "inspiration": "Cove edge marsh grass & reeds",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "basalt_cliff_tall.png",
+      "width": 220,
+      "height": 260,
+      "bytes": 5829,
+      "sha256": "15b8f811dbb55d0cd2bd498d8dfe3156cc5a1f63d3abe7d185cc0b3ff4d28bdb",
+      "palette": [
+        "#5e646e",
+        "#444952",
+        "#2f333b",
+        "#5b7c47"
+      ],
+      "inspiration": "retiro-pleamar-low volcanic basalt rock wall",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "sea_arch.png",
+      "width": 260,
+      "height": 180,
+      "bytes": 3471,
+      "sha256": "293e8fdaf946bdcfb12ef249f1c603800caecc108b5cd863c924683c5b5176fc",
+      "palette": [
+        "#5a6069",
+        "#40454d",
+        "#2a2e35"
+      ],
+      "inspiration": "Stormwreck lower cove natural coastal sea arch",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "cliff_waterfall.png",
+      "width": 110,
+      "height": 240,
+      "bytes": 4812,
+      "sha256": "7ceb56946fba5a4316b75dcca89c57e2dce318fd007adf152f0bea9c2c26ce20",
+      "palette": [
+        "#e6f8ff",
+        "#8cdaf0",
+        "#3fa4c4",
+        "#32373f"
+      ],
+      "inspiration": "Coastal cliff spring cascade into coves",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "path_dirt_cliff.png",
+      "width": 512,
+      "height": 128,
+      "bytes": 4973,
+      "sha256": "0ffc90867d2a27ee48c605e640394440fad9fb4a4ae4b0f599b350a4d93a415a",
+      "palette": [
+        "#a97d4d",
+        "#8a6037",
+        "#6b4827",
+        "#4e341d"
+      ],
+      "inspiration": "Seamless non-repeating organic cliff/cove/stone ground band",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "path_sand_cove.png",
+      "width": 512,
+      "height": 128,
+      "bytes": 4988,
+      "sha256": "87cacdc21c8582cb92fd18be7c922ab7dccdbf78796510dea437275b6879a67c",
+      "palette": [
+        "#d4b180",
+        "#b48d5d",
+        "#8d6941",
+        "#664a2d"
+      ],
+      "inspiration": "Seamless non-repeating organic cliff/cove/stone ground band",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "path_rock_ledge.png",
+      "width": 512,
+      "height": 128,
+      "bytes": 4886,
+      "sha256": "81c384c3068ea686a4686a0f6ffad5121af75428f8442239a63c7c88f8fb3453",
+      "palette": [
+        "#717782",
+        "#565b66",
+        "#3e424b",
+        "#292c33"
+      ],
+      "inspiration": "Seamless non-repeating organic cliff/cove/stone ground band",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "rail_wooden.png",
+      "width": 180,
+      "height": 64,
+      "bytes": 368,
+      "sha256": "6584d36dd734ec50cf6df23b21fcf7f69287d125a1dceba4d3194f4f91dcafbf",
+      "palette": [
+        "#9c6e46",
+        "#734d2d",
+        "#4c321b"
+      ],
+      "inspiration": "retiro-pleamar-high wooden cliffside safety fence",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "pleamar_stairs_60m.png",
+      "width": 280,
+      "height": 260,
+      "bytes": 8558,
+      "sha256": "74b542efd83f392c691bea761948acd1e6bcf4efff1eaf4a45e491c779c93dc2",
+      "palette": [
+        "#595f68",
+        "#3f444d",
+        "#8c8273",
+        "#b99f72"
+      ],
+      "inspiration": "Adventure p.17 60m natural stone stairs down to Pleamar",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "pleamar_b1_cave.png",
+      "width": 340,
+      "height": 240,
+      "bytes": 12998,
+      "sha256": "e22ce2d2e7cd49843b4f67f19897d88791589e6f42ab049abd188c8f91fdb440",
+      "palette": [
+        "#4b515c",
+        "#21252c",
+        "#22848f",
+        "#58f0e4",
+        "#a27bf7"
+      ],
+      "inspiration": "Cuevas de pleamar - Dia.jpg & pleamar-coves-b1.png cave arch",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "hot_springs_pool.png",
+      "width": 280,
+      "height": 160,
+      "bytes": 7835,
+      "sha256": "13ca3fe953af53db04ddf1bde701f1bd45032b4e7a1e619cff848794df35ff47",
+      "palette": [
+        "#b8fff4",
+        "#4ae2d2",
+        "#1d9ba4",
+        "#383c44",
+        "#f38ee3"
+      ],
+      "inspiration": "Agitación aguas termales - Dia.jpg & PDF p.14",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "camp_canvas_props.png",
+      "width": 200,
+      "height": 150,
+      "bytes": 1538,
+      "sha256": "919dc484416dfb89cba003f5eb425cc8e6a48e45411ccbf203b28d06594f6bd8",
+      "palette": [
+        "#c8b08a",
+        "#9c8462",
+        "#ffdf80",
+        "#e05626"
+      ],
+      "inspiration": "camp-forest-pleamar.png roadside campsite awning & hearth",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "rowboat_hull.png",
+      "width": 176,
+      "height": 78,
+      "bytes": 691,
+      "sha256": "8f1890e13046481721f525627820b93e6f9d23d6bcf79b7d6c914eac407dafd3",
+      "palette": [
+        "#a97c52",
+        "#855a37",
+        "#5c3b21",
+        "#d5b181"
+      ],
+      "inspiration": "retiro-pier-boat.png sculpted wooden rowboat hull",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "rowboat_oar.png",
+      "width": 68,
+      "height": 24,
+      "bytes": 249,
+      "sha256": "f6e3889a70cc5fafa9166b1cfce6aa78aac1fd5a9d977ea06afaca73bedc9649",
+      "palette": [
+        "#c79f6d",
+        "#926942",
+        "#5b3d24"
+      ],
+      "inspiration": "Rowboat wooden oar",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "rowboat_lantern.png",
+      "width": 28,
+      "height": 38,
+      "bytes": 517,
+      "sha256": "aaec1071b3b0fc8bfded6b9fdd0a442491708c7c893ee09f72877cf6f9df0232",
+      "palette": [
+        "#ffe58c",
+        "#2c241d"
+      ],
+      "inspiration": "Bow lantern for dusk/night crossings",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "rowboat_wake.png",
+      "width": 148,
+      "height": 40,
+      "bytes": 1007,
+      "sha256": "b60c423a73d680116e4314059fa627a7e6bda794ce3fe5b13cc69aa998951fca",
+      "palette": [
+        "#e1f6ff"
+      ],
+      "inspiration": "Sea of Stars 2D boat wake foam",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "dragon_bones_reef.png",
+      "width": 320,
+      "height": 190,
+      "bytes": 4808,
+      "sha256": "36c776b6c4d3a80269d9b1295c9a737418b592a63fffcbff3bd8973890dc65b3",
+      "palette": [
+        "#efe4c4",
+        "#cbb788",
+        "#998359",
+        "#2c3138"
+      ],
+      "inspiration": "Adventure p.22 giant golden dragon bones over reef",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "wreck_debris_a.png",
+      "width": 128,
+      "height": 64,
+      "bytes": 346,
+      "sha256": "24a5cfb35fc1119be5f53c0bdcba3e3b9c6222a9fa9eddfe3ae3a7f264fbabdf",
+      "palette": [
+        "#75664b",
+        "#564b37"
+      ],
+      "inspiration": "Drifting wreck timber",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "wreck_debris_b.png",
+      "width": 128,
+      "height": 64,
+      "bytes": 479,
+      "sha256": "229aa3096e66a0f0b935da72e1a5b652e351f6b1b96c5b66b372c0c538479fd2",
+      "palette": [
+        "#75664b",
+        "#564b37"
+      ],
+      "inspiration": "Drifting wreck timber",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "compass_rose_wreck.png",
+      "width": 440,
+      "height": 280,
+      "bytes": 8089,
+      "sha256": "1eb354cadd30c3945462a9e5dedd27d0057311acdfcd13a5da12ddf17b4c77ff",
+      "palette": [
+        "#767a5e",
+        "#595c44",
+        "#dfd4b6",
+        "#543d2b"
+      ],
+      "inspiration": "pecio-compass-rose.png mossy oak deck, tattered sails, C1 shrouds & C9 stern breach",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "compass_rose_ghost_mist.png",
+      "width": 440,
+      "height": 280,
+      "bytes": 47287,
+      "sha256": "ff3de9b17729123f81a4f07caa858620c8bc29a8510f15128e80d17815cdbf26",
+      "palette": [
+        "#767a5e",
+        "#595c44",
+        "#dfd4b6",
+        "#543d2b"
+      ],
+      "inspiration": "pecio-compass-rose.png mossy oak deck, tattered sails, C1 shrouds & C9 stern breach",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "wildlife_gull.png",
+      "width": 44,
+      "height": 32,
+      "bytes": 234,
+      "sha256": "442f4e50d48aa4715005d8eb5abd4dac00bc06cfab91b3bf90a98109a7f3b31f",
+      "palette": [
+        "#ffffff",
+        "#ebb042"
+      ],
+      "inspiration": "Coastal sea gull",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "wildlife_crab.png",
+      "width": 28,
+      "height": 20,
+      "bytes": 140,
+      "sha256": "bc43f1a877b4b83800b13d1e964c5f48aac3472180c2e88e2c2ab5efb575df32",
+      "palette": [
+        "#cf4d38",
+        "#e86d54"
+      ],
+      "inspiration": "camp-coastal-refuge.png tiny red crabs",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    },
+    {
+      "file": "wildlife_firefly.png",
+      "width": 16,
+      "height": 16,
+      "bytes": 239,
+      "sha256": "3ae870fd7144da5132e1aef7c0c25db572c7a19f8313c5745559566a545fdee5",
+      "palette": [
+        "#a5fabe",
+        "#ffffff"
+      ],
+      "inspiration": "Dusk cliff/forest fireflies",
+      "license": "CC0-1.0 / Proyecto Dungeons"
+    }
+  ]
+}

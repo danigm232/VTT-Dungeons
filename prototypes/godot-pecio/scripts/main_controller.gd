@@ -115,7 +115,47 @@ func _ready() -> void:
 		if not FileAccess.file_exists("user://pecio-world-state.v1.cfg"):
 			vtt_ui._apply_harpy_world_presence(false, false)
 
+	_setup_pecio_travel_endpoints()
 	setup_view_mode()
+
+func _setup_pecio_travel_endpoints() -> void:
+	var spawns_root := find_child("SpawnPoints", true, false)
+	if spawns_root == null:
+		spawns_root = Node3D.new()
+		spawns_root.name = "SpawnPoints"
+		add_child(spawns_root)
+	for sp_def in [
+		{"id": "from_travel_c1", "pos": Vector3(2.2, 0.25, 4.8)},
+		{"id": "from_travel_c9", "pos": Vector3(-12.5, -3.2, 2.0)},
+	]:
+		if spawns_root.get_node_or_null("Spawn_" + sp_def["id"]) == null:
+			var sp := Marker3D.new()
+			sp.name = "Spawn_" + sp_def["id"]
+			sp.set_meta("spawn_id", sp_def["id"])
+			sp.position = sp_def["pos"]
+			spawns_root.add_child(sp)
+	if find_child("Exit_Back_Retiro_Boat", true, false) == null:
+		var mex := load("res://scripts/map_exit.gd").new()
+		mex.name = "Exit_Back_Retiro_Boat"
+		mex.exit_id = "back-retreat-boat"
+		mex.display_name = "Volver en Bote al Retiro"
+		mex.destination_label = "El Retiro del Dragón — Embarcadero"
+		mex.target_scene_path = "res://scenes/main.tscn"
+		mex.target_spawn_id = "from_retreat_boat"
+		mex.entry_facing = "s"
+		mex.transition_mode = "boat"
+		mex.position = Vector3(14.5, 0.35, 11.2)
+		mex.sign_short_title = "Bote · Retiro"
+		mex.sign_subtitle = "Regresar remando"
+		add_child(mex)
+	var mt := get_node_or_null("/root/MapTransition")
+	if mt and mt.has_method("apply_pending_spawn") and not str(mt.get("pending_spawn_id")).is_empty():
+		var typed_party: Array[Node3D] = []
+		for p in party:
+			typed_party.append(p)
+		mt.call("apply_pending_spawn", self, typed_party, camera)
+		if vtt_ui and "world_state" in vtt_ui and vtt_ui.world_state and vtt_ui.world_state.harpy_state == "absent":
+			vtt_ui._apply_harpy_world_presence(false, false)
 
 func _spawn_canonical_pecio_creatures() -> void:
 	if not ship_vessel:

@@ -252,6 +252,12 @@ func begin_extra_transition(exit_node: Node, route_cfg: Dictionary, actor: Node 
 	if bool(route_cfg.get("requires_low_tide", false)) and is_low_tide_blocked():
 		notify_tide_blocked(exit_node)
 		return false
+	var tbl := get_node_or_null("/root/StormwreckTable")
+	if tbl != null and not bool(tbl.get("bypass_travel_2d")) and tbl.has_method("start_travel_route"):
+		var ext_eid := str(exit_node.get("exit_id"))
+		var route_id := "P3" if (ext_eid == "boat-pecio" or str(route_cfg.get("spawn_id", "")) == "from_pleamar_sea") else ""
+		if not route_id.is_empty():
+			return bool(tbl.call("start_travel_route", route_id, "outbound", {"exit_id": ext_eid, "spawn_id": str(route_cfg.get("spawn_id", "")), "actor": actor}))
 	var target_path := str(route_cfg.get("scene_path", ""))
 	if target_path.is_empty() or not ResourceLoader.exists(target_path):
 		push_warning("MapTransition: destino alternativo no encontrado: " + target_path)
@@ -293,6 +299,20 @@ func begin_transition(exit_node: Node, actor: Node = null) -> bool:
 	if str(exit_node.get("exit_id")) == "pleamar-low" and is_low_tide_blocked():
 		notify_tide_blocked(exit_node)
 		return false
+	var tbl_main := get_node_or_null("/root/StormwreckTable")
+	if tbl_main != null and not bool(tbl_main.get("bypass_travel_2d")) and tbl_main.has_method("start_travel_route"):
+		var eid := str(exit_node.get("exit_id"))
+		var map_routes := {
+			"pleamar-high": ["P1", "outbound"],
+			"back-pleamar-high": ["P1", "return"],
+			"pleamar-low": ["P2", "outbound"],
+			"back-pleamar-low": ["P2", "return"],
+			"back-pleamar-sea": ["P3", "return"],
+			"boat-pecio": ["R1", "outbound"],
+		}
+		if map_routes.has(eid):
+			var spec: Array = map_routes[eid]
+			return bool(tbl_main.call("start_travel_route", spec[0], spec[1], {"exit_id": eid, "spawn_id": exit_node.target_spawn_id, "actor": actor}))
 	if exit_node.target_scene_path.is_empty():
 		return false
 	if not ResourceLoader.exists(exit_node.target_scene_path):

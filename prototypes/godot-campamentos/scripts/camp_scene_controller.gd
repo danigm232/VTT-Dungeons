@@ -940,3 +940,9 @@ func switch_camp_scene(next_camp_id: String) -> void:
 		sl.load_map(target_path, dest_label, "camp_switch")
 	else:
 		get_tree().change_scene_to_file(target_path)
+
+func return_to_travel_journey() -> bool:
+	var tbl := get_node_or_null("/root/StormwreckTable")
+	if tbl != null and tbl.has_method("resume_travel_from_camp"):
+		return bool(tbl.call("resume_travel_from_camp"))
+	return false
