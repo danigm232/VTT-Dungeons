@@ -56,12 +56,8 @@ func _load_stream(rel: String) -> AudioStream:
 	if path.is_empty():
 		return null
 	var stream: AudioStream = null
-	if TravelResourceResolver.is_unified_table() and ResourceLoader.exists(path):
-		var loaded = ResourceLoader.load(path)
-		if loaded is AudioStream:
-			stream = loaded
-	else:
-		var abs := ProjectSettings.globalize_path(path)
+	var abs := ProjectSettings.globalize_path(path)
+	if FileAccess.file_exists(abs):
 		var low := abs.to_lower()
 		if low.ends_with(".mp3"):
 			stream = AudioStreamMP3.load_from_file(abs)
@@ -69,6 +65,10 @@ func _load_stream(rel: String) -> AudioStream:
 			stream = AudioStreamOggVorbis.load_from_file(abs)
 		elif low.ends_with(".wav"):
 			stream = AudioStreamWAV.load_from_file(abs)
+	elif TravelResourceResolver.is_unified_table() and ResourceLoader.exists(path):
+		var loaded = ResourceLoader.load(path)
+		if loaded is AudioStream:
+			stream = loaded
 	if stream != null:
 		stream_cache[rel] = stream
 	return stream

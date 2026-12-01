@@ -41,18 +41,18 @@ func _make_style() -> StyleBoxFlat:
 
 func _build_panel() -> void:
 	panel = PanelContainer.new()
-	panel.position = Vector2(1140, 56)
-	panel.custom_minimum_size = Vector2(440, 810)
+	panel.position = Vector2(1070, 56)
+	panel.custom_minimum_size = Vector2(510, 810)
 	panel.add_theme_stylebox_override("panel", _make_style())
 	add_child(panel)
 
 	scroll = ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(416, 788)
+	scroll.custom_minimum_size = Vector2(486, 788)
 	panel.add_child(scroll)
 
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	v.custom_minimum_size = Vector2(400, 0)
+	v.custom_minimum_size = Vector2(470, 0)
 	scroll.add_child(v)
 
 	var head := Label.new()
@@ -63,6 +63,7 @@ func _build_panel() -> void:
 	dm_notes_lbl = Label.new()
 	dm_notes_lbl.text = "Sin encuentro activo."
 	dm_notes_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	dm_notes_lbl.custom_minimum_size = Vector2(465, 0)
 	dm_notes_lbl.add_theme_color_override("font_color", Color("#ffd090"))
 	v.add_child(dm_notes_lbl)
 
@@ -135,6 +136,8 @@ func _build_panel() -> void:
 
 	var ev_sel_row := _hbox(v)
 	event_pick_opt = OptionButton.new()
+	event_pick_opt.custom_minimum_size = Vector2(360, 0)
+	event_pick_opt.clip_text = true
 	var defs := StormwreckEncounters.get_all_definitions()
 	for k in defs.keys():
 		event_pick_opt.add_item(String(defs[k]["title"]))
@@ -176,6 +179,8 @@ func _build_panel() -> void:
 
 	var prow := _hbox(v)
 	pecio_state_opt = OptionButton.new()
+	pecio_state_opt.custom_minimum_size = Vector2(315, 0)
+	pecio_state_opt.clip_text = true
 	for ps in TravelTypes.PECIO_NARRATIVE_STATES:
 		pecio_state_opt.add_item(ps)
 	prow.add_child(pecio_state_opt)
@@ -204,9 +209,11 @@ func _add_sec_label(parent: Control, txt: String) -> void:
 	l.add_theme_color_override("font_color", Color("#9ec4cf"))
 	parent.add_child(l)
 
-func _hbox(parent: Control) -> HBoxContainer:
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 4)
+func _hbox(parent: Control) -> Control:
+	var hb := HFlowContainer.new()
+	hb.add_theme_constant_override("h_separation", 4)
+	hb.add_theme_constant_override("v_separation", 4)
+	hb.custom_minimum_size = Vector2(465, 0)
 	parent.add_child(hb)
 	return hb
 

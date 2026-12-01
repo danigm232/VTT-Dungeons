@@ -135,19 +135,21 @@ func _setup_pecio_travel_endpoints() -> void:
 			sp.position = sp_def["pos"]
 			spawns_root.add_child(sp)
 	if find_child("Exit_Back_Retiro_Boat", true, false) == null:
-		var mex := load("res://scripts/map_exit.gd").new()
-		mex.name = "Exit_Back_Retiro_Boat"
-		mex.exit_id = "back-retreat-boat"
-		mex.display_name = "Volver en Bote al Retiro"
-		mex.destination_label = "El Retiro del Dragón — Embarcadero"
-		mex.target_scene_path = "res://scenes/main.tscn"
-		mex.target_spawn_id = "from_retreat_boat"
-		mex.entry_facing = "s"
-		mex.transition_mode = "boat"
-		mex.position = Vector3(14.5, 0.35, 11.2)
-		mex.sign_short_title = "Bote · Retiro"
-		mex.sign_subtitle = "Regresar remando"
-		add_child(mex)
+		var mex_script := load("res://scripts/map_exit.gd") as GDScript
+		var mex = mex_script.new() if mex_script != null else null
+		if mex != null:
+			mex.name = "Exit_Back_Retiro_Boat"
+			mex.exit_id = "back-retreat-boat"
+			mex.display_name = "Volver en Bote al Retiro"
+			mex.destination_label = "El Retiro del Dragón — Embarcadero"
+			mex.target_scene_path = "res://scenes/main.tscn"
+			mex.target_spawn_id = "from_retreat_boat"
+			mex.entry_facing = "s"
+			mex.transition_mode = "boat"
+			mex.position = Vector3(14.5, 0.35, 11.2)
+			mex.sign_short_title = "Bote · Retiro"
+			mex.sign_subtitle = "Regresar remando"
+			add_child(mex)
 	var mt := get_node_or_null("/root/MapTransition")
 	if mt and mt.has_method("apply_pending_spawn") and not str(mt.get("pending_spawn_id")).is_empty():
 		var typed_party: Array[Node3D] = []

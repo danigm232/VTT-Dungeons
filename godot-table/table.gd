@@ -188,6 +188,8 @@ func complete_travel_arrival(target_info: Dictionary, snapshot: Dictionary = {})
 	switch_map(target_map)
 
 func get_travel_lan_snapshot() -> Dictionary:
+	if scene_id == "travel" and is_instance_valid(active_map) and active_map.has_method("export_snapshot"):
+		_last_travel_snapshot = active_map.call("export_snapshot")
 	return _last_travel_snapshot.duplicate(true)
 
 func apply_travel_dm_command(cmd: Dictionary) -> Dictionary:

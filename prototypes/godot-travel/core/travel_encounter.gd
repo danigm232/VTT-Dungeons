@@ -116,9 +116,21 @@ func _spawn_event_creatures(creature_specs: Array, anchor: Vector2, facing_dir: 
 		for i in range(cnt):
 			var holder := Node2D.new()
 			var bx := anchor.x + sign_dir * (210.0 + float(offset_idx) * 58.0)
-			var by := TravelEnvironment.PATH_Y + (-18.0 + float((offset_idx % 3) * 18))
+			var by := TravelEnvironment.PATH_Y + (2.0 + float((offset_idx % 3) * 11.0))
 			holder.position = Vector2(bx, by)
 			holder.z_index = int(20 + by - TravelEnvironment.PATH_Y)
+
+			var shadow := Polygon2D.new()
+			var pts := PackedVector2Array()
+			var rx := clampf(target_h * 0.26, 18.0, 52.0)
+			var ry := rx * 0.30
+			for si in range(14):
+				var ang := float(si) * TAU / 14.0
+				pts.append(Vector2(cos(ang) * rx, sin(ang) * ry + 2.0))
+			shadow.polygon = pts
+			shadow.color = Color(0.03, 0.04, 0.07, 0.42 if not bool(spec.get("hidden_initially", false)) else 0.16)
+			shadow.z_index = -1
+			holder.add_child(shadow)
 
 			var spr := AnimatedSprite2D.new()
 			spr.sprite_frames = sf

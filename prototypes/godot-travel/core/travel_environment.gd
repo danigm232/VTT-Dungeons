@@ -332,6 +332,7 @@ func build_scenery_for_route(route: TravelRoute, px_per_km: float, persistence: 
 func _build_continuous_land_strip(route: TravelRoute, px_per_km: float) -> void:
 	var acc_km := 0.0
 	var total_segs := route.segments.size()
+	var prev_tex_name := ""
 	for s_idx in range(total_segs):
 		var seg := route.segments[s_idx]
 		var start_x := acc_km * px_per_km - (1280.0 if s_idx == 0 else 0.0)
@@ -341,17 +342,31 @@ func _build_continuous_land_strip(route: TravelRoute, px_per_km: float) -> void:
 			path_tex_name = "path_sand_cove.png"
 		elif seg.biome_id == "high_basalt_cliffs" and seg.index_in_route >= 2:
 			path_tex_name = "path_rock_ledge.png"
+		var draw_start_x := start_x
+		var draw_width := width_px
+		if s_idx > 0 and path_tex_name != prev_tex_name:
+			draw_start_x -= 36.0
+			draw_width += 36.0
 		var tex := _load_art(path_tex_name)
 		if tex:
-			var tiles := maxi(1, int(ceil(width_px / 512.0)))
+			var tiles := maxi(1, int(ceil(draw_width / 512.0)))
 			for i in range(tiles):
 				var sp := Sprite2D.new()
 				sp.texture = tex
 				sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 				sp.centered = false
-				sp.position = Vector2(start_x + float(i) * 512.0, PATH_Y - 26.0)
+				sp.position = Vector2(draw_start_x + float(i) * 512.0, PATH_Y - 26.0)
 				sp.scale = Vector2(1.02, 2.55)
 				walk_path_container.add_child(sp)
+		if s_idx > 0 and prev_tex_name != "" and path_tex_name != prev_tex_name:
+			for j in range(3):
+				var blend_tex := "fern_cluster.png" if j % 2 == 0 else "coastal_shrub.png"
+				var bx := start_x + (-22.0 + float(j) * 18.0)
+				var by := PATH_Y + (14.0 + float(j) * 24.0)
+				var bsp := _spawn_prop(props_container, blend_tex, Vector2(bx, by), Vector2(0.75 + float(j) * 0.12, 0.75 + float(j) * 0.12), -1)
+				if bsp:
+					bsp.modulate.a = 0.90
+		prev_tex_name = path_tex_name
 		acc_km += seg.km
 
 func _build_continuous_boat_harbor_and_sea(route: TravelRoute, px_per_km: float) -> void:

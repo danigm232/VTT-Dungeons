@@ -340,6 +340,7 @@ func request_camp_detour() -> bool:
 
 func export_snapshot() -> Dictionary:
 	var seg := progress.current_segment
+	_last_eval_tide = tide.evaluate(clock, seg)
 	return {
 		"route_id": route.id if route else "",
 		"route_name": route.display_name if route else "",
