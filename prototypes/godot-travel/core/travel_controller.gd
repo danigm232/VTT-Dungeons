@@ -27,10 +27,10 @@ var presentation := TravelPresentation.new()
 
 var party_node: TravelParty = null
 var vehicle_node: Node2D = null
-var audio_node: Node = null
-var encounter_ctrl: RefCounted = null
-var ui_node: Control = null
-var dm_panel: Node = null
+var audio_node: TravelAudio = null
+var encounter_ctrl: TravelEncounter = null
+var ui_node: TravelUI = null
+var dm_panel: TravelDMController = null
 
 var initialized: bool = false
 var _emit_accum: float = 0.0
@@ -74,6 +74,38 @@ func _ensure_party_node() -> void:
 			environment.actors_slot.add_child(vehicle_node)
 		else:
 			add_child(vehicle_node)
+	if audio_node == null or not is_instance_valid(audio_node):
+		audio_node = TravelAudio.new()
+		audio_node.name = "TravelAudio"
+		add_child(audio_node)
+	if encounter_ctrl == null:
+		encounter_ctrl = TravelEncounter.new()
+		if environment and environment.actors_slot:
+			encounter_ctrl.attach_world_slot(environment.actors_slot)
+	if ui_node == null or not is_instance_valid(ui_node):
+		ui_node = TravelUI.new()
+		ui_node.name = "TravelUI"
+		ui_node.bind_controller(self)
+		add_child(ui_node)
+		ui_node.player_action_selected.connect(func(aid: String):
+			if encounter_ctrl:
+				var out := encounter_ctrl.resolve_action(self, aid)
+				if encounter_ctrl.is_active():
+					encounter_ctrl.active_event["last_outcome_summary"] = String(out.get("summary", ""))
+				emit_snapshot()
+		)
+		ui_node.tide_choice_selected.connect(func(cid: String):
+			execute_tide_tactical_choice(cid)
+		)
+		ui_node.dm_toggle_requested.connect(func():
+			if dm_panel:
+				dm_panel.toggle_panel()
+		)
+	if dm_panel == null or not is_instance_valid(dm_panel):
+		dm_panel = TravelDMController.new()
+		dm_panel.name = "TravelDMController"
+		dm_panel.bind_controller(self)
+		add_child(dm_panel)
 
 func _connect_subsystems() -> void:
 	if not progress.segment_changed.is_connected(_on_segment_changed):
@@ -330,8 +362,91 @@ func export_snapshot() -> Dictionary:
 		"rules": rules.to_dict(),
 		"progress": progress.to_dict(),
 		"presentation": presentation.get_current_caption_bundle(),
+		"active_event": encounter_ctrl.active_event.duplicate(true) if (encounter_ctrl and encounter_ctrl.is_active()) else {},
 		"world_state": persistence.to_dict(),
 	}
 
 func emit_snapshot() -> void:
-	state_changed.emit(export_snapshot())
+	var snap := export_snapshot()
+	if ui_node and ui_node.has_method("update_from_snapshot"):
+		ui_node.update_from_snapshot(snap)
+	if dm_panel and dm_panel.has_method("update_from_snapshot"):
+		dm_panel.update_from_snapshot(snap)
+	state_changed.emit(snap)
+
+func apply_dm_command(cmd: Dictionary) -> Dictionary:
+	var act := String(cmd.get("action", ""))
+	match act:
+		"toggle_pause":
+			progress.paused = not progress.paused
+		"set_speed":
+			progress.playback_speed = clampf(float(cmd.get("value", 1.0)), 0.25, 8.0)
+			progress.paused = false
+		"advance_minutes":
+			var dt_min := float(cmd.get("value", 15.0))
+			var step := progress.advance_game_minutes(dt_min, rules.get_effective_speed_multiplier(route.transport_mode, weather.current_kind))
+			clock.advance_game_minutes(float(step.get("game_minutes_delta", dt_min)))
+			rules.tick_travel_minutes(float(step.get("game_minutes_delta", dt_min)))
+		"reverse":
+			progress.reverse_direction()
+		"summarize_segment":
+			var sstep := progress.summarize_current_segment(1.0)
+			clock.advance_game_minutes(float(sstep.get("game_minutes_delta", 10.0)))
+		"set_pace":
+			rules.pace = TravelTypes.pace_from_string(String(cmd.get("value", "normal")))
+		"toggle_torch":
+			if rules.active_torches > 0:
+				rules.extinguish_torches()
+			else:
+				rules.light_torch(1, 60.0)
+		"short_rest":
+			rules.perform_short_rest(clock)
+		"long_rest":
+			rules.perform_long_rest(clock)
+		"camp_detour":
+			if not request_camp_detour():
+				return {"ok": false, "reason": "no_camp_in_segment"}
+		"rotate_vanguard":
+			if rules.marching_order.size() >= 2:
+				var last_id := String(rules.marching_order[rules.marching_order.size() - 1]["id"])
+				rules.move_member_slot(last_id, 0)
+				if party_node:
+					party_node.reorder_from_rules(rules.marching_order)
+		"complete_arrival":
+			if route:
+				_on_progress_arrived(route.get_target_for_direction(progress.direction))
+		"set_dice_mode":
+			rules.dice_mode = TravelTypes.DiceMode.PHYSICAL_MANUAL if String(cmd.get("value", "digital")) == "physical" else TravelTypes.DiceMode.DIGITAL_SEEDED
+		"push_physical_die":
+			rules.push_physical_die(int(cmd.get("value", 15)))
+		"set_hour":
+			clock.set_clock(int(float(cmd.get("value", 12.0)) * 3600.0), clock.day_count)
+		"set_weather":
+			weather.set_weather(String(cmd.get("value", "clear")), true)
+			if audio_node:
+				audio_node.sync_segment(progress.current_segment, weather, clock)
+		"set_tide":
+			tide.set_manual_override(String(cmd.get("value", "auto")))
+			_last_eval_tide = tide.evaluate(clock, progress.current_segment)
+		"trigger_event":
+			if encounter_ctrl:
+				encounter_ctrl.trigger_event(self, String(cmd.get("value", "")))
+		"resolve_event":
+			if encounter_ctrl:
+				var o := encounter_ctrl.resolve_action(self, String(cmd.get("value", "")), int(cmd.get("physical_roll", -1)))
+				emit_snapshot()
+				return o
+		"trigger_cinematic":
+			presentation.trigger_cinematic(String(cmd.get("value", "")), true)
+		"set_rowboat_location":
+			persistence.set_rowboat_location(String(cmd.get("value", "retiro_pier")))
+		"set_pecio_state":
+			persistence.set_pecio_narrative_state(String(cmd.get("value", "discovered_intact")), clock.day_count)
+			if route and route.id == "R1":
+				environment.build_scenery_for_route(route, PX_PER_KM, persistence)
+		"set_pecio_entry":
+			persistence.pecio_state["entry_choice"] = String(cmd.get("value", "c1_shrouds"))
+		_:
+			return {"ok": false, "reason": "unknown_action"}
+	emit_snapshot()
+	return {"ok": true, "action": act}

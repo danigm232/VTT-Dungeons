@@ -56,16 +56,16 @@ static func resolve_character_dir(folder_name: String) -> String:
 	return ""
 
 static func resolve_ui_font(font_filename: String) -> Font:
-	var candidates := [
-		_RES_SCHEME + "assets/ui/fonts/" + font_filename,
-		"res://../godot-retiro/assets/ui/fonts/" + font_filename,
+	var table_res := _RES_SCHEME + "assets/ui/fonts/" + font_filename
+	if is_unified_table() and ResourceLoader.exists(table_res):
+		var res = ResourceLoader.load(table_res)
+		if res is Font:
+			return res
+	var abs_candidates := [
+		ProjectSettings.globalize_path(table_res),
+		ProjectSettings.globalize_path("res://../godot-retiro/assets/ui/fonts/" + font_filename),
 	]
-	for c in candidates:
-		if ResourceLoader.exists(c):
-			var res = ResourceLoader.load(c)
-			if res is Font:
-				return res
-		var abs := ProjectSettings.globalize_path(c)
+	for abs in abs_candidates:
 		if FileAccess.file_exists(abs):
 			var ff := FontFile.new()
 			if ff.load_dynamic_font(abs) == OK:
@@ -77,20 +77,19 @@ static func resolve_audio_path(audio_rel: String) -> String:
 	var key := "aud:" + clean
 	if _cache.has(key):
 		return _cache[key]
-	var candidates := [
-		_RES_SCHEME + "campamentos/assets/audio/" + clean,
+	if is_unified_table():
+		for c in [_RES_SCHEME + "campamentos/assets/audio/" + clean, _RES_SCHEME + "pecio/assets/audio/" + clean, _RES_SCHEME + "assets/audio/" + clean]:
+			if ResourceLoader.exists(c):
+				_cache[key] = c
+				return c
+	var ext_candidates := [
 		"res://../godot-campamentos/assets/audio/" + clean,
-		_RES_SCHEME + "pecio/assets/audio/" + clean,
 		"res://../godot-pecio/assets/audio/" + clean,
-		_RES_SCHEME + "assets/audio/" + clean,
 		"res://../godot-retiro/assets/audio/" + clean,
 		"res://../../campaigns/stormwreck-isle/public/audio/" + clean,
 		"res://../campaigns/stormwreck-isle/public/audio/" + clean,
 	]
-	for c in candidates:
-		if ResourceLoader.exists(c) or FileAccess.file_exists(c):
-			_cache[key] = c
-			return c
+	for c in ext_candidates:
 		var abs := ProjectSettings.globalize_path(c)
 		if FileAccess.file_exists(abs):
 			_cache[key] = abs

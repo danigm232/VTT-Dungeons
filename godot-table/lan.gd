@@ -113,6 +113,24 @@ func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -
 		else:
 			_reply(socket, 200, jpg, "image/jpeg", "no-store")
 		return
+	if method == "GET" and clean_path == "/api/travel/state":
+		var snap: Dictionary = table.get_travel_lan_snapshot() if table.has_method("get_travel_lan_snapshot") else {}
+		var safe := snap.duplicate(true)
+		if safe.has("active_event") and typeof(safe["active_event"]) == TYPE_DICTIONARY:
+			var ev: Dictionary = safe["active_event"]
+			ev.erase("dm_notes")
+			ev.erase("ambush_stealth_total")
+			ev.erase("party_surprised")
+		_reply(socket, 200, {"ok": not safe.is_empty(), "travel": safe}, "application/json; charset=utf-8", "no-store")
+		return
+	if method == "POST" and clean_path == "/api/travel/dm":
+		var dm_payload: Variant = JSON.parse_string(body)
+		if not dm_payload is Dictionary:
+			_reply(socket, 400, {"error": "JSON inválido"})
+			return
+		var res: Dictionary = table.apply_travel_dm_command(dm_payload) if table.has_method("apply_travel_dm_command") else {"ok": false}
+		_reply(socket, 200 if bool(res.get("ok", false)) else 409, res)
+		return
 	if method != "POST" or clean_path != "/control":
 		_reply(socket, 404, {"error": "Ruta desconocida"})
 		return
