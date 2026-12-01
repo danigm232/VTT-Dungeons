@@ -3,7 +3,7 @@
 - **Responsable:** Antigravity
 - **Fecha:** 2026-12-01
 - **Rama / Worktree:** `feat/travel-2d-v3` en `c:\Users\User\Desktop\Dungeons\tmp\travel-2d-v2` (ramificada desde `feat/travel-2d-v2` `48dca8b4`)
-- **Estado:** EN CURSO
-- **Alcance:** Auditoría, correcciones técnicas críticas (`1.1–1.7`), matriz real de pruebas de integración (`Fase 2`), preparación artística y diagnóstico de flotación/escaleras sin reemplazo masivo (`Fase 3`), benchmark reproducible `1920x1080` Forward+ (`Fase 4`).
-- **Archivos bajo propiedad:** `prototypes/godot-travel/**`, `godot-table/table.gd`, `godot-table/lan.gd`, `godot-table/test_table.gd`, `scripts/build-travel-qa-report.mjs`, `docs/evidence/TRAVEL_2D_V3_BLOQUE1_20261201.md`.
-- **Exclusiones estrictas:** No tocar `c:\Users\User\Desktop\Dungeons` ni `tmp/skill-transition`, no activar Observatorio/Cementerio, no realizar reemplazo masivo de arte en Bloque 1, no commitear `output/`, `.godot/`, `data/` ni PDF comerciales.
+- **Estado:** CERRADA (Bloque 1/4 verificado técnicamente; Bloques 2–4 pendientes de siguiente fase)
+- **Alcance completado:** Auditoría P0–P3 (`Fase 0`), correcciones críticas `1.1–1.7` (`Fase 1`), matriz de pruebas reales `561/561 PASS` (`Fase 2`), preparación artística + baseline V2 preservada + inventario 36 PNG + diagnóstico flotación/escaleras (`Fase 3`), benchmark reproducible `1920×1080` Forward+ 8 escenarios (`Fase 4`).
+- **Evidencia:** [`docs/evidence/TRAVEL_2D_V3_BLOQUE1_20261201.md`](../../evidence/TRAVEL_2D_V3_BLOQUE1_20261201.md).
+- **Mantenimiento Nivel A:** Ejecutado (diff revisado, `runtime/godot-table` sincronizado, sin archivos temporales ni `output/` rastreados en Git).
