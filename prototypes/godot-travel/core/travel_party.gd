@@ -21,6 +21,23 @@ var wetness: float = 0.0
 var darkness: float = 0.0
 var rim_color: Color = Color(1.0, 0.92, 0.78, 0.35)
 var torch_time: float = 0.0
+static var _soft_glow_tex: Texture2D = null
+
+static func _get_soft_glow_tex() -> Texture2D:
+	if _soft_glow_tex != null:
+		return _soft_glow_tex
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(1.0, 0.74, 0.34, 0.48), Color(1.0, 0.56, 0.22, 0.16), Color(1.0, 0.45, 0.15, 0.0)])
+	grad.offsets = PackedFloat32Array([0.0, 0.48, 1.0])
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 128
+	gt.height = 128
+	_soft_glow_tex = gt
+	return _soft_glow_tex
 
 func rebuild_party(party_specs: Array[Dictionary]) -> void:
 	for child in get_children():
@@ -53,11 +70,12 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 		shadow.z_index = -1
 		root.add_child(shadow)
 
-		var glow := Polygon2D.new()
+		var glow := Sprite2D.new()
 		glow.name = "TorchHalo"
-		glow.polygon = _ellipse_points(92.0, 68.0)
-		glow.color = Color(1.0, 0.68, 0.28, 0.0)
-		glow.position = Vector2(10, -56)
+		glow.texture = _get_soft_glow_tex()
+		glow.scale = Vector2(1.65, 1.45)
+		glow.modulate = Color(1.0, 1.0, 1.0, 0.0)
+		glow.position = Vector2(8, -58)
 		glow.z_index = -1
 		root.add_child(glow)
 
@@ -181,14 +199,14 @@ func _process(dt: float) -> void:
 	torch_time += dt
 	for mid in actor_nodes:
 		var info: Dictionary = actor_nodes[mid]
-		var glow: Polygon2D = info["glow"]
+		var glow: Sprite2D = info["glow"]
 		var shadow: Polygon2D = info["shadow"]
 		var phase := float(info["phase"])
 		if torch_active or darkness > 0.35:
-			var flicker := 0.20 + 0.06 * sin(torch_time * 7.5 + phase)
-			glow.color = Color(1.0, 0.66, 0.25, flicker * (1.0 if torch_active else 0.45 * darkness))
+			var flicker := 0.82 + 0.18 * sin(torch_time * 7.5 + phase)
+			glow.modulate.a = flicker * (0.95 if torch_active else 0.45 * darkness)
 		else:
-			glow.color.a = 0.0
+			glow.modulate.a = 0.0
 		shadow.color.a = lerpf(0.42, 0.18, clampf(darkness, 0.0, 1.0))
 
 func _push_shader_params() -> void:

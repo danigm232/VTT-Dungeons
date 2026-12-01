@@ -331,9 +331,11 @@ func build_scenery_for_route(route: TravelRoute, px_per_km: float, persistence: 
 
 func _build_continuous_land_strip(route: TravelRoute, px_per_km: float) -> void:
 	var acc_km := 0.0
-	for seg in route.segments:
-		var start_x := acc_km * px_per_km
-		var width_px := seg.km * px_per_km
+	var total_segs := route.segments.size()
+	for s_idx in range(total_segs):
+		var seg := route.segments[s_idx]
+		var start_x := acc_km * px_per_km - (1280.0 if s_idx == 0 else 0.0)
+		var width_px := seg.km * px_per_km + (1280.0 if s_idx == 0 else 0.0) + (1280.0 if s_idx == total_segs - 1 else 0.0)
 		var path_tex_name := "path_dirt_cliff.png"
 		if route.id == "P2" or seg.biome_id in ["tidal_coves", "pleamar_cavern"]:
 			path_tex_name = "path_sand_cove.png"
@@ -347,8 +349,8 @@ func _build_continuous_land_strip(route: TravelRoute, px_per_km: float) -> void:
 				sp.texture = tex
 				sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 				sp.centered = false
-				sp.position = Vector2(start_x + float(i) * 512.0, PATH_Y - 12.0)
-				sp.scale = Vector2(1.02, 1.9)
+				sp.position = Vector2(start_x + float(i) * 512.0, PATH_Y - 26.0)
+				sp.scale = Vector2(1.02, 2.55)
 				walk_path_container.add_child(sp)
 		acc_km += seg.km
 
@@ -369,19 +371,20 @@ func _build_continuous_boat_harbor_and_sea(route: TravelRoute, px_per_km: float)
 func _populate_segment_elements(route: TravelRoute, seg: TravelSegment, x0: float, x1: float, persistence: TravelPersistence) -> void:
 	var span := x1 - x0
 	var seed_base := seg.id.hash()
-	# Background coastal cliffs on land or boat coast
+	# Background coastal cliffs anchored smoothly behind path horizon
 	if not boat_mode or route.id == "P3":
-		var cliff_count := maxi(2, int(span / 420.0))
+		var cliff_count := maxi(2, int(span / 460.0))
 		for i in range(cliff_count):
 			var cx := lerpf(x0 + 120.0, x1 - 120.0, (float(i) + 0.35) / float(cliff_count))
-			var sc := 1.15 + 0.35 * sin(float(seed_base + i) * 1.7)
-			var cliff := _spawn_prop(mid_landscape_container if boat_mode else cliffs_trees_container, "basalt_cliff_tall.png", Vector2(cx, 505.0 if not boat_mode else 460.0), Vector2(sc, sc), -18)
+			var sc := 1.25 + 0.30 * sin(float(seed_base + i) * 1.7)
+			var cliff := _spawn_prop(mid_landscape_container if boat_mode else cliffs_trees_container, "basalt_cliff_tall.png", Vector2(cx, 588.0 if not boat_mode else 490.0), Vector2(sc, sc), -18)
 			if cliff and i % 3 == 1:
 				cliff.modulate = Color(0.90, 0.93, 0.96)
 			if route.id == "P1" and i % 2 == 0 and not boat_mode:
-				_spawn_prop(walk_path_container, "rail_wooden.png", Vector2(cx, 668.0), Vector2(1.25, 1.25), 2)
+				# Safety rail perched along cliff-edge behind party (z_index -3 so heroes walk unobstructed in front)
+				_spawn_prop(walk_path_container, "rail_wooden.png", Vector2(cx, PATH_Y - 18.0), Vector2(1.22, 1.22), -3)
 
-	# 4 varied pine archetypes along coastal ridge / path edge (skip open northern sea R1.2-R1.4)
+	# 4 varied pine archetypes anchored solidly behind the path horizon (skip open northern sea R1.2-R1.4)
 	if seg.biome_id in ["retiro_cliffs", "high_basalt_cliffs", "tidal_coves", "hot_springs"]:
 		var tree_count := maxi(3, int(span / 260.0))
 		for t in range(tree_count):
@@ -389,7 +392,7 @@ func _populate_segment_elements(route: TravelRoute, seg: TravelSegment, x0: floa
 			var tx := lerpf(x0 + 90.0, x1 - 90.0, clampf(frac, 0.05, 0.95))
 			var arch: int = (t + absi(seed_base)) % 4
 			var sc := 0.92 + 0.32 * fmod(absf(cos(float(seed_base + t))), 1.0)
-			var pine := _spawn_prop(cliffs_trees_container, "pine_tree_%d.png" % arch, Vector2(tx, 545.0), Vector2(sc, sc), -12 + (t % 3), foliage_mat)
+			var pine := _spawn_prop(cliffs_trees_container, "pine_tree_%d.png" % arch, Vector2(tx, 585.0), Vector2(sc, sc), -12 + (t % 3), foliage_mat)
 			if pine and t % 4 == 0 and not boat_mode:
 				_spawn_prop(props_container, "fern_cluster.png", Vector2(tx + 46.0, 650.0), Vector2(0.95, 0.95), 4, foliage_mat)
 
@@ -405,8 +408,8 @@ func _populate_segment_elements(route: TravelRoute, seg: TravelSegment, x0: floa
 
 	# Route/segment specific canonical landmarks (NEVER mirrored!)
 	if seg.index_in_route == 0 and not boat_mode:
-		_spawn_prop(cliffs_trees_container, "retiro_cloister.png", Vector2(180, 480), Vector2(1.55, 1.55), -10)
-		_spawn_prop(props_container, "retiro_waypost.png", Vector2(360, 616), Vector2(1.15, 1.15), 5)
+		_spawn_prop(cliffs_trees_container, "retiro_cloister.png", Vector2(210, 520), Vector2(1.62, 1.62), -10)
+		_spawn_prop(props_container, "retiro_waypost.png", Vector2(360, 618), Vector2(1.18, 1.18), 5)
 
 	if not seg.allow_camp_id.is_empty():
 		var camp_x := lerpf(x0, x1, 0.42)
@@ -421,9 +424,9 @@ func _populate_segment_elements(route: TravelRoute, seg: TravelSegment, x0: floa
 		var hs_y := 590.0 if boat_mode else 622.0
 		_spawn_prop(props_container, "hot_springs_pool.png", Vector2(hs_x, hs_y), Vector2(1.35, 1.35), 2)
 
-	# P1.4 Pleamar cliff 60m stairs descent at end of P1
+	# P1.4 Pleamar cliff 60m stairs descent seated into path edge
 	if seg.id == "P1.4":
-		_spawn_prop(props_container, "pleamar_stairs_60m.png", Vector2(x1 - 240.0, 560.0), Vector2(1.45, 1.45), 6)
+		_spawn_prop(walk_path_container, "pleamar_stairs_60m.png", Vector2(x1 - 240.0, 566.0), Vector2(1.50, 1.50), -2)
 
 	# P2.4 or P3.4 Pleamar B1 sea cave entrance at destination
 	if seg.id in ["P2.4", "P3.4"]:
@@ -479,9 +482,11 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 	if ocean_rect:
 		var tide_shift_y := 0.0
 		if boat_mode:
-			tide_shift_y = HORIZON_Y + 95.0 - tide.water_height_norm * 24.0
+			tide_shift_y = HORIZON_Y + 70.0 - tide.water_height_norm * 24.0
+		elif seg and seg.tidal_risk:
+			tide_shift_y = HORIZON_Y + 95.0 - tide.water_height_norm * 58.0
 		else:
-			tide_shift_y = HORIZON_Y + 135.0 - tide.water_height_norm * 68.0
+			tide_shift_y = HORIZON_Y + 12.0
 		ocean_rect.position = Vector2(cam_pos.x - 1300.0, tide_shift_y)
 		_water_level_px = tide_shift_y
 

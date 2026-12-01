@@ -36,14 +36,14 @@
       "file": "clouds_strip.png",
       "width": 640,
       "height": 128,
-      "bytes": 3516,
-      "sha256": "807cee9fa2d7e0aa7e409f12c8e73e6b14f4c8869904c946fe65e04f95e76aac",
+      "bytes": 3045,
+      "sha256": "ad796505002bb13aa1c2189b723f6bbe6adcd2a53d20f9c227a77d6ce5e59342",
       "palette": [
-        "#f4f1ea",
-        "#d9dee6",
-        "#aab7c8"
+        "#f6f3ed",
+        "#dce3ec",
+        "#b0bed0"
       ],
-      "inspiration": "Sea of Stars / Octopath layered clouds",
+      "inspiration": "Sea of Stars / Octopath soft billowy layered clouds",
       "license": "CC0-1.0 / Proyecto Dungeons"
     },
     {
@@ -196,15 +196,15 @@
       "file": "basalt_cliff_tall.png",
       "width": 220,
       "height": 260,
-      "bytes": 5829,
-      "sha256": "15b8f811dbb55d0cd2bd498d8dfe3156cc5a1f63d3abe7d185cc0b3ff4d28bdb",
+      "bytes": 6282,
+      "sha256": "600c947bd252b3632553c70c24905a31efbe0115436382b63e2a5d86d4925680",
       "palette": [
         "#5e646e",
         "#444952",
         "#2f333b",
         "#5b7c47"
       ],
-      "inspiration": "retiro-pleamar-low volcanic basalt rock wall",
+      "inspiration": "retiro-pleamar-low volcanic basalt craggy bluff",
       "license": "CC0-1.0 / Proyecto Dungeons"
     },
     {
@@ -297,17 +297,17 @@
     },
     {
       "file": "pleamar_stairs_60m.png",
-      "width": 280,
+      "width": 320,
       "height": 260,
-      "bytes": 8558,
-      "sha256": "74b542efd83f392c691bea761948acd1e6bcf4efff1eaf4a45e491c779c93dc2",
+      "bytes": 7189,
+      "sha256": "c9175d5167026617b2fbc8bbecefc30238e7c4474a7a6d8f4f695d6a19f7e188",
       "palette": [
         "#595f68",
         "#3f444d",
-        "#8c8273",
-        "#b99f72"
+        "#a6967f",
+        "#587944"
       ],
-      "inspiration": "Adventure p.17 60m natural stone stairs down to Pleamar",
+      "inspiration": "Adventure p.17 sloped 60m natural rock stairway to Pleamar",
       "license": "CC0-1.0 / Proyecto Dungeons"
     },
     {

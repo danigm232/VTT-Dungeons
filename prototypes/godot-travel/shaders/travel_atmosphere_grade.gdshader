@@ -8,11 +8,12 @@ uniform float vignette_strength : hint_range(0.0, 0.6) = 0.20;
 uniform float letterbox_ratio : hint_range(0.0, 0.16) = 0.0;
 
 void fragment() {
-	// Subtle diagonal volumetric sunlight / mist shafts
-	float diag = UV.x * 0.85 - UV.y * 0.45;
-	float ray = max(0.0, sin(diag * 19.0 + TIME * 0.25)) * max(0.0, cos(diag * 7.0 - TIME * 0.15));
-	float upper_fade = (1.0 - smoothstep(0.1, 0.82, UV.y));
-	vec3 rays = vec3(1.0, 0.93, 0.78) * ray * god_rays_strength * upper_fade;
+	// Subtle soft volumetric sunlight shafts without harsh stripes
+	float diag = UV.x * 0.65 - UV.y * 0.35;
+	float ray = max(0.0, sin(diag * 9.0 + TIME * 0.22)) * max(0.0, cos(diag * 4.5 - TIME * 0.12));
+	ray = pow(ray, 1.6);
+	float upper_fade = (1.0 - smoothstep(0.08, 0.68, UV.y));
+	vec3 rays = vec3(1.0, 0.93, 0.78) * ray * god_rays_strength * 0.55 * upper_fade;
 
 	float horizon_mist = exp(-pow((UV.y - 0.58) * 3.4, 2.0)) * fog_veil;
 	vec3 out_col = mix(rays, fog_color.rgb, clamp(horizon_mist, 0.0, 0.65)) * grade_tint.rgb;

@@ -279,26 +279,28 @@ function saveAsset(filename, canvas, meta) {
 
 {
   const c = new PixelCanvas(640, 128);
-  const cream = hex('#f4f1ea');
-  const mid = hex('#d9dee6');
-  const shadow = hex('#aab7c8');
+  const cream = hex('#f6f3ed');
+  const mid = hex('#dce3ec');
+  const shadow = hex('#b0bed0');
   const clusters = [
-    [95, 62, 68, 22], [135, 52, 48, 20], [180, 66, 46, 16],
-    [350, 50, 72, 24], [395, 42, 46, 20], [440, 56, 52, 18],
-    [560, 72, 60, 18],
+    [95, 62, 68, 22], [135, 50, 48, 20], [180, 66, 46, 16],
+    [350, 50, 72, 24], [395, 40, 46, 20], [440, 56, 52, 18],
+    [560, 70, 60, 18],
   ];
   for (const [cx, cy, rx, ry] of clusters) {
-    c.fillEllipse(cx, cy, rx, ry, (x, y, _d, dx, dy) => {
+    c.fillEllipse(cx, cy, rx, ry, (x, y, d, _dx, dy) => {
       const n = fbm(x * 0.06, y * 0.08, 701, 2);
-      if (n < 0.28) return null;
-      const t = (dy + 1) * 0.45 + n * 0.25;
+      // Solid billowy core, wispy only near outer perimeter (zero holes!)
+      if (d > 0.70 + (n - 0.5) * 0.36) return null;
+      const t = (dy + 1) * 0.42 + d * 0.22;
       const base = bayerPick(x, y, t, [cream, mid, shadow]);
-      return [base[0], base[1], base[2], 215];
+      const edgeFade = d > 0.72 ? Math.round(215 * (1 - (d - 0.72) / 0.28)) : 225;
+      return [base[0], base[1], base[2], Math.max(0, Math.min(225, edgeFade))];
     });
   }
   saveAsset('clouds_strip.png', c, {
-    palette: ['#f4f1ea', '#d9dee6', '#aab7c8'],
-    inspiration: 'Sea of Stars / Octopath layered clouds',
+    palette: ['#f6f3ed', '#dce3ec', '#b0bed0'],
+    inspiration: 'Sea of Stars / Octopath soft billowy layered clouds',
   });
 }
 
@@ -526,26 +528,30 @@ buildPine(3, 0.4, true, true);   // Gnarled mossy ancient pine
 // 4. Cliffs, Basalt, Sea Arch, Waterfall, Paths, Railing
 // =========================================================
 {
+  // Sculpted natural basalt coastal headland (sloped craggy crest, no boxy top)
   const c = new PixelCanvas(220, 260);
   const rock = [hex('#5e646e'), hex('#444952'), hex('#2f333b'), hex('#1d2026')];
-  const moss = [hex('#5b7c47'), hex('#3d5732')];
-  for (let y = 14; y < 256; y++) {
-    const profile = 22 + Math.round(Math.sin(y * 0.04) * 14 + fbm(1.2, y * 0.05, 81) * 20);
-    const rightEdge = 198 - Math.round(Math.cos(y * 0.03) * 10 + fbm(4.5, y * 0.05, 82) * 18);
-    for (let x = profile; x < rightEdge; x++) {
-      const facet = fbm(x * 0.07, y * 0.04, 83, 3);
-      const col = (x % 22 < 2) ? 0.2 : 0.0;
-      const t = facet * 0.65 + ((x - profile) / Math.max(1, rightEdge - profile)) * 0.28 + col;
+  const moss = [hex('#5b7c47'), hex('#3d5732'), hex('#263921')];
+  for (let x = 10; x < 210; x++) {
+    const nx = (x - 110) / 100;
+    const peakShape = nx * nx * 62 + Math.sin(x * 0.05) * 14 + fbm(x * 0.05, 1.3, 81) * 26;
+    const topY = Math.round(16 + peakShape);
+    for (let y = topY; y < 258; y++) {
+      const slopeOut = Math.max(0, (1 - (y - topY) / 230)) * 20 * Math.abs(nx);
+      if (x < 12 + slopeOut || x > 208 - slopeOut) continue;
+      const facet = fbm(x * 0.07, y * 0.045, 83, 3);
+      const col = (x % 24 < 2) ? 0.16 : 0.0;
+      const t = facet * 0.65 + (nx * 0.16 + 0.16) + col;
       c.set(x, y, bayerPick(x, y, t, rock));
-      if (y < 42 + fbm(x * 0.1, 0.2, 85) * 18) {
-        c.set(x, y, bayerPick(x, y, (y - 14) / 40, moss));
+      if (y < topY + 14 + fbm(x * 0.12, 0.2, 85) * 10) {
+        c.set(x, y, bayerPick(x, y, (y - topY) / 22, moss));
       }
     }
   }
   c.addOutline(hex('#12151acc'));
   saveAsset('basalt_cliff_tall.png', c, {
     palette: ['#5e646e', '#444952', '#2f333b', '#5b7c47'],
-    inspiration: 'retiro-pleamar-low volcanic basalt rock wall',
+    inspiration: 'retiro-pleamar-low volcanic basalt craggy bluff',
   });
 }
 
@@ -647,33 +653,39 @@ buildSeamlessPath('path_rock_ledge.png', [hex('#717782'), hex('#565b66'), hex('#
 // 5. Pleamar 60m Stairs, B1 Cave Mouth, Aguas Termales, Camp Marker
 // =========================================================
 {
-  const c = new PixelCanvas(280, 260);
+  // Full ridge mountain with organic left shoulder & carved 60m stairs descending right
+  const c = new PixelCanvas(320, 260);
   const rock = [hex('#595f68'), hex('#3f444d'), hex('#292d35'), hex('#191c22')];
-  const step = [hex('#8c8273'), hex('#686055'), hex('#454039')];
-  // Steep dark cliff body
-  for (let y = 12; y < 252; y++) {
-    for (let x = 14; x < 266; x++) {
-      const n = fbm(x * 0.06, y * 0.06, 405, 3);
-      if (x < 24 + y * 0.25 && n > 0.35) c.set(x, y, bayerPick(x, y, n, rock));
-      else if (x >= 24 + y * 0.25) c.set(x, y, bayerPick(x, y, n * 0.75 + 0.15, rock));
+  const moss = [hex('#587944'), hex('#3a542f')];
+  const step = [hex('#a6967f'), hex('#7a6e5e'), hex('#51483d')];
+  for (let x = 12; x < 308; x++) {
+    const progress = (x - 12) / 296;
+    const ridgeTop = progress < 0.22
+      ? Math.round(135 - (progress / 0.22) * 108 + fbm(x * 0.06, 0.4, 405) * 10)
+      : Math.round(27 + ((progress - 0.22) / 0.78) * 176 + Math.sin(x * 0.05) * 6 + fbm(x * 0.06, 0.5, 405) * 10);
+    for (let y = ridgeTop; y < 256; y++) {
+      const n = fbm(x * 0.065, y * 0.06, 406, 3);
+      if (y < ridgeTop + 12 && progress < 0.82) {
+        c.set(x, y, bayerPick(x, y, (y - ridgeTop) / 12, moss));
+      } else {
+        c.set(x, y, bayerPick(x, y, n * 0.72 + ((y - ridgeTop) / 220) * 0.22, rock));
+      }
     }
   }
-  // Carved diagonal stairway steps descending 60m cliff
-  for (let s = 0; s < 20; s++) {
-    const sx = 28 + s * 10;
-    const sy = 26 + s * 11;
-    c.fillRect(sx, sy, 28, 8, step[0]);
-    c.fillRect(sx, sy + 8, 28, 4, step[2]);
-    // rope posts every 4 steps
-    if (s % 4 === 0) {
-      c.fillRect(sx + 2, sy - 16, 4, 18, hex('#6c4b30'));
+  for (let s = 0; s < 19; s++) {
+    const sx = 76 + s * 11;
+    const sy = 36 + s * 9;
+    c.fillRect(sx, sy, 22, 6, step[0]);
+    c.fillRect(sx, sy + 6, 22, 3, step[2]);
+    if (s % 3 === 0) {
+      c.fillRect(sx + 2, sy - 15, 4, 17, hex('#6c4b30'));
     }
   }
-  c.drawLine(30, 12, 220, 224, hex('#b99f72'), 2);
+  c.drawLine(78, 21, 282, 200, hex('#bda272'), 2);
   c.addOutline(hex('#111418cc'));
   saveAsset('pleamar_stairs_60m.png', c, {
-    palette: ['#595f68', '#3f444d', '#8c8273', '#b99f72'],
-    inspiration: 'Adventure p.17 60m natural stone stairs down to Pleamar',
+    palette: ['#595f68', '#3f444d', '#a6967f', '#587944'],
+    inspiration: 'Adventure p.17 sloped 60m natural rock stairway to Pleamar',
   });
 }
 

@@ -16,17 +16,20 @@ void fragment() {
 	vec2 px_uv = floor(UV * vec2(380.0, 110.0)) / vec2(380.0, 110.0);
 	vec3 water = mix(deep_color.rgb, shallow_color.rgb, smoothstep(0.0, 0.85, depth_t));
 
-	float w1 = sin(px_uv.x * 46.0 + TIME * (1.4 + choppiness * 2.2) + px_uv.y * 12.0);
-	float w2 = cos(px_uv.x * 84.0 - TIME * (1.9 + choppiness * 1.8) + px_uv.y * 24.0);
-	float crest = w1 * 0.55 + w2 * 0.45;
+	// Crisp horizontal wave bands inspired by Sea of Stars (avoid diagonal moire stripes)
+	float horizon_squeeze = mix(46.0, 18.0, depth_t);
+	float w1 = sin(px_uv.y * horizon_squeeze + TIME * (1.2 + choppiness * 1.8) + sin(px_uv.x * 24.0) * 0.8);
+	float w2 = cos(px_uv.x * 38.0 - TIME * (1.5 + choppiness * 1.4) + px_uv.y * 16.0);
+	float crest = w1 * 0.62 + w2 * 0.38;
 
-	float highlight_band = smoothstep(0.55 - choppiness * 0.25, 0.88, crest);
-	water = mix(water, shallow_color.rgb * 1.24, highlight_band * 0.48);
+	float highlight_band = smoothstep(0.58 - choppiness * 0.20, 0.90, crest);
+	water = mix(water, shallow_color.rgb * 1.24, highlight_band * 0.42);
 
-	// Specular sun/moon path across water
+	// Soft sun/moon sparkle broken across horizontal ripples
 	float sun_dist = abs(px_uv.x - horizon_sun_x);
-	float glitter = step(0.45, crest) * exp(-sun_dist * 9.5) * sun_glint;
-	water += vec3(1.0, 0.94, 0.78) * glitter * 0.48;
+	float glint_ripple = sin(px_uv.x * 110.0 + TIME * 2.4) * 0.5 + 0.5;
+	float glitter = smoothstep(0.68, 0.95, glint_ripple) * smoothstep(0.32, 0.88, crest) * exp(-sun_dist * 8.5) * sun_glint * (1.0 - depth_t * 0.55);
+	water += vec3(1.0, 0.93, 0.78) * glitter * 0.32;
 
 	// Shoreline / wave foam
 	float surf_line = smoothstep(0.84 - tide_height * 0.14, 0.98, depth_t + crest * 0.035);

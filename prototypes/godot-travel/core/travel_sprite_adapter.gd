@@ -9,16 +9,16 @@ static var _frames_manifest: Dictionary = {}
 static var _atlas_textures: Dictionary = {}
 static var _sprite_frames_cache: Dictionary = {}
 static var _character_heights: Dictionary = {
-	"cleric": 124.0,
-	"wizard": 134.0,
-	"rogue": 114.0,
-	"sw-fume-drake": 106.0,
-	"sw-kobold": 104.0,
-	"sw-winged-kobold": 118.0,
-	"sw-owlbear": 176.0,
-	"sw-ghoul": 132.0,
-	"harpy": 146.0,
-	"zombie": 130.0,
+	"cleric": 132.0,
+	"wizard": 142.0,
+	"rogue": 120.0,
+	"sw-fume-drake": 110.0,
+	"sw-kobold": 108.0,
+	"sw-winged-kobold": 122.0,
+	"sw-owlbear": 182.0,
+	"sw-ghoul": 136.0,
+	"harpy": 150.0,
+	"zombie": 134.0,
 }
 
 static func _get_manifest() -> Dictionary:
