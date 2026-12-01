@@ -13,6 +13,16 @@ const MAPS = {
 	"pecio": ["Pecio Rosa de los Vientos", "res://pecio/scenes/main.tscn"],
 	"travel": ["Viaje 2D · Isla Tempestades", "res://travel/scenes/travel_stage.tscn"],
 }
+const TRAVEL_MENU_ROUTES := [
+	{"id": "P1", "dir": "outbound", "label": "Viaje 2D · P1 Retiro → Pleamar (Acantilados)"},
+	{"id": "P1", "dir": "return",   "label": "Viaje 2D · P1 Pleamar → Retiro (Acantilados)"},
+	{"id": "P2", "dir": "outbound", "label": "Viaje 2D · P2 Retiro → Pleamar (Calas y marea)"},
+	{"id": "P2", "dir": "return",   "label": "Viaje 2D · P2 Pleamar → Retiro (Calas y marea)"},
+	{"id": "P3", "dir": "outbound", "label": "Viaje 2D · P3 Retiro → Pleamar (Bote)"},
+	{"id": "P3", "dir": "return",   "label": "Viaje 2D · P3 Pleamar → Retiro (Bote)"},
+	{"id": "R1", "dir": "outbound", "label": "Viaje 2D · R1 Retiro → Rosa de los Vientos (Bote)"},
+	{"id": "R1", "dir": "return",   "label": "Viaje 2D · R1 Rosa de los Vientos → Retiro (Bote)"},
+]
 const ACTORS = {"mia": "Mía", "mike": "Mike", "maria": "Trinity"}
 
 @onready var loader = get_node("/root/SkillLoading")
@@ -141,6 +151,10 @@ func start_travel_route(route_id: String, direction: String = "outbound", option
 		"resume_km": float(options.get("resume_km", -1.0)),
 		"options": options.duplicate(true),
 	}
+	if scene_id == "travel" and is_instance_valid(active_map) and active_map.has_method("setup_session") and not loader.map_pending and not loader.panel.visible:
+		active_map.call("setup_session", pending_travel_cfg)
+		_sync_projector_mode()
+		return true
 	return switch_map("travel")
 
 func resume_travel_from_camp() -> bool:
@@ -338,11 +352,23 @@ func _build_menu() -> void:
 	title.text = "Mesa Stormwreck · F6 minimiza"
 	box.add_child(title)
 	picker = OptionButton.new()
-	for entry in MAPS.values(): picker.add_item(entry[0])
+	for map_key in MAPS.keys():
+		picker.add_item(MAPS[map_key][0])
+		picker.set_item_metadata(picker.item_count - 1, {"kind": "map", "id": map_key})
+	for tr in TRAVEL_MENU_ROUTES:
+		picker.add_item(String(tr["label"]))
+		picker.set_item_metadata(picker.item_count - 1, {"kind": "travel", "route_id": tr["id"], "direction": tr["dir"]})
 	box.add_child(picker)
 	var travel := Button.new()
 	travel.text = "Viajar al mapa seleccionado"
-	travel.pressed.connect(func(): switch_map(MAPS.keys()[picker.selected]))
+	travel.pressed.connect(func():
+		var meta: Variant = picker.get_item_metadata(picker.selected)
+		if typeof(meta) == TYPE_DICTIONARY and String(meta.get("kind", "")) == "travel":
+			start_travel_route(String(meta.get("route_id", "P1")), String(meta.get("direction", "outbound")), {"dm_override": true, "source": "table_menu"})
+		else:
+			var map_id: String = str(meta.get("id", "retiro")) if typeof(meta) == TYPE_DICTIONARY else str(MAPS.keys()[picker.selected])
+			switch_map(map_id)
+	)
 	box.add_child(travel)
 	var projection := Button.new()
 	projection.text = "Abrir ventana de proyector"

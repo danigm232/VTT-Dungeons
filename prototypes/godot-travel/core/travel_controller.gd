@@ -175,7 +175,9 @@ func setup_session(cfg: Dictionary) -> void:
 	if cfg.has("clock_seconds"):
 		clock.set_clock(int(cfg["clock_seconds"]), int(cfg.get("day_count", 1)))
 	if cfg.has("weather"):
-		weather.set_weather(String(cfg["weather"]), true)
+		var wv = cfg["weather"]
+		var ws := TravelTypes.weather_to_string(int(wv)) if typeof(wv) == TYPE_INT else str(wv)
+		weather.set_weather(ws, true)
 	if cfg.has("tide_override"):
 		tide.set_manual_override(String(cfg["tide_override"]))
 	if cfg.has("actors") and typeof(cfg["actors"]) == TYPE_ARRAY:
@@ -390,6 +392,19 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 			rules.tick_travel_minutes(float(step.get("game_minutes_delta", dt_min)))
 		"reverse":
 			progress.reverse_direction()
+		"switch_route":
+			var rid := String(cmd.get("route_id", cmd.get("value", "P1")))
+			var rdir := String(cmd.get("direction", "outbound"))
+			var cfg := {
+				"route_id": rid,
+				"direction": rdir,
+				"clock_seconds": clock.clock_seconds,
+				"weather": TravelTypes.weather_to_string(weather.current_kind),
+				"world_state": persistence.to_dict(),
+				"options": {"dm_override": true, "source": "dm_panel"},
+			}
+			setup_session(cfg)
+			return {"ok": true, "route_id": rid, "direction": rdir}
 		"summarize_segment":
 			var sstep := progress.summarize_current_segment(1.0)
 			clock.advance_game_minutes(float(sstep.get("game_minutes_delta", 10.0)))

@@ -155,6 +155,18 @@ static func create_default_enemies(scene_ref: Variant = "") -> Array[Dictionary]
 		}
 	]
 
+static func get_campaign_travel_routes() -> Array[Dictionary]:
+	return [
+		{"id": "P1_out", "route_id": "P1", "direction": "outbound", "label": "Viaje 2D · P1 Retiro → Pleamar (Acantilados)"},
+		{"id": "P1_ret", "route_id": "P1", "direction": "return",   "label": "Viaje 2D · P1 Pleamar → Retiro (Acantilados)"},
+		{"id": "P2_out", "route_id": "P2", "direction": "outbound", "label": "Viaje 2D · P2 Retiro → Pleamar (Calas y marea)"},
+		{"id": "P2_ret", "route_id": "P2", "direction": "return",   "label": "Viaje 2D · P2 Pleamar → Retiro (Calas y marea)"},
+		{"id": "P3_out", "route_id": "P3", "direction": "outbound", "label": "Viaje 2D · P3 Retiro → Pleamar (Bote)"},
+		{"id": "P3_ret", "route_id": "P3", "direction": "return",   "label": "Viaje 2D · P3 Pleamar → Retiro (Bote)"},
+		{"id": "R1_out", "route_id": "R1", "direction": "outbound", "label": "Viaje 2D · R1 Retiro → Rosa de los Vientos (Bote)"},
+		{"id": "R1_ret", "route_id": "R1", "direction": "return",   "label": "Viaje 2D · R1 Rosa de los Vientos → Retiro (Bote)"},
+	]
+
 static func get_campaign_maps() -> Array[Dictionary]:
 	return [
 		{

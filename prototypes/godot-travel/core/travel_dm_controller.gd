@@ -68,7 +68,27 @@ func _build_panel() -> void:
 	v.add_child(dm_notes_lbl)
 
 	# 1. Playback & direction
-	_add_sec_label(v, "Flujo y Sentido")
+	_add_sec_label(v, "Flujo, Ruta y Sentido")
+	var rsel := _hbox(v)
+	var route_opt := OptionButton.new()
+	for rspec in [["P1", "P1 · Acantilados"], ["P2", "P2 · Calas"], ["P3", "P3 · Bote Pleamar"], ["R1", "R1 · Bote Pecio"]]:
+		route_opt.add_item(rspec[1])
+		route_opt.set_item_metadata(route_opt.item_count - 1, rspec[0])
+	rsel.add_child(route_opt)
+	var dir_opt := OptionButton.new()
+	dir_opt.add_item("Ida →")
+	dir_opt.set_item_metadata(0, "outbound")
+	dir_opt.add_item("Vuelta ←")
+	dir_opt.set_item_metadata(1, "return")
+	rsel.add_child(dir_opt)
+	var go_route := Button.new()
+	go_route.text = "Enviar"
+	go_route.pressed.connect(func():
+		var rid := String(route_opt.get_item_metadata(route_opt.selected))
+		var rdir := String(dir_opt.get_item_metadata(dir_opt.selected))
+		_send({"action": "switch_route", "route_id": rid, "direction": rdir})
+	)
+	rsel.add_child(go_route)
 	var row1 := _hbox(v)
 	_btn(row1, "Pausa/Seguir", {"action": "toggle_pause"})
 	_btn(row1, "Invertir Ida/Vuelta", {"action": "reverse"})
