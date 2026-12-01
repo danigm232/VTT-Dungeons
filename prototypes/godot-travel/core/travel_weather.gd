@@ -12,6 +12,7 @@ var rain_amount: float = 0.0
 var fog_density: float = 0.08
 var thunder_timer: float = 0.0
 var storm_flash: float = 0.0
+var _sim_minutes_accum: float = 0.0
 
 func set_weather(kind_or_str, instant: bool = false) -> void:
 	var kind: int = kind_or_str if typeof(kind_or_str) == TYPE_INT else TravelTypes.weather_from_string(String(kind_or_str))
@@ -20,6 +21,12 @@ func set_weather(kind_or_str, instant: bool = false) -> void:
 		current_kind = kind
 		_apply_targets(1.0)
 	weather_changed.emit(current_kind, intensity)
+
+func advance_minutes(game_minutes: float) -> void:
+	if game_minutes <= 0.0:
+		return
+	_sim_minutes_accum += game_minutes
+	update(clampf(game_minutes * 0.05, 0.02, 1.0))
 
 func update(dt: float) -> Dictionary:
 	if current_kind != target_kind:

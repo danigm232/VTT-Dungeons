@@ -7,6 +7,7 @@ extends CanvasLayer
 
 signal player_action_selected(action_id: String)
 signal tide_choice_selected(choice_id: String)
+signal actor_selected(actor_id: String)
 signal dm_toggle_requested()
 
 var title_font: Font
@@ -29,6 +30,8 @@ var cin_skip_btn: Button
 var event_panel: PanelContainer
 var ev_title_lbl: Label
 var ev_prompt_lbl: Label
+var ev_actor_row: HBoxContainer
+var ev_actor_opt: OptionButton
 var ev_result_lbl: Label
 var ev_buttons_box: VBoxContainer
 
@@ -39,7 +42,9 @@ var dm_btn: Button
 var _controller: Node = null
 var _hud_visible: bool = true
 var _last_event_id: String = ""
+var _last_actions_sig: String = ""
 var _last_tide_blocked_key: String = ""
+var _selected_actor_id: String = "cleric"
 
 func _ready() -> void:
 	layer = 10
@@ -196,6 +201,24 @@ func _build_ui() -> void:
 	_style_label(ev_prompt_lbl, 14, Color("#e2eaf2"), false)
 	ev_v.add_child(ev_prompt_lbl)
 
+	ev_actor_row = HBoxContainer.new()
+	ev_actor_row.add_theme_constant_override("separation", 8)
+	ev_v.add_child(ev_actor_row)
+
+	var actor_lbl := Label.new()
+	actor_lbl.text = "Personaje activo:"
+	_style_label(actor_lbl, 13, Color("#eadbc0"), false)
+	ev_actor_row.add_child(actor_lbl)
+
+	ev_actor_opt = OptionButton.new()
+	ev_actor_opt.custom_minimum_size = Vector2(260, 0)
+	ev_actor_opt.item_selected.connect(func(idx: int):
+		var aid := String(ev_actor_opt.get_item_metadata(idx))
+		_selected_actor_id = aid
+		actor_selected.emit(aid)
+	)
+	ev_actor_row.add_child(ev_actor_opt)
+
 	ev_result_lbl = Label.new()
 	ev_result_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_style_label(ev_result_lbl, 14, Color("#7ef0d6"), false)
@@ -266,6 +289,7 @@ func update_from_snapshot(snap: Dictionary) -> void:
 		cinematic_panel.visible = false
 
 	# Active Event or Tide hazard buttons (ONLY public player text, zero DM secrets!)
+	_sync_actor_dropdown(order, String(snap.get("active_actor_id", _selected_actor_id)))
 	var ev: Dictionary = snap.get("active_event", {})
 	var tide_opts: Array = snap.get("tide", {}).get("tactical_options", [])
 	var blocked_tide := bool(snap.get("tide", {}).get("blocked", false))
@@ -275,31 +299,60 @@ func update_from_snapshot(snap: Dictionary) -> void:
 		ev_title_lbl.text = String(ev.get("title", ""))
 		ev_prompt_lbl.text = String(ev.get("player_prompt", ""))
 		ev_result_lbl.text = String(ev.get("last_outcome_summary", ""))
-		if eid != _last_event_id:
+		var actions_arr: Array = ev.get("actions", [])
+		var sig := eid + "|" + JSON.stringify(actions_arr) + "|" + _selected_actor_id
+		if sig != _last_actions_sig:
 			_last_event_id = eid
-			_rebuild_action_buttons(ev.get("actions", []), false)
+			_last_actions_sig = sig
+			_rebuild_action_buttons(actions_arr, false)
 	elif blocked_tide or (not tide_opts.is_empty() and String(snap.get("route_id", "")) == "P2"):
 		event_panel.visible = true
-		var t_key := "%s_%s" % [String(snap.get("segment_id", "")), String(snap.get("tide", {}).get("label", ""))]
+		var t_key := "%s_%s_%s" % [String(snap.get("segment_id", "")), String(snap.get("tide", {}).get("label", "")), _selected_actor_id]
 		ev_title_lbl.text = "Marea en %s" % String(snap.get("segment_name", ""))
-		ev_prompt_lbl.text = "El agua avanza entre las rocas. Elige la maniobra táctica del grupo (sin muerte instantánea):"
-		ev_result_lbl.text = ""
+		ev_prompt_lbl.text = "El agua avanza entre las rocas. Elige personaje y maniobra táctica (sin muerte instantánea):"
+		ev_result_lbl.text = String(snap.get("last_tide_outcome", ""))
 		if t_key != _last_tide_blocked_key:
 			_last_tide_blocked_key = t_key
 			_last_event_id = ""
+			_last_actions_sig = ""
 			_rebuild_action_buttons(tide_opts, true)
 	else:
 		event_panel.visible = false
 		_last_event_id = ""
+		_last_actions_sig = ""
 		_last_tide_blocked_key = ""
+
+func _sync_actor_dropdown(order: Array, active_aid: String) -> void:
+	if not is_instance_valid(ev_actor_opt) or order.is_empty():
+		return
+	var desired_sig := ""
+	for m in order:
+		desired_sig += String(m.get("id", "")) + ":" + String(m.get("name", "")) + ";"
+	if ev_actor_opt.get_meta("sig", "") != desired_sig:
+		ev_actor_opt.set_meta("sig", desired_sig)
+		ev_actor_opt.clear()
+		for m in order:
+			var aid := String(m.get("id", ""))
+			ev_actor_opt.add_item("%s (%s)" % [String(m.get("name", aid)), String(m.get("role", ""))])
+			ev_actor_opt.set_item_metadata(ev_actor_opt.item_count - 1, aid)
+	if not active_aid.is_empty():
+		_selected_actor_id = active_aid
+	for i in range(ev_actor_opt.item_count):
+		if String(ev_actor_opt.get_item_metadata(i)) == _selected_actor_id:
+			if ev_actor_opt.selected != i:
+				ev_actor_opt.selected = i
+			break
 
 func _rebuild_action_buttons(actions: Array, is_tide: bool) -> void:
 	for ch in ev_buttons_box.get_children():
 		ch.queue_free()
 	for a in actions:
 		var aid := String(a.get("id", ""))
+		var is_dis := bool(a.get("disabled", false))
+		var reason := String(a.get("reason", ""))
 		var btn := Button.new()
-		btn.text = String(a.get("label", aid))
+		btn.text = String(a.get("label", aid)) + ((" · [" + reason + "]") if is_dis and not reason.is_empty() else "")
+		btn.disabled = is_dis
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.pressed.connect(func():
 			if is_tide:

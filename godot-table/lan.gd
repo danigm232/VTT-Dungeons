@@ -2,8 +2,18 @@ extends "res://loading/loading_http.gd"
 
 const LEASE_MS := 120000
 const DICE := [4, 6, 8, 10, 12, 20, 100]
+const ALLOWED_TRAVEL_DM_ACTIONS := [
+	"toggle_pause", "set_speed", "advance_minutes", "wait_minutes", "reverse",
+	"switch_route", "summarize_segment", "skip_to_next_event", "set_pace",
+	"set_active_actor", "tide_choice", "toggle_torch", "short_rest", "long_rest",
+	"camp_detour", "rotate_vanguard", "complete_arrival", "set_dice_mode",
+	"push_physical_die", "set_hour", "set_weather", "set_tide", "trigger_event",
+	"resolve_event", "resolve_combat", "trigger_cinematic", "set_rowboat_location",
+	"set_pecio_state", "set_pecio_entry",
+]
 var table: Node
 var seats := {}
+var dm_token := ""
 var address := "127.0.0.1"
 var baked_address := "127.0.0.1"
 var ip_mismatch := false
@@ -11,6 +21,8 @@ var version := 0
 
 func configure(owner: Node) -> void:
 	table = owner
+	if dm_token.is_empty():
+		dm_token = Crypto.new().generate_random_bytes(24).hex_encode()
 	var config: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://table/network.json"))
 	var selected_port := 47930
 	if config is Dictionary:
@@ -115,18 +127,21 @@ func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -
 		return
 	if method == "GET" and clean_path == "/api/travel/state":
 		var snap: Dictionary = table.get_travel_lan_snapshot() if table.has_method("get_travel_lan_snapshot") else {}
-		var safe := snap.duplicate(true)
-		if safe.has("active_event") and typeof(safe["active_event"]) == TYPE_DICTIONARY:
-			var ev: Dictionary = safe["active_event"]
-			ev.erase("dm_notes")
-			ev.erase("ambush_stealth_total")
-			ev.erase("party_surprised")
+		var safe := _sanitize_travel_snapshot(snap)
 		_reply(socket, 200, {"ok": not safe.is_empty(), "travel": safe}, "application/json; charset=utf-8", "no-store")
 		return
 	if method == "POST" and clean_path == "/api/travel/dm":
 		var dm_payload: Variant = JSON.parse_string(body)
 		if not dm_payload is Dictionary:
-			_reply(socket, 400, {"error": "JSON inválido"})
+			_reply(socket, 400, {"ok": false, "error": "JSON inválido"})
+			return
+		var supplied_dm := str(dm_payload.get("dm_token", dm_payload.get("token", "")))
+		if dm_token.is_empty() or supplied_dm != dm_token:
+			_reply(socket, 403, {"ok": false, "error": "Autorización de DM requerida"})
+			return
+		var act := str(dm_payload.get("action", "")).strip_edges()
+		if act.is_empty() or act not in ALLOWED_TRAVEL_DM_ACTIONS:
+			_reply(socket, 400, {"ok": false, "error": "Acción de viaje DM no permitida o malformada"})
 			return
 		var res: Dictionary = table.apply_travel_dm_command(dm_payload) if table.has_method("apply_travel_dm_command") else {"ok": false}
 		_reply(socket, 200 if bool(res.get("ok", false)) else 409, res)
@@ -216,6 +231,12 @@ func _command(event: String, seat: Dictionary, payload: Dictionary) -> String:
 		if int(sides) not in DICE or sides != int(sides) or value < 1 or value > sides or value != int(value):
 			return "Resultado fuera del dado seleccionado"
 		table.add_roll(seat.actor, int(sides), int(value))
+	elif event == "travel_action":
+		if not table.has_method("apply_travel_player_action"):
+			return "Acción de viaje no disponible"
+		var res: Dictionary = table.apply_travel_player_action(seat.actor, payload)
+		if not bool(res.get("ok", false)):
+			return str(res.get("error", "Acción de viaje rechazada"))
 	else:
 		var err: String = table.mobile.execute_command(table, seat.actor, event, payload)
 		if not err.is_empty():
@@ -267,6 +288,27 @@ func _expire_seats() -> void:
 func map_ready() -> void:
 	for seat in seats.values():
 		seat.seen = Time.get_ticks_msec()
+
+func _sanitize_travel_snapshot(snap: Dictionary) -> Dictionary:
+	if snap.is_empty():
+		return {}
+	var safe := snap.duplicate(true)
+	safe.erase("encounter_data")
+	if safe.has("active_event") and typeof(safe["active_event"]) == TYPE_DICTIONARY:
+		var ev: Dictionary = safe["active_event"]
+		ev.erase("dm_notes")
+		ev.erase("ambush_stealth_total")
+		ev.erase("party_surprised")
+		ev.erase("surprised_actor_ids")
+		ev.erase("party_best_pp")
+		if ev.has("actions") and typeof(ev["actions"]) == TYPE_ARRAY:
+			for a in ev["actions"]:
+				if typeof(a) == TYPE_DICTIONARY:
+					(a as Dictionary).erase("dc")
+	if safe.has("encounter") and typeof(safe["encounter"]) == TYPE_DICTIONARY:
+		var enc: Dictionary = safe["encounter"]
+		enc.erase("pending_combat")
+	return safe
 
 func _state(id: String) -> Dictionary:
 	var recent: Array = []

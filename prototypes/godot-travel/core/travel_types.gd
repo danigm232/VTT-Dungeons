@@ -35,6 +35,53 @@ const OFFICIAL_ENCOUNTERS := [
 	"enc_owlbear_skirmish",
 ]
 
+const COMBAT_OUTCOMES := [
+	"victory",
+	"defeat",
+	"flee",
+	"negotiated",
+	"surrender",
+	"inconclusive",
+]
+
+## Geographic vertical connections between P2 (coastal coves) and P1 (high cliffs).
+## Official PDF p. 17: natural stairs near Pleamar B1 climb ~60 m from cove level to cliff top.
+const P2_TO_P1_LINKS := {
+	"P2.2": {
+		"from_segment": "P2.2",
+		"to_route": "P1",
+		"to_segment": "P1.2",
+		"target_outbound_km": 2.8,
+		"elevation_m": 52,
+		"duration_minutes": 20.0,
+		"athletics_dc": 12,
+		"rope_dc": 8,
+		"label": "Grieta de las calas hacia la cornisa de pinos (P2.2 → P1.2 · +52 m)",
+	},
+	"P2.3": {
+		"from_segment": "P2.3",
+		"to_route": "P1",
+		"to_segment": "P1.3",
+		"target_outbound_km": 5.8,
+		"elevation_m": 60,
+		"duration_minutes": 25.0,
+		"athletics_dc": 13,
+		"rope_dc": 9,
+		"label": "Chimenea basáltica sobre aguas termales (P2.3 → P1.3 · +60 m)",
+	},
+	"P2.4": {
+		"from_segment": "P2.4",
+		"to_route": "P1",
+		"to_segment": "P1.4",
+		"target_outbound_km": 8.8,
+		"elevation_m": 60,
+		"duration_minutes": 15.0,
+		"athletics_dc": 11,
+		"rope_dc": 7,
+		"label": "Escaleras naturales cerca de B1 (P2.4 → P1.4 · +60 m)",
+	},
+}
+
 const CINEMATICS := [
 	"cin_retiro_departure",
 	"cin_cliffs_vista",
@@ -110,6 +157,36 @@ enum DiceMode {
 	DIGITAL_SEEDED,
 	PHYSICAL_MANUAL,
 }
+
+enum EncounterState {
+	NONE,
+	DETECTED,
+	ACTIVE,
+	COMBAT_DECISION,
+	SUSPENDED,
+	IN_COMBAT,
+	PENDING_DM,
+	RESOLVED,
+}
+
+static func encounter_state_to_string(st: int) -> String:
+	match st:
+		EncounterState.DETECTED:
+			return "detected"
+		EncounterState.ACTIVE:
+			return "active"
+		EncounterState.COMBAT_DECISION:
+			return "combat_decision"
+		EncounterState.SUSPENDED:
+			return "suspended"
+		EncounterState.IN_COMBAT:
+			return "in_combat"
+		EncounterState.PENDING_DM:
+			return "pending_dm"
+		EncounterState.RESOLVED:
+			return "resolved"
+		_:
+			return "none"
 
 static func direction_to_string(dir: int) -> String:
 	return "return" if dir == Direction.RETURN else "outbound"

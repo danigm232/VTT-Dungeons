@@ -8,7 +8,7 @@ extends RefCounted
 ## - 8 persistent narrative states of the Compass Rose shipwreck + Brastos tomb curse hook
 ## - Backward compatibility with legacy saves missing `schema_version` / `travel` fields
 
-const SCHEMA_VERSION := 2
+const SCHEMA_VERSION := 3
 const DEFAULT_USER_SAVE_PATH := "user://travel_2d_v2_state.json"
 
 var active_travel: Dictionary = {}
@@ -18,10 +18,11 @@ var rowboat_state: Dictionary = {
 	"route_id": "",
 	"condition": "seaworthy",
 	"lantern_lit": false,
+	"passengers": ["cleric", "wizard", "rogue"],
 }
 var hot_springs_state: Dictionary = {
 	"id": TravelTypes.SHARED_HOT_SPRINGS_ID,
-	"drakes_status": "hidden", ## hidden | spotted | battled | cleared | calmed
+	"drakes_status": "hidden", ## hidden | spotted | engaged | hostiles | cleared | pacified
 	"drakes_alive": 3,
 	"fungi_harvested": false,
 	"spores_found": 0,
@@ -39,7 +40,11 @@ var pecio_state: Dictionary = {
 	"brastos_tomb_hook_unlocked": false,
 }
 var route_history: Array[Dictionary] = []
+var route_switches: Array[Dictionary] = []
 var resolved_events: Dictionary = {} ## event_id -> outcome dict
+var harvested_resources: Dictionary = {}
+var world_flags: Dictionary = {}
+var camp_visits: Array[Dictionary] = []
 var travel_resume_point: Dictionary = {} ## stored when detouring into camp or combat
 
 func reset_defaults() -> void:
@@ -50,6 +55,7 @@ func reset_defaults() -> void:
 		"route_id": "",
 		"condition": "seaworthy",
 		"lantern_lit": false,
+		"passengers": ["cleric", "wizard", "rogue"],
 	}
 	hot_springs_state = {
 		"id": TravelTypes.SHARED_HOT_SPRINGS_ID,
@@ -71,7 +77,11 @@ func reset_defaults() -> void:
 		"brastos_tomb_hook_unlocked": false,
 	}
 	route_history.clear()
+	route_switches.clear()
 	resolved_events.clear()
+	harvested_resources.clear()
+	world_flags.clear()
+	camp_visits.clear()
 	travel_resume_point.clear()
 
 func can_depart_by_boat_from(location_id: String, force_dm_override: bool = false) -> Dictionary:
@@ -159,12 +169,16 @@ func to_dict() -> Dictionary:
 		"hot_springs_state": hot_springs_state.duplicate(true),
 		"pecio_state": pecio_state.duplicate(true),
 		"route_history": route_history.duplicate(true),
+		"route_switches": route_switches.duplicate(true),
 		"resolved_events": resolved_events.duplicate(true),
+		"harvested_resources": harvested_resources.duplicate(true),
+		"world_flags": world_flags.duplicate(true),
+		"camp_visits": camp_visits.duplicate(true),
 		"travel_resume_point": travel_resume_point.duplicate(true),
 	}
 
 static func migrate_legacy_payload(raw_data: Dictionary) -> Dictionary:
-	## Guarantees old saves (pre-travel_v2 or partial dict without schema_version) never crash.
+	## Guarantees old saves (pre-travel_v2, v2, or partial dict without schema_version) never crash.
 	var data := raw_data.duplicate(true)
 	if not data.has("schema_version") or int(data.get("schema_version", 0)) < SCHEMA_VERSION:
 		data["schema_version"] = SCHEMA_VERSION
@@ -175,7 +189,10 @@ static func migrate_legacy_payload(raw_data: Dictionary) -> Dictionary:
 				"route_id": "",
 				"condition": "seaworthy",
 				"lantern_lit": false,
+				"passengers": ["cleric", "wizard", "rogue"],
 			}
+		elif not (data["rowboat_state"] as Dictionary).has("passengers"):
+			data["rowboat_state"]["passengers"] = ["cleric", "wizard", "rogue"]
 		if not data.has("hot_springs_state"):
 			data["hot_springs_state"] = {
 				"id": TravelTypes.SHARED_HOT_SPRINGS_ID,
@@ -201,8 +218,16 @@ static func migrate_legacy_payload(raw_data: Dictionary) -> Dictionary:
 			data["active_travel"] = {}
 		if not data.has("route_history"):
 			data["route_history"] = []
+		if not data.has("route_switches"):
+			data["route_switches"] = []
 		if not data.has("resolved_events"):
 			data["resolved_events"] = {}
+		if not data.has("harvested_resources"):
+			data["harvested_resources"] = {}
+		if not data.has("world_flags"):
+			data["world_flags"] = {}
+		if not data.has("camp_visits"):
+			data["camp_visits"] = []
 		if not data.has("travel_resume_point"):
 			data["travel_resume_point"] = {}
 	return data
@@ -222,8 +247,20 @@ func apply_dict(raw_data: Dictionary) -> void:
 		for item in data["route_history"]:
 			if typeof(item) == TYPE_DICTIONARY:
 				route_history.append((item as Dictionary).duplicate(true))
+	if typeof(data.get("route_switches")) == TYPE_ARRAY:
+		for item in data["route_switches"]:
+			if typeof(item) == TYPE_DICTIONARY:
+				route_switches.append((item as Dictionary).duplicate(true))
 	if typeof(data.get("resolved_events")) == TYPE_DICTIONARY:
 		resolved_events = (data["resolved_events"] as Dictionary).duplicate(true)
+	if typeof(data.get("harvested_resources")) == TYPE_DICTIONARY:
+		harvested_resources = (data["harvested_resources"] as Dictionary).duplicate(true)
+	if typeof(data.get("world_flags")) == TYPE_DICTIONARY:
+		world_flags = (data["world_flags"] as Dictionary).duplicate(true)
+	if typeof(data.get("camp_visits")) == TYPE_ARRAY:
+		for item in data["camp_visits"]:
+			if typeof(item) == TYPE_DICTIONARY:
+				camp_visits.append((item as Dictionary).duplicate(true))
 	if typeof(data.get("travel_resume_point")) == TYPE_DICTIONARY:
 		travel_resume_point = (data["travel_resume_point"] as Dictionary).duplicate(true)
 

@@ -90,42 +90,71 @@ func advance_game_minutes(game_min_delta: float, rate_multiplier: float = 1.0) -
 	}
 	if route == null or has_arrived or game_min_delta <= 0.0:
 		return result
-	var seg := route.get_segment_at_outbound_km(outbound_km)
-	if seg == null:
-		return result
-	var base_km_per_min := seg.km / maxf(0.1, seg.base_minutes)
-	var eff_rate := maxf(0.05, base_km_per_min * rate_multiplier)
-	var sign_dir := -1.0 if direction == TravelTypes.Direction.RETURN else 1.0
-	var desired_km := game_min_delta * eff_rate
-	var next_km := outbound_km + sign_dir * desired_km
-	var clamped_km := clampf(next_km, 0.0, route.total_km)
-	var actual_km := absf(clamped_km - outbound_km)
-	var actual_min := actual_km / eff_rate
 
-	outbound_km = clamped_km
-	elapsed_game_minutes += actual_min
-	segment_elapsed_minutes += actual_min
+	var remaining_budget := game_min_delta
+	var first_old := current_segment
+	var total_actual_min := 0.0
+	var total_actual_km := 0.0
+	var any_seg_changed := false
+	var guard := 0
 
-	var new_seg := route.get_segment_at_outbound_km(outbound_km)
-	result["game_minutes_delta"] = actual_min
-	result["km_delta"] = actual_km
-	if new_seg != current_segment:
-		var old := current_segment
-		current_segment = new_seg
-		segment_elapsed_minutes = 0.0
-		result["segment_changed"] = true
-		result["old_segment"] = old
-		result["new_segment"] = new_seg
-		segment_changed.emit(old, new_seg)
+	# Split simulation faithfully at segment boundaries so speed/minutes/events never blur or drop across boundaries.
+	while remaining_budget > 0.0001 and not has_arrived and guard < 16:
+		guard += 1
+		var seg := route.get_segment_at_outbound_km(outbound_km)
+		if seg == null:
+			break
+		var seg_rng := route.get_segment_outbound_range(seg.id)
+		var boundary_km := seg_rng.x if direction == TravelTypes.Direction.RETURN else seg_rng.y
+		var base_km_per_min := seg.km / maxf(0.1, seg.base_minutes)
+		var eff_rate := maxf(0.05, base_km_per_min * rate_multiplier)
+		var sign_dir := -1.0 if direction == TravelTypes.Direction.RETURN else 1.0
 
+		var desired_km := remaining_budget * eff_rate
+		var dist_to_boundary := absf(boundary_km - outbound_km)
+		var step_km := desired_km
+		var crossed_boundary := false
+		if dist_to_boundary > 0.0001 and desired_km >= dist_to_boundary:
+			step_km = dist_to_boundary + (0.0005 if (boundary_km > 0.0 and boundary_km < route.total_km) else 0.0)
+			crossed_boundary = true
+
+		var next_km := clampf(outbound_km + sign_dir * step_km, 0.0, route.total_km)
+		var actual_km := absf(next_km - outbound_km)
+		var actual_min := actual_km / eff_rate
+		if actual_km <= 0.00001:
+			break
+
+		outbound_km = next_km
+		elapsed_game_minutes += actual_min
+		segment_elapsed_minutes += actual_min
+		total_actual_min += actual_min
+		total_actual_km += actual_km
+		remaining_budget = maxf(0.0, remaining_budget - actual_min)
+
+		var new_seg := route.get_segment_at_outbound_km(outbound_km)
+		if new_seg != current_segment:
+			var prev_seg := current_segment
+			current_segment = new_seg
+			segment_elapsed_minutes = 0.0
+			any_seg_changed = true
+			segment_changed.emit(prev_seg, new_seg)
+			if crossed_boundary:
+				break
+
+		var reached_end := (direction == TravelTypes.Direction.OUTBOUND and outbound_km >= route.total_km - 0.0001) \
+			or (direction == TravelTypes.Direction.RETURN and outbound_km <= 0.0001)
+		if reached_end:
+			has_arrived = true
+			result["arrived"] = true
+			arrived.emit(route.get_target_for_direction(direction))
+			break
+
+	result["game_minutes_delta"] = total_actual_min
+	result["km_delta"] = total_actual_km
+	result["segment_changed"] = any_seg_changed
+	result["old_segment"] = first_old
+	result["new_segment"] = current_segment
 	progressed.emit(outbound_km, current_segment, get_progress_ratio())
-
-	var reached_end := (direction == TravelTypes.Direction.OUTBOUND and outbound_km >= route.total_km - 0.0001) \
-		or (direction == TravelTypes.Direction.RETURN and outbound_km <= 0.0001)
-	if reached_end:
-		has_arrived = true
-		result["arrived"] = true
-		arrived.emit(route.get_target_for_direction(direction))
 	return result
 
 func jump_to_outbound_km(target_km: float) -> void:
@@ -172,6 +201,17 @@ func switch_branch(new_route: TravelRoute, target_segment_id: String, local_worl
 		segment_changed.emit(old, current_segment)
 	progressed.emit(outbound_km, current_segment, get_progress_ratio())
 
+func switch_branch_to_km(new_route: TravelRoute, target_outbound_km: float) -> void:
+	var old := current_segment
+	route = new_route
+	has_arrived = false
+	outbound_km = clampf(target_outbound_km, 0.0, new_route.total_km)
+	current_segment = new_route.get_segment_at_outbound_km(outbound_km)
+	segment_elapsed_minutes = 0.0
+	if old != current_segment:
+		segment_changed.emit(old, current_segment)
+	progressed.emit(outbound_km, current_segment, get_progress_ratio())
+
 func to_dict() -> Dictionary:
 	return {
 		"route_id": route.id if route else "",
@@ -186,3 +226,17 @@ func to_dict() -> Dictionary:
 		"current_segment_id": current_segment.id if current_segment else "",
 		"active_camp_return_km": active_camp_return_km,
 	}
+
+func apply_dict(data: Dictionary) -> void:
+	if data.has("direction"):
+		direction = TravelTypes.direction_from_string(String(data["direction"]))
+	if data.has("outbound_km") and route != null:
+		outbound_km = clampf(float(data["outbound_km"]), 0.0, route.total_km)
+		current_segment = route.get_segment_at_outbound_km(outbound_km)
+	elapsed_game_minutes = float(data.get("elapsed_game_minutes", elapsed_game_minutes))
+	segment_elapsed_minutes = float(data.get("segment_elapsed_minutes", segment_elapsed_minutes))
+	playback_speed = float(data.get("playback_speed", playback_speed))
+	paused = bool(data.get("paused", paused))
+	manual_mode = bool(data.get("manual_mode", manual_mode))
+	has_arrived = bool(data.get("has_arrived", has_arrived))
+	active_camp_return_km = float(data.get("active_camp_return_km", active_camp_return_km))

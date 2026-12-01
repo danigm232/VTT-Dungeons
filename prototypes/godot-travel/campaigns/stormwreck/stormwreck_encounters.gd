@@ -59,8 +59,8 @@ static func get_all_definitions() -> Dictionary:
 			],
 			"routes": ["P1"],
 			"actions": [
-				{"id": "grab_whistle", "label": "Arrebatar silbato del cuello (Atletismo CD 12)", "skill": "athletics", "dc": 12},
-				{"id": "blow_whistle_calm", "label": "Soplar silbato (Trato con animales CD 10)", "skill": "animal_handling", "dc": 10},
+				{"id": "grab_whistle", "label": "Arrebatar silbato del cuello (Atletismo/FUE CD 12)", "skill": "athletics", "dc": 12},
+				{"id": "blow_whistle_calm", "label": "Soplar silbato (Trato con animales CD 10 · requiere silbato)", "skill": "animal_handling", "dc": 10, "requires_whistle": true},
 				{"id": "retreat_territory", "label": "Retirarse despacio fuera de su territorio", "skill": "survival", "dc": 10},
 				{"id": "engage_combat", "label": "Enfrentar al oso lechuza", "skill": "combat", "dc": 0},
 			],

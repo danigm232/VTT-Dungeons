@@ -154,6 +154,15 @@ func _build_panel() -> void:
 	_btn(erow, "Kobolds", {"action": "trigger_event", "value": "enc_renegade_kobolds"})
 	_btn(erow, "Oso Lechuza", {"action": "trigger_event", "value": "enc_owlbear_skirmish"})
 
+	_add_sec_label(v, "Resolución de Combate Táctico (Pendiente DM)")
+	var crow := _hbox(v)
+	_btn(crow, "Victoria", {"action": "resolve_combat", "value": "victory"})
+	_btn(crow, "Derrota (Rescate p.13)", {"action": "resolve_combat", "value": "defeat"})
+	_btn(crow, "Huida", {"action": "resolve_combat", "value": "flee"})
+	_btn(crow, "Negociación", {"action": "resolve_combat", "value": "negotiated"})
+	_btn(crow, "Rendición", {"action": "resolve_combat", "value": "surrender"})
+	_btn(crow, "Inconcluso", {"action": "resolve_combat", "value": "inconclusive"})
+
 	var ev_sel_row := _hbox(v)
 	event_pick_opt = OptionButton.new()
 	event_pick_opt.custom_minimum_size = Vector2(360, 0)
@@ -250,8 +259,17 @@ func _send(cmd: Dictionary) -> void:
 
 func update_from_snapshot(snap: Dictionary) -> void:
 	var ev: Dictionary = snap.get("active_event", {})
+	var enc_info: Dictionary = snap.get("encounter", {})
 	if not ev.is_empty():
-		dm_notes_lbl.text = "DM SECRET: " + String(ev.get("dm_notes", ""))
+		var note := "DM SECRET [%s]: %s" % [String(enc_info.get("state", "active")), String(ev.get("dm_notes", ""))]
+		if ev.has("ambush_stealth_total"):
+			note += "\nSorpresa kobolds=%d | Sorprendidos: %s" % [
+				int(ev.get("ambush_stealth_total", 0)),
+				str(ev.get("surprised_actor_ids", [])),
+			]
+		if bool(enc_info.get("combat_pending", false)):
+			note += "\n⏳ COMBATE SUSPENDIDO — elige resultado arriba o desde sistema táctico."
+		dm_notes_lbl.text = note
 	else:
 		dm_notes_lbl.text = "Bote actual: %s | Pecio: %s (%s) | Entrada: %s" % [
 			String(snap.get("world_state", {}).get("rowboat_state", {}).get("location_id", "")),

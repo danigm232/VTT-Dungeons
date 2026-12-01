@@ -167,15 +167,21 @@ func _run() -> void:
 			mike_trance_ok = true
 	_chk("T22", is_equal_approx(rules.daily_march_minutes, 0.0) and mike_trance_ok, "Long rest resets march hours & preserves Mike 4h elf trance")
 
-	# T23 - Mechanical vs artistic light + Darkvision 18m + torches
-	clock.set_clock(23 * 3600, 1)
+	# T23 - Mechanical vs artistic light + Darkvision 18m + torches (PHB p.183/185)
+	rules.reset_default_party()
+	rules.pace = TravelTypes.TravelPace.NORMAL
+	clock.set_clock(6 * 3600 + 600, 1) # Dawn -> DIM
+	var dim_no_torch := rules.get_mechanical_light_level(clock, ctrl.get("route").segments[0])
+	var pp_mia_dim := rules.get_effective_passive_perception("cleric", dim_no_torch)
+	var pp_tri_dim := rules.get_effective_passive_perception("rogue", dim_no_torch)
+	clock.set_clock(23 * 3600, 1) # Night -> DARK
 	var dark_no_torch := rules.get_mechanical_light_level(clock, ctrl.get("route").segments[0])
 	var pp_mia := rules.get_effective_passive_perception("cleric", dark_no_torch)
 	var pp_tri := rules.get_effective_passive_perception("rogue", dark_no_torch)
 	rules.light_torch(1, 60.0)
 	var bright_torch := rules.get_mechanical_light_level(clock, ctrl.get("route").segments[0])
 	rules.extinguish_torches()
-	_chk("T23", dark_no_torch == TravelTypes.LightLevel.DARK and pp_mia == 13 and pp_tri == 7 and bright_torch == TravelTypes.LightLevel.BRIGHT, "Mechanical darkvision (Mia 18m vs Trinity penalty) + torch state")
+	_chk("T23", dim_no_torch == TravelTypes.LightLevel.DIM and pp_mia_dim == 13 and pp_tri_dim == 7 and dark_no_torch == TravelTypes.LightLevel.DARK and pp_mia == 8 and pp_tri == 7 and rules.can_see_in_light("cleric", dark_no_torch) and not rules.can_see_in_light("rogue", dark_no_torch) and bright_torch == TravelTypes.LightLevel.BRIGHT, "Mechanical dim/darkvision (Mia 13 dim / 8 dark; Trinity 7 + blinded sight in dark) + torch state")
 
 	# T24 - Dual dice mode (Seeded digital vs Physical manual)
 	rules.dice_mode = TravelTypes.DiceMode.PHYSICAL_MANUAL

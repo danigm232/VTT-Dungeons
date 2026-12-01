@@ -168,6 +168,7 @@ func resume_travel_from_camp() -> bool:
 		"weather": String(res.get("weather", {}).get("weather_str", env_weather)),
 		"world_state": travel_world_state.duplicate(true),
 		"resume_km": float(res.get("outbound_km", -1.0)),
+		"resume_snapshot": res.duplicate(true),
 	}
 	travel_world_state["travel_resume_point"] = {}
 	return switch_map("travel")
@@ -212,6 +213,33 @@ func apply_travel_dm_command(cmd: Dictionary) -> Dictionary:
 	if active_map.has_method("apply_dm_command"):
 		return active_map.call("apply_dm_command", cmd)
 	return {"ok": false, "reason": "no_dm_handler"}
+
+func apply_travel_player_action(actor_id: String, payload: Dictionary) -> Dictionary:
+	if scene_id != "travel" or not is_instance_valid(active_map):
+		return {"ok": false, "error": "No hay un viaje 2D activo"}
+	var kind := str(payload.get("kind", "resolve_event"))
+	var choice_id := str(payload.get("choice", payload.get("action_id", "")))
+	if choice_id.is_empty():
+		return {"ok": false, "error": "Acción vacía"}
+	if kind == "tide_choice":
+		if choice_id == "dm_override":
+			return {"ok": false, "error": "La excepción de marea es exclusiva del DM"}
+		if active_map.has_method("execute_tide_tactical_choice"):
+			return active_map.call("execute_tide_tactical_choice", choice_id, actor_id, false)
+	elif kind == "resolve_event":
+		var enc = active_map.get("encounter_ctrl")
+		if enc and enc.has_method("resolve_action"):
+			return enc.call("resolve_action", active_map, choice_id, -1, actor_id)
+	return {"ok": false, "error": "Acción no permitida para jugadores"}
+
+func _on_travel_combat_pause(enc_cfg: Dictionary, resume_snap: Dictionary) -> void:
+	travel_world_state["pending_combat_handoff"] = enc_cfg.duplicate(true)
+	travel_world_state["travel_resume_point"] = resume_snap.duplicate(true)
+	if is_instance_valid(message):
+		message.text = "Combate suspendido en viaje (%s, km %.2f) — resuélvelo en el Panel DM o sistema táctico." % [
+			str(enc_cfg.get("title", "Encuentro")),
+			float(enc_cfg.get("outbound_km", 0.0)),
+		]
 
 func _capture_map(map: Node) -> void:
 	if scene_id == "travel" and is_instance_valid(active_map) and active_map.has_method("export_snapshot"):
@@ -274,6 +302,8 @@ func _entered_map(scene_path: String) -> void:
 			active_map.state_changed.connect(_on_travel_state_changed)
 		if active_map.has_signal("camp_detour_requested") and not active_map.camp_detour_requested.is_connected(_on_travel_camp_detour):
 			active_map.camp_detour_requested.connect(_on_travel_camp_detour)
+		if active_map.has_signal("combat_pause_requested") and not active_map.combat_pause_requested.is_connected(_on_travel_combat_pause):
+			active_map.combat_pause_requested.connect(_on_travel_combat_pause)
 		if active_map.has_signal("travel_completed") and not active_map.travel_completed.is_connected(complete_travel_arrival):
 			active_map.travel_completed.connect(complete_travel_arrival)
 		_sync_projector_mode()

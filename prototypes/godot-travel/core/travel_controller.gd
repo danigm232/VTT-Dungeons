@@ -36,6 +36,8 @@ var initialized: bool = false
 var _emit_accum: float = 0.0
 var _arrived_dispatched: bool = false
 var _last_eval_tide: Dictionary = {}
+var _last_tide_outcome: String = ""
+var _selected_actor_id: String = "cleric"
 
 func _ready() -> void:
 	if main_camera == null:
@@ -89,13 +91,19 @@ func _ensure_party_node() -> void:
 		add_child(ui_node)
 		ui_node.player_action_selected.connect(func(aid: String):
 			if encounter_ctrl:
-				var out := encounter_ctrl.resolve_action(self, aid)
+				var out := encounter_ctrl.resolve_action(self, aid, -1, _selected_actor_id)
 				if encounter_ctrl.is_active():
 					encounter_ctrl.active_event["last_outcome_summary"] = String(out.get("summary", ""))
 				emit_snapshot()
 		)
+		ui_node.actor_selected.connect(func(aid: String):
+			_selected_actor_id = TravelRules5e.canonical_actor_id(aid)
+			if encounter_ctrl:
+				encounter_ctrl.set_selected_actor(_selected_actor_id)
+			emit_snapshot()
+		)
 		ui_node.tide_choice_selected.connect(func(cid: String):
-			execute_tide_tactical_choice(cid)
+			execute_tide_tactical_choice(cid, _selected_actor_id, false)
 		)
 		ui_node.dm_toggle_requested.connect(func():
 			if dm_panel:
@@ -170,27 +178,41 @@ func setup_session(cfg: Dictionary) -> void:
 			],
 		})
 
+	var resume_snap: Dictionary = cfg.get("resume_snapshot", {})
+	if resume_snap.is_empty() and bool(cfg.get("restore_active_travel", false)):
+		resume_snap = persistence.active_travel.duplicate(true)
+
 	if cfg.has("world_state") and typeof(cfg["world_state"]) == TYPE_DICTIONARY:
 		persistence.apply_dict(cfg["world_state"])
 	if cfg.has("clock_seconds"):
 		clock.set_clock(int(cfg["clock_seconds"]), int(cfg.get("day_count", 1)))
+	elif not resume_snap.is_empty() and resume_snap.has("clock"):
+		clock.apply_dict(resume_snap["clock"])
 	if cfg.has("weather"):
 		var wv = cfg["weather"]
 		var ws := TravelTypes.weather_to_string(int(wv)) if typeof(wv) == TYPE_INT else str(wv)
 		weather.set_weather(ws, true)
+	elif not resume_snap.is_empty() and resume_snap.has("weather"):
+		weather.set_weather(String(resume_snap["weather"].get("weather_str", "clear")), true)
 	if cfg.has("tide_override"):
 		tide.set_manual_override(String(cfg["tide_override"]))
+	elif not resume_snap.is_empty() and resume_snap.has("tide") and resume_snap["tide"].has("manual_override"):
+		tide.manual_override = int(resume_snap["tide"]["manual_override"])
+	if not resume_snap.is_empty() and resume_snap.has("rules"):
+		rules.apply_dict(resume_snap["rules"])
 	if cfg.has("actors") and typeof(cfg["actors"]) == TYPE_ARRAY:
 		rules.sync_from_table_actors(cfg["actors"])
 	if cfg.has("seed"):
 		rules.set_seed(int(cfg["seed"]))
 
-	var rid := String(cfg.get("route_id", "P1"))
-	var dir := TravelTypes.direction_from_string(String(cfg.get("direction", "outbound")))
+	var rid := String(cfg.get("route_id", resume_snap.get("route_id", "P1")))
+	var dir := TravelTypes.direction_from_string(String(cfg.get("direction", resume_snap.get("direction", "outbound"))))
 	route = routes_catalog.get(rid, routes_catalog.values()[0])
 
-	var initial_km := float(cfg.get("resume_km", -1.0))
+	var initial_km := float(cfg.get("resume_km", resume_snap.get("outbound_km", -1.0)))
 	progress.start_route(route, dir, initial_km)
+	if not resume_snap.is_empty() and resume_snap.has("progress"):
+		progress.apply_dict(resume_snap["progress"])
 	if route.requires_rowboat:
 		persistence.set_rowboat_location("in_transit", route.id)
 
@@ -207,7 +229,13 @@ func setup_session(cfg: Dictionary) -> void:
 		audio_node.call("sync_segment", progress.current_segment, weather, clock)
 	if encounter_ctrl != null and encounter_ctrl.has_method("prepare_route"):
 		encounter_ctrl.call("prepare_route", route, progress.direction, rules)
+		if not resume_snap.is_empty() and resume_snap.has("encounter_data"):
+			encounter_ctrl.apply_dict(resume_snap["encounter_data"], self)
+			if not resume_snap.get("active_actor_id", "").is_empty():
+				_selected_actor_id = TravelRules5e.canonical_actor_id(String(resume_snap["active_actor_id"]))
+				encounter_ctrl.set_selected_actor(_selected_actor_id)
 
+	_last_tide_outcome = String(resume_snap.get("last_tide_outcome", ""))
 	emit_snapshot()
 
 func _current_world_anchor() -> Vector2:
@@ -224,27 +252,96 @@ func _sync_actor_world_positions(dt: float = 0.016, vis_env: Dictionary = {}) ->
 	if vehicle_node != null and vehicle_node.has_method("update_vessel"):
 		vehicle_node.call("update_vessel", anchor, progress.direction, weather, clock, tide, not progress.paused, dt, vis_env)
 
+func advance_simulation_minutes(total_minutes: float, obey_pause_events: bool = true, stationary_only: bool = false, stop_on_segment_change: bool = false) -> Dictionary:
+	var summary := {
+		"game_minutes_delta": 0.0,
+		"km_delta": 0.0,
+		"forced_march_checks": [],
+		"segment_changed": false,
+		"arrived": false,
+		"stopped_reason": "",
+	}
+	if route == null or total_minutes <= 0.0:
+		return summary
+
+	var remaining := total_minutes
+	var guard := 0
+	while remaining > 0.0001 and guard < 240:
+		guard += 1
+		_last_eval_tide = tide.evaluate(clock, progress.current_segment)
+		if obey_pause_events:
+			if encounter_ctrl and encounter_ctrl.is_active():
+				progress.paused = true
+				summary["stopped_reason"] = "encounter_active"
+				break
+			if not stationary_only and bool(_last_eval_tide.get("blocked", false)):
+				progress.paused = true
+				summary["stopped_reason"] = "tide_blocked"
+				break
+			if not stationary_only and progress.has_arrived:
+				summary["stopped_reason"] = "arrived"
+				break
+
+		var chunk := minf(remaining, 5.0)
+		var actual_min := chunk
+		if not stationary_only:
+			var mult := rules.get_effective_speed_multiplier(
+				route.transport_mode,
+				weather.current_kind,
+				bool(_last_eval_tide.get("difficult_terrain", false))
+			)
+			var step := progress.advance_game_minutes(chunk, mult)
+			actual_min = float(step.get("game_minutes_delta", 0.0))
+			summary["km_delta"] = float(summary["km_delta"]) + float(step.get("km_delta", 0.0))
+			if bool(step.get("segment_changed", false)):
+				summary["segment_changed"] = true
+			if bool(step.get("arrived", false)):
+				summary["arrived"] = true
+			if actual_min <= 0.0001:
+				break
+			clock.advance_game_minutes(actual_min)
+			var fm := rules.tick_travel_minutes(actual_min)
+			if not fm.is_empty():
+				(summary["forced_march_checks"] as Array).append_array(fm)
+			weather.advance_minutes(actual_min)
+			_last_eval_tide = tide.evaluate(clock, progress.current_segment)
+			if encounter_ctrl and encounter_ctrl.has_method("step_travel"):
+				encounter_ctrl.call("step_travel", self, actual_min)
+		else:
+			clock.advance_game_minutes(actual_min)
+			rules.tick_passive_minutes(actual_min)
+			weather.advance_minutes(actual_min)
+			_last_eval_tide = tide.evaluate(clock, progress.current_segment)
+
+		summary["game_minutes_delta"] = float(summary["game_minutes_delta"]) + actual_min
+		remaining = maxf(0.0, remaining - actual_min)
+
+		if obey_pause_events:
+			if encounter_ctrl and encounter_ctrl.is_active():
+				summary["stopped_reason"] = "encounter_active"
+				break
+			if bool(summary["arrived"]):
+				summary["stopped_reason"] = "arrived"
+				break
+			if stop_on_segment_change and bool(summary["segment_changed"]):
+				summary["stopped_reason"] = "segment_changed"
+				break
+
+	return summary
+
 func _process(dt: float) -> void:
 	if not initialized or route == null:
 		return
 	weather.update(dt)
-	var tide_info := tide.evaluate(clock, progress.current_segment)
-	_last_eval_tide = tide_info
+	_last_eval_tide = tide.evaluate(clock, progress.current_segment)
 
-	var can_advance := not bool(tide_info.get("blocked", false)) and not presentation.is_cinematic_active()
+	var can_advance := not progress.paused and not progress.manual_mode and not progress.has_arrived \
+		and not bool(_last_eval_tide.get("blocked", false)) and not presentation.is_cinematic_active() \
+		and not (encounter_ctrl != null and encounter_ctrl.is_active())
 	if can_advance:
-		var mult := rules.get_effective_speed_multiplier(
-			route.transport_mode,
-			weather.current_kind,
-			bool(tide_info.get("difficult_terrain", false))
-		)
-		var step := progress.advance_real_delta(dt, mult)
-		var mins := float(step.get("game_minutes_delta", 0.0))
-		if mins > 0.0:
-			clock.advance_game_minutes(mins)
-			rules.tick_travel_minutes(mins)
-			if encounter_ctrl != null and encounter_ctrl.has_method("step_travel"):
-				encounter_ctrl.call("step_travel", self, mins)
+		var game_min_delta := (dt * progress.playback_speed * TravelTypes.TIME_COMPRESSION_RATIO) / 60.0
+		if game_min_delta > 0.0:
+			advance_simulation_minutes(game_min_delta, true, false)
 
 	_sync_actor_world_positions(0.016, {})
 	var anchor := _current_world_anchor()
@@ -289,44 +386,104 @@ func _on_progress_arrived(target_info: Dictionary) -> void:
 	emit_snapshot()
 	travel_completed.emit(target_info, export_snapshot())
 
-func execute_tide_tactical_choice(choice_id: String) -> Dictionary:
+func execute_tide_tactical_choice(choice_id: String, actor_id: String = "", allow_dm_override: bool = false) -> Dictionary:
+	var chosen_actor := TravelRules5e.canonical_actor_id(actor_id if not actor_id.is_empty() else _selected_actor_id)
+	var seg := progress.current_segment
 	match choice_id:
 		"climb_to_p1":
-			var seg := progress.current_segment
-			var roll := rules.roll_d20(2, "Trepar acantilado hacia P1 (Atletismo)", 11)
-			if seg and not seg.escape_to_route_id.is_empty() and routes_catalog.has(seg.escape_to_route_id):
-				var target_route: TravelRoute = routes_catalog[seg.escape_to_route_id]
-				var target_seg := seg.escape_to_segment_id if not seg.escape_to_segment_id.is_empty() else "P1.3"
+			var link: Dictionary = TravelTypes.P2_TO_P1_LINKS.get(seg.id if seg else "", {})
+			if link.is_empty() and seg and not seg.escape_to_route_id.is_empty():
+				link = {
+					"from_segment": seg.id,
+					"to_route": seg.escape_to_route_id,
+					"to_segment": seg.escape_to_segment_id if not seg.escape_to_segment_id.is_empty() else "P1.3",
+					"target_outbound_km": 5.8,
+					"elevation_m": 60,
+					"duration_minutes": 20.0,
+					"athletics_dc": 11,
+					"rope_dc": 8,
+				}
+			if not link.is_empty() and routes_catalog.has(String(link["to_route"])):
+				var dc := int(link.get("athletics_dc", 11))
+				var roll := rules.roll_skill_check(chosen_actor, "Atletismo", "Ascenso geográfico %s → %s (+%d m)" % [String(link["from_segment"]), String(link["to_segment"]), int(link.get("elevation_m", 60))], dc)
+				var climb_min := float(link.get("duration_minutes", 20.0))
+				advance_simulation_minutes(climb_min, false, true)
+				rules.daily_march_minutes += climb_min
+				var target_route: TravelRoute = routes_catalog[String(link["to_route"])]
+				var target_km := float(link.get("target_outbound_km", 5.8))
 				route = target_route
-				progress.switch_branch(target_route, target_seg, progress.get_segment_world_ratio())
+				progress.switch_branch_to_km(target_route, target_km)
+				persistence.route_switches.append({
+					"from": String(link["from_segment"]),
+					"to": String(link["to_segment"]),
+					"outbound_km": target_km,
+					"elevation_m": int(link.get("elevation_m", 60)),
+					"duration_minutes": climb_min,
+					"actor_id": chosen_actor,
+					"success": bool(roll["success"]),
+				})
 				environment.build_scenery_for_route(route, PX_PER_KM, persistence)
-				if not roll["success"]:
-					for m in rules.marching_order:
-						m["exhaustion"] = mini(6, int(m.get("exhaustion", 0)) + 1)
+				_sync_actor_world_positions()
+				if roll["success"]:
+					_last_tide_outcome = "%s asciende %d m (%s → %s, %d min)." % [roll["actor_name"], int(link.get("elevation_m", 60)), String(link["from_segment"]), String(link["to_segment"]), int(climb_min)]
+				else:
+					# 1.3: Do NOT automatically exhaust all members on failure; flag for DM adjudication
+					_last_tide_outcome = "Ascenso difícil de %s (%d vs CD %d): llega a %s (+%d m); el DM decide si pierde equipo o sufre daño/agotamiento." % [roll["actor_name"], int(roll["total"]), dc, String(link["to_segment"]), int(link.get("elevation_m", 60))]
 				emit_snapshot()
-				return {"ok": true, "switched_to": target_route.id, "segment": target_seg, "roll": roll}
+				return {
+					"ok": true,
+					"switched_to": target_route.id,
+					"segment": String(link["to_segment"]),
+					"outbound_km": target_km,
+					"elevation_m": int(link.get("elevation_m", 60)),
+					"duration_minutes": climb_min,
+					"needs_dm_consequence": not bool(roll["success"]),
+					"roll": roll,
+				}
 		"retreat_safe":
 			progress.reverse_direction()
+			advance_simulation_minutes(15.0, false, false)
+			_last_tide_outcome = "El grupo retrocede con seguridad hacia la cala anterior."
 			emit_snapshot()
 			return {"ok": true, "reversed_to": TravelTypes.direction_to_string(progress.direction)}
 		"shelter_ledge":
 			var rest := rules.perform_short_rest(clock)
-			# Advance until tide falls below blocking or 180 min
+			weather.advance_minutes(TravelTypes.SHORT_REST_MINUTES)
+			var total_wait := TravelTypes.SHORT_REST_MINUTES
 			var safe_guard := 0
 			while tide.evaluate(clock, progress.current_segment)["blocked"] and safe_guard < 8:
-				clock.advance_game_minutes(60.0)
+				advance_simulation_minutes(30.0, false, true)
+				total_wait += 30.0
 				safe_guard += 1
+			_last_tide_outcome = "Espera en repisa alta (%d min totales, descanso corto incluido) hasta las %s." % [int(total_wait), clock.get_time_hhmm()]
 			emit_snapshot()
-			return {"ok": true, "sheltered": true, "rest": rest, "time": clock.get_time_hhmm()}
+			return {"ok": true, "sheltered": true, "wait_minutes": total_wait, "rest": rest, "time": clock.get_time_hhmm()}
 		"swim_athletics":
-			var s_roll := rules.roll_d20(1, "Vadeo / Nado contra marea (Atletismo)", 12)
-			tide.set_manual_override("falling")
-			if not s_roll["success"]:
-				rules.marching_order[0]["exhaustion"] = mini(6, int(rules.marching_order[0].get("exhaustion", 0)) + 1)
+			# 1.3: Swimming/wading MUST NOT mutate global tide to falling!
+			var s_roll := rules.roll_skill_check(chosen_actor, "Atletismo", "Vadeo / Nado contra marea (%s)" % chosen_actor, 12)
+			var crossed := false
+			if s_roll["success"]:
+				crossed = true
+				rules.difficult_terrain_active = true
+				advance_simulation_minutes(20.0, false, false)
+				rules.difficult_terrain_active = false
+				_last_tide_outcome = "%s supera el vadeo (%d vs CD 12) cruzando el tramo sin alterar el ciclo real de marea." % [s_roll["actor_name"], int(s_roll["total"])]
+			else:
+				advance_simulation_minutes(10.0, false, true)
+				_last_tide_outcome = "%s fracasa al vadear (%d vs CD 12): la corriente detiene el avance; el DM resuelve consecuencias o reintento." % [s_roll["actor_name"], int(s_roll["total"])]
 			emit_snapshot()
-			return {"ok": true, "waded": true, "roll": s_roll}
+			return {
+				"ok": true,
+				"waded": crossed,
+				"needs_dm_consequence": not crossed,
+				"tide_global_unchanged": true,
+				"roll": s_roll,
+			}
 		"dm_override":
+			if not allow_dm_override:
+				return {"ok": false, "requires_dm": true, "error": "dm_authorization_required"}
 			tide.set_manual_override("low")
+			_last_tide_outcome = "Paso autorizado excepcionalmente por el Director de Juego."
 			emit_snapshot()
 			return {"ok": true, "dm_override": "low"}
 	return {"ok": false}
@@ -337,6 +494,12 @@ func request_camp_detour() -> bool:
 		return false
 	progress.active_camp_return_km = progress.outbound_km
 	persistence.travel_resume_point = export_snapshot()
+	persistence.camp_visits.append({
+		"camp_id": seg.allow_camp_id,
+		"route_id": route.id if route else "",
+		"outbound_km": progress.outbound_km,
+		"clock_hhmm": clock.get_time_hhmm(),
+	})
 	camp_detour_requested.emit(seg.allow_camp_id, persistence.travel_resume_point)
 	return true
 
@@ -356,6 +519,8 @@ func export_snapshot() -> Dictionary:
 		"segment_id": seg.id if seg else "",
 		"segment_name": seg.display_name if seg else "",
 		"allow_camp_id": seg.allow_camp_id if seg else "",
+		"active_actor_id": _selected_actor_id,
+		"last_tide_outcome": _last_tide_outcome,
 		"clock": clock.to_dict(),
 		"clock_hhmm": clock.get_time_hhmm(),
 		"day_phase": clock.get_day_phase_label(),
@@ -366,6 +531,12 @@ func export_snapshot() -> Dictionary:
 		"progress": progress.to_dict(),
 		"presentation": presentation.get_current_caption_bundle(),
 		"active_event": encounter_ctrl.active_event.duplicate(true) if (encounter_ctrl and encounter_ctrl.is_active()) else {},
+		"encounter": {
+			"state": TravelTypes.encounter_state_to_string(encounter_ctrl.encounter_state) if encounter_ctrl else "none",
+			"combat_pending": encounter_ctrl.is_combat_pending() if encounter_ctrl else false,
+			"pending_combat": encounter_ctrl.pending_combat.duplicate(true) if encounter_ctrl else {},
+		},
+		"encounter_data": encounter_ctrl.to_dict() if encounter_ctrl else {},
 		"world_state": persistence.to_dict(),
 	}
 
@@ -386,10 +557,15 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 			progress.playback_speed = clampf(float(cmd.get("value", 1.0)), 0.25, 8.0)
 			progress.paused = false
 		"advance_minutes":
-			var dt_min := float(cmd.get("value", 15.0))
-			var step := progress.advance_game_minutes(dt_min, rules.get_effective_speed_multiplier(route.transport_mode, weather.current_kind))
-			clock.advance_game_minutes(float(step.get("game_minutes_delta", dt_min)))
-			rules.tick_travel_minutes(float(step.get("game_minutes_delta", dt_min)))
+			var dt_min := clampf(float(cmd.get("value", 15.0)), 0.5, 720.0)
+			var sim_res := advance_simulation_minutes(dt_min, true, false)
+			emit_snapshot()
+			return {"ok": true, "action": act, "simulation": sim_res}
+		"wait_minutes":
+			var w_min := clampf(float(cmd.get("value", 30.0)), 1.0, 720.0)
+			var wait_res := advance_simulation_minutes(w_min, true, true)
+			emit_snapshot()
+			return {"ok": true, "action": act, "simulation": wait_res}
 		"reverse":
 			progress.reverse_direction()
 		"switch_route":
@@ -399,6 +575,7 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 				"route_id": rid,
 				"direction": rdir,
 				"clock_seconds": clock.clock_seconds,
+				"day_count": clock.day_count,
 				"weather": TravelTypes.weather_to_string(weather.current_kind),
 				"world_state": persistence.to_dict(),
 				"options": {"dm_override": true, "source": "dm_panel"},
@@ -406,10 +583,29 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 			setup_session(cfg)
 			return {"ok": true, "route_id": rid, "direction": rdir}
 		"summarize_segment":
-			var sstep := progress.summarize_current_segment(1.0)
-			clock.advance_game_minutes(float(sstep.get("game_minutes_delta", 10.0)))
+			if route == null or progress.current_segment == null:
+				return {"ok": false, "reason": "no_segment"}
+			var seg_rng := route.get_segment_outbound_range(progress.current_segment.id)
+			var target_km := seg_rng.x if progress.direction == TravelTypes.Direction.RETURN else seg_rng.y
+			var km_left := absf(target_km - progress.outbound_km)
+			var base_rate := progress.current_segment.km / maxf(0.1, progress.current_segment.base_minutes)
+			var mult := rules.get_effective_speed_multiplier(route.transport_mode, weather.current_kind, bool(_last_eval_tide.get("difficult_terrain", false)))
+			var est_min := maxf(2.0, (km_left / maxf(0.05, base_rate * mult)) + 1.0)
+			var sum_res := advance_simulation_minutes(est_min, true, false, true)
+			emit_snapshot()
+			return {"ok": true, "action": act, "simulation": sum_res}
+		"skip_to_next_event":
+			var skip_res := advance_simulation_minutes(240.0, true, false, true)
+			emit_snapshot()
+			return {"ok": true, "action": act, "simulation": skip_res}
 		"set_pace":
 			rules.pace = TravelTypes.pace_from_string(String(cmd.get("value", "normal")))
+		"set_active_actor":
+			_selected_actor_id = TravelRules5e.canonical_actor_id(String(cmd.get("value", "cleric")))
+			if encounter_ctrl:
+				encounter_ctrl.set_selected_actor(_selected_actor_id)
+		"tide_choice":
+			return execute_tide_tactical_choice(String(cmd.get("value", "")), String(cmd.get("actor_id", _selected_actor_id)), true)
 		"toggle_torch":
 			if rules.active_torches > 0:
 				rules.extinguish_torches()
@@ -417,8 +613,10 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 				rules.light_torch(1, 60.0)
 		"short_rest":
 			rules.perform_short_rest(clock)
+			weather.advance_minutes(TravelTypes.SHORT_REST_MINUTES)
 		"long_rest":
 			rules.perform_long_rest(clock)
+			weather.advance_minutes(TravelTypes.LONG_REST_MINUTES)
 		"camp_detour":
 			if not request_camp_detour():
 				return {"ok": false, "reason": "no_camp_in_segment"}
@@ -449,9 +647,14 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 				encounter_ctrl.trigger_event(self, String(cmd.get("value", "")))
 		"resolve_event":
 			if encounter_ctrl:
-				var o := encounter_ctrl.resolve_action(self, String(cmd.get("value", "")), int(cmd.get("physical_roll", -1)))
+				var o := encounter_ctrl.resolve_action(self, String(cmd.get("value", "")), int(cmd.get("physical_roll", -1)), String(cmd.get("actor_id", _selected_actor_id)))
 				emit_snapshot()
 				return o
+		"resolve_combat":
+			if encounter_ctrl:
+				var cr := encounter_ctrl.resolve_combat_outcome(self, String(cmd.get("value", "victory")), cmd.get("details", {}) if typeof(cmd.get("details")) == TYPE_DICTIONARY else {})
+				emit_snapshot()
+				return cr
 		"trigger_cinematic":
 			presentation.trigger_cinematic(String(cmd.get("value", "")), true)
 		"set_rowboat_location":
