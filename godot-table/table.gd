@@ -31,6 +31,7 @@ var mobile = MobileBridge.new()
 var ui: Node
 var active_map: Node
 var scene_id := ""
+var last_arrival_spawn_id := ""
 var party := {}
 var scene_states := {}
 var clock := 43200
@@ -192,8 +193,8 @@ func complete_travel_arrival(target_info: Dictionary, snapshot: Dictionary = {})
 	var spawn_id := String(target_info.get("spawn_id", ""))
 	if target_map == "pecio":
 		var entry_choice := String(travel_world_state.get("pecio_state", {}).get("entry_choice", "c1_shrouds"))
-		if spawn_id.is_empty():
-			spawn_id = "from_travel_c9" if entry_choice == "c9_hull_breach" else "from_travel_c1"
+		spawn_id = "from_travel_c9" if entry_choice == "c9_hull_breach" else "from_travel_c1"
+	last_arrival_spawn_id = spawn_id
 	var mt := get_node_or_null("/root/MapTransition")
 	if mt:
 		mt.set("pending_spawn_id", spawn_id)

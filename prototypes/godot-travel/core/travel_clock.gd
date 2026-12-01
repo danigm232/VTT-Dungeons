@@ -28,6 +28,9 @@ func advance_game_minutes(minutes: float) -> void:
 func get_hour_float() -> float:
 	return float(clock_seconds) / 3600.0
 
+func total_elapsed_minutes() -> float:
+	return float(maxi(0, day_count - 1)) * 1440.0 + float(clock_seconds) / 60.0
+
 func get_time_hhmm() -> String:
 	var hours := int(clock_seconds / 3600) % 24
 	var mins := int((clock_seconds % 3600) / 60)

@@ -184,17 +184,18 @@ func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -
 	var player_actions := [
 		"move", "interact", "roll", "stance", "jump_to", "torch", "dive", "hp_delta",
 		"inv_action", "dialogue_npc", "dialogue_party", "dialogue_choice",
-		"dialogue_say", "dialogue_close", "combat_end_turn", "wheel_action"
+		"dialogue_say", "dialogue_close", "combat_end_turn", "wheel_action", "travel_action"
 	]
 	if event in player_actions:
-		if not is_instance_valid(table.ui) or int(payload.get("epoch", -1)) != table.epoch:
+		var ready_for_event: bool = (table.scene_id == "travel" and is_instance_valid(table.active_map)) if event == "travel_action" else is_instance_valid(table.ui)
+		if not ready_for_event or int(payload.get("epoch", -1)) != table.epoch:
 			_reply(socket, 409, {"error": "El mapa está cambiando", "state": _state(seat.actor)})
 			return
 		var result := _command(event, seat, payload)
 		if not result.is_empty():
 			_reply(socket, 400, {"error": result})
 			return
-		if event == "move":
+		if event in ["move", "travel_action"]:
 			_reply(socket, 200, {"token": token, "ok": true, "epoch": table.epoch, "ready": true})
 			return
 	elif event not in ["join", "state"]:

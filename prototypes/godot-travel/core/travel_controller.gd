@@ -178,12 +178,12 @@ func setup_session(cfg: Dictionary) -> void:
 			],
 		})
 
+	if cfg.has("world_state") and typeof(cfg["world_state"]) == TYPE_DICTIONARY:
+		persistence.apply_dict(cfg["world_state"])
+
 	var resume_snap: Dictionary = cfg.get("resume_snapshot", {})
 	if resume_snap.is_empty() and bool(cfg.get("restore_active_travel", false)):
 		resume_snap = persistence.active_travel.duplicate(true)
-
-	if cfg.has("world_state") and typeof(cfg["world_state"]) == TYPE_DICTIONARY:
-		persistence.apply_dict(cfg["world_state"])
 	if cfg.has("clock_seconds"):
 		clock.set_clock(int(cfg["clock_seconds"]), int(cfg.get("day_count", 1)))
 	elif not resume_snap.is_empty() and resume_snap.has("clock"):
