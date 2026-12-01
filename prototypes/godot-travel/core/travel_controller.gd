@@ -67,6 +67,13 @@ func _ensure_party_node() -> void:
 		environment.actors_slot.add_child(party_node)
 	else:
 		add_child(party_node)
+	if vehicle_node == null or not is_instance_valid(vehicle_node):
+		vehicle_node = TravelVehicle.new()
+		vehicle_node.name = "TravelVehicle"
+		if environment and environment.actors_slot:
+			environment.actors_slot.add_child(vehicle_node)
+		else:
+			add_child(vehicle_node)
 
 func _connect_subsystems() -> void:
 	if not progress.segment_changed.is_connected(_on_segment_changed):
@@ -173,7 +180,7 @@ func _current_world_anchor() -> Vector2:
 	var x := clampf(progress.outbound_km * PX_PER_KM, 180.0, maxf(400.0, environment.world_length_px - 180.0))
 	return Vector2(x, TravelEnvironment.PATH_Y)
 
-func _sync_actor_world_positions() -> void:
+func _sync_actor_world_positions(dt: float = 0.016, vis_env: Dictionary = {}) -> void:
 	var anchor := _current_world_anchor()
 	var is_boat := (route != null and route.transport_mode == TravelTypes.TransportMode.BOAT)
 	if party_node:
@@ -181,7 +188,7 @@ func _sync_actor_world_positions() -> void:
 		var is_moving := not progress.paused and not progress.manual_mode and not progress.has_arrived and not presentation.is_cinematic_active()
 		party_node.set_travel_state(progress.direction, is_moving, rules.pace, rules.active_torches > 0, is_boat)
 	if vehicle_node != null and vehicle_node.has_method("update_vessel"):
-		vehicle_node.call("update_vessel", anchor, progress.direction, weather, clock, tide, not progress.paused)
+		vehicle_node.call("update_vessel", anchor, progress.direction, weather, clock, tide, not progress.paused, dt, vis_env)
 
 func _process(dt: float) -> void:
 	if not initialized or route == null:
@@ -205,7 +212,7 @@ func _process(dt: float) -> void:
 			if encounter_ctrl != null and encounter_ctrl.has_method("step_travel"):
 				encounter_ctrl.call("step_travel", self, mins)
 
-	_sync_actor_world_positions()
+	_sync_actor_world_positions(0.016, {})
 	var anchor := _current_world_anchor()
 	var is_boat := (route.transport_mode == TravelTypes.TransportMode.BOAT)
 	var is_moving := not progress.paused and not progress.manual_mode and not progress.has_arrived and not presentation.is_cinematic_active() and can_advance
@@ -213,6 +220,8 @@ func _process(dt: float) -> void:
 	var vis := environment.update_visuals(dt, main_camera.position, progress.current_segment, clock, weather, tide, presentation)
 	if party_node:
 		party_node.apply_environment_visuals(vis["env_tint"], vis["wetness"], vis["darkness"], vis["rim_color"])
+	if vehicle_node != null and vehicle_node.has_method("update_vessel"):
+		vehicle_node.call("update_vessel", anchor, progress.direction, weather, clock, tide, is_moving, dt, vis)
 	if audio_node != null and audio_node.has_method("update_audio"):
 		audio_node.call("update_audio", dt, is_moving, rules.pace, progress.current_segment, weather, clock)
 

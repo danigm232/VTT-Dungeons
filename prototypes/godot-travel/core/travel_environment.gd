@@ -377,7 +377,7 @@ func _populate_segment_elements(route: TravelRoute, seg: TravelSegment, x0: floa
 		for i in range(cliff_count):
 			var cx := lerpf(x0 + 120.0, x1 - 120.0, (float(i) + 0.35) / float(cliff_count))
 			var sc := 1.25 + 0.30 * sin(float(seed_base + i) * 1.7)
-			var cliff := _spawn_prop(mid_landscape_container if boat_mode else cliffs_trees_container, "basalt_cliff_tall.png", Vector2(cx, 588.0 if not boat_mode else 490.0), Vector2(sc, sc), -18)
+			var cliff := _spawn_prop(mid_landscape_container if boat_mode else cliffs_trees_container, "basalt_cliff_tall.png", Vector2(cx, 588.0 if not boat_mode else 528.0), Vector2(sc, sc), -18)
 			if cliff and i % 3 == 1:
 				cliff.modulate = Color(0.90, 0.93, 0.96)
 			if route.id == "P1" and i % 2 == 0 and not boat_mode:
@@ -484,7 +484,7 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 	if ocean_rect:
 		var tide_shift_y := 0.0
 		if boat_mode:
-			tide_shift_y = HORIZON_Y + 70.0 - tide.water_height_norm * 24.0
+			tide_shift_y = HORIZON_Y + 22.0 - tide.water_height_norm * 14.0
 		elif seg and seg.tidal_risk:
 			tide_shift_y = HORIZON_Y + 95.0 - tide.water_height_norm * 58.0
 		else:
