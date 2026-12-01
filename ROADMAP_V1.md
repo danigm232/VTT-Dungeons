@@ -1,5 +1,7 @@
 # Roadmap maestro del proyecto VTT
 
+**Gobernanza y reglas compartidas multi-IA · 01/12/2026.** Consolidadas en GitHub en [`AGENTS.md`](AGENTS.md), [`docs/governance/DUNGEONS_INSTRUCTIONS.md`](docs/governance/DUNGEONS_INSTRUCTIONS.md) (política oficial Dungeons V5 íntegra y coordinación Antigravity/Codex/ChatGPT) y [`docs/governance/COORDINATION_AND_MAINTENANCE.md`](docs/governance/COORDINATION_AND_MAINTENANCE.md). No crea otra planificación paralela: este documento conserva la única cola maestra.
+
 **Visor de animaciones de carga · 28/11/2026.** Revisión nativa de las 18 habilidades con controles de reproducción, retroceso preciso, salto de dibujo y ampliación. [Ficha de carga](docs/evidence/GODOT_SKILL_LOADING_20261114.md#visor-de-animaciones-fotograma-a-fotograma--28112026).
 
 **Anatomía de sprites de carga · 27/11/2026.** Revisados los dibujos individuales del atlas. La pierna duplicada de Mike en Medicina se elimina en los ocho fotogramas afectados. [Ficha y comparativas](docs/evidence/GODOT_SKILL_LOADING_20261114.md#anatomía-de-mike-en-medicina--27112026).
@@ -193,6 +195,8 @@ Las instrucciones actuales del usuario prevalecen. Se empieza aquí; después se
 
 | Documento | Función y límite |
 | --- | --- |
+| [`AGENTS.md`](AGENTS.md) y [`DUNGEONS_INSTRUCTIONS.md`](docs/governance/DUNGEONS_INSTRUCTIONS.md) | Punto de entrada común multi-IA y política oficial Dungeons V5 íntegra (reutilización, licencias, coordinación, mantenimiento Nivel A/B, prompts/IA). Obligatorios; no reemplazan este roadmap. |
+| [`COORDINATION_AND_MAINTENANCE.md`](docs/governance/COORDINATION_AND_MAINTENANCE.md) | Registro ligero anti-conflictos de tareas activas y contador de bloques para auditoría Nivel B. |
 | **Este archivo: `ROADMAP_V1.md`** | Roadmap maestro y entrada común. Mantiene la jerarquía, líneas de trabajo y referencias a los anexos. |
 | [PROJECT_STATE.md](PROJECT_STATE.md) | Registro de estado y evidencias. No es otro roadmap; contrastar código y ficha local cuando una entrada histórica esté atrasada. |
 | [Anexo de acabado visual](docs/VISUAL_ROADMAP.md) | Traduce VIS/VA y las fichas locales. El orden y la matriz de trabajo están en este maestro. |

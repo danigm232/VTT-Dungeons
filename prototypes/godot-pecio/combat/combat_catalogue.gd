@@ -6,7 +6,7 @@ static var baked: Dictionary={}
 static var _prewarmed_images: Dictionary={}
 const BASIC := {"dash":"Correr","disengage":"Destrabarse","dodge":"Esquivar","help":"Ayudar","hide":"Esconderse","grapple":"Agarrar","shove":"Empujar / Derribar","drink-potion":"Beber poción","stabilize":"Estabilizar","short-rest":"Descanso corto","ready":"Preparar","search":"Buscar","study":"Estudiar","influence":"Influir","use-object":"Usar objeto","improvise":"Improvisar"}
 const EXPLORE := [
-	{"id":"jump","label":"Saltar","explore":true,"instant":"jump","detail":"Salto acrobático [J]"},
+	{"id":"jump","label":"Saltar","explore":true,"detail":"Elige destino (en parado o con carrerilla auto)"},
 	{"id":"talk","label":"Hablar / Interactuar","explore":true,"instant":"talk","detail":"Hablar con un PNJ cercano o el grupo [T]"},
 	{"id":"torch","label":"Antorcha","explore":true,"instant":"torch","detail":"Encender o apagar la antorcha [V]"},
 	{"id":"stealth","label":"Sigilo","explore":true,"instant":"stealth","detail":"Agacharse en modo sigilo [Ctrl]"},

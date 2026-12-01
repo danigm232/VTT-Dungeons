@@ -74,6 +74,9 @@ var _vel_focus: Vector3 = Vector3.ZERO
 # Puntos discretos del barco para Overview y gestos táctiles
 var _overview_points: Array[Vector3] = []
 var _touch_axis: String = "" # "", "orbit", "tilt", "zoom"
+var _cached_role_ui: Node = null
+var _cached_ship_vessel: Node3D = null
+var _ship_lookup_done: bool = false
 
 func _ready() -> void:
 	if DisplayServer.get_name() == "headless": persist_preferences = false
@@ -540,7 +543,13 @@ func set_target_character(new_target: Node3D) -> void:
 		target_focus = calculate_zone_follow_target(target.global_position, current_zone_id)
 
 func detect_wreck_zone(world_pos: Vector3) -> String:
-	var ship := get_tree().root.find_child("ShipVessel", true, false) as Node3D
+	if not _ship_lookup_done:
+		_ship_lookup_done = true
+		var p := get_parent()
+		_cached_ship_vessel = p.get_node_or_null("ShipVessel") as Node3D if p else null
+		if not is_instance_valid(_cached_ship_vessel) and get_tree() and get_tree().root:
+			_cached_ship_vessel = get_tree().root.find_child("ShipVessel", true, false) as Node3D
+	var ship := _cached_ship_vessel if is_instance_valid(_cached_ship_vessel) else null
 	var lp := ship.to_local(world_pos) if ship else world_pos
 	if lp.y >= 11.5:
 		return "c10"
@@ -925,5 +934,12 @@ func _notification(what: int) -> void:
 func accepts_token_input(token: Node3D) -> bool:
 	if camera_role == "projector": return false
 	if camera_role == "player": return bool(token.get("is_active_player"))
-	var ui := get_tree().root.find_child("VttRoleUi",true,false)
+	if not is_instance_valid(_cached_role_ui):
+		var p := get_parent()
+		_cached_role_ui = p.get_node_or_null("VttRoleUi") if p else null
+		if not is_instance_valid(_cached_role_ui) and get_tree():
+			_cached_role_ui = get_tree().get_first_node_in_group("vtt_role_ui")
+		if not is_instance_valid(_cached_role_ui) and get_tree() and get_tree().root:
+			_cached_role_ui = get_tree().root.find_child("VttRoleUi",true,false)
+	var ui := _cached_role_ui
 	return ui != null and ui.map_interaction != null and ui.map_interaction.selected == token

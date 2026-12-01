@@ -14,6 +14,8 @@ var _generation := 0
 var _icons: Dictionary = {}
 var _workspace_arranged := false
 var _themes: Dictionary = {}
+var _style_cache: Dictionary = {}
+var _sep_cache: Dictionary = {}
 class Engraving extends Node2D:
 	var box: StyleBoxTexture
 	func _draw() -> void:
@@ -35,6 +37,8 @@ func setup(owner_hud) -> void:
 func select_style(id: String, persist: bool = true) -> void:
 	if id not in Palette.IDS: return
 	style_id = id
+	_style_cache.clear()
+	_sep_cache.clear()
 	if persist:
 		var preferences := ConfigFile.new()
 		preferences.set_value("appearance", "style", style_id)
@@ -48,9 +52,9 @@ func _on_role_changed(role: String) -> void:
 	else: schedule_refresh(true)
 
 func _on_node_added(node: Node) -> void:
-	if not node is Control or not is_instance_valid(hud.root): return
+	if ui.current_role != "dm" or not node is Control or not is_instance_valid(hud.root): return
 	if hud.root.is_ancestor_of(node): schedule_refresh()
-	elif ui.current_role == "dm" and ui.combat_controller and ui.combat_controller.layer.is_ancestor_of(node): schedule_refresh()
+	elif ui.combat_controller and ui.combat_controller.layer.is_ancestor_of(node): schedule_refresh()
 
 func schedule_refresh(force: bool = false) -> void:
 	_force = _force or force
@@ -61,6 +65,7 @@ func schedule_refresh(force: bool = false) -> void:
 func _apply() -> void:
 	_scheduled = false
 	if not is_instance_valid(hud.root): return
+	if not _force and ui.current_role != "dm": return
 	var selected_theme := menu_theme()
 	if ui.map_interaction and ui.map_interaction.menu:
 		if ui.map_interaction.menu.theme != selected_theme: ui.map_interaction.menu.theme = selected_theme
@@ -88,16 +93,54 @@ func _redraw_controls() -> void:
 	for control in hud.root.find_children("*", "Control", true, false): control.queue_redraw()
 	hud.root.queue_redraw()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_instance_valid(hud) or not is_instance_valid(hud.root) or not hud.root.visible: return
+	if ui == null or ui.current_role != "dm": return
+	if event is InputEventKey and event.pressed and not event.echo and not event.ctrl_pressed and not event.alt_pressed and event.keycode == KEY_H:
+		var focused := get_viewport().gui_get_focus_owner()
+		if focused is LineEdit or focused is TextEdit: return
+		if hud.has_method("toggle_hud_hidden"):
+			hud.toggle_hud_hidden()
+			get_viewport().set_input_as_handled()
+
 func _responsive() -> void:
 	if not is_instance_valid(hud.hdr_proj_chip): return
-	var width: float = ui.get_viewport().get_visible_rect().size.x
+	var vp: Vector2 = ui.get_viewport().get_visible_rect().size
+	var width: float = vp.x
 	hud.hdr_proj_chip.get_parent().visible = width >= 1500
 	hud.hdr_sub_lbl.visible = width >= 1400
 	hud.hdr_sub_lbl.get_parent().tooltip_text = hud.hdr_sub_lbl.text + " · " + hud.hdr_proj_chip.text
+	if is_instance_valid(hud.hdr_req_chip) and is_instance_valid(hud.hdr_req_chip.get_parent()):
+		hud.hdr_req_chip.get_parent().visible = width >= 1420
+	if "_hdr_hide_btn" in hud and is_instance_valid(hud._hdr_hide_btn):
+		hud._hdr_hide_btn.text = "👁 Ocultar [H]" if width >= 1420 else "👁 [H]"
+	var left_w: float = clampf(width * 0.245, 316.0, 380.0)
+	var right_w: float = clampf(width * 0.30, 404.0, 464.0)
+	var left_scroll = hud.root.find_child("DmLeftScroll", true, false)
+	if left_scroll:
+		left_scroll.offset_left = 88.0
+		left_scroll.offset_right = 88.0 + left_w
+		left_scroll.offset_top = 112.0
+		left_scroll.offset_bottom = -78.0
+	var map_wrap = hud.root.find_child("DmMapToolsWrap", true, false)
+	if map_wrap:
+		map_wrap.offset_left = 88.0
+		map_wrap.offset_right = 88.0 + left_w
+	var right_scroll = hud.root.find_child("DmRightScroll", true, false)
+	if right_scroll:
+		right_scroll.offset_left = -(14.0 + right_w)
+		right_scroll.offset_right = -14.0
+		right_scroll.offset_top = 64.0
+		right_scroll.offset_bottom = -78.0
+	var drawer = hud.root.find_child("DmSideDrawer", true, false)
+	if drawer:
+		drawer.offset_bottom = -78.0
 	var dock = hud.root.find_child("DmBottomDock", true, false)
 	if dock:
-		var half: float = dock.get_combined_minimum_size().x * .5
+		var half: float = clampf(dock.get_combined_minimum_size().x * .5, 180.0, maxf(180.0, (width - 40.0) * 0.5))
 		dock.offset_left = -half; dock.offset_right = half
+		dock.offset_bottom = -20.0
+		dock.offset_top = -64.0
 
 func _attach_combat_tools() -> void:
 	if not ui.combat_controller: return
@@ -116,17 +159,26 @@ func _attach_combat_tools() -> void:
 func _walk(node: Node, shared: bool) -> void:
 	if node.is_queued_for_deletion(): return
 	if node is Control:
+		if not _force and not node.visible: return
 		if shared: _remember(node)
 		var changed := false
+		var bstate := ""
 		if node is Button:
-			changed = not node.has_meta("dm_normal_style") or node.get_theme_stylebox("normal") != node.get_meta("dm_normal_style") or str(node.get_meta("dm_button_state", "")) != str([node.text, node.button_pressed, node.get_meta("dm_active", false), node.disabled])
+			bstate = "%s|%d|%d|%d" % [node.text, int(node.button_pressed), int(bool(node.get_meta("dm_active", false))), int(node.disabled)]
+			changed = not node.has_meta("dm_normal_style") or node.get_theme_stylebox("normal") != node.get_meta("dm_normal_style") or str(node.get_meta("dm_button_state", "")) != bstate
 		if _force or str(node.get_meta("dm_skin", "")) != style_id or changed:
 			_style(node)
 			node.set_meta("dm_skin", style_id)
 			if node is Button:
 				node.set_meta("dm_normal_style", node.get_theme_stylebox("normal"))
-				node.set_meta("dm_button_state", str([node.text, node.button_pressed, node.get_meta("dm_active", false), node.disabled]))
+				node.set_meta("dm_button_state", bstate)
 	for child in node.get_children(): _walk(child, shared)
+
+func _cached_flat(bg_role: String, border_role: String, radius: int, margin: int) -> StyleBoxFlat:
+	var key := "%s|%s|%s|%d|%d" % [style_id, bg_role, border_role, radius, margin]
+	if not _style_cache.has(key):
+		_style_cache[key] = Palette.flat(style_id, bg_role, border_role, radius, margin)
+	return _style_cache[key]
 
 func _style(control: Control) -> void:
 	if control is Label or control is BaseButton or control is LineEdit:
@@ -134,26 +186,40 @@ func _style(control: Control) -> void:
 	if control is PanelContainer:
 		var old: StyleBox = control.get_theme_stylebox("panel")
 		var major: bool = str(control.name).begins_with("DmWin_") or control.name in ["DmHeader", "DmSideDrawer", "DmMapToolsPopover", "DmBottomDock", "PhysicalDicePrompt", "CombatRosterDialog"]
-		var frame: StyleBox = Palette.flat(style_id, "base" if major else "surface", "edge", 9, 8)
+		var bg_role := "base" if major else "surface"
+		var frame: StyleBox = _cached_flat(bg_role, "edge", 9, 8)
 		if major:
 			var engraving = control.get_node_or_null("_DmEngraving")
 			if engraving == null:
 				engraving = Engraving.new(); engraving.name = "_DmEngraving"
 				control.add_child(engraving); control.resized.connect(engraving.queue_redraw)
 			engraving.box = Palette.trim(style_id); engraving.queue_redraw()
-		if old:
-			for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]: frame.set_content_margin(side, old.get_content_margin(side))
-		if str(control.name).begins_with("DmWin_"):
-			frame.content_margin_left = 18; frame.content_margin_right = 18
-			frame.content_margin_top = 16; frame.content_margin_bottom = 14
-		if control.name == "DmHeader": frame.content_margin_left = 26
+		var need_dup := str(control.name).begins_with("DmWin_") or control.name == "DmHeader"
+		if not need_dup and old:
+			for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+				if int(old.get_content_margin(side)) != 8:
+					need_dup = true; break
+		if need_dup:
+			frame = frame.duplicate()
+			if old:
+				for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]: frame.set_content_margin(side, old.get_content_margin(side))
+			if str(control.name).begins_with("DmWin_"):
+				frame.content_margin_left = 18; frame.content_margin_right = 18
+				frame.content_margin_top = 16; frame.content_margin_bottom = 14
+			if control.name == "DmHeader": frame.content_margin_left = 26
 		control.add_theme_stylebox_override("panel", frame)
 	elif control is Label:
 		var size: int = control.get_theme_font_size("font_size")
+		if not control.has_meta("dm_font_boosted"):
+			control.set_meta("dm_font_boosted", true)
+			if size > 0 and size < 14:
+				var boosted: int = 12 if size <= 10 else (13 if size == 11 else 14)
+				control.add_theme_font_size_override("font_size", boosted)
+				size = boosted
 		var old_color: Color = control.get_theme_color("font_color")
 		var tone := str(control.get_meta("dm_tone", ""))
 		if tone.is_empty():
-			tone = "muted" if old_color.is_equal_approx(ui.ThemeKit.COL_MUTED) else "ink"
+			tone = "muted" if old_color.is_equal_approx(ThemeKit.COL_MUTED) else "ink"
 			if old_color.r > .7 and old_color.g < .55: tone = "danger"
 			control.set_meta("dm_tone", tone)
 		control.add_theme_color_override("font_color", Palette.color(style_id, tone))
@@ -168,13 +234,22 @@ func _style(control: Control) -> void:
 		control.add_theme_color_override("font_color", Palette.color(style_id, "ink"))
 		control.add_theme_color_override("font_placeholder_color", Palette.color(style_id, "muted"))
 	elif control is ProgressBar:
-		control.add_theme_stylebox_override("background", Palette.flat(style_id, "base", "edge", 0, 0))
+		control.custom_minimum_size.y = maxf(control.custom_minimum_size.y, 12.0)
+		var bg_bar := Palette.flat(style_id, "base", "edge", 0, 0)
+		bg_bar.set_corner_radius_all(4)
+		bg_bar.set_border_width_all(1)
+		control.add_theme_stylebox_override("background", bg_bar)
+		var ratio: float = control.value / maxf(1.0, control.max_value)
 		var fill := Palette.flat(style_id, "accent", "accent", 0, 0)
-		fill.bg_color = Color("#749c81") if control.value > 30 else Color("#bd7767")
+		fill.set_corner_radius_all(3)
+		fill.set_border_width_all(0)
+		fill.bg_color = Color("#6da882") if ratio > 0.30 else Color("#c96b5b")
 		control.add_theme_stylebox_override("fill", fill)
 	elif control is HSeparator:
-		var line := StyleBoxLine.new(); line.color = Palette.color(style_id, "edge"); line.thickness = 1
-		control.add_theme_stylebox_override("separator", line)
+		if not _sep_cache.has(style_id):
+			var line := StyleBoxLine.new(); line.color = Palette.color(style_id, "edge"); line.thickness = 1
+			_sep_cache[style_id] = line
+		control.add_theme_stylebox_override("separator", _sep_cache[style_id])
 	elif control is TextureRect and bool(control.get_meta("dm_glyph", false)):
 		control.modulate = Palette.color(style_id, "accent")
 	elif control is ScrollBar:
@@ -192,28 +267,36 @@ func _style(control: Control) -> void:
 		for state in ["grabber", "grabber_highlight", "grabber_disabled"]: control.add_theme_icon_override(state, _icons[key])
 
 func _style_button(button: Button) -> void:
-	button.add_theme_font_size_override("font_size", 13)
+	button.add_theme_font_size_override("font_size", 14)
 	var text := button.text.strip_edges()
 	for prefix in ["☀", "🌇", "☾", "⚙", "⚔", "♪", "👥", "🗺", "⌖", "◉", "◇", "♙", "♟", "⊞", "◎", "☰", "✕"]:
 		if button.text.begins_with(prefix): button.text = button.text.trim_prefix(prefix).strip_edges(); break
 	var current: StyleBox = button.get_theme_stylebox("normal")
 	if not button.has_meta("dm_primary"):
-		var primary: bool = current is StyleBoxFlat and (current.border_color.is_equal_approx(ui.ThemeKit.COL_GOLD_BRIGHT) or current.border_color.is_equal_approx(ui.ThemeKit.COL_COMBAT))
+		var primary: bool = current is StyleBoxFlat and (current.border_color.is_equal_approx(ThemeKit.COL_GOLD_BRIGHT) or current.border_color.is_equal_approx(ThemeKit.COL_COMBAT))
 		button.set_meta("dm_primary", primary)
-	var active := bool(button.get_meta("dm_active", button.get_meta("dm_primary", false))) or button.button_pressed
+	var is_ghost := bool(button.get_meta("dm_ghost", false)) or text in ["✕", "−", "+"]
+	var is_primary := bool(button.get_meta("dm_primary", false))
+	var active := bool(button.get_meta("dm_active", is_primary)) or button.button_pressed
 	if str(button.name).begins_with("RoleBtn_"): active = str(button.name).trim_prefix("RoleBtn_") == ui.current_role
 	var destructive: bool = text.begins_with("-") or "Fin combate" in text or "Finalizar combate" in text or "Falla" in text
 	var old: StyleBox = button.get_theme_stylebox("normal")
-	var x := maxf(6, old.get_content_margin(SIDE_LEFT))
-	var y := maxf(5, old.get_content_margin(SIDE_TOP))
+	var x := maxf(4 if is_ghost else 8, old.get_content_margin(SIDE_LEFT))
+	var y := maxf(3 if is_ghost else 6, old.get_content_margin(SIDE_TOP))
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var fill := "active" if active or state == "pressed" else "hover" if state in ["hover", "focus"] else "surface"
+		var fill := "base" if is_ghost and state == "normal" else ("active" if active or state == "pressed" else ("hover" if state in ["hover", "focus"] else "surface"))
 		var border := "accent" if active or state in ["hover", "focus", "pressed"] else "edge"
 		var box := Palette.flat(style_id, fill, border, x, y)
-		if destructive: box.border_color = Palette.color(style_id, "danger")
+		if destructive:
+			var dcol := Palette.color(style_id, "danger")
+			box.border_color = dcol
+			if state == "normal":
+				box.bg_color = Color(dcol.r, dcol.g, dcol.b, 0.14)
+		elif (is_primary or active) and state in ["normal", "hover", "pressed"]:
+			box.set_border_width_all(2)
 		button.add_theme_stylebox_override(state, box)
 	for color in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		button.add_theme_color_override(color, Palette.color(style_id, "danger" if destructive else "ink"))
+		button.add_theme_color_override(color, Palette.color(style_id, "danger" if destructive else ("muted" if is_ghost and not active else "ink")))
 	button.add_theme_color_override("font_disabled_color", Palette.color(style_id, "muted"))
 	button.add_theme_color_override("icon_normal_color", Palette.color(style_id, "accent"))
 	button.add_theme_color_override("icon_hover_color", Palette.color(style_id, "ink"))
@@ -237,7 +320,7 @@ func _style_button(button: Button) -> void:
 			button.custom_minimum_size.x = maxf(button.custom_minimum_size.x, button.text.length() * 6.0 + 40)
 			button.custom_minimum_size.y = maxf(30, button.custom_minimum_size.y)
 	if button.icon != null and bool(button.get_meta("dm_icon_processed", false)):
-		var width: float = body_font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var width: float = body_font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		button.custom_minimum_size.x = maxf(button.custom_minimum_size.x, width + x * 2 + 24)
 
 func icon(id: String) -> Texture2D:
@@ -377,4 +460,180 @@ func _restore_combat() -> void:
 	# set_role updates selection before emitting role_changed. Restoring the old
 	# material must preserve the new selection, rather than highlight the DM.
 	for role in ui.role_buttons:
-		ui.ThemeKit.style_button(ui.role_buttons[role], "pill_active" if role == ui.current_role else "pill", 999, 10, 4)
+		ThemeKit.style_button(ui.role_buttons[role], "pill_active" if role == ui.current_role else "pill", 999, 10, 4)
+
+var _conn_timer: Timer
+var _last_conn_version: int = -999
+
+func start_connection_poll(on_change: Callable) -> void:
+	if is_instance_valid(_conn_timer): return
+	_conn_timer = Timer.new()
+	_conn_timer.wait_time = 0.65
+	_conn_timer.timeout.connect(func():
+		if not is_instance_valid(hud.root) or not hud.root.visible: return
+		if not hud.drawer_open or hud.drawer_tab != "connection": return
+		var tbl: Node = ui.get_node_or_null("/root/StormwreckTable")
+		if tbl == null or not tbl.has_method("get_connection_version"): return
+		var ver := int(tbl.call("get_connection_version"))
+		if ver != _last_conn_version:
+			_last_conn_version = ver
+			on_change.call()
+	)
+	add_child(_conn_timer)
+	_conn_timer.start()
+
+func build_connection_drawer(body: Control, on_refresh: Callable) -> void:
+	var tbl: Node = ui.get_node_or_null("/root/StormwreckTable")
+	body.add_child(ThemeKit.make_eyebrow("CONEXIÓN CON JUGADORES (MÓVIL Y QR)"))
+	if tbl and tbl.has_method("get_connection_state"):
+		var st: Dictionary = tbl.call("get_connection_state")
+		_last_conn_version = int(st.get("version", 0))
+		var avail := bool(st.get("available", false))
+		var url_str := str(st.get("url", ""))
+		var status_lbl := ThemeKit.make_label(
+			("Servidor LAN activo · Puerto %d" % int(st.get("port", 47930))) if avail else ("Servidor móvil no disponible (puerto %d)" % int(st.get("port", 47930))),
+			12, ThemeKit.COL_HEADING if avail else ThemeKit.COL_MUTED)
+		status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_child(status_lbl)
+
+		if bool(st.get("ip_mismatch", false)):
+			var mismatch := ThemeKit.make_label(
+				"⚠ IP local actual (%s) distinta del QR (%s). Comparte el enlace inferior o relanza JUGAR-MESA-GODOT." % [str(st.get("address", "")), str(st.get("baked_address", ""))],
+				11, Color(0.95, 0.72, 0.36))
+			mismatch.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			body.add_child(mismatch)
+
+		var qr_tex: Variant = st.get("qr_texture", null)
+		if avail and qr_tex != null:
+			var qr_frame := PanelContainer.new()
+			var qr_sb := StyleBoxFlat.new()
+			qr_sb.bg_color = Color(0.97, 0.96, 0.94, 1.0)
+			qr_sb.set_corner_radius_all(8)
+			qr_sb.set_content_margin_all(10)
+			qr_frame.add_theme_stylebox_override("panel", qr_sb)
+			qr_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			body.add_child(qr_frame)
+			var qr_rect := TextureRect.new()
+			qr_rect.texture = qr_tex
+			qr_rect.custom_minimum_size = Vector2(180, 180)
+			qr_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			qr_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			qr_frame.add_child(qr_rect)
+
+		if avail and not url_str.is_empty():
+			var url_row := HBoxContainer.new()
+			url_row.add_theme_constant_override("separation", 6)
+			body.add_child(url_row)
+			var url_lbl := ThemeKit.make_label(url_str, 12, ThemeKit.COL_INK)
+			url_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			url_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			url_row.add_child(url_lbl)
+			var copy_btn := Button.new()
+			copy_btn.name = "DmCopyMobileUrlBtn"
+			copy_btn.text = "Copiar enlace"
+			ThemeKit.style_button(copy_btn, "secondary", 8, 10, 5)
+			copy_btn.pressed.connect(func():
+				DisplayServer.clipboard_set(url_str)
+				copy_btn.text = "✓ Copiado"
+			)
+			url_row.add_child(copy_btn)
+
+		var fw_tip := ThemeKit.make_label(
+			"Si el móvil se queda cargando sin abrir, verifica en Windows que el Wi-Fi esté en perfil Privado (no Público) o permite Godot en Firewall.",
+			11, ThemeKit.COL_MUTED)
+		fw_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_child(fw_tip)
+
+		var occupants: Array = st.get("occupants", [])
+		var occ_lbl := ThemeKit.make_label(
+			"En la mesa: " + (" · ".join(occupants) if not occupants.is_empty() else "sin móviles conectados"),
+			12, ThemeKit.COL_INK)
+		occ_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_child(occ_lbl)
+
+		var occupied_ids: Array = st.get("occupied_ids", [])
+		var actors_map: Dictionary = st.get("actors", {})
+		if not occupied_ids.is_empty():
+			var rel_row := HBoxContainer.new()
+			rel_row.add_theme_constant_override("separation", 6)
+			body.add_child(rel_row)
+			for aid in occupied_ids:
+				var rb := Button.new()
+				rb.text = "Liberar " + str(actors_map.get(aid, aid))
+				rb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				ThemeKit.style_button(rb, "secondary", 6, 8, 4)
+				rb.pressed.connect(func():
+					tbl.call("release_seat", str(aid))
+					on_refresh.call()
+				)
+				rel_row.add_child(rb)
+
+		var pend: Dictionary = st.get("pending_roll", {})
+		if not pend.is_empty():
+			var req_card := ThemeKit.make_window_panel(ThemeKit.COL_GOLD, 8)
+			body.add_child(req_card)
+			var rvb := VBoxContainer.new()
+			rvb.add_theme_constant_override("separation", 6)
+			req_card.add_child(rvb)
+			var aname := str(actors_map.get(pend.get("actor", ""), pend.get("actor", "")))
+			var desc := "%s · Interactuar cerca" % aname if str(pend.get("kind", "")) == "interact" else "%s · d%d = %d" % [aname, int(pend.get("sides", 20)), int(pend.get("value", 1))]
+			rvb.add_child(ThemeKit.make_label("Móvil: " + desc, 12, ThemeKit.COL_HEADING))
+			var brow := HBoxContainer.new()
+			brow.add_theme_constant_override("separation", 6)
+			rvb.add_child(brow)
+			var ok_b := Button.new()
+			ok_b.text = "✓ Aprobar" if str(pend.get("kind", "")) == "interact" else "✓ Registrar"
+			ok_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ThemeKit.style_button(ok_b, "primary", 6, 8, 4)
+			ok_b.pressed.connect(func():
+				tbl.call("resolve_pending_roll", true)
+				on_refresh.call()
+			)
+			brow.add_child(ok_b)
+			var no_b := Button.new()
+			no_b.text = "✕ Descartar"
+			no_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ThemeKit.style_button(no_b, "danger", 6, 8, 4)
+			no_b.pressed.connect(func():
+				tbl.call("resolve_pending_roll", false)
+				on_refresh.call()
+			)
+			brow.add_child(no_b)
+	else:
+		var solo := ThemeKit.make_label("Escena ejecutada sin servidor StormwreckTable. Inicia JUGAR-MESA-GODOT para habilitar QR y móviles.", 12, ThemeKit.COL_MUTED)
+		solo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_child(solo)
+
+	body.add_child(HSeparator.new())
+	body.add_child(ThemeKit.make_eyebrow("PROYECTOR Y SEGUNDA PANTALLA"))
+	var proj_open := bool(tbl.call("is_projector_window_open")) if (tbl and tbl.has_method("is_projector_window_open")) else false
+	var pstate := ThemeKit.make_label(
+		"Ventana proyector: %s · Pantalla actual: %s" % ["Abierta" if proj_open else "Cerrada", "Proyector [F3]" if ui.current_role == "projector" else "DM"],
+		12, ThemeKit.COL_INK)
+	pstate.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(pstate)
+
+	if tbl and tbl.has_method("toggle_projector_window"):
+		var win_btn := Button.new()
+		win_btn.name = "DmConnectionProjectorWinBtn"
+		win_btn.text = "✕ Cerrar ventana de proyector" if proj_open else "🖥 Abrir ventana de proyector"
+		ThemeKit.style_button(win_btn, "danger" if proj_open else "primary", 8, 10, 6)
+		win_btn.pressed.connect(func():
+			tbl.call("toggle_projector_window")
+			on_refresh.call()
+		)
+		body.add_child(win_btn)
+
+	var view_btn := Button.new()
+	view_btn.name = "DmConnectionSwitchProjRoleBtn"
+	view_btn.text = "📺 Cambiar esta ventana a Proyector [F3]"
+	ThemeKit.style_button(view_btn, "secondary", 8, 10, 6)
+	view_btn.pressed.connect(func(): ui.set_role("projector"))
+	body.add_child(view_btn)
+
+	if ui.camera:
+		var share := CheckButton.new()
+		share.text = "Compartir cámara DM con proyector"
+		share.button_pressed = bool(ui.camera.get("share_camera"))
+		share.toggled.connect(func(enabled): ui.camera.set("share_camera", enabled))
+		body.add_child(share)

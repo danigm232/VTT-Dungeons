@@ -45,7 +45,7 @@ var win_players: PanelContainer
 var players_list_box: VBoxContainer
 
 var win_encounter: PanelContainer
-var enemy_tabs_row: HBoxContainer
+var enemy_tabs_row: HFlowContainer
 var enemy_body_box: VBoxContainer
 var _enemy_tab: String = "info" # "info", "pose", "sheet"
 
@@ -55,7 +55,9 @@ var combat_action_btn: Button
 var combat_next_btn: Button
 var combat_list_box: VBoxContainer
 
-# Bottom Dock
+const DM_LAYOUT_CFG := "user://dm-layout.cfg"
+
+# Bottom Dock & Layout Preferences
 var dock_buttons: Dictionary = {}
 var win_visibility: Dictionary = {
 	"map_tools": true,
@@ -65,6 +67,22 @@ var win_visibility: Dictionary = {
 	"players": true,
 	"encounter": true
 }
+var win_collapsed: Dictionary = {
+	"exploration": false,
+	"combat": true,
+	"requests": false,
+	"players": false,
+	"encounter": false
+}
+var active_preset: String = "balanced"
+var hud_hidden: bool = false
+var _was_combat_active: bool = false
+var _suppress_save: bool = false
+var _collapse_buttons: Dictionary = {}
+var _win_scrolls: Dictionary = {}
+var _win_seps: Dictionary = {}
+var _hdr_hide_btn: Button
+var _hud_restore_btn: Button
 
 func _init(owner_ui) -> void:
 	ui = owner_ui
@@ -84,7 +102,16 @@ func build(parent: Control) -> Control:
 	_build_map_tools()
 	_build_workspace_windows()
 	_build_bottom_dock()
+	_build_hud_restore_button()
+	_suppress_save = true
 	apply_layout_preset("balanced")
+	load_layout_prefs()
+	_suppress_save = false
+	_was_combat_active = ui.combat_active
+	if ui.combat_active:
+		win_visibility["combat"] = true
+		win_collapsed["combat"] = false
+	_sync_windows()
 	refresh()
 	return root
 
@@ -133,6 +160,14 @@ func _build_header() -> void:
 	hdr_proj_chip = ThemeKit.make_label("● Proyector listo [F3]", 12, ThemeKit.COL_GOLD_BRIGHT)
 	proj_pill.add_child(hdr_proj_chip)
 
+	_hdr_hide_btn = Button.new()
+	_hdr_hide_btn.name = "DmHideHudButton"
+	_hdr_hide_btn.text = "👁 Ocultar [H]"
+	_hdr_hide_btn.tooltip_text = "Ocultar temporalmente la interfaz del DM (pulsa H para alternar)"
+	ThemeKit.style_button(_hdr_hide_btn, "secondary", 999, 10, 5)
+	_hdr_hide_btn.pressed.connect(func(): toggle_hud_hidden())
+	row.add_child(_hdr_hide_btn)
+
 	var save_btn := Button.new()
 	save_btn.text = "Guardar mesa"
 	ThemeKit.style_button(save_btn, "primary", 999, 12, 5)
@@ -157,6 +192,7 @@ func _build_side_rail_and_drawer() -> void:
 		["layout", "⊞\nMesa"],
 		["climate", "☀\nClima"],
 		["audio", "♪\nSonido"],
+		["connection", "⇄\nConexión"],
 		["settings", "⚙\nAjustes"]
 	]
 	for t in tabs:
@@ -164,7 +200,7 @@ func _build_side_rail_and_drawer() -> void:
 		tb.text = t[1]
 		tb.custom_minimum_size = Vector2(62, 54)
 		ThemeKit.style_button(tb, "ghost", 10, 4, 6)
-		appearance.rail_button(tb, {"layout":"Mesa", "climate":"Clima", "audio":"Sonido", "settings":"Ajustes"}[t[0]], {"layout":"layout", "climate":"sun", "audio":"sound", "settings":"settings"}[t[0]])
+		appearance.rail_button(tb, {"layout":"Mesa", "climate":"Clima", "audio":"Sonido", "connection":"Conexión", "settings":"Ajustes"}[t[0]], {"layout":"layout", "climate":"sun", "audio":"sound", "connection":"party", "settings":"settings"}[t[0]])
 		tb.pressed.connect(func():
 			if drawer_open and drawer_tab == t[0]:
 				drawer_open = false
@@ -175,6 +211,7 @@ func _build_side_rail_and_drawer() -> void:
 		)
 		rvb.add_child(tb)
 		rail_buttons[t[0]] = tb
+	appearance.start_connection_poll(_rebuild_drawer)
 
 	drawer_panel = ThemeKit.make_window_panel(ThemeKit.COL_GOLD, 12)
 	drawer_panel.name = "DmSideDrawer"
@@ -364,8 +401,9 @@ func _build_workspace_windows() -> void:
 
 	win_players = _create_window("Jugadores de la mesa", "players", right_col)
 	var pl_vb := win_players.find_child("WindowBody", true, false) as VBoxContainer
-	var pl_hdr_btns := HBoxContainer.new()
-	pl_hdr_btns.add_theme_constant_override("separation", 6)
+	var pl_hdr_btns := HFlowContainer.new()
+	pl_hdr_btns.add_theme_constant_override("h_separation", 6)
+	pl_hdr_btns.add_theme_constant_override("v_separation", 6)
 	pl_vb.add_child(pl_hdr_btns)
 	var bring_all_b := Button.new()
 	bring_all_b.name = "DmBringAllPlayersButton"
@@ -389,12 +427,31 @@ func _build_workspace_windows() -> void:
 
 	win_encounter = _create_window("PNJ y Amenazas de Escena", "encounter", right_col)
 	var enc_vb := win_encounter.find_child("WindowBody", true, false) as VBoxContainer
-	enemy_tabs_row = HBoxContainer.new()
-	enemy_tabs_row.add_theme_constant_override("separation", 6)
+	enemy_tabs_row = HFlowContainer.new()
+	enemy_tabs_row.add_theme_constant_override("h_separation", 6)
+	enemy_tabs_row.add_theme_constant_override("v_separation", 6)
 	enc_vb.add_child(enemy_tabs_row)
 	enemy_body_box = VBoxContainer.new()
 	enemy_body_box.add_theme_constant_override("separation", 6)
 	enc_vb.add_child(enemy_body_box)
+
+func _get_window_max_body_height(win_key: String) -> float:
+	var vp_h: float = 720.0
+	if is_instance_valid(root):
+		var rect := root.get_viewport_rect()
+		if rect.size.y > 100.0:
+			vp_h = rect.size.y
+	match win_key:
+		"players":
+			return clampf(vp_h * 0.44, 240.0, 560.0)
+		"encounter":
+			return clampf(vp_h * 0.34, 190.0, 440.0)
+		"combat":
+			return clampf(vp_h * 0.30, 160.0, 380.0)
+		"requests":
+			return clampf(vp_h * 0.30, 160.0, 360.0)
+		_:
+			return clampf(vp_h * 0.36, 180.0, 420.0)
 
 func _create_window(title_text: String, win_key: String, parent: Control) -> PanelContainer:
 	var panel := ThemeKit.make_window_panel(ThemeKit.COL_BORDER, 12)
@@ -416,19 +473,47 @@ func _create_window(title_text: String, win_key: String, parent: Control) -> Pan
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(t)
 
+	var collapse_b := Button.new()
+	collapse_b.name = "DmCollapse_" + win_key
+	collapse_b.text = "−"
+	collapse_b.tooltip_text = "Plegar o desplegar este panel"
+	collapse_b.set_meta("dm_ghost", true)
+	ThemeKit.style_button(collapse_b, "ghost", 6, 7, 2)
+	collapse_b.pressed.connect(func(): toggle_collapse(win_key))
+	hdr.add_child(collapse_b)
+	_collapse_buttons[win_key] = collapse_b
+
 	var close_b := Button.new()
 	close_b.text = "✕"
+	close_b.tooltip_text = "Ocultar panel (recuperable desde la barra inferior)"
+	close_b.set_meta("dm_ghost", true)
 	ThemeKit.style_button(close_b, "ghost", 6, 7, 2)
 	close_b.pressed.connect(func(): set_window_visible(win_key, false))
 	hdr.add_child(close_b)
 
 	var sep := HSeparator.new()
 	outer.add_child(sep)
+	_win_seps[win_key] = sep
+
+	var body_scroll := ScrollContainer.new()
+	body_scroll.name = "WindowBodyScroll"
+	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	body_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body_scroll.follow_focus = true
+	outer.add_child(body_scroll)
+	_win_scrolls[win_key] = body_scroll
 
 	var body := VBoxContainer.new()
 	body.name = "WindowBody"
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 6)
-	outer.add_child(body)
+	body_scroll.add_child(body)
+	body.minimum_size_changed.connect(func():
+		if is_instance_valid(body_scroll) and is_instance_valid(body):
+			var max_h: float = _get_window_max_body_height(win_key)
+			body_scroll.custom_minimum_size.y = minf(body.get_combined_minimum_size().y, max_h)
+	)
 	return panel
 
 func _build_bottom_dock() -> void:
@@ -437,9 +522,9 @@ func _build_bottom_dock() -> void:
 	dock.add_theme_stylebox_override("panel", ThemeKit.make_panel_style(ThemeKit.COL_PANEL, ThemeKit.COL_BORDER, 999, 10, 6, 1))
 	dock.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	dock.offset_left = -355
-	dock.offset_top = -54
+	dock.offset_top = -64
 	dock.offset_right = 355
-	dock.offset_bottom = -14
+	dock.offset_bottom = -20
 	root.add_child(dock)
 
 	var row := HBoxContainer.new()
@@ -472,27 +557,100 @@ func _build_bottom_dock() -> void:
 	)
 	row.add_child(panel_btn)
 
+func _build_hud_restore_button() -> void:
+	_hud_restore_btn = Button.new()
+	_hud_restore_btn.name = "DmRestoreHudButton"
+	_hud_restore_btn.text = "👁 Mostrar interfaz [H]"
+	_hud_restore_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_hud_restore_btn.offset_left = -224
+	_hud_restore_btn.offset_top = 14
+	_hud_restore_btn.offset_right = -14
+	_hud_restore_btn.offset_bottom = 48
+	_hud_restore_btn.visible = false
+	ThemeKit.style_button(_hud_restore_btn, "primary", 999, 14, 6)
+	_hud_restore_btn.pressed.connect(func(): set_hud_hidden(false))
+	root.add_child(_hud_restore_btn)
+
 func set_window_visible(key: String, vis: bool) -> void:
 	win_visibility[key] = vis
 	_sync_windows()
+	save_layout_prefs()
 
 func toggle_window(key: String) -> void:
 	win_visibility[key] = not bool(win_visibility.get(key, true))
 	_sync_windows()
+	save_layout_prefs()
+
+func set_window_collapsed(key: String, collapsed: bool) -> void:
+	win_collapsed[key] = collapsed
+	_sync_windows()
+	save_layout_prefs()
+
+func toggle_collapse(key: String) -> void:
+	set_window_collapsed(key, not bool(win_collapsed.get(key, false)))
+
+func set_hud_hidden(hidden: bool) -> void:
+	hud_hidden = hidden
+	if is_instance_valid(_hud_restore_btn):
+		_hud_restore_btn.visible = hud_hidden
+	for child in root.get_children():
+		if child == appearance or child == _hud_restore_btn:
+			continue
+		if child is Control:
+			child.visible = not hud_hidden
+	if not hud_hidden:
+		_sync_windows()
+		_rebuild_drawer()
+		_rebuild_map_pop()
+	if appearance:
+		appearance.schedule_refresh()
+
+func toggle_hud_hidden() -> void:
+	set_hud_hidden(not hud_hidden)
 
 func apply_layout_preset(preset: String) -> void:
+	active_preset = preset
 	match preset:
 		"story":
 			win_visibility = {"map_tools": true, "exploration": true, "combat": false, "requests": true, "players": true, "encounter": false}
+			win_collapsed = {"exploration": false, "combat": true, "requests": false, "players": false, "encounter": false}
 		"combat":
 			win_visibility = {"map_tools": true, "exploration": false, "combat": true, "requests": false, "players": true, "encounter": true}
+			win_collapsed = {"exploration": false, "combat": false, "requests": false, "players": false, "encounter": false}
 		"overview":
 			win_visibility = {"map_tools": true, "exploration": false, "combat": false, "requests": false, "players": false, "encounter": false}
+			win_collapsed = {"exploration": false, "combat": true, "requests": false, "players": false, "encounter": false}
 		_: # "balanced"
+			active_preset = "balanced"
 			win_visibility = {"map_tools": true, "exploration": true, "combat": true, "requests": false, "players": true, "encounter": true}
+			win_collapsed = {"exploration": false, "combat": not ui.combat_active, "requests": false, "players": false, "encounter": false}
 	_sync_windows()
+	save_layout_prefs()
+
+func save_layout_prefs() -> void:
+	if _suppress_save or DisplayServer.get_name() == "headless":
+		return
+	var cfg := ConfigFile.new()
+	cfg.set_value("layout", "preset", active_preset)
+	for k in win_visibility.keys():
+		cfg.set_value("visibility", k, bool(win_visibility[k]))
+	for k in win_collapsed.keys():
+		cfg.set_value("collapsed", k, bool(win_collapsed[k]))
+	cfg.save(DM_LAYOUT_CFG)
+
+func load_layout_prefs() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(DM_LAYOUT_CFG) != OK:
+		return
+	active_preset = str(cfg.get_value("layout", "preset", active_preset))
+	for k in win_visibility.keys():
+		win_visibility[k] = bool(cfg.get_value("visibility", k, win_visibility[k]))
+	for k in win_collapsed.keys():
+		win_collapsed[k] = bool(cfg.get_value("collapsed", k, win_collapsed[k]))
 
 func _sync_windows() -> void:
+	if hud_hidden:
+		return
 	map_tools_bar.visible = bool(win_visibility.get("map_tools", true))
 	if not map_tools_bar.visible:
 		map_tools_pop.visible = false
@@ -501,16 +659,35 @@ func _sync_windows() -> void:
 	win_combat.visible = bool(win_visibility.get("combat", true))
 	win_players.visible = bool(win_visibility.get("players", true))
 	win_encounter.visible = bool(win_visibility.get("encounter", true))
+	for k in _win_scrolls.keys():
+		var collapsed: bool = bool(win_collapsed.get(k, false))
+		var sc: Control = _win_scrolls.get(k)
+		if is_instance_valid(sc):
+			sc.visible = not collapsed
+		var sep: Control = _win_seps.get(k)
+		if is_instance_valid(sep):
+			sep.visible = not collapsed
+		var cb: Button = _collapse_buttons.get(k)
+		if is_instance_valid(cb):
+			cb.text = "+" if collapsed else "−"
 	for k in dock_buttons.keys():
 		var active := bool(win_visibility.get(k, false))
 		ThemeKit.style_button(dock_buttons[k], "pill_active" if active else "pill", 999, 10, 4)
 		dock_buttons[k].set_meta("dm_active", active)
 	if appearance: appearance.schedule_refresh()
 
+func toggle_connection_drawer() -> void:
+	if drawer_open and drawer_tab == "connection":
+		drawer_open = false
+	else:
+		drawer_open = true
+		drawer_tab = "connection"
+	_rebuild_drawer()
+
 func _rebuild_drawer() -> void:
 	drawer_panel.visible = drawer_open
 	if drawer_open: root.move_child(drawer_panel, root.get_child_count() - 1)
-	drawer_title.text = {"layout":"Organiza tu mesa", "climate":"Clima y reloj", "audio":"Paisaje sonoro", "settings":"Estilo y ajustes"}.get(drawer_tab, "Panel DM")
+	drawer_title.text = {"layout":"Organiza tu mesa", "climate":"Clima y reloj", "audio":"Paisaje sonoro", "connection":"Conexión y proyector", "settings":"Estilo y ajustes"}.get(drawer_tab, "Panel DM")
 	for k in rail_buttons.keys():
 		ThemeKit.style_button(rail_buttons[k], "primary" if (drawer_open and drawer_tab == k) else "ghost", 10, 4, 6)
 		rail_buttons[k].set_meta("dm_active", drawer_open and drawer_tab == k)
@@ -626,6 +803,9 @@ func _rebuild_drawer() -> void:
 			ThemeKit.style_button(sb, "secondary", 8, 10, 5)
 			sb.pressed.connect(func(): ui.notify_mesa("♪ Efecto sonoro en mesa: " + sfx))
 			drawer_body.add_child(sb)
+
+	elif drawer_tab == "connection":
+		appearance.build_connection_drawer(drawer_body, _rebuild_drawer)
 
 	elif drawer_tab == "settings":
 		appearance.add_style_picker(drawer_body)
@@ -842,40 +1022,50 @@ func _rebuild_players_list() -> void:
 		var card := ThemeKit.make_window_panel(ThemeKit.COL_GOLD if selected else ThemeKit.COL_BORDER_SOFT, 4)
 		card.name = "DmActorCard_" + aid
 		players_list_box.add_child(card)
-		var content := VBoxContainer.new(); content.add_theme_constant_override("separation", 7); card.add_child(content)
-		var top := HBoxContainer.new(); top.add_theme_constant_override("separation", 10); content.add_child(top)
-		top.add_child(appearance.portrait(actor, 48))
-		var info := VBoxContainer.new(); info.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(info)
-		var names := HBoxContainer.new(); info.add_child(names)
-		var name_label := ThemeKit.make_label(actor.name, 16, ThemeKit.COL_HEADING)
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL; names.add_child(name_label)
-		names.add_child(ThemeKit.make_label("CA %d" % actor.ac, 11, ThemeKit.COL_MUTED))
-		info.add_child(ThemeKit.make_label(str(actor.class_line), 11, ThemeKit.COL_MUTED))
-		var hp_row := HBoxContainer.new(); info.add_child(hp_row)
+		var content := VBoxContainer.new(); content.add_theme_constant_override("separation", 5); card.add_child(content)
+		var top := HBoxContainer.new(); top.add_theme_constant_override("separation", 8); content.add_child(top)
+		top.add_child(appearance.portrait(actor, 42))
+		var info := VBoxContainer.new(); info.size_flags_horizontal = Control.SIZE_EXPAND_FILL; info.add_theme_constant_override("separation", 2); top.add_child(info)
+		var names := HBoxContainer.new(); names.add_theme_constant_override("separation", 6); info.add_child(names)
+		var name_label := ThemeKit.make_label(actor.name, 15, ThemeKit.COL_HEADING)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.clip_text = true
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		names.add_child(name_label)
+		names.add_child(ThemeKit.make_label("CA %d" % actor.ac, 12, ThemeKit.COL_MUTED))
+		var cls_lbl := ThemeKit.make_label(str(actor.class_line), 11, ThemeKit.COL_MUTED)
+		cls_lbl.clip_text = true
+		cls_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		info.add_child(cls_lbl)
+		var hp_row := HBoxContainer.new(); hp_row.add_theme_constant_override("separation", 8); info.add_child(hp_row)
 		var health := ProgressBar.new(); health.name = "DmHealth_" + aid
 		health.min_value = 0; health.max_value = 100; health.value = 100.0 * float(actor.hp) / maxf(1, actor.hp_max)
-		health.show_percentage = false; health.custom_minimum_size = Vector2(0, 5); health.size_flags_horizontal = Control.SIZE_EXPAND_FILL; health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		health.show_percentage = false; health.custom_minimum_size = Vector2(0, 12); health.size_flags_horizontal = Control.SIZE_EXPAND_FILL; health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		hp_row.add_child(health)
-		hp_row.add_child(ThemeKit.make_label("%d / %d PG" % [actor.hp, actor.hp_max], 11, ThemeKit.COL_INK))
-		var actions := HBoxContainer.new(); actions.add_theme_constant_override("separation", 4); content.add_child(actions)
+		hp_row.add_child(ThemeKit.make_label("%d/%d PG" % [actor.hp, actor.hp_max], 12, ThemeKit.COL_INK))
+		var actions := HFlowContainer.new()
+		actions.add_theme_constant_override("h_separation", 4)
+		actions.add_theme_constant_override("v_separation", 4)
+		content.add_child(actions)
 		for delta in [-1, 1]:
 			var change := Button.new(); change.text = "-1" if delta < 0 else "+1"
 			change.tooltip_text = "Modificar los puntos de golpe de " + str(actor.name)
-			ThemeKit.style_button(change, "danger" if delta < 0 else "secondary", 3, 8, 4)
+			ThemeKit.style_button(change, "danger" if delta < 0 else "secondary", 3, 7, 3)
 			change.pressed.connect(func(): ui.apply_hp_delta(aid, delta)); actions.add_child(change)
 		var bring := Button.new(); bring.name = "DmBringActorBtn_" + aid; bring.text = "⇢ Traer"
 		bring.tooltip_text = "Traer a %s a la vista actual del DM" % actor.name
-		ThemeKit.style_button(bring, "secondary", 3, 8, 4)
+		ThemeKit.style_button(bring, "secondary", 3, 7, 3)
 		bring.pressed.connect(func(): ui.bring_actor_here(aid)); actions.add_child(bring)
 		var focus := Button.new(); focus.text = "Activo" if selected else "Controlar"
 		focus.set_meta("dm_active", selected); focus.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ThemeKit.style_button(focus, "primary" if selected else "secondary", 3, 8, 4)
+		ThemeKit.style_button(focus, "primary" if selected else "secondary", 3, 7, 3)
 		focus.pressed.connect(func(): ui.select_player_character(aid)); actions.add_child(focus)
 		var sheet := Button.new(); sheet.name = "DmCharacterSheet_" + aid; sheet.text = "Ficha"
-		ThemeKit.style_button(sheet, "secondary", 3, 8, 4)
+		ThemeKit.style_button(sheet, "secondary", 3, 7, 3)
 		sheet.pressed.connect(func(): ui.select_player_character(aid); ui.player_hud.open_modal("sheet")); actions.add_child(sheet)
 
-func _rebuild_encounter_card() -> void:
+func _rebuild_encounter_card() -> bool:
+	if not _needs_view_refresh("encounter", [ui.selected_enemy_id, ui.enemies]): return false
 	for c in enemy_tabs_row.get_children():
 		c.queue_free()
 	for c in enemy_body_box.get_children():
@@ -885,7 +1075,7 @@ func _rebuild_encounter_card() -> void:
 		var eid: String = e["id"]
 		var b := Button.new()
 		b.text = e["name"]
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		ThemeKit.style_button(b, "primary" if eid == ui.selected_enemy_id else "secondary", 8, 8, 4)
 		b.pressed.connect(func():
 			ui.selected_enemy_id = eid
@@ -895,7 +1085,7 @@ func _rebuild_encounter_card() -> void:
 
 	var en: Dictionary = ui.get_selected_enemy()
 	if en.is_empty():
-		return
+		return true
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 6)
 	enemy_body_box.add_child(top)
@@ -918,8 +1108,9 @@ func _rebuild_encounter_card() -> void:
 	vis_btn.pressed.connect(func(): ui.toggle_enemy_revealed(en["id"]))
 	top.add_child(vis_btn)
 
-	var ctrl_row := HBoxContainer.new()
-	ctrl_row.add_theme_constant_override("separation", 4)
+	var ctrl_row := HFlowContainer.new()
+	ctrl_row.add_theme_constant_override("h_separation", 4)
+	ctrl_row.add_theme_constant_override("v_separation", 4)
 	enemy_body_box.add_child(ctrl_row)
 	for op in [["-5", -5], ["-1", -1], ["+1", 1], ["+5", 5]]:
 		var hb := Button.new()
@@ -930,7 +1121,6 @@ func _rebuild_encounter_card() -> void:
 
 	var foc := Button.new()
 	foc.text = "◎ Enfocar"
-	foc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ThemeKit.style_button(foc, "secondary", 6, 8, 3)
 	foc.pressed.connect(func(): ui.focus_enemy_token(en["id"]))
 	ctrl_row.add_child(foc)
@@ -944,13 +1134,15 @@ func _rebuild_encounter_card() -> void:
 	var sum := ThemeKit.make_label(en.get("summary", ""), 11, ThemeKit.COL_MUTED)
 	sum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	enemy_body_box.add_child(sum)
+	return true
 
-func _rebuild_requests_list() -> void:
+func _rebuild_requests_list() -> bool:
+	if not _needs_view_refresh("requests", ui.dm_requests): return false
 	for c in requests_list_box.get_children():
 		c.queue_free()
 	if ui.dm_requests.is_empty():
 		requests_list_box.add_child(ThemeKit.make_label("Sin solicitudes pendientes.", 12, ThemeKit.COL_MUTED))
-		return
+		return true
 	for req in ui.dm_requests:
 		var card := ThemeKit.make_window_panel(ThemeKit.COL_BORDER_SOFT, 8)
 		requests_list_box.add_child(card)
@@ -974,8 +1166,10 @@ func _rebuild_requests_list() -> void:
 		ThemeKit.style_button(fail_b, "danger", 6, 8, 3)
 		fail_b.pressed.connect(func(): ui.resolve_dm_request(req["id"], false))
 		brow.add_child(fail_b)
+	return true
 
-func _rebuild_combat_window() -> void:
+func _rebuild_combat_window() -> bool:
+	if not _needs_view_refresh("combat", [ui.combat_active, ui.combat_round, ui.combat_turn_idx, ui.combat_order]): return false
 	for c in combat_list_box.get_children():
 		c.queue_free()
 	combat_next_btn.visible = ui.combat_active
@@ -999,6 +1193,7 @@ func _rebuild_combat_window() -> void:
 		combat_action_btn.text = "⚔ Iniciar combate"
 		ThemeKit.style_button(combat_action_btn, "combat", 8, 10, 6)
 		combat_status_lbl.text = "Sin combate activo · Pulsa para tirar iniciativa."
+	return true
 
 func _needs_view_refresh(key: String, value: Variant) -> bool:
 	var signature := JSON.stringify(value)
@@ -1007,6 +1202,15 @@ func _needs_view_refresh(key: String, value: Variant) -> bool:
 	return true
 
 func refresh() -> void:
+	if ui.combat_active and not _was_combat_active:
+		win_visibility["combat"] = true
+		win_collapsed["combat"] = false
+		_sync_windows()
+	elif not ui.combat_active and _was_combat_active:
+		win_collapsed["combat"] = true
+		_sync_windows()
+	_was_combat_active = ui.combat_active
+
 	var z: Dictionary = ui.get_selected_zone()
 	hdr_sub_lbl.text = z.get("label", "Cubierta Principal (C1)")
 	exp_zone_lbl.text = z.get("label", "C1 · Cubierta Principal")
@@ -1020,8 +1224,9 @@ func refresh() -> void:
 	if clock_readout_lbl and is_instance_valid(clock_readout_lbl):
 		clock_readout_lbl.text = CampaignData.format_clock_day_time(ui.clock_seconds)["day_label"]
 
+	var dirty := false
 	_rebuild_players_list()
-	_rebuild_encounter_card()
-	_rebuild_requests_list()
-	_rebuild_combat_window()
-	if appearance: appearance.schedule_refresh()
+	if _rebuild_encounter_card(): dirty = true
+	if _rebuild_requests_list(): dirty = true
+	if _rebuild_combat_window(): dirty = true
+	if dirty and appearance: appearance.schedule_refresh()

@@ -341,7 +341,6 @@ func _draw() -> void:
 				if is_win:
 					_draw_musical_note(Vector2(14, -5 + cos(clock * 4.2 + i) * 3.5), 0.95, n_alpha, true)
 	else:
-		if scene.id == "athletics" and (elapsed < 2.688 and not reduced): _running_floor(offset, s, elapsed)
 		if scene.id == "acrobatics" and _selection(character).role in ["walk_loop", "hang"]:
 			var x = actor_pos.x + movement.x
 			movement.y = 169 + 6 * maxf(0, 1 - pow((x - 324) / 137, 2)) - actor_pos.y

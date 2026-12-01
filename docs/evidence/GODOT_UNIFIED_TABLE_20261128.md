@@ -15,3 +15,9 @@ El navegador móvil se conecta por LAN al anfitrión Godot en el puerto 47930. E
 - La importación se prepara de manera secuencial tras un cierre de Godot en la importación paralela. La candidata local reutilizó cachés de recursos equivalentes y 78 modelos verificados sin dependencias. Queda por completar una importación desde cero en otro equipo.
 
 El alcance de esta candidata es LAN y sesión en memoria. El guardado de campaña entre arranques y el conjunto de combate, ficha y mochila en el navegador corresponden a la tercera entrega del maestro.
+
+## Acceso desde el móvil en Windows
+
+Al recibir `ERR_CONNECTION_ABORTED`, el PC conservaba la IP `192.168.9.39` y la Wi‑Fi tenía perfil público. Windows tenía una regla de bloqueo TCP de entrada para el ejecutable de Godot y una regla de permiso para Node.js. El lanzador inicia el mando en la IP de la Wi‑Fi con Node.js y conecta con Godot por `127.0.0.1`. El puerto 47930 y el enlace del mando se conservan. La página puede abrirse mientras Godot prepara el mapa. El proceso del mando se cierra con la mesa.
+
+Se comprobó en el PC que ambos procesos escuchan en sus respectivas direcciones, que la página devuelve HTTP 200 en la IP de la Wi‑Fi y que una entrada sin clave, la consulta del estado y la liberación del personaje llegan a Godot por ese enlace. Queda la confirmación desde el teléfono.

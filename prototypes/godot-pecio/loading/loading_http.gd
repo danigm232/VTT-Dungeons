@@ -2,6 +2,7 @@ extends Node
 ## Small LAN control adapter for the standalone Godot prototype, not campaign persistence.
 var server := TCPServer.new()
 var peers: Array = []
+var _closing: Array = []
 var session
 var port: int = 47920
 var tokens: Dictionary = {}
@@ -9,14 +10,15 @@ var last_cleanup: int = 0
 var available: bool = false
 var visual_service: Node
 
-func start(model, requested_port: int = 47920) -> Error:
+func start(model, requested_port: int = 47920, listen_address: String = "0.0.0.0") -> Error:
 	session = model
 	port = requested_port
-	var err = server.listen(port, "0.0.0.0")
+	var err = server.listen(port, listen_address)
 	available = err == OK
 	return err
 
 func _process(_delta: float) -> void:
+	_flush_closing()
 	if not available: return
 	while server.is_connection_available(): peers.append({"socket": server.take_connection(), "bytes": PackedByteArray(), "at": Time.get_ticks_msec()})
 	for i in range(peers.size() - 1, -1, -1):
@@ -129,13 +131,91 @@ func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -
 				accepted = true
 	_reply(socket, 200 if accepted else 409, {"accepted": accepted, "state": session.state(token)})
 
-func _reply(socket: StreamPeerTCP, code: int, value, content_type: String = "application/json; charset=utf-8") -> void:
-	var text = value if value is String else JSON.stringify(value)
-	var bytes = str(text).to_utf8_buffer()
-	var header = "HTTP/1.1 %d Response\r\nContent-Type: %s\r\nContent-Length: %d\r\nCache-Control: no-store\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n\r\n" % [code, content_type, bytes.size()]
-	socket.put_data(header.to_utf8_buffer())
-	socket.put_data(bytes)
+func _flush_closing() -> void:
+	var now := Time.get_ticks_msec()
+	for i in range(_closing.size() - 1, -1, -1):
+		var item: Dictionary = _closing[i]
+		var socket: StreamPeerTCP = item.socket
+		socket.poll()
+		var st := socket.get_status()
+		if st == StreamPeerTCP.STATUS_NONE or st == StreamPeerTCP.STATUS_ERROR:
+			_closing.remove_at(i)
+			continue
+		var pending: PackedByteArray = item.pending
+		var sent: int = item.sent
+		if st == StreamPeerTCP.STATUS_CONNECTED and sent < pending.size():
+			for _burst in range(16):
+				if sent >= pending.size():
+					break
+				var end_idx := mini(pending.size(), sent + 65536)
+				var chunk := pending.slice(sent, end_idx)
+				var res := socket.put_partial_data(chunk)
+				var err := int(res[0])
+				var wrote := int(res[1])
+				if err == OK:
+					if wrote > 0:
+						sent += wrote
+						item.sent = sent
+						item.progress_at = now
+						if sent >= pending.size():
+							item.flushed_at = now
+					else:
+						break
+				elif err == ERR_BUSY:
+					break
+				else:
+					socket.disconnect_from_host()
+					_closing.remove_at(i)
+					sent = -1
+					break
+			if sent < 0:
+				continue
+		if item.sent >= pending.size() and now - int(item.get("flushed_at", now)) >= 35:
+			socket.disconnect_from_host()
+			_closing.remove_at(i)
+		elif now - int(item.get("progress_at", item.started_at)) > 12000:
+			socket.disconnect_from_host()
+			_closing.remove_at(i)
+
+func _reason_phrase(code: int) -> String:
+	match code:
+		200: return "OK"
+		202: return "Accepted"
+		400: return "Bad Request"
+		401: return "Unauthorized"
+		403: return "Forbidden"
+		404: return "Not Found"
+		409: return "Conflict"
+		_: return "Response"
+
+func _reply(socket: StreamPeerTCP, code: int, value, content_type: String = "application/json; charset=utf-8", cache_control: String = "no-store") -> void:
+	var bytes: PackedByteArray
+	if value is PackedByteArray:
+		bytes = value
+	else:
+		var text = value if value is String else JSON.stringify(value)
+		bytes = str(text).to_utf8_buffer()
+	var header := "HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nCache-Control: %s\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n\r\n" % [code, _reason_phrase(code), content_type, bytes.size(), cache_control]
+	var packet := PackedByteArray()
+	packet.append_array(header.to_utf8_buffer())
+	packet.append_array(bytes)
+	var sent := 0
+	socket.poll()
+	if socket.get_status() == StreamPeerTCP.STATUS_CONNECTED:
+		for _burst in range(8):
+			if sent >= packet.size():
+				break
+			var end_idx := mini(packet.size(), sent + 65536)
+			var res := socket.put_partial_data(packet.slice(sent, end_idx))
+			if int(res[0]) == OK and int(res[1]) > 0:
+				sent += int(res[1])
+			else:
+				break
+	var now := Time.get_ticks_msec()
+	_closing.append({"socket": socket, "pending": packet, "sent": sent, "started_at": now, "progress_at": now, "flushed_at": now})
 
 func _exit_tree() -> void:
 	server.stop()
 	for peer in peers: peer.socket.disconnect_from_host()
+	for item in _closing: item.socket.disconnect_from_host()
+	_closing.clear()

@@ -82,6 +82,7 @@ var toast_timer: float = 0.0
 var save_flash_timer: float = 0.0
 var _last_prompt_text: String = ""
 var _prompt_scan_accum: float = 0.0
+var _board_rules_accum: float = 0.0
 
 func _ready() -> void:
 	layer = 120
@@ -358,16 +359,19 @@ func _process(delta: float) -> void:
 			projector_hud.refresh()
 
 	# Proyector SIEMPRE oculta cuadrícula y anillos de selección aunque RoofCutout cambie de zona
-	_enforce_role_board_rules()
+	_board_rules_accum += delta
+	if _board_rules_accum >= 0.25:
+		_board_rules_accum = 0.0
+		_enforce_role_board_rules()
 
-	# Sincronizar prompt interactivo (asientos, camas, puertas A1, pozo, hogueras, cofres, salidas e InventoryManager)
-	_prompt_scan_accum += delta
-	if _prompt_scan_accum >= 0.09:
-		_prompt_scan_accum = 0.0
-		_sync_nearby_interaction_prompt()
-
-	if player_hud and current_role == "player":
-		player_hud.refresh_aquatic_status(get_active_token_node())
+	# Sincronizar prompt interactivo solo en rol Jugador
+	if current_role == "player":
+		_prompt_scan_accum += delta
+		if _prompt_scan_accum >= 0.12:
+			_prompt_scan_accum = 0.0
+			_sync_nearby_interaction_prompt()
+		if player_hud:
+			player_hud.refresh_aquatic_status(get_active_token_node())
 
 	# Sincronizar zona actual según personaje activo (tanto en Retiro como en Pecio)
 	if is_retreat and player_root.visible:
@@ -995,6 +999,13 @@ func dm_change_map(map_id: String, dry_run: bool = false) -> Dictionary:
 		return {"ok": true, "mode": "already", "map": target}
 
 	var cur_proj := get_current_project_key()
+	var tbl := get_node_or_null("/root/StormwreckTable")
+	if tbl and tbl.has_method("switch_map") and not dry_run:
+		var tbl_map := "pecio" if target["project"] == "pecio" else (str(target.get("id", "camp-a1")) if target["project"] == "campamentos" else "retiro")
+		if target["project"] != cur_proj:
+			notify_mesa("Cambiando a %s…" % target["label"])
+			tbl.call("switch_map", tbl_map)
+			return {"ok": true, "mode": "table_switch", "map": target}
 	if target["project"] == cur_proj:
 		var mt := get_node_or_null("/root/MapTransition")
 		if mt:

@@ -5,6 +5,9 @@ const DICE := [4, 6, 8, 10, 12, 20, 100]
 var table: Node
 var seats := {}
 var address := "127.0.0.1"
+var baked_address := "127.0.0.1"
+var ip_mismatch := false
+var version := 0
 
 func configure(owner: Node) -> void:
 	table = owner
@@ -13,15 +16,43 @@ func configure(owner: Node) -> void:
 	if config is Dictionary:
 		address = str(config.get("address", address))
 		selected_port = int(config.get("port", selected_port))
+	baked_address = address
 	var args := OS.get_cmdline_user_args()
+	if not "--table-test" in args:
+		var live := _pick_live_address(baked_address)
+		if not live.is_empty():
+			address = live
+	ip_mismatch = (baked_address != address)
 	if "--table-test" in args and not "--table-test-lan" in args:
 		return
 	if "--table-test" in args:
 		for arg in args:
 			if arg.begins_with("--table-test-port="):
 				selected_port = int(arg.trim_prefix("--table-test-port="))
-	if start(null, selected_port) != OK:
+	if start(null, selected_port, "127.0.0.1") != OK:
 		push_warning("No se puede abrir el mando móvil en el puerto %d." % selected_port)
+
+func _local_ipv4s() -> PackedStringArray:
+	var out := PackedStringArray()
+	for raw in IP.get_local_addresses():
+		var ip := str(raw).strip_edges()
+		if "." not in ip or ":" in ip: continue
+		if ip.begins_with("127.") or ip.begins_with("169.254.") or ip == "0.0.0.0": continue
+		if not ip in out: out.append(ip)
+	return out
+
+func _pick_live_address(preferred: String) -> String:
+	var candidates := _local_ipv4s()
+	if candidates.is_empty(): return ""
+	if preferred in candidates: return preferred
+	for ip in candidates:
+		if ip.begins_with("192.168."): return ip
+	for ip in candidates:
+		if ip.begins_with("10."): return ip
+	return candidates[0]
+
+func bump_version() -> void:
+	version += 1
 
 func url() -> String:
 	return "http://%s:%d" % [address, port]
@@ -30,11 +61,59 @@ func instructions() -> String:
 	if available: return "Móvil: %s  ·  Acceso libre en LAN" % url()
 	return "Mando móvil no disponible."
 
+func _parse_query(qs: String) -> Dictionary:
+	var out := {}
+	for pair in qs.split("&", false):
+		var kv := pair.split("=", false, 1)
+		if kv.size() == 2:
+			out[kv[0].uri_decode()] = kv[1].uri_decode()
+	return out
+
 func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -> void:
-	if method == "GET" and path == "/":
+	var q_idx := path.find("?")
+	var clean_path := path.substr(0, q_idx) if q_idx >= 0 else path
+	var query := _parse_query(path.substr(q_idx + 1)) if q_idx >= 0 else {}
+	if clean_path.is_empty(): clean_path = "/"
+	if method == "GET" and clean_path == "/":
 		_reply(socket, 200, FileAccess.get_file_as_string("res://table/mobile.html"), "text/html; charset=utf-8")
 		return
-	if method != "POST" or path != "/control":
+	if method == "GET" and clean_path == "/manifest.json":
+		_reply(socket, 200, FileAccess.get_file_as_string("res://table/manifest.json"), "application/manifest+json; charset=utf-8", "public, max-age=3600")
+		return
+	if method == "GET" and clean_path == "/health":
+		_reply(socket, 200, {"ok": available, "address": address, "baked_address": baked_address, "ip_mismatch": ip_mismatch, "port": port, "url": url(), "live_addresses": Array(_local_ipv4s())})
+		return
+	if method == "GET" and clean_path.begins_with("/assets/portrait/") and clean_path.ends_with(".png"):
+		var aid := clean_path.trim_prefix("/assets/portrait/").trim_suffix(".png")
+		var png: PackedByteArray = table.mobile.portrait_png(aid)
+		if png.is_empty():
+			_reply(socket, 404, {"error": "Retrato no encontrado"})
+		else:
+			_reply(socket, 200, png, "image/png", "public, max-age=3600")
+		return
+	if method == "GET" and clean_path.begins_with("/assets/icon/") and clean_path.ends_with(".svg"):
+		var ikey := clean_path.trim_prefix("/assets/icon/").trim_suffix(".svg")
+		var svg: PackedByteArray = table.mobile.icon_svg(ikey)
+		if svg.is_empty():
+			_reply(socket, 404, {"error": "Icono no encontrado"})
+		else:
+			_reply(socket, 200, svg, "image/svg+xml; charset=utf-8", "public, max-age=3600")
+		return
+	if method == "GET" and clean_path == "/view":
+		var qtok := str(query.get("token", ""))
+		if not seats.has(qtok):
+			_reply(socket, 401, {"error": "Sesión caducada"})
+			return
+		var seat: Dictionary = seats[qtok]
+		seat.seen = Time.get_ticks_msec()
+		var z := float(query.get("z", "15.0"))
+		var jpg: PackedByteArray = table.mobile.request_pov(table, str(seat.actor), z)
+		if jpg.is_empty():
+			_reply(socket, 202, "", "text/plain")
+		else:
+			_reply(socket, 200, jpg, "image/jpeg", "no-store")
+		return
+	if method != "POST" or clean_path != "/control":
 		_reply(socket, 404, {"error": "Ruta desconocida"})
 		return
 	var payload: Variant = JSON.parse_string(body)
@@ -54,6 +133,7 @@ func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -
 			return
 		token = Crypto.new().generate_random_bytes(24).hex_encode()
 		seats[token] = {"actor": id, "seen": Time.get_ticks_msec(), "last": 0, "command_ids": []}
+		bump_version()
 	if not seats.has(token):
 		_reply(socket, 401, {"error": "Vuelve a elegir tu personaje"})
 		return
@@ -65,15 +145,24 @@ func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -
 	if event == "leave":
 		table.input_move(seat.actor, Vector2.ZERO)
 		seats.erase(token)
+		bump_version()
 		_reply(socket, 200, {"left": true})
 		return
-	if event in ["move", "interact", "roll"]:
+	var player_actions := [
+		"move", "interact", "roll", "stance", "jump_to", "torch", "dive", "hp_delta",
+		"inv_action", "dialogue_npc", "dialogue_party", "dialogue_choice",
+		"dialogue_say", "dialogue_close", "combat_end_turn", "wheel_action"
+	]
+	if event in player_actions:
 		if not is_instance_valid(table.ui) or int(payload.get("epoch", -1)) != table.epoch:
 			_reply(socket, 409, {"error": "El mapa está cambiando", "state": _state(seat.actor)})
 			return
 		var result := _command(event, seat, payload)
 		if not result.is_empty():
 			_reply(socket, 400, {"error": result})
+			return
+		if event == "move":
+			_reply(socket, 200, {"token": token, "ok": true, "epoch": table.epoch, "ready": true})
 			return
 	elif event not in ["join", "state"]:
 		_reply(socket, 400, {"error": "Acción desconocida"})
@@ -101,7 +190,7 @@ func _command(event: String, seat: Dictionary, payload: Dictionary) -> String:
 			return "Ya tienes una solicitud pendiente"
 	if event == "interact":
 		if not table.mobile_interact(seat.actor): return "El escenario está cambiando"
-	else:
+	elif event == "roll":
 		var sides: Variant = payload.get("sides", 0)
 		var value: Variant = payload.get("value", 0)
 		if not (sides is float or sides is int) or not (value is float or value is int):
@@ -109,6 +198,10 @@ func _command(event: String, seat: Dictionary, payload: Dictionary) -> String:
 		if int(sides) not in DICE or sides != int(sides) or value < 1 or value > sides or value != int(value):
 			return "Resultado fuera del dado seleccionado"
 		table.add_roll(seat.actor, int(sides), int(value))
+	else:
+		var err: String = table.mobile.execute_command(table, seat.actor, event, payload)
+		if not err.is_empty():
+			return err
 	seat.command_ids.append(command_id)
 	if seat.command_ids.size() > 32:
 		seat.command_ids.pop_front()
@@ -120,10 +213,20 @@ func _occupied(id: String) -> bool:
 	return false
 
 func release_actor(id: String) -> void:
+	var changed := false
 	for token in seats.keys():
 		if seats[token].actor == id:
 			table.input_move(id, Vector2.ZERO)
 			seats.erase(token)
+			changed = true
+	if changed: bump_version()
+
+func occupied_ids() -> PackedStringArray:
+	_expire_seats()
+	var ids := PackedStringArray()
+	for seat in seats.values():
+		ids.append(str(seat.actor))
+	return ids
 
 func occupied_labels() -> PackedStringArray:
 	_expire_seats()
@@ -135,19 +238,20 @@ func occupied_labels() -> PackedStringArray:
 func _expire_seats() -> void:
 	if table.loader.map_pending or table.loader.panel.visible:
 		return
+	var changed := false
 	for token in seats.keys():
 		if Time.get_ticks_msec() - seats[token].seen > LEASE_MS:
 			table.input_move(seats[token].actor, Vector2.ZERO)
 			seats.erase(token)
+			changed = true
+	if changed: bump_version()
 
 func map_ready() -> void:
 	for seat in seats.values():
 		seat.seen = Time.get_ticks_msec()
 
 func _state(id: String) -> Dictionary:
-	var name: String = table.MAPS.get(table.scene_id, ["Stormwreck"])[0]
 	var recent: Array = []
 	for item in table.rolls:
 		if item.actor == id: recent.append(item)
-	return {"actor": id, "label": table.ACTORS[id], "map": name, "epoch": table.epoch,
-		"ready": is_instance_valid(table.ui), "rolls": recent.slice(maxi(0, recent.size() - 8))}
+	return table.mobile.actor_full_state(table, id, recent.slice(maxi(0, recent.size() - 8)))

@@ -734,6 +734,9 @@ func _refresh_action_tray() -> void:
 		return
 	var mode:=Targeting.mode(armed); var geometry:=Targeting.geometry(armed)
 	var instruction: String="Marca la dirección del cono" if geometry.get("placement","")=="direction" else "Marca la zona en el terreno" if mode=="point" else "Toca el objeto en el mapa" if mode=="object" else "Toca una criatura en el mapa"
+	if str(armed.get("id",""))=="jump":
+		var jm: Dictionary=Targeting.jump_metrics(_actor_profile_dict(acting_id()))
+		instruction="Saltar (FUE %d) · Elige destino: en parado ≤ %.1f m · carrerilla auto ≤ %.1f m" % [int(jm.fue),float(jm.standing_m),float(jm.running_m)]
 	var label:=ThemeKit.make_label(instruction,14,ThemeKit.COL_HEADING); label.add_theme_constant_override("outline_size",3); label.add_theme_color_override("font_outline_color",Color.BLACK); action_tray.add_child(label)
 	if mode=="object":
 		var field:=LineEdit.new(); field.name="ObjectDescription"; field.placeholder_text="Objeto al alcance (o tócalo en el mapa)"; field.text=action_options.get("object_label",""); field.custom_minimum_size=Vector2(330,36); action_tray.add_child(field); field.text_changed.connect(func(value): action_options.object_label=value)
@@ -969,9 +972,7 @@ func _explore_action(kind: String) -> void:
 			if tok and tok.has_method("set_stance"): tok.set_stance(kind)
 			wheel_open = false; refresh()
 		"jump":
-			if tok and tok.has_method("_start_jump"): tok._start_jump()
-			elif tok and tok.has_method("play_action_animation"): tok.play_action_animation("jump")
-			wheel_open = false; refresh()
+			_basic("jump")
 
 func _action_category(action: Dictionary) -> String:
 	if str(action.get("resource",{}).get("id","")).begins_with("spell-slot") or action.get("kind","")=="spell": return "spells"
@@ -992,9 +993,23 @@ func choose_action(action_id: String) -> void:
 	ui.player_hud.close_modals(); refresh()
 	if Targeting.mode(armed) in ["none","self"]: declare_target(acting_id(),token(acting_id()).global_position if token(acting_id()) else Vector3.ZERO)
 
+func _actor_profile_dict(actor_id: String) -> Dictionary:
+	for a in ui.actors:
+		if str(a.get("id", "")) == actor_id:
+			return a
+	return rules.actors.get(actor_id, {})
+
 func declare_target(id: String,point:=Vector3.ZERO) -> void:
 	if armed.is_empty(): return
 	var actor_id:=acting_id()
+	if str(armed.get("id",""))=="jump":
+		var tok:=token(actor_id)
+		var jm:=Targeting.jump_metrics(_actor_profile_dict(actor_id))
+		var err:=Targeting.start_jump_to(tok, point, jm, self, actor_id)
+		if not err.is_empty(): ui.notify_mesa(err); return
+		var dist:=Vector2(point.x - tok.global_position.x, point.z - tok.global_position.z).length() if tok else 0.0
+		ui.notify_mesa("%s salta (%.1f m%s)" % [rules.actors.get(actor_id,{}).get("name",actor_id), dist, " · carrerilla automática" if dist > float(jm.standing_m) + 0.08 else " · en parado"])
+		armed.clear(); wheel_open=false; preview_valid=false; refresh(); return
 	if armed.get("basic",false):
 		var context:=action_options.duplicate(true); context["target"]=id; context["point"]=point
 		if rules.request_basic(actor_id,str(armed.id),str(armed.label),"",context): armed.clear()
@@ -1023,13 +1038,17 @@ func _basic(kind: String) -> void:
 	if kind=="end-concentration": rules.end_concentration(acting_id()); refresh(); return
 	if kind=="ready": _choose_ready(); return
 	if kind=="withdraw": rules.request_withdraw(acting_id()); wheel_open=false; refresh(); return
-	if kind in ["help","influence","use-object","search","grapple","shove","stabilize","pick-lock","disarm-trap","climb","swim"]:
+	if kind in ["help","influence","use-object","search","grapple","shove","stabilize","pick-lock","disarm-trap","climb","swim","jump"]:
 		var lbl_txt := str(Catalogue.BASIC.get(kind, kind))
 		for ex in Catalogue.EXPLORE:
 			if str(ex.id) == kind:
 				lbl_txt = str(ex.label)
 				break
-		armed={"id":kind,"label":lbl_txt,"basic":true,"target_mode":Targeting.mode({"id":kind})}; action_options.clear(); preview_valid=false; wheel_open=true; refresh(); return
+		armed={"id":kind,"label":lbl_txt,"basic":true,"target_mode":Targeting.mode({"id":kind})}
+		if kind == "jump":
+			var jm := Targeting.jump_metrics(_actor_profile_dict(acting_id()))
+			armed["range"] = {"normalMeters": float(jm.standing_m), "longMeters": float(jm.running_m)}
+		action_options.clear(); preview_valid=false; wheel_open=true; refresh(); return
 	if kind == "drink-potion":
 		if not rules.request_basic(acting_id(),kind,Catalogue.BASIC[kind],"",{"target":acting_id()}): ui.notify_mesa(rules.last_error)
 		wheel_open=false; refresh(); return
@@ -1229,8 +1248,12 @@ func update_preview_point(point: Vector3,hovered_id: String="") -> void:
 	var range_data: Dictionary=armed.get("range",{})
 	var local_point: Vector3=origin.get_parent().to_local(point)
 	var difference: Vector3=local_point-rules.actors[acting_id()].position
-	var meters:=maxf(maxf(absf(difference.x),absf(difference.z)),absf(difference.y))
-	preview_valid=range_data.is_empty() or meters<=float(range_data.get("longMeters",range_data.get("normalMeters",1.5)))+.15
+	if str(armed.get("id",""))=="jump":
+		var hdist := Vector2(difference.x, difference.z).length()
+		preview_valid = hdist >= 0.25 and hdist <= float(range_data.get("longMeters", 3.0)) + 0.15
+	else:
+		var meters:=maxf(maxf(absf(difference.x),absf(difference.z)),absf(difference.y))
+		preview_valid=range_data.is_empty() or meters<=float(range_data.get("longMeters",range_data.get("normalMeters",1.5)))+.15
 	if geometry.get("placement","")=="direction": preview_valid=Vector2(difference.x,difference.z).length()>.01
 	if mode in ["enemy","ally","creature"]: preview_valid=preview_valid and Targeting.accepts(armed,rules.actors[acting_id()],rules.actors.get(hovered_id,{})) and not rules.actors.get(hovered_id,{}).get("dead",true)
 

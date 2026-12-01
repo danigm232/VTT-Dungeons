@@ -12,7 +12,15 @@ static func signed(value: int) -> String: return ("+" if value>=0 else "−")+st
 static func meters(value: float) -> String: return str(int(value)) if is_equal_approx(value,roundf(value)) else str(value).replace(".",",")
 static func modifier(score: int) -> int: return floori(float(score-10)/2.0)
 static func snapshot(ui) -> Dictionary:
-	var source: Dictionary=ui.get_active_actor()
+	return snapshot_for(ui, str(ui.get("selected_actor_id")))
+
+static func snapshot_for(ui, actor_id: String) -> Dictionary:
+	var source: Dictionary = {}
+	for candidate in ui.actors:
+		if str(candidate.get("id", "")) == actor_id:
+			source = candidate
+			break
+	if source.is_empty(): source = ui.get_active_actor()
 	if source.is_empty(): return {}
 	var a=source.duplicate(true); var id=str(a.id)
 	var profile=Catalogue.profile(id); var sheet: Dictionary=profile.get("sheet",{})

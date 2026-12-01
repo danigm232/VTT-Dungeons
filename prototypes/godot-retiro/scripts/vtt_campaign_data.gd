@@ -103,7 +103,7 @@ static func create_default_actors() -> Array[Dictionary]:
 			"color": Color("#55b8d8"),
 			"abilities": {"FUE": 8, "DES": 14, "CON": 12, "INT": 16, "SAB": 13, "CAR": 10},
 			"features": [
-				"Alto elfo (trance 4 h, competencia en Percepción)",
+				"Alto elfo (trance 4 h, competencia en Percepción, visión en la oscuridad 18 m)",
 				"Recuperación arcana (1 espacio de conjuro en descanso corto)"
 			],
 			"attacks": [

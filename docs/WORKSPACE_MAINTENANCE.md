@@ -21,8 +21,8 @@ sobre el ahorro de espacio.
 | `output/` | Capturas, galerías, informes y compilaciones de auditoría. Se conservan las capturas enlazadas y todos los resultados recientes. |
 | `backups/` | Hitos recuperables. El registro de mantenimiento está en `backups/maintenance-reports/`. |
 | `tmp/` | Pruebas y herramientas locales. Solo se retiran compilaciones reconocidas, registros antiguos y el instalador de Node identificado si Node ya está instalado. |
-| `prototypes/` | Fuentes de prototipos y trabajos de Blender. Se conservan. **Godot activo:** `godot-pecio/` y `godot-retiro/`, con escenas, scripts, texturas, archivos `.import` e importaciones `.godot`. |
-| `Imagenes VTT/`, `OneDrive_1_12-9-2026/`, `Reglamento/` | Material original y referencias del usuario. Se conservan. |
+| `prototypes/` | Fuentes de prototipos y trabajos de Blender. Se conservan. **Godot activo:** `godot-pecio/` y `godot-retiro/`, con escenas, scripts, texturas, archivos `.import` e importaciones `.godot` (y `godot-campamentos/`, `godot-shared/`, `godot-table/`). |
+| `Campaña y Reglamento/`, `Imagenes VTT/`, `OneDrive_1_12-9-2026/`, `Reglamento/` | Material original, reglamentos PDF y referencias del usuario. Se conservan y permanecen excluidos de Git (nota: `OneDrive_1_12-9-2026/` ya no está presente en esta copia local; los PDF vigentes están en `Campaña y Reglamento/` y `Reglamento/`). |
 | `.git/`, `node_modules/` | Historial y dependencias. Se conservan. |
 
 ## Cómo repetir la limpieza
@@ -111,3 +111,5 @@ El mantenimiento reutiliza el inventario de cada área durante la propuesta,
 evitando recorrer varias veces todas sus carpetas. Antes de cada eliminación
 vuelve a comprobar el destino real y sus archivos; el inventario no permite
 saltarse las protecciones.
+
+La cadencia proactiva completa de mantenimiento (**Nivel A** tras cada bloque funcional y **Nivel B** cada 3–5 bloques importantes o antes de versión) y el contador vigente de bloques constan en [`DUNGEONS_INSTRUCTIONS.md`](governance/DUNGEONS_INSTRUCTIONS.md) y [`COORDINATION_AND_MAINTENANCE.md`](governance/COORDINATION_AND_MAINTENANCE.md).

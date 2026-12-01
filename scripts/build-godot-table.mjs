@@ -163,5 +163,18 @@ if (!scriptsOnly && fs.existsSync(manifest)) {
     if (!Object.hasOwn(written, file) && absolute.startsWith(destination + path.sep) && fs.existsSync(absolute)) fs.unlinkSync(absolute);
   }
 }
+const buildImportEntries = obj => Object.fromEntries(
+  Object.entries(obj)
+    .filter(([k]) => !k.endsWith('.gd') && !k.endsWith('.gd.uid') && !k.startsWith('table/') && !k.startsWith('addons/'))
+    .sort(([a], [b]) => a.localeCompare(b))
+);
+const prevImportJson = !Array.isArray(previous) ? JSON.stringify(buildImportEntries(previous)) : '';
+const importJson = JSON.stringify(buildImportEntries(written));
 fs.writeFileSync(manifest, JSON.stringify(written));
+fs.writeFileSync(path.join(destination, '.table-import-manifest.json'), importJson);
+const stampPath = path.join(destination, '.godot', 'table-imported.txt');
+const classCachePath = path.join(destination, '.godot', 'global_script_class_cache.cfg');
+if (prevImportJson && prevImportJson === importJson && fs.existsSync(stampPath) && fs.existsSync(classCachePath)) {
+  fs.writeFileSync(stampPath, createHash('sha256').update(importJson).digest('hex') + '\n');
+}
 console.log(`Mesa Godot preparada en ${destination} (${Object.keys(written).length} archivos)`);

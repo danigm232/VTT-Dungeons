@@ -6,7 +6,7 @@ Revisión: 01/11/2026. Aplicable a trabajo visual de D8 Night y Stormwreck Isle.
 
 Un battlemap de D&D vivo: escenario 2.5D legible, personajes identificables, materiales estilizados coherentes, iluminación con fuentes reconocibles y profundidad alrededor del grupo. Dados, conversación y decisiones permanecen en mesa. La cámara, cuadrícula y funciones actuales se conservan.
 
-Las referencias principales son Octopath para profundidad/luz, Witchbrook para vegetación/mobiliario/color, Sea of Stars para coherencia de terreno/costa y Final Fantasy Tactics moderno para lectura táctica. Las demás son comparaciones secundarias, con el grado de revisión declarado en la [biblioteca](VISUAL_REFERENCE_LIBRARY.md). Referencia no equivale a arte aprobado ni a permiso de copiar assets.
+Las referencias principales son Octopath para profundidad/luz, Witchbrook para vegetación/mobiliario/color, Sea of Stars para coherencia de terreno/costa y Final Fantasy Tactics moderno para lectura táctica. Las demás son comparaciones secundarias, con el grado de revisión declarado en la [biblioteca](VISUAL_REFERENCE_LIBRARY.md). Referencia no equivale a arte aprobado ni a permiso de copiar assets. En el marco oficial general (**V5 §3** en [`DUNGEONS_INSTRUCTIONS.md`](../governance/DUNGEONS_INSTRUCTIONS.md)), los cinco referentes transversales de identidad del proyecto son *Octopath Traveler I y II*, *Triangle Strategy* (REF-04), *Divinity: Original Sin 2*, *Pillars of Eternity I y II* y *Baldur’s Gate 3*, que conviven con las referencias modernas de estudio y las paletas ya aprobadas sin reabrir fases cerradas.
 
 ## 2. Una familia visual, varias identidades de lugar
 

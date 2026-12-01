@@ -1,5 +1,13 @@
 # Estado del proyecto
 
+## Unificación de instrucciones y coordinación multi-IA V1 — 2026-12-01
+
+Consolidación en GitHub del sistema compartido de gobernanza entre Antigravity, Codex, ChatGPT y otras IA (sin modificar código de juego, mapas, sprites ni worktrees paralelos):
+- **Auditoría previa:** verificada la rama `feat/godot-camps-redesign` (`868e8e93`), worktree paralelo `tmp/skill-transition` (`dev/skill-transition`), cambios activos no confirmados de otro frente en `godot-table/`, `prototypes/`, `README.md` y `docs/evidence/GODOT_UNIFIED_TABLE_20261128.md` (conservados intactos), validez de las nueve rutas referenciadas por `AGENTS.md` y mecanismos reales de descubrimiento en Antigravity (`AGENTS.md` / `GEMINI.md`, tope 24 KB, `.agents/`) y Codex CLI (`0.171.0-alpha.13.2` + app de escritorio, `AGENTS.md` en raíz, `~/.codex/AGENTS.md` vacío).
+- **Arquitectura en 5 niveles:** [`AGENTS.md`](AGENTS.md) actualizado como Nivel 1 conciso y compatible (Markdown estándar sin macros propietarias ni rutas absolutas locales); creado [`docs/governance/DUNGEONS_INSTRUCTIONS.md`](docs/governance/DUNGEONS_INSTRUCTIONS.md) como Nivel 2 conservando íntegramente los 11 apartados oficiales **DUNGEONS — Instrucciones V5** más todas las reglas previas y resolución explícita de contradicciones históricas; creado [`docs/governance/COORDINATION_AND_MAINTENANCE.md`](docs/governance/COORDINATION_AND_MAINTENANCE.md) + `docs/governance/tasks/README.md` para registro anti-conflictos y seguimiento de mantenimiento **Nivel A / Nivel B**.
+- **Protección de material comercial:** añadido `/Campaña y Reglamento/` (junto a `/.codex-attachments/`) a `.gitignore` al detectarse sin exclusión en el árbol sin seguimiento (`Aventura Los Dragones de la Isla de las Tempestades.pdf`, `D8 Night v4.1_Español v1.pdf`, `Dungeon Master's Guide 2024 v5.5.pdf`).
+- **Validación y límites:** comprobadas existencia, enlaces relativos, tamaño bajo presupuestos de contexto y coherencia documental; **la verificación efectiva en una nueva conversación viva de Codex queda pendiente de ejecutar por el usuario** con el prompt de comprobación incluido en el informe.
+
 ## Mesa unificada de Stormwreck en Godot · 28/11/2026
 
 La candidata local de las dos primeras entregas usa `JUGAR-MESA-GODOT.cmd`, único lanzador Godot en la raíz. Incluye selector de siete mapas, ventana de proyección y mando LAN de acceso libre con joystick, solicitudes cercanas y registro de dados físicos. Las herramientas de desarrollo quedan en `scripts/godot-tools/`. [Pruebas y alcance](docs/evidence/GODOT_UNIFIED_TABLE_20261128.md).

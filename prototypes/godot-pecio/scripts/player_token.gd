@@ -491,8 +491,17 @@ func _physics_process(delta: float) -> void:
 
 	var input_dir := input_override
 	is_sprinting = false
+	if has_meta("_jump_plan"):
+		if preload("res://combat/action_targeting.gd").has_manual_move(self):
+			remove_meta("_jump_plan"); is_jumping = false; jump_timer = 0.0
+		else:
+			var jres: Dictionary = preload("res://combat/action_targeting.gd").tick_jump_plan(self, delta)
+			if bool(jres.get("active", false)):
+				_process_pose_visuals(delta, jres.get("input_dir", Vector2.ZERO), str(jres.get("desired_state", "jump")))
+				_update_carried_torch_flicker(delta)
+				return
 	if not is_transitioning:
-		if input_dir == Vector2.ZERO and _camera_allows_keyboard() and not is_npc:
+		if not is_npc and input_dir == Vector2.ZERO and _camera_allows_keyboard():
 			var Prefs = preload("res://player/player_preferences.gd")
 			if not Prefs.is_capturing_key():
 				if Input.is_action_pressed("ui_right") or Prefs.is_held("move_right"):
@@ -898,8 +907,11 @@ func update_sprite_frame() -> void:
 	current_height_scale = float(fdata.get("height_scale", 1.0))
 	current_floor_offset = float(fdata.get("floor_offset", 0.0))
 	set_meta("sprite_silhouette_size",fdata.get("silhouette_size",Vector2(.65,1)))
-	sprite.texture = tex
-	sprite.flip_h = active_clip_flip_h or bool(fdata.get("flip_h", false))
+	if sprite.texture != tex:
+		sprite.texture = tex
+	var want_flip := active_clip_flip_h or bool(fdata.get("flip_h", false))
+	if sprite.flip_h != want_flip:
+		sprite.flip_h = want_flip
 	_update_sprite_scale_from_tex(tex, current_height_scale)
 
 func _update_sprite_scale_from_tex(tex: Texture2D, h_scale: float) -> void:

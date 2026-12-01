@@ -1,4 +1,4 @@
-param([switch]$ImportOnly)
+﻿param([switch]$ImportOnly, [switch]$UsePreparedProject)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
@@ -18,20 +18,42 @@ if (-not $godot) {
     }
 }
 if (-not $godot) { throw 'Instala Godot 4 con su ejecutable de consola, o añade godot al PATH.' }
-& node (Join-Path $PSScriptRoot 'build-godot-table.mjs')
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $project = Join-Path $root 'runtime\godot-table'
-$signature = (Get-FileHash -LiteralPath (Join-Path $project '.table-build.json')).Hash
-$stamp = Join-Path $project '.godot\table-imported.txt'
 $cache = Join-Path $project '.godot\global_script_class_cache.cfg'
-if (-not (Test-Path -LiteralPath $cache) -or -not (Test-Path -LiteralPath $stamp) -or
-    (Get-Content -LiteralPath $stamp -Raw).Trim() -ne $signature) {
-    Write-Host 'Importando mapas. La primera vez puede tardar varios minutos.'
-    & $godot --headless --path $project --editor --import
+if ($UsePreparedProject) {
+    if ($ImportOnly) { throw 'Elige importar o reutilizar el proyecto preparado.' }
+    if (-not (Test-Path -LiteralPath $cache)) { throw 'No hay un proyecto Godot preparado.' }
+} else {
+    & node (Join-Path $PSScriptRoot 'build-godot-table.mjs')
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    Set-Content -LiteralPath $stamp -Value $signature -Encoding ascii
+    $importManifest = Join-Path $project '.table-import-manifest.json'
+    if (-not (Test-Path -LiteralPath $importManifest)) { $importManifest = Join-Path $project '.table-build.json' }
+    $signature = (Get-FileHash -LiteralPath $importManifest).Hash
+    $stamp = Join-Path $project '.godot\table-imported.txt'
+    if (-not (Test-Path -LiteralPath $cache) -or -not (Test-Path -LiteralPath $stamp) -or
+        (Get-Content -LiteralPath $stamp -Raw).Trim() -ne $signature) {
+        Write-Host 'Importando mapas. La primera vez puede tardar varios minutos.'
+        & $godot --headless --path $project --editor --import
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        Set-Content -LiteralPath $stamp -Value $signature -Encoding ascii
+    }
 }
 if (-not $ImportOnly) {
-    & $godot --path $project
-    exit $LASTEXITCODE
+    $network = Get-Content -LiteralPath (Join-Path $project 'table\network.json') -Raw | ConvertFrom-Json
+    $relay = $null
+    try {
+        if ($network.address -ne '127.0.0.1') {
+            $relayScript = Join-Path $PSScriptRoot 'godot-table-relay.mjs'
+            $relayLog = Join-Path $project '.godot\table-relay-error.log'
+            $relay = Start-Process -FilePath (Get-Command node -ErrorAction Stop).Source -ArgumentList @(
+                ('"' + $relayScript + '"'), ('"' + $project + '"')
+            ) -WindowStyle Hidden -PassThru -RedirectStandardError $relayLog
+            Start-Sleep -Milliseconds 450
+            if ($relay.HasExited) { throw (Get-Content -LiteralPath $relayLog -Raw) }
+        }
+        & $godot --path $project
+        exit $LASTEXITCODE
+    } finally {
+        if ($relay -and -not $relay.HasExited) { $relay.Kill() }
+    }
 }

@@ -1,195 +1,1218 @@
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mando Stormwreck</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1517">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<title>Stormwreck · Compañero del Aventurero</title>
 <style>
-* { box-sizing: border-box }
-[hidden] { display: none !important }
-body { margin: 0; color: #f6edda; background: #091719; font: 17px system-ui, sans-serif; }
-main { width: min(100%, 680px); margin: auto; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
-h1 { font: 700 25px Georgia, serif; margin: 0 }
-p { margin: .4em 0; color: #bccdcb }
-form, section { margin-top: 12px }
-label { display: grid; gap: 4px; margin: 8px 0 }
-button, input, select { color: inherit; background: #123033; border: 1px solid #577777; border-radius: 8px; min-height: 46px; font: inherit; padding: 8px 12px; }
-button { touch-action: manipulation; cursor: pointer }
-button:disabled { opacity: .5 }
-button.primary { border-color: #d3ad63; background: #3e3624; }
-.controls { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(125px, 1fr); align-items: center; gap: 16px; }
-#pad { position: relative; justify-self: center; width: min(100%, 180px); aspect-ratio: 1; background: #10282c; border: 2px solid #5f8488; border-radius: 50%; touch-action: none; user-select: none; }
-#knob { pointer-events: none; position: absolute; left: 50%; top: 50%; width: 39%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px solid #e1ba71; background: #756040; border-radius: 50%; }
-#die { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end }
-#die label { margin: 0; min-width: 0; }
-#die button { grid-column: 1/-1 }
-#status { min-height: 1.4em; color: #eecd90 }
-ol { font-size: 15px; padding-inline-start: 24px }
-@media (orientation:landscape) and (max-height:500px) {
-  #play { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
-  #map { grid-column: 1/-1; }
-  #pad { width: min(100%, 130px) }
-  #log { grid-column: 1/-1 }
+:root {
+  --bg: #0d1517;
+  --panel: #0d1f24;
+  --panel2: #122a30;
+  --border: #3a5c60;
+  --gold: #c8a254;
+  --gold-bright: #f5d88e;
+  --ink: #f6edda;
+  --muted: #9eb7b6;
+  --danger: #d96b62;
+  --green: #69c28a;
+  --teal: #57c5c9;
+  --hero: #c8a254;
+  --nav-h: calc(48px + env(safe-area-inset-bottom));
 }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { width: 100vw; height: 100dvh; background: var(--bg); overflow: hidden; overscroll-behavior: none; }
+body { width: 100vw; height: 100dvh; margin: 0; color: var(--ink); background: radial-gradient(circle at top, #112428 0%, var(--bg) 72%); font: 15px/1.35 system-ui, -apple-system, Segoe UI, sans-serif; overflow: hidden; overscroll-behavior: none; touch-action: none; }
+button, input, select { font: inherit; color: inherit; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; min-height: 40px; }
+button { cursor: pointer; touch-action: manipulation; transition: transform .12s ease, border-color .15s ease, background .15s ease; }
+button:active:not(:disabled) { transform: scale(.96); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { border-color: var(--gold); background: linear-gradient(180deg, #4b3d22 0%, #312716 100%); color: #fff4d6; font-weight: 600; }
+button.gold { border-color: var(--gold-bright); background: linear-gradient(180deg, #b68834 0%, #835f1f 100%); color: #161006; font-weight: 700; }
+button.danger { border-color: #a64a44; background: #3b1c1c; color: #ffd9d6; }
+button.ghost { background: transparent; border-color: rgba(158, 183, 182, .28); }
+button.chip { min-height: 30px; padding: 3px 9px; border-radius: 999px; font-size: 12px; }
+button.chip.active { border-color: var(--gold-bright); background: #3e3119; color: var(--gold-bright); }
+
+.app { width: 100vw; height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: none; display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+#join { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; margin: 10px auto; width: min(calc(100% - 20px), 740px); }
+#play { flex: 1; min-height: 0; width: 100%; max-width: 820px; margin: 0 auto; height: calc(100dvh - var(--nav-h) - env(safe-area-inset-top)); max-height: calc(100dvh - var(--nav-h) - env(safe-area-inset-top)); overflow: hidden; overscroll-behavior: none; touch-action: none; display: flex; flex-direction: column; padding: 6px 8px; gap: 6px; }
+body.tab-mando #play { display: flex; flex-direction: column; gap: 6px; }
+.tab-view:not(#tab-mando) { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding-bottom: 10px; }
+#tab-mando { flex: 1 1 auto; min-height: 0; overflow: hidden; touch-action: none; overscroll-behavior: none; display: grid; grid-template-rows: minmax(0, 1.08fr) minmax(0, .92fr); gap: 6px; }
+body.solo-mando #tab-mando { grid-template-rows: auto minmax(0, 1fr); }
+.card { background: rgba(13, 31, 36, .94); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin: 0 0 6px; }
+.muted { color: var(--muted); font-size: 13px; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#status { font-size: 12px; color: var(--gold-bright); text-align: center; margin: 0; flex-shrink: 0; }
+#status:empty { display: none; }
+
+/* Join screen */
+#join h1 { font: 700 24px Georgia, serif; margin: 2px 0 4px; color: var(--gold-bright); }
+.hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-top: 10px; }
+.hero-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 14px 12px; border-radius: 14px; border: 1px solid var(--border); background: linear-gradient(180deg, rgba(21,49,56,.92), rgba(10,25,29,.95)); }
+.avatar-circle { position: relative; width: 78px; height: 78px; border-radius: 50%; border: 2px solid var(--gold); box-shadow: 0 0 0 3px rgba(217,178,95,.22); background: radial-gradient(circle at 35% 30%, #24464e, #071316); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+.avatar-circle img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.avatar-fallback { font: 700 22px Georgia, serif; color: var(--gold-bright); letter-spacing: .04em; user-select: none; }
+
+/* Persistent Profile Header */
+.profile-hdr { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; border-color: rgba(200,162,84,.52); background: linear-gradient(135deg, rgba(16,40,46,.97), rgba(8,21,25,.97)); flex-shrink: 0; }
+.medallion { position: relative; width: 56px; height: 56px; border-radius: 50%; padding: 2px; background: conic-gradient(from 0deg, var(--gold-bright), #7d591f, var(--hero), var(--gold-bright)); box-shadow: 0 4px 14px rgba(0,0,0,.55); flex-shrink: 0; }
+.medallion-inner { position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 35% 30%, #24464e, #09171a); border: 2px solid #09171a; display: flex; align-items: center; justify-content: center; }
+.medallion img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 20%; display: block; }
+.medallion .lvl { position: absolute; bottom: -3px; right: -2px; background: #19130a; border: 1px solid var(--gold); color: var(--gold-bright); font-size: 10px; font-weight: 700; border-radius: 999px; padding: 1px 5px; z-index: 2; }
+.hero-meta { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.hero-title { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; line-height: 1.2; }
+.hero-title strong { font: 700 17px/1.2 Georgia, serif; color: var(--gold-bright); }
+.hp-track { height: 6px; border-radius: 999px; background: #061013; border: 1px solid rgba(255,255,255,.14); overflow: hidden; }
+.hp-fill { height: 100%; background: linear-gradient(90deg, #52b778, #7fd49a); transition: width .25s ease; }
+.hp-fill.low { background: linear-gradient(90deg, #c24b43, #e4746a); }
+.stat-pills { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(158,183,182,.35); background: rgba(7,19,22,.72); white-space: nowrap; }
+.pill.gold { border-color: rgba(245,216,142,.65); color: var(--gold-bright); background: rgba(65,48,17,.6); }
+.pill.teal { border-color: rgba(87,197,201,.65); color: #a7f2f4; background: rgba(15,54,58,.65); }
+.pill.vision { border-color: rgba(145,196,255,.7); color: #cde5ff; background: rgba(22,40,72,.68); }
+.pill.danger { border-color: rgba(217,107,98,.75); color: #ffc6c1; background: rgba(72,22,22,.65); }
+.pill.warn { border-color: rgba(235,176,84,.7); color: #ffe1a8; background: rgba(64,45,15,.65); }
+.pill.info { border-color: rgba(105,194,138,.65); color: #bff2d2; background: rgba(16,49,33,.65); }
+.states-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; grid-column: 1 / -1; }
+#hero-vision-mini { display: none; }
+
+/* Compact Portrait Header in Mando (~12% height, 1 clean row, no redundant vision pill) */
+body.tab-mando #hero-bar { padding: 6px 10px; gap: 8px; }
+body.tab-mando #hero-bar .medallion { width: 38px; height: 38px; }
+body.tab-mando #hero-bar .medallion .lvl,
+body.tab-mando #hero-bar #hero-sub,
+body.tab-mando #hero-bar #pill-spd,
+body.tab-mando #hero-bar #pill-gold,
+body.tab-mando #hero-bar #states-strip { display: none !important; }
+body.tab-mando #hero-bar .hero-meta { display: grid; grid-template-columns: auto minmax(44px, 1fr) auto auto auto; align-items: center; gap: 6px; }
+body.tab-mando #hero-bar .hero-top-row { display: contents; }
+body.tab-mando #hero-bar .stat-pills { display: contents; }
+body.tab-mando #hero-bar .hero-title strong { font-size: 15px; }
+body.tab-mando #hero-bar #map-clock { order: 5; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; text-align: right; }
+body.tab-mando #hero-bar #hp-quick-btn { min-height: 24px; padding: 2px 7px; font-size: 11px; }
+body.tab-mando #hero-bar #pill-ac { padding: 2px 6px; font-size: 11px; }
+
+/* Combat Floating Compact Banner in Mando */
+body.tab-mando #combat-card { padding: 5px 9px; border-radius: 10px; }
+body.tab-mando #combat-order { display: none; }
+
+/* Live Personal POV */
+#pov-card { min-height: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; border-color: rgba(200,162,84,.48); position: relative; }
+.pov-wrap { position: relative; flex: 1; min-height: 0; width: 100%; height: 100%; overflow: hidden; background: #040b0d; display: flex; align-items: center; justify-content: center; cursor: crosshair; }
+.pov-wrap.jump-pick { box-shadow: inset 0 0 0 2px var(--gold-bright); }
+.pov-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; z-index: 1; }
+.pov-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; text-align: center; padding: 12px; z-index: 0; }
+.pov-hud { position: absolute; inset: 6px; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; z-index: 10; }
+.pov-hud .top, .pov-hud .bot { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0; }
+.pov-controls { display: flex; align-items: center; gap: 4px; pointer-events: auto; position: relative; z-index: 10; flex-shrink: 0; margin-left: auto; }
+.pov-controls button { pointer-events: auto; min-height: 28px; min-width: 28px; padding: 2px 8px; font-size: 12px; background: rgba(7,19,22,.82); border-color: rgba(200,162,84,.58); }
+.pov-badge { background: rgba(7,19,22,.82); border: 1px solid rgba(200,162,84,.55); border-radius: 999px; padding: 3px 8px; font-size: 11px; color: #e8eef7; backdrop-filter: blur(4px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 48vw; }
+#pov-jump-cancel { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 12; width: auto; min-height: 30px; padding: 4px 12px; }
+
+/* Controls Card (Portrait Fixed ~43% Bottom Panel) */
+#controls-card { padding: clamp(8px, 1.6dvh, 14px) clamp(9px, 2.2vw, 14px); display: grid; grid-template-columns: auto 1fr; gap: clamp(8px, 1.6dvh, 14px) clamp(10px, 2.5vw, 16px); align-items: center; align-content: center; height: 100%; min-height: 0; }
+#pad { position: relative; width: clamp(108px, min(31vw, 22dvh), 156px); height: clamp(108px, min(31vw, 22dvh), 156px); border-radius: 50%; background: radial-gradient(circle, #143339 0%, #0a1b1f 74%); border: 2px solid var(--border); box-shadow: inset 0 0 18px rgba(0,0,0,.6); touch-action: none; user-select: none; justify-self: center; }
+#knob { pointer-events: none; position: absolute; left: 50%; top: 50%; width: 38%; height: 38%; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--gold-bright); background: radial-gradient(circle at 35% 30%, #a18248, #4d3b1d); box-shadow: 0 4px 12px rgba(0,0,0,.55); }
+#controls-actions { display: contents; }
+.quick-stack { display: flex; flex-direction: column; gap: clamp(6px, 1.3dvh, 10px); min-width: 0; }
+.quick-stack button { min-height: clamp(36px, 5.8dvh, 48px); padding: 6px 8px; font-size: clamp(12.5px, 3.3vw, 14.5px); }
+.quick-pair { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; }
+.quick-pair button { display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.ico-inline { width: clamp(14px, 3.8vw, 17px); height: clamp(14px, 3.8vw, 17px); object-fit: contain; vertical-align: -3px; margin-right: 0; flex-shrink: 0; pointer-events: none; }
+.stance-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(5px, 1.4vw, 8px); }
+.stance-row button { padding: 4px 3px; font-size: clamp(10.5px, 2.8vw, 12.5px); min-height: clamp(34px, 5.4dvh, 44px); text-align: center; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
+
+/* Solo Mando Bar & Expanded Layout */
+#solo-bar { display: none; padding: 7px 10px; border-color: rgba(200,162,84,.58); align-items: center; justify-content: space-between; gap: 8px; }
+body.solo-mando #solo-bar { display: flex; }
+body.solo-mando #pov-card { display: none !important; }
+body.solo-mando #controls-card { height: 100%; align-content: center; grid-template-columns: 1fr; justify-items: center; padding: 14px; gap: 16px; }
+body.solo-mando #pad { width: clamp(168px, 46vmin, 224px); height: clamp(168px, 46vmin, 224px); }
+body.solo-mando #controls-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 440px; }
+body.solo-mando .quick-stack button { min-height: 48px; font-size: 15px; }
+body.solo-mando .stance-row button { min-height: 44px; font-size: 13px; }
+
+/* Landscape Handheld Floating HUD (when map is active) */
+@media (orientation: landscape) {
+  body.tab-mando:not(.solo-mando) #play { flex: 0 0 auto; max-width: none; padding: 0; gap: 0; height: calc(100dvh - var(--nav-h) - env(safe-area-inset-top)); max-height: calc(100dvh - var(--nav-h) - env(safe-area-inset-top)); position: relative; }
+  body.tab-mando:not(.solo-mando) #hero-bar { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 20; width: auto; max-width: min(410px, 56vw); padding: 4px 10px; border-radius: 14px; background: rgba(13, 21, 23, .78); backdrop-filter: blur(5px); border: 1px solid rgba(200, 162, 84, .65); gap: 7px; }
+  body.tab-mando:not(.solo-mando) #hero-bar .medallion { width: 32px; height: 32px; }
+  body.tab-mando:not(.solo-mando) #hero-bar .hero-meta { grid-template-columns: auto minmax(34px, 54px) auto auto auto; gap: 5px; }
+  body.tab-mando:not(.solo-mando) #hero-bar #map-clock { display: none; }
+  body.tab-mando:not(.solo-mando) #hero-bar #hero-vision-mini { display: inline-flex !important; padding: 2px 6px; font-size: 10.5px; }
+  body.tab-mando:not(.solo-mando) #combat-card { position: fixed; top: calc(52px + env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 19; max-width: 300px; }
+  body.tab-mando:not(.solo-mando) #tab-mando { position: relative; width: 100%; height: 100%; grid-template-rows: minmax(0, 1fr); gap: 0; }
+  body.tab-mando:not(.solo-mando) #pov-card { position: relative; width: 100%; height: 100%; border-radius: 0; border: none; }
+  body.tab-mando:not(.solo-mando) #pov-vision-badge { display: none; }
+  body.tab-mando:not(.solo-mando) .pov-hud .top { justify-content: flex-end; }
+  body.tab-mando:not(.solo-mando) .pov-hud .bot { justify-content: center; }
+  body.tab-mando:not(.solo-mando) #controls-card { display: contents; }
+  body.tab-mando:not(.solo-mando) #pad { position: fixed; left: max(20px, env(safe-area-inset-left)); bottom: calc(var(--nav-h) + 14px); z-index: 20; width: clamp(102px, 26dvh, 134px); height: clamp(102px, 26dvh, 134px); opacity: .75; transition: opacity .15s ease; }
+  body.tab-mando:not(.solo-mando) #pad.touching, body.tab-mando:not(.solo-mando) #pad:active { opacity: 1; }
+  body.tab-mando:not(.solo-mando) #controls-actions { display: flex; flex-direction: column; gap: 5px; position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(var(--nav-h) + 12px); z-index: 20; background: rgba(13, 21, 23, .78); backdrop-filter: blur(4px); border: 1px solid rgba(200, 162, 84, .52); border-radius: 14px; padding: 7px; width: clamp(248px, 40vw, 340px); }
+  body.tab-mando:not(.solo-mando) .quick-stack button { min-height: 32px; font-size: 12px; padding: 4px 7px; }
+  body.tab-mando:not(.solo-mando) .stance-row button { min-height: 30px; font-size: 11px; padding: 3px 2px; }
+  body.solo-mando #controls-card { grid-template-columns: auto 1fr; max-width: 720px; margin: 0 auto; width: 100%; }
+}
+
+/* Animated Radial Action Rose + Finger Swipe */
+#rose-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(3, 10, 12, .74); backdrop-filter: blur(3px); display: flex; align-items: flex-end; justify-content: center; padding: 12px 10px max(78px, env(safe-area-inset-bottom) + 66px); }
+.rose-modal { width: min(100%, 480px); background: radial-gradient(circle at 50% 88%, #152e34 0%, #09171a 78%); border: 1.5px solid var(--gold); border-radius: 22px; padding: 14px 12px; box-shadow: 0 18px 46px rgba(0,0,0,.72); position: relative; }
+.rose-stage { position: relative; width: 100%; height: 274px; margin: 4px 0; overflow: visible; touch-action: none; user-select: none; }
+.rose-arc-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rose-hub { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--gold-bright); background: radial-gradient(circle, #352b18, #141a1d); color: var(--gold-bright); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; text-align: center; box-shadow: 0 0 22px rgba(217,178,95,.28); z-index: 4; padding: 4px; }
+.rose-orbit { position: absolute; left: 50%; bottom: 50px; width: 0; height: 0; z-index: 3; }
+.rose-node { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform .18s cubic-bezier(.22, 1, .36, 1), opacity .18s ease; }
+.rose-stage.dragging .rose-node { transition: none; }
+.rose-btn { width: 52px; height: 52px; min-height: 52px; border-radius: 50%; padding: 8px; border: 2px solid var(--gold); background: radial-gradient(circle at 35% 25%, #1d3c43, #0b1b20); display: flex; align-items: center; justify-content: center; position: relative; box-shadow: 0 6px 14px rgba(0,0,0,.5); }
+.rose-btn img { width: 26px; height: 26px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); pointer-events: none; }
+.rose-btn .cnt { position: absolute; top: -4px; right: -4px; background: var(--gold); color: #161006; font-size: 10px; font-weight: 800; border-radius: 999px; min-width: 18px; height: 18px; line-height: 18px; text-align: center; padding: 0 4px; }
+.rose-lbl { margin-top: 3px; font-size: 11px; font-weight: 600; color: #f6edda; text-shadow: 0 1px 4px #000, 0 0 6px #000; white-space: nowrap; max-width: 88px; overflow: hidden; text-overflow: ellipsis; background: rgba(7,19,22,.82); padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(217,178,95,.35); }
+.rose-spin-cw { animation: spinCW .28s cubic-bezier(.22,1,.36,1); }
+.rose-spin-ccw { animation: spinCCW .28s cubic-bezier(.22,1,.36,1); }
+@keyframes spinCW { from { transform: rotate(-18deg) scale(.95); opacity: .78; } to { transform: rotate(0deg) scale(1); opacity: 1; } }
+@keyframes spinCCW { from { transform: rotate(18deg) scale(.95); opacity: .78; } to { transform: rotate(0deg) scale(1); opacity: 1; } }
+
+/* Jump Target Radar */
+#jump-backdrop { position: fixed; inset: 0; z-index: 42; background: rgba(3, 10, 12, .78); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 14px 12px max(78px, env(safe-area-inset-bottom) + 66px); }
+.jump-modal { width: min(100%, 420px); background: radial-gradient(circle at 50% 25%, #152e34 0%, #09171a 82%); border: 1.5px solid var(--gold); border-radius: 20px; padding: 14px; box-shadow: 0 18px 46px rgba(0,0,0,.74); display: flex; flex-direction: column; gap: 10px; }
+#jump-radar { position: relative; width: 236px; height: 236px; margin: 2px auto; border-radius: 50%; background: radial-gradient(circle, #143339 0%, #08161a 78%); border: 2px solid var(--gold); touch-action: none; user-select: none; box-shadow: inset 0 0 24px rgba(0,0,0,.65); }
+.jump-ring-stand { position: absolute; left: 50%; top: 50%; width: 50%; height: 50%; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px solid rgba(105, 194, 138, .75); background: rgba(105, 194, 138, .10); pointer-events: none; }
+.jump-ring-run { position: absolute; left: 50%; top: 50%; width: 92%; height: 92%; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px dashed rgba(245, 216, 142, .62); pointer-events: none; }
+.jump-hero-dot { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--ink); border: 2px solid var(--gold-bright); pointer-events: none; }
+#jump-pin { position: absolute; left: 50%; top: 24%; width: 22px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--green); border: 2px solid #fff; box-shadow: 0 0 12px rgba(105,194,138,.85); pointer-events: none; }
+#jump-pin.runup { background: var(--gold-bright); box-shadow: 0 0 14px rgba(245,216,142,.9); }
+
+/* Sheet, Bag, Chat grids */
+.subtabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.subtabs button { flex: 1; min-height: 36px; font-size: 13px; padding: 5px 8px; }
+.abil-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.abil-box { background: rgba(7,19,22,.65); border: 1px solid var(--border); border-radius: 10px; padding: 7px; text-align: center; }
+.abil-box .mod { font-size: 19px; font-weight: 700; color: var(--gold-bright); }
+.list-stack { display: flex; flex-direction: column; gap: 7px; }
+.item-row { display: grid; grid-template-columns: 36px 1fr auto; gap: 9px; align-items: center; background: rgba(8,22,26,.72); border: 1px solid rgba(58,92,96,.75); border-radius: 11px; padding: 8px 10px; }
+.item-row.held { border-color: var(--gold-bright); background: rgba(66,47,18,.42); }
+.item-row img { width: 30px; height: 30px; object-fit: contain; }
+.skill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px; }
+.skill-chip { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 9px; border-radius: 8px; background: rgba(8,22,26,.65); border: 1px solid rgba(58,92,96,.5); }
+.chat-log { max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+.chat-msg { padding: 7px 10px; border-radius: 10px; background: rgba(9,24,28,.8); border: 1px solid rgba(58,92,96,.6); font-size: 14px; }
+.chat-msg.hero { border-color: rgba(122,183,240,.55); background: rgba(18,36,52,.72); }
+
+/* Fixed Opaque Bottom Nav Bar */
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: var(--nav-h); background-color: #121619; background: #121619; border-top: 1px solid var(--gold); padding: 4px 8px env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; align-items: stretch; }
+.bottom-nav button { min-height: 38px; height: 40px; padding: 2px; border-radius: 9px; border: 1px solid transparent; background: transparent; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; }
+.bottom-nav button.active { background: #2d2515; border-color: var(--gold); color: var(--gold-bright); font-weight: 700; }
+.nav-dot { position: absolute; top: 4px; right: 18%; width: 7px; height: 7px; border-radius: 50%; background: var(--gold-bright); }
+
+/* Dice Drawer Overlay */
+#dice-backdrop { position: fixed; inset: 0; z-index: 44; background: rgba(3, 10, 12, .76); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 14px 12px calc(var(--nav-h) + 12px); }
+.dice-modal { width: min(100%, 420px); background: radial-gradient(circle at 50% 25%, #152e34 0%, #09171a 82%); border: 1.5px solid var(--gold); border-radius: 18px; padding: 14px; box-shadow: 0 18px 46px rgba(0,0,0,.74); display: flex; flex-direction: column; gap: 10px; max-height: 75dvh; overflow-y: auto; }
 </style>
-<main>
-  <h1>Stormwreck · Mando</h1>
+
+<div class="app">
   <p id="status" role="status"></p>
-  <form id="join">
-    <label>Personaje<select id="actor"><option value="mia">Mía</option><option value="mike">Mike</option><option value="maria">Trinity</option></select></label>
-    <button class="primary">Entrar</button>
-  </form>
-  <section id="play" hidden>
-    <p id="map"></p>
-    <div class="controls">
-      <div id="pad" aria-label="Joystick"><div id="knob"></div></div>
-      <button id="interact" class="primary">Interactuar</button>
+
+  <!-- JOIN VIEW -->
+  <section id="join" class="card">
+    <p class="eyebrow">MESA STORMWRECK · MANDO PERSONAL</p>
+    <h1>Elige tu aventurero</h1>
+    <p class="muted">Controla tu personaje en vivo, abre tu Rosa de acciones animada, hoja, mochila, conversaciones y visión personal.</p>
+    <div class="hero-grid" id="join-cards">
+      <button type="button" class="hero-card" data-actor="mia">
+        <span class="avatar-circle"><span class="avatar-fallback">MÍ</span><img src="/assets/portrait/mia.png" alt="" onerror="this.hidden=true"></span>
+        <strong>Mía · Clériga enana</strong>
+        <span class="muted">CA 18 · PG 11 · Visión en oscuridad 18 m</span>
+      </button>
+      <button type="button" class="hero-card" data-actor="mike">
+        <span class="avatar-circle"><span class="avatar-fallback">MK</span><img src="/assets/portrait/mike.png" alt="" onerror="this.hidden=true"></span>
+        <strong>Mike · Mago alto elfo</strong>
+        <span class="muted">CA 12 · PG 8 · Visión en oscuridad 18 m</span>
+      </button>
+      <button type="button" class="hero-card" data-actor="maria">
+        <span class="avatar-circle"><span class="avatar-fallback">TR</span><img src="/assets/portrait/maria.png" alt="" onerror="this.hidden=true"></span>
+        <strong>Trinity · Pícara mediana</strong>
+        <span class="muted">CA 14 · PG 9 · Sigilo y arco</span>
+      </button>
     </div>
-    <form id="die">
-      <label>Dado<select id="sides"><option>d20</option><option>d4</option><option>d6</option><option>d8</option><option>d10</option><option>d12</option><option>d100</option></select></label>
-      <label>Resultado<input id="value" type="number" min="1" max="20" inputmode="numeric" required></label>
-      <button>Enviar tirada física al DM</button>
-    </form>
-    <div id="log"><ol id="history" aria-label="Registro personal"></ol><button id="leave">Salir del personaje</button></div>
   </section>
-</main>
+
+  <!-- PLAY SHELL -->
+  <div id="play" hidden>
+    <!-- TOP PROFILE AVATAR + LIVE STATES -->
+    <section class="card profile-hdr" id="hero-bar">
+      <div class="medallion">
+        <div class="medallion-inner">
+          <span class="avatar-fallback" id="hero-initials" style="font-size:16px;">AV</span>
+          <img id="hero-avatar" src="" alt="" onerror="this.hidden=true">
+        </div>
+        <span class="lvl" id="hero-lvl">N1</span>
+      </div>
+      <div class="hero-meta">
+        <div class="between hero-top-row">
+          <div class="hero-title"><strong id="hero-name">Aventurero</strong><span class="muted" id="hero-sub"></span></div>
+          <span class="muted" id="map-clock" style="font-size:12px;"></span>
+        </div>
+        <div class="hp-track"><div class="hp-fill" id="hp-fill" style="width:100%"></div></div>
+        <div class="stat-pills">
+          <button type="button" class="chip" id="hp-quick-btn">♥ PG --/--</button>
+          <span class="pill" id="pill-ac">CA --</span>
+          <span class="pill" id="pill-spd">Vel --</span>
+          <span class="pill gold" id="pill-gold">0 po</span>
+          <span class="pill vision" id="hero-vision-mini">☀ Día</span>
+        </div>
+      </div>
+      <div class="states-strip" id="states-strip"></div>
+    </section>
+
+    <!-- COMBAT BANNER -->
+    <section class="card" id="combat-card" hidden style="border-color:#64a2d8;background:rgba(13,31,48,.92);">
+      <div class="between">
+        <div>
+          <strong id="combat-title" style="color:#b8e2ff;">Combate · Ronda 1</strong>
+          <div class="muted" id="combat-sub" style="font-size:12px;">Movimiento 7.5 m</div>
+        </div>
+        <button type="button" class="gold chip" id="btn-end-turn" hidden>Terminar turno →</button>
+      </div>
+      <div class="row" id="combat-order" style="margin-top:6px;"></div>
+    </section>
+
+    <!-- TAB 1: MANDO + LIVE POV + JOYSTICK + ROSE TRIGGER -->
+    <section id="tab-mando" class="tab-view">
+      <!-- SOLO MANDO COLLAPSED BANNER -->
+      <div class="card" id="solo-bar">
+        <span class="muted" style="font-size:12px;">Modo Solo Mando · <strong id="solo-zone" style="color:var(--gold-bright);">Proyector</strong></span>
+        <button type="button" class="chip primary" id="btn-show-map">👁 Mostrar mapa</button>
+      </div>
+
+      <!-- PERSONAL LIVE POV (with floating controls + Solo Mando toggle) -->
+      <div class="card" id="pov-card">
+        <div class="pov-wrap" id="pov-wrap">
+          <span class="pov-empty" id="pov-empty">Cargando cámara personal…</span>
+          <img id="pov-img" alt="Vista del personaje" hidden>
+          <div class="pov-hud">
+            <div class="top">
+              <span class="pov-badge" id="pov-vision-badge">☀ Visión diurna</span>
+              <div class="pov-controls">
+                <button type="button" class="chip" id="pov-zoom-in" title="Acercar">+</button>
+                <button type="button" class="chip" id="pov-zoom-out" title="Alejar">−</button>
+                <button type="button" class="chip active" id="pov-toggle">Activa</button>
+                <button type="button" class="chip" id="btn-solo-mando" title="Solo mando (ocultar mapa)">👁</button>
+              </div>
+            </div>
+            <div class="bot">
+              <span class="pov-badge" id="pov-zone-badge">—</span>
+              <span class="pov-badge" id="pov-jump-hint" hidden style="border-color:var(--gold-bright);color:var(--gold-bright);">Toca en el suelo donde saltar · Pulsa Cancelar</span>
+            </div>
+          </div>
+          <button type="button" class="danger chip" id="pov-jump-cancel" hidden>Cancelar selección de salto</button>
+        </div>
+      </div>
+
+      <!-- CONTROLS: JOYSTICK + QUICK ACTIONS + ROSE + STANCES -->
+      <div class="card" id="controls-card">
+        <div id="pad" aria-label="Joystick táctil"><div id="knob"></div></div>
+        <div id="controls-actions">
+          <div class="quick-stack">
+            <button type="button" class="gold" id="open-rose-btn"><img class="ico-inline" src="/assets/icon/weapons.svg" alt="">Rosa de acciones</button>
+            <div class="quick-pair">
+              <button type="button" id="btn-torch"><img class="ico-inline" src="/assets/icon/torch.svg" alt="">Antorcha</button>
+              <button type="button" id="btn-talk"><img class="ico-inline" src="/assets/icon/talk.svg" alt="">Hablar</button>
+              <button type="button" id="btn-dice" title="Dados físicos">🎲</button>
+            </div>
+            <button type="button" id="btn-dive" hidden>🌊 Bucear</button>
+          </div>
+          <div class="stance-row">
+            <button type="button" id="btn-jump"><img class="ico-inline" src="/assets/icon/jump.svg" alt="">Saltar</button>
+            <button type="button" data-stance="stealth" id="st-stealth"><img class="ico-inline" src="/assets/icon/stealth.svg" alt="">Sigilo</button>
+            <button type="button" data-stance="sit" id="st-sit"><img class="ico-inline" src="/assets/icon/sit.svg" alt="">Sentar</button>
+            <button type="button" data-stance="prone" id="st-prone"><img class="ico-inline" src="/assets/icon/prone.svg" alt="">Tumbar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HOJA DE PERSONAJE -->
+    <section id="tab-hoja" class="tab-view card" hidden>
+      <div class="between" style="margin-bottom:8px;">
+        <div><p class="eyebrow" style="margin:0;">HOJA DE PERSONAJE</p><div class="muted" id="sheet-identity"></div></div>
+        <div class="row" style="gap:4px;">
+          <button type="button" class="danger chip" id="hp-minus">−1 PG</button>
+          <button type="button" class="chip" id="hp-plus" style="border-color:var(--green);color:#bff2d2;">+1 PG</button>
+        </div>
+      </div>
+      <div class="subtabs">
+        <button type="button" class="active" data-sheettab="summary">Resumen</button>
+        <button type="button" data-sheettab="combat">Ataques y Conjuros</button>
+        <button type="button" data-sheettab="skills">Rasgos y Habilidades</button>
+      </div>
+      <div id="sheet-body"></div>
+    </section>
+
+    <!-- TAB 3: MOCHILA E INVENTARIO -->
+    <section id="tab-mochila" class="tab-view card" hidden>
+    <div class="between" style="margin-bottom:8px;">
+        <div><p class="eyebrow" style="margin:0;">MOCHILA Y EQUIPO</p><div class="muted" id="bag-held-lbl">Equipo en mano: nada</div></div>
+        <span class="pill gold" id="bag-gold-pill">0 po</span>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <input id="bag-search" type="search" placeholder="Buscar en mochila…" style="flex:1;min-width:140px;">
+        <button type="button" class="primary chip" id="bag-torch-btn"><img class="ico-inline" src="/assets/icon/torch.svg" alt="" style="width:15px;height:15px;">Antorcha</button>
+      </div>
+      <div class="row" id="bag-filters" style="margin-bottom:10px;gap:5px;">
+        <button type="button" class="chip active" data-bagcat="all">Todos</button>
+        <button type="button" class="chip" data-bagcat="weapons">Armas</button>
+        <button type="button" class="chip" data-bagcat="armor">Vestir</button>
+        <button type="button" class="chip" data-bagcat="gear">Equipo</button>
+        <button type="button" class="chip" data-bagcat="consumables">Consumibles</button>
+        <button type="button" class="chip" data-bagcat="treasure">Tesoro</button>
+      </div>
+      <div class="list-stack" id="bag-list"></div>
+    </section>
+
+    <!-- TAB 4: CONVERSACIONES -->
+    <section id="tab-charla" class="tab-view card" hidden>
+      <div class="between" style="margin-bottom:8px;">
+        <div><p class="eyebrow" style="margin:0;">CONVERSACIONES</p><strong id="dlg-title">Sin diálogo activo</strong><div class="muted" id="dlg-sub"></div></div>
+        <button type="button" class="danger chip" id="dlg-close" hidden>Cerrar</button>
+      </div>
+      <div id="dlg-idle" class="list-stack">
+        <p class="muted">Acércate a un residente para hablar con él, o abre el chat del grupo en cualquier momento.</p>
+        <div class="row">
+          <button type="button" class="gold" id="dlg-start-npc" style="flex:1;">🗣 Hablar con PNJ cercano</button>
+          <button type="button" class="primary" id="dlg-start-party" style="flex:1;">💬 Chat del grupo</button>
+        </div>
+      </div>
+      <div id="dlg-active" hidden class="list-stack">
+        <div class="card" id="dlg-speech-box" style="background:rgba(8,21,25,.85);border-color:rgba(217,178,95,.45);">
+          <div id="dlg-speech" style="font-size:15px;line-height:1.45;"></div>
+        </div>
+        <div class="chat-log" id="dlg-history"></div>
+        <div class="list-stack" id="dlg-choices"></div>
+        <form id="dlg-party-form" class="row" hidden>
+          <input id="dlg-input" type="text" placeholder="Escribe lo que dice tu personaje…" maxlength="160" style="flex:1;">
+          <button type="submit" class="gold">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 5: AJUSTES DEL MANDO -->
+    <section id="tab-ajustes" class="tab-view card" hidden>
+      <p class="eyebrow">PREFERENCIAS DEL MANDO</p>
+      <div class="list-stack">
+        <div class="between"><span>Huecos en Rosa de acciones</span><div class="row"><button type="button" class="chip" data-slots="3">3</button><button type="button" class="chip active" data-slots="5">5</button><button type="button" class="chip" data-slots="7">7</button></div></div>
+        <div class="between"><span>Vista personal en vivo (POV)</span><button type="button" class="chip active" id="set-pov">Activada</button></div>
+        <div class="between"><span>Movimiento reducido (sin giros)</span><button type="button" class="chip" id="set-reduced">Desactivado</button></div>
+        <hr style="border:0;border-top:1px solid var(--border);width:100%;margin:4px 0;">
+        <button type="button" class="danger" id="leave">Salir / Cambiar de personaje</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ANIMATED ACTION ROSE OVERLAY -->
+<div id="rose-backdrop" hidden>
+  <div class="rose-modal" id="rose-modal">
+    <div class="between">
+      <div><p class="eyebrow" style="margin:0;" id="rose-eyebrow">ROSA DE ACCIONES</p><span class="muted" id="rose-detail">Toca una categoría o acción</span></div>
+      <button type="button" class="chip" id="rose-close">✕</button>
+    </div>
+    <div class="rose-stage" id="rose-stage">
+      <svg class="rose-arc-svg" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax meet">
+        <path d="M 46 215 A 164 164 0 0 1 354 215" fill="none" stroke="rgba(217,178,95,.36)" stroke-width="2" stroke-dasharray="4 6"/>
+        <path d="M 80 215 A 130 130 0 0 1 320 215" fill="none" stroke="rgba(87,197,201,.24)" stroke-width="1.2"/>
+      </svg>
+      <div class="rose-orbit" id="rose-orbit"></div>
+      <button type="button" class="rose-hub" id="rose-hub">← Categorías</button>
+    </div>
+    <p class="muted" id="rose-pager" hidden style="margin:2px 0 0;text-align:center;font-size:12px;"></p>
+    <!-- Inline Target Picker for Combat Actions -->
+    <div id="rose-targets" hidden style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;">
+      <p class="eyebrow" id="rose-target-title">ELIGE OBJETIVO</p>
+      <div class="row" id="rose-target-list" style="gap:6px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- JUMP DESTINATION SELECTOR OVERLAY -->
+<div id="jump-backdrop" hidden>
+  <div class="jump-modal">
+    <div class="between">
+      <div>
+        <p class="eyebrow" style="margin:0;">SALTO ACROBÁTICO (REGLAMENTO D&amp;D)</p>
+        <div class="muted" id="jump-rules-lbl" style="font-size:12px;">FUE 10 · Parado ≤ 1.5 m · Carrerilla auto ≤ 3.0 m</div>
+      </div>
+      <button type="button" class="chip" id="jump-close">✕</button>
+    </div>
+    <div id="jump-radar" aria-label="Selector de punto de salto">
+      <div class="jump-ring-run"></div>
+      <div class="jump-ring-stand"></div>
+      <div class="jump-hero-dot"></div>
+      <div id="jump-pin"></div>
+    </div>
+    <div id="jump-mode-lbl" style="text-align:center;font-size:13px;font-weight:600;color:var(--green);">En parado · 1.2 m (salto directo)</div>
+    <div class="row">
+      <button type="button" class="gold" id="jump-confirm" style="flex:1;">Saltar aquí</button>
+      <button type="button" class="primary" id="jump-pick-pov" style="flex:1;">Tocar punto en Vista 3D</button>
+    </div>
+  </div>
+</div>
+
+<!-- PHYSICAL DICE MODAL -->
+<div id="dice-backdrop" hidden>
+  <div class="dice-modal">
+    <div class="between">
+      <p class="eyebrow" style="margin:0;">DADOS FÍSICOS Y REGISTRO</p>
+      <button type="button" class="chip" id="dice-close">✕</button>
+    </div>
+    <form id="die" class="row" style="align-items:end;">
+      <label style="flex:1;min-width:85px;">Dado<select id="sides"><option>d20</option><option>d4</option><option>d6</option><option>d8</option><option>d10</option><option>d12</option><option>d100</option></select></label>
+      <label style="flex:1;min-width:85px;">Valor<input id="value" type="number" min="1" max="20" inputmode="numeric" required style="width:100%;"></label>
+      <button type="submit" class="gold" style="flex:1.2;min-width:110px;">Enviar al DM</button>
+    </form>
+    <ol id="history" style="margin:2px 0 0;padding-left:20px;font-size:13px;color:var(--muted);"></ol>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottom-nav" hidden>
+  <button type="button" class="active" data-tab="mando">🕹<span>Mando</span></button>
+  <button type="button" data-tab="hoja">📜<span>Hoja</span></button>
+  <button type="button" data-tab="mochila">🎒<span>Mochila</span></button>
+  <button type="button" data-tab="charla">💬<span>Charla</span><span class="nav-dot" id="nav-dlg-dot" hidden></span></button>
+  <button type="button" data-tab="ajustes">⚙<span>Ajustes</span></button>
+</nav>
+
 <script>
 const byId = id => document.getElementById(id);
-const status = byId('status');
-const key = 'stormwreck.table.session';
-let token = sessionStorage.getItem(key) || '';
-let state, heartbeat = 0, pendingCommand = false, pointer = null, sequence = Date.now();
+const statusEl = byId('status');
+const KEY = 'stormwreck.table.session';
+let token = sessionStorage.getItem(KEY) || '';
+let state = null, heartbeat = 0, pendingCmd = false, pointer = null, seq = Date.now();
 let direction = { x: 0, y: 0 };
+let activeTab = 'mando', sheetTab = 'summary', bagCat = 'all';
+let roseOpen = false, roseCat = '', roseOffset = 0, roseSpinCls = '', pendingTargetAction = null;
+let roseDragRad = 0, roseSuppressClickUntil = 0;
+let jumpPickPov = false, jumpVec = { dx: 0, dy: -1, dist: 1.5 };
+let wheelSlots = Number(localStorage.getItem('sw.mobile.slots') || 5);
+let povEnabled = localStorage.getItem('sw.mobile.pov') !== '0';
+let soloMando = localStorage.getItem('sw.mobile.solo') === '1';
+let reducedMotion = localStorage.getItem('sw.mobile.reduced') === '1';
+let povZoom = Number(localStorage.getItem('sw.mobile.zoom') || 14.5);
+let povInFlight = false, povObjectUrl = '';
+const prevSig = {};
+
+function timedSignal(ms) {
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(ms);
+  const c = new AbortController();
+  setTimeout(() => c.abort(), ms);
+  return c.signal;
+}
+
+function sigChanged(k, obj) {
+  const s = JSON.stringify(obj);
+  if (prevSig[k] === s) return false;
+  prevSig[k] = s;
+  return true;
+}
 
 async function send(event, fields = {}) {
-  const response = await fetch('/control', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+  const res = await fetch('/control', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ event, token, epoch: state?.epoch, ...fields }),
-    signal: AbortSignal.timeout(3500),
+    signal: timedSignal(5000),
   });
-  const data = await response.json();
-  if (response.status === 401) {
+  const data = await res.json();
+  if (res.status === 401) {
     token = '';
-    sessionStorage.removeItem(key);
+    sessionStorage.removeItem(KEY);
     showJoin();
   }
   if (data.token) {
     token = data.token;
-    sessionStorage.setItem(key, token);
+    sessionStorage.setItem(KEY, token);
   }
   if (data.state && (!state || data.state.epoch >= state.epoch)) render(data.state);
-  if (!response.ok) throw new Error(data.error || 'Error de conexión');
+  if (!res.ok) throw new Error(data.error || 'Error de conexión');
   return data;
+}
+
+async function cmd(event, payload = {}, msg = '') {
+  if (pendingCmd || !state?.ready) return false;
+  pendingCmd = true;
+  try {
+    await send(event, { ...payload, command_id: Date.now() + '-' + Math.random() });
+    if (msg) statusEl.textContent = msg;
+    return true;
+  } catch (e) {
+    statusEl.textContent = e.message;
+    return false;
+  } finally { pendingCmd = false; }
+}
+
+function showJoin() {
+  state = null;
+  document.body.classList.remove('tab-mando', 'solo-mando');
+  byId('join').hidden = false;
+  byId('play').hidden = true;
+  byId('bottom-nav').hidden = true;
+  byId('rose-backdrop').hidden = true;
+}
+
+function setTab(tab) {
+  activeTab = tab;
+  document.body.classList.toggle('tab-mando', tab === 'mando');
+  document.querySelectorAll('.tab-view').forEach(el => { el.hidden = (el.id !== 'tab-' + tab); });
+  document.querySelectorAll('#bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (state) {
+    if (tab === 'mando') schedulePov(15);
+    if (tab === 'hoja') renderSheet(true);
+    if (tab === 'mochila') renderBag(true);
+    if (tab === 'charla') renderDialogue(true);
+  }
 }
 
 function render(next) {
   state = next;
   byId('join').hidden = true;
   byId('play').hidden = false;
-  byId('map').textContent = next.label + ' · ' + next.map;
-  byId('interact').disabled = !next.ready;
-  byId('history').replaceChildren(...next.rolls.map(item => {
-    const line = document.createElement('li');
-    const outcome = { accepted: 'registrada', rejected: 'descartada', pending: 'pendiente del DM', expired: 'cancelada al viajar', out_of_range: 'sin objetivo al alcance' };
-    line.textContent = (item.kind === 'roll' ? 'd' + item.sides + ' = ' + item.value : 'Interacción') + ' · ' + outcome[item.status];
-    return line;
+  byId('bottom-nav').hidden = false;
+  document.body.classList.toggle('tab-mando', activeTab === 'mando');
+  document.body.classList.toggle('solo-mando', soloMando && activeTab === 'mando');
+  if (!next.ready || !next.profile) {
+    byId('hero-name').textContent = next.label || 'Cargando…';
+    byId('map-clock').textContent = next.map || '';
+    return;
+  }
+
+  const p = next.profile;
+  document.documentElement.style.setProperty('--hero', p.color || '#c8a254');
+  const ini = (p.name || 'AV').trim().slice(0, 2).toUpperCase();
+  byId('hero-initials').textContent = ini;
+  const av = byId('hero-avatar');
+  if (av.getAttribute('src') !== p.avatar_url) { av.hidden = false; av.src = p.avatar_url; }
+  byId('hero-name').textContent = p.name;
+  byId('hero-sub').textContent = p.short_desc || '';
+  const clkTime = next.clock?.day_label ? String(next.clock.day_label).split('·').pop().trim() : '';
+  byId('map-clock').textContent = clkTime || next.map || '';
+  byId('solo-zone').textContent = next.zone || next.map || 'Proyector';
+  const hpPct = Math.max(0, Math.min(100, (p.hp / Math.max(1, p.hp_max)) * 100));
+  const fill = byId('hp-fill');
+  fill.style.width = hpPct + '%';
+  fill.classList.toggle('low', hpPct <= 30);
+  byId('hp-quick-btn').textContent = `♥ PG ${p.hp}/${p.hp_max}${p.temp_hp ? ' (+' + p.temp_hp + ')' : ''}`;
+  byId('pill-ac').textContent = `CA ${p.ac}`;
+  byId('pill-spd').textContent = `Vel ${p.speed} m`;
+  byId('pill-gold').textContent = `${p.gold} po`;
+
+  if (sigChanged('states', next.states)) {
+    byId('states-strip').replaceChildren(...(next.states || []).map(st => {
+      const s = document.createElement('span');
+      s.className = 'pill ' + (st.tone || '');
+      s.textContent = st.label;
+      return s;
+    }));
+  }
+
+  // Combat banner
+  const cb = next.combat || {};
+  byId('combat-card').hidden = !cb.active;
+  if (cb.active && sigChanged('combat', cb)) {
+    byId('combat-title').textContent = `Combate · Ronda ${cb.round} · Turno de ${cb.turn_name}`;
+    byId('combat-sub').textContent = `Movimiento restante: ${cb.movement_left} / ${cb.movement_max} m` + (cb.is_my_turn ? ' · ¡Es tu turno!' : '');
+    byId('btn-end-turn').hidden = !cb.is_my_turn;
+    byId('combat-order').replaceChildren(...(cb.order || []).map(o => {
+      const sp = document.createElement('span');
+      sp.className = 'pill ' + (o.active ? 'gold' : '');
+      sp.textContent = `${o.name} (${o.init})`;
+      return sp;
+    }));
+  }
+
+  // POV badges & Mando context
+  const v = next.vision || {};
+  byId('pov-vision-badge').textContent = v.label || '☀ Visión';
+  byId('hero-vision-mini').textContent = v.label || '☀ Visión';
+  byId('pov-zone-badge').textContent = next.zone || next.map || '';
+  const nb = next.nearby || {};
+
+  const diveBtn = byId('btn-dive');
+  diveBtn.hidden = !nb.can_dive;
+  diveBtn.textContent = nb.wants_dive ? '🌊 Emerger' : '🌊 Bucear';
+  byId('btn-torch').classList.toggle('gold', !!v.torch_lit);
+  byId('btn-talk').innerHTML = `<img class="ico-inline" src="/assets/icon/talk.svg" alt="">` + (nb.talk_target ? nb.talk_target : 'Hablar');
+
+  // Sync stance highlight
+  const hasState = id => (next.states || []).some(s => s.id === id);
+  byId('st-stealth').classList.toggle('primary', hasState('stealth'));
+  byId('st-sit').classList.toggle('primary', hasState('sit'));
+  byId('st-prone').classList.toggle('primary', hasState('prone'));
+
+  // Rolls history
+  if (sigChanged('rolls', next.rolls)) {
+    byId('history').replaceChildren(...(next.rolls || []).map(item => {
+      const li = document.createElement('li');
+      const out = { accepted: 'registrada', rejected: 'descartada', pending: 'pendiente DM', expired: 'cancelada', out_of_range: 'fuera de alcance' };
+      li.textContent = (item.kind === 'roll' ? `d${item.sides} = ${item.value}` : 'Interacción') + ' · ' + (out[item.status] || item.status);
+      return li;
+    }));
+  }
+
+  // Dialogue indicator
+  const dlg = next.dialogue || {};
+  byId('nav-dlg-dot').hidden = !dlg.open;
+
+  if (activeTab === 'hoja') renderSheet(false);
+  if (activeTab === 'mochila') renderBag(false);
+  if (activeTab === 'charla') renderDialogue(false);
+  if (roseOpen && sigChanged('wheel', next.wheel)) renderRose();
+}
+
+function modStr(score) { const m = Math.floor((Number(score) - 10) / 2); return (m >= 0 ? '+' : '−') + Math.abs(m); }
+
+function renderSheet(force) {
+  if (!state?.sheet) return;
+  const sh = state.sheet, p = state.profile;
+  if (!force && !sigChanged('sheet:' + sheetTab, { sh, p, sheetTab })) return;
+  byId('sheet-identity').textContent = p.identity || p.short_desc;
+  const host = byId('sheet-body');
+  if (sheetTab === 'summary') {
+    const abils = Object.entries(sh.abilities || {}).map(([k, v]) =>
+      `<div class="abil-box"><div class="muted" style="font-size:11px">${k}</div><div class="mod">${modStr(v)}</div><div class="muted" style="font-size:12px">${v}</div></div>`
+    ).join('');
+    host.innerHTML = `
+      <div class="abil-grid">${abils}</div>
+      <div class="row" style="margin-top:10px;">
+        <span class="pill">Competencia +${p.proficiency_bonus}</span>
+        <span class="pill">Iniciativa ${p.initiative_bonus >= 0 ? '+' : '−'}${Math.abs(p.initiative_bonus)}</span>
+        <span class="pill">Velocidad ${p.speed} m</span>
+      </div>
+      ${sh.notes ? `<p class="muted" style="margin-top:10px;">${sh.notes}</p>` : ''}
+    `;
+  } else if (sheetTab === 'combat') {
+    const cast = sh.casting && Object.keys(sh.casting).length ? `<div class="row" style="margin-bottom:8px;">` +
+      (sh.casting.CD ? `<span class="pill gold">CD conjuros ${sh.casting.CD}</span>` : '') +
+      (sh.casting.Ataque ? `<span class="pill gold">Ataque conjuro ${sh.casting.Ataque}</span>` : '') + `</div>` : '';
+    const atks = (sh.attacks || []).map(a => `<div class="item-row"><span>⚔</span><div><strong>${a.name}</strong><div class="muted">${a.bonus || ''} · ${a.damage || ''} · ${a.range || ''}</div></div><button type="button" class="chip primary" onclick="quickActionByName('${a.name.replace(/'/g, "\\'")}')">Usar</button></div>`).join('');
+    const sps = (sh.spells || []).map(s => `<div class="item-row"><span>✨</span><div><strong>${s.name}</strong><div class="muted">${s.detail || ''}</div></div><button type="button" class="chip primary" onclick="quickActionByName('${s.name.replace(/'/g, "\\'")}')">Lanzar</button></div>`).join('');
+    host.innerHTML = `${cast}<p class="eyebrow">ATAQUES</p><div class="list-stack">${atks || '<span class="muted">Sin ataques.</span>'}</div><p class="eyebrow" style="margin-top:10px;">CONJUROS</p><div class="list-stack">${sps || '<span class="muted">Sin conjuros.</span>'}</div>`;
+  } else {
+    const feats = (sh.features || []).map(f => `<div class="chat-msg">• ${f}</div>`).join('');
+    const skills = Object.entries(sh.skills || {}).map(([k, v]) => {
+      const b = typeof v === 'object' ? v.bonus : v;
+      return `<div class="skill-chip"><span>${k}</span><strong style="color:var(--gold-bright)">${b >= 0 ? '+' : '−'}${Math.abs(b)}</strong></div>`;
+    }).join('');
+    host.innerHTML = `<p class="eyebrow">RASGOS Y SENTIDOS</p><div class="list-stack">${feats}</div><p class="eyebrow" style="margin-top:10px;">HABILIDADES</p><div class="skill-grid">${skills || '<span class="muted">Sin competencias adicionales.</span>'}</div>`;
+  }
+}
+
+window.quickActionByName = name => {
+  const all = Object.values(state?.wheel?.items || {}).flat();
+  const match = all.find(a => a.short.toLowerCase() === name.toLowerCase() || a.label.toLowerCase().startsWith(name.toLowerCase()));
+  if (match) triggerWheelItem(match);
+  else statusEl.textContent = 'Usa la Rosa de acciones para elegir objetivo.';
+};
+
+const FALLBACK_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9b25f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9'/%3E%3C/svg%3E";
+function safeIcon(img, src) {
+  img.alt = '';
+  img.onerror = () => { img.onerror = null; img.src = FALLBACK_ICON; };
+  img.src = src;
+  return img;
+}
+
+function renderBag(force) {
+  if (!state?.inventory) return;
+  const inv = state.inventory;
+  const q = byId('bag-search').value.trim().toLowerCase();
+  if (!force && !sigChanged('bag', { inv, bagCat, q })) return;
+  byId('bag-gold-pill').textContent = `${inv.gold} po`;
+  byId('bag-held-lbl').textContent = inv.held_name ? `En mano: ${inv.held_name}` : 'En mano: nada equipado';
+  byId('bag-torch-btn').classList.toggle('gold', !!state.vision?.torch_lit);
+  const items = (inv.items || []).filter(it => (bagCat === 'all' || it.category === bagCat) && (!q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q)));
+  const box = byId('bag-list');
+  if (!items.length) {
+    box.innerHTML = `<p class="muted">No hay objetos en esta categoría.</p>`;
+    return;
+  }
+  box.replaceChildren(...items.map(it => {
+    const row = document.createElement('div');
+    row.className = 'item-row' + (it.held ? ' held' : '');
+    const img = safeIcon(document.createElement('img'), it.icon);
+    const info = document.createElement('div');
+    info.innerHTML = `<strong>${it.name}</strong> <span class="muted">×${it.count}${it.held ? ' · EN MANO' : ''}</span><div class="muted" style="font-size:12px;">${it.desc}</div>`;
+    const btn = document.createElement('button');
+    if (it.healing_range && it.healing_range.length === 2) {
+      btn.className = 'gold chip';
+      btn.textContent = 'Beber';
+      btn.onclick = () => void cmd('inv_action', { kind: 'use_potion', key: it.key }, 'Poción bebida.');
+    } else if (it.is_torch) {
+      btn.className = (it.held ? 'danger' : 'primary') + ' chip';
+      btn.textContent = it.held ? 'Apagar' : 'Encender';
+      btn.onclick = () => void cmd('inv_action', { kind: 'torch', key: it.key });
+    } else if (it.category !== 'treasure') {
+      btn.className = (it.held ? 'ghost' : 'primary') + ' chip';
+      btn.textContent = it.held ? 'Guardar' : 'Tomar';
+      btn.onclick = () => void cmd('inv_action', { kind: it.held ? 'store' : 'take', key: it.key });
+    } else {
+      btn.className = 'ghost chip'; btn.textContent = 'Tesoro'; btn.disabled = true;
+    }
+    row.append(img, info, btn);
+    return row;
   }));
 }
 
-function showJoin() {
-  state = undefined;
-  byId('join').hidden = false;
-  byId('play').hidden = true;
+function renderDialogue(force) {
+  const dlg = state?.dialogue || { open: false };
+  if (!force && !sigChanged('dlg', dlg)) return;
+  byId('dlg-idle').hidden = !!dlg.open;
+  byId('dlg-active').hidden = !dlg.open;
+  byId('dlg-close').hidden = !dlg.open;
+  if (!dlg.open) {
+    byId('dlg-title').textContent = 'Sin diálogo activo';
+    byId('dlg-sub').textContent = state?.nearby?.talk_target ? `Cerca: ${state.nearby.talk_target}` : '';
+    return;
+  }
+  byId('dlg-title').textContent = dlg.title || 'Conversación';
+  byId('dlg-sub').textContent = dlg.subtitle || '';
+  byId('dlg-speech-box').hidden = !!dlg.party_mode || !dlg.speech;
+  byId('dlg-speech').textContent = dlg.speech || '';
+  byId('dlg-party-form').hidden = !dlg.party_mode;
+  byId('dlg-history').replaceChildren(...(dlg.history || []).map(h => {
+    const d = document.createElement('div');
+    d.className = 'chat-msg' + (h.speaker === state?.profile?.name ? ' hero' : '');
+    d.innerHTML = `<strong style="color:var(--gold-bright)">${h.speaker}:</strong> ${h.text}`;
+    return d;
+  }));
+  byId('dlg-history').scrollTop = byId('dlg-history').scrollHeight;
+  byId('dlg-choices').replaceChildren(...(dlg.choices || []).map((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'primary'; b.style.textAlign = 'left'; b.textContent = txt;
+    b.onclick = () => void cmd('dialogue_choice', { index: idx });
+    return b;
+  }));
 }
+
+/* ANIMATED RADIAL ACTION ROSE */
+function openRose() {
+  roseOpen = true; roseCat = ''; roseOffset = 0; pendingTargetAction = null;
+  byId('rose-targets').hidden = true;
+  byId('rose-backdrop').hidden = false;
+  renderRose();
+}
+function closeRose() {
+  roseOpen = false;
+  byId('rose-backdrop').hidden = true;
+}
+
+function renderRose() {
+  const w = state?.wheel;
+  if (!w) return;
+  const isCat = !roseCat;
+  const list = isCat ? (w.categories || []) : (w.items?.[roseCat] || []);
+  const cap = Math.min(list.length, wheelSlots);
+  const visible = [];
+  if (list.length <= cap) {
+    roseOffset = 0;
+    visible.push(...list);
+  } else {
+    const off = ((roseOffset % list.length) + list.length) % list.length;
+    for (let i = 0; i < cap; i++) visible.push(list[(off + i) % list.length]);
+  }
+  byId('rose-eyebrow').textContent = isCat ? 'ROSA DE ACCIONES · CATEGORÍAS' : 'ROSA · ' + ((w.categories || []).find(c => c.id === roseCat)?.label || roseCat).toUpperCase();
+  const hub = byId('rose-hub');
+  hub.textContent = isCat ? '✕ Cerrar' : '← Categorías';
+  hub.onclick = () => { if (isCat) closeRose(); else { roseCat = ''; roseOffset = 0; pendingTargetAction = null; byId('rose-targets').hidden = true; renderRose(); } };
+
+  const pager = byId('rose-pager');
+  pager.hidden = list.length <= cap;
+  if (!pager.hidden) pager.textContent = `Desliza el dedo por el arco para girar · ${visible.length} de ${list.length}`;
+
+  const orbit = byId('rose-orbit');
+  orbit.classList.remove('rose-spin-cw', 'rose-spin-ccw');
+  if (!reducedMotion && roseSpinCls && roseDragRad === 0) {
+    void orbit.offsetWidth;
+    orbit.classList.add(roseSpinCls);
+  }
+  roseSpinCls = '';
+
+  const radius = cap >= 7 ? 156 : 144;
+  const aMin = -Math.PI * 0.88, aMax = -Math.PI * 0.12;
+  orbit.replaceChildren(...visible.map((item, idx) => {
+    const t = visible.length === 1 ? 0.5 : idx / (visible.length - 1);
+    const ang = aMin + (aMax - aMin) * t + roseDragRad;
+    const x = Math.cos(ang) * radius;
+    const y = Math.sin(ang) * radius;
+    const wrap = document.createElement('div');
+    wrap.className = 'rose-node';
+    wrap.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rose-btn';
+    btn.disabled = isCat ? (Number(item.count || 0) <= 0) : !!item.disabled;
+    const img = safeIcon(document.createElement('img'), item.icon);
+    btn.appendChild(img);
+    if (isCat && item.count > 0) {
+      const cnt = document.createElement('span'); cnt.className = 'cnt'; cnt.textContent = item.count; btn.appendChild(cnt);
+    }
+    const lbl = document.createElement('span');
+    lbl.className = 'rose-lbl';
+    lbl.textContent = item.short || item.label;
+    btn.onclick = () => {
+      if (Date.now() < roseSuppressClickUntil) return;
+      if (isCat) {
+        roseCat = item.id; roseOffset = 0; roseDragRad = 0; roseSpinCls = 'rose-spin-cw';
+        byId('rose-detail').textContent = `${item.label} (${item.count})`;
+        renderRose();
+      } else {
+        byId('rose-detail').textContent = item.issue || item.detail || item.label;
+        triggerWheelItem(item);
+      }
+    };
+    wrap.append(btn, lbl);
+    return wrap;
+  }));
+}
+
+function triggerWheelItem(item) {
+  if (item.disabled) {
+    statusEl.textContent = item.issue || 'Acción no disponible ahora.';
+    return;
+  }
+  if (item.id === 'jump') {
+    closeRose();
+    openJumpModal();
+    return;
+  }
+  const needTarget = item.target_mode && !['none', 'self'].includes(item.target_mode);
+  const targets = state?.combat?.targets || [];
+  if (needTarget && targets.length > 0 && state?.combat?.active) {
+    pendingTargetAction = item;
+    byId('rose-target-title').textContent = `OBJETIVO PARA ${item.short.toUpperCase()}`;
+    byId('rose-targets').hidden = false;
+    byId('rose-target-list').replaceChildren(...targets.map(tg => {
+      const tb = document.createElement('button');
+      tb.type = 'button';
+      tb.className = 'chip ' + (tg.enemy ? 'danger' : 'primary');
+      tb.textContent = `${tg.name} (${tg.hp}/${tg.hp_max} · ${tg.dist} m)`;
+      tb.onclick = async () => {
+        byId('rose-targets').hidden = true;
+        closeRose();
+        await cmd('wheel_action', { id: item.id, target: tg.id }, `${item.short} → ${tg.name}`);
+      };
+      return tb;
+    }));
+    return;
+  }
+  closeRose();
+  void cmd('wheel_action', { id: item.id }, `${item.short || item.label} ejecutado`);
+  if (item.id === 'talk') setTab('charla');
+}
+
+/* LIVE POV POLLING (ADAPTIVE CHAINED STREAM) */
+let povTimer = 0;
+function schedulePov(delayMs = 55) {
+  clearTimeout(povTimer);
+  if (!token || !povEnabled || soloMando || activeTab !== 'mando' || document.hidden) return;
+  povTimer = setTimeout(() => { void refreshPov(); }, delayMs);
+}
+async function refreshPov() {
+  if (!token || !povEnabled || soloMando || activeTab !== 'mando' || !state?.ready || document.hidden || povInFlight) {
+    schedulePov(140);
+    return;
+  }
+  povInFlight = true;
+  let nextDelay = pointer !== null ? 45 : 100;
+  try {
+    const res = await fetch(`/view?token=${encodeURIComponent(token)}&z=${povZoom}`, { cache: 'no-store', signal: timedSignal(2500) });
+    if (res.status === 200) {
+      const blob = await res.blob();
+      if (blob.size > 200) {
+        const nextUrl = URL.createObjectURL(blob);
+        const pImg = byId('pov-img');
+        const oldUrl = povObjectUrl;
+        povObjectUrl = nextUrl;
+        pImg.src = nextUrl;
+        if (typeof pImg.decode === 'function') await pImg.decode().catch(() => {});
+        pImg.hidden = false;
+        byId('pov-empty').hidden = true;
+        if (oldUrl && oldUrl !== nextUrl) URL.revokeObjectURL(oldUrl);
+      }
+    } else if (res.status === 202) {
+      nextDelay = 25;
+    }
+  } catch {
+    nextDelay = 300;
+  } finally {
+    povInFlight = false;
+    schedulePov(nextDelay);
+  }
+}
+
+/* WIRE EVENTS */
+document.querySelectorAll('#join-cards button').forEach(b => {
+  b.onclick = async () => {
+    try { await send('join', { actor: b.dataset.actor }); statusEl.textContent = ''; void refreshPov(); }
+    catch (e) { statusEl.textContent = e.message; }
+  };
+});
+
+document.querySelectorAll('#bottom-nav button').forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
+document.querySelectorAll('[data-sheettab]').forEach(b => {
+  b.onclick = () => {
+    sheetTab = b.dataset.sheettab;
+    document.querySelectorAll('[data-sheettab]').forEach(x => x.classList.toggle('active', x === b));
+    renderSheet(true);
+  };
+});
+document.querySelectorAll('[data-bagcat]').forEach(b => {
+  b.onclick = () => {
+    bagCat = b.dataset.bagcat;
+    document.querySelectorAll('[data-bagcat]').forEach(x => x.classList.toggle('active', x === b));
+    renderBag(true);
+  };
+});
+byId('bag-search').oninput = () => renderBag(true);
+byId('bag-torch-btn').onclick = () => void cmd('torch');
+byId('hp-quick-btn').onclick = () => setTab('hoja');
+byId('hp-minus').onclick = () => void cmd('hp_delta', { delta: -1 });
+byId('hp-plus').onclick = () => void cmd('hp_delta', { delta: 1 });
+
+byId('open-rose-btn').onclick = openRose;
+byId('rose-close').onclick = closeRose;
+byId('rose-backdrop').onclick = e => { if (e.target === byId('rose-backdrop')) closeRose(); };
+
+/* FINGER SWIPE ROTATION ON ACTION ROSE */
+(() => {
+  const stage = byId('rose-stage');
+  let down = false, pid = null, sx = 0, sy = 0, lastAng = 0, moved = false;
+  const hubPt = () => {
+    const r = stage.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.bottom - 50 };
+  };
+  stage.addEventListener('pointerdown', ev => {
+    if (ev.target === byId('rose-hub') || down) return;
+    down = true; pid = ev.pointerId; sx = ev.clientX; sy = ev.clientY; moved = false;
+    const h = hubPt();
+    lastAng = Math.atan2(ev.clientY - h.y, ev.clientX - h.x);
+  });
+  stage.addEventListener('pointermove', ev => {
+    if (!down || ev.pointerId !== pid) return;
+    const w = state?.wheel;
+    const list = !roseCat ? (w?.categories || []) : (w?.items?.[roseCat] || []);
+    const cap = Math.min(list.length, wheelSlots);
+    if (list.length <= cap) return;
+    if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) {
+      moved = true;
+      stage.classList.add('dragging');
+      try { stage.setPointerCapture(pid); } catch {}
+    }
+    if (!moved) return;
+    const h = hubPt();
+    const cur = Math.atan2(ev.clientY - h.y, ev.clientX - h.x);
+    const dA = Math.atan2(Math.sin(cur - lastAng), Math.cos(cur - lastAng));
+    lastAng = cur;
+    roseDragRad += dA;
+    const step = (Math.PI * 0.76) / Math.max(1, cap - 1);
+    while (roseDragRad >= step) {
+      roseDragRad -= step;
+      roseOffset = (roseOffset - 1 + list.length) % list.length;
+    }
+    while (roseDragRad <= -step) {
+      roseDragRad += step;
+      roseOffset = (roseOffset + 1) % list.length;
+    }
+    renderRose();
+  });
+  const endDrag = () => {
+    if (!down) return;
+    down = false; pid = null;
+    stage.classList.remove('dragging');
+    if (moved) roseSuppressClickUntil = Date.now() + 260;
+    roseDragRad = 0;
+    renderRose();
+  };
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(t, endDrag);
+})();
+
+/* JUMP DESTINATION SELECTOR (RULES + AUTO RUN-UP) */
+function setJumpPickPov(on) {
+  jumpPickPov = on;
+  byId('pov-wrap').classList.toggle('jump-pick', on);
+  byId('pov-jump-hint').hidden = !on;
+  byId('pov-jump-cancel').hidden = !on;
+}
+function updateJumpRadarUi() {
+  const jm = state?.jump || { fue: 10, standing_m: 1.5, running_m: 3.0 };
+  byId('jump-rules-lbl').textContent = `FUE ${jm.fue} · Parado ≤ ${jm.standing_m} m · Carrerilla auto ≤ ${jm.running_m} m`;
+  const rPct = Math.min(1, jumpVec.dist / Math.max(0.5, jm.running_m)) * 46;
+  const pin = byId('jump-pin');
+  pin.style.left = (50 + jumpVec.dx * rPct) + '%';
+  pin.style.top = (50 + jumpVec.dy * rPct) + '%';
+  const needsRun = jumpVec.dist > jm.standing_m + 0.08;
+  pin.classList.toggle('runup', needsRun);
+  const lbl = byId('jump-mode-lbl');
+  lbl.style.color = needsRun ? 'var(--gold-bright)' : 'var(--green)';
+  lbl.textContent = needsRun
+    ? `Con carrerilla auto · ${jumpVec.dist.toFixed(1)} m (retrocede, coge impulso y salta)`
+    : `En parado · ${jumpVec.dist.toFixed(1)} m (salto directo)`;
+}
+function openJumpModal() {
+  const jm = state?.jump || { fue: 10, standing_m: 1.5, running_m: 3.0 };
+  setJumpPickPov(false);
+  jumpVec = { dx: 0, dy: -1, dist: Math.min(jm.standing_m, 1.5) };
+  updateJumpRadarUi();
+  byId('jump-backdrop').hidden = false;
+}
+(() => {
+  const radar = byId('jump-radar');
+  let jPid = null;
+  const pick = ev => {
+    const r = radar.getBoundingClientRect();
+    const jm = state?.jump || { standing_m: 1.5, running_m: 3.0 };
+    const nx = (ev.clientX - r.left - r.width / 2) / (r.width * 0.46);
+    const ny = (ev.clientY - r.top - r.height / 2) / (r.height * 0.46);
+    const len = Math.max(0.08, Math.hypot(nx, ny));
+    const clampLen = Math.min(1, len);
+    jumpVec = { dx: nx / len, dy: ny / len, dist: Number((clampLen * jm.running_m).toFixed(1)) };
+    updateJumpRadarUi();
+  };
+  radar.addEventListener('pointerdown', ev => { jPid = ev.pointerId; radar.setPointerCapture(jPid); pick(ev); });
+  radar.addEventListener('pointermove', ev => { if (jPid === ev.pointerId) pick(ev); });
+  for (const t of ['pointerup', 'pointercancel']) radar.addEventListener(t, () => { jPid = null; });
+})();
+byId('btn-jump').onclick = openJumpModal;
+byId('jump-close').onclick = () => { byId('jump-backdrop').hidden = true; };
+byId('jump-backdrop').onclick = e => { if (e.target === byId('jump-backdrop')) byId('jump-backdrop').hidden = true; };
+byId('jump-confirm').onclick = async () => {
+  byId('jump-backdrop').hidden = true;
+  await cmd('jump_to', { dx: jumpVec.dx, dy: jumpVec.dy, distance: jumpVec.dist });
+};
+byId('jump-pick-pov').onclick = () => {
+  byId('jump-backdrop').hidden = true;
+  setTab('mando');
+  setJumpPickPov(true);
+};
+byId('pov-jump-cancel').onclick = () => setJumpPickPov(false);
+byId('pov-wrap').addEventListener('click', ev => {
+  if (!jumpPickPov || ev.target.closest('button')) return;
+  const r = byId('pov-wrap').getBoundingClientRect();
+  const tap_u = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+  const tap_v = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
+  setJumpPickPov(false);
+  void cmd('jump_to', { tap_u, tap_v, zoom: povZoom });
+});
+
+byId('btn-torch').onclick = () => void cmd('torch');
+byId('btn-dive').onclick = () => void cmd('dive');
+byId('btn-end-turn').onclick = () => void cmd('combat_end_turn');
+byId('btn-talk').onclick = async () => {
+  const ok = state?.nearby?.talk_target ? await cmd('dialogue_npc') : await cmd('dialogue_party');
+  if (ok) setTab('charla');
+};
+document.querySelectorAll('[data-stance]').forEach(b => { b.onclick = () => void cmd('stance', { stance: b.dataset.stance }); });
+
+byId('dlg-start-npc').onclick = () => void cmd('dialogue_npc');
+byId('dlg-start-party').onclick = () => void cmd('dialogue_party');
+byId('dlg-close').onclick = () => void cmd('dialogue_close');
+byId('dlg-party-form').onsubmit = async e => {
+  e.preventDefault();
+  const inp = byId('dlg-input');
+  if (await cmd('dialogue_say', { text: inp.value })) inp.value = '';
+};
+
+byId('pov-zoom-in').onclick = () => { povZoom = Math.max(9.5, povZoom - 2.5); localStorage.setItem('sw.mobile.zoom', povZoom); void refreshPov(); };
+byId('pov-zoom-out').onclick = () => { povZoom = Math.min(25, povZoom + 2.5); localStorage.setItem('sw.mobile.zoom', povZoom); void refreshPov(); };
+const syncSettingsUi = () => {
+  document.body.classList.toggle('solo-mando', soloMando && activeTab === 'mando');
+  byId('pov-wrap').hidden = !povEnabled;
+  byId('pov-toggle').textContent = povEnabled ? 'Activa' : 'Pausada';
+  byId('pov-toggle').classList.toggle('active', povEnabled);
+  byId('btn-solo-mando').classList.toggle('active', soloMando);
+  byId('set-pov').textContent = povEnabled ? 'Activada' : 'Pausada';
+  byId('set-pov').classList.toggle('active', povEnabled);
+  byId('set-reduced').textContent = reducedMotion ? 'Activado' : 'Desactivado';
+  byId('set-reduced').classList.toggle('active', reducedMotion);
+  document.querySelectorAll('[data-slots]').forEach(b => b.classList.toggle('active', Number(b.dataset.slots) === wheelSlots));
+};
+const setSoloMando = on => {
+  soloMando = !!on;
+  localStorage.setItem('sw.mobile.solo', soloMando ? '1' : '0');
+  syncSettingsUi();
+  if (!soloMando && povEnabled) schedulePov(15);
+};
+byId('btn-solo-mando').onclick = () => setSoloMando(!soloMando);
+byId('btn-show-map').onclick = () => setSoloMando(false);
+byId('btn-dice').onclick = () => { byId('dice-backdrop').hidden = false; };
+byId('dice-close').onclick = () => { byId('dice-backdrop').hidden = true; };
+byId('dice-backdrop').onclick = e => { if (e.target === byId('dice-backdrop')) byId('dice-backdrop').hidden = true; };
+byId('pov-toggle').onclick = byId('set-pov').onclick = () => {
+  povEnabled = !povEnabled; localStorage.setItem('sw.mobile.pov', povEnabled ? '1' : '0'); syncSettingsUi(); if (povEnabled && !soloMando) schedulePov(15);
+};
+byId('set-reduced').onclick = () => { reducedMotion = !reducedMotion; localStorage.setItem('sw.mobile.reduced', reducedMotion ? '1' : '0'); syncSettingsUi(); };
+document.querySelectorAll('[data-slots]').forEach(b => {
+  b.onclick = () => { wheelSlots = Number(b.dataset.slots); localStorage.setItem('sw.mobile.slots', wheelSlots); syncSettingsUi(); };
+});
+syncSettingsUi();
+
+/* JOYSTICK */
+const pad = byId('pad');
+function updatePad(ev) {
+  const rect = pad.getBoundingClientRect();
+  let x = (ev.clientX - rect.left - rect.width / 2) / (rect.width * .37);
+  let y = (ev.clientY - rect.top - rect.height / 2) / (rect.height * .37);
+  const len = Math.hypot(x, y);
+  if (len < .16) x = y = 0; else if (len > 1) { x /= len; y /= len; }
+  direction = { x, y };
+  byId('knob').style.left = (50 + x * 29) + '%';
+  byId('knob').style.top = (50 + y * 29) + '%';
+}
+function sendMove() {
+  if (!token || !state?.ready) return;
+  void send('move', { ...direction, seq: ++seq }).catch(() => {});
+}
+pad.addEventListener('pointerdown', ev => { if (pointer !== null) return; pointer = ev.pointerId; pad.classList.add('touching'); pad.setPointerCapture(pointer); updatePad(ev); sendMove(); });
+pad.addEventListener('pointermove', ev => { if (pointer === ev.pointerId) updatePad(ev); });
+function stopPad() { if (pointer === null) return; pointer = null; pad.classList.remove('touching'); direction = { x: 0, y: 0 }; byId('knob').style.left = byId('knob').style.top = '50%'; sendMove(); }
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, stopPad);
+addEventListener('blur', stopPad);
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopPad(); else schedulePov(30); });
+setInterval(() => { if (pointer !== null) sendMove(); }, 90);
+
+/* DICE & LEAVE */
+byId('sides').onchange = () => { byId('value').max = byId('sides').value.slice(1); };
+byId('die').onsubmit = async ev => {
+  ev.preventDefault();
+  if (await cmd('roll', { sides: Number(byId('sides').value.slice(1)), value: Number(byId('value').value) }, 'Tirada enviada al DM.')) byId('value').value = '';
+};
+byId('leave').onclick = async () => {
+  try {
+    stopPad(); await send('leave'); token = ''; sessionStorage.removeItem(KEY); showJoin(); statusEl.textContent = 'Personaje liberado.';
+  } catch (e) { statusEl.textContent = e.message; }
+};
 
 async function poll() {
   if (!token || heartbeat) return;
   heartbeat = 1;
   try {
     await send('state');
-    if (!state?.ready) status.textContent = 'Preparando escenario…';
-    else if (status.textContent === 'Reconectando…' || status.textContent === 'Preparando escenario…') status.textContent = '';
-  } catch (error) {
-    status.textContent = token ? 'Reconectando…' : error.message;
+    if (!state?.ready) statusEl.textContent = 'Preparando escenario…';
+    else if (statusEl.textContent === 'Reconectando…' || statusEl.textContent === 'Preparando escenario…') statusEl.textContent = '';
+  } catch (e) {
+    statusEl.textContent = token ? 'Reconectando…' : e.message;
   } finally { heartbeat = 0; }
 }
-
-byId('join').addEventListener('submit', async event => {
-  event.preventDefault();
-  try {
-    await send('join', { actor: byId('actor').value });
-    status.textContent = '';
-  } catch (error) { status.textContent = error.message; }
-});
-
-const pad = byId('pad');
-function updatePad(event) {
-  const rect = pad.getBoundingClientRect();
-  let x = (event.clientX - rect.left - rect.width / 2) / (rect.width * .37);
-  let y = (event.clientY - rect.top - rect.height / 2) / (rect.height * .37);
-  const length = Math.hypot(x, y);
-  if (length < .16) x = y = 0;
-  else if (length > 1) { x /= length; y /= length; }
-  direction = { x, y };
-  byId('knob').style.left = (50 + x * 29) + '%';
-  byId('knob').style.top = (50 + y * 29) + '%';
-}
-
-function sendMove() {
-  if (!token || !state?.ready) return;
-  void send('move', { ...direction, seq: ++sequence }).catch(() => {});
-}
-
-pad.addEventListener('pointerdown', event => {
-  if (pointer !== null) return;
-  pointer = event.pointerId;
-  pad.setPointerCapture(pointer);
-  updatePad(event);
-  sendMove();
-});
-pad.addEventListener('pointermove', event => {
-  if (pointer === event.pointerId) updatePad(event);
-});
-function stop() {
-  if (pointer === null) return;
-  pointer = null;
-  direction = { x: 0, y: 0 };
-  byId('knob').style.left = byId('knob').style.top = '50%';
-  sendMove();
-}
-for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(event, stop);
-addEventListener('blur', stop);
-document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-setInterval(() => { if (pointer !== null) sendMove(); }, 90);
-
-async function command(event, payload) {
-  if (pendingCommand || !state?.ready) return false;
-  pendingCommand = true;
-  try {
-    await send(event, { ...payload, command_id: Date.now() + '-' + Math.random() });
-    status.textContent = 'Enviado al DM.';
-    return true;
-  } catch (error) {
-    status.textContent = error.message;
-    return false;
-  } finally { pendingCommand = false; }
-}
-byId('interact').onclick = () => void command('interact');
-byId('sides').onchange = () => { byId('value').max = byId('sides').value.slice(1); };
-byId('die').onsubmit = async event => {
-  event.preventDefault();
-  if (await command('roll', { sides: Number(byId('sides').value.slice(1)), value: Number(byId('value').value) })) byId('value').value = '';
-};
-byId('leave').onclick = async () => {
-  try {
-    stop();
-    await send('leave');
-    token = '';
-    sessionStorage.removeItem(key);
-    showJoin();
-    status.textContent = 'Personaje liberado.';
-  } catch (error) { status.textContent = error.message; }
-};
 setInterval(poll, 900);
+schedulePov(80);
 void poll();
 </script>
 </html>

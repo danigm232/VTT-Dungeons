@@ -26,10 +26,12 @@ OneDrive_1_12-9-2026/
 /.qa-*/
 /Imagenes VTT/
 /Reglamento/
+/Campaña y Reglamento/
 **/qa-saves*/
 /campaigns/one-shot/source/adventure.pdf
 /output/camera-2-5d/vite-cache/
 /output/camera-2-5d/isolated-d8-saves/
+/.codex-attachments/
 /.codex-remote-attachments/
 /output/
 /prototypes/*

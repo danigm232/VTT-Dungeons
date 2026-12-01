@@ -172,9 +172,9 @@ func active_hero() -> CharacterBody3D:
 func table_in_combat() -> bool:
 	return is_instance_valid(_main.vtt_ui) and _main.vtt_ui.combat_active
 
-func begin_conversation(actor: Resident) -> void:
-	var hero := active_hero()
-	if not _can_open_dialogue(hero) or not actor.can_be_heard_by(hero, Resident.TALK_REACH):
+func begin_conversation(actor: Resident, hero_override: CharacterBody3D = null) -> void:
+	var hero := hero_override if is_instance_valid(hero_override) else active_hero()
+	if not _can_open_dialogue(hero, is_instance_valid(hero_override)) or not actor.can_be_heard_by(hero, Resident.TALK_REACH):
 		return
 	_lock_dialogue(hero)
 	for lead: String in _partner_holds.keys():
@@ -351,11 +351,13 @@ func choose_topic(index: int) -> void:
 	dialogue.append_line(_talking_to.token_name, answer, false)
 	last_conversation = {"resident": id, "text": answer, "topic": choice[0]}
 
-func open_party_dialogue() -> void:
-	var hero := active_hero()
-	if not _can_open_dialogue(hero):
+var _dialogue_mobile_override: bool = false
+
+func open_party_dialogue(hero_override: CharacterBody3D = null) -> void:
+	var hero := hero_override if is_instance_valid(hero_override) else active_hero()
+	if not _can_open_dialogue(hero, is_instance_valid(hero_override)):
 		return
-	_lock_dialogue(hero)
+	_lock_dialogue(hero, is_instance_valid(hero_override))
 	dialogue.bind_context(hero, hero, _main.camera, [])
 	dialogue.open_lines("Conversación del grupo", "Habla como %s" % hero.token_name, _party_lines, [], true)
 
@@ -370,16 +372,17 @@ func _send_party_line(line: String) -> void:
 		_session.set_meta("retreat_party_lines", _party_lines)
 	dialogue.append_line(entry.speaker, entry.text, true)
 
-func _can_open_dialogue(hero: CharacterBody3D) -> bool:
+func _can_open_dialogue(hero: CharacterBody3D, from_mobile: bool = false) -> bool:
 	var ui = _main.vtt_ui
 	return (
-		is_instance_valid(hero) and ui.current_role == "player" and not table_in_combat()
-		and not ui.player_hud.modal_backdrop.visible
+		is_instance_valid(hero) and (from_mobile or ui.current_role == "player") and not table_in_combat()
+		and (from_mobile or not ui.player_hud.modal_backdrop.visible)
 	)
 
-func _lock_dialogue(hero: CharacterBody3D) -> void:
+func _lock_dialogue(hero: CharacterBody3D, from_mobile: bool = false) -> void:
 	close_conversation()
 	_end_exchange()
+	_dialogue_mobile_override = from_mobile
 	_speaking_hero = hero
 	hero.set_meta("retreat_dialogue_open", true)
 	_main.vtt_ui._clear_joystick()
@@ -387,11 +390,12 @@ func _lock_dialogue(hero: CharacterBody3D) -> void:
 
 func _dialogue_is_valid() -> bool:
 	return (
-		is_instance_valid(_speaking_hero) and _speaking_hero == active_hero() and _can_open_dialogue(_speaking_hero)
+		is_instance_valid(_speaking_hero) and (_dialogue_mobile_override or _speaking_hero == active_hero()) and _can_open_dialogue(_speaking_hero, _dialogue_mobile_override)
 		and (not is_instance_valid(_talking_to) or _talking_to.can_be_heard_by(_speaking_hero, Resident.TALK_REACH + 0.2))
 	)
 
 func close_conversation() -> void:
+	_dialogue_mobile_override = false
 	if is_instance_valid(_speaking_hero):
 		_speaking_hero.remove_meta("retreat_dialogue_open")
 		_speaking_hero = null

@@ -78,6 +78,7 @@ var combat_controller: Node
 var toast_timer: float = 0.0
 var save_flash_timer: float = 0.0
 var _last_prompt_text: String = ""
+var _board_rules_accum: float = 0.0
 var world_state: PecioWorldState
 var _helm_modal: PanelContainer
 var _helm_modal_ctrl: Node = null
@@ -347,18 +348,21 @@ func _process(delta: float) -> void:
 			projector_hud.refresh()
 
 	# Proyector SIEMPRE oculta cuadrícula y anillos de selección aunque RoofCutout cambie de zona
-	_enforce_role_board_rules()
+	_board_rules_accum += delta
+	if _board_rules_accum >= 0.25:
+		_board_rules_accum = 0.0
+		_enforce_role_board_rules()
 
-	# Sincronizar prompt de InventoryManager con el botón de interacción de Jugador
-	if inv_mgr and "prompt_text" in inv_mgr:
-		var p_txt: String = str(inv_mgr.prompt_text)
-		if p_txt != _last_prompt_text:
-			_last_prompt_text = p_txt
-			if player_hud:
-				player_hud.set_interaction_prompt(p_txt, p_txt != "")
-
-	if player_hud and current_role == "player":
-		player_hud.refresh_aquatic_status(get_active_token_node())
+	# Sincronizar prompt de InventoryManager solo en Jugador
+	if current_role == "player":
+		if inv_mgr and "prompt_text" in inv_mgr:
+			var p_txt: String = str(inv_mgr.prompt_text)
+			if p_txt != _last_prompt_text:
+				_last_prompt_text = p_txt
+				if player_hud:
+					player_hud.set_interaction_prompt(p_txt, p_txt != "")
+		if player_hud:
+			player_hud.refresh_aquatic_status(get_active_token_node())
 
 	# Sincronizar zona actual según personaje activo en Pecio
 	if not is_retreat and camera and camera.has_method("detect_wreck_zone"):
@@ -746,6 +750,13 @@ func dm_change_map(map_id: String, dry_run: bool = false) -> Dictionary:
 		return {"ok": true, "mode": "already", "map": target}
 
 	var cur_proj := get_current_project_key()
+	var tbl := get_node_or_null("/root/StormwreckTable")
+	if tbl and tbl.has_method("switch_map") and not dry_run:
+		var tbl_map := "pecio" if target["project"] == "pecio" else (str(target.get("id", "camp-a1")) if target["project"] == "campamentos" else "retiro")
+		if target["project"] != cur_proj:
+			notify_mesa("Cambiando a %s…" % target["label"])
+			tbl.call("switch_map", tbl_map)
+			return {"ok": true, "mode": "table_switch", "map": target}
 	if target["project"] == cur_proj:
 		var mt := get_node_or_null("/root/MapTransition")
 		if mt:

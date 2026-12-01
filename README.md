@@ -31,6 +31,9 @@ QR o abre el enlace que aparece, elige un héroe libre y pulsa **Entrar**.
 El acceso en LAN está abierto. El DM aprueba las interacciones y registra las tiradas físicas
 desde el mismo panel.
 
+El lanzador inicia el mando en Node.js y Godot lo atiende desde el propio PC.
+Mantén abierta la mesa mientras se usan los móviles.
+
 En **Viajar al mapa seleccionado** se elige el Retiro, el Pecio o cualquiera
 de los cinco campamentos. **Abrir ventana de proyector** muestra el mismo mundo
 en otra ventana que puedes mover a la segunda pantalla. Pulsa **F11** en

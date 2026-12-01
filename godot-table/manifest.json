@@ -1,0 +1,21 @@
+{
+  "name": "Stormwreck · Compañero del Aventurero",
+  "short_name": "Stormwreck",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0d1517",
+  "theme_color": "#0d1517",
+  "icons": [
+    {
+      "src": "/assets/icon/weapons.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/assets/portrait/mia.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

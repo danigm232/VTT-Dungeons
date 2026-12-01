@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const Lan = preload("res://table/lan.gd")
+const MobileBridge = preload("res://table/mobile_bridge.gd")
 const MAPS = {
 	"retiro": ["Retiro del Dragón", "res://scenes/main.tscn"],
 	"camp-a1": ["Campamento · Celdas A1", "res://campamentos/scenes/camp_a1_rooms.tscn"],
@@ -14,6 +15,7 @@ const ACTORS = {"mia": "Mía", "mike": "Mike", "maria": "Trinity"}
 
 @onready var loader = get_node("/root/SkillLoading")
 var lan: Node
+var mobile = MobileBridge.new()
 var ui: Node
 var active_map: Node
 var scene_id := ""
@@ -35,6 +37,12 @@ var projector_camera: Camera3D
 var projector_status: Label
 var movement := {}
 var bound_inventory_actor := ""
+var qr_texture: Texture2D
+var connection_version := 0
+var _seat_sync_accum := 0.0
+var _last_lan_version := -1
+var _last_cam_xform := Transform3D()
+var _last_cam_size := -1.0
 
 func _ready() -> void:
 	layer = 190
@@ -53,6 +61,16 @@ func _ready() -> void:
 		switch_map.call_deferred("retiro")
 
 func switch_map(id: String) -> bool:
+	var aliases := {
+		"retiro_main": "retiro",
+		"pecio_main": "pecio",
+		"camp-a1-rooms": "camp-a1",
+		"camp-forest-pleamar": "camp-bosque",
+		"camp-wreck-beach": "camp-playa",
+		"camp-cliffs-observatory": "camp-acantilado",
+		"camp-coastal-refuge": "camp-refugio",
+	}
+	id = aliases.get(id, id)
 	if not MAPS.has(id) or id == scene_id or loader.map_pending or loader.panel.visible:
 		return false
 	if is_instance_valid(ui) and is_instance_valid(ui.combat_controller):
@@ -165,6 +183,7 @@ func _build_menu() -> void:
 	menu = PanelContainer.new()
 	menu.position = Vector2(18, 52)
 	menu.custom_minimum_size.x = 390
+	menu.visible = false
 	add_child(menu)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
@@ -187,15 +206,19 @@ func _build_menu() -> void:
 	message.text = lan.instructions()
 	message.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	box.add_child(message)
+	var qr_abs := ProjectSettings.globalize_path("res://table/join-qr.png")
+	if FileAccess.file_exists(qr_abs):
+		var image := Image.load_from_file(qr_abs)
+		if image and not image.is_empty():
+			qr_texture = ImageTexture.create_from_image(image)
 	if lan.available:
 		var copy := Button.new()
 		copy.text = "Copiar enlace móvil"
 		copy.pressed.connect(func(): DisplayServer.clipboard_set(lan.url()))
 		box.add_child(copy)
-		var image := Image.new()
-		if FileAccess.file_exists("res://table/join-qr.png") and image.load("res://table/join-qr.png") == OK:
+		if qr_texture:
 			var qr := TextureRect.new()
-			qr.texture = ImageTexture.create_from_image(image)
+			qr.texture = qr_texture
 			qr.custom_minimum_size = Vector2(138, 138)
 			qr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			qr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -225,8 +248,68 @@ func _build_menu() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6:
 		if is_instance_valid(ui) and ui.current_role == "dm":
-			menu.visible = not menu.visible
+			if ui.dm_hud and ui.dm_hud.has_method("toggle_connection_drawer"):
+				ui.dm_hud.toggle_connection_drawer()
+			else:
+				menu.visible = not menu.visible
 			get_viewport().set_input_as_handled()
+
+func is_projector_window_open() -> bool:
+	return is_instance_valid(projector)
+
+func open_projector_window() -> void:
+	_open_projector()
+
+func close_projector_window() -> void:
+	if is_instance_valid(projector):
+		projector.queue_free()
+		projector = null
+		projector_camera = null
+		projector_status = null
+	var main_vp := get_viewport()
+	if main_vp:
+		main_vp.scaling_3d_scale = 0.85
+	connection_version += 1
+
+func toggle_projector_window() -> bool:
+	if is_projector_window_open():
+		close_projector_window()
+		return false
+	open_projector_window()
+	return true
+
+func release_seat(actor_id: String) -> void:
+	lan.release_actor(actor_id)
+	connection_version += 1
+
+func resolve_pending_roll(accept: bool) -> void:
+	_resolve_roll(accept)
+
+func get_connection_version() -> int:
+	return connection_version + int(lan.version)
+
+func get_pending_roll() -> Dictionary:
+	for item in rolls:
+		if item.status == "pending":
+			return item
+	return {}
+
+func get_connection_state() -> Dictionary:
+	return {
+		"available": bool(lan.available),
+		"url": lan.url(),
+		"address": str(lan.address),
+		"baked_address": str(lan.baked_address),
+		"ip_mismatch": bool(lan.ip_mismatch),
+		"port": int(lan.port),
+		"qr_texture": qr_texture,
+		"actors": ACTORS,
+		"occupied_ids": Array(lan.occupied_ids()),
+		"occupants": Array(lan.occupied_labels()),
+		"pending_roll": get_pending_roll(),
+		"projector_open": is_projector_window_open(),
+		"version": get_connection_version(),
+	}
 
 func _open_projector() -> void:
 	if is_instance_valid(projector):
@@ -237,33 +320,54 @@ func _open_projector() -> void:
 	projector.title = "Stormwreck · Proyector"
 	projector.size = Vector2i(1280, 720)
 	projector.min_size = Vector2i(480, 270)
+	projector.msaa_3d = Viewport.MSAA_DISABLED
+	projector.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	projector.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	projector.scaling_3d_scale = 0.72
+	projector.use_occlusion_culling = true
 	projector.world_3d = get_viewport().find_world_3d()
 	add_child(projector)
+	if get_viewport():
+		get_viewport().scaling_3d_scale = 0.75
 	projector_camera = Camera3D.new()
 	projector.add_child(projector_camera)
 	projector_camera.make_current()
+	_last_cam_size = -1.0
 	projector_status = Label.new()
 	projector_status.text = "Preparando escenario…"
 	projector.add_child(projector_status)
 	projector_status.position = Vector2(20, 20)
 	projector_status.visible = not is_instance_valid(ui)
-	projector.close_requested.connect(func(): projector.queue_free())
+	projector.close_requested.connect(close_projector_window)
+	projector.tree_exited.connect(func():
+		var main_vp := get_viewport()
+		if main_vp: main_vp.scaling_3d_scale = 0.85
+		connection_version += 1
+	)
 	projector.window_input.connect(func(event: InputEvent):
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
 			projector.mode = Window.MODE_WINDOWED if projector.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN)
+	connection_version += 1
 
-func _process(_delta: float) -> void:
-	if is_instance_valid(seat_label) and menu.visible:
-		var occupants: PackedStringArray = lan.occupied_labels()
-		seat_label.text = "En la mesa: " + (" · ".join(occupants) if not occupants.is_empty() else "sin móviles")
+func _process(delta: float) -> void:
+	_seat_sync_accum += delta
+	if _seat_sync_accum >= 0.45:
+		_seat_sync_accum = 0.0
+		if is_instance_valid(seat_label) and _last_lan_version != lan.version:
+			_last_lan_version = lan.version
+			var occupants: PackedStringArray = lan.occupied_labels()
+			seat_label.text = "En la mesa: " + (" · ".join(occupants) if not occupants.is_empty() else "sin móviles")
 	if not is_instance_valid(ui):
 		return
+	mobile.tick_pov(self)
 	if ui.current_role != "dm" and menu.visible:
 		menu.hide()
 	_bind_inventory()
 	if is_instance_valid(projector_camera):
 		var target: Camera3D = get_viewport().get_camera_3d()
-		if target:
+		if target and (target.global_transform != _last_cam_xform or not is_equal_approx(target.size, _last_cam_size)):
+			_last_cam_xform = target.global_transform
+			_last_cam_size = target.size
 			projector_camera.global_transform = target.global_transform
 			projector_camera.projection = target.projection
 			projector_camera.size = target.size
@@ -314,6 +418,7 @@ func add_roll(id: String, sides: int, value: int) -> void:
 	_refresh_rolls()
 
 func _refresh_rolls() -> void:
+	connection_version += 1
 	for item in rolls:
 		if item.status != "pending": continue
 		roll_label.text = "%s · Interactuar cerca" % ACTORS[item.actor] if item.kind == "interact" else "%s · d%d = %d" % [ACTORS[item.actor], item.sides, item.value]
