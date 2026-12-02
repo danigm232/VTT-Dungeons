@@ -84,14 +84,18 @@ const P2_TO_P1_LINKS := {
 
 const CINEMATICS := [
 	"cin_retiro_departure",
+	"cin_forest_entry",
+	"cin_forest_clearing",
 	"cin_cliffs_vista",
 	"cin_hot_springs_steam",
 	"cin_tide_surge",
 	"cin_pleamar_cliff_descent",
+	"cin_pleamar_b1_arrival",
 	"cin_pleamar_b1_approach",
 	"cin_dragon_bones",
 	"cin_compass_rose_reveal",
 	"cin_curse_mist",
+	"cin_retiro_homecoming",
 	"cin_retiro_night_return",
 ]
 

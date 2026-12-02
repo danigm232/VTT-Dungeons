@@ -132,6 +132,7 @@ func trigger_event(ctrl: Node, event_id: String) -> bool:
 	var anchor: Vector2 = ctrl.call("_current_world_anchor") if ctrl.has_method("_current_world_anchor") else Vector2(400, TravelEnvironment.PATH_Y)
 	var dir: int = int(ctrl.get("progress").direction)
 	_spawn_event_creatures(active_event.get("creatures", []), anchor, dir, env)
+	_stage_event_atmosphere(ctrl, event_id, anchor)
 
 	# PDF p.14-15: Single stealth roll (d20+2) for kobolds vs EACH hero's Passive Perception
 	if event_id == "enc_renegade_kobolds":
@@ -204,7 +205,90 @@ func get_available_actions(ctrl: Node) -> Array:
 				a["disabled"] = true
 				a["reason"] = "El silbato ya ha sido arrebatado."
 		out.append(a)
+	# Always preserve explicit DM tabletop freedom alongside suggested actions
+	var has_open := false
+	for a in out:
+		if String(a.get("id", "")) == "open_dm_resolution":
+			has_open = true
+			break
+	if not has_open:
+		out.append({
+			"id": "open_dm_resolution",
+			"label": "Resolución abierta (DM)",
+			"skill": "dm_open",
+			"dc": 0,
+			"disabled": false,
+			"reason": "",
+		})
 	return out
+
+func _stage_event_atmosphere(ctrl: Node, event_id: String, anchor: Vector2) -> void:
+	if ctrl == null:
+		return
+	var env: Node = ctrl.get("environment")
+	var party_n: Node = ctrl.get("party_node")
+	var seg: TravelSegment = ctrl.get("progress").current_segment if ctrl.get("progress") else null
+	var weather: TravelWeather = ctrl.get("weather")
+	var lw: Node = env.get("living_world") if env != null else null
+	var is_boat := bool(env.get("boat_mode")) if env != null else false
+
+	# Visual staging & hero reactions for custom & official events
+	if event_id in ["ev_seagull_flock", "ev_coastal_birds"] and lw != null and lw.has_method("trigger_micro_event"):
+		lw.call("trigger_micro_event", "micro_bird_flock", anchor, seg, weather, is_boat)
+	elif event_id in ["ev_wind_gust", "ev_squall_gust", "ev_cliff_gale"] and lw != null and lw.has_method("trigger_micro_event"):
+		lw.call("trigger_micro_event", "micro_wind_gust", anchor, seg, weather, is_boat)
+	elif event_id in ["ev_loose_scree", "ev_rockslide", "ev_cliff_pebbles"] and lw != null and lw.has_method("trigger_micro_event"):
+		lw.call("trigger_micro_event", "micro_pebble_fall", anchor, seg, weather, is_boat)
+	elif event_id in ["ev_sea_shadow", "ev_reef_current", "ev_drifting_wreckage"] and lw != null and lw.has_method("trigger_micro_event"):
+		lw.call("trigger_micro_event", "micro_sea_creature", anchor, seg, weather, is_boat)
+
+	if party_n != null and party_n.has_method("trigger_reaction"):
+		if event_id in ["enc_renegade_kobolds", "enc_owlbear_skirmish"]:
+			party_n.call("trigger_reaction", "alert")
+		elif event_id == "enc_hot_springs_stir":
+			party_n.call("trigger_reaction", "caution")
+		else:
+			party_n.call("trigger_reaction", "wonder")
+
+func get_focus_world_x() -> float:
+	# Non-spoiler focus: returns average X ONLY for visibly revealed creatures (ignores hidden drakes!)
+	var sum_x := 0.0
+	var vis_count := 0
+	for n in spawned_creatures:
+		if is_instance_valid(n) and not bool(n.get_meta("hidden_submerged", false)):
+			sum_x += n.position.x
+			vis_count += 1
+	return (sum_x / float(vis_count)) if vis_count > 0 else -1.0
+
+func apply_environment_visuals(vis_env: Dictionary, env: Node, clock: TravelClock, weather: TravelWeather) -> void:
+	if spawned_creatures.is_empty():
+		return
+	var tint: Color = vis_env.get("env_tint", Color.WHITE)
+	var wet: float = float(vis_env.get("wetness", weather.rain_amount if weather else 0.0))
+	var darkness: float = float(vis_env.get("darkness", clock.get_ambient_darkness() if clock else 0.0))
+	var rim_col: Color = vis_env.get("rim_color", Color(1.0, 0.92, 0.78, 1.0))
+	var rim_str: float = float(vis_env.get("rim_strength", 0.0))
+	var ldir_x: float = float(vis_env.get("light_dir_x", 0.0))
+	var sflash: float = float(vis_env.get("storm_flash", 0.0))
+	var fog_d := weather.fog_density if weather else 0.0
+
+	for holder in spawned_creatures:
+		if not is_instance_valid(holder):
+			continue
+		var spr := holder.get_node_or_null("CreatureSprite") as AnimatedSprite2D
+		if spr != null and spr.material is ShaderMaterial:
+			var sm := spr.material as ShaderMaterial
+			var shade := float(env.call("sample_shade_factor", holder.position.x)) if (env != null and env.has_method("sample_shade_factor")) else 0.0
+			var warm_local := float(env.call("sample_local_warm_light", holder.position.x, darkness, fog_d)) if (env != null and env.has_method("sample_local_warm_light")) else 0.0
+			sm.set_shader_parameter("env_tint", tint)
+			sm.set_shader_parameter("wetness", wet)
+			sm.set_shader_parameter("darkness", darkness)
+			sm.set_shader_parameter("rim_color", rim_col)
+			sm.set_shader_parameter("rim_strength", rim_str * (1.0 - shade * 0.75))
+			sm.set_shader_parameter("light_dir_x", ldir_x)
+			sm.set_shader_parameter("shade_factor", shade)
+			sm.set_shader_parameter("local_warm_light", warm_local)
+			sm.set_shader_parameter("storm_flash", sflash)
 
 func _spawn_event_creatures(creature_specs: Array, anchor: Vector2, facing_dir: int, env: Node = null) -> void:
 	if creature_container == null:
@@ -221,15 +305,20 @@ func _spawn_event_creatures(creature_specs: Array, anchor: Vector2, facing_dir: 
 			continue
 		var target_h := TravelSpriteAdapter.get_target_visual_height_px(sid)
 		var sc := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, "idle", target_h)
+		var is_hidden := bool(spec.get("hidden_initially", false))
 		for i in range(cnt):
 			var holder := Node2D.new()
 			var bx := anchor.x + sign_dir * (210.0 + float(offset_idx) * 58.0)
 			var ground_y := float(env.call("sample_ground_y", bx)) if (env != null and env.has_method("sample_ground_y")) else anchor.y
 			var band_y := -4.0 + float((offset_idx % 3) * 10.0)
-			holder.position = Vector2(bx, ground_y + band_y)
+			var base_pos := Vector2(bx, ground_y + band_y)
+			holder.position = base_pos + (Vector2(0.0, 16.0) if is_hidden else Vector2.ZERO)
 			holder.z_index = int(20 + round(band_y))
+			holder.set_meta("hidden_submerged", is_hidden)
+			holder.set_meta("surface_y", base_pos.y)
 
 			var shadow := Polygon2D.new()
+			shadow.name = "ContactShadow"
 			var pts := PackedVector2Array()
 			var rx := clampf(target_h * 0.26, 18.0, 52.0)
 			var ry := rx * 0.30
@@ -237,11 +326,12 @@ func _spawn_event_creatures(creature_specs: Array, anchor: Vector2, facing_dir: 
 				var ang := float(si) * TAU / 14.0
 				pts.append(Vector2(cos(ang) * rx, sin(ang) * ry + 1.0))
 			shadow.polygon = pts
-			shadow.color = Color(0.03, 0.04, 0.07, 0.44 if not bool(spec.get("hidden_initially", false)) else 0.16)
+			shadow.color = Color(0.03, 0.04, 0.07, 0.44 if not is_hidden else 0.14)
 			shadow.z_index = -1
 			holder.add_child(shadow)
 
 			var spr := AnimatedSprite2D.new()
+			spr.name = "CreatureSprite"
 			spr.sprite_frames = sf
 			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			spr.scale = Vector2(sc, sc)
@@ -253,10 +343,19 @@ func _spawn_event_creatures(creature_specs: Array, anchor: Vector2, facing_dir: 
 				spr.material = smat
 			spr.play("idle")
 			spr.frame = offset_idx % sf.get_frame_count("idle")
-			if bool(spec.get("hidden_initially", false)):
-				holder.modulate.a = 0.28 # Barely visible rippling silhouettes in thermal water
+			if is_hidden:
+				# Non-spoiler staging: ultra-faint rippling silhouette beneath thermal steam until detected!
+				holder.modulate.a = 0.14
 			holder.add_child(spr)
 			creature_container.add_child(holder)
+			if not is_hidden and creature_container.is_inside_tree():
+				# Smooth grounded entrance slide-in
+				holder.modulate.a = 0.0
+				holder.position.x = base_pos.x + sign_dir * 42.0
+				var tw := creature_container.create_tween()
+				tw.set_parallel(true)
+				tw.tween_property(holder, "position:x", base_pos.x, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+				tw.tween_property(holder, "modulate:a", 1.0, 0.36)
 			spawned_creatures.append(holder)
 			offset_idx += 1
 
@@ -392,7 +491,22 @@ func resolve_action(ctrl: Node, action_id: String, physical_roll_override: int =
 			pers.hot_springs_state["drakes_status"] = "spotted"
 			for n in spawned_creatures:
 				if is_instance_valid(n):
-					n.modulate.a = 1.0
+					n.set_meta("hidden_submerged", false)
+					var sy := float(n.get_meta("surface_y", n.position.y))
+					var sh := n.get_node_or_null("ContactShadow") as Polygon2D
+					if sh != null:
+						sh.color.a = 0.44
+					if n.is_inside_tree():
+						var tw := n.create_tween()
+						tw.set_parallel(true)
+						tw.tween_property(n, "position:y", sy, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+						tw.tween_property(n, "modulate:a", 1.0, 0.42)
+					else:
+						n.position.y = sy
+						n.modulate.a = 1.0
+			var party_n: Node = ctrl.get("party_node")
+			if party_n != null and party_n.has_method("trigger_reaction"):
+				party_n.call("trigger_reaction", "alert")
 			outcome["summary"] = "¡Avistados por %s (%d vs CD %d)! Siluetas de %d dracos de humo bajo el agua." % [r2["actor_name"], r2["total"], dc, int(pers.hot_springs_state.get("drakes_alive", 3))]
 		else:
 			outcome["summary"] = "%s no percibe anomalías bajo el vapor (%d vs CD %d)." % [r2["actor_name"], r2["total"], dc]
@@ -435,6 +549,10 @@ func resolve_action(ctrl: Node, action_id: String, physical_roll_override: int =
 		else:
 			outcome["summary"] = "Los kobolds desconfían (%d vs CD %d); exigen más raciones o intimidación." % [rb["total"], dc]
 
+	elif action_id == "open_dm_resolution" or skill == "dm_open":
+		outcome["close"] = true
+		outcome["dm_open"] = true
+		outcome["summary"] = "Resolución abierta adjudicada libremente por el DM en mesa; el viaje se reanuda."
 	elif not skill_es.is_empty():
 		var light_lvl2 := rules.get_mechanical_light_level(clock, prog.current_segment)
 		var ctx := {"light_level": light_lvl2} if skill == "perception" else {}

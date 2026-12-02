@@ -108,6 +108,8 @@ var ocean_mat: ShaderMaterial
 var atmo_mat: ShaderMaterial
 var foliage_mat: ShaderMaterial
 var reflection_mat: ShaderMaterial
+var terrain_shader: Shader = null
+var _terrain_mats: Array[ShaderMaterial] = []
 
 var clouds_high_container: Node2D
 var clouds_mid_container: Node2D
@@ -120,23 +122,44 @@ var props_container: Node2D
 var actors_slot: Node2D
 var foreground_container: Node2D
 var wildlife_container: Node2D
+var _fog_mid_container: Node2D
+var _fog_near_container: Node2D
+var _fog_fg_container: Node2D
 var fx_layer: CanvasLayer
+var living_world: TravelLivingWorld = null
 
 var rain_particles: CPUParticles2D
+var rain_far_particles: CPUParticles2D
+var rain_splash_particles: CPUParticles2D
 var mist_particles: CPUParticles2D
 var spore_particles: CPUParticles2D
+var leaf_particles: CPUParticles2D
+var pollen_particles: CPUParticles2D
+var spray_particles: CPUParticles2D
 
 var _textures: Dictionary = {}
 var _wildlife_items: Array[Dictionary] = []
 var _cloud_items: Array[Dictionary] = []
+var _fog_banks: Array[Dictionary] = []
 var _lantern_halos: Array[Sprite2D] = []
+var _point_lights: Array[Dictionary] = []
+var _warm_light_spots: Array[Dictionary] = []
+var _shade_zones: Array[Dictionary] = []
+var _trail_shadows: Array[Dictionary] = []
 var _terrain_knots: Array[Vector2] = [] ## Vector2(km, world_y)
 var _water_level_px: float = 0.0
 var _last_horizon_y: float = HORIZON_Y
+var _last_darkness: float = 0.0
+var _last_fog_density: float = 0.0
 var _sign_font: Font = null
 static var _warm_halo_tex: Texture2D = null
 static var _soft_puff_tex: Texture2D = null
 static var _rain_streak_tex: Texture2D = null
+static var _leaf_tex: Texture2D = null
+static var _splash_tex: Texture2D = null
+static var _fog_bank_tex: Texture2D = null
+static var _trail_shadow_tex: Texture2D = null
+static var _point_light_tex: Texture2D = null
 
 func _ready() -> void:
 	_build_layers()
@@ -160,15 +183,14 @@ static func _get_soft_puff_tex() -> Texture2D:
 static func _get_rain_streak_tex() -> Texture2D:
 	if _rain_streak_tex != null:
 		return _rain_streak_tex
-	var img := Image.create(6, 26, false, Image.FORMAT_RGBA8)
+	var img := Image.create(6, 36, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
-	for y in range(26):
-		var v := float(y) / 25.0
-		var a := sin(v * PI) * 0.85
-		var cx := int(round(4.5 - v * 3.0))
-		for dx in [-1, 0]:
-			var px := clampi(cx + dx, 0, 5)
-			img.set_pixel(px, y, Color(0.86, 0.94, 1.0, a * (1.0 if dx == 0 else 0.45)))
+	for y in range(36):
+		var v := float(y) / 35.0
+		var a := sin(v * PI) * 0.90
+		img.set_pixel(2, y, Color(0.84, 0.93, 1.0, a * 0.55))
+		img.set_pixel(3, y, Color(0.92, 0.97, 1.0, a))
+		img.set_pixel(4, y, Color(0.82, 0.92, 1.0, a * 0.40))
 	_rain_streak_tex = ImageTexture.create_from_image(img)
 	return _rain_streak_tex
 
@@ -187,6 +209,91 @@ static func _get_warm_halo_tex() -> Texture2D:
 	gt.height = 128
 	_warm_halo_tex = gt
 	return _warm_halo_tex
+
+static func _get_point_light_tex() -> Texture2D:
+	if _point_light_tex != null:
+		return _point_light_tex
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 0.96, 0.90, 0.42), Color(1.0, 0.90, 0.80, 0.0)])
+	grad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 192
+	gt.height = 192
+	_point_light_tex = gt
+	return _point_light_tex
+
+static func _get_leaf_tex() -> Texture2D:
+	if _leaf_tex != null:
+		return _leaf_tex
+	var img := Image.create(14, 8, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for x in range(1, 13):
+		var nx := (float(x) - 7.0) / 6.0
+		var half_h := maxf(0.4, (1.0 - nx * nx) * 2.8)
+		var cy := 4.0 + sin(nx * 2.0) * 0.9
+		for y in range(8):
+			var d := absf(float(y) - cy)
+			if d <= half_h:
+				var col := Color("#7a9952") if d < half_h * 0.55 else Color("#536d37")
+				img.set_pixel(x, y, Color(col.r, col.g, col.b, clampf(1.0 - d / (half_h + 0.4), 0.25, 0.95)))
+	_leaf_tex = ImageTexture.create_from_image(img)
+	return _leaf_tex
+
+static func _get_splash_tex() -> Texture2D:
+	if _splash_tex != null:
+		return _splash_tex
+	var img := Image.create(18, 10, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	# Delicate V-crown raindrop impact splash
+	for i in range(4):
+		var t := float(i) / 3.0
+		var lx := clampi(int(round(8.0 - t * 6.0)), 0, 17)
+		var rx := clampi(int(round(10.0 + t * 6.0)), 0, 17)
+		var yy := clampi(int(round(8.0 - sin(t * PI * 0.85) * 6.5)), 0, 9)
+		var a := (1.0 - t * 0.55) * 0.80
+		img.set_pixel(lx, yy, Color(0.88, 0.95, 1.0, a))
+		img.set_pixel(rx, yy, Color(0.88, 0.95, 1.0, a))
+	for x in range(5, 13):
+		img.set_pixel(x, 8, Color(0.82, 0.92, 0.98, 0.52))
+	_splash_tex = ImageTexture.create_from_image(img)
+	return _splash_tex
+
+static func _get_fog_bank_tex() -> Texture2D:
+	if _fog_bank_tex != null:
+		return _fog_bank_tex
+	var w := 256
+	var h := 64
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in range(h):
+		var ny := (float(y) / float(h - 1)) * 2.0 - 1.0
+		for x in range(w):
+			var nx := (float(x) / float(w - 1)) * 2.0 - 1.0
+			var lobe := 0.72 + 0.28 * sin(nx * 4.5 + 0.6) * cos(ny * 2.2)
+			var env := maxf(0.0, 1.0 - nx * nx) * maxf(0.0, 1.0 - ny * ny)
+			var a := pow(env, 1.45) * lobe * 0.78
+			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, clampf(a, 0.0, 1.0)))
+	_fog_bank_tex = ImageTexture.create_from_image(img)
+	return _fog_bank_tex
+
+static func _get_trail_shadow_tex() -> Texture2D:
+	if _trail_shadow_tex != null:
+		return _trail_shadow_tex
+	var w := 96
+	var h := 32
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in range(h):
+		var ny := (float(y) / float(h - 1)) * 2.0 - 1.0
+		for x in range(w):
+			var nx := (float(x) / float(w - 1)) * 2.0 - 1.0
+			var d := sqrt(nx * nx + ny * ny)
+			var a := pow(clampf(1.0 - d, 0.0, 1.0), 1.6) * 0.42
+			img.set_pixel(x, y, Color(0.05, 0.08, 0.14, a))
+	_trail_shadow_tex = ImageTexture.create_from_image(img)
+	return _trail_shadow_tex
 
 func _load_art(name: String) -> Texture2D:
 	var key := "v2:" + name
@@ -255,6 +362,7 @@ func _build_layers() -> void:
 	foliage_mat.shader = _load_shader("travel_foliage_sway.gdshader")
 	reflection_mat = ShaderMaterial.new()
 	reflection_mat.shader = _load_shader("travel_water_reflection.gdshader")
+	terrain_shader = _load_shader("travel_terrain_2d.gdshader")
 
 	# Sky backdrop: bottom aligns strictly to horizon_y + 8 so UV.y = 0..1 matches zenith..horizon
 	sky_rect = ColorRect.new()
@@ -286,12 +394,18 @@ func _build_layers() -> void:
 
 	mid_landscape_container = Node2D.new()
 	layer_mid_landscape.add_child(mid_landscape_container)
+	_fog_mid_container = Node2D.new()
+	_fog_mid_container.z_index = -30
+	layer_mid_landscape.add_child(_fog_mid_container)
 
 	cliffs_trees_container = Node2D.new()
 	layer_cliffs_trees.add_child(cliffs_trees_container)
 
 	walk_path_container = Node2D.new()
 	layer_walk_path.add_child(walk_path_container)
+	_fog_near_container = Node2D.new()
+	_fog_near_container.z_index = 2
+	layer_walk_path.add_child(_fog_near_container)
 
 	props_container = Node2D.new()
 	layer_actors_props.add_child(props_container)
@@ -304,8 +418,17 @@ func _build_layers() -> void:
 	wildlife_container = Node2D.new()
 	layer_actors_props.add_child(wildlife_container)
 
+	living_world = TravelLivingWorld.new()
+	living_world.name = "TravelLivingWorld"
+	add_child(living_world)
+	living_world.bind(self, wildlife_container, mid_landscape_container)
+
 	foreground_container = Node2D.new()
 	layer_foreground.add_child(foreground_container)
+	_fog_fg_container = Node2D.new()
+	_fog_fg_container.z_index = 50
+	layer_foreground.add_child(_fog_fg_container)
+	_populate_fog_banks()
 
 	fx_layer = CanvasLayer.new()
 	fx_layer.name = "TravelFXLayer"
@@ -409,25 +532,104 @@ func _populate_far_skyline() -> void:
 		far_islands_container.add_child(sp)
 	far_islands_container.position = Vector2(0.0, HORIZON_Y)
 
+func _populate_fog_banks() -> void:
+	for c in [_fog_mid_container, _fog_near_container, _fog_fg_container]:
+		if c != null:
+			for ch in c.get_children():
+				ch.queue_free()
+	_fog_banks.clear()
+	var tex := _get_fog_bank_tex()
+	var specs := [
+		# Mid-plane valley/cliff mist banks (parallax 0.42)
+		{"c": _fog_mid_container, "sx": 0.42, "x": -780.0, "rel_y": 148.0, "scale": Vector2(4.2, 2.2), "speed": 11.0, "alpha": 0.48},
+		{"c": _fog_mid_container, "sx": 0.42, "x":  180.0, "rel_y": 172.0, "scale": Vector2(4.6, 2.4), "speed": 9.5,  "alpha": 0.44},
+		{"c": _fog_mid_container, "sx": 0.42, "x": 1120.0, "rel_y": 156.0, "scale": Vector2(4.0, 2.1), "speed": 12.2, "alpha": 0.46},
+		# Walk-plane trailing mist wisps wrapping trail edges (parallax 1.0)
+		{"c": _fog_near_container, "sx": 1.0, "x": -620.0, "rel_y": 248.0, "scale": Vector2(3.4, 1.45), "speed": 22.0, "alpha": 0.34},
+		{"c": _fog_near_container, "sx": 1.0, "x":  340.0, "rel_y": 266.0, "scale": Vector2(3.8, 1.55), "speed": 19.0, "alpha": 0.30},
+		{"c": _fog_near_container, "sx": 1.0, "x": 1280.0, "rel_y": 252.0, "scale": Vector2(3.5, 1.40), "speed": 24.0, "alpha": 0.32},
+		# Foreground delicate low mist ribbons (parallax 1.18)
+		{"c": _fog_fg_container, "sx": 1.18, "x": -480.0, "rel_y": 335.0, "scale": Vector2(4.4, 1.6), "speed": 30.0, "alpha": 0.24},
+		{"c": _fog_fg_container, "sx": 1.18, "x":  680.0, "rel_y": 348.0, "scale": Vector2(4.8, 1.7), "speed": 27.0, "alpha": 0.22},
+	]
+	for spec in specs:
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.scale = spec["scale"] as Vector2
+		sp.position = Vector2(float(spec["x"]), HORIZON_Y + float(spec["rel_y"]))
+		sp.modulate = Color(0.88, 0.94, 0.98, 0.0)
+		var parent_c: Node2D = spec["c"]
+		parent_c.add_child(sp)
+		_fog_banks.append({
+			"node": sp,
+			"layer_sx": float(spec["sx"]),
+			"rel_y": float(spec["rel_y"]),
+			"speed": float(spec["speed"]),
+			"base_alpha": float(spec["alpha"]),
+		})
+
 func _build_particles() -> void:
+	# 1. Foreground crisp angled rain streaks (auto-aligned to velocity vector for wind slash!)
 	rain_particles = CPUParticles2D.new()
 	rain_particles.name = "RainParticles"
 	rain_particles.texture = _get_rain_streak_tex()
-	rain_particles.amount = 150
-	rain_particles.lifetime = 0.78
+	rain_particles.amount = 240
+	rain_particles.lifetime = 0.72
+	rain_particles.particle_flag_align_y = true
 	rain_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	rain_particles.emission_rect_extents = Vector2(980, 20)
-	rain_particles.position = Vector2(800, -10)
-	rain_particles.direction = Vector2(-0.24, 1.0)
-	rain_particles.spread = 3.0
-	rain_particles.initial_velocity_min = 700.0
-	rain_particles.initial_velocity_max = 920.0
+	rain_particles.emission_rect_extents = Vector2(1150, 24)
+	rain_particles.position = Vector2(960, -15)
+	rain_particles.direction = Vector2(-0.34, 1.0)
+	rain_particles.spread = 2.5
+	rain_particles.initial_velocity_min = 820.0
+	rain_particles.initial_velocity_max = 1060.0
 	rain_particles.scale_amount_min = 0.85
-	rain_particles.scale_amount_max = 1.35
-	rain_particles.color = Color(0.80, 0.90, 0.98, 0.42)
+	rain_particles.scale_amount_max = 1.40
+	rain_particles.color = Color(0.84, 0.93, 1.0, 0.48)
 	rain_particles.emitting = false
 	fx_layer.add_child(rain_particles)
 
+	# 2. Distant softer secondary rain layer for genuine depth volume
+	rain_far_particles = CPUParticles2D.new()
+	rain_far_particles.name = "RainFarParticles"
+	rain_far_particles.texture = _get_rain_streak_tex()
+	rain_far_particles.amount = 140
+	rain_far_particles.lifetime = 1.15
+	rain_far_particles.particle_flag_align_y = true
+	rain_far_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	rain_far_particles.emission_rect_extents = Vector2(1150, 24)
+	rain_far_particles.position = Vector2(960, -15)
+	rain_far_particles.direction = Vector2(-0.26, 1.0)
+	rain_far_particles.spread = 3.5
+	rain_far_particles.initial_velocity_min = 480.0
+	rain_far_particles.initial_velocity_max = 640.0
+	rain_far_particles.scale_amount_min = 0.48
+	rain_far_particles.scale_amount_max = 0.78
+	rain_far_particles.color = Color(0.76, 0.88, 0.96, 0.26)
+	rain_far_particles.emitting = false
+	fx_layer.add_child(rain_far_particles)
+
+	# 3. Ground impact rain splashes along trail height band
+	rain_splash_particles = CPUParticles2D.new()
+	rain_splash_particles.name = "RainSplashParticles"
+	rain_splash_particles.texture = _get_splash_tex()
+	rain_splash_particles.amount = 42
+	rain_splash_particles.lifetime = 0.24
+	rain_splash_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	rain_splash_particles.emission_rect_extents = Vector2(780, 48)
+	rain_splash_particles.position = Vector2(800, 625)
+	rain_splash_particles.direction = Vector2(0.0, -1.0)
+	rain_splash_particles.spread = 15.0
+	rain_splash_particles.initial_velocity_min = 8.0
+	rain_splash_particles.initial_velocity_max = 24.0
+	rain_splash_particles.scale_amount_min = 0.65
+	rain_splash_particles.scale_amount_max = 1.15
+	rain_splash_particles.color = Color(0.86, 0.94, 1.0, 0.56)
+	rain_splash_particles.emitting = false
+	fx_layer.add_child(rain_splash_particles)
+
+	# 4. Soft ambient mist wisps
 	mist_particles = CPUParticles2D.new()
 	mist_particles.name = "MistParticles"
 	mist_particles.texture = _get_soft_puff_tex()
@@ -446,23 +648,84 @@ func _build_particles() -> void:
 	mist_particles.emitting = true
 	fx_layer.add_child(mist_particles)
 
+	# 5. Fireflies (night woods) / bioluminescent spores (Hot Springs & Pleamar B1)
 	spore_particles = CPUParticles2D.new()
 	spore_particles.name = "SporeFireflyParticles"
 	spore_particles.texture = _get_soft_puff_tex()
-	spore_particles.amount = 24
-	spore_particles.lifetime = 3.6
+	spore_particles.amount = 26
+	spore_particles.lifetime = 3.8
 	spore_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	spore_particles.emission_rect_extents = Vector2(860, 160)
 	spore_particles.position = Vector2(800, 560)
 	spore_particles.direction = Vector2(0.0, -1.0)
-	spore_particles.spread = 42.0
+	spore_particles.spread = 48.0
 	spore_particles.initial_velocity_min = 5.0
-	spore_particles.initial_velocity_max = 14.0
-	spore_particles.scale_amount_min = 0.14
-	spore_particles.scale_amount_max = 0.28
-	spore_particles.color = Color(0.62, 0.98, 0.86, 0.45)
+	spore_particles.initial_velocity_max = 15.0
+	spore_particles.scale_amount_min = 0.12
+	spore_particles.scale_amount_max = 0.24
+	spore_particles.color = Color(0.62, 0.98, 0.86, 0.48)
 	spore_particles.emitting = false
 	fx_layer.add_child(spore_particles)
+
+	# 6. Forest drifting leaves & pine needles (ONLY active in windy woodland segments)
+	leaf_particles = CPUParticles2D.new()
+	leaf_particles.name = "LeafParticles"
+	leaf_particles.texture = _get_leaf_tex()
+	leaf_particles.amount = 22
+	leaf_particles.lifetime = 4.2
+	leaf_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	leaf_particles.emission_rect_extents = Vector2(900, 220)
+	leaf_particles.position = Vector2(920, 320)
+	leaf_particles.direction = Vector2(-1.0, 0.35)
+	leaf_particles.spread = 22.0
+	leaf_particles.gravity = Vector2(-12.0, 18.0)
+	leaf_particles.initial_velocity_min = 42.0
+	leaf_particles.initial_velocity_max = 96.0
+	leaf_particles.angular_velocity_min = -110.0
+	leaf_particles.angular_velocity_max = 110.0
+	leaf_particles.scale_amount_min = 0.72
+	leaf_particles.scale_amount_max = 1.25
+	leaf_particles.color = Color(0.92, 0.95, 0.84, 0.85)
+	leaf_particles.emitting = false
+	fx_layer.add_child(leaf_particles)
+
+	# 7. Sunlit floating pollen / dust motes (ONLY active in clear daytime meadows/woods)
+	pollen_particles = CPUParticles2D.new()
+	pollen_particles.name = "PollenParticles"
+	pollen_particles.texture = _get_soft_puff_tex()
+	pollen_particles.amount = 24
+	pollen_particles.lifetime = 5.0
+	pollen_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	pollen_particles.emission_rect_extents = Vector2(820, 200)
+	pollen_particles.position = Vector2(800, 480)
+	pollen_particles.direction = Vector2(0.4, -0.3)
+	pollen_particles.spread = 70.0
+	pollen_particles.initial_velocity_min = 4.0
+	pollen_particles.initial_velocity_max = 14.0
+	pollen_particles.scale_amount_min = 0.06
+	pollen_particles.scale_amount_max = 0.13
+	pollen_particles.color = Color(1.0, 0.96, 0.78, 0.40)
+	pollen_particles.emitting = false
+	fx_layer.add_child(pollen_particles)
+
+	# 8. Coastal cliff sea-spray / spindrift (ONLY active on windy cliffs, coves & boats)
+	spray_particles = CPUParticles2D.new()
+	spray_particles.name = "SeaSprayParticles"
+	spray_particles.texture = _get_soft_puff_tex()
+	spray_particles.amount = 28
+	spray_particles.lifetime = 2.4
+	spray_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	spray_particles.emission_rect_extents = Vector2(900, 120)
+	spray_particles.position = Vector2(860, 690)
+	spray_particles.direction = Vector2(-0.85, -0.45)
+	spray_particles.spread = 24.0
+	spray_particles.initial_velocity_min = 48.0
+	spray_particles.initial_velocity_max = 115.0
+	spray_particles.scale_amount_min = 0.14
+	spray_particles.scale_amount_max = 0.34
+	spray_particles.color = Color(0.88, 0.96, 1.0, 0.32)
+	spray_particles.emitting = false
+	fx_layer.add_child(spray_particles)
 
 # ==============================================================================
 # CONTINUOUS DETERMINISTIC TERRAIN HEIGHT PROFILE (`sample_ground_y`)
@@ -557,12 +820,49 @@ func get_recommended_camera_y(world_x: float) -> float:
 	# Keep trail comfortably at ~67-69% viewport height so sky/ocean panorama & cliff depth both shine!
 	return clampf(gy - 165.0, 360.0, 625.0)
 
+func sample_shade_factor(world_x: float) -> float:
+	if boat_mode or _shade_zones.is_empty():
+		return 0.0
+	var shade := 0.0
+	for zone in _shade_zones:
+		var dx := absf(world_x - float(zone["x"]))
+		var hw := maxf(1.0, float(zone["half_w"]))
+		if dx < hw:
+			var t := 1.0 - (dx / hw)
+			shade = maxf(shade, smoothstep(0.0, 1.0, t) * float(zone["strength"]))
+	return clampf(shade, 0.0, 0.85)
+
+func sample_local_warm_light(world_x: float, darkness: float = -1.0, fog_density: float = -1.0) -> float:
+	if _warm_light_spots.is_empty():
+		return 0.0
+	var d_val := _last_darkness if darkness < 0.0 else darkness
+	var f_val := _last_fog_density if fog_density < 0.0 else fog_density
+	var lantern_active := clampf(d_val * 1.35 + f_val * 0.55, 0.0, 1.0)
+	var warm := 0.0
+	for spot in _warm_light_spots:
+		var active_mult := 1.0 if bool(spot["always_on"]) else lantern_active
+		if active_mult <= 0.02:
+			continue
+		var dx := absf(world_x - float(spot["x"]))
+		var rad := maxf(1.0, float(spot["radius"]))
+		if dx < rad:
+			var falloff := pow(1.0 - (dx / rad), 1.65)
+			warm = maxf(warm, falloff * float(spot["strength"]) * active_mult)
+	return clampf(warm, 0.0, 1.0)
+
 func clear_route_props() -> void:
 	for container in [mid_landscape_container, cliffs_trees_container, walk_path_container, props_container, foreground_container, wildlife_container]:
 		for ch in container.get_children():
 			ch.queue_free()
 	_wildlife_items.clear()
 	_lantern_halos.clear()
+	_point_lights.clear()
+	_warm_light_spots.clear()
+	_shade_zones.clear()
+	_trail_shadows.clear()
+	_terrain_mats.clear()
+	if living_world != null:
+		living_world.clear_all()
 
 func build_scenery_for_route(route: TravelRoute, px_per_km: float, persistence: TravelPersistence) -> void:
 	clear_route_props()
@@ -699,6 +999,13 @@ func _add_terrain_mesh_strip(kind: String, x0: float, x1: float, fade_l: float, 
 	mi.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	mi.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mi.z_index = z_idx
+	if terrain_shader != null:
+		var tmat := ShaderMaterial.new()
+		tmat.shader = terrain_shader
+		tmat.set_shader_parameter("env_tint", Color.WHITE)
+		tmat.set_shader_parameter("trail_uv_y", clampf(trail_y / maxf(1.0, tex_h), 0.16, 0.54))
+		mi.material = tmat
+		_terrain_mats.append(tmat)
 	walk_path_container.add_child(mi)
 
 func _edge_alpha(x: float, x0: float, x1: float, fade_l: float, fade_r: float) -> float:
@@ -795,6 +1102,31 @@ func _spawn_dragon_signpost(parent: Node2D, world_x: float, ground_y: float, tex
 	parent.add_child(root)
 	return root
 
+func _attach_point_light(parent: Node2D, local_pos: Vector2, col: Color, tex_scale: float, kind: String, base_energy: float, world_x: float = -99999.0, warm_radius: float = 0.0, always_on: bool = false) -> PointLight2D:
+	var pl := PointLight2D.new()
+	pl.name = "TravelLight_%s" % kind
+	pl.texture = _get_point_light_tex()
+	pl.texture_scale = tex_scale
+	pl.color = col
+	pl.energy = 0.0
+	pl.position = local_pos
+	pl.blend_mode = Light2D.BLEND_MODE_ADD
+	parent.add_child(pl)
+	_point_lights.append({
+		"light": pl,
+		"kind": kind,
+		"base_energy": base_energy,
+		"phase": fposmod(world_x * 0.017, TAU),
+	})
+	if warm_radius > 0.0 and world_x > -90000.0:
+		_warm_light_spots.append({
+			"x": world_x,
+			"radius": warm_radius,
+			"always_on": always_on,
+			"strength": clampf(base_energy, 0.45, 1.0),
+		})
+	return pl
+
 func _spawn_trail_lantern(parent: Node2D, world_x: float, ground_y: float, sc: float = 0.50, z_idx: int = -1) -> Sprite2D:
 	var sp := _spawn_v3_grounded(parent, "v3_trail_lantern.png", world_x, ground_y, 0.08, Vector2(sc, sc), z_idx)
 	if sp:
@@ -806,19 +1138,21 @@ func _spawn_trail_lantern(parent: Node2D, world_x: float, ground_y: float, sc: f
 		halo.modulate.a = 0.0
 		sp.add_child(halo)
 		_lantern_halos.append(halo)
+		_attach_point_light(sp, Vector2(-34.0, -148.0), Color("#ffad48"), 4.2, "lantern", 1.15, world_x, 240.0, false)
 	return sp
 
 func _spawn_camp_cluster(parent: Node2D, world_x: float, ground_y: float, sc: float = 0.68, z_idx: int = -2) -> Sprite2D:
 	var sp := _spawn_v3_grounded(parent, "v3_camp_pleamar.png", world_x, ground_y, 0.12, Vector2(sc, sc), z_idx)
 	if sp:
-		# Subtle always-warm flickering campfire glow on stone hearth right of canvas tent!
+		# Always-warm flickering campfire glow + real PointLight2D on stone hearth right of canvas tent!
 		var glow := Sprite2D.new()
 		glow.texture = _get_warm_halo_tex()
 		glow.position = Vector2(106.0, -44.0)
-		glow.scale = Vector2(2.0, 1.7)
+		glow.scale = Vector2(2.1, 1.8)
 		glow.modulate = Color(1.0, 0.78, 0.42, 0.45)
 		sp.add_child(glow)
 		_lantern_halos.append(glow)
+		_attach_point_light(sp, Vector2(106.0, -44.0), Color("#ff8834"), 4.6, "campfire", 1.25, world_x + 70.0, 310.0, true)
 	return sp
 
 # ==============================================================================
@@ -835,6 +1169,7 @@ func _build_continuous_boat_harbor_and_sea(route: TravelRoute, px_per_km: float)
 		pier_halo.modulate.a = 0.0
 		pier.add_child(pier_halo)
 		_lantern_halos.append(pier_halo)
+		_attach_point_light(pier, Vector2(198.0, -195.0), Color("#ffae4a"), 3.8, "lantern", 1.10, 320.0, 260.0, false)
 	# Iconic Retiro sanctuary perched on coastal volcanic cliffs behind the harbor
 	_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", 150.0, 560.0, 0.10, Vector2(0.90, 0.84), -19, null, false, Color(0.92, 0.94, 0.96))
 	_spawn_v3_grounded(cliffs_trees_container, "v3_retiro_monastery.png", 260.0, 512.0, 0.12, Vector2(0.68, 0.68), -16, null, false, Color(0.96, 0.97, 0.99))
@@ -882,6 +1217,8 @@ func _populate_segment_elements(route: TravelRoute, seg: TravelSegment, x0: floa
 		var crab := _spawn_prop(wildlife_container, "wildlife_crab.png", Vector2(cx, sample_ground_y(cx) + 18.0), Vector2(0.95, 0.95), 22)
 		if crab:
 			_wildlife_items.append({"node": crab, "kind": "crab", "anchor": crab.position, "phase": 0.6})
+	if living_world != null:
+		living_world.populate_for_segment(seg, x0, x1, boat_mode)
 
 # ------------------------------------------------------------------------------
 # PILOT SCENE: P1.3 — GRAN MIRADOR DE LOS ACANTILADOS Y CRESTA BASÁLTICA
@@ -1081,8 +1418,13 @@ func _populate_p1_4(x0: float, x1: float) -> void:
 	# Destination focal landmark: Wet basalt cliff mouth & glowing Pleamar B1 sea cavern (visible right ahead at km 9.6!)
 	var b1_x := 10.02 * px
 	var b1_gy := sample_ground_y(b1_x)
-	_spawn_v3_grounded(props_container, "v3_pleamar_b1_cave.png", b1_x, b1_gy + 28.0, 0.10, Vector2(1.06, 1.06), -2)
+	var b1_cave := _spawn_v3_grounded(props_container, "v3_pleamar_b1_cave.png", b1_x, b1_gy + 28.0, 0.10, Vector2(1.06, 1.06), -2)
+	if b1_cave != null:
+		_attach_point_light(b1_cave, Vector2(0.0, -78.0), Color("#46f2de"), 3.6, "biolum", 0.95, b1_x, 0.0, false)
 	_spawn_dragon_signpost(props_container, 9.72 * px, sample_ground_y(9.72 * px) - 14.0, "Cuevas de\nPleamar · B1", 0.68, -2)
+	# Deep carved basalt stair walls cast subtle cool shade over the descent
+	_shade_zones.append({"x": 8.65 * px, "half_w": 520.0, "strength": 0.42})
+	_shade_zones.append({"x": 9.55 * px, "half_w": 420.0, "strength": 0.48})
 
 # ------------------------------------------------------------------------------
 # P2 — CALAS INFERIORES, ARCOS MARINOS, AGUAS TERMALES Y B1 (km 0.0 .. 10.5)
@@ -1111,13 +1453,17 @@ func _populate_p2_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 		_spawn_dragon_signpost(props_container, 2.70 * px, sample_ground_y(2.70 * px) - 16.0, "Refugio\nCostero", 0.66, -2)
 	elif seg.id == "P2.3":
 		var hs_x := 6.18 * px
-		_spawn_v3_grounded(props_container, "v3_hot_springs_pool.png", hs_x, sample_ground_y(hs_x) + 12.0, 0.16, Vector2(0.96, 0.92), -2)
+		var hs_pool := _spawn_v3_grounded(props_container, "v3_hot_springs_pool.png", hs_x, sample_ground_y(hs_x) + 12.0, 0.16, Vector2(0.96, 0.92), -2)
+		if hs_pool != null:
+			_attach_point_light(hs_pool, Vector2(0.0, -42.0), Color("#4af0dc"), 3.4, "biolum", 0.92, hs_x, 0.0, false)
 		_spawn_dragon_signpost(props_container, 5.74 * px, sample_ground_y(5.74 * px) - 16.0, "Aguas\nTermales", 0.66, -2)
 		_place_grounded_flora(hs_x - 240.0, "v3_flora_seagrass.png", 0.38, -2, false, -10.0)
 		_place_grounded_flora(hs_x + 260.0, "v3_flora_fern.png", 0.40, -2, true, -10.0)
 	elif seg.id == "P2.4":
 		var b1_x := 10.12 * px
-		_spawn_v3_grounded(props_container, "v3_pleamar_b1_cave.png", b1_x, sample_ground_y(b1_x) + 22.0, 0.10, Vector2(1.10, 1.10), -2)
+		var b1_p2 := _spawn_v3_grounded(props_container, "v3_pleamar_b1_cave.png", b1_x, sample_ground_y(b1_x) + 22.0, 0.10, Vector2(1.10, 1.10), -2)
+		if b1_p2 != null:
+			_attach_point_light(b1_p2, Vector2(0.0, -78.0), Color("#46f2de"), 3.6, "biolum", 0.95, b1_x, 0.0, false)
 		_spawn_trail_lantern(props_container, 9.66 * px, sample_ground_y(9.66 * px) - 14.0, 0.48, -2)
 
 	for km_f in [0.22, 0.48, 0.78]:
@@ -1138,9 +1484,13 @@ func _populate_p3_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 			_spawn_v3_grounded(mid_landscape_container, "v3_pine_windbent.png", cx + 32.0, 405.0, 0.06, Vector2(0.46, 0.46), -36, foliage_mat, false, coast_tint)
 
 	if seg.shared_location_id == TravelTypes.SHARED_HOT_SPRINGS_ID:
-		_spawn_v3_grounded(props_container, "v3_hot_springs_pool.png", lerpf(x0, x1, 0.54), 592.0, 0.16, Vector2(0.78, 0.74), -2)
+		var hs_p3 := _spawn_v3_grounded(props_container, "v3_hot_springs_pool.png", lerpf(x0, x1, 0.54), 592.0, 0.16, Vector2(0.78, 0.74), -2)
+		if hs_p3 != null:
+			_attach_point_light(hs_p3, Vector2(0.0, -34.0), Color("#4af0dc"), 3.0, "biolum", 0.85, lerpf(x0, x1, 0.54), 0.0, false)
 	if seg.id == "P3.4":
-		_spawn_v3_grounded(props_container, "v3_pleamar_b1_cave.png", x1 - 230.0, 626.0, 0.12, Vector2(1.12, 1.12), -2)
+		var b1_p3 := _spawn_v3_grounded(props_container, "v3_pleamar_b1_cave.png", x1 - 230.0, 626.0, 0.12, Vector2(1.12, 1.12), -2)
+		if b1_p3 != null:
+			_attach_point_light(b1_p3, Vector2(0.0, -76.0), Color("#46f2de"), 3.6, "biolum", 0.95, x1 - 230.0, 0.0, false)
 
 # ------------------------------------------------------------------------------
 # R1 — TRAVESÍA MARINA NORTE AL PECIO DEL ROSA DE LOS VIENTOS (km 0.0 .. 4.0)
@@ -1165,7 +1515,28 @@ func _populate_r1_segment(seg: TravelSegment, x0: float, x1: float, persistence:
 
 func _place_grounded_tree(world_x: float, tex_name: String, sc: float, z_idx: int, flip_h: bool = false, y_bias: float = -24.0) -> Sprite2D:
 	var gy := sample_ground_y(world_x) + y_bias
-	return _spawn_v3_grounded(cliffs_trees_container, tex_name, world_x, gy, 0.05, Vector2(sc, sc), z_idx, foliage_mat, flip_h)
+	var sp := _spawn_v3_grounded(cliffs_trees_container, tex_name, world_x, gy, 0.05, Vector2(sc, sc), z_idx, foliage_mat, flip_h)
+	if not boat_mode and sp != null:
+		# Register canopy shade zone + directional projected shadow on the trail surface
+		_shade_zones.append({
+			"x": world_x,
+			"half_w": sc * 135.0,
+			"strength": clampf(sc * 0.62, 0.35, 0.70),
+		})
+		var sh := Sprite2D.new()
+		sh.texture = _get_trail_shadow_tex()
+		sh.position = Vector2(world_x, sample_ground_y(world_x) + 4.0)
+		var base_sx := sc * 2.15
+		sh.scale = Vector2(base_sx, sc * 0.92)
+		sh.z_index = -3
+		walk_path_container.add_child(sh)
+		_trail_shadows.append({
+			"node": sh,
+			"base_x": world_x,
+			"base_y": sample_ground_y(world_x) + 4.0,
+			"base_sx": base_sx,
+		})
+	return sp
 
 func _place_grounded_rock(world_x: float, tex_name: String, sc: float, z_idx: int, flip_h: bool = false, y_bias: float = -16.0, container: Node2D = null) -> Sprite2D:
 	var gy := sample_ground_y(world_x) + y_bias
@@ -1177,9 +1548,154 @@ func _place_grounded_flora(world_x: float, tex_name: String, sc: float, z_idx: i
 	return _spawn_v3_grounded(props_container, tex_name, world_x, gy, 0.10, Vector2(sc, sc), z_idx, foliage_mat, flip_h)
 
 # ==============================================================================
-# DYNAMIC SKY / CLOUDS / OCEAN / DEPTH-LAYERED ATMOSPHERIC LIGHTING
+# DYNAMIC SKY / CLOUDS / OCEAN / ARTISTIC 2D LIGHTING & WEATHER VFX (BLOQUE 3)
 # ==============================================================================
-func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: TravelClock, weather: TravelWeather, tide: TravelTide, presentation: TravelPresentation) -> Dictionary:
+func _compute_phase_lighting(hour: float, grad: Dictionary) -> Dictionary:
+	# Continuous hour-interpolated artistic lighting (Dawn, Morning, Noon, Afternoon, Sunset, Dusk, Night).
+	# Purely visual/cinematic — never modifies D&D 5e mechanical vision rules.
+	var day_zen: Color = grad["zenith_day"]
+	var day_mid: Color = grad.get("mid_day", day_zen.lerp(grad["horizon_day"], 0.48))
+	var day_hor: Color = grad["horizon_day"]
+	var day_tint: Color = grad["tint_day"]
+
+	var h := fposmod(hour, 24.0)
+	var zen := day_zen
+	var mid_sky := day_mid
+	var hor := day_hor
+	var sun_col := Color("#fff3d4")
+	var rim_col := Color("#fff0cc")
+	var env_tint := day_tint
+	var cel_uv := Vector2(0.52, 0.24)
+	var light_dir_x := 0.0
+	var warm_graze := 0.0
+	var rim_base := 0.12
+	var stars := 0.0
+	var ray_col := Color("#ffe9b8")
+	var ray_base := 0.14
+
+	if h >= 5.0 and h < 7.5:
+		# DAWN: progressive night -> warm grazing sunrise with cool shadow contrast
+		var t := clampf((h - 5.0) / 2.5, 0.0, 1.0)
+		var dawn_peak := sin(t * PI)
+		zen = Color("#0c1428").lerp(Color("#2a3b6e"), clampf(t * 1.2, 0.0, 1.0)).lerp(day_zen, smoothstep(0.62, 1.0, t))
+		mid_sky = Color("#1b2a46").lerp(Color("#c4727e"), dawn_peak * 0.85).lerp(day_mid, smoothstep(0.55, 1.0, t))
+		hor = Color("#2e4466").lerp(Color("#f8ba7c"), clampf(t * 1.45, 0.0, 1.0)).lerp(day_hor, smoothstep(0.70, 1.0, t))
+		sun_col = Color("#ffbe72").lerp(Color("#ffe8b0"), t)
+		rim_col = Color("#ffbd78")
+		env_tint = Color("#6c80a8").lerp(Color("#ffd4a8"), clampf(t * 1.25, 0.0, 1.0)).lerp(day_tint, smoothstep(0.75, 1.0, t))
+		cel_uv = Vector2(lerpf(0.20, 0.34, t), lerpf(0.84, 0.56, t))
+		light_dir_x = lerpf(0.92, 0.58, t)
+		warm_graze = lerpf(0.45, 0.92, dawn_peak)
+		rim_base = lerpf(0.38, 0.78, dawn_peak)
+		stars = lerpf(0.68, 0.0, clampf(t * 1.35, 0.0, 1.0))
+		ray_col = Color("#ffc882")
+		ray_base = 0.34 * dawn_peak + 0.08
+	elif h >= 7.5 and h < 11.5:
+		# MORNING: crisp clear rising sunlight, fresh sky, gentle angled shadows
+		var t := clampf((h - 7.5) / 4.0, 0.0, 1.0)
+		zen = day_zen.lerp(Color("#1f5388"), 0.25 * (1.0 - t))
+		mid_sky = day_mid.lerp(Color("#7eb2d0"), 0.22 * (1.0 - t))
+		hor = day_hor.lerp(Color("#f2e4ca"), 0.28 * (1.0 - t))
+		sun_col = Color("#ffecc0").lerp(Color("#fff8e4"), t)
+		rim_col = Color("#fff2cc")
+		env_tint = day_tint.lerp(Color("#fff4df"), 0.22 * (1.0 - t))
+		cel_uv = Vector2(lerpf(0.34, 0.48, t), lerpf(0.56, 0.24, t))
+		light_dir_x = lerpf(0.58, 0.12, t)
+		warm_graze = lerpf(0.32, 0.04, t)
+		rim_base = lerpf(0.36, 0.10, t)
+		ray_col = Color("#fff1c8")
+		ray_base = lerpf(0.20, 0.11, t)
+	elif h >= 11.5 and h < 15.5:
+		# NOON: clean high natural daylight, strong surface readability, compact shadows
+		var t := clampf((h - 11.5) / 4.0, 0.0, 1.0)
+		sun_col = Color("#fff9e8")
+		rim_col = Color("#fff8e4")
+		cel_uv = Vector2(lerpf(0.48, 0.60, t), lerpf(0.24, 0.34, t))
+		light_dir_x = lerpf(0.12, -0.32, t)
+		warm_graze = 0.02
+		rim_base = 0.08
+		ray_col = Color("#fff5d8")
+		ray_base = 0.10
+	elif h >= 15.5 and h < 18.2:
+		# AFTERNOON: lateral golden warmth, lengthening shadows, richer ocean glint
+		var t := clampf((h - 15.5) / 2.7, 0.0, 1.0)
+		zen = day_zen.lerp(Color("#253764"), t * 0.55)
+		mid_sky = day_mid.lerp(Color("#c47c68"), t * 0.62)
+		hor = day_hor.lerp(Color("#f6b274"), t * 0.78)
+		sun_col = Color("#fff2c8").lerp(Color("#ffb86c"), t)
+		rim_col = Color("#ffc47e")
+		env_tint = day_tint.lerp(Color("#ffd29c"), t * 0.46)
+		cel_uv = Vector2(lerpf(0.60, 0.74, t), lerpf(0.34, 0.64, t))
+		light_dir_x = lerpf(-0.32, -0.78, t)
+		warm_graze = lerpf(0.08, 0.72, t)
+		rim_base = lerpf(0.16, 0.62, t)
+		ray_col = Color("#ffc97e")
+		ray_base = lerpf(0.13, 0.25, t)
+	elif h >= 18.2 and h < 20.4:
+		# SUNSET -> DUSK: dramatic golden-crimson backlight, silhouettes, warm water path
+		var t := clampf((h - 18.2) / 2.2, 0.0, 1.0)
+		zen = Color("#242952").lerp(Color("#121530"), t)
+		mid_sky = Color("#be5a5a").lerp(Color("#663354"), t)
+		hor = Color("#f4884c").lerp(Color("#a84c4e"), t)
+		sun_col = Color("#ff9848").lerp(Color("#e86c4e"), t)
+		rim_col = Color("#ff9a52")
+		env_tint = Color("#ffb87e").lerp(Color("#8c6884"), t)
+		cel_uv = Vector2(lerpf(0.74, 0.82, t), lerpf(0.64, 0.88, t))
+		light_dir_x = lerpf(-0.78, -0.92, t)
+		warm_graze = lerpf(0.95, 0.35, t)
+		rim_base = lerpf(0.86, 0.36, t)
+		stars = smoothstep(0.45, 1.0, t) * 0.48
+		ray_col = Color("#ff9e5a")
+		ray_base = lerpf(0.24, 0.04, t)
+	elif h >= 20.4 and h < 21.5:
+		# TWILIGHT TRANSITION INTO NIGHT
+		var t := clampf((h - 20.4) / 1.1, 0.0, 1.0)
+		zen = Color("#121530").lerp(Color("#060c1a"), t)
+		mid_sky = Color("#663354").lerp(Color("#0f1e38"), t)
+		hor = Color("#a84c4e").lerp(Color("#1d3354"), t)
+		sun_col = Color("#e86c4e").lerp(Color("#cce0ff"), t)
+		rim_col = Color("#a8c8f4")
+		env_tint = Color("#8c6884").lerp(Color("#4f6c9c"), t)
+		cel_uv = Vector2(0.74, lerpf(0.66, 0.59, t))
+		light_dir_x = -0.38
+		warm_graze = lerpf(0.25, 0.0, t)
+		rim_base = lerpf(0.22, 0.28, t)
+		stars = lerpf(0.48, 0.96, t)
+		ray_col = Color("#98b8e8")
+		ray_base = 0.02
+	else:
+		# AUTHENTIC NIGHT: deep marine indigo sky, crisp stars, visible moon in upper-right sky, dark silhouettes
+		zen = Color("#060c1a")
+		mid_sky = Color("#0e1d36")
+		hor = Color("#1c3152")
+		sun_col = Color("#dcebff")
+		rim_col = Color("#9ec0f2")
+		env_tint = Color("#4c6998")
+		cel_uv = Vector2(0.74, 0.59)
+		light_dir_x = -0.38
+		warm_graze = 0.0
+		rim_base = 0.28
+		stars = 0.98
+		ray_col = Color("#88a8dc")
+		ray_base = 0.0
+
+	return {
+		"zen": zen,
+		"mid": mid_sky,
+		"hor": hor,
+		"sun_col": sun_col,
+		"rim_col": rim_col,
+		"env_tint": env_tint,
+		"cel_uv": cel_uv,
+		"light_dir_x": light_dir_x,
+		"warm_graze": warm_graze,
+		"rim_base": rim_base,
+		"stars": stars,
+		"ray_col": ray_col,
+		"ray_base": ray_base,
+	}
+
+func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: TravelClock, weather: TravelWeather, tide: TravelTide, presentation: TravelPresentation, is_moving: bool = false) -> Dictionary:
 	# Compute optically consistent horizon Y anchored smoothly to camera elevation
 	var horizon_offset := -76.0
 	if boat_mode:
@@ -1192,7 +1708,6 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 	if boat_mode:
 		horizon_y -= tide.water_height_norm * 10.0
 	elif seg != null and seg.tidal_risk:
-		# High tide visually raises sea level closer to low cove path
 		horizon_y -= tide.water_height_norm * 26.0
 	_last_horizon_y = horizon_y
 
@@ -1209,49 +1724,39 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 	var biome_id := seg.biome_id if seg else "retiro_cliffs"
 	var grad: Dictionary = BIOME_GRADIENTS.get(biome_id, BIOME_GRADIENTS["retiro_cliffs"])
 	var darkness := clock.get_ambient_darkness()
+	_last_darkness = darkness
+	_last_fog_density = weather.fog_density
 	var phase := clock.get_day_phase()
+	var hour_f := clock.get_hour_float()
+	var pl := _compute_phase_lighting(hour_f, grad)
 
-	var zen: Color = grad["zenith_day"]
-	var mid_sky: Color = grad.get("mid_day", zen.lerp(grad["horizon_day"], 0.48))
-	var hor: Color = grad["horizon_day"]
-	var sun_col := Color("#fff2cc")
-	var cel_uv := Vector2(0.72, 0.34)
-	var stars := 0.0
+	var zen: Color = pl["zen"]
+	var mid_sky: Color = pl["mid"]
+	var hor: Color = pl["hor"]
+	var sun_col: Color = pl["sun_col"]
+	var rim_col: Color = pl["rim_col"]
+	var env_tint: Color = pl["env_tint"]
+	var cel_uv: Vector2 = pl["cel_uv"]
+	var light_dir_x: float = float(pl["light_dir_x"])
+	var warm_graze: float = float(pl["warm_graze"])
+	var rim_base: float = float(pl["rim_base"])
+	var stars: float = float(pl["stars"])
+	var ray_col: Color = pl["ray_col"]
+	var ray_base: float = float(pl["ray_base"])
 
-	if phase == TravelTypes.DayPhase.DAWN:
-		zen = zen.lerp(Color("#2d3262"), 0.62)
-		mid_sky = Color("#b86b7a").lerp(Color("#e89a72"), 0.45)
-		hor = Color("#f6be88")
-		sun_col = Color("#ffd48a")
-		cel_uv = Vector2(0.28, 0.72)
-		stars = 0.22
-	elif phase == TravelTypes.DayPhase.MORNING:
-		zen = zen.lerp(Color("#24588a"), 0.30)
-		mid_sky = mid_sky.lerp(Color("#7eb0cc"), 0.25)
-		hor = hor.lerp(Color("#e6e2cf"), 0.24)
-		sun_col = Color("#fff3cf")
-		cel_uv = Vector2(0.36, 0.44)
-	elif phase in [TravelTypes.DayPhase.SUNSET, TravelTypes.DayPhase.DUSK]:
-		zen = Color("#1e1c40")
-		mid_sky = Color("#7d405c") if phase == TravelTypes.DayPhase.DUSK else Color("#b65458")
-		hor = Color("#f08a56") if phase == TravelTypes.DayPhase.SUNSET else Color("#c9624c")
-		sun_col = Color("#ff9c54")
-		cel_uv = Vector2(0.76, 0.74)
-		stars = 0.38 if phase == TravelTypes.DayPhase.DUSK else 0.12
-	elif phase == TravelTypes.DayPhase.NIGHT:
-		zen = Color("#091020")
-		mid_sky = Color("#13223c")
-		hor = Color("#243b5c")
-		sun_col = Color("#d6e6ff")
-		cel_uv = Vector2(0.68, 0.34)
-		stars = 0.94
+	var storm_deck := weather.storm_deck
+	var overcast := clampf(weather.intensity * 0.65 + weather.fog_density * 0.35 + storm_deck * 0.35, 0.0, 1.0)
+	var is_night := (phase == TravelTypes.DayPhase.NIGHT or darkness > 0.65)
+	if overcast > 0.04:
+		var storm_sky := Color("#111a28") if is_night else Color("#3c4b5c")
+		zen = zen.lerp(storm_sky * 0.68, overcast * 0.68)
+		mid_sky = mid_sky.lerp(storm_sky, overcast * 0.65)
+		hor = hor.lerp(storm_sky * 1.24, overcast * 0.56)
 
-	var overcast := clampf(weather.intensity * 0.68 + weather.fog_density * 0.38, 0.0, 1.0)
-	if overcast > 0.05:
-		var storm_gray := Color("#2a3748") if phase == TravelTypes.DayPhase.NIGHT else Color("#526374")
-		zen = zen.lerp(storm_gray * 0.75, overcast * 0.58)
-		mid_sky = mid_sky.lerp(storm_gray, overcast * 0.55)
-		hor = hor.lerp(storm_gray * 1.25, overcast * 0.48)
+	# Contextual rim light ONLY when a directional sun/moon actually pierces the sky (zero artificial aura in storms!)
+	var rim_strength := rim_base * clampf(1.0 - maxf(weather.rain_amount * 0.85, overcast * 0.72), 0.0, 1.0)
+	warm_graze *= clampf(1.0 - weather.rain_amount * 0.85 - overcast * 0.55, 0.0, 1.0)
+	var flash := 0.0 if weather.reduced_effects else weather.storm_flash
 
 	if sky_mat:
 		sky_mat.set_shader_parameter("zenith_color", zen)
@@ -1259,21 +1764,26 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 		sky_mat.set_shader_parameter("horizon_color", hor)
 		sky_mat.set_shader_parameter("sun_color", sun_col)
 		sky_mat.set_shader_parameter("celestial_uv", cel_uv)
-		sky_mat.set_shader_parameter("celestial_radius", 0.022 if phase != TravelTypes.DayPhase.NIGHT else 0.019)
+		sky_mat.set_shader_parameter("celestial_radius", 0.022 if not is_night else 0.019)
 		sky_mat.set_shader_parameter("aspect_ratio", 2800.0 / 680.0)
-		sky_mat.set_shader_parameter("star_strength", stars * (1.0 - weather.rain_amount * 0.85))
+		sky_mat.set_shader_parameter("star_strength", stars * clampf(1.0 - maxf(weather.rain_amount, storm_deck) * 0.94, 0.0, 1.0))
 		sky_mat.set_shader_parameter("overcast_amount", overcast)
-		sky_mat.set_shader_parameter("storm_flash", weather.storm_flash)
+		sky_mat.set_shader_parameter("storm_deck", storm_deck)
+		sky_mat.set_shader_parameter("storm_flash", flash)
 
-	var ws: Color = (grad["water_shallow"] as Color).lerp(Color("#123042"), darkness * 0.68)
-	var wm: Color = (grad.get("water_mid", ws.lerp(grad["water_deep"], 0.5)) as Color).lerp(Color("#0c2032"), darkness * 0.72)
-	var wd: Color = (grad["water_deep"] as Color).lerp(Color("#06121e"), darkness * 0.78)
+	var ws: Color = (grad["water_shallow"] as Color).lerp(Color("#10293c"), darkness * 0.72)
+	var wm: Color = (grad.get("water_mid", ws.lerp(grad["water_deep"], 0.5)) as Color).lerp(Color("#09192a"), darkness * 0.76)
+	var wd: Color = (grad["water_deep"] as Color).lerp(Color("#050e1a"), darkness * 0.82)
 	if phase == TravelTypes.DayPhase.DAWN:
-		ws = ws.lerp(Color("#546874"), 0.20)
-		wm = wm.lerp(Color("#364c62"), 0.22)
+		ws = ws.lerp(Color("#6a6872"), 0.24)
+		wm = wm.lerp(Color("#3c4b62"), 0.24)
 	elif phase in [TravelTypes.DayPhase.SUNSET, TravelTypes.DayPhase.DUSK]:
-		ws = ws.lerp(Color("#4a4258"), 0.25)
-		wm = wm.lerp(Color("#2d2c46"), 0.28)
+		ws = ws.lerp(Color("#624a56"), 0.30)
+		wm = wm.lerp(Color("#322c44"), 0.30)
+	if overcast > 0.25:
+		ws = ws.lerp(Color("#2a3b48") if not is_night else Color("#0b1522"), overcast * 0.48)
+		wm = wm.lerp(Color("#1a2835") if not is_night else Color("#070f1a"), overcast * 0.52)
+
 	if ocean_mat:
 		ocean_mat.set_shader_parameter("shallow_color", ws)
 		ocean_mat.set_shader_parameter("mid_sea_color", wm)
@@ -1282,35 +1792,34 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 		ocean_mat.set_shader_parameter("sun_reflect_color", sun_col)
 		ocean_mat.set_shader_parameter("choppiness", weather.get_wave_choppiness() + (0.24 if seg and seg.tidal_risk else 0.0))
 		ocean_mat.set_shader_parameter("tide_height", tide.water_height_norm)
-		ocean_mat.set_shader_parameter("sun_glint", clampf(1.05 - weather.rain_amount * 0.68 - darkness * 0.35, 0.22, 1.15))
+		ocean_mat.set_shader_parameter("sun_glint", clampf((1.12 if phase in [TravelTypes.DayPhase.DAWN, TravelTypes.DayPhase.SUNSET] else 0.92) - weather.rain_amount * 0.75 - darkness * 0.38, 0.14, 1.25))
 		ocean_mat.set_shader_parameter("pleamar_iridescence", 0.78 if (seg and seg.id in ["P2.4", "P3.4", "P1.4"]) else (0.35 if seg and seg.shared_location_id == TravelTypes.SHARED_HOT_SPRINGS_ID else 0.0))
 		ocean_mat.set_shader_parameter("horizon_sun_x", cel_uv.x)
 		ocean_mat.set_shader_parameter("world_scroll_x", cam_pos.x)
 		ocean_mat.set_shader_parameter("mist_amount", clampf(weather.fog_density + (seg.mist_density if seg else 0.14), 0.12, 0.85))
 		ocean_mat.set_shader_parameter("shore_foam_amount", 0.0 if boat_mode else (0.55 if (seg and seg.tidal_risk) else 0.15))
+		ocean_mat.set_shader_parameter("storm_flash", flash)
 
-	# Unified atmospheric environmental lighting tint across ALL layers (zero disconnected layers!)
-	var env_tint: Color = grad["tint_day"]
-	if phase in [TravelTypes.DayPhase.SUNSET, TravelTypes.DayPhase.DUSK]:
-		env_tint = env_tint.lerp(Color("#ffb884"), 0.44)
-	elif phase == TravelTypes.DayPhase.DAWN:
-		env_tint = env_tint.lerp(Color("#ffd8b4"), 0.38)
-	elif phase == TravelTypes.DayPhase.NIGHT:
-		env_tint = env_tint.lerp(Color("#607ca8"), 0.60)
 	if weather.current_kind in [TravelTypes.WeatherKind.RAIN, TravelTypes.WeatherKind.STORM]:
-		env_tint = env_tint.lerp(Color("#7f94ab"), 0.38)
+		env_tint = env_tint.lerp(Color("#70849c") if not is_night else Color("#30435c"), 0.44)
 
-	var dark_scale := lerpf(1.0, 0.44, darkness)
-	var world_grade := Color(env_tint.r * dark_scale, env_tint.g * dark_scale, env_tint.b * lerpf(1.0, 0.60, darkness), 1.0)
+	# Unified atmospheric grade across ALL parallax planes (authentic night value hierarchy, brief lightning kick)
+	var dark_scale := lerpf(1.0, 0.36, darkness)
+	var blue_lift := lerpf(1.0, 0.56, darkness)
+	var world_grade := Color(
+		clampf(env_tint.r * dark_scale + flash * 0.24, 0.0, 1.0),
+		clampf(env_tint.g * dark_scale + flash * 0.28, 0.0, 1.0),
+		clampf(env_tint.b * blue_lift + flash * 0.36, 0.0, 1.0),
+		1.0
+	)
 
-	# Depth-layered aerial perspective: distant layers shift smoothly toward horizon haze!
 	if far_islands_container:
-		var far_col := hor.lerp(mid_sky, 0.36).lerp(Color("#1b2d48"), darkness * 0.55)
+		var far_col := hor.lerp(mid_sky, 0.36).lerp(Color("#121f36"), darkness * 0.62)
 		far_islands_container.modulate = Color(far_col.r, far_col.g, far_col.b, 0.92)
 	if mid_landscape_container:
 		mid_landscape_container.modulate = world_grade.lerp(hor, 0.34)
 	if cliffs_trees_container:
-		cliffs_trees_container.modulate = world_grade.lerp(hor, 0.12)
+		cliffs_trees_container.modulate = world_grade.lerp(hor, 0.11)
 	if walk_path_container:
 		walk_path_container.modulate = world_grade
 	if props_container:
@@ -1318,15 +1827,39 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 	if wildlife_container:
 		wildlife_container.modulate = world_grade
 	if foreground_container:
-		foreground_container.modulate = Color(world_grade.r * 0.86, world_grade.g * 0.88, world_grade.b * 0.92, 1.0)
+		# Silhouetted deeper foreground foliage at twilight/night
+		var fg_s := lerpf(0.86, 0.62, darkness)
+		foreground_container.modulate = Color(world_grade.r * fg_s, world_grade.g * (fg_s + 0.02), world_grade.b * (fg_s + 0.06), 1.0)
 
-	# Animate & tint drifting 3-plane sky clouds
-	var cloud_tint := Color("#fffef8").lerp(hor, 0.35).lerp(sun_col, 0.25 if phase in [TravelTypes.DayPhase.DAWN, TravelTypes.DayPhase.SUNSET] else 0.08)
-	if phase == TravelTypes.DayPhase.NIGHT:
-		cloud_tint = Color("#364d72")
-	elif overcast > 0.35:
-		cloud_tint = cloud_tint.lerp(Color("#4c5c6e"), overcast * 0.65)
-	var wind_mult := 0.8 + weather.wind_strength * 1.4
+	# Update terrain physical surface shaders (puddles, wetness darkening, grazing dawn/sunset warmth)
+	for tmat in _terrain_mats:
+		if tmat != null:
+			tmat.set_shader_parameter("env_tint", Color.WHITE)
+			tmat.set_shader_parameter("darkness", darkness * 0.35)
+			tmat.set_shader_parameter("wetness", weather.rain_amount)
+			tmat.set_shader_parameter("warm_graze", warm_graze)
+			tmat.set_shader_parameter("puddle_sky_color", hor)
+			tmat.set_shader_parameter("storm_flash", flash)
+
+	# Animate & shade drifting 3-plane sky clouds:
+	# CRITICAL: NEVER leave bright white fair-weather clouds at night or during storms!
+	var cloud_tint := Color("#fffef8").lerp(hor, 0.34).lerp(sun_col, 0.30 if warm_graze > 0.25 else 0.08)
+	var cloud_alpha_mult := 1.0
+	if is_night:
+		# Deep nocturnal slate-indigo clouds — readable silhouette against night sky, ZERO bright white!
+		cloud_tint = Color("#16243d").lerp(Color("#25395c"), clampf(1.0 - overcast, 0.0, 1.0) * 0.45)
+		cloud_alpha_mult = lerpf(0.46, 0.78, storm_deck)
+	elif darkness > 0.25:
+		cloud_tint = cloud_tint.lerp(Color("#1f2e48"), smoothstep(0.25, 0.72, darkness))
+		cloud_alpha_mult = lerpf(1.0, 0.62, smoothstep(0.25, 0.72, darkness))
+	if overcast > 0.22 or storm_deck > 0.15:
+		var storm_cloud := Color("#0d1522") if is_night else Color("#334152")
+		cloud_tint = cloud_tint.lerp(storm_cloud, clampf(maxf(overcast * 0.75, storm_deck * 0.88), 0.0, 0.92))
+		cloud_alpha_mult = maxf(cloud_alpha_mult, lerpf(0.76, 0.94, storm_deck))
+	if flash > 0.02:
+		cloud_tint = cloud_tint.lerp(Color("#7a94bc"), flash * 0.52)
+
+	var wind_mult := 0.8 + (weather.wind_strength + weather.gust_strength) * 1.45
 	for citem in _cloud_items:
 		var cnode: Sprite2D = citem["node"]
 		var lsx := float(citem["layer_sx"])
@@ -1337,55 +1870,156 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 		elif cnode.position.x > center_x + 1650.0:
 			cnode.position.x -= 3300.0
 		cnode.position.y = horizon_y + float(citem["rel_y"])
-		cnode.modulate = Color(cloud_tint.r, cloud_tint.g, cloud_tint.b, float(citem["base_alpha"]) * (1.0 if phase != TravelTypes.DayPhase.NIGHT else 0.72))
+		cnode.modulate = Color(cloud_tint.r, cloud_tint.g, cloud_tint.b, clampf(float(citem["base_alpha"]) * cloud_alpha_mult, 0.0, 0.96))
 
-	# Lantern warm glow halos at dawn/dusk/night/mist
-	var lantern_vis := clampf(darkness * 1.25 + weather.fog_density * 0.45, 0.0, 0.92)
-	var pulse := 0.88 + 0.12 * sin(Time.get_ticks_msec() * 0.005)
+	# Directional canopy trail cast shadows: stretch and shift smoothly with sun angle!
+	var shadow_vis := clampf((1.0 - darkness * 1.25) * (1.0 - overcast * 0.75), 0.0, 1.0)
+	var sh_shift_x := -light_dir_x * 68.0
+	var sh_stretch := 1.0 + absf(light_dir_x) * 0.95
+	for ts in _trail_shadows:
+		var sh_node: Sprite2D = ts["node"]
+		if is_instance_valid(sh_node):
+			sh_node.position = Vector2(float(ts["base_x"]) + sh_shift_x, float(ts["base_y"]))
+			sh_node.scale.x = float(ts["base_sx"]) * sh_stretch
+			sh_node.modulate.a = shadow_vis * 0.78
+
+	# Real PointLight2D sources (lanterns, campfires, Hot Springs & Pleamar B1 bioluminescence) + halos
+	var t_sec := Time.get_ticks_msec() * 0.001
+	var lantern_vis := clampf(darkness * 1.35 + weather.fog_density * 0.45, 0.0, 1.0)
+	var pulse := 0.88 + 0.12 * sin(t_sec * 5.2)
 	for halo in _lantern_halos:
 		if is_instance_valid(halo):
-			halo.modulate.a = lantern_vis * pulse
+			halo.modulate.a = clampf(lantern_vis * 0.92, 0.0, 0.92) * pulse
+	for pitem in _point_lights:
+		var pl_node: PointLight2D = pitem["light"]
+		if not is_instance_valid(pl_node):
+			continue
+		var kind := String(pitem["kind"])
+		var base_e := float(pitem["base_energy"])
+		var ph := float(pitem["phase"])
+		var flick := 0.90 + 0.10 * sin(t_sec * 6.8 + ph) + 0.04 * cos(t_sec * 13.4 + ph * 2.0)
+		if kind == "campfire":
+			pl_node.energy = base_e * lerpf(0.32, 1.28, clampf(darkness + weather.fog_density * 0.35, 0.0, 1.0)) * flick
+		elif kind == "biolum":
+			pl_node.energy = base_e * lerpf(0.28, 1.35, darkness) * (0.86 + 0.14 * sin(t_sec * 2.4 + ph))
+		else:
+			pl_node.energy = base_e * lantern_vis * flick
+		# Cull inactive or far off-screen PointLight2D fixtures to avoid unnecessary Forward+ 2D light passes
+		var in_range := absf(pl_node.global_position.x - cam_pos.x) < 1350.0
+		pl_node.visible = (pl_node.energy > 0.02) and in_range
 
+	# Multi-depth drifting fog/mist banks (mid, trail, foreground planes)
+	var mist_part := living_world.get_mist_parting_factor() if living_world != null else 0.0
+	var seg_mist := seg.mist_density if seg != null else 0.08
+	var fog_bank_vis := clampf((weather.fog_density * 1.10 + seg_mist * 0.55) * (1.0 - mist_part), 0.0, 0.82)
+	if weather.reduced_effects:
+		fog_bank_vis *= 0.52
+	var fog_tint := hor.lerp(Color("#1a2b44"), darkness * 0.72)
+	for fb in _fog_banks:
+		var fnode: Sprite2D = fb["node"]
+		if not is_instance_valid(fnode):
+			continue
+		var lsx := float(fb["layer_sx"])
+		var center_x := cam_pos.x * lsx
+		fnode.position.x -= float(fb["speed"]) * (0.65 + weather.wind_strength * 0.8) * dt
+		if fnode.position.x < center_x - 1650.0:
+			fnode.position.x += 3300.0
+		elif fnode.position.x > center_x + 1650.0:
+			fnode.position.x -= 3300.0
+		fnode.position.y = horizon_y + float(fb["rel_y"])
+		var falpha := float(fb["base_alpha"]) * fog_bank_vis
+		fnode.visible = falpha > 0.025
+		fnode.modulate = Color(fog_tint.r, fog_tint.g, fog_tint.b, falpha)
+
+	# Foliage sway, gusts, nocturnal silhouettes & directional crown rim light
 	if foliage_mat:
-		# Parent containers already apply depth-layered atmospheric tint & darkness via COLOR
 		foliage_mat.set_shader_parameter("wind_strength", maxf(weather.wind_strength, seg.wind_strength if seg else 0.25))
+		foliage_mat.set_shader_parameter("gust_strength", 0.0 if weather.reduced_effects else weather.gust_strength)
 		foliage_mat.set_shader_parameter("env_tint", Color.WHITE)
-		foliage_mat.set_shader_parameter("darkness", 0.0)
+		foliage_mat.set_shader_parameter("darkness", darkness * 0.58)
+		foliage_mat.set_shader_parameter("rim_strength", rim_strength * 0.88)
+		foliage_mat.set_shader_parameter("rim_color", rim_col)
+		foliage_mat.set_shader_parameter("light_dir_x", light_dir_x)
+		foliage_mat.set_shader_parameter("storm_flash", flash)
 
+	# Full-screen atmospheric post-grade: fog veil, directional crepuscular rays, post-rain rainbow, vignette
 	if atmo_mat:
 		var horizon_uv := clampf((horizon_y - (cam_pos.y - VIEWPORT_H * 0.5)) / VIEWPORT_H, 0.25, 0.68)
 		atmo_mat.set_shader_parameter("horizon_uv_y", horizon_uv)
-		atmo_mat.set_shader_parameter("fog_veil", clampf(weather.fog_density * 0.85 + (seg.mist_density * 0.75 if seg else 0.06), 0.03, 0.46))
-		atmo_mat.set_shader_parameter("fog_color", hor.lerp(Color("#7e92a4"), weather.intensity * 0.45))
-		atmo_mat.set_shader_parameter("god_rays_strength", 0.16 * (1.0 - darkness) * (1.0 - weather.rain_amount))
-		atmo_mat.set_shader_parameter("vignette_strength", 0.18 + (0.14 if darkness > 0.5 else 0.0))
+		atmo_mat.set_shader_parameter("fog_veil", clampf((weather.fog_density * 0.82 + seg_mist * 0.65) * (1.0 - mist_part), 0.02, 0.44))
+		atmo_mat.set_shader_parameter("fog_color", hor.lerp(Color("#25364c") if is_night else Color("#788ea2"), weather.intensity * 0.48))
+		atmo_mat.set_shader_parameter("sun_screen_x", cel_uv.x)
+		atmo_mat.set_shader_parameter("ray_color", ray_col)
+		atmo_mat.set_shader_parameter("god_rays_strength", (0.0 if weather.reduced_effects else ray_base) * (1.0 - darkness) * (1.0 - weather.rain_amount) * (1.0 - storm_deck * 0.85))
+		atmo_mat.set_shader_parameter("rainbow_strength", 0.0 if weather.reduced_effects else weather.rainbow_strength * (1.0 - darkness))
+		atmo_mat.set_shader_parameter("storm_flash", flash)
+		atmo_mat.set_shader_parameter("vignette_strength", 0.16 + (0.16 if darkness > 0.5 else 0.0) + (0.08 if weather.current_kind == TravelTypes.WeatherKind.STORM else 0.0))
 		atmo_mat.set_shader_parameter("letterbox_ratio", presentation.letterbox_ratio * 0.11 if presentation else 0.0)
 
-	# Viewport-culled particles
+	# Biome / time / weather-gated particle emitters (respecting reduced_effects tabletop accessibility!)
+	var red := weather.reduced_effects
+	var wind_total := weather.wind_strength + weather.gust_strength
+	var rain_dx := -0.18 - clampf(wind_total * 0.28, 0.0, 0.42)
 	if rain_particles:
-		rain_particles.emitting = weather.rain_amount > 0.2
-		rain_particles.modulate.a = clampf(weather.rain_amount, 0.05, 1.0)
+		rain_particles.emitting = weather.rain_amount > 0.18
+		rain_particles.direction = Vector2(rain_dx, 1.0).normalized()
+		rain_particles.modulate.a = clampf(weather.rain_amount * (0.58 if red else 1.0), 0.05, 1.0)
+	if rain_far_particles:
+		rain_far_particles.emitting = weather.rain_amount > 0.30 and not red
+		rain_far_particles.direction = Vector2(rain_dx * 0.72, 1.0).normalized()
+		rain_far_particles.modulate.a = clampf(weather.rain_amount * 0.85, 0.05, 0.85)
+	if rain_splash_particles:
+		rain_splash_particles.emitting = weather.rain_amount > 0.25 and not boat_mode and not red
+		rain_splash_particles.modulate.a = clampf(weather.rain_amount * 0.90, 0.10, 0.90)
 	if mist_particles:
-		mist_particles.emitting = weather.fog_density > 0.12 or (seg != null and seg.mist_density > 0.16)
+		mist_particles.emitting = (weather.fog_density > 0.14 or seg_mist > 0.16) and not red
+		mist_particles.color = Color(fog_tint.r, fog_tint.g, fog_tint.b, 0.09)
+	if leaf_particles:
+		var is_woodland := (not boat_mode) and (biome_id == "retiro_cliffs" or (seg != null and seg.id in ["P1.1", "P1.2"]))
+		leaf_particles.emitting = is_woodland and wind_total > 0.32 and not red
+		leaf_particles.initial_velocity_min = 38.0 + wind_total * 60.0
+		leaf_particles.initial_velocity_max = 84.0 + wind_total * 95.0
+	if pollen_particles:
+		var is_sunlit_meadow := (not boat_mode) and darkness < 0.28 and weather.rain_amount < 0.15 and biome_id in ["retiro_cliffs", "tidal_coves"]
+		pollen_particles.emitting = is_sunlit_meadow and not red
+	if spray_particles:
+		var is_coastal_wind := (boat_mode or biome_id in ["high_basalt_cliffs", "tidal_coves", "pleamar_cavern"]) and wind_total > 0.36
+		spray_particles.emitting = is_coastal_wind and not red
+		spray_particles.modulate.a = clampf(0.35 + weather.get_wave_choppiness() * 0.55, 0.25, 0.90)
 	if spore_particles:
-		spore_particles.emitting = darkness > 0.35 or (seg != null and seg.shared_location_id == TravelTypes.SHARED_HOT_SPRINGS_ID)
+		var is_biolum_zone := seg != null and (seg.shared_location_id == TravelTypes.SHARED_HOT_SPRINGS_ID or biome_id == "pleamar_cavern")
+		var is_night_woods := (not boat_mode) and darkness > 0.45 and weather.rain_amount < 0.25 and biome_id == "retiro_cliffs"
+		spore_particles.emitting = (is_biolum_zone or is_night_woods) and not red
+		spore_particles.color = Color(0.55, 0.98, 0.88, 0.54) if is_biolum_zone else Color(1.0, 0.86, 0.38, 0.62)
 
-	# Animate ambient wildlife (hide seagulls at night or heavy storm!)
-	var t_sec := Time.get_ticks_msec() * 0.001
-	var show_gulls := darkness < 0.50 and weather.rain_amount < 0.45
+	# Animate ambient wildlife (wing-flapping gulls, darting crabs) + Living World subsystem
+	var show_gulls := darkness < 0.48 and weather.rain_amount < 0.42
 	for item in _wildlife_items:
 		var node: Sprite2D = item["node"]
+		if not is_instance_valid(node):
+			continue
 		var anchor: Vector2 = item["anchor"]
 		var ph := float(item["phase"])
 		if String(item["kind"]) == "gull":
 			node.visible = show_gulls
-			node.position = anchor + Vector2(sin(t_sec * 0.65 + ph) * 34.0, cos(t_sec * 1.3 + ph) * 9.0)
+			if show_gulls:
+				node.position = anchor + Vector2(sin(t_sec * 0.65 + ph) * 38.0, cos(t_sec * 1.3 + ph) * 10.0)
+				node.scale = Vector2(0.85, 0.85 * (0.68 + 0.32 * sin(t_sec * 6.8 + ph)))
 		elif String(item["kind"]) == "crab":
-			node.position = anchor + Vector2(sin(t_sec * 0.9 + ph) * 18.0, 0.0)
+			var scurry := sin(t_sec * 1.1 + ph)
+			node.position = anchor + Vector2(clampf(scurry * 22.0, -18.0, 18.0), 0.0)
+	if living_world != null:
+		living_world.update_living_world(dt, cam_pos, seg, clock, weather, boat_mode, is_moving)
 
 	return {
 		"env_tint": env_tint,
 		"wetness": weather.rain_amount,
 		"darkness": darkness,
-		"rim_color": sun_col,
+		"rim_color": rim_col,
+		"rim_strength": rim_strength,
+		"light_dir_x": light_dir_x,
+		"storm_flash": flash,
+		"warm_graze": warm_graze,
+		"day_phase": phase,
+		"reduced_effects": red,
 	}

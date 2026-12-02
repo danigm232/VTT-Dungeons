@@ -15,6 +15,7 @@ uniform float horizon_sun_x : hint_range(0.0, 1.0) = 0.68;
 uniform float world_scroll_x = 0.0;
 uniform float mist_amount : hint_range(0.0, 1.0) = 0.22;
 uniform float shore_foam_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float storm_flash : hint_range(0.0, 1.0) = 0.0;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -94,6 +95,11 @@ void fragment() {
 	// Atmospheric marine mist blending horizon cleanly into sky
 	float horizon_haze = exp(-y * 14.0) * clamp(0.45 + mist_amount * 0.55, 0.0, 0.92);
 	sea = mix(sea, horizon_mist_color.rgb, horizon_haze);
+
+	// Electric storm flash catching wave crests across dark ocean swells
+	if (storm_flash > 0.01) {
+		sea += vec3(0.55, 0.72, 0.96) * storm_flash * (0.14 + crest_mask * 0.42) * (1.0 - horizon_haze * 0.4);
+	}
 
 	COLOR = vec4(clamp(sea, 0.0, 1.0), 1.0);
 }

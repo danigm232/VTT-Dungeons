@@ -1,13 +1,15 @@
 class_name TravelParty
 extends Node2D
-## Renders and animates the party walking in a 2.5D depth band (not platforming)
-## with grounded contact shadows, environmental integration shader, desynced animations,
-## and live formation / torch / speed reactions.
+## V3 Party Renderer & Biomechanical Animator:
+## Grounded 2.5D depth band strictly anchored onto `sample_ground_y(x)` with slope-aligned
+## contact shadows + sun-projected directional cast shadows, smooth idle<->walk transitions,
+## clamped animation speed under time compression, slope/stair posture tilt, localized canopy shade
+## & warm lantern/campfire/torch 2D lighting, and organic party reactions.
 
 @export var integration_shader: Shader = null
 
 var members: Array[Dictionary] = []
-var actor_nodes: Dictionary = {} ## member_id -> {root, shadow, sprite, torch_glow, label}
+var actor_nodes: Dictionary = {} ## member_id -> {root, shadow, cast_shadow, sprite, torch_glow, torch_light, ...}
 var facing_dir: int = TravelTypes.Direction.OUTBOUND
 var is_moving: bool = false
 var is_running: bool = false
@@ -15,19 +17,31 @@ var torch_active: bool = false
 var boat_mode: bool = false
 var world_anchor_x: float = 0.0
 var path_center_y: float = 655.0
+var playback_speed: float = 1.0
 
 var env_tint: Color = Color(1.0, 1.0, 1.0, 1.0)
 var wetness: float = 0.0
 var darkness: float = 0.0
-var rim_color: Color = Color(1.0, 0.92, 0.78, 0.35)
+var rim_color: Color = Color(1.0, 0.92, 0.78, 1.0)
+var rim_strength: float = 0.0
+var light_dir_x: float = 0.0
+var shadow_skew_x: float = 0.2
+var shadow_alpha: float = 0.44
+var storm_flash: float = 0.0
 var torch_time: float = 0.0
+var _move_blend: float = 0.0
+var _reaction_timer: float = 0.0
+var _reaction_kind: String = ""
+var _last_env: Node = null
+
 static var _soft_glow_tex: Texture2D = null
+static var _light_falloff_tex: Texture2D = null
 
 static func _get_soft_glow_tex() -> Texture2D:
 	if _soft_glow_tex != null:
 		return _soft_glow_tex
 	var grad := Gradient.new()
-	grad.colors = PackedColorArray([Color(1.0, 0.74, 0.34, 0.48), Color(1.0, 0.56, 0.22, 0.16), Color(1.0, 0.45, 0.15, 0.0)])
+	grad.colors = PackedColorArray([Color(1.0, 0.74, 0.34, 0.44), Color(1.0, 0.56, 0.22, 0.14), Color(1.0, 0.45, 0.15, 0.0)])
 	grad.offsets = PackedFloat32Array([0.0, 0.48, 1.0])
 	var gt := GradientTexture2D.new()
 	gt.gradient = grad
@@ -38,6 +52,22 @@ static func _get_soft_glow_tex() -> Texture2D:
 	gt.height = 128
 	_soft_glow_tex = gt
 	return _soft_glow_tex
+
+static func _get_light_falloff_tex() -> Texture2D:
+	if _light_falloff_tex != null:
+		return _light_falloff_tex
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 0.92, 0.78, 0.42), Color(1.0, 0.85, 0.65, 0.0)])
+	grad.offsets = PackedFloat32Array([0.0, 0.46, 1.0])
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 256
+	gt.height = 256
+	_light_falloff_tex = gt
+	return _light_falloff_tex
 
 func rebuild_party(party_specs: Array[Dictionary]) -> void:
 	for child in get_children():
@@ -51,6 +81,7 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 			integration_shader = ResourceLoader.load(sp)
 
 	var idx := 0
+	var cadence_variants := [1.02, 0.96, 1.07, 0.99]
 	for spec in party_specs:
 		var mid := String(spec.get("id", "member_%d" % idx))
 		var hero_key := TravelSpriteAdapter.canonical_hero_key(mid)
@@ -62,22 +93,45 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 		root.name = "Party_%s" % mid.capitalize()
 		add_child(root)
 
+		# Directional projected sun shadow (elongates at dawn/sunset, softens in overcast/night)
+		var cast_shadow := Polygon2D.new()
+		cast_shadow.name = "CastShadow"
+		cast_shadow.polygon = _ellipse_points(38.0, 8.5)
+		cast_shadow.color = Color(0.04, 0.06, 0.11, 0.24)
+		cast_shadow.position = Vector2(8.0, 2.0)
+		cast_shadow.z_index = -2
+		root.add_child(cast_shadow)
+
+		# Grounded tight foot-contact ambient occlusion shadow
 		var shadow := Polygon2D.new()
 		shadow.name = "ContactShadow"
-		shadow.polygon = _ellipse_points(30.0, 9.0)
+		shadow.polygon = _ellipse_points(28.0, 8.0)
 		shadow.color = Color(0.03, 0.04, 0.07, 0.48)
 		shadow.position = Vector2(0, 1.0)
 		shadow.z_index = -1
 		root.add_child(shadow)
 
+		# Discrete warm halo + real functional PointLight2D for vanguard torch at night/caves
 		var glow := Sprite2D.new()
 		glow.name = "TorchHalo"
 		glow.texture = _get_soft_glow_tex()
-		glow.scale = Vector2(1.65, 1.45)
+		glow.scale = Vector2(1.45, 1.30)
 		glow.modulate = Color(1.0, 1.0, 1.0, 0.0)
-		glow.position = Vector2(8, -58)
+		glow.position = Vector2(10, -58)
 		glow.z_index = -1
 		root.add_child(glow)
+
+		var torch_light: PointLight2D = null
+		if idx == 0:
+			torch_light = PointLight2D.new()
+			torch_light.name = "PartyTorchLight2D"
+			torch_light.texture = _get_light_falloff_tex()
+			torch_light.texture_scale = 2.6
+			torch_light.color = Color("#ff9c42")
+			torch_light.energy = 0.0
+			torch_light.position = Vector2(12, -56)
+			torch_light.blend_mode = Light2D.BLEND_MODE_ADD
+			root.add_child(torch_light)
 
 		var spr := AnimatedSprite2D.new()
 		spr.name = "Sprite"
@@ -90,7 +144,7 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 			var smat := ShaderMaterial.new()
 			smat.shader = integration_shader
 			spr.material = smat
-		# Desynchronize idle/walk phases so the party moves organically
+		# Desynchronize animation phases organically across party members
 		spr.play("idle_e")
 		if sf.get_frame_count("idle_e") > 0:
 			spr.frame = (idx * 3) % sf.get_frame_count("idle_e")
@@ -100,17 +154,23 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 		actor_nodes[mid] = {
 			"root": root,
 			"shadow": shadow,
+			"cast_shadow": cast_shadow,
 			"sprite": spr,
 			"glow": glow,
+			"torch_light": torch_light,
 			"hero_key": hero_key,
 			"target_h": target_h,
 			"base_scale": base_scale,
-			"phase": float(idx) * 1.37,
+			"phase": float(idx) * 1.63,
+			"cadence": float(cadence_variants[idx % cadence_variants.size()]),
 			"order_idx": idx,
+			"last_offset_anim": "idle_e",
+			"world_x": 0.0,
+			"slope": 0.0,
 		}
 		idx += 1
 
-	layout_formation()
+	layout_formation(_last_env, world_anchor_x)
 
 func reorder_from_rules(party_specs: Array[Dictionary]) -> void:
 	if actor_nodes.size() != party_specs.size():
@@ -123,17 +183,23 @@ func reorder_from_rules(party_specs: Array[Dictionary]) -> void:
 		var mid := String(spec.get("id", ""))
 		if actor_nodes.has(mid):
 			actor_nodes[mid]["order_idx"] = i
-	layout_formation()
+	layout_formation(_last_env, world_anchor_x)
+
+func trigger_reaction(kind: String, duration_s: float = 1.6) -> void:
+	_reaction_kind = kind
+	_reaction_timer = duration_s
 
 func layout_formation(env: Node = null, anchor_x: float = 0.0) -> void:
+	if env != null:
+		_last_env = env
+	world_anchor_x = anchor_x
 	visible = not boat_mode
 	if boat_mode:
 		return
-	# Compact natural 2.5D depth band strictly grounded ON the sunlit path surface!
 	var sign_dir := -1.0 if facing_dir == TravelTypes.Direction.RETURN else 1.0
 	var count := maxi(1, members.size())
-	var y_bands := [-6.0, 5.0, 15.0]
-	var x_offsets := [72.0, -4.0, -78.0]
+	var y_bands := [-5.0, 5.0, 14.0]
+	var x_offsets := [74.0, -4.0, -80.0]
 	for mid in actor_nodes:
 		var info: Dictionary = actor_nodes[mid]
 		var idx := int(info.get("order_idx", 0))
@@ -141,34 +207,60 @@ func layout_formation(env: Node = null, anchor_x: float = 0.0) -> void:
 		var bx: float = x_offsets[mini(idx, x_offsets.size() - 1)] * sign_dir
 		var by: float = y_bands[mini(idx, y_bands.size() - 1)]
 		if count > 3 and idx >= 3:
-			bx = (-95.0 - float(idx - 3) * 52.0) * sign_dir
+			bx = (-98.0 - float(idx - 3) * 52.0) * sign_dir
 			by = -2.0 + float(idx % 2) * 12.0
+		var wx := anchor_x + bx
 		var ground_y := path_center_y
-		if env != null and env.has_method("sample_ground_y"):
-			ground_y = float(env.call("sample_ground_y", anchor_x + bx))
+		var slope := 0.0
+		if _last_env != null and _last_env.has_method("sample_ground_y"):
+			ground_y = float(_last_env.call("sample_ground_y", wx))
+		if _last_env != null and _last_env.has_method("sample_ground_slope"):
+			slope = float(_last_env.call("sample_ground_slope", wx))
+		info["world_x"] = wx
+		info["slope"] = slope
 		root.position = Vector2(bx, ground_y + by)
 		root.z_index = int(20 + round(by))
 
-func set_travel_state(p_facing: int, p_moving: bool, p_pace: int, p_torch: bool, p_boat: bool) -> void:
+		# Align contact & cast shadows cleanly to terrain slope
+		var sh: Polygon2D = info["shadow"]
+		if sh:
+			sh.rotation = clampf(atan(slope), -0.32, 0.32)
+		var csh: Polygon2D = info.get("cast_shadow")
+		if csh:
+			csh.rotation = clampf(atan(slope), -0.32, 0.32)
+			csh.position = Vector2(shadow_skew_x * 26.0, 2.0 + shadow_skew_x * slope * 18.0)
+			csh.scale = Vector2(1.0 + absf(shadow_skew_x) * 0.55, 1.0)
+
+func set_travel_state(p_facing: int, p_moving: bool, p_pace: int, p_torch: bool, p_boat: bool, p_speed_mult: float = 1.0) -> void:
 	var dir_changed := facing_dir != p_facing
 	facing_dir = p_facing
 	is_moving = p_moving
 	is_running = (p_pace == TravelTypes.TravelPace.FAST)
 	torch_active = p_torch
 	boat_mode = p_boat
+	playback_speed = p_speed_mult
 	if dir_changed or boat_mode != (not visible):
-		layout_formation()
+		layout_formation(_last_env, world_anchor_x)
 	_refresh_animations()
 
-func apply_environment_visuals(p_tint: Color, p_wetness: float, p_darkness: float, p_rim: Color) -> void:
+func apply_environment_visuals(p_tint: Color, p_wetness: float, p_darkness: float, p_rim: Color, extras: Dictionary = {}) -> void:
 	env_tint = p_tint
 	wetness = p_wetness
 	darkness = p_darkness
 	rim_color = p_rim
+	rim_strength = float(extras.get("rim_strength", 0.0))
+	light_dir_x = float(extras.get("light_dir_x", 0.0))
+	shadow_skew_x = float(extras.get("shadow_skew_x", 0.15))
+	shadow_alpha = float(extras.get("shadow_alpha", 0.44))
+	storm_flash = float(extras.get("storm_flash", 0.0))
 	_push_shader_params()
 
 func _refresh_animations() -> void:
 	var suffix := "_w" if facing_dir == TravelTypes.Direction.RETURN else "_e"
+	# Clamp visual animation speed cleanly so 4x/8x time compression NEVER looks cartoonish!
+	var clamped_speed := clampf(1.0 + (playback_speed - 1.0) * 0.24, 0.82, 1.55)
+	if is_running:
+		clamped_speed = minf(1.68, clamped_speed * 1.12)
 	for mid in actor_nodes:
 		var info: Dictionary = actor_nodes[mid]
 		var spr: AnimatedSprite2D = info["sprite"]
@@ -184,7 +276,6 @@ func _refresh_animations() -> void:
 			elif sf.has_animation("walk" + suffix) and sf.get_frame_count("walk" + suffix) > 0:
 				desired = "walk" + suffix
 		if desired == "idle_w" and String(info["hero_key"]) != "cleric":
-			# Idle8 faces generally towards viewer/east; subtly keep natural orientation without jarring flip
 			spr.flip_h = (facing_dir == TravelTypes.Direction.RETURN)
 		else:
 			spr.flip_h = false
@@ -193,46 +284,93 @@ func _refresh_animations() -> void:
 			spr.play(desired)
 			var total := sf.get_frame_count(desired)
 			if total > 0:
-				spr.frame = (cur_frame + int(info["order_idx"])) % total
+				spr.frame = (cur_frame + int(info["order_idx"]) * 2) % total
+		var slope_abs := absf(float(info.get("slope", 0.0)))
+		var slope_cadence := 0.88 if slope_abs > 0.12 else 1.0
+		spr.speed_scale = clamped_speed * float(info.get("cadence", 1.0)) * slope_cadence if is_moving else 1.0
+
 		var anim_scale := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, desired, float(info.get("target_h", 132.0)))
 		if not is_equal_approx(spr.scale.x, anim_scale) or String(info.get("last_offset_anim", "")) != desired:
 			spr.scale = Vector2(anim_scale, anim_scale)
 			spr.offset = TravelSpriteAdapter.compute_foot_offset(sf, desired)
 			info["last_offset_anim"] = desired
-		var speed_scale := 1.0
-		if is_moving:
-			speed_scale = 1.25 if is_running else 0.92
-		spr.speed_scale = speed_scale
-
-func _process(dt: float) -> void:
-	torch_time += dt
-	for mid in actor_nodes:
-		var info: Dictionary = actor_nodes[mid]
-		var glow: Sprite2D = info["glow"]
-		var shadow: Polygon2D = info["shadow"]
-		var phase := float(info["phase"])
-		if torch_active or darkness > 0.35:
-			var flicker := 0.82 + 0.18 * sin(torch_time * 7.5 + phase)
-			glow.modulate.a = flicker * (0.95 if torch_active else 0.45 * darkness)
-		else:
-			glow.modulate.a = 0.0
-		shadow.color.a = lerpf(0.42, 0.18, clampf(darkness, 0.0, 1.0))
 
 func _push_shader_params() -> void:
 	for mid in actor_nodes:
 		var info: Dictionary = actor_nodes[mid]
 		var spr: AnimatedSprite2D = info["sprite"]
+		var wx := float(info.get("world_x", world_anchor_x))
+		var shade := float(_last_env.call("sample_shade_factor", wx)) if (_last_env != null and _last_env.has_method("sample_shade_factor")) else 0.0
+		var local_warm := float(_last_env.call("sample_local_warm_light", wx)) if (_last_env != null and _last_env.has_method("sample_local_warm_light")) else 0.0
 		if spr.material is ShaderMaterial:
-			var mat := spr.material as ShaderMaterial
-			mat.set_shader_parameter("env_tint", env_tint)
-			mat.set_shader_parameter("wetness", wetness)
-			mat.set_shader_parameter("darkness", darkness)
-			mat.set_shader_parameter("rim_color", rim_color)
-			mat.set_shader_parameter("torch_boost", 1.0 if torch_active else (0.35 if darkness > 0.5 else 0.0))
+			var sm := spr.material as ShaderMaterial
+			sm.set_shader_parameter("env_tint", env_tint)
+			sm.set_shader_parameter("wetness", wetness)
+			sm.set_shader_parameter("darkness", darkness)
+			sm.set_shader_parameter("rim_color", rim_color)
+			sm.set_shader_parameter("rim_strength", rim_strength)
+			sm.set_shader_parameter("light_dir_x", light_dir_x)
+			sm.set_shader_parameter("shade_factor", shade)
+			sm.set_shader_parameter("torch_boost", 0.42 if torch_active else 0.0)
+			sm.set_shader_parameter("local_warm_light", local_warm)
+			sm.set_shader_parameter("storm_flash", storm_flash)
+		var sh: Polygon2D = info["shadow"]
+		if sh:
+			sh.color.a = clampf(shadow_alpha * (1.0 - shade * 0.25) * (1.0 - darkness * 0.35), 0.16, 0.56)
+		var csh: Polygon2D = info.get("cast_shadow")
+		if csh:
+			var cast_a := clampf((0.28 - darkness * 0.24) * (1.0 - wetness * 0.55) * (1.0 - shade * 0.65), 0.0, 0.30)
+			csh.color.a = cast_a
+		var glow: Sprite2D = info["glow"]
+		if glow:
+			glow.modulate.a = (0.34 + 0.08 * sin(torch_time * 7.2 + float(info["phase"]))) if (torch_active and int(info["order_idx"]) == 0) else 0.0
+		var tlight: PointLight2D = info.get("torch_light")
+		if tlight != null:
+			if torch_active:
+				var flick := 0.92 + 0.08 * sin(torch_time * 8.4) + 0.04 * sin(torch_time * 19.0)
+				tlight.texture_scale = 4.2
+				tlight.energy = (0.38 + darkness * 0.62) * flick
+				tlight.visible = true
+			else:
+				tlight.energy = 0.0
+				tlight.visible = false
 
-static func _ellipse_points(rx: float, ry: float, steps: int = 16) -> PackedVector2Array:
+func _process(dt: float) -> void:
+	torch_time += dt
+	var target_blend := 1.0 if is_moving else 0.0
+	_move_blend = lerpf(_move_blend, target_blend, clampf(dt * 5.2, 0.0, 1.0))
+	if _reaction_timer > 0.0:
+		_reaction_timer = maxf(0.0, _reaction_timer - dt)
+
+	var sign_dir := -1.0 if facing_dir == TravelTypes.Direction.RETURN else 1.0
+	for mid in actor_nodes:
+		var info: Dictionary = actor_nodes[mid]
+		var spr: AnimatedSprite2D = info["sprite"]
+		var ph := float(info["phase"])
+		var slope := float(info.get("slope", 0.0))
+		# Natural gentle vertical stride bob smoothly damped during start/stop transitions
+		var bob := absf(sin(torch_time * (8.5 if is_running else 6.2) * float(info.get("cadence", 1.0)) + ph)) * (2.6 if is_running else 1.6) * _move_blend
+		var react_y := -3.0 * sin((_reaction_timer / 1.6) * PI) if (_reaction_timer > 0.0 and _reaction_kind == "alert") else 0.0
+		spr.position.y = -bob + react_y
+		# Subtle biomechanical slope lean on climbs & 60m stairs (zero sprite stretching!)
+		var target_rot := clampf(slope * 0.15 * sign_dir, -0.055, 0.055) * (0.45 + 0.55 * _move_blend)
+		if _reaction_timer > 0.0 and _reaction_kind == "gust":
+			target_rot += 0.05 * sign_dir
+		spr.rotation = lerpf(spr.rotation, target_rot, clampf(dt * 6.0, 0.0, 1.0))
+
+		if torch_active and int(info["order_idx"]) == 0:
+			var glow: Sprite2D = info["glow"]
+			if glow:
+				glow.modulate.a = 0.46 + 0.12 * sin(torch_time * 7.8 + ph)
+			var tlight: PointLight2D = info.get("torch_light")
+			if tlight != null:
+				var flick := 0.92 + 0.08 * sin(torch_time * 8.4) + 0.04 * sin(torch_time * 19.0)
+				tlight.texture_scale = 4.2
+				tlight.energy = (0.38 + darkness * 0.62) * flick
+
+func _ellipse_points(rx: float, ry: float, segments: int = 16) -> PackedVector2Array:
 	var pts := PackedVector2Array()
-	for i in range(steps):
-		var ang := (float(i) / float(steps)) * TAU
+	for i in range(segments):
+		var ang := float(i) * TAU / float(segments)
 		pts.append(Vector2(cos(ang) * rx, sin(ang) * ry))
 	return pts

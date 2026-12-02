@@ -9,7 +9,8 @@ const ALLOWED_TRAVEL_DM_ACTIONS := [
 	"camp_detour", "rotate_vanguard", "complete_arrival", "set_dice_mode",
 	"push_physical_die", "set_hour", "set_weather", "set_tide", "trigger_event",
 	"resolve_event", "resolve_combat", "trigger_cinematic", "set_rowboat_location",
-	"set_pecio_state", "set_pecio_entry",
+	"set_pecio_state", "set_pecio_entry", "toggle_reduced_effects",
+	"set_reduced_effects", "trigger_lightning", "trigger_micro_event",
 ]
 var table: Node
 var seats := {}

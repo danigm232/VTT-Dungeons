@@ -78,16 +78,25 @@ static func resolve_audio_path(audio_rel: String) -> String:
 	if _cache.has(key):
 		return _cache[key]
 	if is_unified_table():
-		for c in [_RES_SCHEME + "campamentos/assets/audio/" + clean, _RES_SCHEME + "pecio/assets/audio/" + clean, _RES_SCHEME + "assets/audio/" + clean]:
+		for c in [
+			_RES_SCHEME + "campamentos/assets/audio/" + clean,
+			_RES_SCHEME + "campamentos/assets/audio/stormwreck/" + clean,
+			_RES_SCHEME + "pecio/assets/audio/" + clean,
+			_RES_SCHEME + "assets/audio/" + clean,
+			_RES_SCHEME + "assets/audio/stormwreck/" + clean,
+		]:
 			if ResourceLoader.exists(c):
 				_cache[key] = c
 				return c
 	var ext_candidates := [
 		"res://../godot-campamentos/assets/audio/" + clean,
+		"res://../godot-campamentos/assets/audio/stormwreck/" + clean,
 		"res://../godot-pecio/assets/audio/" + clean,
 		"res://../godot-retiro/assets/audio/" + clean,
 		"res://../../campaigns/stormwreck-isle/public/audio/" + clean,
+		"res://../../campaigns/stormwreck-isle/public/audio/stormwreck/" + clean,
 		"res://../campaigns/stormwreck-isle/public/audio/" + clean,
+		"res://../campaigns/stormwreck-isle/public/audio/stormwreck/" + clean,
 	]
 	for c in ext_candidates:
 		var abs := ProjectSettings.globalize_path(c)

@@ -147,6 +147,20 @@ func _build_panel() -> void:
 	for m in ["auto", "low", "rising", "high"]:
 		_btn(mrow, "Marea:" + m, {"action": "set_tide", "value": m})
 
+	var fxrow := _hbox(v)
+	_btn(fxrow, "Efectos reducidos", {"action": "toggle_reduced_effects"})
+	_btn(fxrow, "Relámpago", {"action": "trigger_lightning"})
+	var micro_opt := OptionButton.new()
+	for mid in ["micro_bird_flock", "micro_wind_gust", "micro_sea_creature", "micro_pebble_fall", "micro_shy_critter", "micro_mist_parting", "micro_rainbow"]:
+		micro_opt.add_item(mid)
+	fxrow.add_child(micro_opt)
+	var fire_micro := Button.new()
+	fire_micro.text = "Micro"
+	fire_micro.pressed.connect(func():
+		_send({"action": "trigger_micro_event", "value": micro_opt.get_item_text(micro_opt.selected)})
+	)
+	fxrow.add_child(fire_micro)
+
 	# 5. Encounters & Cinematics
 	_add_sec_label(v, "Encuentros Oficiales, Eventos y Cine")
 	var erow := _hbox(v)

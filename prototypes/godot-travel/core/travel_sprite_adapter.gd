@@ -9,6 +9,7 @@ static var _frames_manifest: Dictionary = {}
 static var _atlas_textures: Dictionary = {}
 static var _sprite_frames_cache: Dictionary = {}
 static var _foot_offset_cache: Dictionary = {}
+static var _seat_pivot_cache: Dictionary = {}
 static var _character_heights: Dictionary = {
 	"cleric": 132.0,
 	"wizard": 142.0,
@@ -184,6 +185,18 @@ static func get_target_visual_height_px(actor_id: String) -> float:
 		return float(_character_heights[actor_id])
 	return float(_character_heights.get(hero, 124.0))
 
+static func seat_pivot(actor_id: String, facing: String) -> Vector2:
+	var folder := "sw-%s-seat-%s" % [_imported_name_for_hero(canonical_hero_key(actor_id)), facing]
+	if not _seat_pivot_cache.has(folder):
+		var dir_path := TravelResourceResolver.resolve_character_dir(folder)
+		var pivot := Vector2(0.5, 0.74)
+		if not dir_path.is_empty():
+			var data = JSON.parse_string(FileAccess.get_file_as_string(dir_path.path_join("../../definitions/animations/" + folder + ".json").simplify_path()))
+			if data is Dictionary and data.get("pivot", []).size() == 2:
+				pivot = Vector2(data.pivot[0], data.pivot[1])
+		_seat_pivot_cache[folder] = pivot
+	return _seat_pivot_cache[folder]
+
 static func compute_uniform_scale_for_sprite(sf: SpriteFrames, anim_name: String, desired_height_px: float) -> float:
 	if sf == null or not sf.has_animation(anim_name) or sf.get_frame_count(anim_name) == 0:
 		return 0.65
@@ -199,17 +212,28 @@ static func compute_foot_offset(sf: SpriteFrames, anim_name: String) -> Vector2:
 	var key := "%d:%s" % [sf.get_instance_id(), anim_name]
 	if _foot_offset_cache.has(key):
 		return _foot_offset_cache[key]
-	var tex := sf.get_frame_texture(anim_name, 0)
-	if tex == null:
+	# Audit ALL frames in the animation cycle to locate the true lowest foot contact row (zero hovering/sinking!)
+	var frame_count := sf.get_frame_count(anim_name)
+	var max_sole_y := 0.0
+	var ref_h := 0.0
+	var sampled := 0
+	for fi in range(mini(frame_count, 8)):
+		var tex := sf.get_frame_texture(anim_name, fi)
+		if tex == null:
+			continue
+		var h := float(tex.get_height())
+		if ref_h <= 0.0:
+			ref_h = h
+		var img := tex.get_image()
+		if img != null and not img.is_empty():
+			var used := img.get_used_rect()
+			if used.size.y > 4:
+				max_sole_y = maxf(max_sole_y, float(used.end.y))
+				sampled += 1
+	if ref_h <= 0.0:
 		return Vector2(0, -76.0)
-	var h := float(tex.get_height())
-	var y_soles := h * 0.96
-	var img := tex.get_image()
-	if img != null and not img.is_empty():
-		var used := img.get_used_rect()
-		if used.size.y > 4:
-			y_soles = float(used.end.y)
-	# With centered=true, texture row h*0.5 sits at local Y=0; shift up so exact boot sole row sits at Y=0.0!
-	var off := Vector2(0.0, -(y_soles - h * 0.5))
+	var y_soles := max_sole_y if sampled > 0 else (ref_h * 0.96)
+	# With centered=true, texture row ref_h*0.5 sits at local Y=0; shift up so exact boot sole row sits at Y=0.0!
+	var off := Vector2(0.0, -(y_soles - ref_h * 0.5))
 	_foot_offset_cache[key] = off
 	return off

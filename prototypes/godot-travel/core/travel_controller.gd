@@ -122,6 +122,12 @@ func _connect_subsystems() -> void:
 		progress.arrived.connect(_on_progress_arrived)
 	if not tide.tide_warning_triggered.is_connected(_on_tide_warning):
 		tide.tide_warning_triggered.connect(_on_tide_warning)
+	if not weather.thunder_triggered.is_connected(_on_thunder_triggered):
+		weather.thunder_triggered.connect(_on_thunder_triggered)
+
+func _on_thunder_triggered(strength: float) -> void:
+	if audio_node != null and audio_node.has_method("play_thunder"):
+		audio_node.play_thunder(strength)
 
 func _auto_boot_default() -> void:
 	if initialized:
@@ -223,10 +229,11 @@ func setup_session(cfg: Dictionary) -> void:
 	var init_anchor := _current_world_anchor()
 	var init_cam_y := environment.get_recommended_camera_y(init_anchor.x)
 	presentation.update_camera(main_camera, 1.0, init_anchor.x, init_cam_y, progress.direction, false, route.transport_mode == TravelTypes.TransportMode.BOAT, weather.get_wave_choppiness())
-	environment.update_visuals(0.016, main_camera.position, progress.current_segment, clock, weather, tide, presentation)
+	var initial_visuals := environment.update_visuals(0.016, main_camera.position, progress.current_segment, clock, weather, tide, presentation)
 
 	if vehicle_node != null and vehicle_node.has_method("configure_for_route"):
 		vehicle_node.call("configure_for_route", route, progress.direction, rules.marching_order, clock)
+		vehicle_node.call("update_vessel", init_anchor, progress.direction, weather, clock, tide, false, 0.0, initial_visuals, _compute_dock_calm_factor())
 	if audio_node != null and audio_node.has_method("sync_segment"):
 		audio_node.call("sync_segment", progress.current_segment, weather, clock)
 	if encounter_ctrl != null and encounter_ctrl.has_method("prepare_route"):
@@ -245,16 +252,38 @@ func _current_world_anchor() -> Vector2:
 	var gy := environment.sample_ground_y(x) if environment != null else TravelEnvironment.PATH_Y
 	return Vector2(x, gy)
 
-func _sync_actor_world_positions(dt: float = 0.016, vis_env: Dictionary = {}) -> void:
+func _sync_actor_world_positions(dt: float = 0.016, vis_env: Dictionary = {}, is_rowing: bool = false) -> void:
 	var anchor := _current_world_anchor()
 	var is_boat := (route != null and route.transport_mode == TravelTypes.TransportMode.BOAT)
 	if party_node:
 		party_node.position = Vector2(anchor.x, 0.0)
 		var is_moving := not progress.paused and not progress.manual_mode and not progress.has_arrived and not presentation.is_cinematic_active()
-		party_node.set_travel_state(progress.direction, is_moving, rules.pace, rules.active_torches > 0, is_boat)
+		party_node.set_travel_state(progress.direction, is_moving, rules.pace, rules.active_torches > 0, is_boat, progress.playback_speed)
 		party_node.layout_formation(environment, anchor.x)
-	if vehicle_node != null and vehicle_node.has_method("update_vessel"):
-		vehicle_node.call("update_vessel", anchor, progress.direction, weather, clock, tide, not progress.paused, dt, vis_env)
+	if vehicle_node != null and vehicle_node.has_method("update_vessel") and not vis_env.is_empty():
+		var dock_calm := _compute_dock_calm_factor()
+		vehicle_node.call("update_vessel", anchor, progress.direction, weather, clock, tide, is_rowing, dt, vis_env, dock_calm)
+
+func _compute_dock_calm_factor() -> float:
+	if route == null or route.transport_mode != TravelTypes.TransportMode.BOAT:
+		return 0.0
+	var dist_origin := progress.outbound_km
+	var dist_dest := maxf(0.0, route.total_km - progress.outbound_km)
+	var min_edge := minf(dist_origin, dist_dest)
+	return clampf(1.0 - (min_edge / 0.35), 0.0, 1.0)
+
+func _check_milestone_cinematics() -> void:
+	if route == null or route.id != "P1" or presentation.is_cinematic_active():
+		return
+	var km := progress.outbound_km
+	if progress.direction == TravelTypes.Direction.OUTBOUND:
+		if km >= 2.72 and km <= 3.18:
+			presentation.trigger_cinematic("cin_forest_clearing")
+		elif km >= 9.65 and km <= 10.20:
+			presentation.trigger_cinematic("cin_pleamar_b1_arrival")
+	else:
+		if km <= 1.15 and km >= 0.20:
+			presentation.trigger_cinematic("cin_retiro_homecoming")
 
 func advance_simulation_minutes(total_minutes: float, obey_pause_events: bool = true, stationary_only: bool = false, stop_on_segment_change: bool = false) -> Dictionary:
 	var summary := {
@@ -346,20 +375,31 @@ func _process(dt: float) -> void:
 		var game_min_delta := (dt * progress.playback_speed * TravelTypes.TIME_COMPRESSION_RATIO) / 60.0
 		if game_min_delta > 0.0:
 			advance_simulation_minutes(game_min_delta, true, false)
+			_check_milestone_cinematics()
 
-	_sync_actor_world_positions(dt, {})
 	var anchor := _current_world_anchor()
 	var is_boat := (route.transport_mode == TravelTypes.TransportMode.BOAT)
 	var is_moving := not progress.paused and not progress.manual_mode and not progress.has_arrived and not presentation.is_cinematic_active() and can_advance
 	var cam_y := environment.get_recommended_camera_y(anchor.x) if environment != null else 450.0
-	presentation.update_camera(main_camera, dt, anchor.x, cam_y, progress.direction, is_moving, is_boat, weather.get_wave_choppiness())
-	var vis := environment.update_visuals(dt, main_camera.position, progress.current_segment, clock, weather, tide, presentation)
+	var seg_id := progress.current_segment.id if progress.current_segment != null else ""
+	var enc_focus_x := encounter_ctrl.get_focus_world_x() if (encounter_ctrl != null and encounter_ctrl.is_active()) else -1.0
+	presentation.update_camera(main_camera, dt, anchor.x, cam_y, progress.direction, is_moving, is_boat, weather.get_wave_choppiness(), seg_id, environment.world_length_px if environment != null else 0.0, enc_focus_x, weather.reduced_effects)
+	var vis := environment.update_visuals(dt, main_camera.position, progress.current_segment, clock, weather, tide, presentation, is_moving)
+	_sync_actor_world_positions(dt, vis, is_moving)
 	if party_node:
-		party_node.apply_environment_visuals(vis["env_tint"], vis["wetness"], vis["darkness"], vis["rim_color"])
-	if vehicle_node != null and vehicle_node.has_method("update_vessel"):
-		vehicle_node.call("update_vessel", anchor, progress.direction, weather, clock, tide, is_moving, dt, vis)
+		var ldir_x := float(vis.get("light_dir_x", 0.0))
+		var party_extras := {
+			"rim_strength": float(vis.get("rim_strength", 0.0)),
+			"light_dir_x": ldir_x,
+			"shadow_skew_x": -ldir_x,
+			"shadow_alpha": 0.44,
+			"storm_flash": float(vis.get("storm_flash", 0.0)),
+		}
+		party_node.apply_environment_visuals(vis["env_tint"], vis["wetness"], vis["darkness"], vis["rim_color"], party_extras)
+	if encounter_ctrl != null and encounter_ctrl.is_active():
+		encounter_ctrl.apply_environment_visuals(vis, environment, clock, weather)
 	if audio_node != null and audio_node.has_method("update_audio"):
-		audio_node.call("update_audio", dt, is_moving, rules.pace, progress.current_segment, weather, clock)
+		audio_node.call("update_audio", dt, is_moving, rules.pace, progress.current_segment, weather, clock, progress.outbound_km, progress.direction, is_boat)
 
 	_emit_accum += dt
 	if _emit_accum >= 0.25:
@@ -371,6 +411,8 @@ func _on_segment_changed(_old_seg: TravelSegment, new_seg: TravelSegment) -> voi
 		return
 	if not new_seg.cinematic_trigger.is_empty():
 		presentation.trigger_cinematic(new_seg.cinematic_trigger)
+	elif new_seg.id == "P1.2" and progress.direction == TravelTypes.Direction.OUTBOUND:
+		presentation.trigger_cinematic("cin_forest_entry")
 	if audio_node != null and audio_node.has_method("sync_segment"):
 		audio_node.call("sync_segment", new_seg, weather, clock)
 	emit_snapshot()
@@ -670,6 +712,21 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 				environment.build_scenery_for_route(route, PX_PER_KM, persistence)
 		"set_pecio_entry":
 			persistence.pecio_state["entry_choice"] = String(cmd.get("value", "c1_shrouds"))
+		"toggle_reduced_effects":
+			weather.set_reduced_effects(not weather.reduced_effects)
+		"set_reduced_effects":
+			weather.set_reduced_effects(bool(cmd.get("value", false)))
+		"trigger_lightning":
+			weather.trigger_lightning_now(1.0)
+		"trigger_micro_event":
+			if environment != null and environment.living_world != null:
+				environment.living_world.trigger_micro_event(
+					String(cmd.get("value", "micro_bird_flock")),
+					main_camera.position if main_camera else _current_world_anchor(),
+					progress.current_segment,
+					weather,
+					route != null and route.transport_mode == TravelTypes.TransportMode.BOAT
+				)
 		_:
 			return {"ok": false, "reason": "unknown_action"}
 	emit_snapshot()
