@@ -109,7 +109,10 @@ var atmo_mat: ShaderMaterial
 var foliage_mat: ShaderMaterial
 var reflection_mat: ShaderMaterial
 var terrain_shader: Shader = null
+var tidal_walkway_shader: Shader = null
 var _terrain_mats: Array[ShaderMaterial] = []
+var _tidal_walkway_mats: Array[ShaderMaterial] = []
+var _emissive_overlays: Array[Dictionary] = []
 
 var clouds_high_container: Node2D
 var clouds_mid_container: Node2D
@@ -316,6 +319,17 @@ func _load_art_v3(name: String) -> Texture2D:
 		return tex
 	return _load_art(name)
 
+func _load_art_v4(name: String) -> Texture2D:
+	var key := "v4:" + name
+	if _textures.has(key):
+		return _textures[key]
+	var p := TravelResourceResolver.resolve_travel_asset("assets/art/v4_3d2d/" + name)
+	var tex := TravelResourceResolver.load_image_texture_safe(p, true, false)
+	if tex != null:
+		_textures[key] = tex
+		return tex
+	return _load_art_v3(name)
+
 func _load_shader(name: String) -> Shader:
 	var p := TravelResourceResolver.resolve_travel_asset("shaders/" + name)
 	if ResourceLoader.exists(p):
@@ -363,6 +377,7 @@ func _build_layers() -> void:
 	reflection_mat = ShaderMaterial.new()
 	reflection_mat.shader = _load_shader("travel_water_reflection.gdshader")
 	terrain_shader = _load_shader("travel_terrain_2d.gdshader")
+	tidal_walkway_shader = _load_shader("travel_tidal_walkway.gdshader")
 
 	# Sky backdrop: bottom aligns strictly to horizon_y + 8 so UV.y = 0..1 matches zenith..horizon
 	sky_rect = ColorRect.new()
@@ -853,6 +868,7 @@ func sample_local_warm_light(world_x: float, darkness: float = -1.0, fog_density
 func clear_route_props() -> void:
 	for container in [mid_landscape_container, cliffs_trees_container, walk_path_container, props_container, foreground_container, wildlife_container]:
 		for ch in container.get_children():
+			container.remove_child(ch)
 			ch.queue_free()
 	_wildlife_items.clear()
 	_lantern_halos.clear()
@@ -861,6 +877,8 @@ func clear_route_props() -> void:
 	_shade_zones.clear()
 	_trail_shadows.clear()
 	_terrain_mats.clear()
+	_tidal_walkway_mats.clear()
+	_emissive_overlays.clear()
 	if living_world != null:
 		living_world.clear_all()
 
@@ -1040,6 +1058,49 @@ func _spawn_v3_grounded(parent: Node2D, tex_name: String, world_x: float, anchor
 	parent.add_child(sp)
 	return sp
 
+func _spawn_v4_grounded(parent: Node2D, tex_name: String, world_x: float, anchor_y: float, sink_frac: float = 0.08, sc: Vector2 = Vector2.ONE, z_idx: int = 0, mat: Material = null, flip_h: bool = false, tint: Color = Color.WHITE, emissive_name: String = "", emissive_kind: String = "warm_building") -> Sprite2D:
+	var tex := _load_art_v4(tex_name)
+	if tex == null:
+		return null
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sp.centered = true
+	sp.flip_h = flip_h
+	var parallax_parent := parent.get_parent() as Parallax2D
+	var sx := parallax_parent.scroll_scale.x if parallax_parent != null else 1.0
+	sp.offset = Vector2(0.0, -float(tex.get_height()) * (0.5 - sink_frac))
+	sp.position = Vector2(world_x * sx + (VIEWPORT_W * 0.5) * (1.0 - sx), anchor_y)
+	sp.scale = sc
+	sp.z_index = z_idx
+	sp.modulate = tint
+	if mat != null:
+		sp.material = mat
+	parent.add_child(sp)
+
+	if not emissive_name.is_empty():
+		var etex := _load_art_v4(emissive_name)
+		if etex != null:
+			var esp := Sprite2D.new()
+			esp.name = "EmissiveOverlay"
+			esp.texture = etex
+			esp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			esp.centered = true
+			esp.flip_h = flip_h
+			esp.offset = sp.offset
+			esp.z_index = 1
+			var add_mat := CanvasItemMaterial.new()
+			add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			esp.material = add_mat
+			esp.modulate = Color(1.0, 1.0, 1.0, 0.0)
+			sp.add_child(esp)
+			_emissive_overlays.append({
+				"node": esp,
+				"kind": emissive_kind,
+				"phase": fposmod(world_x * 0.013, TAU),
+			})
+	return sp
+
 func _spawn_prop(parent: Node2D, tex_name: String, pos: Vector2, sc: Vector2, z_idx: int, mat: Material = null) -> Sprite2D:
 	var tex := _load_art(tex_name)
 	if tex == null:
@@ -1156,31 +1217,55 @@ func _spawn_camp_cluster(parent: Node2D, world_x: float, ground_y: float, sc: fl
 	return sp
 
 # ==============================================================================
-# BOAT ROUTES SEA BASE
+# BOAT ROUTES SEA BASE (RETIRO MARITIME 3D->2D SANCTUARY + 3D PIER)
 # ==============================================================================
 func _build_continuous_boat_harbor_and_sea(route: TravelRoute, px_per_km: float) -> void:
-	var pier := _spawn_v3_grounded(props_container, "v3_retiro_pier.png", 170.0, 698.0, 0.14, Vector2(0.84, 0.84), 4)
+	# Real 3D->2D Retiro del Dragón wooden pier (separated foreground parallax plane, never flipped!)
+	var pier := _spawn_v4_grounded(props_container, "v4_retiro_pier_3d.png", 172.0, 682.0, 0.14, Vector2(0.76, 0.76), 4)
 	if pier:
 		pier.name = "RetiroPierOrigin"
 		var pier_halo := Sprite2D.new()
 		pier_halo.texture = _get_warm_halo_tex()
-		pier_halo.position = Vector2(198.0, -195.0)
-		pier_halo.scale = Vector2(1.8, 1.8)
+		pier_halo.position = Vector2(-152.0, -76.0)
+		pier_halo.scale = Vector2(1.75, 1.75)
 		pier_halo.modulate.a = 0.0
 		pier.add_child(pier_halo)
 		_lantern_halos.append(pier_halo)
-		_attach_point_light(pier, Vector2(198.0, -195.0), Color("#ffae4a"), 3.8, "lantern", 1.10, 320.0, 260.0, false)
-	# Iconic Retiro sanctuary perched on coastal volcanic cliffs behind the harbor
-	_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", 150.0, 560.0, 0.10, Vector2(0.90, 0.84), -19, null, false, Color(0.92, 0.94, 0.96))
-	_spawn_v3_grounded(cliffs_trees_container, "v3_retiro_monastery.png", 260.0, 512.0, 0.12, Vector2(0.68, 0.68), -16, null, false, Color(0.96, 0.97, 0.99))
-	_spawn_v3_grounded(cliffs_trees_container, "v3_pine_windbent.png", 520.0, 524.0, 0.06, Vector2(0.58, 0.58), -17, foliage_mat, false, Color(0.90, 0.94, 0.96))
+		_attach_point_light(pier, Vector2(-152.0, -76.0), Color("#ffae4a"), 3.8, "lantern", 1.15, 220.0, 280.0, false)
+
+	# Real 3D->2D Retiro del Dragón sanctuary complex perched above Z1 harbor (A5 Temple + Bridge + A1/A3/A4 + A2 Winch House!)
+	var retiro_sea := _spawn_v4_grounded(
+		cliffs_trees_container,
+		"v4_retiro_maritime.png",
+		360.0,
+		594.0,
+		0.08,
+		Vector2(0.84, 0.84),
+		-16,
+		null,
+		false,
+		Color(0.97, 0.98, 1.0),
+		"v4_retiro_maritime_emissive.png",
+		"warm_building"
+	)
+	if retiro_sea:
+		retiro_sea.name = "RetiroMaritimeSanctuary"
+		# Organic basalt cliff shoulders & coastal pines BEHIND Retiro's left/right outer flanks (A5 Temple & A2 Winch House 100% visible!)
+		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", -265.0, 616.0, 0.08, Vector2(0.84, 0.78), -19, null, false, Color(0.88, 0.92, 0.95))
+		_spawn_v3_grounded(cliffs_trees_container, "v3_pine_sweeping.png", -230.0, 502.0, 0.06, Vector2(0.58, 0.56), -18, foliage_mat, false, Color(0.88, 0.93, 0.96))
+		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", 995.0, 614.0, 0.08, Vector2(0.76, 0.72), -19, null, true, Color(0.88, 0.92, 0.95))
+		_spawn_v3_grounded(cliffs_trees_container, "v3_flora_boulders.png", 80.0, 636.0, 0.16, Vector2(0.62, 0.40), -13, null, false, Color(0.84, 0.88, 0.92))
+		_spawn_v3_grounded(cliffs_trees_container, "v3_flora_boulders.png", 460.0, 638.0, 0.16, Vector2(0.64, 0.38), -13, null, true, Color(0.84, 0.88, 0.92))
+		_spawn_v3_grounded(cliffs_trees_container, "v3_flora_boulders.png", 815.0, 636.0, 0.16, Vector2(0.60, 0.38), -13, null, false, Color(0.84, 0.88, 0.92))
+		_attach_point_light(retiro_sea, Vector2(-24.0, -145.0), Color("#ffaa48"), 5.6, "campfire", 0.92, 360.0, 380.0, false)
+	_spawn_v3_grounded(cliffs_trees_container, "v3_pine_windbent.png", 1050.0, 534.0, 0.06, Vector2(0.58, 0.58), -18, foliage_mat, false, Color(0.90, 0.94, 0.96))
 
 	var sea_span := int(route.total_km * px_per_km)
-	for wx in range(360, sea_span - 240, 380):
-		if route.id == "R1" and wx > sea_span * 0.35 and (wx / 380) % 2 == 0:
+	for wx in range(360, sea_span - 240, 340):
+		if route.id == "R1" and wx > sea_span * 0.24 and (wx / 340) % 2 == 0:
 			var d := _spawn_prop(props_container, "wreck_debris_a.png", Vector2(float(wx), 668.0 + float((wx % 3) * 8)), Vector2(1.12, 1.12), 6)
 			if d:
-				d.modulate.a = 0.86
+				d.modulate.a = 0.88
 
 # ==============================================================================
 # CURATED ROUTE & SEGMENT COMPOSITIONS (ZERO MONOTONOUS CLONES!)
@@ -1294,9 +1379,28 @@ func _populate_p1_3_pilot(x0: float, x1: float) -> void:
 # ------------------------------------------------------------------------------
 func _populate_p1_1(x0: float, x1: float) -> void:
 	var px := active_px_per_km
-	# Recognizable Retiro del Dragón cloister & A5 cliffside temple perched behind departing party!
-	_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", 0.06 * px, sample_ground_y(0.06 * px) + 46.0, 0.06, Vector2(0.92, 0.82), -20)
-	_spawn_v3_grounded(cliffs_trees_container, "v3_retiro_monastery.png", 0.28 * px, sample_ground_y(0.28 * px) + 12.0, 0.08, Vector2(0.94, 0.94), -14)
+	# Real 3D->2D Retiro del Dragón (A5 Parthenon Temple + arched bridge + excavated A1/A3/A4 cliff cloister + A2 Winch House!)
+	var retiro_land := _spawn_v4_grounded(
+		cliffs_trees_container,
+		"v4_retiro_terrestrial.png",
+		0.22 * px,
+		sample_ground_y(0.22 * px) + 34.0,
+		0.08,
+		Vector2(0.88, 0.88),
+		-14,
+		null,
+		false,
+		Color(0.98, 0.98, 1.0),
+		"v4_retiro_terrestrial_emissive.png",
+		"warm_building"
+	)
+	if retiro_land:
+		retiro_land.name = "RetiroTerrestrialSanctuary"
+		# Organic rocky headland & windswept pine BEHIND Retiro's outer edges (A5 Temple & A2 Winch House 100% visible!)
+		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", -0.48 * px, sample_ground_y(0.0) + 54.0, 0.08, Vector2(0.86, 0.80), -19, null, false, Color(0.88, 0.92, 0.95))
+		_spawn_v3_grounded(cliffs_trees_container, "v3_pine_sweeping.png", -0.44 * px, sample_ground_y(0.0) - 46.0, 0.06, Vector2(0.64, 0.62), -18, foliage_mat, false, Color(0.88, 0.93, 0.96))
+		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", 0.92 * px, sample_ground_y(0.92 * px) + 52.0, 0.08, Vector2(0.76, 0.72), -19, null, true, Color(0.88, 0.92, 0.95))
+		_attach_point_light(retiro_land, Vector2(28.0, -140.0), Color("#ffad48"), 5.2, "campfire", 0.95, 0.22 * px, 380.0, false)
 	_spawn_v3_grounded(walk_path_container, "v3_stone_wall.png", 0.22 * px, sample_ground_y(0.22 * px) - 24.0, 0.14, Vector2(0.46, 0.44), -3)
 	_spawn_v3_grounded(walk_path_container, "v3_stone_wall.png", 0.46 * px, sample_ground_y(0.46 * px) - 22.0, 0.14, Vector2(0.45, 0.43), -3, null, true)
 	_spawn_trail_lantern(props_container, 0.35 * px, sample_ground_y(0.35 * px) - 20.0, 0.50, -2)
@@ -1411,16 +1515,30 @@ func _populate_p1_4(x0: float, x1: float) -> void:
 	for km_f in [8.14, 8.70, 9.08, 9.54, 9.80]:
 		_place_grounded_flora(km_f * px, "v3_flora_fern.png", 0.34, -2, int(round(km_f * 10)) % 2 == 0, -12.0)
 
-	# Offshore sea stacks rising as the party descends toward sea level
-	_spawn_v3_grounded(mid_landscape_container, "v3_cliff_seastack.png", 8.45 * px, 565.0, 0.08, Vector2(0.54, 0.52), -40, null, false, Color(0.72, 0.80, 0.88, 0.84))
-	_spawn_v3_grounded(mid_landscape_container, "v3_cliff_arch.png",     9.35 * px, 610.0, 0.08, Vector2(0.60, 0.54), -38, null, true,  Color(0.70, 0.80, 0.88, 0.84))
+	# Offshore vegetated coastal sea islets matching Cuevas de Pleamar - Dia Grid reference!
+	_spawn_v4_grounded(mid_landscape_container, "v4_pleamar_islet.png", 8.55 * px, 588.0, 0.10, Vector2(0.54, 0.52), -40, null, false, Color(0.80, 0.87, 0.92, 0.92))
+	_spawn_v4_grounded(mid_landscape_container, "v4_pleamar_islet.png", 9.48 * px, 636.0, 0.10, Vector2(0.62, 0.58), -38, null, true,  Color(0.84, 0.90, 0.94, 0.94))
 
-	# Destination focal landmark: Wet basalt cliff mouth & glowing Pleamar B1 sea cavern (visible right ahead at km 9.6!)
-	var b1_x := 10.02 * px
+	# Destination focal landmark: Unified Cuevas de Pleamar B1 Coastal Headland (identical across P1.4, P2.4 & P3.4!)
+	var b1_x := 10.04 * px
 	var b1_gy := sample_ground_y(b1_x)
-	var b1_cave := _spawn_v3_grounded(props_container, "v3_pleamar_b1_cave.png", b1_x, b1_gy + 28.0, 0.10, Vector2(1.06, 1.06), -2)
+	var b1_cave := _spawn_v4_grounded(
+		props_container,
+		"v4_pleamar_b1_headland.png",
+		b1_x,
+		b1_gy + 36.0,
+		0.10,
+		Vector2(0.86, 0.86),
+		-2,
+		null,
+		false,
+		Color.WHITE,
+		"v4_pleamar_b1_emissive.png",
+		"biolum"
+	)
 	if b1_cave != null:
-		_attach_point_light(b1_cave, Vector2(0.0, -78.0), Color("#46f2de"), 3.6, "biolum", 0.95, b1_x, 0.0, false)
+		b1_cave.name = "PleamarB1Headland"
+		_attach_point_light(b1_cave, Vector2(0.0, -96.0), Color("#46f2de"), 3.8, "biolum", 0.95, b1_x, 0.0, false)
 	_spawn_dragon_signpost(props_container, 9.72 * px, sample_ground_y(9.72 * px) - 14.0, "Cuevas de\nPleamar · B1", 0.68, -2)
 	# Deep carved basalt stair walls cast subtle cool shade over the descent
 	_shade_zones.append({"x": 8.65 * px, "half_w": 520.0, "strength": 0.42})
@@ -1442,7 +1560,23 @@ func _populate_p2_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 		_spawn_v3_grounded(cliffs_trees_container, tex, cx, sample_ground_y(cx) + 20.0, 0.06, Vector2(0.84, 0.78), -18, null, i == 1)
 
 	if seg.id == "P2.1":
-		_spawn_v3_grounded(cliffs_trees_container, "v3_retiro_monastery.png", 0.30 * px, sample_ground_y(0.30 * px) - 24.0, 0.08, Vector2(0.84, 0.84), -14)
+		# Real 3D->2D Retiro del Dragón rising high on the coastal headland above the descending cove path!
+		var retiro_p2 := _spawn_v4_grounded(
+			cliffs_trees_container,
+			"v4_retiro_terrestrial.png",
+			0.26 * px,
+			sample_ground_y(0.26 * px) - 6.0,
+			0.08,
+			Vector2(0.82, 0.82),
+			-14,
+			null,
+			false,
+			Color(0.97, 0.98, 1.0),
+			"v4_retiro_terrestrial_emissive.png",
+			"warm_building"
+		)
+		if retiro_p2:
+			retiro_p2.name = "RetiroTerrestrialSanctuary"
 		_spawn_v3_grounded(walk_path_container, "v3_stone_wall.png", 0.44 * px, sample_ground_y(0.44 * px) - 18.0, 0.14, Vector2(0.44, 0.42), -3)
 		_spawn_dragon_signpost(props_container, 0.82 * px, sample_ground_y(0.82 * px) - 16.0, "Calas Bajas\nMarea 6h", 0.70, -2)
 		_place_grounded_tree(1.06 * px, "v3_pine_sweeping.png", 0.82, -12, false, -26.0)
@@ -1452,18 +1586,79 @@ func _populate_p2_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 		_spawn_camp_cluster(props_container, camp_x, sample_ground_y(camp_x) - 12.0, 0.66, -2)
 		_spawn_dragon_signpost(props_container, 2.70 * px, sample_ground_y(2.70 * px) - 16.0, "Refugio\nCostero", 0.66, -2)
 	elif seg.id == "P2.3":
+		# Shared persistent Aguas Termales (`loc_hot_springs`): dark volcanic back cliff + sweeping open crescent lagoon!
 		var hs_x := 6.18 * px
-		var hs_pool := _spawn_v3_grounded(props_container, "v3_hot_springs_pool.png", hs_x, sample_ground_y(hs_x) + 12.0, 0.16, Vector2(0.96, 0.92), -2)
+		var hs_gy := sample_ground_y(hs_x)
+		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", hs_x - 240.0, hs_gy - 18.0, 0.06, Vector2(0.92, 0.86), -18, null, false, Color(0.86, 0.90, 0.92))
+		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_stepped.png",  hs_x + 220.0, hs_gy - 14.0, 0.06, Vector2(0.90, 0.84), -18, null, true,  Color(0.86, 0.90, 0.92))
+		var hs_pool := _spawn_v4_grounded(
+			props_container,
+			"v4_hot_springs_cove.png",
+			hs_x,
+			hs_gy + 34.0,
+			0.14,
+			Vector2(0.76, 0.72),
+			-2,
+			null,
+			false,
+			Color.WHITE,
+			"v4_hot_springs_emissive.png",
+			"geothermal"
+		)
 		if hs_pool != null:
-			_attach_point_light(hs_pool, Vector2(0.0, -42.0), Color("#4af0dc"), 3.4, "biolum", 0.92, hs_x, 0.0, false)
-		_spawn_dragon_signpost(props_container, 5.74 * px, sample_ground_y(5.74 * px) - 16.0, "Aguas\nTermales", 0.66, -2)
-		_place_grounded_flora(hs_x - 240.0, "v3_flora_seagrass.png", 0.38, -2, false, -10.0)
-		_place_grounded_flora(hs_x + 260.0, "v3_flora_fern.png", 0.40, -2, true, -10.0)
+			hs_pool.name = "HotSpringsSharedCove"
+			_attach_point_light(hs_pool, Vector2(0.0, -72.0), Color("#46f2de"), 3.8, "biolum", 0.92, hs_x, 0.0, false)
+		_spawn_dragon_signpost(props_container, 5.64 * px, sample_ground_y(5.64 * px) - 16.0, "Aguas\nTermales", 0.66, -2)
+		_place_grounded_flora(hs_x - 360.0, "v3_flora_seagrass.png", 0.36, -2, false, -10.0)
+		_place_grounded_flora(hs_x + 380.0, "v3_flora_fern.png", 0.38, -2, true, -10.0)
 	elif seg.id == "P2.4":
-		var b1_x := 10.12 * px
-		var b1_p2 := _spawn_v3_grounded(props_container, "v3_pleamar_b1_cave.png", b1_x, sample_ground_y(b1_x) + 22.0, 0.10, Vector2(1.10, 1.10), -2)
+		# Offshore vegetated coastal sea islets + REAL submerged coastal basalt tidal walkway -> Unified Pleamar B1!
+		_spawn_v4_grounded(mid_landscape_container, "v4_pleamar_islet.png", 8.62 * px, 598.0, 0.10, Vector2(0.56, 0.54), -40, null, false, Color(0.80, 0.88, 0.93, 0.92))
+		_spawn_v4_grounded(mid_landscape_container, "v4_pleamar_islet.png", 9.52 * px, 616.0, 0.10, Vector2(0.62, 0.58), -38, null, true,  Color(0.84, 0.91, 0.95, 0.94))
+
+		# Real navigable coastal basalt stepping causeway with dynamic tide-submersion shader!
+		var walkway_kms: Array[float] = [8.76, 9.22, 9.68]
+		for wi in range(walkway_kms.size()):
+			var wkx := walkway_kms[wi] * px
+			var wk_gy := sample_ground_y(wkx)
+			var wmat: ShaderMaterial = null
+			if tidal_walkway_shader != null:
+				wmat = ShaderMaterial.new()
+				wmat.shader = tidal_walkway_shader
+				wmat.set_shader_parameter("tide_height", 0.12)
+				_tidal_walkway_mats.append(wmat)
+			var wk_sp := _spawn_v4_grounded(
+				walk_path_container,
+				"v4_pleamar_tidal_walkway.png",
+				wkx,
+				wk_gy + 34.0,
+				0.22,
+				Vector2(0.86, 0.78),
+				2,
+				wmat,
+				wi % 2 == 1
+			)
+			if wk_sp != null:
+				wk_sp.name = "PleamarTidalWalkway_%d" % wi
+
+		var b1_x := 10.14 * px
+		var b1_p2 := _spawn_v4_grounded(
+			props_container,
+			"v4_pleamar_b1_headland.png",
+			b1_x,
+			sample_ground_y(b1_x) + 32.0,
+			0.10,
+			Vector2(0.88, 0.88),
+			-2,
+			null,
+			false,
+			Color.WHITE,
+			"v4_pleamar_b1_emissive.png",
+			"biolum"
+		)
 		if b1_p2 != null:
-			_attach_point_light(b1_p2, Vector2(0.0, -78.0), Color("#46f2de"), 3.6, "biolum", 0.95, b1_x, 0.0, false)
+			b1_p2.name = "PleamarB1Headland"
+			_attach_point_light(b1_p2, Vector2(0.0, -96.0), Color("#46f2de"), 3.8, "biolum", 0.95, b1_x, 0.0, false)
 		_spawn_trail_lantern(props_container, 9.66 * px, sample_ground_y(9.66 * px) - 14.0, 0.48, -2)
 
 	for km_f in [0.22, 0.48, 0.78]:
@@ -1476,42 +1671,104 @@ func _populate_p2_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 func _populate_p3_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 	var coast_tint := Color(0.80, 0.86, 0.92, 0.92)
 	var p3_cliffs: Array[String] = ["v3_cliff_buttress.png", "v3_cliff_seastack.png", "v3_cliff_arch.png"]
-	for i in range(3):
-		var cx := lerpf(x0 + 220.0, x1 - 220.0, float(i) / 2.2)
-		var tex: String = p3_cliffs[i % 3]
-		_spawn_v3_grounded(mid_landscape_container, tex, cx, 505.0 + float((i % 2) * 16), 0.08, Vector2(0.76, 0.72), -38, null, i == 1, coast_tint)
-		if i % 2 == 0:
-			_spawn_v3_grounded(mid_landscape_container, "v3_pine_windbent.png", cx + 32.0, 405.0, 0.06, Vector2(0.46, 0.46), -36, foliage_mat, false, coast_tint)
+	# Skip P3.1 mid-landscape cliffs directly behind Retiro harbor so Retiro silhouettes cleanly against sky!
+	if seg.id != "P3.1":
+		for i in range(3):
+			var cx := lerpf(x0 + 220.0, x1 - 220.0, float(i) / 2.2)
+			var tex: String = p3_cliffs[i % 3]
+			_spawn_v3_grounded(mid_landscape_container, tex, cx, 505.0 + float((i % 2) * 16), 0.08, Vector2(0.76, 0.72), -38, null, i == 1, coast_tint)
+			if i % 2 == 0:
+				_spawn_v3_grounded(mid_landscape_container, "v3_pine_windbent.png", cx + 32.0, 405.0, 0.06, Vector2(0.46, 0.46), -36, foliage_mat, false, coast_tint)
 
 	if seg.shared_location_id == TravelTypes.SHARED_HOT_SPRINGS_ID:
-		var hs_p3 := _spawn_v3_grounded(props_container, "v3_hot_springs_pool.png", lerpf(x0, x1, 0.54), 592.0, 0.16, Vector2(0.78, 0.74), -2)
+		# Exact same shared `loc_hot_springs` open crescent lagoon seen from the sea!
+		var hs_x := lerpf(x0, x1, 0.54)
+		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", hs_x - 210.0, 560.0, 0.06, Vector2(0.84, 0.78), -18, null, false, Color(0.86, 0.90, 0.93))
+		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_stepped.png",  hs_x + 210.0, 562.0, 0.06, Vector2(0.82, 0.76), -18, null, true,  Color(0.86, 0.90, 0.93))
+		var hs_p3 := _spawn_v4_grounded(
+			props_container,
+			"v4_hot_springs_cove.png",
+			hs_x,
+			640.0,
+			0.14,
+			Vector2(0.68, 0.64),
+			-2,
+			null,
+			false,
+			Color.WHITE,
+			"v4_hot_springs_emissive.png",
+			"geothermal"
+		)
 		if hs_p3 != null:
-			_attach_point_light(hs_p3, Vector2(0.0, -34.0), Color("#4af0dc"), 3.0, "biolum", 0.85, lerpf(x0, x1, 0.54), 0.0, false)
+			hs_p3.name = "HotSpringsSharedCove"
+			_attach_point_light(hs_p3, Vector2(0.0, -64.0), Color("#46f2de"), 3.4, "biolum", 0.88, hs_x, 0.0, false)
 	if seg.id == "P3.4":
-		var b1_p3 := _spawn_v3_grounded(props_container, "v3_pleamar_b1_cave.png", x1 - 230.0, 626.0, 0.12, Vector2(1.12, 1.12), -2)
+		# Offshore vegetated rocky islets + exact same unified Cuevas de Pleamar B1 sea entrance!
+		_spawn_v4_grounded(mid_landscape_container, "v4_pleamar_islet.png", lerpf(x0, x1, 0.30), 564.0, 0.10, Vector2(0.56, 0.54), -38, null, false, Color(0.82, 0.89, 0.94, 0.92))
+		_spawn_v4_grounded(mid_landscape_container, "v4_pleamar_islet.png", lerpf(x0, x1, 0.62), 578.0, 0.10, Vector2(0.60, 0.58), -36, null, true,  Color(0.86, 0.91, 0.95, 0.94))
+		var b1_p3 := _spawn_v4_grounded(
+			props_container,
+			"v4_pleamar_b1_headland.png",
+			x1 - 240.0,
+			656.0,
+			0.12,
+			Vector2(0.92, 0.92),
+			-2,
+			null,
+			false,
+			Color.WHITE,
+			"v4_pleamar_b1_emissive.png",
+			"biolum"
+		)
 		if b1_p3 != null:
-			_attach_point_light(b1_p3, Vector2(0.0, -76.0), Color("#46f2de"), 3.6, "biolum", 0.95, x1 - 230.0, 0.0, false)
+			b1_p3.name = "PleamarB1Headland"
+			_attach_point_light(b1_p3, Vector2(0.0, -96.0), Color("#46f2de"), 3.8, "biolum", 0.95, x1 - 240.0, 0.0, false)
 
 # ------------------------------------------------------------------------------
 # R1 — TRAVESÍA MARINA NORTE AL PECIO DEL ROSA DE LOS VIENTOS (km 0.0 .. 4.0)
+# Progressive 3D->2D cinematic approach: Retiro Harbor -> Floating Debris & Distant Reefs ->
+# Outer Clyssavar Spine & Spires -> Pixel-Exact Stacked 3D Pecio + Dragon Bones + Basalt Reefs!
 # ------------------------------------------------------------------------------
 func _populate_r1_segment(seg: TravelSegment, x0: float, x1: float, persistence: TravelPersistence) -> void:
-	var mist_tint := Color(0.72, 0.79, 0.85, 0.84)
-	if seg.id in ["R1.1", "R1.2"]:
-		_spawn_v3_grounded(mid_landscape_container, "v3_cliff_seastack.png", lerpf(x0, x1, 0.55), 486.0, 0.08, Vector2(0.58, 0.54), -40, null, false, mist_tint)
-	if seg.id == "R1.3":
-		_spawn_v3_grounded(props_container, "v3_dragon_bones_reef.png", lerpf(x0, x1, 0.62), 626.0, 0.14, Vector2(1.04, 1.00), 4)
-	if seg.id == "R1.4":
+	var mist_tint := Color(0.76, 0.83, 0.89, 0.88)
+	if seg.id == "R1.1":
+		_spawn_v3_grounded(mid_landscape_container, "v3_cliff_seastack.png", lerpf(x0, x1, 0.68), 488.0, 0.08, Vector2(0.54, 0.50), -40, null, false, mist_tint)
+	elif seg.id == "R1.2":
+		# Northern volcanic sea stacks & first distant hint of the wreck reef field!
+		_spawn_v3_grounded(mid_landscape_container, "v3_cliff_seastack.png", lerpf(x0, x1, 0.36), 484.0, 0.08, Vector2(0.58, 0.54), -40, null, false, mist_tint)
+		_spawn_v4_grounded(mid_landscape_container, "v4_pecio_reefs.png", lerpf(x0, x1, 0.78), 516.0, 0.12, Vector2(0.42, 0.42), -36, null, false, Color(0.72, 0.79, 0.86, 0.78))
+	elif seg.id == "R1.3":
+		# Real 3D->2D outer spine & skeletal spires of Clyssavar emerging among basalt shoals (cleanly clear of R1.4!)
+		_spawn_v4_grounded(mid_landscape_container, "v4_pecio_reefs.png", lerpf(x0, x1, 0.26), 558.0, 0.12, Vector2(0.62, 0.60), -34, null, false, Color(0.84, 0.88, 0.92, 0.90))
+		var app_bones := _spawn_v4_grounded(props_container, "v4_pecio_approach_bones.png", lerpf(x0, x1, 0.14), 638.0, 0.14, Vector2(0.78, 0.78), 4, null, false, Color.WHITE)
+		if app_bones != null:
+			app_bones.name = "PecioApproachDragonBones"
+	elif seg.id == "R1.4":
+		# Pixel-exact stacked real 3D->2D Pecio composition (all 3 sprites share 1160x323 union rect!)
 		var n_state := String(persistence.pecio_state.get("narrative_state", "undiscovered"))
+		var wx := x1 - 310.0
+		var wy := 668.0
+		var wsc := Vector2(1.02, 1.02)
+
+		# 1) Volcanic basalt reefs ALWAYS persist at the site
+		var reefs := _spawn_v4_grounded(props_container, "v4_pecio_reefs.png", wx, wy, 0.16, wsc, 2, null, false, Color.WHITE)
+		if reefs != null:
+			reefs.name = "PecioReefsSprite"
+
+		# 2) The Compass Rose ship (or exact same-ship Curse-Broken Mist variant; vanished ONLY on vanished_forever!)
 		if n_state != "vanished_forever":
-			var wreck_tex_name := "v3_compass_rose_ghost.png" if n_state == "curse_broken_mist" else "v3_compass_rose_wreck.png"
-			var wx := x1 - 210.0
-			var wreck := _spawn_v3_grounded(props_container, wreck_tex_name, wx, 646.0, 0.16, Vector2(1.18, 1.18), 5)
-			if wreck:
+			var wreck_tex_name := "v4_pecio_ship_ghost.png" if n_state == "curse_broken_mist" else "v4_pecio_ship.png"
+			var refl := _spawn_v4_grounded(props_container, wreck_tex_name, wx, wy + 124.0, 0.16, Vector2(wsc.x, -wsc.y * 0.44), 1, reflection_mat, false, Color(1.0, 1.0, 1.0, 0.34))
+			if refl != null:
+				refl.name = "CompassRoseWreckReflection"
+			var wreck := _spawn_v4_grounded(props_container, wreck_tex_name, wx, wy, 0.16, wsc, 5, null, false, Color.WHITE)
+			if wreck != null:
 				wreck.name = "CompassRoseWreckSprite"
-			var refl := _spawn_v3_grounded(props_container, wreck_tex_name, wx, 774.0, 0.16, Vector2(1.18, -0.46), 1, reflection_mat)
-			if refl:
-				refl.modulate.a = 0.36
+
+		# 3) Clyssavar's giant gold dragon skeleton (skull SW reef, spine W, ribs cradling stern/bow) ALWAYS persists!
+		var bones := _spawn_v4_grounded(props_container, "v4_pecio_bones.png", wx, wy, 0.16, wsc, 7, null, false, Color.WHITE)
+		if bones != null:
+			bones.name = "PecioDragonBonesSprite"
 
 func _place_grounded_tree(world_x: float, tex_name: String, sc: float, z_idx: int, flip_h: bool = false, y_bias: float = -24.0) -> Sprite2D:
 	var gy := sample_ground_y(world_x) + y_bias
@@ -1841,6 +2098,42 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 			tmat.set_shader_parameter("puddle_sky_color", hor)
 			tmat.set_shader_parameter("storm_flash", flash)
 
+	# Update P2.4 dynamic submerged tidal basalt walkway shader (exposed stone -> foaming submerged causeway!)
+	var chop := weather.get_wave_choppiness() + (0.22 if seg and seg.tidal_risk else 0.0)
+	for wmat in _tidal_walkway_mats:
+		if wmat != null:
+			wmat.set_shader_parameter("tide_height", tide.water_height_norm)
+			wmat.set_shader_parameter("choppiness", chop)
+			wmat.set_shader_parameter("water_shallow_color", ws)
+			wmat.set_shader_parameter("water_deep_color", wd)
+			wmat.set_shader_parameter("sky_reflect_color", hor)
+			wmat.set_shader_parameter("darkness", darkness)
+			wmat.set_shader_parameter("storm_flash", flash)
+
+	# Dynamic pixel-aligned night/storm emissive masks (Retiro warm windows/campfire/braziers, Pleamar B1, Hot Springs)
+	var em_t := Time.get_ticks_msec() * 0.001
+	var warm_em_base := clampf(darkness * 1.48 + weather.fog_density * 0.42 + (0.34 if phase in [TravelTypes.DayPhase.SUNSET, TravelTypes.DayPhase.DUSK] else 0.0), 0.0, 0.96)
+	for eitem in _emissive_overlays:
+		var enode: Sprite2D = eitem["node"]
+		if not is_instance_valid(enode):
+			continue
+		var ekind := String(eitem["kind"])
+		var eph := float(eitem["phase"])
+		var ea := 0.0
+		if ekind == "warm_building":
+			var eflick := 0.90 + 0.10 * sin(em_t * 5.8 + eph)
+			ea = warm_em_base * eflick
+			# Counteract cool blue nocturnal parent modulate so Retiro windows/campfire/braziers glow rich warm candle-gold!
+			enode.self_modulate = Color(2.6, 1.55, 0.52, 1.0)
+		elif ekind == "biolum":
+			ea = lerpf(0.24, 0.92, darkness) * (0.88 + 0.12 * sin(em_t * 2.2 + eph))
+			enode.self_modulate = Color(1.15, 1.55, 1.65, 1.0)
+		elif ekind == "geothermal":
+			ea = lerpf(0.10, 0.68, darkness) * (0.90 + 0.10 * sin(em_t * 2.6 + eph))
+			enode.self_modulate = Color(0.95, 1.65, 1.55, 1.0)
+		enode.modulate = Color(1.0, 1.0, 1.0, clampf(ea, 0.0, 0.98))
+		enode.visible = ea > 0.02
+
 	# Animate & shade drifting 3-plane sky clouds:
 	# CRITICAL: NEVER leave bright white fair-weather clouds at night or during storms!
 	var cloud_tint := Color("#fffef8").lerp(hor, 0.34).lerp(sun_col, 0.30 if warm_graze > 0.25 else 0.08)
@@ -1908,10 +2201,11 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 		var in_range := absf(pl_node.global_position.x - cam_pos.x) < 1350.0
 		pl_node.visible = (pl_node.energy > 0.02) and in_range
 
-	# Multi-depth drifting fog/mist banks (mid, trail, foreground planes)
+	# Multi-depth drifting fog/mist banks (mid, trail, foreground planes — restrained in CLEAR weather so landmarks stay crisp!)
 	var mist_part := living_world.get_mist_parting_factor() if living_world != null else 0.0
 	var seg_mist := seg.mist_density if seg != null else 0.08
-	var fog_bank_vis := clampf((weather.fog_density * 1.10 + seg_mist * 0.55) * (1.0 - mist_part), 0.0, 0.82)
+	var seg_mist_w := 0.22 if weather.current_kind == TravelTypes.WeatherKind.CLEAR else 0.55
+	var fog_bank_vis := clampf((weather.fog_density * 1.10 + seg_mist * seg_mist_w) * (1.0 - mist_part), 0.0, 0.82)
 	if weather.reduced_effects:
 		fog_bank_vis *= 0.52
 	var fog_tint := hor.lerp(Color("#1a2b44"), darkness * 0.72)
@@ -1943,10 +2237,12 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 		foliage_mat.set_shader_parameter("storm_flash", flash)
 
 	# Full-screen atmospheric post-grade: fog veil, directional crepuscular rays, post-rain rainbow, vignette
+	# Keep CLEAR sky crisp on R1/Pecio so ship & dragon bones are never hidden behind artificial fog!
+	var clear_cap := 0.14 if weather.current_kind == TravelTypes.WeatherKind.CLEAR else 0.44
 	if atmo_mat:
 		var horizon_uv := clampf((horizon_y - (cam_pos.y - VIEWPORT_H * 0.5)) / VIEWPORT_H, 0.25, 0.68)
 		atmo_mat.set_shader_parameter("horizon_uv_y", horizon_uv)
-		atmo_mat.set_shader_parameter("fog_veil", clampf((weather.fog_density * 0.82 + seg_mist * 0.65) * (1.0 - mist_part), 0.02, 0.44))
+		atmo_mat.set_shader_parameter("fog_veil", clampf((weather.fog_density * 0.82 + seg_mist * 0.55) * (1.0 - mist_part), 0.02, clear_cap))
 		atmo_mat.set_shader_parameter("fog_color", hor.lerp(Color("#25364c") if is_night else Color("#788ea2"), weather.intensity * 0.48))
 		atmo_mat.set_shader_parameter("sun_screen_x", cel_uv.x)
 		atmo_mat.set_shader_parameter("ray_color", ray_col)

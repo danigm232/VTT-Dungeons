@@ -727,6 +727,21 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 					weather,
 					route != null and route.transport_mode == TravelTypes.TransportMode.BOAT
 				)
+		"save_state":
+			persistence.active_travel = export_snapshot()
+			var save_path := String(cmd.get("path", TravelPersistence.DEFAULT_USER_SAVE_PATH))
+			var err := persistence.save_atomic(save_path)
+			emit_snapshot()
+			return {"ok": err == OK, "action": act, "path": save_path, "error": err}
+		"load_state":
+			var load_path := String(cmd.get("path", TravelPersistence.DEFAULT_USER_SAVE_PATH))
+			var lerr := persistence.load_atomic(load_path)
+			if lerr != OK:
+				return {"ok": false, "action": act, "path": load_path, "error": lerr}
+			if not persistence.active_travel.is_empty():
+				setup_session({"resume_snapshot": persistence.active_travel.duplicate(true), "world_state": persistence.to_dict()})
+			emit_snapshot()
+			return {"ok": true, "action": act, "path": load_path}
 		_:
 			return {"ok": false, "reason": "unknown_action"}
 	emit_snapshot()
