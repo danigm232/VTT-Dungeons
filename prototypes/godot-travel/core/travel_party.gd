@@ -64,9 +64,9 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 
 		var shadow := Polygon2D.new()
 		shadow.name = "ContactShadow"
-		shadow.polygon = _ellipse_points(28.0, 8.5)
-		shadow.color = Color(0.05, 0.06, 0.09, 0.42)
-		shadow.position = Vector2(0, -3)
+		shadow.polygon = _ellipse_points(30.0, 9.0)
+		shadow.color = Color(0.03, 0.04, 0.07, 0.48)
+		shadow.position = Vector2(0, 1.0)
 		shadow.z_index = -1
 		root.add_child(shadow)
 
@@ -84,7 +84,7 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 		spr.sprite_frames = sf
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		spr.centered = true
-		spr.offset = Vector2(0, -0.48 * (sf.get_frame_texture("walk_e", 0).get_height() if sf.has_animation("walk_e") and sf.get_frame_count("walk_e") > 0 else 160.0))
+		spr.offset = TravelSpriteAdapter.compute_foot_offset(sf, "idle_e")
 		spr.scale = Vector2(base_scale, base_scale)
 		if integration_shader != null:
 			var smat := ShaderMaterial.new()
@@ -125,15 +125,15 @@ func reorder_from_rules(party_specs: Array[Dictionary]) -> void:
 			actor_nodes[mid]["order_idx"] = i
 	layout_formation()
 
-func layout_formation() -> void:
+func layout_formation(env: Node = null, anchor_x: float = 0.0) -> void:
 	visible = not boat_mode
 	if boat_mode:
 		return
-	# Natural 2.5D diagonal/staggered hiking formation: vanguard ahead in travel dir
+	# Compact natural 2.5D depth band strictly grounded ON the sunlit path surface!
 	var sign_dir := -1.0 if facing_dir == TravelTypes.Direction.RETURN else 1.0
 	var count := maxi(1, members.size())
-	var y_bands := [-14.0, 4.0, 20.0]
-	var x_offsets := [76.0, -4.0, -82.0]
+	var y_bands := [-6.0, 5.0, 15.0]
+	var x_offsets := [72.0, -4.0, -78.0]
 	for mid in actor_nodes:
 		var info: Dictionary = actor_nodes[mid]
 		var idx := int(info.get("order_idx", 0))
@@ -142,9 +142,12 @@ func layout_formation() -> void:
 		var by: float = y_bands[mini(idx, y_bands.size() - 1)]
 		if count > 3 and idx >= 3:
 			bx = (-95.0 - float(idx - 3) * 52.0) * sign_dir
-			by = -6.0 + float(idx % 2) * 16.0
-		root.position = Vector2(bx, path_center_y + by)
-		root.z_index = int(20 + by)
+			by = -2.0 + float(idx % 2) * 12.0
+		var ground_y := path_center_y
+		if env != null and env.has_method("sample_ground_y"):
+			ground_y = float(env.call("sample_ground_y", anchor_x + bx))
+		root.position = Vector2(bx, ground_y + by)
+		root.z_index = int(20 + round(by))
 
 func set_travel_state(p_facing: int, p_moving: bool, p_pace: int, p_torch: bool, p_boat: bool) -> void:
 	var dir_changed := facing_dir != p_facing
@@ -192,11 +195,10 @@ func _refresh_animations() -> void:
 			if total > 0:
 				spr.frame = (cur_frame + int(info["order_idx"])) % total
 		var anim_scale := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, desired, float(info.get("target_h", 132.0)))
-		if not is_equal_approx(spr.scale.x, anim_scale):
+		if not is_equal_approx(spr.scale.x, anim_scale) or String(info.get("last_offset_anim", "")) != desired:
 			spr.scale = Vector2(anim_scale, anim_scale)
-			var frame_tex := sf.get_frame_texture(desired, 0)
-			if frame_tex:
-				spr.offset = Vector2(0, -0.48 * float(frame_tex.get_height()))
+			spr.offset = TravelSpriteAdapter.compute_foot_offset(sf, desired)
+			info["last_offset_anim"] = desired
 		var speed_scale := 1.0
 		if is_moving:
 			speed_scale = 1.25 if is_running else 0.92

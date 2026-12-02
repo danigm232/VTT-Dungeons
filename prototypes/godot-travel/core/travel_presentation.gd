@@ -90,6 +90,7 @@ var look_ahead_x: float = 0.0
 var target_look_ahead_x: float = 0.0
 var target_look_y: float = 0.0
 var current_look_y: float = 0.0
+var smooth_base_y: float = -1.0
 var letterbox_ratio: float = 0.0
 var played_cinematics: Dictionary = {}
 
@@ -146,9 +147,13 @@ func update_camera(cam: Camera2D, dt: float, world_x: float, base_y: float, faci
 	current_zoom = lerpf(current_zoom, target_zoom, clampf(dt * 2.5, 0.05, 1.0))
 	look_ahead_x = lerpf(look_ahead_x, desired_lx, clampf(dt * 2.2, 0.05, 1.0))
 	current_look_y = lerpf(current_look_y, desired_ly, clampf(dt * 2.4, 0.05, 1.0))
+	if smooth_base_y < 0.0 or dt >= 0.8:
+		smooth_base_y = base_y
+	else:
+		smooth_base_y = lerpf(smooth_base_y, base_y, clampf(dt * 3.5, 0.06, 1.0))
 
 	var sea_sway := sin(Time.get_ticks_msec() * 0.0018) * (3.0 + wave_chop * 4.5) if boat_mode else 0.0
-	cam.position = Vector2(world_x + look_ahead_x, base_y + current_look_y + sea_sway)
+	cam.position = Vector2(world_x + look_ahead_x, smooth_base_y + current_look_y + sea_sway)
 	cam.zoom = Vector2(current_zoom, current_zoom)
 
 func get_current_caption_bundle() -> Dictionary:

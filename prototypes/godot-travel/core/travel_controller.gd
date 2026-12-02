@@ -220,8 +220,10 @@ func setup_session(cfg: Dictionary) -> void:
 	party_node.rebuild_party(rules.marching_order)
 	_sync_actor_world_positions()
 	_last_eval_tide = tide.evaluate(clock, progress.current_segment)
-	environment.update_visuals(0.016, _current_world_anchor(), progress.current_segment, clock, weather, tide, presentation)
-	presentation.update_camera(main_camera, 1.0, _current_world_anchor().x, 450.0, progress.direction, false, route.transport_mode == TravelTypes.TransportMode.BOAT, weather.get_wave_choppiness())
+	var init_anchor := _current_world_anchor()
+	var init_cam_y := environment.get_recommended_camera_y(init_anchor.x)
+	presentation.update_camera(main_camera, 1.0, init_anchor.x, init_cam_y, progress.direction, false, route.transport_mode == TravelTypes.TransportMode.BOAT, weather.get_wave_choppiness())
+	environment.update_visuals(0.016, main_camera.position, progress.current_segment, clock, weather, tide, presentation)
 
 	if vehicle_node != null and vehicle_node.has_method("configure_for_route"):
 		vehicle_node.call("configure_for_route", route, progress.direction, rules.marching_order, clock)
@@ -240,7 +242,8 @@ func setup_session(cfg: Dictionary) -> void:
 
 func _current_world_anchor() -> Vector2:
 	var x := clampf(progress.outbound_km * PX_PER_KM, 180.0, maxf(400.0, environment.world_length_px - 180.0))
-	return Vector2(x, TravelEnvironment.PATH_Y)
+	var gy := environment.sample_ground_y(x) if environment != null else TravelEnvironment.PATH_Y
+	return Vector2(x, gy)
 
 func _sync_actor_world_positions(dt: float = 0.016, vis_env: Dictionary = {}) -> void:
 	var anchor := _current_world_anchor()
@@ -249,6 +252,7 @@ func _sync_actor_world_positions(dt: float = 0.016, vis_env: Dictionary = {}) ->
 		party_node.position = Vector2(anchor.x, 0.0)
 		var is_moving := not progress.paused and not progress.manual_mode and not progress.has_arrived and not presentation.is_cinematic_active()
 		party_node.set_travel_state(progress.direction, is_moving, rules.pace, rules.active_torches > 0, is_boat)
+		party_node.layout_formation(environment, anchor.x)
 	if vehicle_node != null and vehicle_node.has_method("update_vessel"):
 		vehicle_node.call("update_vessel", anchor, progress.direction, weather, clock, tide, not progress.paused, dt, vis_env)
 
@@ -343,11 +347,12 @@ func _process(dt: float) -> void:
 		if game_min_delta > 0.0:
 			advance_simulation_minutes(game_min_delta, true, false)
 
-	_sync_actor_world_positions(0.016, {})
+	_sync_actor_world_positions(dt, {})
 	var anchor := _current_world_anchor()
 	var is_boat := (route.transport_mode == TravelTypes.TransportMode.BOAT)
 	var is_moving := not progress.paused and not progress.manual_mode and not progress.has_arrived and not presentation.is_cinematic_active() and can_advance
-	presentation.update_camera(main_camera, dt, anchor.x, 450.0, progress.direction, is_moving, is_boat, weather.get_wave_choppiness())
+	var cam_y := environment.get_recommended_camera_y(anchor.x) if environment != null else 450.0
+	presentation.update_camera(main_camera, dt, anchor.x, cam_y, progress.direction, is_moving, is_boat, weather.get_wave_choppiness())
 	var vis := environment.update_visuals(dt, main_camera.position, progress.current_segment, clock, weather, tide, presentation)
 	if party_node:
 		party_node.apply_environment_visuals(vis["env_tint"], vis["wetness"], vis["darkness"], vis["rim_color"])

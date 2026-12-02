@@ -128,9 +128,10 @@ func trigger_event(ctrl: Node, event_id: String) -> bool:
 	cooldown_minutes = MIN_MINUTES_BETWEEN_EVENTS
 	ctrl.get("progress").paused = true
 
-	var anchor := Vector2(float(ctrl.call("_current_world_anchor").x), TravelEnvironment.PATH_Y) if ctrl.has_method("_current_world_anchor") else Vector2(400, TravelEnvironment.PATH_Y)
+	var env: Node = ctrl.get("environment") if ctrl else null
+	var anchor: Vector2 = ctrl.call("_current_world_anchor") if ctrl.has_method("_current_world_anchor") else Vector2(400, TravelEnvironment.PATH_Y)
 	var dir: int = int(ctrl.get("progress").direction)
-	_spawn_event_creatures(active_event.get("creatures", []), anchor, dir)
+	_spawn_event_creatures(active_event.get("creatures", []), anchor, dir, env)
 
 	# PDF p.14-15: Single stealth roll (d20+2) for kobolds vs EACH hero's Passive Perception
 	if event_id == "enc_renegade_kobolds":
@@ -205,7 +206,7 @@ func get_available_actions(ctrl: Node) -> Array:
 		out.append(a)
 	return out
 
-func _spawn_event_creatures(creature_specs: Array, anchor: Vector2, facing_dir: int) -> void:
+func _spawn_event_creatures(creature_specs: Array, anchor: Vector2, facing_dir: int, env: Node = null) -> void:
 	if creature_container == null:
 		return
 	var sign_dir := -1.0 if facing_dir == TravelTypes.Direction.RETURN else 1.0
@@ -223,9 +224,10 @@ func _spawn_event_creatures(creature_specs: Array, anchor: Vector2, facing_dir: 
 		for i in range(cnt):
 			var holder := Node2D.new()
 			var bx := anchor.x + sign_dir * (210.0 + float(offset_idx) * 58.0)
-			var by := TravelEnvironment.PATH_Y + (2.0 + float((offset_idx % 3) * 11.0))
-			holder.position = Vector2(bx, by)
-			holder.z_index = int(20 + by - TravelEnvironment.PATH_Y)
+			var ground_y := float(env.call("sample_ground_y", bx)) if (env != null and env.has_method("sample_ground_y")) else anchor.y
+			var band_y := -4.0 + float((offset_idx % 3) * 10.0)
+			holder.position = Vector2(bx, ground_y + band_y)
+			holder.z_index = int(20 + round(band_y))
 
 			var shadow := Polygon2D.new()
 			var pts := PackedVector2Array()
@@ -233,9 +235,9 @@ func _spawn_event_creatures(creature_specs: Array, anchor: Vector2, facing_dir: 
 			var ry := rx * 0.30
 			for si in range(14):
 				var ang := float(si) * TAU / 14.0
-				pts.append(Vector2(cos(ang) * rx, sin(ang) * ry + 2.0))
+				pts.append(Vector2(cos(ang) * rx, sin(ang) * ry + 1.0))
 			shadow.polygon = pts
-			shadow.color = Color(0.03, 0.04, 0.07, 0.42 if not bool(spec.get("hidden_initially", false)) else 0.16)
+			shadow.color = Color(0.03, 0.04, 0.07, 0.44 if not bool(spec.get("hidden_initially", false)) else 0.16)
 			shadow.z_index = -1
 			holder.add_child(shadow)
 
@@ -244,9 +246,7 @@ func _spawn_event_creatures(creature_specs: Array, anchor: Vector2, facing_dir: 
 			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			spr.scale = Vector2(sc, sc)
 			spr.flip_h = (facing_dir == TravelTypes.Direction.RETURN)
-			var ftex := sf.get_frame_texture("idle", 0)
-			if ftex:
-				spr.offset = Vector2(0, -0.46 * float(ftex.get_height()))
+			spr.offset = TravelSpriteAdapter.compute_foot_offset(sf, "idle")
 			if _integration_shader != null:
 				var smat := ShaderMaterial.new()
 				smat.shader = _integration_shader
@@ -577,9 +577,10 @@ func apply_dict(data: Dictionary, ctrl: Node = null) -> void:
 		pending_combat = (data["pending_combat"] as Dictionary).duplicate(true)
 	encounter_state = int(data.get("encounter_state", TravelTypes.EncounterState.ACTIVE if not active_event.is_empty() else TravelTypes.EncounterState.NONE))
 	if ctrl and not active_event.is_empty():
-		var anchor := Vector2(float(ctrl.call("_current_world_anchor").x), TravelEnvironment.PATH_Y) if ctrl.has_method("_current_world_anchor") else Vector2(400, TravelEnvironment.PATH_Y)
+		var env: Node = ctrl.get("environment")
+		var anchor: Vector2 = ctrl.call("_current_world_anchor") if ctrl.has_method("_current_world_anchor") else Vector2(400, TravelEnvironment.PATH_Y)
 		var dir: int = int(ctrl.get("progress").direction)
-		_spawn_event_creatures(active_event.get("creatures", []), anchor, dir)
+		_spawn_event_creatures(active_event.get("creatures", []), anchor, dir, env)
 		ctrl.get("progress").paused = true
 		active_event["actions"] = get_available_actions(ctrl)
 		encounter_opened.emit(active_event)

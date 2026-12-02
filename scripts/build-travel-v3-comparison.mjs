@@ -36,14 +36,20 @@ const canonicalShots = [
   ['qa_seg_P2_3.png', 'P2.3 · Ensenada aguas termales (km 6.0 · 15:00 Bajamar)'],
   ['qa_seg_P2_4.png', 'P2.4 · Pasarela hundida y boca B1 (km 9.8 · 16:00 Bruma)'],
   ['qa_seg_P3_1.png', 'P3.1 · Embarcadero Retiro en bote (km 0.45 · 09:00)'],
+  ['qa_seg_P3_2.png', 'P3.2 · Mar abierto frente a los acantilados (km 2.6 · 11:30)'],
+  ['qa_seg_P3_3.png', 'P3.3 · Aguas termales vistas desde el bote (km 4.9 · 14:30)'],
   ['qa_seg_P3_4.png', 'P3.4 · Aproximación Pleamar B1 en bote (km 7.1 · 18:48)'],
+  ['qa_seg_R1_1.png', 'R1.1 · Salida del Retiro rumbo norte (km 0.4 · 15:30)'],
+  ['qa_seg_R1_2.png', 'R1.2 · Mar brumoso hacia el pecio (km 1.5 · 16:12)'],
   ['qa_seg_R1_3.png', 'R1.3 · Arrecife huesos de dragón (km 2.75 · 16:48)'],
   ['qa_seg_R1_4.png', 'R1.4 · Rosa de los Vientos intacto (km 3.68 · 17:12)'],
   ['qa_state_p1_dawn.png', 'P1.3 · Amanecer (misma cámara km 6.0 · 06:12)'],
   ['qa_state_p1_night_storm.png', 'P1.3 · Noche y Tormenta (misma cámara km 6.0 · 22:30)'],
-  ['qa_dir_p1_return_stairs.png', 'P1.4 · Vuelta Oeste sin espejar hitos (km 9.6)'],
+  ['qa_dir_p1_return_stairs.png', 'P1.4 · Vuelta Oeste subiendo escaleras sin espejar hitos (km 9.6)'],
   ['qa_tide_p2_b1_high.png', 'P2.4 · Pleamar cubriendo acceso B1 (km 9.8 · 19:00)'],
+  ['qa_enc_fume_drakes.png', 'P2.3 · Encuentro oficial Dracos de humo en Aguas Termales'],
   ['qa_pecio_curse_mist.png', 'R1.4 · Rosa de los Vientos · Bruma de maldición disipada'],
+  ['qa_retiro_night_homecoming.png', 'P3.1 · Regreso nocturno al Embarcadero del Retiro'],
 ];
 
 const rows = [];

@@ -47,6 +47,11 @@ func _load_art(fname: String) -> Texture2D:
 	var p := TravelResourceResolver.resolve_travel_asset("assets/art/" + fname)
 	return TravelResourceResolver.load_image_texture_safe(p, false, true)
 
+func _load_art_v3(fname: String) -> Texture2D:
+	var p := TravelResourceResolver.resolve_travel_asset("assets/art/v3/" + fname)
+	var tex := TravelResourceResolver.load_image_texture_safe(p, true, false)
+	return tex if tex != null else _load_art(fname)
+
 func _build_vessel_hierarchy() -> void:
 	for ch in get_children():
 		ch.queue_free()
@@ -62,13 +67,13 @@ func _build_vessel_hierarchy() -> void:
 	vessel_root.name = "RetiroRowboat01"
 	add_child(vessel_root)
 
-	# Reflection below hull
-	var hull_tex := _load_art("rowboat_hull.png")
+	# Reflection below hull (using V3 hand-painted oak rowboat hull!)
+	var hull_tex := _load_art_v3("v3_rowboat_hull.png")
 	hull_reflection = Sprite2D.new()
 	hull_reflection.texture = hull_tex
-	hull_reflection.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hull_reflection.scale = Vector2(1.65, 0.72)
-	hull_reflection.position = Vector2(0, 62)
+	hull_reflection.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	hull_reflection.scale = Vector2(0.96, -0.46)
+	hull_reflection.position = Vector2(0, 58)
 	hull_reflection.z_index = -3
 	var refl_path := TravelResourceResolver.resolve_travel_asset("shaders/travel_water_reflection.gdshader")
 	if ResourceLoader.exists(refl_path):
@@ -80,17 +85,18 @@ func _build_vessel_hierarchy() -> void:
 	# Trailing foam wake
 	wake_sprite = Sprite2D.new()
 	wake_sprite.texture = _load_art("rowboat_wake.png")
-	wake_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	wake_sprite.scale = Vector2(1.4, 1.15)
-	wake_sprite.position = Vector2(-148, 30)
+	wake_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	wake_sprite.scale = Vector2(1.45, 1.15)
+	wake_sprite.position = Vector2(-156, 32)
 	wake_sprite.z_index = -2
 	vessel_root.add_child(wake_sprite)
 
-	# Hull base
+	# Hull base (360x114 hand-painted clinker oak hull scaled cleanly to ~345x109 px)
 	hull_sprite = Sprite2D.new()
 	hull_sprite.texture = hull_tex
-	hull_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hull_sprite.scale = Vector2(1.65, 1.65)
+	hull_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	hull_sprite.scale = Vector2(0.96, 0.96)
+	hull_sprite.position = Vector2(0, 4)
 	hull_sprite.z_index = 2
 	if _integration_shader != null:
 		var hmat := ShaderMaterial.new()
@@ -180,19 +186,25 @@ func _rebuild_seated_crew(party_specs: Array[Dictionary]) -> void:
 		})
 
 func _apply_facing() -> void:
-	var sign_dir := -1.0 if facing_dir == TravelTypes.Direction.RETURN else 1.0
-	var seat_anim := "seat_w" if facing_dir == TravelTypes.Direction.RETURN else "seat_e"
+	var is_ret := (facing_dir == TravelTypes.Direction.RETURN)
+	var sign_dir := -1.0 if is_ret else 1.0
+	var seat_anim := "seat_w" if is_ret else "seat_e"
+	if hull_sprite:
+		hull_sprite.flip_h = is_ret
+	if hull_reflection:
+		hull_reflection.flip_h = is_ret
 	if wake_sprite:
-		wake_sprite.position = Vector2(-148.0 * sign_dir, 26.0)
-		wake_sprite.flip_h = (facing_dir == TravelTypes.Direction.RETURN)
+		wake_sprite.position = Vector2(-156.0 * sign_dir, 30.0)
+		wake_sprite.flip_h = is_ret
 	if lantern_sprite:
-		lantern_sprite.position = Vector2(126.0 * sign_dir, -32.0)
+		lantern_sprite.position = Vector2(142.0 * sign_dir, -34.0)
 	if lantern_halo:
-		lantern_halo.position = Vector2(126.0 * sign_dir, -32.0)
+		lantern_halo.position = Vector2(142.0 * sign_dir, -34.0)
 	for entry in seated_nodes:
 		var spr: AnimatedSprite2D = entry["sprite"]
 		var sf: SpriteFrames = entry["sprite_frames"]
-		spr.position = Vector2(float(entry["bench_x"]) * sign_dir, -12.0)
+		# Tuck knees/legs cleanly behind the near clinker oak gunwale (hull z=2 > crew z=1)
+		spr.position = Vector2(float(entry["bench_x"]) * sign_dir, 14.0)
 		if spr.animation != seat_anim and sf.has_animation(seat_anim):
 			spr.play(seat_anim)
 			var sc := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, seat_anim, SEATED_TARGET_HEIGHT_PX)

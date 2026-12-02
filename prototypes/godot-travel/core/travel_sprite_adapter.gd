@@ -8,6 +8,7 @@ const DIRECTIONS := ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
 static var _frames_manifest: Dictionary = {}
 static var _atlas_textures: Dictionary = {}
 static var _sprite_frames_cache: Dictionary = {}
+static var _foot_offset_cache: Dictionary = {}
 static var _character_heights: Dictionary = {
 	"cleric": 132.0,
 	"wizard": 142.0,
@@ -191,3 +192,24 @@ static func compute_uniform_scale_for_sprite(sf: SpriteFrames, anim_name: String
 		return 0.65
 	var h := maxf(32.0, tex.get_height())
 	return clampf(desired_height_px / h, 0.28, 1.45)
+
+static func compute_foot_offset(sf: SpriteFrames, anim_name: String) -> Vector2:
+	if sf == null or not sf.has_animation(anim_name) or sf.get_frame_count(anim_name) == 0:
+		return Vector2(0, -76.0)
+	var key := "%d:%s" % [sf.get_instance_id(), anim_name]
+	if _foot_offset_cache.has(key):
+		return _foot_offset_cache[key]
+	var tex := sf.get_frame_texture(anim_name, 0)
+	if tex == null:
+		return Vector2(0, -76.0)
+	var h := float(tex.get_height())
+	var y_soles := h * 0.96
+	var img := tex.get_image()
+	if img != null and not img.is_empty():
+		var used := img.get_used_rect()
+		if used.size.y > 4:
+			y_soles = float(used.end.y)
+	# With centered=true, texture row h*0.5 sits at local Y=0; shift up so exact boot sole row sits at Y=0.0!
+	var off := Vector2(0.0, -(y_soles - h * 0.5))
+	_foot_offset_cache[key] = off
+	return off
