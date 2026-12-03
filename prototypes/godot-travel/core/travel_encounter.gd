@@ -124,6 +124,15 @@ func trigger_event(ctrl: Node, event_id: String) -> bool:
 	active_event["whistle_grabbed"] = false
 	active_event["whistle_bearer_id"] = ""
 	active_event["selected_actor_id"] = selected_actor_id
+	if ctrl and ctrl.has_method("get_actor_world_positions_map"):
+		var light_now := rules.get_mechanical_light_level(ctrl.get("clock"), ctrl.get("progress").current_segment)
+		var tact := rules.compute_formation_tactical_context(ctrl.call("get_actor_world_positions_map"), int(ctrl.get("progress").direction), light_now)
+		active_event["tactical_positions"] = tact
+		if not String(tact.get("vanguard_actual_id", "")).is_empty():
+			# Record who is actually in front/rear during this encounter (without overriding player's own choice)
+			active_event["vanguard_actual_id"] = String(tact["vanguard_actual_id"])
+			active_event["rearguard_actual_id"] = String(tact["rearguard_actual_id"])
+			active_event["spread_m"] = snappedf(float(tact.get("spread_px", 0.0)) / 16.0, 0.1)
 	encounter_state = TravelTypes.EncounterState.ACTIVE
 	cooldown_minutes = MIN_MINUTES_BETWEEN_EVENTS
 	ctrl.get("progress").paused = true

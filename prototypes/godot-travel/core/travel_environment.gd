@@ -106,7 +106,8 @@ var atmosphere_rect: ColorRect
 var sky_mat: ShaderMaterial
 var ocean_mat: ShaderMaterial
 var atmo_mat: ShaderMaterial
-var foliage_mat: ShaderMaterial
+var foliage_mat: ShaderMaterial ## Trees/pines (foliage_kind = 0, roots/lower trunk locked)
+var shrub_foliage_mat: ShaderMaterial ## Ferns/grass/heather/wildflowers (foliage_kind = 1, base locked)
 var reflection_mat: ShaderMaterial
 var terrain_shader: Shader = null
 var tidal_walkway_shader: Shader = null
@@ -120,6 +121,7 @@ var clouds_low_container: Node2D
 var far_islands_container: Node2D
 var mid_landscape_container: Node2D
 var cliffs_trees_container: Node2D
+var trail_backdrop_container: Node2D ## Anchored to L5_WalkPath (scroll_scale 1.0) so trail trees/cliffs/Retiro never slide against roots/shadows!
 var walk_path_container: Node2D
 var props_container: Node2D
 var actors_slot: Node2D
@@ -358,11 +360,11 @@ func _build_layers() -> void:
 	layer_clouds_low = _make_parallax("L0d_CloudsLow", Vector2(0.15, 1.0), Vector2(0, 0), -86)
 	layer_far_islands = _make_parallax("L1_FarIslands", Vector2(0.11, 1.0), Vector2(0, 0), -80)
 	layer_ocean_far = _make_parallax("L2_OceanFar", Vector2(1.0, 1.0), Vector2(0, 0), -65)
-	layer_mid_landscape = _make_parallax("L3_MidLandscape", Vector2(0.42, 1.0), Vector2(0, 0), -45)
-	layer_cliffs_trees = _make_parallax("L4_CliffsTrees", Vector2(0.76, 1.0), Vector2(0, 0), -25)
+	layer_mid_landscape = _make_parallax("L3_MidLandscape", Vector2(0.48, 1.0), Vector2(0, 0), -45)
+	layer_cliffs_trees = _make_parallax("L4_CliffsTrees", Vector2(0.84, 1.0), Vector2(0, 0), -25)
 	layer_walk_path = _make_parallax("L5_WalkPath", Vector2(1.0, 1.0), Vector2(0, 0), -5)
 	layer_actors_props = _make_parallax("L6_ActorsProps", Vector2(1.0, 1.0), Vector2(0, 0), 10)
-	layer_foreground = _make_parallax("L7_ForegroundFoliage", Vector2(1.18, 1.0), Vector2(0, 0), 45)
+	layer_foreground = _make_parallax("L7_ForegroundFoliage", Vector2(1.16, 1.0), Vector2(0, 0), 45)
 	layer_atmosphere = _make_parallax("L8_AtmosphereFX", Vector2(0.0, 0.0), Vector2(0, 0), 80)
 
 	# Shaders
@@ -372,8 +374,13 @@ func _build_layers() -> void:
 	ocean_mat.shader = _load_shader("travel_ocean_2d.gdshader")
 	atmo_mat = ShaderMaterial.new()
 	atmo_mat.shader = _load_shader("travel_atmosphere_grade.gdshader")
+	var sway_shader := _load_shader("travel_foliage_sway.gdshader")
 	foliage_mat = ShaderMaterial.new()
-	foliage_mat.shader = _load_shader("travel_foliage_sway.gdshader")
+	foliage_mat.shader = sway_shader
+	foliage_mat.set_shader_parameter("foliage_kind", 0)
+	shrub_foliage_mat = ShaderMaterial.new()
+	shrub_foliage_mat.shader = sway_shader
+	shrub_foliage_mat.set_shader_parameter("foliage_kind", 1)
 	reflection_mat = ShaderMaterial.new()
 	reflection_mat.shader = _load_shader("travel_water_reflection.gdshader")
 	terrain_shader = _load_shader("travel_terrain_2d.gdshader")
@@ -415,6 +422,11 @@ func _build_layers() -> void:
 
 	cliffs_trees_container = Node2D.new()
 	layer_cliffs_trees.add_child(cliffs_trees_container)
+
+	trail_backdrop_container = Node2D.new()
+	trail_backdrop_container.name = "TrailBackdrop"
+	trail_backdrop_container.z_index = -18
+	layer_walk_path.add_child(trail_backdrop_container)
 
 	walk_path_container = Node2D.new()
 	layer_walk_path.add_child(walk_path_container)
@@ -866,7 +878,9 @@ func sample_local_warm_light(world_x: float, darkness: float = -1.0, fog_density
 	return clampf(warm, 0.0, 1.0)
 
 func clear_route_props() -> void:
-	for container in [mid_landscape_container, cliffs_trees_container, walk_path_container, props_container, foreground_container, wildlife_container]:
+	for container in [mid_landscape_container, cliffs_trees_container, trail_backdrop_container, walk_path_container, props_container, foreground_container, wildlife_container]:
+		if container == null:
+			continue
 		for ch in container.get_children():
 			container.remove_child(ch)
 			ch.queue_free()
@@ -1037,10 +1051,21 @@ func _edge_alpha(x: float, x0: float, x1: float, fade_l: float, fade_r: float) -
 # ==============================================================================
 # GROUNDED V3 PROP SPAWNERS & DRAGON SIGNPOSTS
 # ==============================================================================
+static func _classify_motion_asset(tex_name: String) -> String:
+	var low := tex_name.to_lower()
+	if low.contains("pine"):
+		return "flexible_tree"
+	if low.contains("fern") or low.contains("seagrass") or low.contains("heather") or low.contains("wildflower"):
+		return "flexible_shrub"
+	if low.contains("cloud") or low.contains("wildlife") or low.contains("walkway"):
+		return "dynamic"
+	return "rigid"
+
 func _spawn_v3_grounded(parent: Node2D, tex_name: String, world_x: float, anchor_y: float, sink_frac: float = 0.06, sc: Vector2 = Vector2.ONE, z_idx: int = 0, mat: Material = null, flip_h: bool = false, tint: Color = Color.WHITE) -> Sprite2D:
 	var tex := _load_art_v3(tex_name)
 	if tex == null:
 		return null
+	var motion_cls := _classify_motion_asset(tex_name)
 	var sp := Sprite2D.new()
 	sp.texture = tex
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -1053,8 +1078,13 @@ func _spawn_v3_grounded(parent: Node2D, tex_name: String, world_x: float, anchor
 	sp.scale = sc
 	sp.z_index = z_idx
 	sp.modulate = tint
-	if mat != null:
+	sp.set_meta("env_motion_class", motion_cls)
+	sp.set_meta("env_tex_name", tex_name)
+	# Hard invariant: rigid assets (rocks, cliffs, buildings, walls, logs, stairs) NEVER receive a wind shader!
+	if mat != null and (motion_cls != "rigid" or (mat != foliage_mat and mat != shrub_foliage_mat)):
 		sp.material = mat
+		if mat == foliage_mat or mat == shrub_foliage_mat:
+			sp.set_instance_shader_parameter("phase_offset", fposmod(world_x * 0.0173 + anchor_y * 0.007, TAU))
 	parent.add_child(sp)
 	return sp
 
@@ -1062,6 +1092,7 @@ func _spawn_v4_grounded(parent: Node2D, tex_name: String, world_x: float, anchor
 	var tex := _load_art_v4(tex_name)
 	if tex == null:
 		return null
+	var motion_cls := _classify_motion_asset(tex_name)
 	var sp := Sprite2D.new()
 	sp.texture = tex
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -1074,7 +1105,9 @@ func _spawn_v4_grounded(parent: Node2D, tex_name: String, world_x: float, anchor
 	sp.scale = sc
 	sp.z_index = z_idx
 	sp.modulate = tint
-	if mat != null:
+	sp.set_meta("env_motion_class", motion_cls)
+	sp.set_meta("env_tex_name", tex_name)
+	if mat != null and (motion_cls != "rigid" or (mat != foliage_mat and mat != shrub_foliage_mat)):
 		sp.material = mat
 	parent.add_child(sp)
 
@@ -1233,9 +1266,9 @@ func _build_continuous_boat_harbor_and_sea(route: TravelRoute, px_per_km: float)
 		_lantern_halos.append(pier_halo)
 		_attach_point_light(pier, Vector2(-152.0, -76.0), Color("#ffae4a"), 3.8, "lantern", 1.15, 220.0, 280.0, false)
 
-	# Real 3D->2D Retiro del Dragón sanctuary complex perched above Z1 harbor (A5 Temple + Bridge + A1/A3/A4 + A2 Winch House!)
+	# Real 3D->2D Retiro del Dragón sanctuary complex anchored on the 1.0 coastal plane (never slides against pier/shore!)
 	var retiro_sea := _spawn_v4_grounded(
-		cliffs_trees_container,
+		trail_backdrop_container,
 		"v4_retiro_maritime.png",
 		360.0,
 		594.0,
@@ -1250,15 +1283,15 @@ func _build_continuous_boat_harbor_and_sea(route: TravelRoute, px_per_km: float)
 	)
 	if retiro_sea:
 		retiro_sea.name = "RetiroMaritimeSanctuary"
-		# Organic basalt cliff shoulders & coastal pines BEHIND Retiro's left/right outer flanks (A5 Temple & A2 Winch House 100% visible!)
-		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", -265.0, 616.0, 0.08, Vector2(0.84, 0.78), -19, null, false, Color(0.88, 0.92, 0.95))
-		_spawn_v3_grounded(cliffs_trees_container, "v3_pine_sweeping.png", -230.0, 502.0, 0.06, Vector2(0.58, 0.56), -18, foliage_mat, false, Color(0.88, 0.93, 0.96))
-		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", 995.0, 614.0, 0.08, Vector2(0.76, 0.72), -19, null, true, Color(0.88, 0.92, 0.95))
-		_spawn_v3_grounded(cliffs_trees_container, "v3_flora_boulders.png", 80.0, 636.0, 0.16, Vector2(0.62, 0.40), -13, null, false, Color(0.84, 0.88, 0.92))
-		_spawn_v3_grounded(cliffs_trees_container, "v3_flora_boulders.png", 460.0, 638.0, 0.16, Vector2(0.64, 0.38), -13, null, true, Color(0.84, 0.88, 0.92))
-		_spawn_v3_grounded(cliffs_trees_container, "v3_flora_boulders.png", 815.0, 636.0, 0.16, Vector2(0.60, 0.38), -13, null, false, Color(0.84, 0.88, 0.92))
+		# Organic basalt cliff shoulders & coastal pines BEHIND Retiro's left/right outer flanks (same 1.0 plane!)
+		_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_buttress.png", -265.0, 616.0, 0.08, Vector2(0.84, 0.78), -19, null, false, Color(0.88, 0.92, 0.95))
+		_spawn_v3_grounded(trail_backdrop_container, "v3_pine_sweeping.png", -230.0, 502.0, 0.06, Vector2(0.58, 0.56), -18, foliage_mat, false, Color(0.88, 0.93, 0.96))
+		_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_buttress.png", 995.0, 614.0, 0.08, Vector2(0.76, 0.72), -19, null, true, Color(0.88, 0.92, 0.95))
+		_spawn_v3_grounded(trail_backdrop_container, "v3_flora_boulders.png", 80.0, 636.0, 0.16, Vector2(0.62, 0.40), -13, null, false, Color(0.84, 0.88, 0.92))
+		_spawn_v3_grounded(trail_backdrop_container, "v3_flora_boulders.png", 460.0, 638.0, 0.16, Vector2(0.64, 0.38), -13, null, true, Color(0.84, 0.88, 0.92))
+		_spawn_v3_grounded(trail_backdrop_container, "v3_flora_boulders.png", 815.0, 636.0, 0.16, Vector2(0.60, 0.38), -13, null, false, Color(0.84, 0.88, 0.92))
 		_attach_point_light(retiro_sea, Vector2(-24.0, -145.0), Color("#ffaa48"), 5.6, "campfire", 0.92, 360.0, 380.0, false)
-	_spawn_v3_grounded(cliffs_trees_container, "v3_pine_windbent.png", 1050.0, 534.0, 0.06, Vector2(0.58, 0.58), -18, foliage_mat, false, Color(0.90, 0.94, 0.96))
+	_spawn_v3_grounded(trail_backdrop_container, "v3_pine_windbent.png", 1050.0, 534.0, 0.06, Vector2(0.58, 0.58), -18, foliage_mat, false, Color(0.90, 0.94, 0.96))
 
 	var sea_span := int(route.total_km * px_per_km)
 	for wx in range(360, sea_span - 240, 340):
@@ -1334,8 +1367,8 @@ func _populate_p1_3_pilot(x0: float, x1: float) -> void:
 	_place_grounded_flora(5.48 * px, "v3_flora_seagrass.png", 0.34, -1, false, -10.0)
 
 	# --- BEAT 3 (km 5.52..6.35): GRAN MIRADOR DE LOS ACANTILADOS (PILOT SHOWCASE around km 6.0!) ---
-	# Strong asymmetrical left cliff bastion + windswept pine framing a huge sunlit ocean vista!
-	_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", 5.58 * px, sample_ground_y(5.58 * px) + 42.0, 0.05, Vector2(0.86, 0.84), -18, null, false, Color(0.95, 0.96, 0.98))
+	# Strong asymmetrical left cliff bastion + windswept pine anchored on trail_backdrop_container (1.0 plane)
+	_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_buttress.png", 5.58 * px, sample_ground_y(5.58 * px) + 42.0, 0.05, Vector2(0.86, 0.84), -18, null, false, Color(0.95, 0.96, 0.98))
 	_place_grounded_tree(5.63 * px, "v3_pine_windbent.png", 0.84, -10, false, -24.0)
 	_place_grounded_rock(5.70 * px, "v3_flora_boulders.png", 0.48, -2, false, -16.0)
 	_place_grounded_flora(5.76 * px, "v3_flora_heather.png", 0.35, -2, false, -14.0)
@@ -1350,8 +1383,8 @@ func _populate_p1_3_pilot(x0: float, x1: float) -> void:
 	# Subtle front cliff-lip grass tuft (below trail edge, never blocking feet!)
 	_place_grounded_flora(5.82 * px, "v3_flora_seagrass.png", 0.28, 28, false, 48.0)
 
-	# Right frame of the vista (km 6.32..6.52): stepped volcanic promontory & ancient pine
-	_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_stepped.png", 6.40 * px, sample_ground_y(6.40 * px) + 38.0, 0.05, Vector2(0.78, 0.76), -16, null, true, Color(0.95, 0.96, 0.98))
+	# Right frame of the vista (km 6.32..6.52): stepped volcanic promontory & ancient pine (same 1.0 plane)
+	_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_stepped.png", 6.40 * px, sample_ground_y(6.40 * px) + 38.0, 0.05, Vector2(0.78, 0.76), -16, null, true, Color(0.95, 0.96, 0.98))
 	_place_grounded_tree(6.46 * px, "v3_pine_ancient.png", 0.86, -10, true, -24.0)
 	_place_grounded_rock(6.35 * px, "v3_flora_boulders.png", 0.42, -2, true, -14.0)
 
@@ -1362,26 +1395,26 @@ func _populate_p1_3_pilot(x0: float, x1: float) -> void:
 	_place_grounded_rock(6.88 * px, "v3_flora_boulders.png", 0.50, -2, false, -16.0)
 
 	# --- BEAT 5 (km 6.98..7.45): Basalt Arch Promontory, Trail Lantern & Stairhead Sign ---
-	_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_arch.png", 7.06 * px, sample_ground_y(7.06 * px) + 28.0, 0.06, Vector2(0.86, 0.82), -15)
+	_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_arch.png", 7.06 * px, sample_ground_y(7.06 * px) + 28.0, 0.06, Vector2(0.86, 0.82), -15)
 	_spawn_trail_lantern(props_container, 7.18 * px, sample_ground_y(7.18 * px) - 14.0, 0.52, -2)
 	_place_grounded_tree(7.30 * px, "v3_pine_double.png", 0.80, -11, false, -22.0)
 	_spawn_dragon_signpost(props_container, 7.42 * px, sample_ground_y(7.42 * px) - 14.0, "Escaleras\nPleamar 60m", 0.66, -2)
 
-	# --- FOREGROUND ORGANIC FRAMING (L7_ForegroundFoliage, natural frond edges peeking up from very bottom edge!) ---
+	# --- FOREGROUND ORGANIC FRAMING (L7_ForegroundFoliage, shrub wind shader!) ---
 	var fg_tint := Color(0.38, 0.46, 0.50, 0.90)
-	_spawn_v3_grounded(foreground_container, "v3_flora_fern.png",     4.78 * px, sample_ground_y(4.78 * px) + 332.0, 0.08, Vector2(0.68, 0.64), 42, foliage_mat, true,  fg_tint)
-	_spawn_v3_grounded(foreground_container, "v3_flora_seagrass.png", 5.56 * px, sample_ground_y(5.56 * px) + 336.0, 0.08, Vector2(0.62, 0.58), 42, foliage_mat, true,  fg_tint)
-	_spawn_v3_grounded(foreground_container, "v3_flora_fern.png",     6.48 * px, sample_ground_y(6.48 * px) + 334.0, 0.08, Vector2(0.70, 0.66), 42, foliage_mat, false, fg_tint)
-	_spawn_v3_grounded(foreground_container, "v3_flora_seagrass.png", 7.26 * px, sample_ground_y(7.26 * px) + 334.0, 0.08, Vector2(0.64, 0.60), 42, foliage_mat, true,  fg_tint)
+	_spawn_v3_grounded(foreground_container, "v3_flora_fern.png",     4.78 * px, sample_ground_y(4.78 * px) + 332.0, 0.08, Vector2(0.68, 0.64), 42, shrub_foliage_mat, true,  fg_tint)
+	_spawn_v3_grounded(foreground_container, "v3_flora_seagrass.png", 5.56 * px, sample_ground_y(5.56 * px) + 336.0, 0.08, Vector2(0.62, 0.58), 42, shrub_foliage_mat, true,  fg_tint)
+	_spawn_v3_grounded(foreground_container, "v3_flora_fern.png",     6.48 * px, sample_ground_y(6.48 * px) + 334.0, 0.08, Vector2(0.70, 0.66), 42, shrub_foliage_mat, false, fg_tint)
+	_spawn_v3_grounded(foreground_container, "v3_flora_seagrass.png", 7.26 * px, sample_ground_y(7.26 * px) + 334.0, 0.08, Vector2(0.64, 0.60), 42, shrub_foliage_mat, true,  fg_tint)
 
 # ------------------------------------------------------------------------------
 # P1.1 — SALIDA DEL RETIRO DEL DRAGÓN Y SENDERO COSTERO (km 0.0 .. 1.5)
 # ------------------------------------------------------------------------------
 func _populate_p1_1(x0: float, x1: float) -> void:
 	var px := active_px_per_km
-	# Real 3D->2D Retiro del Dragón (A5 Parthenon Temple + arched bridge + excavated A1/A3/A4 cliff cloister + A2 Winch House!)
+	# Real 3D->2D Retiro del Dragón anchored on 1.0 trail_backdrop_container (never slides against stone wall/lanterns!)
 	var retiro_land := _spawn_v4_grounded(
-		cliffs_trees_container,
+		trail_backdrop_container,
 		"v4_retiro_terrestrial.png",
 		0.22 * px,
 		sample_ground_y(0.22 * px) + 34.0,
@@ -1396,10 +1429,9 @@ func _populate_p1_1(x0: float, x1: float) -> void:
 	)
 	if retiro_land:
 		retiro_land.name = "RetiroTerrestrialSanctuary"
-		# Organic rocky headland & windswept pine BEHIND Retiro's outer edges (A5 Temple & A2 Winch House 100% visible!)
-		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", -0.48 * px, sample_ground_y(0.0) + 54.0, 0.08, Vector2(0.86, 0.80), -19, null, false, Color(0.88, 0.92, 0.95))
-		_spawn_v3_grounded(cliffs_trees_container, "v3_pine_sweeping.png", -0.44 * px, sample_ground_y(0.0) - 46.0, 0.06, Vector2(0.64, 0.62), -18, foliage_mat, false, Color(0.88, 0.93, 0.96))
-		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", 0.92 * px, sample_ground_y(0.92 * px) + 52.0, 0.08, Vector2(0.76, 0.72), -19, null, true, Color(0.88, 0.92, 0.95))
+		_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_buttress.png", -0.48 * px, sample_ground_y(0.0) + 54.0, 0.08, Vector2(0.86, 0.80), -19, null, false, Color(0.88, 0.92, 0.95))
+		_spawn_v3_grounded(trail_backdrop_container, "v3_pine_sweeping.png", -0.44 * px, sample_ground_y(0.0) - 46.0, 0.06, Vector2(0.64, 0.62), -18, foliage_mat, false, Color(0.88, 0.93, 0.96))
+		_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_buttress.png", 0.92 * px, sample_ground_y(0.92 * px) + 52.0, 0.08, Vector2(0.76, 0.72), -19, null, true, Color(0.88, 0.92, 0.95))
 		_attach_point_light(retiro_land, Vector2(28.0, -140.0), Color("#ffad48"), 5.2, "campfire", 0.95, 0.22 * px, 380.0, false)
 	_spawn_v3_grounded(walk_path_container, "v3_stone_wall.png", 0.22 * px, sample_ground_y(0.22 * px) - 24.0, 0.14, Vector2(0.46, 0.44), -3)
 	_spawn_v3_grounded(walk_path_container, "v3_stone_wall.png", 0.46 * px, sample_ground_y(0.46 * px) - 22.0, 0.14, Vector2(0.45, 0.43), -3, null, true)
@@ -1420,7 +1452,7 @@ func _populate_p1_1(x0: float, x1: float) -> void:
 	# Mid-distance coastal cliff beyond the bay
 	_spawn_v3_grounded(mid_landscape_container, "v3_cliff_seastack.png", 0.98 * px, 474.0, 0.08, Vector2(0.48, 0.45), -40, null, false, Color(0.76, 0.84, 0.90, 0.82))
 	_spawn_v3_grounded(mid_landscape_container, "v3_cliff_arch.png",     1.34 * px, 488.0, 0.08, Vector2(0.52, 0.46), -38, null, true,  Color(0.76, 0.84, 0.90, 0.82))
-	_spawn_v3_grounded(foreground_container, "v3_flora_fern.png", 1.08 * px, sample_ground_y(1.08 * px) + 322.0, 0.08, Vector2(0.68, 0.64), 42, foliage_mat, false, Color(0.42, 0.48, 0.50, 0.88))
+	_spawn_v3_grounded(foreground_container, "v3_flora_fern.png", 1.08 * px, sample_ground_y(1.08 * px) + 322.0, 0.08, Vector2(0.68, 0.64), 42, shrub_foliage_mat, false, Color(0.42, 0.48, 0.50, 0.88))
 
 # ------------------------------------------------------------------------------
 # P1.2 — PINAR COSTERO DEL VIENTO Y CLARO DEL CAMPAMENTO (km 1.5 .. 4.5)
@@ -1472,18 +1504,18 @@ func _populate_p1_2(x0: float, x1: float) -> void:
 	for km_r in [1.88, 2.46, 3.40, 4.00, 4.38]:
 		_place_grounded_rock(km_r * px, "v3_flora_boulders.png", 0.48, -2, int(round(km_r * 10)) % 2 == 0, -18.0)
 
-	# Foreground organic shadowy ferns & coastal shrubs for authentic woodland depth
+	# Foreground organic shadowy ferns & coastal shrubs (flexible shrub wind shader)
 	var fg_tint := Color(0.34, 0.44, 0.46, 0.90)
 	for km_fg in [1.84, 2.50, 3.38, 4.04]:
 		var f_tex := "v3_flora_fern.png" if int(round(km_fg * 10)) % 2 == 0 else "v3_flora_heather.png"
-		_spawn_v3_grounded(foreground_container, f_tex, km_fg * px, sample_ground_y(km_fg * px) + 324.0, 0.08, Vector2(0.74, 0.70), 42, foliage_mat, int(round(km_fg * 10)) % 2 == 0, fg_tint)
+		_spawn_v3_grounded(foreground_container, f_tex, km_fg * px, sample_ground_y(km_fg * px) + 324.0, 0.08, Vector2(0.74, 0.70), 42, shrub_foliage_mat, int(round(km_fg * 10)) % 2 == 0, fg_tint)
 
 # ------------------------------------------------------------------------------
 # P1.4 — ESCALERAS DE 60 M TALLADAS EN BASALTO Y BOCA DE PLEAMAR (km 7.5 .. 10.5)
 # ------------------------------------------------------------------------------
 func _populate_p1_4(x0: float, x1: float) -> void:
 	var px := active_px_per_km
-	# Monumental varied basalt cliff wall behind the descending stairs (zero repeating silhouette!)
+	# Monumental varied basalt cliff wall anchored directly behind the carved stairs (1.0 plane: ZERO sliding!)
 	var cliff_tint := Color(0.84, 0.89, 0.94)
 	var p14_cliffs := [
 		[7.70, "v3_cliff_buttress.png", 1.06, 1.12, false],
@@ -1495,7 +1527,7 @@ func _populate_p1_4(x0: float, x1: float) -> void:
 	for cf in p14_cliffs:
 		var cx: float = float(cf[0]) * px
 		var gy: float = sample_ground_y(cx)
-		_spawn_v3_grounded(cliffs_trees_container, String(cf[1]), cx, gy + 16.0, 0.06, Vector2(float(cf[2]), float(cf[3])), -20, null, bool(cf[4]), cliff_tint)
+		_spawn_v3_grounded(trail_backdrop_container, String(cf[1]), cx, gy + 16.0, 0.06, Vector2(float(cf[2]), float(cf[3])), -20, null, bool(cf[4]), cliff_tint)
 
 	# Sculpted carved basalt stair flights following the actual descending terrain spline!
 	var step_kms: Array[float] = [7.66, 7.98, 8.56, 8.88, 9.32, 9.62]
@@ -1560,9 +1592,9 @@ func _populate_p2_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 		_spawn_v3_grounded(cliffs_trees_container, tex, cx, sample_ground_y(cx) + 20.0, 0.06, Vector2(0.84, 0.78), -18, null, i == 1)
 
 	if seg.id == "P2.1":
-		# Real 3D->2D Retiro del Dragón rising high on the coastal headland above the descending cove path!
+		# Real 3D->2D Retiro del Dragón anchored on 1.0 plane above the descending cove path!
 		var retiro_p2 := _spawn_v4_grounded(
-			cliffs_trees_container,
+			trail_backdrop_container,
 			"v4_retiro_terrestrial.png",
 			0.26 * px,
 			sample_ground_y(0.26 * px) - 6.0,
@@ -1581,16 +1613,16 @@ func _populate_p2_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 		_spawn_dragon_signpost(props_container, 0.82 * px, sample_ground_y(0.82 * px) - 16.0, "Calas Bajas\nMarea 6h", 0.70, -2)
 		_place_grounded_tree(1.06 * px, "v3_pine_sweeping.png", 0.82, -12, false, -26.0)
 	elif seg.id == "P2.2":
-		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_arch.png", 3.35 * px, sample_ground_y(3.35 * px) + 18.0, 0.06, Vector2(0.94, 0.90), -10)
+		_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_arch.png", 3.35 * px, sample_ground_y(3.35 * px) + 18.0, 0.06, Vector2(0.94, 0.90), -10)
 		var camp_x := 2.98 * px
 		_spawn_camp_cluster(props_container, camp_x, sample_ground_y(camp_x) - 12.0, 0.66, -2)
 		_spawn_dragon_signpost(props_container, 2.70 * px, sample_ground_y(2.70 * px) - 16.0, "Refugio\nCostero", 0.66, -2)
 	elif seg.id == "P2.3":
-		# Shared persistent Aguas Termales (`loc_hot_springs`): dark volcanic back cliff + sweeping open crescent lagoon!
+		# Shared persistent Aguas Termales (`loc_hot_springs`): dark volcanic back cliff anchored on 1.0 plane + open crescent lagoon!
 		var hs_x := 6.18 * px
 		var hs_gy := sample_ground_y(hs_x)
-		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", hs_x - 240.0, hs_gy - 18.0, 0.06, Vector2(0.92, 0.86), -18, null, false, Color(0.86, 0.90, 0.92))
-		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_stepped.png",  hs_x + 220.0, hs_gy - 14.0, 0.06, Vector2(0.90, 0.84), -18, null, true,  Color(0.86, 0.90, 0.92))
+		_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_buttress.png", hs_x - 240.0, hs_gy - 18.0, 0.06, Vector2(0.92, 0.86), -18, null, false, Color(0.86, 0.90, 0.92))
+		_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_stepped.png",  hs_x + 220.0, hs_gy - 14.0, 0.06, Vector2(0.90, 0.84), -18, null, true,  Color(0.86, 0.90, 0.92))
 		var hs_pool := _spawn_v4_grounded(
 			props_container,
 			"v4_hot_springs_cove.png",
@@ -1663,7 +1695,11 @@ func _populate_p2_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 
 	for km_f in [0.22, 0.48, 0.78]:
 		var fx := lerpf(x0, x1, km_f)
-		_place_grounded_flora(fx, "v3_flora_seagrass.png" if fx > mid_x else "v3_flora_boulders.png", 0.36, -2, false, -14.0)
+		if fx > mid_x:
+			_place_grounded_flora(fx, "v3_flora_seagrass.png", 0.36, -2, false, -14.0)
+		else:
+			# Rigid basalt boulders strictly use _place_grounded_rock (NEVER wind shader!)
+			_place_grounded_rock(fx, "v3_flora_boulders.png", 0.36, -2, false, -14.0)
 
 # ------------------------------------------------------------------------------
 # P3 — TRAVESÍA COSTERA EN BOTE RETIRO ↔ PLEAMAR (km 0.0 .. 7.5)
@@ -1681,10 +1717,10 @@ func _populate_p3_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 				_spawn_v3_grounded(mid_landscape_container, "v3_pine_windbent.png", cx + 32.0, 405.0, 0.06, Vector2(0.46, 0.46), -36, foliage_mat, false, coast_tint)
 
 	if seg.shared_location_id == TravelTypes.SHARED_HOT_SPRINGS_ID:
-		# Exact same shared `loc_hot_springs` open crescent lagoon seen from the sea!
+		# Exact same shared `loc_hot_springs` open crescent lagoon seen from the sea (anchored on 1.0 plane)!
 		var hs_x := lerpf(x0, x1, 0.54)
-		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_buttress.png", hs_x - 210.0, 560.0, 0.06, Vector2(0.84, 0.78), -18, null, false, Color(0.86, 0.90, 0.93))
-		_spawn_v3_grounded(cliffs_trees_container, "v3_cliff_stepped.png",  hs_x + 210.0, 562.0, 0.06, Vector2(0.82, 0.76), -18, null, true,  Color(0.86, 0.90, 0.93))
+		_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_buttress.png", hs_x - 210.0, 560.0, 0.06, Vector2(0.84, 0.78), -18, null, false, Color(0.86, 0.90, 0.93))
+		_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_stepped.png",  hs_x + 210.0, 562.0, 0.06, Vector2(0.82, 0.76), -18, null, true,  Color(0.86, 0.90, 0.93))
 		var hs_p3 := _spawn_v4_grounded(
 			props_container,
 			"v4_hot_springs_cove.png",
@@ -1772,7 +1808,8 @@ func _populate_r1_segment(seg: TravelSegment, x0: float, x1: float, persistence:
 
 func _place_grounded_tree(world_x: float, tex_name: String, sc: float, z_idx: int, flip_h: bool = false, y_bias: float = -24.0) -> Sprite2D:
 	var gy := sample_ground_y(world_x) + y_bias
-	var sp := _spawn_v3_grounded(cliffs_trees_container, tex_name, world_x, gy, 0.05, Vector2(sc, sc), z_idx, foliage_mat, flip_h)
+	# Trail-side trees live on trail_backdrop_container (scroll_scale 1.0) so roots, nearby rocks & ground shadows stay 100% locked!
+	var sp := _spawn_v3_grounded(trail_backdrop_container, tex_name, world_x, gy, 0.05, Vector2(sc, sc), z_idx, foliage_mat, flip_h)
 	if not boat_mode and sp != null:
 		# Register canopy shade zone + directional projected shadow on the trail surface
 		_shade_zones.append({
@@ -1802,7 +1839,55 @@ func _place_grounded_rock(world_x: float, tex_name: String, sc: float, z_idx: in
 
 func _place_grounded_flora(world_x: float, tex_name: String, sc: float, z_idx: int, flip_h: bool = false, y_bias: float = -14.0) -> Sprite2D:
 	var gy := sample_ground_y(world_x) + y_bias
-	return _spawn_v3_grounded(props_container, tex_name, world_x, gy, 0.10, Vector2(sc, sc), z_idx, foliage_mat, flip_h)
+	# Guard against rigid textures mistakenly routed through flora helper
+	var mat_use: Material = shrub_foliage_mat if _classify_motion_asset(tex_name) == "flexible_shrub" else null
+	return _spawn_v3_grounded(props_container, tex_name, world_x, gy, 0.10, Vector2(sc, sc), z_idx, mat_use, flip_h)
+
+func get_walkable_lane_bounds(world_x: float) -> Vector2:
+	# Returns Vector2(min_lane_y, max_lane_y) relative to sample_ground_y(world_x)
+	if boat_mode:
+		return Vector2(-4.0, 4.0)
+	var slope := absf(sample_ground_slope(world_x))
+	if slope > 0.10:
+		# Narrower cliffside stairways (e.g. P1.4 60m stairs) keep actors cleanly within stone steps
+		return Vector2(-12.0, 14.0)
+	return Vector2(-22.0, 24.0)
+
+func audit_environmental_motion() -> Dictionary:
+	var counts := {
+		"rigid": 0,
+		"flexible_tree": 0,
+		"flexible_shrub": 0,
+		"dynamic": 0,
+		"rigid_with_wind_shader": 0,
+		"trail_trees_on_1x_plane": 0,
+		"trail_trees_off_plane": 0,
+		"rigid_positions": {},
+	}
+	for container in [mid_landscape_container, cliffs_trees_container, trail_backdrop_container, walk_path_container, props_container, foreground_container]:
+		if container == null:
+			continue
+		var pnode := container.get_parent() as Parallax2D
+		var sx := pnode.scroll_scale.x if pnode != null else 1.0
+		for ch in container.get_children():
+			if not (ch is Sprite2D):
+				continue
+			var sp := ch as Sprite2D
+			var cls := String(sp.get_meta("env_motion_class", "rigid"))
+			if counts.has(cls):
+				counts[cls] = int(counts[cls]) + 1
+			var has_wind := (sp.material == foliage_mat or sp.material == shrub_foliage_mat)
+			if cls == "rigid":
+				if has_wind:
+					counts["rigid_with_wind_shader"] = int(counts["rigid_with_wind_shader"]) + 1
+				var key := "%s@%d" % [String(sp.get_meta("env_tex_name", sp.name)), sp.get_instance_id()]
+				counts["rigid_positions"][key] = sp.global_position
+			elif cls == "flexible_tree" and container == trail_backdrop_container:
+				if is_equal_approx(sx, 1.0):
+					counts["trail_trees_on_1x_plane"] = int(counts["trail_trees_on_1x_plane"]) + 1
+				else:
+					counts["trail_trees_off_plane"] = int(counts["trail_trees_off_plane"]) + 1
+	return counts
 
 # ==============================================================================
 # DYNAMIC SKY / CLOUDS / OCEAN / ARTISTIC 2D LIGHTING & WEATHER VFX (BLOQUE 3)
@@ -2225,16 +2310,24 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 		fnode.visible = falpha > 0.025
 		fnode.modulate = Color(fog_tint.r, fog_tint.g, fog_tint.b, falpha)
 
-	# Foliage sway, gusts, nocturnal silhouettes & directional crown rim light
-	if foliage_mat:
-		foliage_mat.set_shader_parameter("wind_strength", maxf(weather.wind_strength, seg.wind_strength if seg else 0.25))
-		foliage_mat.set_shader_parameter("gust_strength", 0.0 if weather.reduced_effects else weather.gust_strength)
-		foliage_mat.set_shader_parameter("env_tint", Color.WHITE)
-		foliage_mat.set_shader_parameter("darkness", darkness * 0.58)
-		foliage_mat.set_shader_parameter("rim_strength", rim_strength * 0.88)
-		foliage_mat.set_shader_parameter("rim_color", rim_col)
-		foliage_mat.set_shader_parameter("light_dir_x", light_dir_x)
-		foliage_mat.set_shader_parameter("storm_flash", flash)
+	# Foliage sway, gusts, nocturnal silhouettes & directional crown rim light (trees & shrubs independently)
+	var eff_wind := weather.wind_strength
+	if weather.current_kind != TravelTypes.WeatherKind.CLEAR and seg != null:
+		eff_wind = maxf(weather.wind_strength, seg.wind_strength * 0.65)
+	var eff_gust := 0.0 if (weather.reduced_effects or eff_wind <= 0.08) else weather.gust_strength
+	var w_dir := float(weather.get("wind_direction")) if weather.get("wind_direction") != null else -1.0
+	for fmat in [foliage_mat, shrub_foliage_mat]:
+		if fmat == null:
+			continue
+		fmat.set_shader_parameter("wind_strength", eff_wind)
+		fmat.set_shader_parameter("gust_strength", eff_gust)
+		fmat.set_shader_parameter("wind_dir", w_dir)
+		fmat.set_shader_parameter("env_tint", Color.WHITE)
+		fmat.set_shader_parameter("darkness", darkness * 0.58)
+		fmat.set_shader_parameter("rim_strength", rim_strength * 0.88)
+		fmat.set_shader_parameter("rim_color", rim_col)
+		fmat.set_shader_parameter("light_dir_x", light_dir_x)
+		fmat.set_shader_parameter("storm_flash", flash)
 
 	# Full-screen atmospheric post-grade: fog veil, directional crepuscular rays, post-rain rainbow, vignette
 	# Keep CLEAR sky crisp on R1/Pecio so ship & dragon bones are never hidden behind artificial fog!

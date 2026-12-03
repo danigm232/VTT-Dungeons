@@ -11,6 +11,8 @@ signal combat_pause_requested(encounter_cfg: Dictionary, resume_snapshot: Dictio
 signal state_changed(snapshot: Dictionary)
 
 const PX_PER_KM := 960.0
+const TACTICAL_PX_PER_M := 16.0 ## 15 m configurable default separation = 240 px on screen (independent of macro km compression!)
+const MANUAL_LANE_SPEED_PX := 88.0
 
 @onready var main_camera: Camera2D = get_node_or_null("MainCamera") as Camera2D
 var environment: TravelEnvironment = null
@@ -22,6 +24,7 @@ var clock := TravelClock.new()
 var tide := TravelTide.new()
 var weather := TravelWeather.new()
 var rules := TravelRules5e.new()
+var formation := TravelFormation.new()
 var persistence := TravelPersistence.new()
 var presentation := TravelPresentation.new()
 
@@ -38,6 +41,18 @@ var _arrived_dispatched: bool = false
 var _last_eval_tide: Dictionary = {}
 var _last_tide_outcome: String = ""
 var _selected_actor_id: String = "cleric"
+
+## V3.1 Individual Gameplay, Separation, Boat & Reconnection State
+var actor_states: Dictionary = {} ## canonical_actor_id -> authoritative state dict
+var max_separation_m: float = 15.0
+var allow_wide_split: bool = false
+var boat_auto_sail: bool = false
+var boat_manual_input: Vector2 = Vector2.ZERO
+var boat_manual_until_ms: int = 0
+var pause_actor_on_disconnect: bool = true
+var last_interaction_notice: String = ""
+var split_exit_warning: String = ""
+var _last_synced_progress_km: float = -1.0
 
 func _ready() -> void:
 	if main_camera == null:
@@ -113,6 +128,10 @@ func _ensure_party_node() -> void:
 		dm_panel = TravelDMController.new()
 		dm_panel.name = "TravelDMController"
 		dm_panel.bind_controller(self)
+		dm_panel.visibility_changed.connect(func():
+			if ui_node != null and ui_node.has_method("set_dm_header_clearance"):
+				ui_node.call("set_dm_header_clearance", dm_panel.visible)
+		)
 		add_child(dm_panel)
 
 func _connect_subsystems() -> void:
@@ -157,6 +176,8 @@ func register_routes_catalog(catalog: Dictionary) -> void:
 func setup_session(cfg: Dictionary) -> void:
 	initialized = true
 	_arrived_dispatched = false
+	if presentation != null:
+		presentation.skip_active()
 
 	# Load Stormwreck routes catalog automatically if empty and available
 	if routes_catalog.is_empty():
@@ -211,6 +232,25 @@ func setup_session(cfg: Dictionary) -> void:
 	if cfg.has("seed"):
 		rules.set_seed(int(cfg["seed"]))
 
+	var seat_map: Dictionary = cfg.get("seat_assignments", {}) if typeof(cfg.get("seat_assignments")) == TYPE_DICTIONARY else {}
+	var enable_prep := bool(cfg.get("enable_prep", false)) and resume_snap.is_empty()
+	if not resume_snap.is_empty() and resume_snap.has("formation"):
+		formation.apply_dict(resume_snap["formation"])
+		rules.sync_order_from_formation(formation)
+	elif cfg.has("formation") and typeof(cfg["formation"]) == TYPE_DICTIONARY:
+		formation.apply_dict(cfg["formation"])
+		rules.sync_order_from_formation(formation)
+	else:
+		formation.configure_from_party(rules.marching_order, seat_map, enable_prep)
+		rules.sync_order_from_formation(formation)
+
+	if cfg.has("max_separation_m"):
+		max_separation_m = clampf(float(cfg["max_separation_m"]), 4.0, 120.0)
+	elif not resume_snap.is_empty() and resume_snap.has("max_separation_m"):
+		max_separation_m = clampf(float(resume_snap["max_separation_m"]), 4.0, 120.0)
+	allow_wide_split = bool(cfg.get("allow_wide_split", resume_snap.get("allow_wide_split", false)))
+	presentation.dm_focus_actor_id = String(resume_snap.get("dm_focus_actor_id", ""))
+
 	var rid := String(cfg.get("route_id", resume_snap.get("route_id", "P1")))
 	var dir := TravelTypes.direction_from_string(String(cfg.get("direction", resume_snap.get("direction", "outbound"))))
 	route = routes_catalog.get(rid, routes_catalog.values()[0])
@@ -224,11 +264,18 @@ func setup_session(cfg: Dictionary) -> void:
 
 	environment.build_scenery_for_route(route, PX_PER_KM, persistence)
 	party_node.rebuild_party(rules.marching_order)
+	var default_auto := bool(cfg.get("default_auto_march", not enable_prep))
+	_init_actor_states_from_formation(progress.outbound_km, false, default_auto)
+	if not resume_snap.is_empty() and resume_snap.has("actor_states") and typeof(resume_snap["actor_states"]) == TYPE_DICTIONARY:
+		_restore_actor_states(resume_snap["actor_states"])
+	boat_auto_sail = bool(resume_snap.get("boat_auto_sail", default_auto))
+	_last_synced_progress_km = progress.outbound_km
+	split_exit_warning = ""
+	last_interaction_notice = ""
 	_sync_actor_world_positions()
 	_last_eval_tide = tide.evaluate(clock, progress.current_segment)
 	var init_anchor := _current_world_anchor()
-	var init_cam_y := environment.get_recommended_camera_y(init_anchor.x)
-	presentation.update_camera(main_camera, 1.0, init_anchor.x, init_cam_y, progress.direction, false, route.transport_mode == TravelTypes.TransportMode.BOAT, weather.get_wave_choppiness())
+	presentation.update_camera_for_group(main_camera, 1.0, actor_states, environment, progress.direction, false, route.transport_mode == TravelTypes.TransportMode.BOAT, weather.get_wave_choppiness(), progress.current_segment.id if progress.current_segment else "", environment.world_length_px, -1.0, weather.reduced_effects, TACTICAL_PX_PER_M)
 	var initial_visuals := environment.update_visuals(0.016, main_camera.position, progress.current_segment, clock, weather, tide, presentation)
 
 	if vehicle_node != null and vehicle_node.has_method("configure_for_route"):
@@ -249,17 +296,166 @@ func setup_session(cfg: Dictionary) -> void:
 
 func _current_world_anchor() -> Vector2:
 	var x := clampf(progress.outbound_km * PX_PER_KM, 180.0, maxf(400.0, environment.world_length_px - 180.0))
+	if route != null and route.transport_mode != TravelTypes.TransportMode.BOAT and not actor_states.is_empty():
+		var sum_x := 0.0
+		var cnt := 0
+		for mid in actor_states:
+			var st: Dictionary = actor_states[mid]
+			if bool(st.get("active_in_travel", true)):
+				sum_x += float(st.get("world_x", x))
+				cnt += 1
+		if cnt > 0:
+			x = sum_x / float(cnt)
 	var gy := environment.sample_ground_y(x) if environment != null else TravelEnvironment.PATH_Y
 	return Vector2(x, gy)
 
+func _formation_offset_for_slot(idx: int, total: int, dir: int) -> Vector2:
+	var sign_dir := -1.0 if dir == TravelTypes.Direction.RETURN else 1.0
+	var spacing := 74.0 if total <= 4 else 62.0
+	var center_i := float(maxi(1, total) - 1) * 0.5
+	var bx := (center_i - float(idx)) * spacing * sign_dir
+	var lane_pattern := [-6.0, 5.0, 14.0, -12.0, 10.0, -2.0]
+	var by: float = float(lane_pattern[idx % lane_pattern.size()])
+	return Vector2(bx, by)
+
+func _init_actor_states_from_formation(anchor_km: float, preserve_existing: bool = false, default_auto: bool = false) -> void:
+	var active := formation.get_active_participants()
+	var base_x := clampf(anchor_km * PX_PER_KM, 180.0, maxf(400.0, environment.world_length_px - 180.0))
+	var next_states: Dictionary = {}
+	var total := active.size()
+	for i in range(total):
+		var p: Dictionary = active[i]
+		var mid := String(p["id"])
+		var off := _formation_offset_for_slot(i, total, progress.direction)
+		if preserve_existing and actor_states.has(mid):
+			var ex: Dictionary = (actor_states[mid] as Dictionary).duplicate(true)
+			ex["formation_index"] = i
+			ex["slot_label"] = String(p.get("slot_label", ""))
+			ex["boat_seat"] = String(p.get("boat_seat", "lookout"))
+			ex["name"] = String(p.get("name", mid.capitalize()))
+			ex["control_kind"] = String(p.get("control_kind", "player"))
+			ex["owner_seat_id"] = String(p.get("owner_seat_id", ""))
+			ex["active_in_travel"] = true
+			next_states[mid] = ex
+		else:
+			var wx := clampf(base_x + off.x, 120.0, maxf(400.0, environment.world_length_px - 120.0))
+			var bounds := environment.get_walkable_lane_bounds(wx) if environment != null else Vector2(-22.0, 24.0)
+			var ly := clampf(off.y, bounds.x, bounds.y)
+			var akm := clampf(wx / PX_PER_KM, 0.0, route.total_km if route != null else 10.5)
+			var seg_id := ""
+			if route != null:
+				var seg := route.get_segment_at_outbound_km(akm)
+				seg_id = seg.id if seg != null else ""
+			next_states[mid] = {
+				"id": mid,
+				"table_actor_id": String(p.get("table_actor_id", mid)),
+				"name": String(p.get("name", mid.capitalize())),
+				"control_kind": String(p.get("control_kind", "player")),
+				"owner_seat_id": String(p.get("owner_seat_id", "")),
+				"active_in_travel": true,
+				"formation_index": i,
+				"slot_label": String(p.get("slot_label", "")),
+				"boat_seat": String(p.get("boat_seat", "lookout")),
+				"world_x": wx,
+				"lane_y": ly,
+				"outbound_km": akm,
+				"facing": progress.direction,
+				"manual_input": Vector2.ZERO,
+				"manual_until_ms": 0,
+				"auto_march": default_auto,
+				"regrouping": false,
+				"is_moving": false,
+				"segment_id": seg_id,
+				"distance_walked_km": 0.0,
+				"active_march_minutes": 0.0,
+				"disconnected": false,
+			}
+	actor_states = next_states
+
+func _restore_actor_states(saved: Dictionary) -> void:
+	for raw_id in saved.keys():
+		var cid := TravelRules5e.canonical_actor_id(String(raw_id))
+		if not actor_states.has(cid):
+			continue
+		var src: Dictionary = saved[raw_id]
+		var dst: Dictionary = actor_states[cid]
+		dst["world_x"] = float(src.get("world_x", dst["world_x"]))
+		dst["lane_y"] = float(src.get("lane_y", dst["lane_y"]))
+		dst["outbound_km"] = float(src.get("outbound_km", dst["outbound_km"]))
+		dst["facing"] = int(src.get("facing", dst["facing"]))
+		dst["auto_march"] = bool(src.get("auto_march", dst["auto_march"]))
+		dst["regrouping"] = bool(src.get("regrouping", false))
+		dst["segment_id"] = String(src.get("segment_id", dst["segment_id"]))
+		dst["distance_walked_km"] = float(src.get("distance_walked_km", 0.0))
+		dst["active_march_minutes"] = float(src.get("active_march_minutes", 0.0))
+		dst["disconnected"] = bool(src.get("disconnected", false))
+		dst["manual_input"] = Vector2.ZERO
+		dst["manual_until_ms"] = 0
+
+func _sync_actor_states_to_progress_jump() -> void:
+	if route == null:
+		return
+	var delta_km := progress.outbound_km - _last_synced_progress_km
+	if absf(delta_km) <= 0.0001:
+		return
+	var delta_px := delta_km * PX_PER_KM
+	var max_x := maxf(400.0, environment.world_length_px - 120.0) if environment != null else 9600.0
+	for mid in actor_states:
+		var st: Dictionary = actor_states[mid]
+		if not bool(st.get("active_in_travel", true)):
+			continue
+		var nx := clampf(float(st["world_x"]) + delta_px, 120.0, max_x)
+		st["world_x"] = nx
+		st["outbound_km"] = clampf(nx / PX_PER_KM, 0.0, route.total_km)
+		var seg := route.get_segment_at_outbound_km(float(st["outbound_km"]))
+		st["segment_id"] = seg.id if seg != null else ""
+		st["distance_walked_km"] = float(st.get("distance_walked_km", 0.0)) + absf(delta_km)
+	_last_synced_progress_km = progress.outbound_km
+
+func compute_separation_state() -> Dictionary:
+	var xs: Array[Dictionary] = []
+	for mid in actor_states:
+		var st: Dictionary = actor_states[mid]
+		if bool(st.get("active_in_travel", true)):
+			xs.append({"id": String(mid), "x": float(st.get("world_x", 0.0)), "name": String(st.get("name", mid))})
+	xs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["x"]) < float(b["x"]))
+	var max_consec_px := 0.0
+	for i in range(xs.size() - 1):
+		max_consec_px = maxf(max_consec_px, float(xs[i + 1]["x"]) - float(xs[i]["x"]))
+	var total_px := 0.0 if xs.size() < 2 else (float(xs[xs.size() - 1]["x"]) - float(xs[0]["x"]))
+	var max_consec_m := max_consec_px / TACTICAL_PX_PER_M
+	var total_m := total_px / TACTICAL_PX_PER_M
+	var is_ret := progress.direction == TravelTypes.Direction.RETURN
+	var front_id := String(xs[0]["id"]) if (not xs.is_empty() and is_ret) else (String(xs[xs.size() - 1]["id"]) if not xs.is_empty() else "")
+	var rear_id := String(xs[xs.size() - 1]["id"]) if (not xs.is_empty() and is_ret) else (String(xs[0]["id"]) if not xs.is_empty() else "")
+	var excessive := (not (route != null and route.transport_mode == TravelTypes.TransportMode.BOAT)) and max_consec_m > max_separation_m
+	return {
+		"max_consecutive_m": snappedf(max_consec_m, 0.1),
+		"total_spread_m": snappedf(total_m, 0.1),
+		"limit_m": max_separation_m,
+		"excessive": excessive,
+		"allow_wide_split": allow_wide_split,
+		"front_actor_id": front_id,
+		"rear_actor_id": rear_id,
+		"warning": ("Separación de %.1f m (límite %.0f m). Reagrupaos o autoriza separación amplia." % [max_consec_m, max_separation_m]) if (excessive and not allow_wide_split) else "",
+	}
+
 func _sync_actor_world_positions(dt: float = 0.016, vis_env: Dictionary = {}, is_rowing: bool = false) -> void:
+	_sync_actor_states_to_progress_jump()
 	var anchor := _current_world_anchor()
 	var is_boat := (route != null and route.transport_mode == TravelTypes.TransportMode.BOAT)
 	if party_node:
 		party_node.position = Vector2(anchor.x, 0.0)
-		var is_moving := not progress.paused and not progress.manual_mode and not progress.has_arrived and not presentation.is_cinematic_active()
-		party_node.set_travel_state(progress.direction, is_moving, rules.pace, rules.active_torches > 0, is_boat, progress.playback_speed)
-		party_node.layout_formation(environment, anchor.x)
+		var any_moving := false
+		for mid in actor_states:
+			if bool((actor_states[mid] as Dictionary).get("is_moving", false)):
+				any_moving = true
+				break
+		party_node.set_travel_state(progress.direction, any_moving, rules.pace, rules.active_torches > 0, is_boat, progress.playback_speed)
+		if not actor_states.is_empty():
+			party_node.apply_actor_world_states(actor_states, environment, anchor.x)
+		else:
+			party_node.layout_formation(environment, anchor.x)
 	if vehicle_node != null and vehicle_node.has_method("update_vessel") and not vis_env.is_empty():
 		var dock_calm := _compute_dock_calm_factor()
 		vehicle_node.call("update_vessel", anchor, progress.direction, weather, clock, tide, is_rowing, dt, vis_env, dock_calm)
@@ -360,32 +556,449 @@ func advance_simulation_minutes(total_minutes: float, obey_pause_events: bool = 
 				summary["stopped_reason"] = "segment_changed"
 				break
 
+	_sync_actor_states_to_progress_jump()
 	return summary
+
+func _poll_desktop_keyboard_input() -> void:
+	if formation.prep_active or progress.paused or progress.has_arrived:
+		return
+	if encounter_ctrl != null and encounter_ctrl.is_active():
+		return
+	if get_viewport() and get_viewport().gui_get_focus_owner() is LineEdit:
+		return
+	var vx := 0.0
+	var vy := 0.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+		vx += 1.0
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+		vx -= 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		vy += 1.0
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		vy -= 1.0
+	if absf(vx) > 0.05 or absf(vy) > 0.05:
+		set_actor_manual_input(_selected_actor_id, Vector2(vx, vy).normalized(), true, "")
+
+func set_actor_manual_input(actor_id: String, input_vec: Vector2, is_dm: bool = false, requester_seat: String = "") -> Dictionary:
+	var cid := TravelRules5e.canonical_actor_id(actor_id)
+	if not is_dm and not formation.can_requester_edit(cid, requester_seat, false):
+		return {"ok": false, "error": "Solo puedes mover los personajes que controlas."}
+	var clamped := input_vec.limit_length(1.0)
+	var now_ms := Time.get_ticks_msec()
+	if route != null and route.transport_mode == TravelTypes.TransportMode.BOAT:
+		var helm_id := formation.get_boat_helm_actor_id()
+		if not is_dm and cid != helm_id:
+			return {"ok": false, "boat_passenger_blocked": true, "error": "Estás embarcado: solo el timonel (%s) o el DM dirigen el bote." % helm_id}
+		boat_manual_input = clamped
+		boat_manual_until_ms = now_ms + 380
+		if clamped.length() > 0.08:
+			boat_auto_sail = false
+		return {"ok": true, "boat": true, "helm_id": helm_id}
+	if not actor_states.has(cid):
+		return {"ok": false, "error": "Personaje no presente en el viaje."}
+	var st: Dictionary = actor_states[cid]
+	st["manual_input"] = clamped
+	st["manual_until_ms"] = now_ms + 380
+	st["disconnected"] = false
+	if clamped.length() > 0.08:
+		# Manual control always takes priority and cancels auto-march / regrouping for THIS actor!
+		st["auto_march"] = false
+		st["regrouping"] = false
+	return {"ok": true, "actor_id": cid}
+
+func set_actor_auto_march(actor_id: String, enabled: bool, requester_seat: String = "", is_dm: bool = false) -> Dictionary:
+	var cid := TravelRules5e.canonical_actor_id(actor_id)
+	if not is_dm and not formation.can_requester_edit(cid, requester_seat, false):
+		return {"ok": false, "error": "No controlas a este personaje."}
+	if route != null and route.transport_mode == TravelTypes.TransportMode.BOAT:
+		if not is_dm and cid != formation.get_boat_helm_actor_id():
+			return {"ok": false, "error": "Solo el timonel o el DM pueden activar la navegación automática."}
+		boat_auto_sail = enabled
+		if enabled:
+			boat_manual_input = Vector2.ZERO
+		emit_snapshot()
+		return {"ok": true, "boat_auto_sail": boat_auto_sail}
+	if not actor_states.has(cid):
+		return {"ok": false, "error": "Personaje no presente en el viaje."}
+	var st: Dictionary = actor_states[cid]
+	st["auto_march"] = enabled
+	if enabled:
+		st["regrouping"] = false
+		st["manual_input"] = Vector2.ZERO
+	emit_snapshot()
+	return {"ok": true, "actor_id": cid, "auto_march": enabled}
+
+func stop_actor(actor_id: String, requester_seat: String = "", is_dm: bool = false) -> Dictionary:
+	var cid := TravelRules5e.canonical_actor_id(actor_id)
+	if not is_dm and not formation.can_requester_edit(cid, requester_seat, false):
+		return {"ok": false, "error": "No controlas a este personaje."}
+	if route != null and route.transport_mode == TravelTypes.TransportMode.BOAT:
+		boat_auto_sail = false
+		boat_manual_input = Vector2.ZERO
+		emit_snapshot()
+		return {"ok": true, "boat_stopped": true}
+	if not actor_states.has(cid):
+		return {"ok": false, "error": "Personaje no encontrado."}
+	var st: Dictionary = actor_states[cid]
+	st["auto_march"] = false
+	st["regrouping"] = false
+	st["manual_input"] = Vector2.ZERO
+	st["is_moving"] = false
+	emit_snapshot()
+	return {"ok": true, "actor_id": cid, "stopped": true}
+
+func request_regroup(actor_id: String = "", whole_group: bool = false, requester_seat: String = "", is_dm: bool = false) -> Dictionary:
+	if route != null and route.transport_mode == TravelTypes.TransportMode.BOAT:
+		return {"ok": true, "boat": true, "message": "El grupo ya viaja unido en el bote."}
+	var targets: Array[String] = []
+	if whole_group and is_dm:
+		for mid in actor_states.keys():
+			targets.append(String(mid))
+	else:
+		var cid := TravelRules5e.canonical_actor_id(actor_id if not actor_id.is_empty() else _selected_actor_id)
+		if not is_dm and not formation.can_requester_edit(cid, requester_seat, false):
+			return {"ok": false, "error": "Solo puedes reagrupar a tus personajes."}
+		if actor_states.has(cid):
+			targets.append(cid)
+	for tid in targets:
+		var st: Dictionary = actor_states[tid]
+		st["regrouping"] = true
+		st["auto_march"] = false
+		st["manual_input"] = Vector2.ZERO
+	emit_snapshot()
+	return {"ok": true, "regrouping_actors": targets}
+
+func on_player_disconnected(actor_id: String) -> void:
+	var cid := TravelRules5e.canonical_actor_id(actor_id)
+	if actor_states.has(cid):
+		var st: Dictionary = actor_states[cid]
+		st["disconnected"] = true
+		st["manual_input"] = Vector2.ZERO
+		st["manual_until_ms"] = 0
+		if pause_actor_on_disconnect:
+			st["auto_march"] = false
+			st["regrouping"] = false
+			st["is_moving"] = false
+	if route != null and route.transport_mode == TravelTypes.TransportMode.BOAT and cid == formation.get_boat_helm_actor_id():
+		boat_manual_input = Vector2.ZERO
+		if pause_actor_on_disconnect:
+			boat_auto_sail = false
+	emit_snapshot()
+
+func on_player_reconnected(actor_id: String, seat_id: String = "") -> Dictionary:
+	var cid := TravelRules5e.canonical_actor_id(actor_id)
+	if actor_states.has(cid):
+		var st: Dictionary = actor_states[cid]
+		st["disconnected"] = false
+		if not seat_id.is_empty():
+			st["owner_seat_id"] = seat_id
+	var p := formation.find_participant(cid)
+	if not p.is_empty() and not seat_id.is_empty():
+		p["owner_seat_id"] = seat_id
+	emit_snapshot()
+	return {"ok": true, "actor_id": cid, "state": actor_states.get(cid, {}).duplicate(true)}
+
+func get_nearby_interactables(actor_id: String = "") -> Array[Dictionary]:
+	var cid := TravelRules5e.canonical_actor_id(actor_id if not actor_id.is_empty() else _selected_actor_id)
+	var st: Dictionary = actor_states.get(cid, {})
+	var akm := float(st.get("outbound_km", progress.outbound_km))
+	var out: Array[Dictionary] = []
+	if route == null:
+		return out
+	var seg := route.get_segment_at_outbound_km(akm)
+	if seg != null and not seg.allow_camp_id.is_empty():
+		out.append({"id": "camp_detour", "label": "Desvío a campamento (%s)" % seg.display_name, "kind": "camp", "km": akm})
+	if route.id == "P1":
+		if absf(akm - 0.80) <= 0.35:
+			out.append({"id": "sign_p1_exit", "label": "Leer señal · Pleamar Acantilados", "kind": "sign", "km": 0.80})
+		if absf(akm - 6.05) <= 0.45:
+			out.append({"id": "mirador_vista", "label": "Asomarse al Gran Mirador de los Acantilados", "kind": "vista", "km": 6.05})
+		if absf(akm - 7.42) <= 0.35:
+			out.append({"id": "sign_stairs", "label": "Inspeccionar cabecera de escaleras (60 m)", "kind": "sign", "km": 7.42})
+		if absf(akm - 10.0) <= 0.55:
+			out.append({"id": "enter_pleamar_b1", "label": "Entrar en las Cuevas de Pleamar (B1)", "kind": "destination", "km": 10.04})
+	elif route.id == "P2":
+		if absf(akm - 6.18) <= 0.55:
+			out.append({"id": "inspect_hot_springs", "label": "Observar las Aguas Termales", "kind": "landmark", "km": 6.18})
+		if absf(akm - 10.10) <= 0.55:
+			out.append({"id": "enter_pleamar_b1", "label": "Entrar en las Cuevas de Pleamar (B1)", "kind": "destination", "km": 10.14})
+	elif route.id == "P3":
+		if absf(akm - 4.4) <= 0.70:
+			out.append({"id": "observe_hot_springs_sea", "label": "Otear la ensenada de Aguas Termales", "kind": "vista", "km": 4.4})
+		if absf(akm - 7.2) <= 0.55:
+			out.append({"id": "dock_pleamar_b1", "label": "Desembarcar en Pleamar (B1)", "kind": "destination", "km": 7.4})
+	elif route.id == "R1":
+		if absf(akm - 2.6) <= 0.60:
+			out.append({"id": "inspect_dragon_bones", "label": "Examinar los huesos de Clyssavar", "kind": "vista", "km": 2.6})
+		if absf(akm - 3.6) <= 0.55:
+			out.append({"id": "approach_pecio", "label": "Elegir acceso al Rosa de los Vientos (C1/C9)", "kind": "destination", "km": 3.8})
+	return out
+
+func interact_near(actor_id: String = "", target_id: String = "") -> Dictionary:
+	var cid := TravelRules5e.canonical_actor_id(actor_id if not actor_id.is_empty() else _selected_actor_id)
+	stop_actor(cid, "", true)
+	var items := get_nearby_interactables(cid)
+	var chosen: Dictionary = {}
+	for it in items:
+		if target_id.is_empty() or String(it["id"]) == target_id:
+			chosen = it
+			break
+	if chosen.is_empty():
+		last_interaction_notice = "%s observa el entorno y la senda." % String(actor_states.get(cid, {}).get("name", cid.capitalize()))
+		emit_snapshot()
+		return {"ok": true, "kind": "observe", "notice": last_interaction_notice}
+	var iid := String(chosen["id"])
+	if iid == "camp_detour":
+		var sep := compute_separation_state()
+		if bool(sep.get("excessive", false)) and not allow_wide_split:
+			split_exit_warning = "Parte del grupo está a %.1f m; reagrupaos o autoriza división antes de entrar al campamento." % float(sep["max_consecutive_m"])
+			emit_snapshot()
+			return {"ok": false, "split_warning": split_exit_warning, "error": split_exit_warning}
+		request_camp_detour()
+		return {"ok": true, "kind": "camp", "notice": "Entrando al desvío de campamento."}
+	last_interaction_notice = "%s: %s." % [String(actor_states.get(cid, {}).get("name", cid.capitalize())), String(chosen["label"])]
+	emit_snapshot()
+	return {"ok": true, "kind": String(chosen["kind"]), "id": iid, "notice": last_interaction_notice}
+
+func _cancel_all_auto_march() -> void:
+	for mid in actor_states:
+		var st: Dictionary = actor_states[mid]
+		st["auto_march"] = false
+		st["regrouping"] = false
+		st["is_moving"] = false
+	boat_auto_sail = false
+
+func step_individual_gameplay(dt: float) -> Dictionary:
+	var res := {"any_moving": false, "clock_minutes": 0.0, "is_rowing": false}
+	if route == null or progress.has_arrived or progress.paused or formation.prep_active:
+		for mid in actor_states:
+			(actor_states[mid] as Dictionary)["is_moving"] = false
+		return res
+	if encounter_ctrl != null and encounter_ctrl.is_active():
+		_cancel_all_auto_march()
+		return res
+	if presentation.is_cinematic_active() and presentation.active_cinematic_id in ["cin_tide_surge", "cin_compass_rose_reveal", "cin_curse_mist"]:
+		_cancel_all_auto_march()
+
+	var now_ms := Time.get_ticks_msec()
+	var is_boat := (route.transport_mode == TravelTypes.TransportMode.BOAT)
+	var sign_dir := -1.0 if progress.direction == TravelTypes.Direction.RETURN else 1.0
+	var max_x := maxf(400.0, environment.world_length_px - 140.0) if environment != null else (route.total_km * PX_PER_KM)
+	var diff_terrain := bool(_last_eval_tide.get("difficult_terrain", false))
+	var tide_blocked := bool(_last_eval_tide.get("blocked", false))
+	var base_game_min := (dt * progress.playback_speed * TravelTypes.TIME_COMPRESSION_RATIO) / 60.0
+
+	if is_boat:
+		if boat_manual_until_ms < now_ms:
+			boat_manual_input = Vector2.ZERO
+		var dir_x := 0.0
+		if absf(boat_manual_input.x) > 0.08:
+			dir_x = signf(boat_manual_input.x)
+		elif boat_auto_sail and not progress.manual_mode:
+			dir_x = sign_dir
+		if absf(dir_x) > 0.05 and base_game_min > 0.0:
+			var seg := progress.current_segment
+			var base_km_per_min := (seg.km / maxf(0.1, seg.base_minutes)) if seg != null else (TravelTypes.BOAT_BASE_SPEED_KMH / 60.0)
+			var mult := rules.get_effective_speed_multiplier(route.transport_mode, weather.current_kind, false)
+			var km_step := base_game_min * base_km_per_min * mult
+			var next_km := clampf(progress.outbound_km + dir_x * km_step, 0.0, route.total_km)
+			var moved_km := absf(next_km - progress.outbound_km)
+			if moved_km > 0.00001:
+				var old_seg := progress.current_segment
+				progress.outbound_km = next_km
+				progress.current_segment = route.get_segment_at_outbound_km(progress.outbound_km)
+				if progress.current_segment != old_seg:
+					progress.segment_changed.emit(old_seg, progress.current_segment)
+				_last_synced_progress_km = progress.outbound_km
+				var bx := clampf(progress.outbound_km * PX_PER_KM, 180.0, max_x)
+				for mid in actor_states:
+					var st: Dictionary = actor_states[mid]
+					st["world_x"] = bx
+					st["outbound_km"] = progress.outbound_km
+					st["facing"] = TravelTypes.Direction.RETURN if dir_x < 0.0 else TravelTypes.Direction.OUTBOUND
+					st["is_moving"] = true
+					st["distance_walked_km"] = float(st.get("distance_walked_km", 0.0)) + moved_km
+					st["active_march_minutes"] = float(st.get("active_march_minutes", 0.0)) + base_game_min
+					st["segment_id"] = progress.current_segment.id if progress.current_segment else ""
+				# Single global clock advance (NEVER multiplied by N passengers!)
+				clock.advance_game_minutes(base_game_min)
+				rules.tick_travel_minutes(base_game_min)
+				weather.advance_minutes(base_game_min)
+				_last_eval_tide = tide.evaluate(clock, progress.current_segment)
+				if encounter_ctrl and encounter_ctrl.has_method("step_travel"):
+					encounter_ctrl.call("step_travel", self, base_game_min)
+				res["any_moving"] = true
+				res["is_rowing"] = true
+				res["clock_minutes"] = base_game_min
+				var reached := (progress.direction == TravelTypes.Direction.OUTBOUND and progress.outbound_km >= route.total_km - 0.001) \
+					or (progress.direction == TravelTypes.Direction.RETURN and progress.outbound_km <= 0.001)
+				if reached:
+					progress.has_arrived = true
+					_on_progress_arrived(route.get_target_for_direction(progress.direction))
+		return res
+
+	# On foot: independent per-actor movement (manual + optional auto-march + real-walk regrouping)
+	var sep_before := compute_separation_state()
+	var active_ids := formation.get_ordered_active_ids()
+	var total := active_ids.size()
+	if total <= 0:
+		return res
+
+	# Compute meeting centroid for regrouping & formation trailing targets
+	var centroid_x := 0.0
+	for mid in active_ids:
+		centroid_x += float((actor_states[mid] as Dictionary).get("world_x", 180.0))
+	centroid_x /= float(total)
+
+	var any_moved := false
+	for i in range(total):
+		var mid := active_ids[i]
+		var st: Dictionary = actor_states[mid]
+		if bool(st.get("disconnected", false)) and pause_actor_on_disconnect:
+			st["is_moving"] = false
+			continue
+		if int(st.get("manual_until_ms", 0)) < now_ms:
+			st["manual_input"] = Vector2.ZERO
+		var man: Vector2 = st.get("manual_input", Vector2.ZERO)
+		var akm := float(st.get("outbound_km", progress.outbound_km))
+		var seg := route.get_segment_at_outbound_km(akm)
+		var base_km_per_min := (seg.km / maxf(0.1, seg.base_minutes)) if seg != null else 0.075
+		var mult := rules.get_member_speed_multiplier(mid, route.transport_mode, weather.current_kind, diff_terrain)
+		var max_step_px := base_game_min * base_km_per_min * mult * PX_PER_KM
+		var moved_this := false
+		var cur_x := float(st.get("world_x", 180.0))
+		var cur_ly := float(st.get("lane_y", 0.0))
+
+		if man.length() > 0.08:
+			# Manual movement: forward, backward, overtake, and depth movement within walkable lane width!
+			if not tide_blocked or (man.x * sign_dir < 0.0):
+				var dx_px := man.x * max_step_px * 1.15
+				var dy_px := man.y * MANUAL_LANE_SPEED_PX * dt
+				var cand_x := clampf(cur_x + dx_px, 120.0, max_x)
+				# Soft guard if exceeding max separation without DM wide-split authorization
+				if not allow_wide_split and total > 1:
+					var would_exceed := absf(cand_x - centroid_x) > (max_separation_m * TACTICAL_PX_PER_M * 0.92) and absf(cand_x - centroid_x) > absf(cur_x - centroid_x)
+					if would_exceed:
+						cand_x = cur_x
+				var bounds := environment.get_walkable_lane_bounds(cand_x) if environment != null else Vector2(-22.0, 24.0)
+				var cand_ly := clampf(cur_ly + dy_px, bounds.x, bounds.y)
+				if absf(cand_x - cur_x) > 0.02 or absf(cand_ly - cur_ly) > 0.02:
+					st["world_x"] = cand_x
+					st["lane_y"] = cand_ly
+					st["outbound_km"] = clampf(cand_x / PX_PER_KM, 0.0, route.total_km)
+					if absf(man.x) > 0.08:
+						st["facing"] = TravelTypes.Direction.RETURN if man.x < 0.0 else TravelTypes.Direction.OUTBOUND
+					st["distance_walked_km"] = float(st.get("distance_walked_km", 0.0)) + absf(cand_x - cur_x) / PX_PER_KM
+					st["active_march_minutes"] = float(st.get("active_march_minutes", 0.0)) + base_game_min
+					moved_this = true
+		elif bool(st.get("regrouping", false)):
+			var target_off := _formation_offset_for_slot(i, total, progress.direction)
+			var target_x := clampf(centroid_x + target_off.x, 120.0, max_x)
+			var diff_x := target_x - cur_x
+			var bounds := environment.get_walkable_lane_bounds(cur_x) if environment != null else Vector2(-22.0, 24.0)
+			var target_ly := clampf(target_off.y, bounds.x, bounds.y)
+			if absf(diff_x) <= 6.0 and absf(target_ly - cur_ly) <= 2.5:
+				st["regrouping"] = false
+			else:
+				var step_x := signf(diff_x) * minf(absf(diff_x), maxf(max_step_px * 1.15, 2.0))
+				st["world_x"] = clampf(cur_x + step_x, 120.0, max_x)
+				st["lane_y"] = lerpf(cur_ly, target_ly, clampf(dt * 4.5, 0.05, 1.0))
+				st["outbound_km"] = clampf(float(st["world_x"]) / PX_PER_KM, 0.0, route.total_km)
+				st["facing"] = TravelTypes.Direction.RETURN if step_x < 0.0 else TravelTypes.Direction.OUTBOUND
+				st["distance_walked_km"] = float(st.get("distance_walked_km", 0.0)) + absf(step_x) / PX_PER_KM
+				st["active_march_minutes"] = float(st.get("active_march_minutes", 0.0)) + base_game_min
+				moved_this = true
+		elif bool(st.get("auto_march", false)) and not progress.manual_mode and not tide_blocked:
+			# Auto-march: advance along route while keeping gentle formation spacing & stopping if leader is too far ahead!
+			var front_blocked := bool(sep_before.get("excessive", false)) and not allow_wide_split and String(sep_before.get("front_actor_id", "")) == mid
+			if front_blocked:
+				st["auto_march"] = false
+			else:
+				var target_off := _formation_offset_for_slot(i, total, progress.direction)
+				var desired_rel := (centroid_x + target_off.x) - cur_x
+				var pace_bias := clampf(1.0 + (desired_rel * sign_dir) / 260.0, 0.65, 1.28)
+				var step_x := sign_dir * max_step_px * pace_bias
+				var cand_x := clampf(cur_x + step_x, 120.0, max_x)
+				var bounds := environment.get_walkable_lane_bounds(cand_x) if environment != null else Vector2(-22.0, 24.0)
+				var target_ly := clampf(target_off.y, bounds.x, bounds.y)
+				if absf(cand_x - cur_x) > 0.01:
+					st["world_x"] = cand_x
+					st["lane_y"] = lerpf(cur_ly, target_ly, clampf(dt * 3.0, 0.04, 1.0))
+					st["outbound_km"] = clampf(cand_x / PX_PER_KM, 0.0, route.total_km)
+					st["facing"] = progress.direction
+					st["distance_walked_km"] = float(st.get("distance_walked_km", 0.0)) + absf(cand_x - cur_x) / PX_PER_KM
+					st["active_march_minutes"] = float(st.get("active_march_minutes", 0.0)) + base_game_min
+					moved_this = true
+
+		st["is_moving"] = moved_this
+		var nseg := route.get_segment_at_outbound_km(float(st["outbound_km"]))
+		st["segment_id"] = nseg.id if nseg != null else ""
+		if moved_this:
+			any_moved = true
+
+	if any_moved and base_game_min > 0.0:
+		# Update authoritative route progress & advance SINGLE global clock ONCE (never N times, never backwards!)
+		var new_sum_km := 0.0
+		var front_km := 0.0 if progress.direction == TravelTypes.Direction.OUTBOUND else route.total_km
+		for mid in active_ids:
+			var akm := float((actor_states[mid] as Dictionary).get("outbound_km", progress.outbound_km))
+			new_sum_km += akm
+			if progress.direction == TravelTypes.Direction.OUTBOUND:
+				front_km = maxf(front_km, akm)
+			else:
+				front_km = minf(front_km, akm)
+		var avg_km := clampf(new_sum_km / float(total), 0.0, route.total_km)
+		var old_seg := progress.current_segment
+		progress.outbound_km = avg_km
+		progress.elapsed_game_minutes += base_game_min
+		progress.segment_elapsed_minutes += base_game_min
+		progress.current_segment = route.get_segment_at_outbound_km(progress.outbound_km)
+		_last_synced_progress_km = progress.outbound_km
+		if progress.current_segment != old_seg:
+			progress.segment_elapsed_minutes = 0.0
+			progress.segment_changed.emit(old_seg, progress.current_segment)
+		clock.advance_game_minutes(base_game_min)
+		rules.tick_travel_minutes(base_game_min)
+		weather.advance_minutes(base_game_min)
+		_last_eval_tide = tide.evaluate(clock, progress.current_segment)
+		if encounter_ctrl and encounter_ctrl.has_method("step_travel"):
+			encounter_ctrl.call("step_travel", self, base_game_min)
+		_check_milestone_cinematics()
+
+		# Arrival check with explicit split-party guard (never silently drag/duplicate distant characters!)
+		var front_reached := (progress.direction == TravelTypes.Direction.OUTBOUND and front_km >= route.total_km - 0.16) \
+			or (progress.direction == TravelTypes.Direction.RETURN and front_km <= 0.16)
+		var all_reached := (progress.direction == TravelTypes.Direction.OUTBOUND and avg_km >= route.total_km - 0.18) \
+			or (progress.direction == TravelTypes.Direction.RETURN and avg_km <= 0.18)
+		var sep_after := compute_separation_state()
+		if front_reached and not all_reached and bool(sep_after.get("excessive", false)) and not allow_wide_split:
+			split_exit_warning = "Un personaje llegó al final del tramo pero el grupo está separado (%.1f m). Reagrupaos o que el DM autorice la división." % float(sep_after["max_consecutive_m"])
+		elif all_reached:
+			split_exit_warning = ""
+			progress.has_arrived = true
+			_on_progress_arrived(route.get_target_for_direction(progress.direction))
+		else:
+			split_exit_warning = ""
+		res["any_moving"] = true
+		res["clock_minutes"] = base_game_min
+	return res
 
 func _process(dt: float) -> void:
 	if not initialized or route == null:
 		return
 	weather.update(dt)
 	_last_eval_tide = tide.evaluate(clock, progress.current_segment)
+	_poll_desktop_keyboard_input()
 
-	var can_advance := not progress.paused and not progress.manual_mode and not progress.has_arrived \
-		and not bool(_last_eval_tide.get("blocked", false)) and not presentation.is_cinematic_active() \
-		and not (encounter_ctrl != null and encounter_ctrl.is_active())
-	if can_advance:
-		var game_min_delta := (dt * progress.playback_speed * TravelTypes.TIME_COMPRESSION_RATIO) / 60.0
-		if game_min_delta > 0.0:
-			advance_simulation_minutes(game_min_delta, true, false)
-			_check_milestone_cinematics()
-
-	var anchor := _current_world_anchor()
+	var step_res := step_individual_gameplay(dt)
 	var is_boat := (route.transport_mode == TravelTypes.TransportMode.BOAT)
-	var is_moving := not progress.paused and not progress.manual_mode and not progress.has_arrived and not presentation.is_cinematic_active() and can_advance
-	var cam_y := environment.get_recommended_camera_y(anchor.x) if environment != null else 450.0
+	var is_moving := bool(step_res.get("any_moving", false))
+	var is_rowing := bool(step_res.get("is_rowing", false))
 	var seg_id := progress.current_segment.id if progress.current_segment != null else ""
 	var enc_focus_x := encounter_ctrl.get_focus_world_x() if (encounter_ctrl != null and encounter_ctrl.is_active()) else -1.0
-	presentation.update_camera(main_camera, dt, anchor.x, cam_y, progress.direction, is_moving, is_boat, weather.get_wave_choppiness(), seg_id, environment.world_length_px if environment != null else 0.0, enc_focus_x, weather.reduced_effects)
+	presentation.update_camera_for_group(main_camera, dt, actor_states, environment, progress.direction, is_moving, is_boat, weather.get_wave_choppiness(), seg_id, environment.world_length_px if environment != null else 0.0, enc_focus_x, weather.reduced_effects, TACTICAL_PX_PER_M)
 	var vis := environment.update_visuals(dt, main_camera.position, progress.current_segment, clock, weather, tide, presentation, is_moving)
-	_sync_actor_world_positions(dt, vis, is_moving)
+	_sync_actor_world_positions(dt, vis, is_rowing)
 	if party_node:
 		var ldir_x := float(vis.get("light_dir_x", 0.0))
 		var party_extras := {
@@ -550,12 +1163,59 @@ func request_camp_detour() -> bool:
 	camp_detour_requested.emit(seg.allow_camp_id, persistence.travel_resume_point)
 	return true
 
+func _sync_formation_to_runtime() -> void:
+	rules.sync_order_from_formation(formation)
+	_init_actor_states_from_formation(progress.outbound_km, true, false)
+	if party_node != null:
+		party_node.reorder_from_rules(rules.marching_order)
+	if vehicle_node != null and vehicle_node.has_method("configure_for_route") and route != null:
+		vehicle_node.call("configure_for_route", route, progress.direction, rules.marching_order, clock)
+	_sync_actor_world_positions()
+
+func get_actor_world_positions_map() -> Dictionary:
+	var out: Dictionary = {}
+	for mid in actor_states:
+		var st: Dictionary = actor_states[mid]
+		if bool(st.get("active_in_travel", true)):
+			out[String(mid)] = float(st.get("world_x", 0.0))
+	return out
+
 func export_snapshot() -> Dictionary:
 	var seg := progress.current_segment
 	_last_eval_tide = tide.evaluate(clock, seg)
+	var sep := compute_separation_state()
+	var light_lvl := rules.get_mechanical_light_level(clock, seg)
+	var tactical := rules.compute_formation_tactical_context(get_actor_world_positions_map(), progress.direction, light_lvl)
+	var serial_actors: Dictionary = {}
+	for mid in actor_states:
+		var st: Dictionary = actor_states[mid]
+		serial_actors[mid] = {
+			"id": String(st.get("id", mid)),
+			"table_actor_id": String(st.get("table_actor_id", mid)),
+			"name": String(st.get("name", mid)),
+			"control_kind": String(st.get("control_kind", "player")),
+			"owner_seat_id": String(st.get("owner_seat_id", "")),
+			"active_in_travel": bool(st.get("active_in_travel", true)),
+			"formation_index": int(st.get("formation_index", 0)),
+			"slot_label": String(st.get("slot_label", "")),
+			"boat_seat": String(st.get("boat_seat", "lookout")),
+			"world_x": float(st.get("world_x", 0.0)),
+			"lane_y": float(st.get("lane_y", 0.0)),
+			"outbound_km": float(st.get("outbound_km", 0.0)),
+			"facing": int(st.get("facing", progress.direction)),
+			"auto_march": bool(st.get("auto_march", false)),
+			"regrouping": bool(st.get("regrouping", false)),
+			"is_moving": bool(st.get("is_moving", false)),
+			"segment_id": String(st.get("segment_id", "")),
+			"distance_walked_km": snappedf(float(st.get("distance_walked_km", 0.0)), 0.001),
+			"active_march_minutes": snappedf(float(st.get("active_march_minutes", 0.0)), 0.1),
+			"disconnected": bool(st.get("disconnected", false)),
+		}
 	return {
 		"route_id": route.id if route else "",
 		"route_name": route.display_name if route else "",
+		"origin_map_id": route.origin_map_id if route else "",
+		"destination_map_id": route.destination_map_id if route else "",
 		"direction": TravelTypes.direction_to_string(progress.direction),
 		"transport": "boat" if (route and route.transport_mode == TravelTypes.TransportMode.BOAT) else "foot",
 		"total_km": route.total_km if route else 0.0,
@@ -568,6 +1228,8 @@ func export_snapshot() -> Dictionary:
 		"allow_camp_id": seg.allow_camp_id if seg else "",
 		"active_actor_id": _selected_actor_id,
 		"last_tide_outcome": _last_tide_outcome,
+		"last_interaction_notice": last_interaction_notice,
+		"split_exit_warning": split_exit_warning,
 		"clock": clock.to_dict(),
 		"clock_hhmm": clock.get_time_hhmm(),
 		"day_phase": clock.get_day_phase_label(),
@@ -575,6 +1237,17 @@ func export_snapshot() -> Dictionary:
 		"weather": weather.to_dict(),
 		"tide": _last_eval_tide,
 		"rules": rules.to_dict(),
+		"formation": formation.to_dict(),
+		"actor_states": serial_actors,
+		"separation": sep,
+		"tactical_formation": tactical,
+		"max_separation_m": max_separation_m,
+		"allow_wide_split": allow_wide_split,
+		"boat_auto_sail": boat_auto_sail,
+		"dm_focus_actor_id": presentation.dm_focus_actor_id,
+		"camera_framing": presentation.framing_state,
+		"offscreen_indicators": presentation.offscreen_indicators.duplicate(true),
+		"nearby_interactables": get_nearby_interactables(_selected_actor_id),
 		"progress": progress.to_dict(),
 		"presentation": presentation.get_current_caption_bundle(),
 		"active_event": encounter_ctrl.active_event.duplicate(true) if (encounter_ctrl and encounter_ctrl.is_active()) else {},
@@ -586,6 +1259,65 @@ func export_snapshot() -> Dictionary:
 		"encounter_data": encounter_ctrl.to_dict() if encounter_ctrl else {},
 		"world_state": persistence.to_dict(),
 	}
+
+func apply_player_travel_action(actor_id: String, payload: Dictionary, seat_id: String = "") -> Dictionary:
+	var cid := TravelRules5e.canonical_actor_id(actor_id)
+	var kind := String(payload.get("kind", ""))
+	match kind:
+		"set_auto_march":
+			return set_actor_auto_march(cid, bool(payload.get("enabled", true)), seat_id, false)
+		"stop", "stop_actor":
+			return stop_actor(cid, seat_id, false)
+		"request_regroup":
+			return request_regroup(cid, false, seat_id, false)
+		"interact":
+			return interact_near(cid, String(payload.get("target_id", "")))
+		"propose_formation_slot":
+			var r := formation.propose_slot(cid, int(payload.get("slot", 0)), seat_id, int(payload.get("version", -1)), false)
+			if bool(r.get("ok", false)):
+				_sync_formation_to_runtime()
+			emit_snapshot()
+			return r
+		"step_formation":
+			var r2 := formation.step_member(cid, int(payload.get("delta", 0)), seat_id, false)
+			if bool(r2.get("ok", false)):
+				_sync_formation_to_runtime()
+			emit_snapshot()
+			return r2
+		"confirm_formation":
+			var r3 := formation.set_member_ready(cid, bool(payload.get("ready", true)), seat_id, false)
+			if bool(r3.get("ok", false)):
+				_sync_formation_to_runtime()
+			emit_snapshot()
+			return r3
+		"select_boat_seat":
+			var r4 := formation.select_boat_seat(cid, String(payload.get("seat", "lookout")), seat_id, false)
+			if bool(r4.get("ok", false)):
+				_sync_formation_to_runtime()
+			emit_snapshot()
+			return r4
+		"set_activity":
+			if not formation.can_requester_edit(cid, seat_id, false):
+				return {"ok": false, "error": "No controlas a este personaje."}
+			var act_i := int(payload.get("activity", TravelTypes.PartyActivity.WATCH))
+			var p := formation.find_participant(cid)
+			if not p.is_empty():
+				p["activity"] = act_i
+				_sync_formation_to_runtime()
+				emit_snapshot()
+				return {"ok": true, "actor_id": cid, "activity": act_i}
+			return {"ok": false, "error": "Personaje no encontrado."}
+		"tide_choice":
+			var ch := String(payload.get("choice", payload.get("action_id", "")))
+			if ch == "dm_override":
+				return {"ok": false, "error": "La excepción de marea es exclusiva del DM"}
+			return execute_tide_tactical_choice(ch, cid, false)
+		"resolve_event":
+			if encounter_ctrl:
+				var o := encounter_ctrl.resolve_action(self, String(payload.get("choice", payload.get("action_id", ""))), -1, cid)
+				emit_snapshot()
+				return o
+	return {"ok": false, "error": "Acción de viaje no permitida para jugadores"}
 
 func emit_snapshot() -> void:
 	var snap := export_snapshot()
@@ -668,11 +1400,90 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 			if not request_camp_detour():
 				return {"ok": false, "reason": "no_camp_in_segment"}
 		"rotate_vanguard":
-			if rules.marching_order.size() >= 2:
-				var last_id := String(rules.marching_order[rules.marching_order.size() - 1]["id"])
-				rules.move_member_slot(last_id, 0)
-				if party_node:
-					party_node.reorder_from_rules(rules.marching_order)
+			var active_ids := formation.get_ordered_active_ids()
+			if active_ids.size() >= 2:
+				formation.propose_slot(active_ids[active_ids.size() - 1], 0, "", -1, true)
+				_sync_formation_to_runtime()
+		"dm_move_formation_slot":
+			var r_dm := formation.propose_slot(String(cmd.get("actor_id", _selected_actor_id)), int(cmd.get("slot", 0)), "", -1, true)
+			_sync_formation_to_runtime()
+			emit_snapshot()
+			return r_dm
+		"dm_confirm_preparation":
+			var r_conf := formation.confirm_departure(true)
+			_sync_formation_to_runtime()
+			emit_snapshot()
+			return r_conf
+		"dm_reopen_preparation":
+			formation.reopen_preparation()
+			_cancel_all_auto_march()
+			emit_snapshot()
+			return {"ok": true, "prep_active": true}
+		"dm_resolve_formation_conflict":
+			var r_c := formation.resolve_conflict(String(cmd.get("conflict_id", "")), bool(cmd.get("approve", true)))
+			_sync_formation_to_runtime()
+			emit_snapshot()
+			return r_c
+		"dm_add_participant":
+			var spec: Dictionary = cmd.get("participant", {}) if typeof(cmd.get("participant")) == TYPE_DICTIONARY else {}
+			var r_add := formation.add_participant(spec, int(cmd.get("index", -1)))
+			_sync_formation_to_runtime()
+			emit_snapshot()
+			return r_add
+		"dm_set_participant_present":
+			var r_pr := formation.set_participant_present(String(cmd.get("actor_id", "")), bool(cmd.get("present", true)))
+			_sync_formation_to_runtime()
+			emit_snapshot()
+			return r_pr
+		"dm_set_max_separation":
+			max_separation_m = clampf(float(cmd.get("value", 15.0)), 4.0, 120.0)
+			emit_snapshot()
+			return {"ok": true, "max_separation_m": max_separation_m}
+		"dm_set_allow_wide_split":
+			allow_wide_split = bool(cmd.get("value", false))
+			if allow_wide_split:
+				split_exit_warning = ""
+			emit_snapshot()
+			return {"ok": true, "allow_wide_split": allow_wide_split}
+		"dm_regroup_all":
+			return request_regroup("", true, "", true)
+		"dm_set_camera_focus":
+			var f_id := String(cmd.get("value", "")).strip_edges()
+			presentation.dm_focus_actor_id = "" if f_id in ["", "group", "auto"] else TravelRules5e.canonical_actor_id(f_id)
+			emit_snapshot()
+			return {"ok": true, "dm_focus_actor_id": presentation.dm_focus_actor_id}
+		"dm_set_wind":
+			weather.set_wind_override(cmd.get("value", "auto"))
+			emit_snapshot()
+			return {"ok": true, "wind_strength": weather.wind_strength}
+		"dm_set_auto_march_all":
+			var en := bool(cmd.get("value", true))
+			boat_auto_sail = en
+			for mid in actor_states:
+				(actor_states[mid] as Dictionary)["auto_march"] = en
+				if en:
+					(actor_states[mid] as Dictionary)["regrouping"] = false
+			emit_snapshot()
+			return {"ok": true, "auto_march_all": en}
+		"dm_stop_all":
+			_cancel_all_auto_march()
+			for mid in actor_states:
+				(actor_states[mid] as Dictionary)["manual_input"] = Vector2.ZERO
+				(actor_states[mid] as Dictionary)["manual_until_ms"] = 0
+			boat_manual_input = Vector2.ZERO
+			boat_manual_until_ms = 0
+			emit_snapshot()
+			return {"ok": true, "stopped_all": true}
+		"dm_set_boat_seat":
+			var r_bs := formation.select_boat_seat(String(cmd.get("actor_id", _selected_actor_id)), String(cmd.get("seat", "helm")), "", true)
+			_sync_formation_to_runtime()
+			emit_snapshot()
+			return r_bs
+		"dm_toggle_projector_hud":
+			if ui_node and ui_node.has_method("set_hud_visible"):
+				ui_node.call("set_hud_visible", bool(cmd.get("value", true)))
+			emit_snapshot()
+			return {"ok": true}
 		"complete_arrival":
 			if route:
 				_on_progress_arrived(route.get_target_for_direction(progress.direction))
@@ -692,6 +1503,10 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 		"trigger_event":
 			if encounter_ctrl:
 				encounter_ctrl.trigger_event(self, String(cmd.get("value", "")))
+		"clear_encounter":
+			if encounter_ctrl:
+				encounter_ctrl.clear_active_encounter()
+			progress.paused = false
 		"resolve_event":
 			if encounter_ctrl:
 				var o := encounter_ctrl.resolve_action(self, String(cmd.get("value", "")), int(cmd.get("physical_roll", -1)), String(cmd.get("actor_id", _selected_actor_id)))

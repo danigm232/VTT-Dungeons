@@ -99,8 +99,39 @@ func run() -> void:
 		var dm_ok: Array = await http_post(port, "/api/travel/dm", {"dm_token": table.lan.dm_token, "action": "set_weather", "value": "storm"})
 		check(dm_ok[0] == 200 and table.env_weather == "storm", "Authorized DM token applies weather command (200)")
 
-		# Leave seat cleanly
+		# V3.1 LAN Mobile Integration: full player state during travel, joystick move, auto-march, formation & safe disconnect/reconnect
+		table.apply_travel_dm_command({"action": "clear_encounter"})
+		table.active_map.progress.paused = false
+		table.apply_travel_dm_command({"action": "set_weather", "value": "clear"})
+		table.apply_travel_dm_command({"action": "dm_confirm_preparation"})
+		await process_frame
+		var m_state: Dictionary = table.mobile.actor_full_state(table, "mia", [])
+		check(bool(m_state.get("ready", false)) and String(m_state.get("mode", "")) == "travel" and m_state.has("travel") and not (m_state["travel"] as Dictionary).has("encounter_data"), "V3.1 Mobile bridge returns ready=true, mode=travel & sanitized state during 2D travel")
+		table.apply_travel_dm_command({"action": "dm_stop_all"})
+		var mia_x_before: float = float(table.active_map.actor_states["cleric"]["world_x"])
+		var mike_x_before: float = float(table.active_map.actor_states["wizard"]["world_x"])
+		var mv_res: Array = await http_post(port, "/control", {"event": "move", "token": mia_tok, "epoch": table.epoch, "seq": 1, "x": 1.0, "y": 0.0})
+		for _mv in range(12):
+			table.active_map.step_individual_gameplay(0.05)
+		var mia_moved_only: bool = float(table.active_map.actor_states["cleric"]["world_x"]) > mia_x_before + 5.0 and absf(float(table.active_map.actor_states["wizard"]["world_x"]) - mike_x_before) < 0.01
+		check(mv_res[0] == 200 and mia_moved_only, "V3.1 Mobile joystick /control move steers ONLY owning player character in 2D travel")
+		var am_res: Array = await http_post(port, "/control", {"event": "travel_action", "token": mia_tok, "epoch": table.epoch, "command_id": "v31-am", "kind": "set_auto_march", "enabled": true})
+		var stp_res: Array = await http_post(port, "/control", {"event": "travel_action", "token": mia_tok, "epoch": table.epoch, "command_id": "v31-stp", "kind": "stop"})
+		var rg_res: Array = await http_post(port, "/control", {"event": "travel_action", "token": mia_tok, "epoch": table.epoch, "command_id": "v31-rg", "kind": "request_regroup"})
+		var cf_res: Array = await http_post(port, "/control", {"event": "travel_action", "token": mia_tok, "epoch": table.epoch, "command_id": "v31-cf", "kind": "confirm_formation", "ready": true})
+		check(am_res[0] == 200 and stp_res[0] == 200 and rg_res[0] == 200 and cf_res[0] == 200, "V3.1 Mobile travel_action (auto_march/stop/regroup/confirm_formation) all succeed")
+		var dm_sep: Array = await http_post(port, "/api/travel/dm", {"dm_token": table.lan.dm_token, "action": "dm_set_max_separation", "value": 20.0})
+		var dm_wind: Array = await http_post(port, "/api/travel/dm", {"dm_token": table.lan.dm_token, "action": "dm_set_wind", "value": "breeze"})
+		check(dm_sep[0] == 200 and dm_wind[0] == 200 and is_equal_approx(table.active_map.max_separation_m, 20.0), "V3.1 Authorized DM LAN commands (max_separation & wind) succeed")
+
+		# Leave seat cleanly -> halts hero safely; re-join restores without reset!
+		await http_post(port, "/control", {"event": "travel_action", "token": mia_tok, "epoch": table.epoch, "command_id": "v31-am2", "kind": "set_auto_march", "enabled": true})
 		await http_post(port, "/control", {"event": "leave", "token": mia_tok})
+		var halted_on_leave: bool = bool(table.active_map.actor_states["cleric"]["disconnected"]) and not bool(table.active_map.actor_states["cleric"]["auto_march"])
+		var rejoin: Array = await http_post(port, "/control", {"event": "join", "actor": "mia"})
+		var rejoined_ok: bool = rejoin[0] == 200 and not bool(table.active_map.actor_states["cleric"]["disconnected"]) and table.scene_id == "travel"
+		check(halted_on_leave and rejoined_ok, "V3.1 LAN disconnect halts character safely & reconnect restores travel session intact")
+		await http_post(port, "/control", {"event": "leave", "token": str(rejoin[1].get("token", ""))})
 
 	# TI-Camp detour & resume mid-route
 	table.active_map.progress.jump_to_outbound_km(2.8) # P1.2 has camp-bosque

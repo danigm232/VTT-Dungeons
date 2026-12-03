@@ -142,12 +142,20 @@ func start_travel_route(route_id: String, direction: String = "outbound", option
 	var actor_list: Array = []
 	if is_instance_valid(ui) and "actors" in ui:
 		actor_list = ui.actors.duplicate(true)
+	var seat_map: Dictionary = {}
+	if is_instance_valid(lan) and "seats" in lan:
+		for tok in lan.seats.keys():
+			var s_actor := String(lan.seats[tok].get("actor", ""))
+			if not s_actor.is_empty():
+				seat_map[s_actor] = String(tok)
 	pending_travel_cfg = {
 		"route_id": route_id,
 		"direction": clean_dir,
 		"clock_seconds": int(options.get("clock_seconds", clock)),
 		"weather": String(options.get("weather", env_weather)),
 		"actors": actor_list,
+		"seat_assignments": seat_map,
+		"enable_prep": bool(options.get("enable_prep", false)),
 		"world_state": travel_world_state.duplicate(true),
 		"resume_km": float(options.get("resume_km", -1.0)),
 		"options": options.duplicate(true),
@@ -215,23 +223,20 @@ func apply_travel_dm_command(cmd: Dictionary) -> Dictionary:
 		return active_map.call("apply_dm_command", cmd)
 	return {"ok": false, "reason": "no_dm_handler"}
 
-func apply_travel_player_action(actor_id: String, payload: Dictionary) -> Dictionary:
+func apply_travel_player_action(actor_id: String, payload: Dictionary, seat_id: String = "") -> Dictionary:
 	if scene_id != "travel" or not is_instance_valid(active_map):
 		return {"ok": false, "error": "No hay un viaje 2D activo"}
-	var kind := str(payload.get("kind", "resolve_event"))
-	var choice_id := str(payload.get("choice", payload.get("action_id", "")))
-	if choice_id.is_empty():
-		return {"ok": false, "error": "Acción vacía"}
-	if kind == "tide_choice":
-		if choice_id == "dm_override":
-			return {"ok": false, "error": "La excepción de marea es exclusiva del DM"}
-		if active_map.has_method("execute_tide_tactical_choice"):
-			return active_map.call("execute_tide_tactical_choice", choice_id, actor_id, false)
-	elif kind == "resolve_event":
-		var enc = active_map.get("encounter_ctrl")
-		if enc and enc.has_method("resolve_action"):
-			return enc.call("resolve_action", active_map, choice_id, -1, actor_id)
+	if active_map.has_method("apply_player_travel_action"):
+		return active_map.call("apply_player_travel_action", actor_id, payload, seat_id)
 	return {"ok": false, "error": "Acción no permitida para jugadores"}
+
+func on_travel_seat_disconnected(actor_id: String) -> void:
+	if scene_id == "travel" and is_instance_valid(active_map) and active_map.has_method("on_player_disconnected"):
+		active_map.call("on_player_disconnected", actor_id)
+
+func on_travel_seat_connected(actor_id: String, seat_token: String) -> void:
+	if scene_id == "travel" and is_instance_valid(active_map) and active_map.has_method("on_player_reconnected"):
+		active_map.call("on_player_reconnected", actor_id, seat_token)
 
 func _on_travel_combat_pause(enc_cfg: Dictionary, resume_snap: Dictionary) -> void:
 	travel_world_state["pending_combat_handoff"] = enc_cfg.duplicate(true)
@@ -632,10 +637,16 @@ func _physics_process(_delta: float) -> void:
 			token.input_override = intent.vector if can_move and intent.until > Time.get_ticks_msec() else Vector2.ZERO
 		if intent.until <= Time.get_ticks_msec(): movement.erase(actor.id)
 
-func input_move(id: String, vector: Vector2) -> void:
+func input_move(id: String, vector: Vector2, seat_token: String = "") -> void:
+	if scene_id == "travel" and is_instance_valid(active_map) and active_map.has_method("set_actor_manual_input"):
+		active_map.call("set_actor_manual_input", id, vector.limit_length(), false, seat_token if not seat_token.is_empty() else id)
+		return
 	movement[id] = {"vector": vector.limit_length(), "until": Time.get_ticks_msec() + 350}
 
 func mobile_interact(id: String) -> bool:
+	if scene_id == "travel" and is_instance_valid(active_map) and active_map.has_method("interact_near"):
+		active_map.call("interact_near", id, "")
+		return true
 	if not is_instance_valid(ui): return false
 	# The native interaction UI owns target selection. Queue the existing action
 	# for the DM to resolve from that hero's context.

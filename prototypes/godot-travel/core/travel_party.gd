@@ -71,6 +71,7 @@ static func _get_light_falloff_tex() -> Texture2D:
 
 func rebuild_party(party_specs: Array[Dictionary]) -> void:
 	for child in get_children():
+		remove_child(child)
 		child.queue_free()
 	actor_nodes.clear()
 	members.clear()
@@ -81,13 +82,31 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 			integration_shader = ResourceLoader.load(sp)
 
 	var idx := 0
-	var cadence_variants := [1.02, 0.96, 1.07, 0.99]
+	var cadence_variants := [1.02, 0.96, 1.07, 0.99, 1.04, 0.94]
+	var companion_tints := [
+		Color(1.0, 1.0, 1.0),
+		Color(0.92, 0.98, 1.0),
+		Color(1.0, 0.95, 0.88),
+		Color(0.94, 0.96, 1.0),
+	]
 	for spec in party_specs:
 		var mid := String(spec.get("id", "member_%d" % idx))
-		var hero_key := TravelSpriteAdapter.canonical_hero_key(mid)
-		var sf := TravelSpriteAdapter.build_hero_sprite_frames(hero_key)
-		var target_h := TravelSpriteAdapter.get_target_visual_height_px(hero_key)
-		var base_scale := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, "walk_e", target_h)
+		var sprite_hint := String(spec.get("sprite_id", mid))
+		var hero_key := TravelSpriteAdapter.canonical_hero_key(sprite_hint)
+		var sf: SpriteFrames = null
+		var target_h := 132.0
+		var is_creature_sprite := sprite_hint.begins_with("sw-") and sprite_hint not in ["sw-mia", "sw-mike", "sw-maria"]
+		if is_creature_sprite:
+			sf = TravelSpriteAdapter.build_creature_sprite_frames(sprite_hint)
+			target_h = 108.0 if sprite_hint.contains("kobold") else 124.0
+		else:
+			if hero_key not in ["cleric", "wizard", "rogue"]:
+				var fallbacks := ["cleric", "wizard", "rogue"]
+				hero_key = fallbacks[idx % fallbacks.size()]
+			sf = TravelSpriteAdapter.build_hero_sprite_frames(hero_key)
+			target_h = TravelSpriteAdapter.get_target_visual_height_px(hero_key)
+		var init_anim := "walk_e" if sf.has_animation("walk_e") else ("idle_e" if sf.has_animation("idle_e") else "idle")
+		var base_scale := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, init_anim, target_h)
 
 		var root := Node2D.new()
 		root.name = "Party_%s" % mid.capitalize()
@@ -138,16 +157,19 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 		spr.sprite_frames = sf
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		spr.centered = true
-		spr.offset = TravelSpriteAdapter.compute_foot_offset(sf, "idle_e")
+		var idle_name := "idle_e" if sf.has_animation("idle_e") else init_anim
+		spr.offset = TravelSpriteAdapter.compute_foot_offset(sf, idle_name)
 		spr.scale = Vector2(base_scale, base_scale)
+		if idx >= 3 and not is_creature_sprite:
+			spr.self_modulate = companion_tints[idx % companion_tints.size()]
 		if integration_shader != null:
 			var smat := ShaderMaterial.new()
 			smat.shader = integration_shader
 			spr.material = smat
 		# Desynchronize animation phases organically across party members
-		spr.play("idle_e")
-		if sf.get_frame_count("idle_e") > 0:
-			spr.frame = (idx * 3) % sf.get_frame_count("idle_e")
+		spr.play(idle_name)
+		if sf.get_frame_count(idle_name) > 0:
+			spr.frame = (idx * 3) % sf.get_frame_count(idle_name)
 		root.add_child(spr)
 
 		members.append(spec.duplicate(true))
@@ -159,21 +181,32 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 			"glow": glow,
 			"torch_light": torch_light,
 			"hero_key": hero_key,
+			"is_creature_sprite": is_creature_sprite,
 			"target_h": target_h,
 			"base_scale": base_scale,
 			"phase": float(idx) * 1.63,
 			"cadence": float(cadence_variants[idx % cadence_variants.size()]),
 			"order_idx": idx,
-			"last_offset_anim": "idle_e",
-			"world_x": 0.0,
+			"last_offset_anim": idle_name,
+			"world_x": world_anchor_x,
+			"lane_y": 0.0,
 			"slope": 0.0,
+			"facing_dir": facing_dir,
+			"is_moving": false,
+			"move_blend": 0.0,
 		}
 		idx += 1
 
 	layout_formation(_last_env, world_anchor_x)
 
 func reorder_from_rules(party_specs: Array[Dictionary]) -> void:
-	if actor_nodes.size() != party_specs.size():
+	var same_set := actor_nodes.size() == party_specs.size()
+	if same_set:
+		for spec in party_specs:
+			if not actor_nodes.has(String(spec.get("id", ""))):
+				same_set = false
+				break
+	if not same_set:
 		rebuild_party(party_specs)
 		return
 	members.clear()
@@ -184,6 +217,48 @@ func reorder_from_rules(party_specs: Array[Dictionary]) -> void:
 		if actor_nodes.has(mid):
 			actor_nodes[mid]["order_idx"] = i
 	layout_formation(_last_env, world_anchor_x)
+
+func apply_actor_world_states(actor_states: Dictionary, env: Node, group_centroid_x: float) -> void:
+	if env != null:
+		_last_env = env
+	world_anchor_x = group_centroid_x
+	visible = not boat_mode
+	if boat_mode:
+		return
+	var any_moving := false
+	for mid in actor_nodes:
+		var info: Dictionary = actor_nodes[mid]
+		var st: Dictionary = actor_states.get(mid, {})
+		if st.is_empty():
+			continue
+		var wx := float(st.get("world_x", group_centroid_x))
+		var ly := float(st.get("lane_y", 0.0))
+		var ground_y := path_center_y
+		var slope := 0.0
+		if _last_env != null and _last_env.has_method("sample_ground_y"):
+			ground_y = float(_last_env.call("sample_ground_y", wx))
+		if _last_env != null and _last_env.has_method("sample_ground_slope"):
+			slope = float(_last_env.call("sample_ground_slope", wx))
+		info["world_x"] = wx
+		info["lane_y"] = ly
+		info["slope"] = slope
+		info["facing_dir"] = int(st.get("facing", facing_dir))
+		info["is_moving"] = bool(st.get("is_moving", false))
+		if bool(info["is_moving"]):
+			any_moving = true
+		var root: Node2D = info["root"]
+		root.position = Vector2(wx - group_centroid_x, ground_y + ly)
+		root.z_index = int(20 + round(ly))
+		var sh: Polygon2D = info["shadow"]
+		if sh:
+			sh.rotation = clampf(atan(slope), -0.32, 0.32)
+		var csh: Polygon2D = info.get("cast_shadow")
+		if csh:
+			csh.rotation = clampf(atan(slope), -0.32, 0.32)
+			csh.position = Vector2(shadow_skew_x * 26.0, 2.0 + shadow_skew_x * slope * 18.0)
+			csh.scale = Vector2(1.0 + absf(shadow_skew_x) * 0.55, 1.0)
+	is_moving = any_moving
+	_refresh_animations()
 
 func trigger_reaction(kind: String, duration_s: float = 1.6) -> void:
 	_reaction_kind = kind
@@ -256,7 +331,6 @@ func apply_environment_visuals(p_tint: Color, p_wetness: float, p_darkness: floa
 	_push_shader_params()
 
 func _refresh_animations() -> void:
-	var suffix := "_w" if facing_dir == TravelTypes.Direction.RETURN else "_e"
 	# Clamp visual animation speed cleanly so 4x/8x time compression NEVER looks cartoonish!
 	var clamped_speed := clampf(1.0 + (playback_speed - 1.0) * 0.24, 0.82, 1.55)
 	if is_running:
@@ -267,16 +341,23 @@ func _refresh_animations() -> void:
 		var sf := spr.sprite_frames
 		if sf == null:
 			continue
-		var desired := "idle" + suffix
-		if is_moving:
+		var actor_dir := int(info.get("facing_dir", facing_dir))
+		var actor_moving := bool(info.get("is_moving", is_moving))
+		var suffix := "_w" if actor_dir == TravelTypes.Direction.RETURN else "_e"
+		var desired := "idle" + suffix if sf.has_animation("idle" + suffix) else ("idle" if sf.has_animation("idle") else "idle_e")
+		if actor_moving:
 			if torch_active and sf.has_animation("torch" + suffix) and sf.get_frame_count("torch" + suffix) > 0:
 				desired = "torch" + suffix
 			elif is_running and sf.has_animation("run" + suffix) and sf.get_frame_count("run" + suffix) > 0:
 				desired = "run" + suffix
 			elif sf.has_animation("walk" + suffix) and sf.get_frame_count("walk" + suffix) > 0:
 				desired = "walk" + suffix
-		if desired == "idle_w" and String(info["hero_key"]) != "cleric":
-			spr.flip_h = (facing_dir == TravelTypes.Direction.RETURN)
+			elif sf.has_animation("walk") and sf.get_frame_count("walk") > 0:
+				desired = "walk"
+		if bool(info.get("is_creature_sprite", false)):
+			spr.flip_h = (actor_dir == TravelTypes.Direction.RETURN)
+		elif desired == "idle_w" and String(info["hero_key"]) != "cleric":
+			spr.flip_h = (actor_dir == TravelTypes.Direction.RETURN)
 		else:
 			spr.flip_h = false
 		if spr.animation != desired:
@@ -287,7 +368,7 @@ func _refresh_animations() -> void:
 				spr.frame = (cur_frame + int(info["order_idx"]) * 2) % total
 		var slope_abs := absf(float(info.get("slope", 0.0)))
 		var slope_cadence := 0.88 if slope_abs > 0.12 else 1.0
-		spr.speed_scale = clamped_speed * float(info.get("cadence", 1.0)) * slope_cadence if is_moving else 1.0
+		spr.speed_scale = clamped_speed * float(info.get("cadence", 1.0)) * slope_cadence if actor_moving else 1.0
 
 		var anim_scale := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, desired, float(info.get("target_h", 132.0)))
 		if not is_equal_approx(spr.scale.x, anim_scale) or String(info.get("last_offset_anim", "")) != desired:
@@ -348,14 +429,18 @@ func _process(dt: float) -> void:
 		var spr: AnimatedSprite2D = info["sprite"]
 		var ph := float(info["phase"])
 		var slope := float(info.get("slope", 0.0))
-		# Natural gentle vertical stride bob smoothly damped during start/stop transitions
-		var bob := absf(sin(torch_time * (8.5 if is_running else 6.2) * float(info.get("cadence", 1.0)) + ph)) * (2.6 if is_running else 1.6) * _move_blend
+		var actor_moving := bool(info.get("is_moving", is_moving))
+		var a_blend := lerpf(float(info.get("move_blend", 0.0)), 1.0 if actor_moving else 0.0, clampf(dt * 5.8, 0.0, 1.0))
+		info["move_blend"] = a_blend
+		var a_sign := -1.0 if int(info.get("facing_dir", facing_dir)) == TravelTypes.Direction.RETURN else 1.0
+		# Natural gentle vertical stride bob smoothly damped per individual character
+		var bob := absf(sin(torch_time * (8.5 if is_running else 6.2) * float(info.get("cadence", 1.0)) + ph)) * (2.6 if is_running else 1.6) * a_blend
 		var react_y := -3.0 * sin((_reaction_timer / 1.6) * PI) if (_reaction_timer > 0.0 and _reaction_kind == "alert") else 0.0
 		spr.position.y = -bob + react_y
 		# Subtle biomechanical slope lean on climbs & 60m stairs (zero sprite stretching!)
-		var target_rot := clampf(slope * 0.15 * sign_dir, -0.055, 0.055) * (0.45 + 0.55 * _move_blend)
+		var target_rot := clampf(slope * 0.15 * a_sign, -0.055, 0.055) * (0.45 + 0.55 * a_blend)
 		if _reaction_timer > 0.0 and _reaction_kind == "gust":
-			target_rot += 0.05 * sign_dir
+			target_rot += 0.05 * a_sign
 		spr.rotation = lerpf(spr.rotation, target_rot, clampf(dt * 6.0, 0.0, 1.0))
 
 		if torch_active and int(info["order_idx"]) == 0:

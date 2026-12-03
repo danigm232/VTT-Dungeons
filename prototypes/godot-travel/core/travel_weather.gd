@@ -13,6 +13,8 @@ var current_kind: int = TravelTypes.WeatherKind.CLEAR
 var target_kind: int = TravelTypes.WeatherKind.CLEAR
 var intensity: float = 0.0
 var wind_strength: float = 0.25
+var wind_direction: float = -1.0 ## Predominant coastal wind direction (-1 = east-to-west sea breeze, +1 = west-to-east)
+var wind_override: float = -1.0 ## Optional explicit DM wind override (0.0 calm .. 1.25 strong gale)
 var gust_strength: float = 0.0
 var rain_amount: float = 0.0
 var fog_density: float = 0.08
@@ -50,6 +52,27 @@ func set_weather(kind_or_str, instant: bool = false) -> void:
 		current_kind = kind
 		_apply_targets(1.0)
 	weather_changed.emit(current_kind, intensity)
+
+func set_wind_override(level_or_val) -> void:
+	if typeof(level_or_val) == TYPE_STRING:
+		match String(level_or_val).strip_edges().to_lower():
+			"auto":
+				wind_override = -1.0
+			"calm", "calma":
+				wind_override = 0.02
+				gust_strength = 0.0
+			"breeze", "brisa":
+				wind_override = 0.42
+			"moderate", "moderado":
+				wind_override = 0.65
+			"strong", "fuerte":
+				wind_override = 0.92
+			"storm", "tormenta":
+				wind_override = 1.15
+	else:
+		wind_override = clampf(float(level_or_val), -1.0, 1.35)
+	if wind_override >= 0.0:
+		wind_strength = wind_override
 
 func trigger_wind_gust(boost: float = 0.85) -> void:
 	gust_strength = maxf(gust_strength, clampf(boost, 0.15, 1.25))
@@ -143,6 +166,8 @@ func _apply_targets(blend: float) -> void:
 			t_deck = 1.0
 		_:
 			pass
+	if wind_override >= 0.0:
+		t_wind = wind_override
 	wind_strength = lerpf(wind_strength, t_wind, blend)
 	rain_amount = lerpf(rain_amount, t_rain, blend)
 	fog_density = lerpf(fog_density, t_fog, blend)

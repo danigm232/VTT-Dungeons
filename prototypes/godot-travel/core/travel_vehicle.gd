@@ -214,8 +214,13 @@ func _rebuild_seated_crew(party_specs: Array[Dictionary]) -> void:
 	for idx in range(mini(party_specs.size(), BENCHES.size())):
 		var spec := party_specs[idx]
 		var mid := String(spec.get("id", "m_%d" % idx))
-		var hero_key := TravelSpriteAdapter.canonical_hero_key(mid)
-		var sf := TravelSpriteAdapter.build_hero_sprite_frames(hero_key)
+		var custom_sid := String(spec.get("sprite_id", "")).strip_edges().to_lower()
+		var sf: SpriteFrames = null
+		if not custom_sid.is_empty() and not (mid in ["cleric", "wizard", "rogue", "mia", "mike", "maria", "trinity"]):
+			sf = TravelSpriteAdapter.build_creature_sprite_frames(custom_sid)
+		if sf == null:
+			var hero_key := TravelSpriteAdapter.canonical_hero_key(mid)
+			sf = TravelSpriteAdapter.build_hero_sprite_frames(hero_key)
 
 		var spr := AnimatedSprite2D.new()
 		spr.name = "Seated_%s" % mid.capitalize()

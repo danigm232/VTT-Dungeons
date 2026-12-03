@@ -11,6 +11,11 @@ const ALLOWED_TRAVEL_DM_ACTIONS := [
 	"resolve_event", "resolve_combat", "trigger_cinematic", "set_rowboat_location",
 	"set_pecio_state", "set_pecio_entry", "toggle_reduced_effects",
 	"set_reduced_effects", "trigger_lightning", "trigger_micro_event",
+	"save_state", "load_state", "dm_move_formation_slot", "dm_confirm_preparation",
+	"dm_reopen_preparation", "dm_resolve_formation_conflict", "dm_add_participant",
+	"dm_set_participant_present", "dm_set_max_separation", "dm_set_allow_wide_split",
+	"dm_regroup_all", "dm_set_camera_focus", "dm_set_wind", "dm_set_auto_march_all",
+	"dm_set_boat_seat", "dm_toggle_projector_hud", "clear_encounter", "dm_stop_all",
 ]
 var table: Node
 var seats := {}
@@ -167,6 +172,8 @@ func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -
 			return
 		token = Crypto.new().generate_random_bytes(24).hex_encode()
 		seats[token] = {"actor": id, "seen": Time.get_ticks_msec(), "last": 0, "command_ids": []}
+		if table.has_method("on_travel_seat_connected"):
+			table.on_travel_seat_connected(id, token)
 		bump_version()
 	if not seats.has(token):
 		_reply(socket, 401, {"error": "Vuelve a elegir tu personaje"})
@@ -178,6 +185,8 @@ func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -
 	seat.seen = Time.get_ticks_msec()
 	if event == "leave":
 		table.input_move(seat.actor, Vector2.ZERO)
+		if table.has_method("on_travel_seat_disconnected"):
+			table.on_travel_seat_disconnected(seat.actor)
 		seats.erase(token)
 		bump_version()
 		_reply(socket, 200, {"left": true})
@@ -188,23 +197,24 @@ func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -
 		"dialogue_say", "dialogue_close", "combat_end_turn", "wheel_action", "travel_action"
 	]
 	if event in player_actions:
-		var ready_for_event: bool = (table.scene_id == "travel" and is_instance_valid(table.active_map)) if event == "travel_action" else is_instance_valid(table.ui)
+		var travel_events := ["move", "interact", "roll", "travel_action"]
+		var ready_for_event: bool = (table.scene_id == "travel" and is_instance_valid(table.active_map)) if (table.scene_id == "travel" and event in travel_events) else is_instance_valid(table.ui)
 		if not ready_for_event or int(payload.get("epoch", -1)) != table.epoch:
 			_reply(socket, 409, {"error": "El mapa está cambiando", "state": _state(seat.actor)})
 			return
-		var result := _command(event, seat, payload)
+		var result := _command(event, seat, payload, token)
 		if not result.is_empty():
 			_reply(socket, 400, {"error": result})
 			return
 		if event in ["move", "travel_action"]:
-			_reply(socket, 200, {"token": token, "ok": true, "epoch": table.epoch, "ready": true})
+			_reply(socket, 200, {"token": token, "ok": true, "epoch": table.epoch, "ready": true, "state": _state(seat.actor)})
 			return
 	elif event not in ["join", "state"]:
 		_reply(socket, 400, {"error": "Acción desconocida"})
 		return
 	_reply(socket, 200, {"token": token, "state": _state(seat.actor)})
 
-func _command(event: String, seat: Dictionary, payload: Dictionary) -> String:
+func _command(event: String, seat: Dictionary, payload: Dictionary, seat_token: String = "") -> String:
 	if event == "move":
 		var seq := int(payload.get("seq", 0))
 		if seq > seat.last:
@@ -213,7 +223,7 @@ func _command(event: String, seat: Dictionary, payload: Dictionary) -> String:
 			var y: Variant = payload.get("y", 0)
 			if not (x is float or x is int) or not (y is float or y is int):
 				return "Dirección no válida"
-			table.input_move(seat.actor, Vector2(clampf(x, -1.0, 1.0), clampf(y, -1.0, 1.0)))
+			table.input_move(seat.actor, Vector2(clampf(x, -1.0, 1.0), clampf(y, -1.0, 1.0)), seat_token)
 		return ""
 	var command_id := str(payload.get("command_id", ""))
 	if command_id.is_empty() or command_id.length() > 80:
@@ -236,7 +246,7 @@ func _command(event: String, seat: Dictionary, payload: Dictionary) -> String:
 	elif event == "travel_action":
 		if not table.has_method("apply_travel_player_action"):
 			return "Acción de viaje no disponible"
-		var res: Dictionary = table.apply_travel_player_action(seat.actor, payload)
+		var res: Dictionary = table.apply_travel_player_action(seat.actor, payload, seat_token)
 		if not bool(res.get("ok", false)):
 			return str(res.get("error", "Acción de viaje rechazada"))
 	else:
@@ -283,6 +293,8 @@ func _expire_seats() -> void:
 	for token in seats.keys():
 		if Time.get_ticks_msec() - seats[token].seen > LEASE_MS:
 			table.input_move(seats[token].actor, Vector2.ZERO)
+			if table.has_method("on_travel_seat_disconnected"):
+				table.on_travel_seat_disconnected(seats[token].actor)
 			seats.erase(token)
 			changed = true
 	if changed: bump_version()

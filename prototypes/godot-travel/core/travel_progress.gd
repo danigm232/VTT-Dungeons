@@ -25,6 +25,7 @@ func start_route(p_route: TravelRoute, p_direction: int = TravelTypes.Direction.
 	route = p_route
 	direction = p_direction
 	has_arrived = false
+	paused = false
 	elapsed_game_minutes = 0.0
 	segment_elapsed_minutes = 0.0
 	if initial_km >= 0.0:

@@ -340,6 +340,94 @@ func sync_from_table_actors(actors: Array) -> void:
 	if not synced.is_empty():
 		marching_order = synced
 
+func sync_order_from_formation(formation: TravelFormation) -> void:
+	if formation == null:
+		return
+	var active := formation.get_active_participants()
+	if active.is_empty():
+		return
+	var next_order: Array[Dictionary] = []
+	for p in active:
+		var cid := canonical_actor_id(String(p.get("id", "")))
+		var existing := _find_member(cid)
+		if existing.is_empty():
+			existing = _build_canonical_sheet(cid)
+		existing["id"] = cid
+		existing["table_actor_id"] = String(p.get("table_actor_id", existing.get("table_actor_id", cid)))
+		existing["name"] = String(p.get("name", existing.get("name", cid.capitalize())))
+		existing["role"] = String(p.get("role", existing.get("role", "Aventurero")))
+		existing["control_kind"] = String(p.get("control_kind", existing.get("control_kind", "player")))
+		existing["owner_seat_id"] = String(p.get("owner_seat_id", ""))
+		existing["sprite_id"] = String(p.get("sprite_id", cid))
+		existing["slot"] = String(p.get("slot_key", "center"))
+		existing["slot_label"] = String(p.get("slot_label", "Centro"))
+		existing["slot_index"] = int(p.get("slot_index", next_order.size()))
+		existing["boat_seat"] = String(p.get("boat_seat", "lookout"))
+		if p.has("activity"):
+			existing["activity"] = int(p["activity"])
+		_recompute_member_derived(existing)
+		next_order.append(existing)
+	marching_order = next_order
+
+func get_member_speed_multiplier(actor_id: String, transport_mode: int, weather_kind: int, difficult_terrain: bool = false) -> float:
+	var base := get_effective_speed_multiplier(transport_mode, weather_kind, difficult_terrain)
+	var m := _find_member(actor_id)
+	if m.is_empty():
+		return base
+	var exh := int(m.get("exhaustion", 0))
+	if exh >= 5:
+		return 0.0
+	if exh >= 2:
+		base *= 0.5
+	var conds: Array = m.get("conditions", [])
+	for raw_c in conds:
+		var c := String(raw_c).to_lower()
+		if c in ["restrained", "apresado", "grappled", "agarrado", "paralyzed", "paralizado", "unconscious", "inconsciente"]:
+			return 0.0
+		if c in ["prone", "tumbado"]:
+			base *= 0.5
+	return base
+
+func compute_formation_tactical_context(actor_positions: Dictionary, direction: int, light_level: int) -> Dictionary:
+	# Derives genuine D&D 5e situational roles from actual positions & marching order without inventing arbitrary bonuses.
+	var sign_dir := -1.0 if direction == TravelTypes.Direction.RETURN else 1.0
+	var front_id := ""
+	var front_score := -INF
+	var rear_id := ""
+	var rear_score := INF
+	var min_x := INF
+	var max_x := -INF
+	var best_pp := 0
+	var best_pp_actor := ""
+	for m in marching_order:
+		var mid := String(m["id"])
+		var wx := float(actor_positions.get(mid, 0.0))
+		min_x = minf(min_x, wx)
+		max_x = maxf(max_x, wx)
+		var score := wx * sign_dir
+		if score > front_score:
+			front_score = score
+			front_id = mid
+		if score < rear_score:
+			rear_score = score
+			rear_id = mid
+		var pp := get_effective_passive_perception(mid, light_level)
+		if pp > best_pp:
+			best_pp = pp
+			best_pp_actor = mid
+	var spread_px := 0.0 if (min_x == INF or max_x == -INF) else maxf(0.0, max_x - min_x)
+	return {
+		"vanguard_actual_id": front_id,
+		"rearguard_actual_id": rear_id,
+		"vanguard_planned_id": String(marching_order[0]["id"]) if not marching_order.is_empty() else "",
+		"rearguard_planned_id": String(marching_order[marching_order.size() - 1]["id"]) if not marching_order.is_empty() else "",
+		"spread_px": spread_px,
+		"best_passive_perception": best_pp,
+		"best_pp_actor_id": best_pp_actor,
+		"vanguard_pp": get_effective_passive_perception(front_id, light_level) if not front_id.is_empty() else 10,
+		"rearguard_pp": get_effective_passive_perception(rear_id, light_level) if not rear_id.is_empty() else 10,
+	}
+
 func _find_member(aid: String) -> Dictionary:
 	var cid := canonical_actor_id(aid)
 	for m in marching_order:

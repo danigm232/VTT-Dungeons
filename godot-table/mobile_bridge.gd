@@ -557,6 +557,8 @@ func actor_full_state(table: Node, actor_id: String, recent_rolls: Array) -> Dic
 	var map_name: String = table.MAPS.get(table.scene_id, ["Stormwreck"])[0]
 	var ui: Node = table.get("ui")
 	if not is_instance_valid(ui):
+		if table.scene_id == "travel" and is_instance_valid(table.active_map) and table.active_map.has_method("export_snapshot"):
+			return _travel_actor_state(table, actor_id, recent_rolls)
 		return {"actor": actor_id, "label": table.ACTORS.get(actor_id, actor_id), "map": map_name, "epoch": table.epoch, "ready": false, "rolls": recent_rolls}
 	var tok := _actor_token(ui, actor_id)
 	var sheet: Dictionary = SheetModel.snapshot_for(ui, actor_id)
@@ -572,6 +574,7 @@ func actor_full_state(table: Node, actor_id: String, recent_rolls: Array) -> Dic
 		"zone": str(ui.call("get_current_zone_display")) if ui.has_method("get_current_zone_display") else "",
 		"epoch": table.epoch,
 		"ready": true,
+		"mode": "map_25d",
 		"clock": {
 			"day_label": str(clock_info.get("day_label", "")),
 			"time_id": time_id,
@@ -615,6 +618,117 @@ func actor_full_state(table: Node, actor_id: String, recent_rolls: Array) -> Dic
 		"inventory": inv,
 		"dialogue": _dialogue_payload(ui),
 		"rolls": recent_rolls,
+	}
+
+func _travel_actor_state(table: Node, actor_id: String, recent_rolls: Array) -> Dictionary:
+	var ctrl: Node = table.active_map
+	var raw_snap: Dictionary = ctrl.call("export_snapshot") if ctrl.has_method("export_snapshot") else {}
+	var safe_travel: Dictionary = table.lan.call("_sanitize_travel_snapshot", raw_snap) if (is_instance_valid(table.lan) and table.lan.has_method("_sanitize_travel_snapshot")) else raw_snap.duplicate(true)
+	var cid := actor_id.strip_edges().to_lower()
+	var alias_map := {"mia": "cleric", "mike": "wizard", "maria": "rogue"}
+	var canon_id := String(alias_map.get(cid, cid))
+	var order: Array = safe_travel.get("rules", {}).get("marching_order", [])
+	var member: Dictionary = {}
+	for m in order:
+		if typeof(m) == TYPE_DICTIONARY and (String(m.get("id", "")) == canon_id or String(m.get("table_actor_id", "")) == actor_id):
+			member = m
+			break
+	var a_states: Dictionary = safe_travel.get("actor_states", {})
+	var my_st: Dictionary = a_states.get(canon_id, {})
+	var party_saved: Dictionary = table.party.get(actor_id, {})
+	var hp := int(member.get("hp", party_saved.get("hp", 10)))
+	var hp_max := int(member.get("max_hp", party_saved.get("hp_max", 10)))
+	var items_dict: Dictionary = party_saved.get("items", {})
+	var inv_items: Array = []
+	for k in items_dict.keys():
+		var it: Variant = items_dict[k]
+		if typeof(it) == TYPE_DICTIONARY:
+			inv_items.append({"key": str(k), "name": str(it.get("name", k)), "count": int(it.get("count", 1)), "equipped": bool(it.get("equipped", false)), "desc": str(it.get("desc", ""))})
+	var weather_es_map := {"clear": "Despejado", "breeze": "Brisa marina", "overcast": "Nublado", "mist": "Niebla", "rain": "Lluvia", "storm": "Tormenta"}
+	var w_key := String(safe_travel.get("weather", {}).get("weather_str", "clear"))
+	var w_es := String(weather_es_map.get(w_key, "Despejado"))
+	var is_dark := String(safe_travel.get("env_time", "day")) in ["night", "dusk"]
+	var dv_m := float(member.get("darkvision_m", 18.0 if actor_id in ["mia", "mike"] else 0.0))
+	var torch_lit := int(safe_travel.get("rules", {}).get("active_torches", 0)) > 0
+	var vis_lbl := "☀ Día · %s" % w_es
+	if is_dark:
+		vis_lbl = "👁+🔥 Oscuridad %.0f m + Antorcha" % maxf(dv_m, 12.0) if (dv_m > 0.0 and torch_lit) else ("👁 Visión oscuridad %.0f m" % dv_m if dv_m > 0.0 else ("🔥 Antorcha · 12 m" if torch_lit else "🌙 Oscuridad · Visión reducida"))
+	var nearby_tr: Array = ctrl.call("get_nearby_interactables", canon_id) if ctrl.has_method("get_nearby_interactables") else []
+	return {
+		"actor": actor_id,
+		"label": table.ACTORS.get(actor_id, String(member.get("name", actor_id))),
+		"map": String(safe_travel.get("route_name", "Viaje 2D")),
+		"zone": String(safe_travel.get("segment_name", "")),
+		"epoch": table.epoch,
+		"ready": true,
+		"mode": "travel",
+		"clock": {
+			"day_label": "Día %d · %s" % [int(safe_travel.get("clock", {}).get("day_count", 1)), String(safe_travel.get("clock_hhmm", "08:00"))],
+			"time_id": String(safe_travel.get("env_time", "day")),
+			"time_label": String(safe_travel.get("day_phase", "Día")),
+			"weather_label": w_es,
+		},
+		"profile": {
+			"id": actor_id,
+			"name": String(member.get("name", table.ACTORS.get(actor_id, actor_id))),
+			"short_desc": String(member.get("role", "Aventurero")),
+			"identity": String(member.get("role", "Aventurero")),
+			"hp": hp,
+			"hp_max": maxi(1, hp_max),
+			"temp_hp": 0,
+			"ac": int(member.get("ac", 14)),
+			"speed": 7.5 if actor_id in ["mia", "maria"] else 9.0,
+			"initiative_bonus": int(floori(float(int(member.get("abilities", {}).get("DES", 10)) - 10) / 2.0)),
+			"proficiency_bonus": int(member.get("proficiency_bonus", 2)),
+			"gold": 0,
+			"color": "#c8a254",
+			"avatar_url": "/assets/portrait/%s.png" % actor_id,
+		},
+		"states": [
+			{"id": "travel_slot", "label": String(my_st.get("slot_label", member.get("slot_label", "Grupo"))), "tone": "gold"},
+		],
+		"vision": {"mode": "night" if is_dark else "day", "is_dark": is_dark, "darkvision_m": dv_m, "torch_lit": torch_lit, "label": vis_lbl},
+		"jump": {},
+		"nearby": {"can_dive": false, "talk_target": String(nearby_tr[0].get("label", "")) if not nearby_tr.is_empty() else ""},
+		"wheel": {"categories": []},
+		"combat": {"active": bool(safe_travel.get("encounter", {}).get("combat_pending", false))},
+		"sheet": {
+			"abilities": member.get("abilities", {}),
+			"skills": member.get("computed_skills", {}),
+			"features": member.get("features", []),
+			"attacks": [],
+			"spells": [],
+			"casting": {},
+			"notes": "",
+			"resources": {},
+			"concentration": "",
+			"conditions": member.get("conditions", []),
+		},
+		"inventory": {"gold": 0, "items": inv_items},
+		"dialogue": {"open": false},
+		"rolls": recent_rolls,
+		"travel": {
+			"active": true,
+			"canonical_id": canon_id,
+			"route_id": String(safe_travel.get("route_id", "")),
+			"route_name": String(safe_travel.get("route_name", "")),
+			"segment_name": String(safe_travel.get("segment_name", "")),
+			"direction": String(safe_travel.get("direction", "outbound")),
+			"transport": String(safe_travel.get("transport", "foot")),
+			"traveled_km": float(safe_travel.get("traveled_km", 0.0)),
+			"total_km": float(safe_travel.get("total_km", 1.0)),
+			"progress_ratio": float(safe_travel.get("progress_ratio", 0.0)),
+			"weather_es": w_es,
+			"formation": safe_travel.get("formation", {}),
+			"my_state": my_st,
+			"boat_auto_sail": bool(safe_travel.get("boat_auto_sail", false)),
+			"separation": safe_travel.get("separation", {}),
+			"nearby_interactables": nearby_tr,
+			"active_event": safe_travel.get("active_event", {}),
+			"tide": safe_travel.get("tide", {}),
+			"last_interaction_notice": String(safe_travel.get("last_interaction_notice", "")),
+			"split_exit_warning": String(safe_travel.get("split_exit_warning", "")),
+		},
 	}
 
 func execute_command(table: Node, actor_id: String, event: String, payload: Dictionary) -> String:

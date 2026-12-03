@@ -57,7 +57,39 @@ var ev_buttons_box: VBoxContainer
 
 var top_right_bar: HBoxContainer
 var toggle_hud_btn: Button
-var dm_btn: Button
+var dm_btn: Button = null ## Removed from public/projector HUD in V3.1 (DM uses General DM Interface!)
+
+## V3.1 Public Projector Indicators (CanvasLayer 10)
+var separation_banner: PanelContainer
+var separation_lbl: Label
+var left_offscreen_panel: PanelContainer
+var left_offscreen_lbl: Label
+var right_offscreen_panel: PanelContainer
+var right_offscreen_lbl: Label
+
+## V3.1 Private Player Desktop Controls (CanvasLayer 15, visibility_layer = 2 -> NEVER shown in Projector!)
+var player_layer: CanvasLayer
+var player_root: Control
+var player_bar: PanelContainer
+var player_actor_opt: OptionButton
+var auto_march_btn: Button
+var stop_btn: Button
+var interact_btn: Button
+var regroup_btn: Button
+var formation_btn: Button
+var boat_seat_opt: OptionButton
+var player_notice_lbl: Label
+
+var prep_panel: PanelContainer
+var prep_title_lbl: Label
+var prep_status_lbl: Label
+var prep_conflict_lbl: Label
+var prep_list_box: VBoxContainer
+var prep_ready_btn: Button
+var prep_close_btn: Button
+var _formation_drawer_open: bool = false
+var _last_formation_sig: String = ""
+var _player_controls_enabled: bool = true
 
 var _controller: Node = null
 var _hud_visible: bool = true
@@ -190,10 +222,10 @@ func _build_ui() -> void:
 	_style_label(details_lbl, 14, Color("#cbd9e2"), false)
 	details_box.add_child(details_lbl)
 
-	# Party marching formation & HP strip (bottom-left, shown when details drawer is expanded)
+	# Party marching formation & HP strip (bottom-left, positioned cleanly above player_bar!)
 	party_strip_wrap = PanelContainer.new()
 	party_strip_wrap.name = "PartyFormationStrip"
-	party_strip_wrap.position = Vector2(20, 816)
+	party_strip_wrap.position = Vector2(20, 772)
 	party_strip_wrap.visible = _details_expanded
 	party_strip_wrap.add_theme_stylebox_override("panel", _make_card_style(Color(0.05, 0.07, 0.10, 0.78), Color(0.62, 0.50, 0.30, 0.65), 8))
 	root_ctrl.add_child(party_strip_wrap)
@@ -202,10 +234,10 @@ func _build_ui() -> void:
 	party_strip_box.add_theme_constant_override("separation", 14)
 	party_strip_wrap.add_child(party_strip_box)
 
-	# Top-right subtle controls (hidden completely in projector-clean mode)
+	# Top-right subtle controls (NO DM buttons on projector! Hidden in projector-clean mode)
 	top_right_bar = HBoxContainer.new()
 	top_right_bar.name = "TopRightControls"
-	top_right_bar.position = Vector2(1270, 16)
+	top_right_bar.position = Vector2(1380, 16)
 	top_right_bar.add_theme_constant_override("separation", 8)
 	root_ctrl.add_child(top_right_bar)
 
@@ -214,10 +246,40 @@ func _build_ui() -> void:
 	toggle_hud_btn.pressed.connect(toggle_hud)
 	top_right_bar.add_child(toggle_hud_btn)
 
-	dm_btn = Button.new()
-	dm_btn.text = "Panel DM [Tab]"
-	dm_btn.pressed.connect(func(): dm_toggle_requested.emit())
-	top_right_bar.add_child(dm_btn)
+	# Public separation notice banner (top-center, discrete)
+	separation_banner = PanelContainer.new()
+	separation_banner.name = "SeparationNoticeBanner"
+	separation_banner.position = Vector2(520, 16)
+	separation_banner.custom_minimum_size = Vector2(520, 0)
+	separation_banner.visible = false
+	separation_banner.add_theme_stylebox_override("panel", _make_card_style(Color(0.22, 0.13, 0.05, 0.88), Color(0.92, 0.68, 0.28, 0.88), 8))
+	root_ctrl.add_child(separation_banner)
+	separation_lbl = Label.new()
+	separation_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	separation_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_style_label(separation_lbl, 14, Color("#ffe3b3"), false)
+	separation_banner.add_child(separation_lbl)
+
+	# Discrete offscreen character edge indicators (shown ONLY when group splits beyond viewport!)
+	left_offscreen_panel = PanelContainer.new()
+	left_offscreen_panel.name = "OffscreenLeftIndicator"
+	left_offscreen_panel.position = Vector2(18, 410)
+	left_offscreen_panel.visible = false
+	left_offscreen_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.05, 0.08, 0.12, 0.82), Color(0.76, 0.62, 0.36, 0.78), 7))
+	root_ctrl.add_child(left_offscreen_panel)
+	left_offscreen_lbl = Label.new()
+	_style_label(left_offscreen_lbl, 13, Color("#f5e3be"), false)
+	left_offscreen_panel.add_child(left_offscreen_lbl)
+
+	right_offscreen_panel = PanelContainer.new()
+	right_offscreen_panel.name = "OffscreenRightIndicator"
+	right_offscreen_panel.position = Vector2(1380, 410)
+	right_offscreen_panel.visible = false
+	right_offscreen_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.05, 0.08, 0.12, 0.82), Color(0.76, 0.62, 0.36, 0.78), 7))
+	root_ctrl.add_child(right_offscreen_panel)
+	right_offscreen_lbl = Label.new()
+	_style_label(right_offscreen_lbl, 13, Color("#f5e3be"), false)
+	right_offscreen_panel.add_child(right_offscreen_lbl)
 
 	# Cinematic caption box (bottom-center)
 	cinematic_panel = PanelContainer.new()
@@ -311,6 +373,187 @@ func _build_ui() -> void:
 	ev_buttons_box.add_theme_constant_override("separation", 5)
 	ev_v.add_child(ev_buttons_box)
 
+	_build_player_desktop_layer()
+
+func _build_player_desktop_layer() -> void:
+	# Strictly isolated on CanvasLayer 15 + visibility_layer 2 so Projector Window (canvas_cull_mask = 1) NEVER renders it!
+	player_layer = CanvasLayer.new()
+	player_layer.name = "TravelPlayerControlsLayer"
+	player_layer.layer = 15
+	player_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(player_layer)
+
+	player_root = Control.new()
+	player_root.name = "PlayerControlsRoot"
+	player_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	player_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	player_root.visibility_layer = 2
+	player_layer.add_child(player_root)
+
+	# Bottom player contextual action bar (ZERO private DM controls!)
+	player_bar = PanelContainer.new()
+	player_bar.name = "PlayerTravelActionBar"
+	player_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	player_bar.offset_left = 20
+	player_bar.offset_right = -20
+	player_bar.offset_top = -66
+	player_bar.offset_bottom = -14
+	player_bar.visibility_layer = 2
+	player_bar.add_theme_stylebox_override("panel", _make_card_style(Color(0.04, 0.08, 0.10, 0.90), Color(0.76, 0.62, 0.36, 0.85), 8))
+	player_root.add_child(player_bar)
+
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 8)
+	player_bar.add_child(hbox)
+
+	player_actor_opt = OptionButton.new()
+	player_actor_opt.name = "PlayerActorSelector"
+	player_actor_opt.custom_minimum_size = Vector2(180, 34)
+	player_actor_opt.item_selected.connect(func(idx: int):
+		var aid := String(player_actor_opt.get_item_metadata(idx))
+		_selected_actor_id = aid
+		actor_selected.emit(aid)
+	)
+	hbox.add_child(player_actor_opt)
+
+	var left_btn := Button.new()
+	left_btn.text = "◀"
+	left_btn.tooltip_text = "Mover a la izquierda (A / ←)"
+	left_btn.pressed.connect(func():
+		if _controller and _controller.has_method("set_actor_manual_input"):
+			_controller.call("set_actor_manual_input", _selected_actor_id, Vector2(-1.0, 0.0), false, "")
+	)
+	hbox.add_child(left_btn)
+
+	var right_btn := Button.new()
+	right_btn.text = "▶"
+	right_btn.tooltip_text = "Mover a la derecha (D / →)"
+	right_btn.pressed.connect(func():
+		if _controller and _controller.has_method("set_actor_manual_input"):
+			_controller.call("set_actor_manual_input", _selected_actor_id, Vector2(1.0, 0.0), false, "")
+	)
+	hbox.add_child(right_btn)
+
+	auto_march_btn = Button.new()
+	auto_march_btn.name = "AutoMarchToggleBtn"
+	auto_march_btn.text = "Marcha automática: OFF [G]"
+	auto_march_btn.pressed.connect(func():
+		if _controller and _controller.has_method("set_actor_auto_march"):
+			var cur_on := bool(auto_march_btn.get_meta("auto_on", false))
+			_controller.call("set_actor_auto_march", _selected_actor_id, not cur_on, "", false)
+	)
+	hbox.add_child(auto_march_btn)
+
+	stop_btn = Button.new()
+	stop_btn.text = "Detenerse"
+	stop_btn.pressed.connect(func():
+		if _controller and _controller.has_method("stop_actor"):
+			_controller.call("stop_actor", _selected_actor_id, "", false)
+	)
+	hbox.add_child(stop_btn)
+
+	interact_btn = Button.new()
+	interact_btn.text = "Interactuar [E]"
+	interact_btn.pressed.connect(func():
+		if _controller and _controller.has_method("interact_near"):
+			_controller.call("interact_near", _selected_actor_id, "")
+	)
+	hbox.add_child(interact_btn)
+
+	regroup_btn = Button.new()
+	regroup_btn.text = "Reagruparse [R]"
+	regroup_btn.pressed.connect(func():
+		if _controller and _controller.has_method("request_regroup"):
+			_controller.call("request_regroup", _selected_actor_id, false, "", false)
+	)
+	hbox.add_child(regroup_btn)
+
+	formation_btn = Button.new()
+	formation_btn.name = "FormationToggleBtn"
+	formation_btn.text = "Formación [F]"
+	formation_btn.pressed.connect(func():
+		_formation_drawer_open = not _formation_drawer_open
+		if prep_panel:
+			prep_panel.visible = _formation_drawer_open
+	)
+	hbox.add_child(formation_btn)
+
+	boat_seat_opt = OptionButton.new()
+	boat_seat_opt.name = "BoatSeatSelector"
+	boat_seat_opt.visible = false
+	for role_k in TravelFormation.BOAT_SEAT_ROLES:
+		boat_seat_opt.add_item(String(TravelFormation.BOAT_SEAT_LABELS_ES.get(role_k, role_k)))
+		boat_seat_opt.set_item_metadata(boat_seat_opt.item_count - 1, role_k)
+	boat_seat_opt.item_selected.connect(func(idx: int):
+		if _controller and _controller.has_method("apply_player_travel_action"):
+			_controller.call("apply_player_travel_action", _selected_actor_id, {"kind": "select_boat_seat", "seat": String(boat_seat_opt.get_item_metadata(idx))}, "")
+	)
+	hbox.add_child(boat_seat_opt)
+
+	player_notice_lbl = Label.new()
+	player_notice_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	player_notice_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_style_label(player_notice_lbl, 13, Color("#a9e7dd"), false)
+	hbox.add_child(player_notice_lbl)
+
+	# Preparation & Dynamic N-Participant Formation Panel (center-left on Layer 15)
+	prep_panel = PanelContainer.new()
+	prep_panel.name = "FormationPreparationPanel"
+	prep_panel.position = Vector2(360, 118)
+	prep_panel.custom_minimum_size = Vector2(640, 0)
+	prep_panel.visible = false
+	prep_panel.visibility_layer = 2
+	prep_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.04, 0.07, 0.10, 0.95), Color(0.84, 0.68, 0.36, 0.94), 14))
+	player_root.add_child(prep_panel)
+
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 8)
+	prep_panel.add_child(pv)
+
+	var hdr_row := HBoxContainer.new()
+	pv.add_child(hdr_row)
+	prep_title_lbl = Label.new()
+	prep_title_lbl.text = "Preparación del Viaje · Orden de Marcha"
+	prep_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style_label(prep_title_lbl, 19, Color("#f5dfb0"), true)
+	hdr_row.add_child(prep_title_lbl)
+
+	prep_close_btn = Button.new()
+	prep_close_btn.text = "Cerrar"
+	prep_close_btn.pressed.connect(func():
+		_formation_drawer_open = false
+		prep_panel.visible = false
+	)
+	hdr_row.add_child(prep_close_btn)
+
+	prep_status_lbl = Label.new()
+	prep_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_style_label(prep_status_lbl, 14, Color("#b8dbe3"), false)
+	pv.add_child(prep_status_lbl)
+
+	prep_conflict_lbl = Label.new()
+	prep_conflict_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	prep_conflict_lbl.visible = false
+	_style_label(prep_conflict_lbl, 13, Color("#ffb69e"), false)
+	pv.add_child(prep_conflict_lbl)
+
+	prep_list_box = VBoxContainer.new()
+	prep_list_box.add_theme_constant_override("separation", 6)
+	pv.add_child(prep_list_box)
+
+	var act_row := HBoxContainer.new()
+	act_row.add_theme_constant_override("separation", 10)
+	pv.add_child(act_row)
+
+	prep_ready_btn = Button.new()
+	prep_ready_btn.name = "FormationConfirmReadyBtn"
+	prep_ready_btn.text = "Confirmar posición (Listo)"
+	prep_ready_btn.pressed.connect(func():
+		if _controller and _controller.has_method("apply_player_travel_action"):
+			_controller.call("apply_player_travel_action", _selected_actor_id, {"kind": "confirm_formation", "ready": true}, "")
+	)
+	act_row.add_child(prep_ready_btn)
+
 func set_hud_visible(is_visible: bool) -> void:
 	_hud_visible = is_visible
 	if hud_panel:
@@ -346,6 +589,23 @@ func set_projector_clean_mode(is_clean: bool) -> void:
 		top_right_bar.visible = not is_clean
 	if details_toggle_btn:
 		details_toggle_btn.visible = not is_clean
+	if player_layer:
+		player_layer.visible = (not is_clean) and _player_controls_enabled
+	if party_strip_wrap:
+		party_strip_wrap.position.y = 816.0 if is_clean else 772.0
+
+func set_player_controls_visible(vis: bool) -> void:
+	_player_controls_enabled = vis
+	if player_layer:
+		player_layer.visible = vis and not _projector_clean
+	if party_strip_wrap:
+		party_strip_wrap.position.y = 772.0 if (vis and not _projector_clean) else 816.0
+
+func set_dm_header_clearance(dm_open: bool) -> void:
+	if hud_panel:
+		hud_panel.position.y = 66.0 if dm_open else 16.0
+	if separation_banner:
+		separation_banner.position.y = 66.0 if dm_open else 16.0
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -354,6 +614,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_D:
 			toggle_details()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_G and _controller and _controller.has_method("set_actor_auto_march"):
+			var cur_on := bool(auto_march_btn.get_meta("auto_on", false)) if auto_march_btn else false
+			_controller.call("set_actor_auto_march", _selected_actor_id, not cur_on, "", false)
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_R and _controller and _controller.has_method("request_regroup"):
+			_controller.call("request_regroup", _selected_actor_id, false, "", false)
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_E and _controller and _controller.has_method("interact_near"):
+			_controller.call("interact_near", _selected_actor_id, "")
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_F:
+			_formation_drawer_open = not _formation_drawer_open
+			if prep_panel:
+				prep_panel.visible = _formation_drawer_open
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_TAB or event.keycode == KEY_F6:
 			dm_toggle_requested.emit()
@@ -387,19 +662,48 @@ func update_from_snapshot(snap: Dictionary) -> void:
 	progress_bar.visible = _show_progress_bar
 	progress_bar.value = float(snap.get("progress_ratio", 0.0))
 
-	# Party marching formation strip (spoiler-free, shown when details expanded)
+	# Party marching formation strip (dynamic 1..N labels, spoiler-free, shown when details expanded)
 	for ch in party_strip_box.get_children():
 		ch.queue_free()
 	var order: Array = snap.get("rules", {}).get("marching_order", [])
-	var slot_es := {"vanguard": "Vanguardia", "center": "Centro", "rearguard": "Retaguardia"}
 	for m in order:
 		var l := Label.new()
-		var sname: String = slot_es.get(String(m.get("slot", "center")), "Centro")
+		var sname: String = String(m.get("slot_label", ""))
+		if sname.is_empty():
+			sname = TravelFormation.slot_label_for(int(m.get("slot_index", 0)), order.size())
 		var ex := int(m.get("exhaustion", 0))
 		var ex_txt := (" · Agot:%d" % ex) if ex > 0 else ""
 		l.text = "[%s] %s · %d/%d PG%s" % [sname, String(m.get("name", "")), int(m.get("hp", 0)), int(m.get("max_hp", 0)), ex_txt]
 		_style_label(l, 14, Color("#eadbc0"), false)
 		party_strip_box.add_child(l)
+
+	# Public separation warning banner & offscreen character edge indicators
+	var sep_d: Dictionary = snap.get("separation", {})
+	var warn_txt := String(snap.get("split_exit_warning", ""))
+	if warn_txt.is_empty():
+		warn_txt = String(sep_d.get("warning", ""))
+	if separation_banner:
+		separation_banner.visible = _hud_visible and not warn_txt.is_empty()
+		separation_lbl.text = warn_txt
+	var off_arr: Array = snap.get("offscreen_indicators", [])
+	var left_lines: Array[String] = []
+	var right_lines: Array[String] = []
+	for ind in off_arr:
+		if typeof(ind) != TYPE_DICTIONARY:
+			continue
+		var line := "%s (%.0f m)" % [String(ind.get("name", "")), float(ind.get("distance_m", 0.0))]
+		if String(ind.get("side", "left")) == "left":
+			left_lines.append("← " + line)
+		else:
+			right_lines.append(line + " →")
+	if left_offscreen_panel:
+		left_offscreen_panel.visible = _hud_visible and not left_lines.is_empty()
+		left_offscreen_lbl.text = "\n".join(left_lines)
+	if right_offscreen_panel:
+		right_offscreen_panel.visible = _hud_visible and not right_lines.is_empty()
+		right_offscreen_lbl.text = "\n".join(right_lines)
+
+	_update_player_controls_and_formation(snap, order)
 
 	# Cinematics banner
 	var pres: Dictionary = snap.get("presentation", {})
@@ -465,6 +769,113 @@ func _sync_actor_dropdown(order: Array, active_aid: String) -> void:
 			if ev_actor_opt.selected != i:
 				ev_actor_opt.selected = i
 			break
+
+func _update_player_controls_and_formation(snap: Dictionary, order: Array) -> void:
+	if not is_instance_valid(player_bar):
+		return
+	var active_aid := String(snap.get("active_actor_id", _selected_actor_id))
+	if not active_aid.is_empty():
+		_selected_actor_id = active_aid
+	# Sync desktop player selector
+	var sel_sig := ""
+	for m in order:
+		sel_sig += String(m.get("id", "")) + ":" + String(m.get("name", "")) + ";"
+	if player_actor_opt.get_meta("sig", "") != sel_sig:
+		player_actor_opt.set_meta("sig", sel_sig)
+		player_actor_opt.clear()
+		for m in order:
+			var aid := String(m.get("id", ""))
+			player_actor_opt.add_item("%s [%s]" % [String(m.get("name", aid)), String(m.get("slot_label", ""))])
+			player_actor_opt.set_item_metadata(player_actor_opt.item_count - 1, aid)
+	for i in range(player_actor_opt.item_count):
+		if String(player_actor_opt.get_item_metadata(i)) == _selected_actor_id:
+			if player_actor_opt.selected != i:
+				player_actor_opt.selected = i
+			break
+
+	var is_boat := String(snap.get("transport", "foot")) == "boat"
+	var a_states: Dictionary = snap.get("actor_states", {})
+	var my_st: Dictionary = a_states.get(_selected_actor_id, {})
+	var auto_on := bool(snap.get("boat_auto_sail", false)) if is_boat else bool(my_st.get("auto_march", false))
+	auto_march_btn.set_meta("auto_on", auto_on)
+	auto_march_btn.text = ("Navegación auto: ON [G]" if auto_on else "Navegación auto: OFF [G]") if is_boat else ("Marcha auto: ON [G]" if auto_on else "Marcha auto: OFF [G]")
+	regroup_btn.visible = not is_boat
+	boat_seat_opt.visible = is_boat
+	if is_boat:
+		var my_seat := String(my_st.get("boat_seat", "lookout"))
+		for si in range(boat_seat_opt.item_count):
+			if String(boat_seat_opt.get_item_metadata(si)) == my_seat:
+				if boat_seat_opt.selected != si:
+					boat_seat_opt.selected = si
+				break
+	var nearby: Array = snap.get("nearby_interactables", [])
+	interact_btn.text = ("Interactuar: %s [E]" % String(nearby[0].get("label", "")).left(24)) if not nearby.is_empty() else "Observar [E]"
+	player_notice_lbl.text = String(snap.get("last_interaction_notice", ""))
+
+	# Preparation & Dynamic N-Participant Formation Panel
+	var form: Dictionary = snap.get("formation", {})
+	var prep_on := bool(form.get("prep_active", false))
+	prep_panel.visible = (prep_on or _formation_drawer_open) and player_layer.visible
+	prep_close_btn.visible = not prep_on
+	if prep_panel.visible:
+		prep_title_lbl.text = "Preparación del Viaje · Orden de Marcha (%d participantes)" % int(form.get("active_count", order.size())) if prep_on else "Formación de Marcha en Curso (%d)" % int(form.get("active_count", order.size()))
+		prep_status_lbl.text = "Jugadores listos: %d / %d · Ordena tu personaje y confirma para iniciar la marcha." % [int(form.get("ready_players", 0)), int(form.get("total_players", 0))] if prep_on else "Puedes ajustar puestos o asientos durante el viaje sin reiniciar."
+		var conflicts: Array = form.get("pending_conflicts", [])
+		prep_conflict_lbl.visible = not conflicts.is_empty()
+		if not conflicts.is_empty():
+			var c0: Dictionary = conflicts[0]
+			prep_conflict_lbl.text = "Conflicto de posición en %s — el DM puede aprobar o intercambiar puestos." % String(c0.get("slot_label", ""))
+		prep_ready_btn.visible = prep_on
+		var fsig := str(form.get("version", 0)) + "|" + str(is_boat) + "|" + _selected_actor_id
+		if fsig != _last_formation_sig:
+			_last_formation_sig = fsig
+			_rebuild_formation_rows(form, is_boat)
+
+func _rebuild_formation_rows(form: Dictionary, is_boat: bool) -> void:
+	for ch in prep_list_box.get_children():
+		ch.queue_free()
+	var parts: Array = form.get("participants", [])
+	var active_cnt := int(form.get("active_count", 0))
+	for p in parts:
+		if typeof(p) != TYPE_DICTIONARY or not bool(p.get("active_in_travel", true)):
+			continue
+		var pid := String(p.get("id", ""))
+		var sidx := int(p.get("slot_index", 0))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var slot_badge := Label.new()
+		slot_badge.custom_minimum_size = Vector2(120, 0)
+		slot_badge.text = "[%s]" % String(p.get("slot_label", TravelFormation.slot_label_for(sidx, active_cnt)))
+		_style_label(slot_badge, 14, Color("#f5d88e"), true)
+		row.add_child(slot_badge)
+
+		var name_lbl := Label.new()
+		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var rdy_tag := " · ✓ Listo" if bool(p.get("ready", false)) else " · Pendiente"
+		var seat_tag := (" · " + String(TravelFormation.BOAT_SEAT_LABELS_ES.get(String(p.get("boat_seat", "lookout")), ""))) if is_boat else ""
+		name_lbl.text = "%s (%s · %s)%s%s" % [String(p.get("name", pid)), String(p.get("role", "")), TravelFormation.control_kind_label_es(String(p.get("control_kind", "player"))), seat_tag, rdy_tag]
+		_style_label(name_lbl, 14, Color("#e8eff4"), false)
+		row.add_child(name_lbl)
+
+		var up_btn := Button.new()
+		up_btn.text = "↑"
+		up_btn.disabled = sidx <= 0
+		up_btn.pressed.connect(func():
+			if _controller and _controller.has_method("apply_player_travel_action"):
+				_controller.call("apply_player_travel_action", pid, {"kind": "step_formation", "delta": -1}, "")
+		)
+		row.add_child(up_btn)
+
+		var dn_btn := Button.new()
+		dn_btn.text = "↓"
+		dn_btn.disabled = sidx >= active_cnt - 1
+		dn_btn.pressed.connect(func():
+			if _controller and _controller.has_method("apply_player_travel_action"):
+				_controller.call("apply_player_travel_action", pid, {"kind": "step_formation", "delta": 1}, "")
+		)
+		row.add_child(dn_btn)
+
+		prep_list_box.add_child(row)
 
 func _rebuild_action_buttons(actions: Array, is_tide: bool) -> void:
 	for ch in ev_buttons_box.get_children():

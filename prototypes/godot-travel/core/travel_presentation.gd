@@ -139,6 +139,10 @@ var played_cinematics: Dictionary = {}
 var _poi_pulse_timer: float = 0.0
 var _poi_pulse_zoom: float = 0.0
 var _poi_pulse_ly: float = 0.0
+var dm_focus_actor_id: String = "" ## "" = automatic group framing, or specific actor_id chosen by DM
+var offscreen_indicators: Array[Dictionary] = [] ## [{actor_id, name, side: "left"|"right", distance_m}]
+var framing_state: String = "compact" ## compact | moderate_spread | wide_split | dm_focus
+var _deadzone_anchor_x: float = -99999.0
 
 func trigger_cinematic(cinematic_id: String, force: bool = false) -> bool:
 	if not CINEMATIC_CATALOG.has(cinematic_id):
@@ -252,6 +256,105 @@ func update_camera(cam: Camera2D, dt: float, world_x: float, base_y: float, faci
 		sea_sway = sin(Time.get_ticks_msec() * 0.0018) * (2.6 + wave_chop * 4.2)
 	cam.position = Vector2(smooth_cam_x, smooth_base_y + current_look_y + sea_sway)
 	cam.zoom = Vector2(current_zoom, current_zoom)
+
+func update_camera_for_group(cam: Camera2D, dt: float, actor_states: Dictionary, env: Node, facing_dir: int, is_moving: bool, boat_mode: bool, wave_chop: float, seg_id: String = "", world_length_px: float = 0.0, encounter_focus_x: float = -1.0, reduced_effects: bool = false, tactical_px_per_m: float = 16.0) -> void:
+	offscreen_indicators.clear()
+	if cam == null:
+		return
+	if boat_mode or actor_states.is_empty():
+		framing_state = "compact"
+		var fallback_x := 400.0
+		if not actor_states.is_empty():
+			var first_st: Dictionary = actor_states.values()[0]
+			fallback_x = float(first_st.get("world_x", 400.0))
+		var base_y := float(env.call("get_recommended_camera_y", fallback_x)) if (env != null and env.has_method("get_recommended_camera_y")) else 450.0
+		update_camera(cam, dt, fallback_x, base_y, facing_dir, is_moving, boat_mode, wave_chop, seg_id, world_length_px, encounter_focus_x, reduced_effects)
+		return
+
+	var min_x := INF
+	var max_x := -INF
+	var sum_x := 0.0
+	var cnt := 0
+	var focus_x := -99999.0
+	var moving_sum_x := 0.0
+	var moving_cnt := 0
+	for mid in actor_states:
+		var st: Dictionary = actor_states[mid]
+		if not bool(st.get("active_in_travel", true)):
+			continue
+		var wx := float(st.get("world_x", 0.0))
+		min_x = minf(min_x, wx)
+		max_x = maxf(max_x, wx)
+		sum_x += wx
+		cnt += 1
+		if bool(st.get("is_moving", false)):
+			moving_sum_x += wx
+			moving_cnt += 1
+		if not dm_focus_actor_id.is_empty() and String(mid) == dm_focus_actor_id:
+			focus_x = wx
+	if cnt <= 0:
+		return
+	var span_px := maxf(0.0, max_x - min_x)
+	var centroid_x := sum_x / float(cnt)
+	var raw_target_x := centroid_x
+	var group_zoom_cap := 1.0
+	if focus_x > -90000.0:
+		framing_state = "dm_focus"
+		raw_target_x = focus_x
+		group_zoom_cap = 1.0
+	elif span_px <= 260.0:
+		framing_state = "compact"
+		raw_target_x = centroid_x
+		group_zoom_cap = 1.0
+	elif span_px <= 740.0:
+		framing_state = "moderate_spread"
+		raw_target_x = lerpf(min_x, max_x, 0.5)
+		# Moderate zoom-out keeping characters large and legible (never microscopic!)
+		var t_spread := clampf((span_px - 260.0) / 480.0, 0.0, 1.0)
+		group_zoom_cap = lerpf(0.98, 0.80, t_spread)
+	else:
+		framing_state = "wide_split"
+		# Avoid extreme zoom-out: focus smoothly on moving sub-group or centroid and emit offscreen indicators!
+		raw_target_x = (moving_sum_x / float(moving_cnt)) if moving_cnt > 0 else centroid_x
+		group_zoom_cap = 0.78
+
+	# Deadzone hysteresis so small stops/micro-nudges never jerk the projector camera
+	if _deadzone_anchor_x < -90000.0 or dt >= 0.8 or absf(raw_target_x - _deadzone_anchor_x) > 360.0:
+		_deadzone_anchor_x = raw_target_x
+	elif absf(raw_target_x - _deadzone_anchor_x) > (18.0 if is_moving else 34.0):
+		_deadzone_anchor_x = lerpf(_deadzone_anchor_x, raw_target_x, clampf(dt * 4.0, 0.05, 1.0))
+
+	var base_y := float(env.call("get_recommended_camera_y", _deadzone_anchor_x)) if (env != null and env.has_method("get_recommended_camera_y")) else 480.0
+	# Reduce directional look-ahead when group is spread out so both sides remain in frame
+	var look_scale := 1.0 if framing_state == "compact" else (0.35 if framing_state == "moderate_spread" else 0.15)
+	update_camera(cam, dt, _deadzone_anchor_x, base_y, facing_dir, is_moving and look_scale > 0.5, boat_mode, wave_chop, seg_id, world_length_px, encounter_focus_x, reduced_effects)
+	if not is_cinematic_active() and group_zoom_cap < current_zoom:
+		current_zoom = lerpf(current_zoom, group_zoom_cap, clampf(dt * 2.6, 0.06, 1.0))
+		cam.zoom = Vector2(current_zoom, current_zoom)
+
+	# Compute discrete off-screen indicators for characters outside visible viewport bounds
+	var half_vis_w := (1280.0 * 0.5) / maxf(0.5, cam.zoom.x)
+	var left_edge := cam.position.x - half_vis_w + 48.0
+	var right_edge := cam.position.x + half_vis_w - 48.0
+	for mid in actor_states:
+		var st: Dictionary = actor_states[mid]
+		if not bool(st.get("active_in_travel", true)):
+			continue
+		var wx := float(st.get("world_x", 0.0))
+		if wx < left_edge:
+			offscreen_indicators.append({
+				"actor_id": String(mid),
+				"name": String(st.get("name", String(mid).capitalize())),
+				"side": "left",
+				"distance_m": snappedf(absf(cam.position.x - wx) / maxf(1.0, tactical_px_per_m), 0.5),
+			})
+		elif wx > right_edge:
+			offscreen_indicators.append({
+				"actor_id": String(mid),
+				"name": String(st.get("name", String(mid).capitalize())),
+				"side": "right",
+				"distance_m": snappedf(absf(wx - cam.position.x) / maxf(1.0, tactical_px_per_m), 0.5),
+			})
 
 func get_current_caption_bundle() -> Dictionary:
 	if not is_cinematic_active():
