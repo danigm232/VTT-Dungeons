@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 ## Stage B of Reusable 3D-to-2D Pipeline:
 ## Adapts raw transparent orthographic 3D renders into cohesive HD-2D painterly/pixel-art sprites
 ## matching the Dungeons Travel V3 art contract:
@@ -14,29 +14,58 @@ func _initialize() -> void:
 func _run() -> void:
 	var raw_dir := ""
 	var out_dir := ""
+	var retiro_maritime_only := false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--raw-dir="):
 			raw_dir = arg.trim_prefix("--raw-dir=")
 		elif arg.begins_with("--out-dir="):
 			out_dir = arg.trim_prefix("--out-dir=")
+		elif arg == "--retiro-maritime-only":
+			retiro_maritime_only = true
 	if raw_dir.is_empty():
 		raw_dir = ProjectSettings.globalize_path("res://../../output/travel-2d-v3-b4/raw_3d2d")
 	if out_dir.is_empty():
 		out_dir = ProjectSettings.globalize_path("res://../../prototypes/godot-travel/assets/art/v4_3d2d")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 
-	# 1. RETIRO MARITIME + ALIGNED EMISSIVE MASK
+	# 1. RETIRO MARITIME + PIXEL-ALIGNED PIER + ALIGNED EMISSIVE MASK (SHARED UNION RECT!)
 	var r_mar := _load_rgba(raw_dir.path_join("retiro_maritime_raw.png"))
+	var r_pier := _load_rgba(raw_dir.path_join("retiro_pier_3d_raw.png"))
 	if r_mar != null:
-		var rect_m := _padded_used_rect(r_mar, 10)
-		var out_m := _stylize_crop(r_mar, rect_m, 1180, 620, 1.18, 0.34)
+		var rect_m := _padded_used_rect(r_mar, 12)
+		if r_pier != null and r_pier.get_size() == r_mar.get_size():
+			var rp := _padded_used_rect(r_pier, 12)
+			if rp.size.x > 4 and rp.size.y > 4:
+				rect_m = rect_m.merge(rp)
+		rect_m = rect_m.intersection(Rect2i(Vector2i.ZERO, r_mar.get_size()))
+		# High-res HD-2D maritime Retiro (1560px wide) preserving crisp temple, terraces, stairs & forest relief!
+		var out_m := _stylize_retiro_maritime_hd2d(r_mar, rect_m, 1560, 780)
 		out_m.save_png(out_dir.path_join("v4_retiro_maritime.png"))
 		print("STYLIZED v4_retiro_maritime.png ", out_m.get_size())
+
 		var e_mar := _load_rgba(raw_dir.path_join("retiro_maritime_emissive_raw.png"))
 		if e_mar != null:
-			var out_em := _extract_emissive_mask(e_mar, rect_m, out_m.get_width(), out_m.get_height())
+			var out_em := _extract_emissive_mask_soft(e_mar, rect_m, out_m.get_width(), out_m.get_height())
 			out_em.save_png(out_dir.path_join("v4_retiro_maritime_emissive.png"))
 			print("STYLIZED v4_retiro_maritime_emissive.png ", out_em.get_size())
+
+		if r_pier != null and r_pier.get_size() == r_mar.get_size():
+			var out_p := _stylize_retiro_pier_hd2d(r_pier, rect_m, out_m.get_width(), out_m.get_height())
+			out_p.save_png(out_dir.path_join("v4_retiro_pier_3d.png"))
+			print("STYLIZED v4_retiro_pier_3d.png (shared union) ", out_p.get_size())
+			var out_foam := _generate_coastal_shore_contact(out_m, out_p)
+			out_foam.save_png(out_dir.path_join("v4_retiro_maritime_shore_foam.png"))
+			print("GENERATED v4_retiro_maritime_shore_foam.png ", out_foam.get_size())
+		elif r_pier != null:
+			var rect_p := _padded_used_rect(r_pier, 10)
+			var out_p := _stylize_crop(r_pier, rect_p, 560, 290, 1.14, 0.38)
+			out_p.save_png(out_dir.path_join("v4_retiro_pier_3d.png"))
+			print("STYLIZED v4_retiro_pier_3d.png ", out_p.get_size())
+
+	if retiro_maritime_only:
+		print("STYLIZE_3D2D_DONE (retiro_maritime_only)")
+		quit(0)
+		return
 
 	# 2. RETIRO TERRESTRIAL + ALIGNED EMISSIVE MASK
 	var r_ter := _load_rgba(raw_dir.path_join("retiro_terrestrial_raw.png"))
@@ -51,13 +80,7 @@ func _run() -> void:
 			out_et.save_png(out_dir.path_join("v4_retiro_terrestrial_emissive.png"))
 			print("STYLIZED v4_retiro_terrestrial_emissive.png ", out_et.get_size())
 
-	# 3. RETIRO PIER 3D (foreground parallax layer)
-	var r_pier := _load_rgba(raw_dir.path_join("retiro_pier_3d_raw.png"))
-	if r_pier != null:
-		var rect_p := _padded_used_rect(r_pier, 10)
-		var out_p := _stylize_crop(r_pier, rect_p, 560, 290, 1.14, 0.38)
-		out_p.save_png(out_dir.path_join("v4_retiro_pier_3d.png"))
-		print("STYLIZED v4_retiro_pier_3d.png ", out_p.get_size())
+	# 3. RETIRO PIER 3D already stylized in step 1 with pixel-exact shared union rect!
 
 	# 4. PECIO SHIP + DRAGON BONES + REEFS (SHARED UNION BOUNDING RECT -> PIXEL-EXACT ALIGNMENT!)
 	var p_ship := _load_rgba(raw_dir.path_join("pecio_ship_raw.png"))
@@ -225,6 +248,134 @@ func _extract_emissive_mask(src: Image, rect: Rect2i, out_w: int, out_h: int) ->
 				out.set_pixel(x, y, Color(0, 0, 0, 0))
 	return out
 
+func _stylize_retiro_pier_hd2d(src: Image, rect: Rect2i, out_w: int, out_h: int) -> Image:
+	# Dedicated HD-2D pass for the SW wooden pier: warm sunlit oak deck clarity + wet darkened pilings at waterline
+	var im := _stylize_crop(src, rect, out_w, out_h, 1.20, 0.28, true, 0.025, false)
+	var min_y := out_h
+	var max_y := 0
+	for y in range(out_h):
+		for x in range(out_w):
+			if im.get_pixel(x, y).a > 0.2:
+				min_y = mini(min_y, y)
+				max_y = maxi(max_y, y)
+	var span := maxi(1, max_y - min_y)
+	for y in range(min_y, max_y + 1):
+		var rel := float(y - min_y) / float(span)
+		for x in range(out_w):
+			var c := im.get_pixel(x, y)
+			if c.a > 0.15:
+				if rel < 0.52:
+					# Sunlit deck planks & mooring cleats read clearly against dark rocks
+					c.r = clampf(c.r * 1.24 + 0.03, 0.0, 1.0)
+					c.g = clampf(c.g * 1.18 + 0.02, 0.0, 1.0)
+					c.b = clampf(c.b * 1.06, 0.0, 1.0)
+				elif rel > 0.72:
+					# Wet darkened lower pilings entering the water
+					var wet := (rel - 0.72) / 0.28
+					c.r *= (1.0 - wet * 0.28)
+					c.g *= (1.0 - wet * 0.22)
+					c.b *= (1.0 - wet * 0.14)
+				im.set_pixel(x, y, c)
+	return im
+
+func _generate_coastal_shore_contact(cliff_img: Image, pier_img: Image) -> Image:
+	# Generates pixel-exact shoreline turquoise shallows, cliff-base dark water reflection, and organic white coastal surf
+	# hugging the REAL 3D Retiro basalt cliff, SW cove rocks, WinchSeaRocks, and pier pilings!
+	var w := cliff_img.get_width()
+	var h := cliff_img.get_height()
+	var out := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var bot_cliff := PackedInt32Array()
+	var bot_pier := PackedInt32Array()
+	bot_cliff.resize(w)
+	bot_pier.resize(w)
+	for x in range(w):
+		bot_cliff[x] = -1
+		bot_pier[x] = -1
+		for y in range(h):
+			if cliff_img.get_pixel(x, y).a > 0.35:
+				bot_cliff[x] = y
+			if pier_img != null and pier_img.get_pixel(x, y).a > 0.35:
+				bot_pier[x] = y
+
+	# Smooth column bottom contour gently so surf wraps organically around rocks without jagged 1px spikes
+	var smooth_bot := PackedFloat32Array()
+	smooth_bot.resize(w)
+	for x in range(w):
+		if bot_cliff[x] < int(h * 0.52):
+			smooth_bot[x] = -1.0
+			continue
+		var s := 0.0
+		var cnt := 0.0
+		for dx in range(-4, 5):
+			var nx := clampi(x + dx, 0, w - 1)
+			if bot_cliff[nx] >= int(h * 0.52):
+				s += float(bot_cliff[nx])
+				cnt += 1.0
+		smooth_bot[x] = s / maxf(1.0, cnt)
+
+	for x in range(w):
+		var vx := float(x) / float(maxi(1, w - 1))
+		var by := smooth_bot[x]
+		if by > 0.0:
+			var is_sw_cove := vx < 0.44
+			# SW rocky cove has wider luminous turquoise shallows (matching Imagen B!); main sheer cliff has crisp tight surf + dark cliff shadow
+			var shallow_depth := (52.0 if is_sw_cove else 24.0) * (0.85 + 0.15 * sin(vx * 29.0))
+			var foam_thick := (5.5 if is_sw_cove else 4.2) + 2.2 * sin(vx * 78.0 + 0.6) * cos(vx * 33.0)
+			var y_start := maxi(0, int(by) - 4)
+			var y_end := mini(h - 1, int(by + shallow_depth + 12.0))
+			for y in range(y_start, y_end + 1):
+				var dy := float(y) - by
+				if dy < -3.0:
+					continue
+				# 1. Soft dark cliff-base broken horizontal water shadow/reflection beneath sheer basalt face
+				var sh_a := 0.0
+				if dy >= 0.0 and dy < 34.0 and not is_sw_cove:
+					var h_rip := 0.72 + 0.28 * sin(dy * 0.85 + vx * 44.0)
+					sh_a = pow(1.0 - dy / 34.0, 1.4) * 0.54 * h_rip
+				# 2. Luminous coastal turquoise shallows (strongest in SW cove like Imagen B, subtle along cliff & WinchSeaRocks)
+				var turq_a := 0.0
+				if dy >= -1.0 and dy < shallow_depth:
+					var t_env := clampf(1.0 - maxf(0.0, dy) / shallow_depth, 0.0, 1.0)
+					var cov_f := 0.52 if is_sw_cove else (0.34 if vx > 0.88 else 0.18)
+					turq_a = pow(t_env, 1.35) * cov_f * (0.82 + 0.18 * sin(vx * 42.0 + dy * 0.18))
+				# 3. Crisp broken white surf line hugging the exact rocky waterline!
+				var foam_a := 0.0
+				var wave_break := 0.58 + 0.42 * sin(vx * 94.0 + 1.2) * cos(vx * 41.0 - 0.5)
+				if dy >= -2.5 and dy <= foam_thick:
+					var f_env := 1.0 - absf(dy - 1.2) / maxf(1.5, foam_thick)
+					foam_a = clampf(pow(maxf(0.0, f_env), 1.15) * wave_break * 0.88, 0.0, 0.88)
+				# Secondary faint outer surf ripple 7..13px out from rocks
+				if dy > foam_thick + 2.0 and dy < foam_thick + 9.0:
+					var r2 := 1.0 - absf(dy - (foam_thick + 5.5)) / 3.5
+					foam_a = maxf(foam_a, clampf(r2 * wave_break * 0.32, 0.0, 0.34))
+
+				var col := Color(0.05, 0.14, 0.21, 0.0)
+				var alpha := 0.0
+				if turq_a > 0.01:
+					col = Color(0.16, 0.62, 0.68, turq_a)
+					alpha = turq_a
+				if sh_a > 0.01:
+					col = col.lerp(Color(0.03, 0.08, 0.13, 1.0), clampf(sh_a / maxf(0.01, alpha + sh_a), 0.0, 0.82))
+					alpha = clampf(alpha + sh_a * 0.65, 0.0, 0.90)
+				if foam_a > 0.02:
+					col = col.lerp(Color(0.92, 0.97, 0.99, 1.0), clampf(foam_a * 1.15, 0.0, 1.0))
+					alpha = maxf(alpha, foam_a)
+				if alpha > 0.01:
+					# Softly fade extreme far-left 10px edge
+					var edge_f := clampf(float(x) / 10.0, 0.0, 1.0) if x < 10 else 1.0
+					out.set_pixel(x, y, Color(col.r, col.g, col.b, clampf(alpha * edge_f, 0.0, 0.94)))
+
+		# 4. Crisp little water-contact foam ripples around the wooden pier pilings!
+		if bot_pier[x] > int(h * 0.60):
+			var py := bot_pier[x]
+			for dy_i in range(-2, 7):
+				var yy := clampi(py + dy_i, 0, h - 1)
+				var prev := out.get_pixel(x, yy)
+				var ring := clampf((1.0 - absf(float(dy_i) - 1.0) / 4.5) * 0.72, 0.0, 0.72)
+				var ncol := prev.lerp(Color(0.90, 0.96, 0.98, 1.0), ring)
+				out.set_pixel(x, yy, Color(ncol.r, ncol.g, ncol.b, maxf(prev.a, ring)))
+	return out
+
 func _strip_center_speck(im: Image) -> void:
 	# Removes tiny isolated floating starfish artifact in the center mid-channel gap between stern & bow ribs
 	var w := im.get_width()
@@ -282,3 +433,164 @@ func _make_ghost_variant(ship: Image) -> Image:
 			else:
 				g.set_pixel(x, y, Color(0, 0, 0, 0))
 	return g
+
+func _stylize_retiro_maritime_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int) -> Image:
+	# Dedicated HD-2D maritime Retiro pass preserving 100% of real 3D geometry & perspective while
+	# clarifying terraces/stairs/architecture (P1.5), adding organic tonal variety & depth to the pine forest (P1.4),
+	# grounding the wet dark basalt waterline, and stripping stray pink coral specks below the SW cove!
+	var crop := src.get_region(rect)
+	var sc := minf(float(max_w) / float(maxi(1, rect.size.x)), float(max_h) / float(maxi(1, rect.size.y)))
+	var nw := maxi(16, int(round(float(rect.size.x) * sc)))
+	var nh := maxi(16, int(round(float(rect.size.y) * sc)))
+
+	var mid_w := maxi(16, int(round(float(nw) * 0.72)))
+	var mid_h := maxi(16, int(round(float(nh) * 0.72)))
+	var mid := crop.duplicate() as Image
+	mid.resize(mid_w, mid_h, Image.INTERPOLATE_LANCZOS)
+	crop.resize(nw, nh, Image.INTERPOLATE_LANCZOS)
+	mid.resize(nw, nh, Image.INTERPOLATE_BILINEAR)
+
+	# Precompute luma & lowest-solid-Y per column (for wet basalt waterline darkening!)
+	var lumas := PackedFloat32Array()
+	lumas.resize(nw * nh)
+	var bottom_y := PackedInt32Array()
+	bottom_y.resize(nw)
+	for x in range(nw):
+		bottom_y[x] = -1
+	for y in range(nh):
+		for x in range(nw):
+			var c := crop.get_pixel(x, y)
+			# Clean isolated pinkish submerged coral specks & stray underwater twigs below SW beach rocks, plus tiny bird speck upper-right
+			if c.a > 0.08:
+				var is_coral := (x < int(nw * 0.24) and y > int(nh * 0.80) and c.r > c.g * 1.16 and c.b > c.g * 1.05)
+				var is_twig := (x < int(nw * 0.16) and y > int(nh * 0.90) and (c.r + c.g + c.b) / 3.0 > 0.32)
+				var is_bird := (x > int(nw * 0.77) and x < int(nw * 0.82) and y < int(nh * 0.18))
+				if is_coral or is_twig or is_bird:
+					crop.set_pixel(x, y, Color(0, 0, 0, 0))
+					c = Color(0, 0, 0, 0)
+			if c.a > 0.25:
+				lumas[y * nw + x] = c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+				bottom_y[x] = y
+			else:
+				lumas[y * nw + x] = 0.0
+
+	var out := Image.create(nw, nh, false, Image.FORMAT_RGBA8)
+	var ink_col := Color(0.06, 0.09, 0.13, 1.0)
+	for y in range(nh):
+		var vy := float(y) / float(maxi(1, nh - 1))
+		for x in range(nw):
+			var vx := float(x) / float(maxi(1, nw - 1))
+			var hi := crop.get_pixel(x, y)
+			var lo := mid.get_pixel(x, y)
+			var a := hi.a
+			if a > 0.14:
+				# Crisp HD-2D painterly blend (72% sharp detail + 28% painterly brush)
+				var r := lerpf(hi.r, lo.r, 0.28)
+				var g := lerpf(hi.g, lo.g, 0.28)
+				var b := lerpf(hi.b, lo.b, 0.28)
+				# Subtle tonal cohesion (20 steps, zero banding)
+				r = lerpf(r, round(r * 20.0) / 20.0, 0.30)
+				g = lerpf(g, round(g * 20.0) / 20.0, 0.30)
+				b = lerpf(b, round(b * 20.0) / 20.0, 0.30)
+
+				var l := r * 0.299 + g * 0.587 + b * 0.114
+				var is_foliage := (g > r * 1.045) and (g > b * 1.04) and (vy < 0.62)
+				var is_warm_stone := (r > b * 1.12) and (l > 0.28) and not is_foliage
+				if is_foliage:
+					# P1.4: Deep rich organic multi-plane woodland (eliminate pale chalky mint highlights -> warm olive sunlit crowns + deep cool spruce shadows!)
+					var w1 := sin(vx * 36.0 + vy * 21.0) * cos(vx * 19.0 - vy * 26.0)
+					var w2 := sin(vx * 78.0 - vy * 48.0) * 0.5
+					var var_f := clampf(w1 * 0.62 + w2 * 0.38, -1.0, 1.0)
+					# Deepen washed-out high-luma foliage tips into lush natural pine-olive while keeping crown separation crisp
+					var chalk_damp := clampf((l - 0.34) * 0.65, 0.0, 0.24)
+					var warm_crown := clampf((0.38 - vy) * 1.4, 0.0, 0.42) * maxf(0.0, var_f)
+					r = clampf((r - chalk_damp * 0.72) * (0.96 + var_f * 0.14 + warm_crown * 0.18), 0.0, 1.0)
+					g = clampf((g - chalk_damp * 0.48) * (1.02 + var_f * 0.12 + warm_crown * 0.10), 0.0, 1.0)
+					b = clampf((b - chalk_damp * 0.85) * (0.86 - var_f * 0.09), 0.0, 1.0)
+					# Subtle coastal atmospheric depth on back-most upper mountain crest
+					var crest_haze := clampf((0.20 - vy) * 1.15, 0.0, 0.14)
+					r = lerpf(r, 0.38, crest_haze)
+					g = lerpf(g, 0.48, crest_haze)
+					b = lerpf(b, 0.56, crest_haze)
+				elif is_warm_stone:
+					# P1.5: Clarify architectural terraces, stairs, temple colonnade & A2 timber/stonework!
+					var sat_s := 1.18
+					r = clampf(lerpf(l, r, sat_s) * 1.10 + 0.018, 0.0, 1.0)
+					g = clampf(lerpf(l, g, sat_s) * 1.06 + 0.012, 0.0, 1.0)
+					b = clampf(lerpf(l, b, sat_s) * 0.98, 0.0, 1.0)
+				else:
+					# Rich volcanic basalt cliff facets (cool deep shadow crevices + crisp neutral-slate relief)
+					var sat_r := 1.10
+					r = clampf(lerpf(l, r, sat_r) * 0.98 + 0.012, 0.0, 1.0)
+					g = clampf(lerpf(l, g, sat_r) * 1.01 + 0.015, 0.0, 1.0)
+					b = clampf(lerpf(l, b, sat_r) * 1.06 + 0.020, 0.0, 1.0)
+
+				# Natural wet-basalt darkening along the immediate coastal waterline (lowest 18px of cliff/rocks)
+				var dist_bot := bottom_y[x] - y
+				if bottom_y[x] > int(nh * 0.58) and dist_bot >= 0 and dist_bot < 20:
+					var wet_f := (1.0 - float(dist_bot) / 20.0) * 0.28
+					r *= (1.0 - wet_f * 1.05)
+					g *= (1.0 - wet_f * 0.92)
+					b *= (1.0 - wet_f * 0.72)
+
+				# Crisp Sobel architectural & rock-facet crease ink
+				if x > 0 and x < nw - 1 and y > 0 and y < nh - 1:
+					var gx := -lumas[(y - 1) * nw + (x - 1)] + lumas[(y - 1) * nw + (x + 1)] \
+						- 2.0 * lumas[y * nw + (x - 1)] + 2.0 * lumas[y * nw + (x + 1)] \
+						- lumas[(y + 1) * nw + (x - 1)] + lumas[(y + 1) * nw + (x + 1)]
+					var gy := -lumas[(y - 1) * nw + (x - 1)] - 2.0 * lumas[(y - 1) * nw + x] - lumas[(y - 1) * nw + (x + 1)] \
+						+ lumas[(y + 1) * nw + (x - 1)] + 2.0 * lumas[(y + 1) * nw + x] + lumas[(y + 1) * nw + (x + 1)]
+					var edge := clampf((sqrt(gx * gx + gy * gy) - 0.22) * 1.38, 0.0, 1.0)
+					var ink_w := 0.24 if is_foliage else (0.30 if is_warm_stone else 0.26)
+					if edge > 0.02:
+						r = lerpf(r, ink_col.r, edge * ink_w)
+						g = lerpf(g, ink_col.g, edge * ink_w)
+						b = lerpf(b, ink_col.b, edge * ink_w)
+
+				# Softly feather extreme far-left edge (first 24px) only if touching raw left border so return camera NEVER shows a vertical cut!
+				var edge_a := 1.0
+				if x < 24 and rect.position.x <= 4:
+					edge_a = smoothstep(0.0, 24.0, float(x))
+				out.set_pixel(x, y, Color(r, g, b, clampf((a - 0.10) / 0.85, 0.0, 1.0) * edge_a))
+			else:
+				# Crisp subtle 1px silhouette outline (softer on upper forest crest, crisper on architecture/cliff)
+				var max_na := 0.0
+				for dy in range(-1, 2):
+					var ny := y + dy
+					if ny < 0 or ny >= nh:
+						continue
+					for dx in range(-1, 2):
+						var nx := x + dx
+						if nx < 0 or nx >= nw:
+							continue
+						max_na = maxf(max_na, crop.get_pixel(nx, ny).a)
+				if max_na > 0.48 and x >= 6:
+					out.set_pixel(x, y, Color(ink_col.r, ink_col.g, ink_col.b, clampf(max_na * 0.72, 0.0, 0.78)))
+				else:
+					out.set_pixel(x, y, Color(0, 0, 0, 0))
+	out.fix_alpha_edges()
+	return out
+
+func _extract_emissive_mask_soft(src: Image, rect: Rect2i, out_w: int, out_h: int) -> Image:
+	# Multi-pass diffused warm lantern/window/brazier bloom (eliminates hard solid yellow orb edges at night!)
+	var base := _extract_emissive_mask(src, rect, out_w, out_h)
+	var mid_g := base.duplicate() as Image
+	mid_g.resize(maxi(16, out_w / 7), maxi(16, out_h / 7), Image.INTERPOLATE_BILINEAR)
+	mid_g.resize(out_w, out_h, Image.INTERPOLATE_CUBIC)
+	var wide_g := base.duplicate() as Image
+	wide_g.resize(maxi(16, out_w / 14), maxi(16, out_h / 14), Image.INTERPOLATE_BILINEAR)
+	wide_g.resize(out_w, out_h, Image.INTERPOLATE_CUBIC)
+	var out := Image.create(out_w, out_h, false, Image.FORMAT_RGBA8)
+	for y in range(out_h):
+		for x in range(out_w):
+			var c0 := base.get_pixel(x, y)
+			var cm := mid_g.get_pixel(x, y)
+			var cw := wide_g.get_pixel(x, y)
+			# Soft warm core + smooth radial amber halo (never flat opaque circles!)
+			var a := clampf(c0.a * 0.30 + cm.a * 0.52 + cw.a * 0.56, 0.0, 0.82)
+			if a > 0.02:
+				var hot := clampf(c0.a * 0.65 + cm.a * 0.35, 0.0, 1.0)
+				out.set_pixel(x, y, Color(1.0, lerpf(0.52, 0.76, hot), lerpf(0.12, 0.28, hot), a))
+			else:
+				out.set_pixel(x, y, Color(0, 0, 0, 0))
+	return out

@@ -31,7 +31,7 @@ func _run() -> void:
 	# CRITICAL: disable FSR 3D scaling (godot-retiro uses mode=1 which blocks alpha transparency!)
 	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	root.scaling_3d_scale = 1.0
-	root.size = Vector2i(1800, 900) if target == "pecio" else Vector2i(1600, 900)
+	root.size = Vector2i(1920, 1080) if target == "retiro_maritime" else (Vector2i(1800, 900) if target == "pecio" else Vector2i(1600, 900))
 
 	print("CAPTURE_3D2D_START target=", target)
 	var packed := load("res://scenes/main.tscn") as PackedScene
@@ -83,6 +83,8 @@ func _run() -> void:
 
 	if target == "retiro":
 		await _capture_retiro(main, cam, we, dlight, raw_dir, ref_dir)
+	elif target == "retiro_maritime":
+		await _capture_retiro_maritime_faithful(main, cam, we, dlight, raw_dir, ref_dir)
 	elif target == "pecio":
 		await _capture_pecio(main, cam, we, dlight, raw_dir, ref_dir)
 
@@ -330,6 +332,165 @@ func _capture_retiro(main: Node3D, cam: Camera3D, we: WorldEnvironment, dlight: 
 	cam.position = Vector3(30.0, 21.0, 216.0)
 	cam.look_at(Vector3(94.0, 16.5, 74.0), Vector3.UP)
 	await _snap(raw_dir.path_join("retiro_terrestrial_emissive_raw.png"))
+	beacons.queue_free()
+
+func _filter_west_plateau_multimeshes(main: Node3D) -> void:
+	# Hide ONLY far-west plateau MultiMesh trees/rocks sitting on hidden PleamarHigh shelf (X < 18.5 & Y > 11.0)
+	# and introduce subtle natural height/scale jitter across mountain pines to break visual monotony without altering geography!
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261204
+	for mm_node in main.find_children("*", "MultiMeshInstance3D", true, false):
+		var mmi := mm_node as MultiMeshInstance3D
+		if mmi == null or mmi.multimesh == null:
+			continue
+		var chain := _node_chain(mmi, main)
+		if chain.contains("Gull") or chain.contains("Canary") or chain.contains("Bird") or chain.contains("Butterfly") or chain.contains("Fish") or chain.contains("Foam"):
+			mmi.visible = false
+			continue
+		var mm := mmi.multimesh
+		var is_forest := chain.contains("Forest") or chain.contains("Pine") or chain.contains("Tree") or chain.contains("Foliage") or chain.contains("Canopy")
+		for idx in range(mm.instance_count):
+			var xf := mm.get_instance_transform(idx)
+			var wpos := mmi.global_transform * xf.origin
+			if wpos.x < 19.5 and wpos.y > 10.5:
+				mm.set_instance_transform(idx, Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), Vector3(0, -999, 0)))
+				continue
+			if is_forest and wpos.y > 18.0:
+				# Organic subtle silhouette variation (height 0.86..1.16, lean +-3 deg) so forest crest feels natural, not tiled!
+				var h_j := rng.randf_range(0.86, 1.16)
+				var w_j := rng.randf_range(0.88, 1.14)
+				var b := xf.basis.scaled(Vector3(w_j, h_j, w_j))
+				mm.set_instance_transform(idx, Transform3D(b, xf.origin))
+
+func _set_retiro_maritime_visibility(main: Node3D, visuals: Array[Node3D], mode: String) -> void:
+	var pier_kw := ["RicketyWoodenPier", "PierMooring", "PierDrapedNet", "PierLantern", "JettyLantern", "PierAccess", "PierShore", "PierAged", "PierWear"]
+	var boat_kw := ["RowboatModel", "RowboatRoot", "RowboatHull", "BoatHull", "BoatSeat", "Oar", "TacticalRowboat", "DockedRowboat", "CoastalRowboat", "BoatBobPivot", "BoatWaterContactAO"]
+	var excl_kw := [
+		"Ocean", "Water", "Seabed", "Foam", "CurrentStreaks", "Sky",
+		"Token", "Zombie", "RetreatResidents", "TacticalGrid", "Rain", "Cloud",
+		"Gull", "Canary", "Butterfly", "Bird", "Flock", "Fish", "Coral", "Kelp",
+		"PleamarCove", "PleamarSeaArch", "ExitMarker", "MapExit", "PierWestSleeper",
+		"Surface_IslandPleamarHigh", "Surface_IslandPleamarLow", "Surface_PleamarTrail",
+		"Shoulder_PleamarHigh", "PleamarNorthCliffBluff",
+		"BackdropCoast_NW_Smooth", "NorthRidgeBackdrop", "BackdropHill_NW",
+		"SAL4__", "CoastalSunbeams", "Exit_Pleamar", "TrailMesh_pleamar-high",
+		"CliffPost_pleamar-high", "CliffRope_pleamar-high",
+	]
+	for v in visuals:
+		var chain := _node_chain(v, main)
+		var is_boat := false
+		for bkw in boat_kw:
+			if chain.contains(bkw):
+				is_boat = true; break
+		if is_boat:
+			v.visible = false
+			continue
+		var is_pier := false
+		for pkw in pier_kw:
+			if chain.contains(pkw):
+				is_pier = true; break
+		if mode == "pier_only":
+			v.visible = is_pier and not chain.contains("Sign") and not chain.contains("Label")
+			continue
+		var excl := false
+		for kw in excl_kw:
+			if chain.contains(kw):
+				excl = true; break
+		if excl:
+			v.visible = false
+			continue
+		if v is MeshInstance3D:
+			var wb := _mesh_world_aabb(v)
+			if wb.end.y < 0.02:
+				v.visible = false
+				continue
+			if wb.end.x < 10.0 and wb.position.y > 10.0:
+				v.visible = false
+				continue
+			if wb.position.x < 18.0 and wb.end.x < 24.0 and wb.position.y > 14.0 and not chain.contains("Temple") and not chain.contains("WestCliff"):
+				v.visible = false
+				continue
+		if mode == "no_pier":
+			v.visible = not is_pier
+		else:
+			v.visible = true
+
+func _capture_retiro_maritime_faithful(main: Node3D, cam: Camera3D, we: WorldEnvironment, dlight: DirectionalLight3D, raw_dir: String, ref_dir: String) -> void:
+	# Faithful South -> North perspective camera matching Imagen B (e834296e8d) while encompassing
+	# SW Z1 Pier + rocky cove (left), A5 Temple, A1/A3/A4 Terraces + unbroken forested ridge, and A2 Winch House + WinchSeaRocks (right)!
+	cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+	cam.fov = 33.5
+	cam.far = 700.0
+	cam.position = Vector3(80.0, 21.6, 266.0)
+	cam.look_at(Vector3(80.0, 14.2, 74.0), Vector3.UP)
+
+	root.transparent_bg = false
+	await _snap(ref_dir.path_join("retiro_3d_ref_maritime.png"))
+
+	_enter_transparent_neutral_mode(main, we, dlight)
+	# Match Imagen B's crisp sculptural sunlight relief across cliffs, terraces, stairs & forest!
+	if we and we.environment:
+		we.environment.ambient_light_color = Color("#c8dbf0")
+		we.environment.ambient_light_energy = 0.74
+		we.environment.tonemap_exposure = 1.07
+	if dlight:
+		dlight.light_color = Color("#fff3dd")
+		dlight.light_energy = 1.56
+		dlight.shadow_enabled = true
+		dlight.shadow_opacity = 0.50
+		dlight.rotation_degrees = Vector3(-34.0, 138.0, 0.0)
+	if _fill_light:
+		_fill_light.light_color = Color("#9cc0e8")
+		_fill_light.light_energy = 0.38
+		_fill_light.rotation_degrees = Vector3(-18.0, -142.0, 0.0)
+
+	_filter_west_plateau_multimeshes(main)
+	var visuals := _collect_visuals(main)
+
+	# 1. Whole Retiro cliff, temple, terraces, unbroken hillside forest & A2 winch house (no pier)
+	_set_retiro_maritime_visibility(main, visuals, "no_pier")
+	await _snap(raw_dir.path_join("retiro_maritime_raw.png"))
+
+	# 2. Exact SAME camera & perspective for RicketyWoodenPier (shared-union pixel-perfect alignment!)
+	_set_retiro_maritime_visibility(main, visuals, "pier_only")
+	await _snap(raw_dir.path_join("retiro_pier_3d_raw.png"))
+
+	# 3. Exact SAME camera & perspective for night emissive glow mask (A5 braziers, A1 cells & campfire, A3/A4, A2, Z2 stairs, Z1 pier lantern)
+	var dark_mat := StandardMaterial3D.new()
+	dark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dark_mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
+	_set_retiro_maritime_visibility(main, visuals, "no_pier")
+	if we and we.environment:
+		we.environment.ambient_light_energy = 0.0
+	if dlight:
+		dlight.light_energy = 0.0
+	if _fill_light:
+		_fill_light.light_energy = 0.0
+	for v in visuals:
+		if v.visible and v is MeshInstance3D:
+			(v as MeshInstance3D).material_override = dark_mat
+
+	var beacons := _spawn_emissive_beacons(main, [
+		[Vector3(35.8, 28.0, 65.5), 0.62],
+		[Vector3(45.8, 28.0, 65.5), 0.62],
+		[Vector3(35.8, 28.0, 75.5), 0.62],
+		[Vector3(45.8, 28.0, 75.5), 0.62],
+		[Vector3(97.6, 10.6, 92.2), 0.96],
+		[Vector3(85.0, 11.4, 97.2), 0.56],
+		[Vector3(114.0, 11.4, 97.2), 0.56],
+		[Vector3(83.0, 10.9, 87.5), 0.58],
+		[Vector3(93.0, 10.9, 87.5), 0.58],
+		[Vector3(105.0, 10.9, 87.5), 0.58],
+		[Vector3(117.0, 10.9, 87.5), 0.58],
+		[Vector3(127.0, 10.9, 87.5), 0.58],
+		[Vector3(98.0, 19.6, 65.0), 0.80],
+		[Vector3(122.0, 19.6, 65.0), 0.82],
+		[Vector3(160.5, 17.4, 71.0), 0.76],
+		[Vector3(64.0, 4.4, 99.5), 0.54],
+		[Vector3(69.5, 7.8, 95.0), 0.54],
+		[Vector3(19.2, 2.1, 112.5), 0.55],
+	])
+	await _snap(raw_dir.path_join("retiro_maritime_emissive_raw.png"))
 	beacons.queue_free()
 
 func _set_pecio_visibility(main: Node3D, visuals: Array[Node3D], keep_root_names: Array) -> void:

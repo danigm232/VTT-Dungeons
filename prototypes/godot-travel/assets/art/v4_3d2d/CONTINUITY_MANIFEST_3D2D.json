@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-02T17:32:34.465Z",
-  "pipeline_version": "3D-to-2D-V1",
+  "generated_at": "2026-12-03T23:44:26.280Z",
+  "pipeline_version": "3D-to-2D-V1.1",
   "runtime_3d_dependency": false,
   "entries": [
     {
@@ -33,7 +33,7 @@
         "prototypes/godot-retiro/scripts/retreat_layout_builder.gd",
         "prototypes/godot-retiro/scripts/retreat_temple_and_cliffs.gd"
       ],
-      "camera": "ORTHO pos=(94,23,215) look=(94,14.5,72) size=76",
+      "camera": "PERSPECTIVE fov=33.5 far=700 pos=(80,21.6,266) look=(80,14.2,74) (shared union 1560x483)",
       "raw": "retiro_maritime_raw.png",
       "derived": "v4_retiro_maritime.png",
       "emissive": "v4_retiro_maritime_emissive.png",
@@ -43,11 +43,14 @@
         "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "eda0b52ae7fc9a37386ef8bce6823ccb4da9d00e0309c1d0c9af8bd3b3213f4e",
         "prototypes/godot-retiro/scripts/retreat_temple_and_cliffs.gd": "a8fc8777eb6fb8358309e69a467a9dbf67f569d42cda5863c659f94243cd5fc0"
       },
-      "raw_sha256": "3e56d698c4611faf3f12fb91c840d60f3a09708e11cc88e985e4702e5c7de356",
-      "derived_sha256": "14ac3474f4a0344db3fea319a22303796a0d5007a0e217928f10e457b731bea6",
-      "derived_bytes": 782112,
-      "emissive_sha256": "34ec9afc7b452b73b6d60cb9088d953ead522737c6e51e0e6fe7d06fe26ae9f5",
-      "ghost_sha256": null
+      "raw_sha256": "817e4c3d272bf626b08428df5e1a4772af2addfcc47820d8051eba694d70ff89",
+      "derived_sha256": "68a830b4f645fc3e5efb9d5b2124af2d4e44d5d4402b0a01f45c7d8567651390",
+      "derived_bytes": 935580,
+      "emissive_sha256": "f68990f3d356184027f2c262f882f1e3aaf29e501c5194bca49acd50347ededc",
+      "ghost_sha256": null,
+      "shore_foam": "v4_retiro_maritime_shore_foam.png",
+      "shore_foam_sha256": "1ac5382e3d5c8aa07208fcff00b675185375fe734b5d34645c53e85f66cbafde",
+      "shore_foam_bytes": 66128
     },
     {
       "id": "retiro_pier_3d",
@@ -55,7 +58,7 @@
       "source_scripts": [
         "prototypes/godot-retiro/scripts/retreat_layout_builder.gd"
       ],
-      "camera": "ORTHO pier-centered South->North",
+      "camera": "PERSPECTIVE fov=33.5 far=700 pos=(80,21.6,266) look=(80,14.2,74) (shared union 1560x483, isolated pier pass)",
       "raw": "retiro_pier_3d_raw.png",
       "derived": "v4_retiro_pier_3d.png",
       "emissive": null,
@@ -64,9 +67,9 @@
       "source_script_hashes": {
         "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "eda0b52ae7fc9a37386ef8bce6823ccb4da9d00e0309c1d0c9af8bd3b3213f4e"
       },
-      "raw_sha256": "80d2fe5ead9f80b5f5c409a6202307321a11b65518bd2a904ce4ad9254416442",
-      "derived_sha256": "ffd170bf34ac6577f2e98a4e8d8f2130440aaef94db63584e553cd700fc05235",
-      "derived_bytes": 79652,
+      "raw_sha256": "5c8a6f9c64b0f1991f8c4be28df7116692dc201217726378eabe206ad1144d80",
+      "derived_sha256": "acda0640644594b37ecb37ac94c4769be6a23d9aead468cf223ac4e6451ea537",
+      "derived_bytes": 9372,
       "emissive_sha256": null,
       "ghost_sha256": null
     },

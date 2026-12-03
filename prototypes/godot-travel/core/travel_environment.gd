@@ -109,6 +109,7 @@ var atmo_mat: ShaderMaterial
 var foliage_mat: ShaderMaterial ## Trees/pines (foliage_kind = 0, roots/lower trunk locked)
 var shrub_foliage_mat: ShaderMaterial ## Ferns/grass/heather/wildflowers (foliage_kind = 1, base locked)
 var reflection_mat: ShaderMaterial
+var shore_foam_mat: ShaderMaterial
 var terrain_shader: Shader = null
 var tidal_walkway_shader: Shader = null
 var _terrain_mats: Array[ShaderMaterial] = []
@@ -383,6 +384,8 @@ func _build_layers() -> void:
 	shrub_foliage_mat.set_shader_parameter("foliage_kind", 1)
 	reflection_mat = ShaderMaterial.new()
 	reflection_mat.shader = _load_shader("travel_water_reflection.gdshader")
+	shore_foam_mat = ShaderMaterial.new()
+	shore_foam_mat.shader = _load_shader("travel_shore_foam.gdshader")
 	terrain_shader = _load_shader("travel_terrain_2d.gdshader")
 	tidal_walkway_shader = _load_shader("travel_tidal_walkway.gdshader")
 
@@ -526,6 +529,7 @@ func _populate_sky_clouds() -> void:
 		containers[lidx].add_child(sp)
 		_cloud_items.append({
 			"node": sp,
+			"tex": String(spec["tex"]),
 			"layer_sx": scales_x[lidx],
 			"rel_y": float(spec["rel_y"]),
 			"speed": float(spec["speed"]),
@@ -898,6 +902,10 @@ func clear_route_props() -> void:
 
 func build_scenery_for_route(route: TravelRoute, px_per_km: float, persistence: TravelPersistence) -> void:
 	clear_route_props()
+	if far_islands_container != null:
+		for ch in far_islands_container.get_children():
+			if ch is CanvasItem:
+				(ch as CanvasItem).visible = true
 	if route == null:
 		return
 	boat_mode = (route.transport_mode == TravelTypes.TransportMode.BOAT)
@@ -1253,45 +1261,90 @@ func _spawn_camp_cluster(parent: Node2D, world_x: float, ground_y: float, sc: fl
 # BOAT ROUTES SEA BASE (RETIRO MARITIME 3D->2D SANCTUARY + 3D PIER)
 # ==============================================================================
 func _build_continuous_boat_harbor_and_sea(route: TravelRoute, px_per_km: float) -> void:
-	# Real 3D->2D Retiro del Dragón wooden pier (separated foreground parallax plane, never flipped!)
-	var pier := _spawn_v4_grounded(props_container, "v4_retiro_pier_3d.png", 172.0, 682.0, 0.14, Vector2(0.76, 0.76), 4)
-	if pier:
-		pier.name = "RetiroPierOrigin"
-		var pier_halo := Sprite2D.new()
-		pier_halo.texture = _get_warm_halo_tex()
-		pier_halo.position = Vector2(-152.0, -76.0)
-		pier_halo.scale = Vector2(1.75, 1.75)
-		pier_halo.modulate.a = 0.0
-		pier.add_child(pier_halo)
-		_lantern_halos.append(pier_halo)
-		_attach_point_light(pier, Vector2(-152.0, -76.0), Color("#ffae4a"), 3.8, "lantern", 1.15, 220.0, 280.0, false)
+	# Faithful 3D->2D Retiro del Dragón maritime sanctuary + pixel-exact shared-union 3D wooden pier!
+	# Both share the exact (1560x512) union projection from South->North perspective camera matching godot-retiro 3D,
+	# anchored on the 1.0x coastal plane (distinct containers for B4-04, ZERO lateral fake cliffs, ZERO sliding!).
+	var retiro_x := 312.0
+	var retiro_y := 656.0
+	var retiro_sc := Vector2(1.00, 1.00)
 
-	# Real 3D->2D Retiro del Dragón sanctuary complex anchored on the 1.0 coastal plane (never slides against pier/shore!)
 	var retiro_sea := _spawn_v4_grounded(
 		trail_backdrop_container,
 		"v4_retiro_maritime.png",
-		360.0,
-		594.0,
-		0.08,
-		Vector2(0.84, 0.84),
+		retiro_x,
+		retiro_y,
+		0.0,
+		retiro_sc,
 		-16,
 		null,
 		false,
-		Color(0.97, 0.98, 1.0),
+		Color(0.98, 0.99, 1.0),
 		"v4_retiro_maritime_emissive.png",
 		"warm_building"
 	)
 	if retiro_sea:
 		retiro_sea.name = "RetiroMaritimeSanctuary"
-		# Organic basalt cliff shoulders & coastal pines BEHIND Retiro's left/right outer flanks (same 1.0 plane!)
-		_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_buttress.png", -265.0, 616.0, 0.08, Vector2(0.84, 0.78), -19, null, false, Color(0.88, 0.92, 0.95))
-		_spawn_v3_grounded(trail_backdrop_container, "v3_pine_sweeping.png", -230.0, 502.0, 0.06, Vector2(0.58, 0.56), -18, foliage_mat, false, Color(0.88, 0.93, 0.96))
-		_spawn_v3_grounded(trail_backdrop_container, "v3_cliff_buttress.png", 995.0, 614.0, 0.08, Vector2(0.76, 0.72), -19, null, true, Color(0.88, 0.92, 0.95))
-		_spawn_v3_grounded(trail_backdrop_container, "v3_flora_boulders.png", 80.0, 636.0, 0.16, Vector2(0.62, 0.40), -13, null, false, Color(0.84, 0.88, 0.92))
-		_spawn_v3_grounded(trail_backdrop_container, "v3_flora_boulders.png", 460.0, 638.0, 0.16, Vector2(0.64, 0.38), -13, null, true, Color(0.84, 0.88, 0.92))
-		_spawn_v3_grounded(trail_backdrop_container, "v3_flora_boulders.png", 815.0, 636.0, 0.16, Vector2(0.60, 0.38), -13, null, false, Color(0.84, 0.88, 0.92))
-		_attach_point_light(retiro_sea, Vector2(-24.0, -145.0), Color("#ffaa48"), 5.6, "campfire", 0.92, 360.0, 380.0, false)
-	_spawn_v3_grounded(trail_backdrop_container, "v3_pine_windbent.png", 1050.0, 534.0, 0.06, Vector2(0.58, 0.58), -18, foliage_mat, false, Color(0.90, 0.94, 0.96))
+		_attach_point_light(retiro_sea, Vector2(68.0, -182.0), Color("#ff9838"), 2.4, "campfire", 0.56, retiro_x, 380.0, false)
+		# Pixel-exact shoreline turquoise shallows, cliff-base shadow & animated coastal surf foam!
+		var shore_foam := _spawn_v4_grounded(
+			trail_backdrop_container,
+			"v4_retiro_maritime_shore_foam.png",
+			retiro_x,
+			retiro_y + 4.0,
+			0.0,
+			retiro_sc,
+			-17,
+			shore_foam_mat,
+			false,
+			Color.WHITE
+		)
+		if shore_foam:
+			shore_foam.name = "RetiroMaritimeShoreFoam"
+			shore_foam.set_meta("env_motion_class", "dynamic")
+
+	var pier := _spawn_v4_grounded(
+		props_container,
+		"v4_retiro_pier_3d.png",
+		retiro_x,
+		retiro_y,
+		0.0,
+		retiro_sc,
+		4
+	)
+	if pier:
+		pier.name = "RetiroPierOrigin"
+		var pier_halo := Sprite2D.new()
+		pier_halo.texture = _get_warm_halo_tex()
+		# SW pier lantern exact offset inside the shared union rect
+		pier_halo.position = Vector2(-598.0, -104.0)
+		pier_halo.scale = Vector2(0.85, 0.85)
+		pier_halo.modulate.a = 0.0
+		pier.add_child(pier_halo)
+		_lantern_halos.append(pier_halo)
+		_attach_point_light(pier, Vector2(-598.0, -104.0), Color("#ff9c3a"), 0.92, "lantern", 0.42, retiro_x - 590.0, 280.0, false)
+
+	# Keep far background mountain silhouettes clear of Retiro's horizon on maritime routes (match 3D open-sky skyline!)
+	if far_islands_container != null:
+		for ch in far_islands_container.get_children():
+			if ch is Sprite2D:
+				var sp := ch as Sprite2D
+				if sp.position.x > -600.0 and sp.position.x < 1150.0:
+					sp.visible = false
+
+	# Subtle low dark foreground coastal shoal rocks in extreme bottom corners to sell 4-plane depth (NEVER side walls!)
+	var fg_rock_r := _spawn_v3_grounded(foreground_container, "v3_flora_boulders.png", 1090.0, 912.0, 0.08, Vector2(0.84, 0.56), 52, null, false, Color(0.54, 0.62, 0.70, 0.96))
+	if fg_rock_r:
+		fg_rock_r.name = "HarborForegroundShoalEast"
+		var fg_sh := Sprite2D.new()
+		fg_sh.texture = _get_trail_shadow_tex()
+		fg_sh.position = Vector2(0.0, 2.0)
+		fg_sh.scale = Vector2(3.4, 1.3)
+		fg_sh.modulate = Color(0.75, 0.92, 0.96, 0.34)
+		fg_sh.z_index = -1
+		fg_rock_r.add_child(fg_sh)
+	var fg_rock_l := _spawn_v3_grounded(foreground_container, "v3_flora_boulders.png", -435.0, 922.0, 0.08, Vector2(0.76, 0.50), 52, null, true, Color(0.52, 0.60, 0.68, 0.95))
+	if fg_rock_l:
+		fg_rock_l.name = "HarborForegroundShoalWest"
 
 	var sea_span := int(route.total_km * px_per_km)
 	for wx in range(360, sea_span - 240, 340):
@@ -1707,10 +1760,11 @@ func _populate_p2_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 func _populate_p3_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 	var coast_tint := Color(0.80, 0.86, 0.92, 0.92)
 	var p3_cliffs: Array[String] = ["v3_cliff_buttress.png", "v3_cliff_seastack.png", "v3_cliff_arch.png"]
-	# Skip P3.1 mid-landscape cliffs directly behind Retiro harbor so Retiro silhouettes cleanly against sky!
+	# Skip P3.1 mid-landscape cliffs directly behind Retiro harbor AND keep P3.2's first headland far east so A2 opens to true open ocean!
 	if seg.id != "P3.1":
+		var start_off := 1040.0 if seg.id == "P3.2" else 220.0
 		for i in range(3):
-			var cx := lerpf(x0 + 220.0, x1 - 220.0, float(i) / 2.2)
+			var cx := lerpf(x0 + start_off, x1 - 220.0, float(i) / 2.2)
 			var tex: String = p3_cliffs[i % 3]
 			_spawn_v3_grounded(mid_landscape_container, tex, cx, 505.0 + float((i % 2) * 16), 0.08, Vector2(0.76, 0.72), -38, null, i == 1, coast_tint)
 			if i % 2 == 0:
@@ -2141,6 +2195,10 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 		ocean_mat.set_shader_parameter("mist_amount", clampf(weather.fog_density + (seg.mist_density if seg else 0.14), 0.12, 0.85))
 		ocean_mat.set_shader_parameter("shore_foam_amount", 0.0 if boat_mode else (0.55 if (seg and seg.tidal_risk) else 0.15))
 		ocean_mat.set_shader_parameter("storm_flash", flash)
+	if shore_foam_mat:
+		shore_foam_mat.set_shader_parameter("choppiness", weather.get_wave_choppiness())
+		shore_foam_mat.set_shader_parameter("darkness", darkness)
+		shore_foam_mat.set_shader_parameter("tint_color", env_tint)
 
 	if weather.current_kind in [TravelTypes.WeatherKind.RAIN, TravelTypes.WeatherKind.STORM]:
 		env_tint = env_tint.lerp(Color("#70849c") if not is_night else Color("#30435c"), 0.44)
@@ -2208,8 +2266,8 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 		if ekind == "warm_building":
 			var eflick := 0.90 + 0.10 * sin(em_t * 5.8 + eph)
 			ea = warm_em_base * eflick
-			# Counteract cool blue nocturnal parent modulate so Retiro windows/campfire/braziers glow rich warm candle-gold!
-			enode.self_modulate = Color(2.6, 1.55, 0.52, 1.0)
+			# Counteract cool blue nocturnal parent modulate with authentic warm amber-orange candlelight!
+			enode.self_modulate = Color(3.15, 1.32, 0.28, 1.0)
 		elif ekind == "biolum":
 			ea = lerpf(0.24, 0.92, darkness) * (0.88 + 0.12 * sin(em_t * 2.2 + eph))
 			enode.self_modulate = Color(1.15, 1.55, 1.65, 1.0)
@@ -2238,8 +2296,14 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 		cloud_tint = cloud_tint.lerp(Color("#7a94bc"), flash * 0.52)
 
 	var wind_mult := 0.8 + (weather.wind_strength + weather.gust_strength) * 1.45
+	# P2.1: Harmonize maritime harbor sky clouds gently with coastal atmosphere so sky integrates naturally with HD-2D Retiro
+	var harbor_sky_soften := boat_mode and seg != null and seg.id in ["P3.1", "R1.1"] and not is_night and overcast < 0.30
+	var final_cloud_tint := cloud_tint.lerp(hor, 0.28) if harbor_sky_soften else cloud_tint
+	var harbor_alpha_scale := 0.62 if harbor_sky_soften else 1.0
 	for citem in _cloud_items:
 		var cnode: Sprite2D = citem["node"]
+		var ctex := String(citem.get("tex", ""))
+		cnode.visible = not (harbor_sky_soften and ctex == "v3_cloud_cirrus_wisp.png")
 		var lsx := float(citem["layer_sx"])
 		var center_x := cam_pos.x * lsx
 		cnode.position.x -= float(citem["speed"]) * wind_mult * dt
@@ -2248,7 +2312,7 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 		elif cnode.position.x > center_x + 1650.0:
 			cnode.position.x -= 3300.0
 		cnode.position.y = horizon_y + float(citem["rel_y"])
-		cnode.modulate = Color(cloud_tint.r, cloud_tint.g, cloud_tint.b, clampf(float(citem["base_alpha"]) * cloud_alpha_mult, 0.0, 0.96))
+		cnode.modulate = Color(final_cloud_tint.r, final_cloud_tint.g, final_cloud_tint.b, clampf(float(citem["base_alpha"]) * cloud_alpha_mult * harbor_alpha_scale, 0.0, 0.96))
 
 	# Directional canopy trail cast shadows: stretch and shift smoothly with sun angle!
 	var shadow_vis := clampf((1.0 - darkness * 1.25) * (1.0 - overcast * 0.75), 0.0, 1.0)

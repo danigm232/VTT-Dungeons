@@ -4,7 +4,8 @@ extends Node2D
 ## Seats real hero sprites (`seat_e`/`seat_w`), animates oars, wake, reflection, bow lantern,
 ## and sea pitch/heave clamped for tabletop readability even in storms.
 
-const BOAT_BASE_Y := 650.0
+const BOAT_BASE_Y := 688.0
+const VESSEL_SCALE := 0.86
 const SEATED_TARGET_HEIGHT_PX := 82.0
 const BENCHES := [4.0, 68.0, -68.0, -103.0]
 const OAR_PINS := [Vector2(-10, -24), Vector2(-10, -3)]
@@ -29,6 +30,29 @@ var _integration_shader: Shader = null
 
 static var _lantern_glow_tex: Texture2D = null
 static var _splash_drop_tex: Texture2D = null
+static var _keel_contact_tex: Texture2D = null
+
+static func _get_keel_contact_tex() -> Texture2D:
+	if _keel_contact_tex != null:
+		return _keel_contact_tex
+	var w := 360
+	var h := 44
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in range(h):
+		var ny := (float(y) / float(h - 1)) * 2.0 - 1.0
+		for x in range(w):
+			var nx := (float(x) / float(w - 1)) * 2.0 - 1.0
+			var ell := nx * nx * 0.92 + ny * ny * 1.15
+			if ell >= 1.0:
+				img.set_pixel(x, y, Color(0, 0, 0, 0))
+				continue
+			# Deep water contact shadow directly under keel + delicate broken white waterline foam ring at rim
+			var sh := pow(1.0 - ell, 1.5) * 0.56
+			var rim := exp(-pow((ell - 0.72) / 0.14, 2.0)) * (0.45 + 0.55 * sin(nx * 24.0) * cos(nx * 11.0)) * 0.42
+			var col := Color(0.02, 0.08, 0.13, sh).lerp(Color(0.88, 0.95, 0.98, 1.0), clampf(rim * 1.4, 0.0, 1.0))
+			img.set_pixel(x, y, Color(col.r, col.g, col.b, clampf(maxf(sh, rim), 0.0, 0.72)))
+	_keel_contact_tex = ImageTexture.create_from_image(img)
+	return _keel_contact_tex
 
 static func _get_splash_drop_tex() -> Texture2D:
 	if _splash_drop_tex != null:
@@ -87,7 +111,16 @@ func _build_vessel_hierarchy() -> void:
 
 	vessel_root = Node2D.new()
 	vessel_root.name = "RetiroRowboat01"
+	vessel_root.scale = Vector2(VESSEL_SCALE, VESSEL_SCALE)
 	add_child(vessel_root)
+
+	# Physical keel water-contact shadow & subtle foam collar so boat sits IN the water
+	var keel_contact := Sprite2D.new()
+	keel_contact.name = "KeelWaterContact"
+	keel_contact.texture = _get_keel_contact_tex()
+	keel_contact.position = Vector2(0, 50)
+	keel_contact.z_index = -1
+	vessel_root.add_child(keel_contact)
 
 	# Reflection below hull (using V3 hand-painted oak rowboat hull!)
 	var hull_tex := _load_art_v3("v3_rowboat_hull.png")
