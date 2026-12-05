@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-runara",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-runara"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-runara-retreat-walk-sw",
+  "direction": "sw",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara.png",
+    "minimumVisibleStandingPixels": 270,
+    "tightCanvas": true,
+    "silhouetteAlpha": 100,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-runara-retreat-walk-front-aefed32bb0aa.png",
+    "originalSha256": "aefed32bb0aad8a482953dbff07e0473e011fb5857e619e702ae5051932903dc",
+    "importReport": "output/stormwreck-motion-detail/sw-runara-retreat-walk-sw-ae05cac17712.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels",
+    "pairedSheet": {
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-runara-retreat-walk-front-aefed32bb0aa.png",
+      "sha256": "aefed32bb0aad8a482953dbff07e0473e011fb5857e619e702ae5051932903dc",
+      "rows": [
+        3,
+        4
+      ],
+      "columns": 4
+    },
+    "preparedSheetSha256": "ae05cac177127df40af0b819b8bb103fca232bf9a14dec0e30f2d14aad67fb17"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames; approved as directional candidate.",
+    "visual": "Eight poses reviewed for view, gait and identity in the contact sheet.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-retreat-walk-sw/ae05cac17712/01.webp",
+      "pivot": [
+        0.5608108108108109,
+        0.9810725552050473
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-retreat-walk-sw/ae05cac17712/02.webp",
+      "pivot": [
+        0.6268656716417911,
+        0.9810126582278481
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-retreat-walk-sw/ae05cac17712/03.webp",
+      "pivot": [
+        0.5955882352941176,
+        0.980327868852459
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-retreat-walk-sw/ae05cac17712/04.webp",
+      "pivot": [
+        0.6305732484076433,
+        0.9800664451827242
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-retreat-walk-sw/ae05cac17712/05.webp",
+      "pivot": [
+        0.4888888888888889,
+        0.9813084112149533
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-retreat-walk-sw/ae05cac17712/06.webp",
+      "pivot": [
+        0.518796992481203,
+        0.9809523809523809
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-retreat-walk-sw/ae05cac17712/07.webp",
+      "pivot": [
+        0.6194029850746269,
+        0.9801980198019802
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-retreat-walk-sw/ae05cac17712/08.webp",
+      "pivot": [
+        0.6011560693641619,
+        0.9807692307692307
+      ]
+    }
+  ],
+  "referenceHeight": 302,
+  "pivot": [
+    0.5,
+    0.888283378746594
+  ]
+}

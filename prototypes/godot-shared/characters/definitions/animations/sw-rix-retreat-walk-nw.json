@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-rix",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-rix"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-rix-retreat-walk-nw",
+  "direction": "nw",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/rix.png",
+    "minimumVisibleStandingPixels": 270,
+    "tightCanvas": true,
+    "silhouetteAlpha": 100,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-rix-retreat-walk-rear-04ddce5d1840.png",
+    "originalSha256": "04ddce5d1840737dedc3955300b2dc726fb199c12a83d01b00f6f798e093ace5",
+    "importReport": "output/stormwreck-motion-detail/sw-rix-retreat-walk-nw-6e4c73491914.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels",
+    "pairedSheet": {
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-rix-retreat-walk-rear-04ddce5d1840.png",
+      "sha256": "04ddce5d1840737dedc3955300b2dc726fb199c12a83d01b00f6f798e093ace5",
+      "rows": [
+        3,
+        4
+      ],
+      "columns": 4
+    },
+    "preparedSheetSha256": "6e4c734919149a80942d3c9b67643ab57c701543d2f05c39b969d9c07810b3bb"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames; approved as directional candidate.",
+    "visual": "Eight poses reviewed for view, gait and identity in the contact sheet.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-walk-nw/6e4c73491914/01.webp",
+      "pivot": [
+        0.45226130653266333,
+        0.9801324503311258
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-walk-nw/6e4c73491914/02.webp",
+      "pivot": [
+        0.48633879781420764,
+        0.9795918367346939
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-walk-nw/6e4c73491914/03.webp",
+      "pivot": [
+        0.5568181818181818,
+        0.9796610169491525
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-walk-nw/6e4c73491914/04.webp",
+      "pivot": [
+        0.5956284153005464,
+        0.9797297297297297
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-walk-nw/6e4c73491914/05.webp",
+      "pivot": [
+        0.5549738219895288,
+        0.9796610169491525
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-walk-nw/6e4c73491914/06.webp",
+      "pivot": [
+        0.5460122699386503,
+        0.9792387543252595
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-walk-nw/6e4c73491914/07.webp",
+      "pivot": [
+        0.5771812080536913,
+        0.9794520547945206
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-walk-nw/6e4c73491914/08.webp",
+      "pivot": [
+        0.5683060109289617,
+        0.9801980198019802
+      ]
+    }
+  ],
+  "referenceHeight": 283,
+  "pivot": [
+    0.5,
+    0.8941504178272981
+  ]
+}

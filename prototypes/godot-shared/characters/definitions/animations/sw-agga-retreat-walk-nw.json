@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-agga",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-agga"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-agga-retreat-walk-nw",
+  "direction": "nw",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/agga.png",
+    "minimumVisibleStandingPixels": 260,
+    "tightCanvas": true,
+    "silhouetteAlpha": 100,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-agga-retreat-walk-rear-49b4a2e97038.png",
+    "originalSha256": "49b4a2e9703802da524274baccec64c14a9df64534bb4a09569de5f261513b09",
+    "importReport": "output/stormwreck-motion-detail/sw-agga-retreat-walk-nw-998311284ef1.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels",
+    "pairedSheet": {
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-agga-retreat-walk-rear-49b4a2e97038.png",
+      "sha256": "49b4a2e9703802da524274baccec64c14a9df64534bb4a09569de5f261513b09",
+      "rows": [
+        3,
+        4
+      ],
+      "columns": 4
+    },
+    "preparedSheetSha256": "998311284ef14df48a91ab685fc6812e96d206040f6f26d89def0ab9fb8c58da"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames; approved as directional candidate.",
+    "visual": "Eight poses reviewed for view, gait and identity in the contact sheet.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-agga-retreat-walk-nw/998311284ef1/01.webp",
+      "pivot": [
+        0.5026178010471204,
+        0.9836065573770492
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-agga-retreat-walk-nw/998311284ef1/02.webp",
+      "pivot": [
+        0.5365853658536586,
+        0.9782608695652174
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-agga-retreat-walk-nw/998311284ef1/03.webp",
+      "pivot": [
+        0.5900621118012422,
+        0.979933110367893
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-agga-retreat-walk-nw/998311284ef1/04.webp",
+      "pivot": [
+        0.6236559139784946,
+        0.9800664451827242
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-agga-retreat-walk-nw/998311284ef1/05.webp",
+      "pivot": [
+        0.5136612021857924,
+        0.9805825242718447
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-agga-retreat-walk-nw/998311284ef1/06.webp",
+      "pivot": [
+        0.5633802816901409,
+        0.9790940766550522
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-agga-retreat-walk-nw/998311284ef1/07.webp",
+      "pivot": [
+        0.5986394557823129,
+        0.9803921568627451
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-agga-retreat-walk-nw/998311284ef1/08.webp",
+      "pivot": [
+        0.580110497237569,
+        0.980327868852459
+      ]
+    }
+  ],
+  "referenceHeight": 291,
+  "pivot": [
+    0.5,
+    0.8514588859416445
+  ]
+}

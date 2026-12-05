@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-blepp",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-blepp"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-blepp-retreat-walk-nw",
+  "direction": "nw",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/blepp.png",
+    "minimumVisibleStandingPixels": 270,
+    "tightCanvas": true,
+    "silhouetteAlpha": 100,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-retreat-walk-rear-378a29cadf95.png",
+    "originalSha256": "378a29cadf954353028df8375ade9ee7702168d7fc7cc3cea4ce30fc2cc5fbae",
+    "importReport": "output/stormwreck-motion-detail/sw-blepp-retreat-walk-nw-38c973f669ce.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels",
+    "pairedSheet": {
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-retreat-walk-rear-378a29cadf95.png",
+      "sha256": "378a29cadf954353028df8375ade9ee7702168d7fc7cc3cea4ce30fc2cc5fbae",
+      "rows": [
+        3,
+        4
+      ],
+      "columns": 4
+    },
+    "preparedSheetSha256": "38c973f669cec222baecea1c0e0bf2b32b30a8b8314146ece81c7ec1b420019c"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames; approved as directional candidate.",
+    "visual": "Eight poses reviewed for view, gait and identity in the contact sheet.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-nw/38c973f669ce/01.webp",
+      "pivot": [
+        0.5229885057471264,
+        0.9803921568627451
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-nw/38c973f669ce/02.webp",
+      "pivot": [
+        0.5192307692307693,
+        0.9791666666666666
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-nw/38c973f669ce/03.webp",
+      "pivot": [
+        0.5797101449275363,
+        0.9791666666666666
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-nw/38c973f669ce/04.webp",
+      "pivot": [
+        0.6721311475409836,
+        0.9803921568627451
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-nw/38c973f669ce/05.webp",
+      "pivot": [
+        0.5604395604395604,
+        0.9801980198019802
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-nw/38c973f669ce/06.webp",
+      "pivot": [
+        0.5973154362416108,
+        0.979381443298969
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-nw/38c973f669ce/07.webp",
+      "pivot": [
+        0.6742424242424242,
+        0.9796610169491525
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-nw/38c973f669ce/08.webp",
+      "pivot": [
+        0.6075268817204301,
+        0.9803921568627451
+      ]
+    }
+  ],
+  "referenceHeight": 288,
+  "pivot": [
+    0.5,
+    0.8821917808219178
+  ]
+}

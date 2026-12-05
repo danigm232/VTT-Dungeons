@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-mumpo",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-mumpo"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-mumpo-retreat-walk-nw",
+  "direction": "nw",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mumpo.png",
+    "minimumVisibleStandingPixels": 260,
+    "tightCanvas": true,
+    "silhouetteAlpha": 100,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-mumpo-retreat-walk-rear-269a491498fd.png",
+    "originalSha256": "269a491498fdd09bf7817be08c9685ac10d8c3abe26370053ebfd7aec97fffcb",
+    "importReport": "output/stormwreck-motion-detail/sw-mumpo-retreat-walk-nw-2e4c0ca0732f.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels",
+    "pairedSheet": {
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-mumpo-retreat-walk-rear-269a491498fd.png",
+      "sha256": "269a491498fdd09bf7817be08c9685ac10d8c3abe26370053ebfd7aec97fffcb",
+      "rows": [
+        3,
+        4
+      ],
+      "columns": 4
+    },
+    "preparedSheetSha256": "2e4c0ca0732fb34f938e0776f257111b849a9c0827da7d3cc746e4e4966b82e9"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames; approved as directional candidate.",
+    "visual": "Eight poses reviewed for view, gait and identity in the contact sheet.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-walk-nw/2e4c0ca0732f/01.webp",
+      "pivot": [
+        0.4778761061946903,
+        0.9830508474576272
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-walk-nw/2e4c0ca0732f/02.webp",
+      "pivot": [
+        0.4830917874396135,
+        0.982089552238806
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-walk-nw/2e4c0ca0732f/03.webp",
+      "pivot": [
+        0.47058823529411764,
+        0.9821958456973294
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-walk-nw/2e4c0ca0732f/04.webp",
+      "pivot": [
+        0.47368421052631576,
+        0.9828571428571429
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-walk-nw/2e4c0ca0732f/05.webp",
+      "pivot": [
+        0.4834123222748815,
+        0.9827089337175793
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-walk-nw/2e4c0ca0732f/06.webp",
+      "pivot": [
+        0.48258706467661694,
+        0.9826589595375722
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-walk-nw/2e4c0ca0732f/07.webp",
+      "pivot": [
+        0.4973821989528796,
+        0.9828080229226361
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-walk-nw/2e4c0ca0732f/08.webp",
+      "pivot": [
+        0.5180180180180181,
+        0.9830028328611898
+      ]
+    }
+  ],
+  "referenceHeight": 336,
+  "pivot": [
+    0.5,
+    0.910941475826972
+  ]
+}

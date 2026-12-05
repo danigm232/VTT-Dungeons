@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-frub",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-frub"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-frub-retreat-walk-ne",
+  "direction": "ne",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/frub.png",
+    "minimumVisibleStandingPixels": 270,
+    "tightCanvas": true,
+    "silhouetteAlpha": 100,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-frub-retreat-walk-rear-9ba531629a46.png",
+    "originalSha256": "9ba531629a46a570ae02158c511e3dee9616050c04e35c208d7d2a609120f1fc",
+    "importReport": "output/stormwreck-motion-detail/sw-frub-retreat-walk-ne-0b28032ad75d.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels",
+    "pairedSheet": {
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-frub-retreat-walk-rear-9ba531629a46.png",
+      "sha256": "9ba531629a46a570ae02158c511e3dee9616050c04e35c208d7d2a609120f1fc",
+      "rows": [
+        1,
+        2
+      ],
+      "columns": 4
+    },
+    "preparedSheetSha256": "0b28032ad75da983af548b46d66ea3a9a5cc0b59685250fe5b2089a0844fff07"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames; approved as directional candidate.",
+    "visual": "Eight poses reviewed for view, gait and identity in the contact sheet.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-walk-ne/0b28032ad75d/01.webp",
+      "pivot": [
+        0.5347593582887701,
+        0.9819819819819819
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-walk-ne/0b28032ad75d/02.webp",
+      "pivot": [
+        0.5534591194968553,
+        0.9806451612903225
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-walk-ne/0b28032ad75d/03.webp",
+      "pivot": [
+        0.5133333333333333,
+        0.9805825242718447
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-walk-ne/0b28032ad75d/04.webp",
+      "pivot": [
+        0.46511627906976744,
+        0.9813084112149533
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-walk-ne/0b28032ad75d/05.webp",
+      "pivot": [
+        0.4787234042553192,
+        0.9817629179331308
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-walk-ne/0b28032ad75d/06.webp",
+      "pivot": [
+        0.4620253164556962,
+        0.9801324503311258
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-walk-ne/0b28032ad75d/07.webp",
+      "pivot": [
+        0.4864864864864865,
+        0.9807073954983923
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-walk-ne/0b28032ad75d/08.webp",
+      "pivot": [
+        0.5060975609756098,
+        0.98125
+      ]
+    }
+  ],
+  "referenceHeight": 304,
+  "pivot": [
+    0.5,
+    0.8706467661691543
+  ]
+}

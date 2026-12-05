@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-zark",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-zark"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-zark-retreat-walk-ne",
+  "direction": "ne",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/zark.png",
+    "minimumVisibleStandingPixels": 260,
+    "tightCanvas": true,
+    "silhouetteAlpha": 100,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-zark-retreat-walk-rear-f1f141331d7c.png",
+    "originalSha256": "f1f141331d7c2b4489fa99bb7ddcbc6c8dd1b7fe67f8b571e53479046bf46de8",
+    "importReport": "output/stormwreck-motion-detail/sw-zark-retreat-walk-ne-1a2e30ed01be.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels",
+    "pairedSheet": {
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-zark-retreat-walk-rear-f1f141331d7c.png",
+      "sha256": "f1f141331d7c2b4489fa99bb7ddcbc6c8dd1b7fe67f8b571e53479046bf46de8",
+      "rows": [
+        1,
+        2
+      ],
+      "columns": 4
+    },
+    "preparedSheetSha256": "1a2e30ed01bec4b132c8d1aea4d048b6fcf3bc8be2e2350be0727537702db77a"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames; approved as directional candidate.",
+    "visual": "Eight poses reviewed for view, gait and identity in the contact sheet.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-walk-ne/1a2e30ed01be/01.webp",
+      "pivot": [
+        0.5661375661375662,
+        0.9830508474576272
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-walk-ne/1a2e30ed01be/02.webp",
+      "pivot": [
+        0.5698924731182796,
+        0.9825581395348837
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-walk-ne/1a2e30ed01be/03.webp",
+      "pivot": [
+        0.5513513513513514,
+        0.9829059829059829
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-walk-ne/1a2e30ed01be/04.webp",
+      "pivot": [
+        0.5074626865671642,
+        0.9825581395348837
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-walk-ne/1a2e30ed01be/05.webp",
+      "pivot": [
+        0.5153061224489796,
+        0.9829059829059829
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-walk-ne/1a2e30ed01be/06.webp",
+      "pivot": [
+        0.5052631578947369,
+        0.9826589595375722
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-walk-ne/1a2e30ed01be/07.webp",
+      "pivot": [
+        0.5106382978723404,
+        0.9828571428571429
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-walk-ne/1a2e30ed01be/08.webp",
+      "pivot": [
+        0.5,
+        0.9827089337175793
+      ]
+    }
+  ],
+  "referenceHeight": 336,
+  "pivot": [
+    0.5,
+    0.9324675324675324
+  ]
+}

@@ -125,7 +125,7 @@ def split_pair(source, pair):
             yield direction, part
 
 
-def stage(name, direction, sheet, inspect_only, silhouette_alpha, neutral_matte):
+def stage(name, direction, sheet, inspect_only, silhouette_alpha, neutral_matte, minimum_visible):
     animation_id = f"sw-{name}-retreat-walk-{direction}"
     sheet = sheet.resolve(strict=True)
     raw_digest = None
@@ -148,6 +148,7 @@ def stage(name, direction, sheet, inspect_only, silhouette_alpha, neutral_matte)
                 return
     body = read_json(CHARACTERS / "definitions/characters" / f"sw-{name}.json")
     template = read_json(CHARACTERS / "definitions/animations" / f"sw-{name}-walk-rear.json")
+    default_visible = template["production"]["minimumVisibleStandingPixels"]
     definition = {key: template[key] for key in (
         "version", "kind", "character", "campaign", "anatomy", "action", "fps",
         "loop", "dependencies", "compatibility",
@@ -158,7 +159,7 @@ def stage(name, direction, sheet, inspect_only, silhouette_alpha, neutral_matte)
         production={
             "method": "ImageGen with the original campaign character as identity reference",
             "reference": body["source"]["baseFile"],
-            "minimumVisibleStandingPixels": template["production"]["minimumVisibleStandingPixels"],
+            "minimumVisibleStandingPixels": minimum_visible if minimum_visible is not None else default_visible,
             "tightCanvas": True,
             "silhouetteAlpha": silhouette_alpha,
         },
@@ -191,6 +192,8 @@ def main():
                         metavar="24–248", help="separate the body from a faint alpha matte")
     parser.add_argument("--neutral-matte", action="store_true",
                         help="clear a light neutral background connected to the sheet border")
+    parser.add_argument("--minimum-visible-pixels", type=int,
+                        help="set the measured minimum for a specifically reviewed shorter pose")
     options = parser.parse_args()
     write_json(EVIDENCE / "inventory.json", inventory())
     if options.sheet:
@@ -199,7 +202,7 @@ def main():
         sheets = split_pair(options.sheet, options.paired) if options.paired else [(options.direction, options.sheet)]
         for direction, sheet in sheets:
             stage(options.resident, direction, sheet, not options.extract_reviewed,
-                  options.silhouette_alpha, options.neutral_matte)
+                  options.silhouette_alpha, options.neutral_matte, options.minimum_visible_pixels)
     print(EVIDENCE / "inventory.json")
 
 

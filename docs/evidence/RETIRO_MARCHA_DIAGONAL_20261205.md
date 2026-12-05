@@ -1,5 +1,15 @@
 # Marcha diagonal de los habitantes del Retiro
 
+## Marcha de los doce habitantes en la candidata
+
+Runara, Tarak, Varnoth, Agga, Blepp, Frub, Kilnip, Laylee, Mumpo, Myla, Rix y Zark tienen ocho rumbos de marcha de ocho fases. Las 48 diagonales nuevas usan 46 ciclos dibujados y dos reflejos de Kilnip. Las vistas cardinales conservan sus recursos existentes. Las láminas agrupadas se separan a tamaño nativo y se conservan una sola vez. Se corrigieron los pasos altos de las vistas traseras de Tarak, Laylee, Mumpo y Zark. En Blepp NE se sustituyeron las fases 7 y 8 por dibujos del mismo ángulo con la escala ajustada al resto del ciclo.
+
+El catálogo pasó 58 definiciones con cero errores. Godot 4.7.2 Forward+ pasó 516 comprobaciones con la escena de la rama. Se recorrieron los ocho octantes por habitante, se verificó la selección de los dibujos, los reflejos con su fase registrada y el barrido de cinco inclinaciones y giros. En Agga SO y NO, Rix SO y Zark SO, la fase más corta mide entre 263 y 267 píxeles al flexionar las piernas. Se revisó el detalle nativo y se admitió un mínimo local de 260 para esas vistas. Los fotogramas conservan los píxeles de origen.
+
+Los 368 fotogramas WebP suman 22.030.498 bytes. Los PNG equivalentes ocuparían 32.281.394 bytes, una reducción de 10.250.896 bytes (31,8 %) en los derivados. Dos ciclos reflejados reutilizan 16 texturas sin copias adicionales de imagen. El porcentaje excluye los originales conservados y las copias de distribución.
+
+[Manifiesto y huellas de los 46 ciclos](../../output/retreat-diagonal-walk/full-walk-manifest.json) · [Prueba Forward+ de los doce](../../output/retreat-diagonal-walk/todos-native/verificacion-forward-plus.log)
+
 ## Corrección y cierre del piloto en copia aislada
 
 Las guías por fotograma distinguen el pie derecho del izquierdo. Varnoth NE combina seis fotogramas de la nueva lámina con dos poses de otra lámina del mismo ángulo para reducir la elevación final de la rodilla. Las demás vistas del piloto se dibujaron como ciclos completos. En Kilnip, NO y SO reutilizan las mismas texturas que NE y SE. El desfase de cuatro fotogramas conserva el pie de apoyo cuando la cámara cambia a una vista reflejada.
@@ -23,7 +33,7 @@ La producción de los nueve restantes parte de dos láminas por identidad, con d
 
 El inventario describe 38 ciclos cardinales dibujados y 48 huecos diagonales. Se generaron siete láminas de prueba al NE a partir de las referencias originales de Agga, Kilnip, Myla y Varnoth. Agga sirve de control adicional porque su bolsa con pergaminos tiene lado propio. Los originales, las huellas SHA-256 y su evaluación quedan en `output/retreat-diagonal-walk/pilot-manifest.json`. Las hojas de contacto componen el alfa sobre un fondo uniforme.
 
-En la primera tentativa, los contactos de ambos pies no alternaban de forma continua. Se descartaron sus 56 poses para el catálogo. Dos poses se recuperaron más adelante como parte del montaje de Varnoth NE documentado arriba.
+En la primera tentativa, los contactos de ambos pies no alternaban de forma continua. Se descartaron las siete láminas completas. Dos poses se recuperaron más adelante como parte del montaje de Varnoth NE documentado arriba.
 
 ## Extracción y almacenamiento
 

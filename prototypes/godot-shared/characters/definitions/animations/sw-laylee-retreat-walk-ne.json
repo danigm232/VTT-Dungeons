@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-laylee",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-laylee"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-laylee-retreat-walk-ne",
+  "direction": "ne",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/laylee.png",
+    "minimumVisibleStandingPixels": 270,
+    "tightCanvas": true,
+    "silhouetteAlpha": 100,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-laylee-retreat-walk-rear-f9d394251a6d.png",
+    "originalSha256": "f9d394251a6d85c6a925bf1aca077f3a60c5ac3ec9b079794ee377c3ced6e90c",
+    "importReport": "output/stormwreck-motion-detail/sw-laylee-retreat-walk-ne-63db959bda44.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels",
+    "pairedSheet": {
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-laylee-retreat-walk-rear-f9d394251a6d.png",
+      "sha256": "f9d394251a6d85c6a925bf1aca077f3a60c5ac3ec9b079794ee377c3ced6e90c",
+      "rows": [
+        1,
+        2
+      ],
+      "columns": 4
+    },
+    "preparedSheetSha256": "63db959bda44f4686d784fad1229af7b152ab8dca1de1f52963449eb50392167"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames; approved as directional candidate.",
+    "visual": "Eight poses reviewed for view, gait and identity in the contact sheet.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-laylee-retreat-walk-ne/63db959bda44/01.webp",
+      "pivot": [
+        0.5083798882681564,
+        0.9806451612903225
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-laylee-retreat-walk-ne/63db959bda44/02.webp",
+      "pivot": [
+        0.5116279069767442,
+        0.9832775919732442
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-laylee-retreat-walk-ne/63db959bda44/03.webp",
+      "pivot": [
+        0.49714285714285716,
+        0.9833887043189369
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-laylee-retreat-walk-ne/63db959bda44/04.webp",
+      "pivot": [
+        0.4715909090909091,
+        0.9800664451827242
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-laylee-retreat-walk-ne/63db959bda44/05.webp",
+      "pivot": [
+        0.4624277456647399,
+        0.9802631578947368
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-laylee-retreat-walk-ne/63db959bda44/06.webp",
+      "pivot": [
+        0.43352601156069365,
+        0.9798657718120806
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-laylee-retreat-walk-ne/63db959bda44/07.webp",
+      "pivot": [
+        0.503030303030303,
+        0.9801324503311258
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-laylee-retreat-walk-ne/63db959bda44/08.webp",
+      "pivot": [
+        0.5185185185185185,
+        0.979381443298969
+      ]
+    }
+  ],
+  "referenceHeight": 290,
+  "pivot": [
+    0.5,
+    0.9032258064516129
+  ]
+}

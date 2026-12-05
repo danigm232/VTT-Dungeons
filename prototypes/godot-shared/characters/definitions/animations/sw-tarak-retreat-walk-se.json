@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-tarak",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-tarak"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-tarak-retreat-walk-se",
+  "direction": "se",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/tarak.png",
+    "minimumVisibleStandingPixels": 270,
+    "tightCanvas": true,
+    "silhouetteAlpha": 100,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-tarak-retreat-walk-front-1f667caefa20.png",
+    "originalSha256": "1f667caefa20664d5f6d646d854d61235d7f8fceaab1b107f02722508043dced",
+    "importReport": "output/stormwreck-motion-detail/sw-tarak-retreat-walk-se-ed63e24a51d4.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels",
+    "pairedSheet": {
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-tarak-retreat-walk-front-1f667caefa20.png",
+      "sha256": "1f667caefa20664d5f6d646d854d61235d7f8fceaab1b107f02722508043dced",
+      "rows": [
+        1,
+        2
+      ],
+      "columns": 4
+    },
+    "preparedSheetSha256": "ed63e24a51d475106cbae3e8b569ff574cd7087e4ef548c6a0f51fa116d75c53"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames; approved as directional candidate.",
+    "visual": "Eight poses reviewed for view, gait and identity in the contact sheet.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-walk-se/ed63e24a51d4/01.webp",
+      "pivot": [
+        0.43558282208588955,
+        0.9839228295819936
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-walk-se/ed63e24a51d4/02.webp",
+      "pivot": [
+        0.5422535211267606,
+        0.9836065573770492
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-walk-se/ed63e24a51d4/03.webp",
+      "pivot": [
+        0.5503875968992248,
+        0.9837662337662337
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-walk-se/ed63e24a51d4/04.webp",
+      "pivot": [
+        0.5789473684210527,
+        0.979933110367893
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-walk-se/ed63e24a51d4/05.webp",
+      "pivot": [
+        0.4550561797752809,
+        0.9805194805194806
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-walk-se/ed63e24a51d4/06.webp",
+      "pivot": [
+        0.5234375,
+        0.9828767123287672
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-walk-se/ed63e24a51d4/07.webp",
+      "pivot": [
+        0.6293103448275862,
+        0.9829931972789115
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-walk-se/ed63e24a51d4/08.webp",
+      "pivot": [
+        0.6503067484662577,
+        0.980327868852459
+      ]
+    }
+  ],
+  "referenceHeight": 294,
+  "pivot": [
+    0.5,
+    0.9146005509641874
+  ]
+}

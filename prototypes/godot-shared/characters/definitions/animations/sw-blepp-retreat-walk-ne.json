@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-blepp",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-blepp"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-blepp-retreat-walk-ne",
+  "direction": "ne",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/blepp.png",
+    "minimumVisibleStandingPixels": 270,
+    "tightCanvas": true,
+    "silhouetteAlpha": 100,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-retreat-walk-ne-6919d0f80870.png",
+    "originalSha256": "6919d0f80870686d2e96c75a3440b3dfefbbe37a2cbafc92ea3b11b61c1ff26c",
+    "importReport": "output/stormwreck-motion-detail/sw-blepp-retreat-walk-ne-6919d0f80870.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels",
+    "pairedSheet": {
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-retreat-walk-rear-378a29cadf95.png",
+      "sha256": "378a29cadf954353028df8375ade9ee7702168d7fc7cc3cea4ce30fc2cc5fbae",
+      "rows": [
+        1,
+        2
+      ],
+      "columns": 4
+    },
+    "replacementPoses": {
+      "phases": [
+        7,
+        8
+      ],
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-retreat-walk-ne-repair-28aa1dd977e4.png",
+      "sha256": "28aa1dd977e445b41b9b870b02766162d27d0ef5cfbde33735230c85bcd6a0f7",
+      "operation": "Uniform native-sheet scale match; independent authored gait preserved."
+    }
+  },
+  "review": {
+    "technical": "Eight registered lossless frames; approved as directional candidate.",
+    "visual": "Eight poses reviewed for view, gait and identity in the contact sheet.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-ne/6919d0f80870/01.webp",
+      "pivot": [
+        0.42857142857142855,
+        0.9833333333333333
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-ne/6919d0f80870/02.webp",
+      "pivot": [
+        0.4859154929577465,
+        0.9829351535836177
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-ne/6919d0f80870/03.webp",
+      "pivot": [
+        0.5,
+        0.9831081081081081
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-ne/6919d0f80870/04.webp",
+      "pivot": [
+        0.5329341317365269,
+        0.9803921568627451
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-ne/6919d0f80870/05.webp",
+      "pivot": [
+        0.4046242774566474,
+        0.9836601307189542
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-ne/6919d0f80870/06.webp",
+      "pivot": [
+        0.43283582089552236,
+        0.9825174825174825
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-ne/6919d0f80870/07.webp",
+      "pivot": [
+        0.49707602339181284,
+        0.9794520547945206
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-ne/6919d0f80870/08.webp",
+      "pivot": [
+        0.5,
+        0.98
+      ]
+    }
+  ],
+  "referenceHeight": 286,
+  "pivot": [
+    0.5,
+    0.8699186991869918
+  ]
+}
