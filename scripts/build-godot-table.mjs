@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const destination = path.join(root, 'runtime', 'godot-table');
+const destination = path.join(root, 'runtime', process.argv.includes('--retreat-review') ? 'godot-table-retreat-review' : 'godot-table');
 const manifest = path.join(destination, '.table-build.json');
 const previous = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : {};
 const legacyFiles = new Set(Array.isArray(previous) ? previous : []);

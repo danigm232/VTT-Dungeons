@@ -103,7 +103,8 @@ static func build_cave_roofs_and_archways(builder: Node3D) -> Array[Dictionary]:
 	)
 	# Muros físicos perimetrales de la caverna A4 ampliada (x=83.8..113.0, z=49.8..65.2; puerta en x=101.2..104.3)
 	add_box_collider(builder, Vector3(98.5, 19.6, 49.7), Vector3(29.4, 3.4, 0.7))
-	add_box_collider(builder, Vector3(83.85, 19.6, 57.5), Vector3(0.75, 3.4, 15.6))
+	var library_west := add_box_collider(builder, Vector3(83.43, 19.6, 57.6), Vector3(1.56, 3.4, 15.8))
+	library_west.name = "A4WestWallFootprint"
 	add_box_collider(builder, Vector3(92.45, 19.6, 65.2), Vector3(17.2, 3.4, 0.65))
 	add_box_collider(builder, Vector3(108.7, 19.6, 65.2), Vector3(8.6, 3.4, 0.65))
 
@@ -161,7 +162,8 @@ static func build_cave_roofs_and_archways(builder: Node3D) -> Array[Dictionary]:
 	# Tabique divisorio A4/A3 y muros perimetrales de caverna A3 ampliada (vano puerta en x=115.8..119.0)
 	add_box_collider(builder, Vector3(113.0, 19.6, 57.3), Vector3(0.65, 3.4, 15.6))
 	add_box_collider(builder, Vector3(123.75, 19.6, 49.3), Vector3(21.6, 3.4, 0.7))
-	add_box_collider(builder, Vector3(134.5, 19.6, 57.3), Vector3(0.65, 3.4, 15.6))
+	var dining_east := add_box_collider(builder, Vector3(135.10, 19.6, 57.1), Vector3(1.84, 3.4, 16.5))
+	dining_east.name = "A3EastWallFootprint"
 	add_box_collider(builder, Vector3(114.4, 19.6, 65.2), Vector3(2.8, 3.4, 0.65))
 	add_box_collider(builder, Vector3(126.75, 19.6, 65.2), Vector3(15.5, 3.4, 0.65))
 

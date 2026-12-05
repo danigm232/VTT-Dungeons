@@ -6483,6 +6483,11 @@ func _populate_trail_framing(parent: Node, pts: Array[Vector3], cfg: Dictionary,
 				var rb := Basis.from_euler(Vector3(rng.randf_range(-0.18, 0.18), rng.randf_range(0.0, TAU), rng.randf_range(-0.18, 0.18))).scaled(Vector3(sx, sy, sz))
 				rocks_xf.append(Transform3D(rb, rpos))
 				rocks_col.append(rock_tones[rng.randi() % rock_tones.size()])
+				# This boulder is part of the trail boundary. Match its core
+				# without making small loose stones block the corridor.
+				if sy >= 0.6:
+					var rock_body := SceneEnhancer.add_cyl_collider(parent, rpos + Vector3.UP * (sy * 0.42), minf(sx, sz) * 0.46, sy * 0.86)
+					rock_body.name = "TrailBasalt_%s_%d_%s" % [route_id, i, "L" if side < 0.0 else "R"]
 
 			if rng.randf() < 0.74:
 				var bdist := half_w + rng.randf_range(0.65, 1.65)

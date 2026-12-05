@@ -362,7 +362,7 @@ func _process(delta: float) -> void:
 	_board_rules_accum += delta
 	if _board_rules_accum >= 0.25:
 		_board_rules_accum = 0.0
-		_enforce_role_board_rules()
+		_sync_grid_and_rings()
 
 	# Sincronizar prompt interactivo solo en rol Jugador
 	if current_role == "player":
@@ -413,7 +413,14 @@ func _sync_grid_and_rings() -> void:
 	_enforce_role_board_rules()
 	if grid_node and grid_node.has_method("apply_preferences") and preferences:
 		var body:=get_active_token_node()
-		if body: grid_node.apply_preferences(preferences.values,body.global_position)
+		if current_role == "dm" and camera:
+			var grid_prefs: Dictionary = preferences.values
+			if camera.is_overview:
+				grid_prefs = grid_prefs.duplicate()
+				grid_prefs["gridRadius"] = camera.get_world_visual_bounds().size.length()
+			grid_node.apply_preferences(grid_prefs, camera.focus_point)
+		elif body:
+			grid_node.apply_preferences(preferences.values, body.global_position)
 
 func set_grid_enabled(enabled: bool) -> void:
 	if preferences: preferences.set_value("showGrid",enabled)

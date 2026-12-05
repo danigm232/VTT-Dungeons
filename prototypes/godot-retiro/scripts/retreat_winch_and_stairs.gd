@@ -1763,6 +1763,9 @@ static func build_upgraded_rustic_stone_flight(
 				var rp := a.lerp(b, eff_t) + side_dir * (sgn * rail_off) + Vector3(0.0, 0.26, 0.0)
 				pts_rail.append(rp)
 			_build_perimeter_rope_run(fl, "%s_Rail_%s" % [flight_name, "L" if sgn < 0.0 else "R"], pts_rail, mat_wood_dark, mat_iron, mat_rope, 0.072, 0.94, 0.50, 0.07, false)
+			# Keep the landing gaps from the rope layout. Block the span
+			# between the first and last post rather than only the posts.
+			SceneEnhancer.add_segment_barrier(fl, pts_rail.front(), pts_rail.back(), 0.20, 1.65)
 
 	# Faroles cálidos en pilares de piedra para orientar las escaleras de montaña al anochecer/noche
 	if mat_iron != null and mat_flame != null:

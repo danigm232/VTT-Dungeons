@@ -1,0 +1,13 @@
+# Retiro del Dragón · paso seguro y cuadrícula · 05/12/2026
+
+| Prioridad | Hallazgo | Corrección y cobertura |
+| --- | --- | --- |
+| P1 | El movimiento seguía al perder apoyo lateral. La recuperación anterior recolocaba la altura cuando el personaje ya estaba cayendo. | El movimiento ordinario del jugador comprueba apoyo en el punto alcanzado tras el deslizamiento. Si hay una caída fuera del alcance del apoyo del personaje, conserva la posición anterior. En Z2 se mantuvo el movimiento lateral contra el desnivel durante la prueba. El acceso al agua costera sigue por las reglas acuáticas. |
+| P1 | Parte del espesor visible del muro oeste de la biblioteca A4 y del muro este del comedor A3 quedaba fuera de las cajas físicas. Los postes y cuerdas de los tramos rústicos eran decorativos. | Ajustadas las huellas `A4WestWallFootprint` y `A3EastWallFootprint` a sus muros. Los tramos rústicos reutilizan el colisionador de barandilla entre el primer y último poste, dejando libres los rellanos. Los basaltos grandes del borde de sendero reciben un colisionador ajustado a su núcleo. |
+| P2 | El radio del grid conservaba el foco de un refresco anterior. Varias superficies de conexión solo existían en la geometría física y no entraban entre las candidatas. La pendiente del Observatorio invalidaba erróneamente la cápsula de prueba. | La cuadrícula del jugador sigue su posición y la del DM sigue su cámara. La vista general del DM cubre el mapa completo. Las rampas, rellanos, muelle y senderos añaden candidatas al tablero de 1,5 m. La comprobación de espacio se ajusta al ángulo del suelo. Se conservan las preferencias del grid. |
+
+Verificación en Godot 4.7.2. El test `test_retreat_walkable.gd` pasó **21/21** en el Retiro nativo y **21/21** en la mesa unificada aislada. Comprueba el muelle, Z2, A1, A2, paseo A3/A4, puente y templo A5, subida al Observatorio y camino a Pleamar. También comprueba bordes sin apoyo, colisiones de ambos muros, rocas, natación y la cobertura al mover la cámara del DM. Ambas ejecuciones produjeron **1.170 casillas verificadas en 70 bloques de malla** y avisos de liberación de recursos al salir. La prueba general de trazado `test_retreat_layout.gd` pasó **152/152** antes del último ajuste dedicado a la pendiente y las barandillas.
+
+La candidata aislada está en `runtime/godot-table-retreat-review`. El ensamblador admite `node scripts/build-godot-table.mjs --retreat-review`. Para abrir la candidata local con Godot sin levantar la LAN, se puede usar `godot --path runtime/godot-table-retreat-review -- --table-local-only`.
+
+Queda pendiente la revisión visual en mesa y un recorrido manual completo por los bordes. Los ensayos automáticos comprueban puntos y trayectos concretos.

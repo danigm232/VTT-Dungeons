@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## Retiro del Dragón · paso seguro y cuadrícula — 2026-12-05
+
+El movimiento normal conserva el apoyo al llegar a un desnivel. Se ajustaron los muros A3/A4 y las colisiones de barandillas y basaltos de sendero. La cuadrícula incorpora apoyos de escaleras, puentes y caminos, sigue al jugador o la cámara del DM y cubre el mapa en vista general. Candidata aislada en `runtime/godot-table-retreat-review`. [Pruebas y alcance](docs/evidence/RETIRO_WALKABLE_GRID_20261205.md).
+
 ## Unificación de instrucciones y coordinación multi-IA V1 — 2026-12-01
 
 Consolidación en GitHub del sistema compartido de gobernanza entre Antigravity, Codex, ChatGPT y otras IA (sin modificar código de juego, mapas, sprites ni worktrees paralelos):

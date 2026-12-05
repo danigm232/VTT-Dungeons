@@ -29,6 +29,7 @@ const AquaticEffects = preload("res://scripts/aquatic_vfx.gd")
 
 @onready var sprite: Sprite3D = get_node_or_null("Sprite3D") as Sprite3D
 @onready var collision: CollisionShape3D = get_node_or_null("CollisionShape3D") as CollisionShape3D
+@onready var _retreat_boundary := get_node_or_null("../TacticalGridOverlay") as TacticalGridOverlay
 
 signal zone_changed(new_zone: Dictionary)
 signal rest_released(bed_id: String)
@@ -605,7 +606,19 @@ func _set_movement_facing(input_dir: Vector2) -> void:
 	_pose_world_heading = Vector3.ZERO
 
 func _move_character_body(_delta: float) -> void:
+	var before := global_position
+	var walking := (not is_npc and is_instance_valid(_retreat_boundary) and not is_jumping
+		and Vector2(velocity.x, velocity.z).length_squared() > 0.0001)
+	# Record support before sliding. After a blocked step, Godot can report
+	# that the body is airborne until the next floor snap.
+	var was_supported: bool = walking and (is_on_floor() or _retreat_boundary.has_walk_support(before, get_rid(), 0.14))
 	move_and_slide()
+	if not was_supported or Vector2(before.x, before.z).distance_squared_to(Vector2(global_position.x, global_position.z)) < 0.000001:
+		return
+	if _retreat_boundary.has_walk_support(Vector3(global_position.x, before.y, global_position.z), get_rid(), floor_snap_length):
+		return
+	global_position = before
+	velocity = Vector3.ZERO
 
 func _physics_process(delta: float) -> void:
 	var sheet_open := bool(get_meta("character_sheet_open", false))
