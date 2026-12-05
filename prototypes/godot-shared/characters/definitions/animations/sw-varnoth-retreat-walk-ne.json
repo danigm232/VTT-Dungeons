@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-varnoth",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-varnoth"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-varnoth-retreat-walk-ne",
+  "direction": "ne",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/varnoth.png",
+    "minimumVisibleStandingPixels": 270,
+    "tightCanvas": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-varnoth-retreat-walk-ne-2ee318537f3b.png",
+    "originalSha256": "2ee318537f3b74f7433e1c8c8b9ff3afc0a6eaf026e3c38a899e43f1b6b4fe3b",
+    "importReport": "output/stormwreck-motion-detail/sw-varnoth-retreat-walk-ne-2ee318537f3b.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels",
+    "inputSheets": [
+      {
+        "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-varnoth-retreat-walk-ne-raw-819ca8690cc5.png",
+        "sha256": "819ca8690cc5f90eddbcb0160621cfda088d590956175066532425b2e88fcb40",
+        "phases": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-varnoth-retreat-walk-ne-raw-2aaf3775f876.png",
+        "sha256": "2aaf3775f8768359f4b400816dadeb52462cc674d3417c9a6e561a4bdfe9de01",
+        "phases": [
+          7,
+          8
+        ]
+      }
+    ]
+  },
+  "review": {
+    "technical": "Eight registered lossless frames and directional selection verified in the Retiro candidate.",
+    "visual": "Contact sheet reviewed; representative northeast sample inspected in Forward+.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-ne/2ee318537f3b/01.webp",
+      "pivot": [
+        0.5166051660516605,
+        0.9918367346938776
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-ne/2ee318537f3b/02.webp",
+      "pivot": [
+        0.44761904761904764,
+        0.9896907216494846
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-ne/2ee318537f3b/03.webp",
+      "pivot": [
+        0.43891402714932126,
+        0.9876796714579056
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-ne/2ee318537f3b/04.webp",
+      "pivot": [
+        0.46153846153846156,
+        0.9879032258064516
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-ne/2ee318537f3b/05.webp",
+      "pivot": [
+        0.4532871972318339,
+        0.9879275653923542
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-ne/2ee318537f3b/06.webp",
+      "pivot": [
+        0.4602510460251046,
+        0.9874476987447699
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-ne/2ee318537f3b/07.webp",
+      "pivot": [
+        0.4790697674418605,
+        0.9875518672199171
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-ne/2ee318537f3b/08.webp",
+      "pivot": [
+        0.48878923766816146,
+        0.9875776397515528
+      ]
+    }
+  ],
+  "referenceHeight": 474,
+  "pivot": [
+    0.5,
+    0.9377289377289377
+  ]
+}

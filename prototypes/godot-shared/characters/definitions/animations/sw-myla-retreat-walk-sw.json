@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-myla",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-winged-small",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-myla"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-myla-retreat-walk-sw",
+  "direction": "sw",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/myla.png",
+    "minimumVisibleStandingPixels": 270,
+    "tightCanvas": true,
+    "silhouetteAlpha": 238,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-myla-retreat-walk-sw-2539665b1824.png",
+    "originalSha256": "2539665b18241f1b8a79597fed7b51d0661b2773eb09c2dca564909808015b97",
+    "importReport": "output/stormwreck-motion-detail/sw-myla-retreat-walk-sw-2539665b1824.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames and directional selection verified in the Retiro candidate.",
+    "visual": "Contact sheet reviewed; representative northeast sample inspected in Forward+.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-walk-sw/2539665b1824/01.webp",
+      "pivot": [
+        0.49498327759197325,
+        0.9875
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-walk-sw/2539665b1824/02.webp",
+      "pivot": [
+        0.4444444444444444,
+        0.9873684210526316
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-walk-sw/2539665b1824/03.webp",
+      "pivot": [
+        0.4583333333333333,
+        0.9871794871794872
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-walk-sw/2539665b1824/04.webp",
+      "pivot": [
+        0.48788927335640137,
+        0.987603305785124
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-walk-sw/2539665b1824/05.webp",
+      "pivot": [
+        0.4878048780487805,
+        0.9875518672199171
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-walk-sw/2539665b1824/06.webp",
+      "pivot": [
+        0.4924812030075188,
+        0.9872881355932204
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-walk-sw/2539665b1824/07.webp",
+      "pivot": [
+        0.46619217081850534,
+        0.9872881355932204
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-walk-sw/2539665b1824/08.webp",
+      "pivot": [
+        0.4862068965517241,
+        0.987152034261242
+      ]
+    }
+  ],
+  "referenceHeight": 462,
+  "pivot": [
+    0.5,
+    0.9263351749539595
+  ]
+}

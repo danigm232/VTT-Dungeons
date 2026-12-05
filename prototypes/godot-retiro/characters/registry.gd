@@ -133,9 +133,19 @@ static func data() -> Dictionary:
 		if path.ends_with("/catalogue.json") and FileAccess.file_exists("res://characters/candidate-catalogue.json"):
 			var candidate: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
 			if candidate.get("revision","")!=_data.get("revision",""): _data=candidate
+		_add_retreat_diagonal_walk_scope()
 	return _data
 static func inspect_candidate() -> void:
 	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json")); _profiles.clear()
+	_add_retreat_diagonal_walk_scope()
+
+static func _add_retreat_diagonal_walk_scope() -> void:
+	const PATH := "res://characters/scopes/retreat-diagonal-walk.candidate.json"
+	if not FileAccess.file_exists(PATH):
+		return
+	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	_data.animations.merge(scope.animations, true)
+	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
 static func character(id: String) -> Dictionary:
 	for key in data().get("characters",{}):
 		var d: Dictionary=data().characters[key]
@@ -227,6 +237,16 @@ static func with_animations(profile: Dictionary,definition: Dictionary) -> Dicti
 		if not profile.has("dir_states"): profile.dir_states={}
 		if not profile.dir_states.has(action): profile.dir_states[action]={}
 		profile.dir_states[action][direction]=clip
+		var offsets: Dictionary = animation.get("directionPhaseOffsets", {})
+		for alias_direction: String in animation.get("directionAliases", {}):
+			var alias_clip := clip
+			if animation.directionAliases[alias_direction]:
+				alias_clip = clip.duplicate()
+				alias_clip["flip_h"] = true
+				var phase_offset := int(offsets.get(alias_direction, 0))
+				if phase_offset > 0 and phase_offset < frames.size():
+					alias_clip["frames"] = frames.slice(phase_offset) + frames.slice(0, phase_offset)
+			profile.dir_states[action][alias_direction] = alias_clip
 		if direction=="s": profile.clips[action]=clip
 		if action=="idle" and animation.get("production",{}).get("method","")=="reuse-existing-authored-idle-row":
 			# NPC ambience alternates idle/combat_idle. Keep its reused stance

@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-varnoth",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-varnoth"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-varnoth-retreat-walk-se",
+  "direction": "se",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/varnoth.png",
+    "minimumVisibleStandingPixels": 270,
+    "tightCanvas": true,
+    "silhouetteAlpha": 24,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-varnoth-retreat-walk-se-361956f6f8ba.png",
+    "originalSha256": "361956f6f8ba6803b64cbe05d9f57fcfbce0e0e78d9722b380263e6103cb0bc1",
+    "importReport": "output/stormwreck-motion-detail/sw-varnoth-retreat-walk-se-361956f6f8ba.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames and directional selection verified in the Retiro candidate.",
+    "visual": "Contact sheet reviewed; representative northeast sample inspected in Forward+.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-se/361956f6f8ba/01.webp",
+      "pivot": [
+        0.5135135135135135,
+        0.9878048780487805
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-se/361956f6f8ba/02.webp",
+      "pivot": [
+        0.4954954954954955,
+        0.9878296146044625
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-se/361956f6f8ba/03.webp",
+      "pivot": [
+        0.5055555555555555,
+        0.9878048780487805
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-se/361956f6f8ba/04.webp",
+      "pivot": [
+        0.4844961240310077,
+        0.9877049180327869
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-se/361956f6f8ba/05.webp",
+      "pivot": [
+        0.5357142857142857,
+        0.9879759519038076
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-se/361956f6f8ba/06.webp",
+      "pivot": [
+        0.4978723404255319,
+        0.9877300613496932
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-se/361956f6f8ba/07.webp",
+      "pivot": [
+        0.5522388059701493,
+        0.9878787878787879
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-se/361956f6f8ba/08.webp",
+      "pivot": [
+        0.4807692307692308,
+        0.9898580121703854
+      ]
+    }
+  ],
+  "referenceHeight": 480,
+  "pivot": [
+    0.5,
+    0.9440298507462687
+  ]
+}

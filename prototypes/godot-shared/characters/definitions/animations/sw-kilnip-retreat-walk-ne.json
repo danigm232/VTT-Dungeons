@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-kilnip",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "walk",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-kilnip"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored soles on a common baseline; directional walking"
+  },
+  "id": "sw-kilnip-retreat-walk-ne",
+  "direction": "ne",
+  "production": {
+    "method": "ImageGen with the original campaign character as identity reference",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/kilnip.png",
+    "minimumVisibleStandingPixels": 270,
+    "tightCanvas": true,
+    "silhouetteAlpha": 24,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-kilnip-retreat-walk-ne-b9c9c4103ef3.png",
+    "originalSha256": "b9c9c4103ef3ce9559fa3ffc2cf7ca7cf38d8eca45d04ff4804da3c947e18426",
+    "importReport": "output/stormwreck-motion-detail/sw-kilnip-retreat-walk-ne-b9c9c4103ef3.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames and directional selection verified in the Retiro candidate.",
+    "visual": "Contact sheet reviewed; representative northeast sample inspected in Forward+.",
+    "userAcceptance": "pending"
+  },
+  "directionAliases": {
+    "nw": true
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-walk-ne/b9c9c4103ef3/01.webp",
+      "pivot": [
+        0.5725190839694656,
+        0.9862068965517241
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-walk-ne/b9c9c4103ef3/02.webp",
+      "pivot": [
+        0.5466101694915254,
+        0.9858490566037735
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-walk-ne/b9c9c4103ef3/03.webp",
+      "pivot": [
+        0.5247933884297521,
+        0.9859484777517564
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-walk-ne/b9c9c4103ef3/04.webp",
+      "pivot": [
+        0.4867924528301887,
+        0.9860788863109049
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-walk-ne/b9c9c4103ef3/05.webp",
+      "pivot": [
+        0.49818181818181817,
+        0.9863636363636363
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-walk-ne/b9c9c4103ef3/06.webp",
+      "pivot": [
+        0.5443548387096774,
+        0.9859484777517564
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-walk-ne/b9c9c4103ef3/07.webp",
+      "pivot": [
+        0.5466101694915254,
+        0.9862385321100917
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-walk-ne/b9c9c4103ef3/08.webp",
+      "pivot": [
+        0.5627705627705628,
+        0.9863945578231292
+      ]
+    }
+  ],
+  "referenceHeight": 421,
+  "pivot": [
+    0.5,
+    0.9408033826638478
+  ],
+  "directionPhaseOffsets": {
+    "nw": 4
+  }
+}
