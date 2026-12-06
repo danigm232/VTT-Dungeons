@@ -18,4 +18,3 @@
 - La prueba focal de R1 superó 9/9. Una copia del ensamblado existente superó la prueba de ida y vuelta mediante confirmación DM 11/11 y la suite de Viajes/Mesa 26/26, con aviso de retícula ausente en esa copia. El ensamblado nuevo sí contiene el archivo de retícula y superó 14/14 comprobaciones de archivos.
 - La primera prueba local de salidas del Retiro registró 125/130, con avisos de tiempo y fallos de la salida marítima alternativa a Pleamar. Campamentos 297/297, layout del Retiro 152/152 y movimiento de la barca del Pecio 512/512.
 - Todo el trabajo ejecutable se hizo sobre copias. No se editaron escenas, guardados, ramas de trabajo ni configuración de la mesa habitual. Sin commit ni publicación.
-

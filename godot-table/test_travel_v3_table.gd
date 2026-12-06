@@ -184,6 +184,22 @@ func run() -> void:
 		await process_frame
 	check(table.scene_id == "pecio" and table.last_arrival_spawn_id == "from_travel_c9", "R1 arrival enters Pecio with exact C9 hull breach spawn")
 
+	if table.scene_id == "pecio":
+		check(table.get_rowboat_location() == "pecio_south" and is_instance_valid(table.active_map.find_child("Rowboat", true, false)), "R1 moors the only boat at Pecio")
+		var return_started: bool = table.start_travel_route("R1", "return")
+		check(return_started, "R1 can sail back without DM override")
+		if return_started:
+			var boat_return_deadline := Time.get_ticks_msec() + 90000
+			while table.scene_id != "travel" and Time.get_ticks_msec() < boat_return_deadline:
+				await process_frame
+			check(table.scene_id == "travel", "R1 return opens the travel scene")
+			if table.scene_id == "travel":
+				table.apply_travel_dm_command({"action": "complete_arrival"})
+				var pier_deadline := Time.get_ticks_msec() + 90000
+				while table.scene_id != "retiro" and Time.get_ticks_msec() < pier_deadline:
+					await process_frame
+				check(table.scene_id == "retiro" and table.last_arrival_spawn_id == "from_retreat_boat" and table.get_rowboat_location() == "retiro_pier", "R1 return restores the party and the boat at the Retiro pier")
+
 	print("==================================================")
 	print("TABLE_TRAVEL_V3_CHECKS: %d PASSED, %d FAILED" % [checks - failures, failures])
 	print("==================================================")

@@ -263,10 +263,10 @@ func _build_bag() -> void:
 	row.add_theme_constant_override("separation", 7 if embedded else 12)
 	detail.add_child(row)
 	if embedded: Fantasy.heading(row, "Objeto seleccionado", "tools", 17)
-	var icon_box := HBoxContainer.new()
-	icon_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	detail_icon = _image("backpack", 44 if embedded else 58)
 	if embedded:
+		var icon_box := HBoxContainer.new()
+		icon_box.alignment = BoxContainer.ALIGNMENT_CENTER
 		var tile := Fantasy.secondary(4)
 		tile.add_child(detail_icon)
 		icon_box.add_child(tile)

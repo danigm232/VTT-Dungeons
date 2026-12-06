@@ -218,4 +218,3 @@ static func _emit_quad_st(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3
 	st.set_color(c0); st.set_uv(uv0); st.add_vertex(p0)
 	st.set_color(c2); st.set_uv(uv2); st.add_vertex(p2)
 	st.set_color(c1); st.set_uv(uv1); st.add_vertex(p1)
-
