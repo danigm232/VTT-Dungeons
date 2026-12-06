@@ -57,7 +57,7 @@ func _process(_delta: float) -> void:
 			if not origin.is_empty() and origin != "http://" + host:
 				_reply(socket, 403, {"error": "Origen no autorizado"})
 			else:
-				_route(socket, first[0], first[1], request.substr(split + 4, length))
+				_route_request(socket, first[0], first[1], request.substr(split + 4, length), headers)
 		peers.remove_at(i)
 	if Time.get_ticks_msec() - last_cleanup > 1000:
 		last_cleanup = Time.get_ticks_msec()
@@ -65,6 +65,9 @@ func _process(_delta: float) -> void:
 			if session.clients.has(token) and last_cleanup - session.clients[token].seen > 30000:
 				session.leave(token)
 				tokens.erase(token)
+
+func _route_request(socket: StreamPeerTCP, method: String, path: String, body: String, _headers: Dictionary) -> void:
+	_route(socket, method, path, body)
 
 func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -> void:
 	if method == "GET" and path == "/roster":

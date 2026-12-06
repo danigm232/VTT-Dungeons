@@ -209,6 +209,12 @@ func set_role(new_role: String) -> void:
 
 	_sync_grid_and_rings()
 	refresh_all()
+	var tbl := get_node_or_null("/root/StormwreckTable")
+	if tbl and tbl.has_method("sync_active_role"):
+		tbl.call("sync_active_role", current_role, projector_ready)
+	var ldr := get_node_or_null("/root/SkillLoading")
+	if ldr and "role" in ldr:
+		ldr.set("role", current_role)
 	emit_signal("role_changed", current_role)
 
 func _position_role_switcher() -> void:
@@ -688,7 +694,7 @@ func dm_start_travel_route(route_id: String, direction: String = "outbound", dry
 	if not DirAccess.dir_exists_absolute(travel_dir):
 		notify_mesa("No se encontró el proyecto hermano: %s" % travel_dir)
 		return {"ok": false, "reason": "missing_project_dir", "project_dir": travel_dir}
-	var launch_args := ["--path", travel_dir, "--", "--travel-route=" + route_id, "--travel-dir=" + clean_dir]
+	var launch_args := ["--path", travel_dir, "--", "--travel-route=" + route_id, "--travel-dir=" + clean_dir, "--role=" + current_role]
 	notify_mesa("Abriendo viaje 2D %s (%s)…" % [route_id, clean_dir])
 	if not dry_run:
 		var exe := OS.get_executable_path()

@@ -1,0 +1,106 @@
+[
+  {
+    "file": "res://characters/imported/sw-runara-dragon/00-idle-01.png",
+    "anchor": [
+      0.5,
+      0.9719887955182073
+    ],
+    "height": 4.2373887240356085
+  },
+  {
+    "file": "res://characters/imported/sw-runara-takeoff/01.png",
+    "anchor": [
+      0.5,
+      0.94616091954023
+    ],
+    "height": 4.130563798219584
+  },
+  {
+    "file": "res://characters/imported/sw-runara-takeoff/02.png",
+    "anchor": [
+      0.51,
+      0.9343908045977012
+    ],
+    "height": 4.130563798219584
+  },
+  {
+    "file": "res://characters/imported/sw-runara-takeoff/03.png",
+    "anchor": [
+      0.51,
+      0.9402758620689655
+    ],
+    "height": 4.130563798219584
+  },
+  {
+    "file": "res://characters/imported/sw-runara-takeoff/04.png",
+    "anchor": [
+      0.52,
+      0.9312798264642084
+    ],
+    "height": 5.471810089020772
+  },
+  {
+    "file": "res://characters/imported/sw-runara-takeoff/05.png",
+    "anchor": [
+      0.52,
+      0.9357223427331889
+    ],
+    "height": 5.471810089020772
+  },
+  {
+    "file": "res://characters/imported/sw-runara-takeoff/06.png",
+    "anchor": [
+      0.51,
+      0.8690845986984816
+    ],
+    "height": 5.471810089020772
+  },
+  {
+    "file": "res://characters/imported/sw-runara-takeoff/07.png",
+    "anchor": [
+      0.52,
+      0.8975537190082644
+    ],
+    "height": 5.57246290801187
+  },
+  {
+    "file": "res://characters/imported/sw-runara-takeoff/08.png",
+    "anchor": [
+      0.53,
+      0.796
+    ],
+    "height": 5.57246290801187
+  },
+  {
+    "file": "res://characters/imported/sw-runara-takeoff/09.png",
+    "anchor": [
+      0.53,
+      0.6690578512396694
+    ],
+    "height": 5.57246290801187
+  },
+  {
+    "file": "res://characters/imported/sw-runara-takeoff/10.png",
+    "anchor": [
+      0.53,
+      0.9415081967213114
+    ],
+    "height": 3.511572700296736
+  },
+  {
+    "file": "res://characters/imported/sw-runara-takeoff/11.png",
+    "anchor": [
+      0.53,
+      0.948222950819672
+    ],
+    "height": 3.511572700296736
+  },
+  {
+    "file": "res://characters/imported/sw-runara-takeoff/12.png",
+    "anchor": [
+      0.52,
+      0.948222950819672
+    ],
+    "height": 3.511572700296736
+  }
+]

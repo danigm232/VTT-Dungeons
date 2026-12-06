@@ -3,6 +3,8 @@ extends RefCounted
 static var _data: Dictionary={}
 static var _profiles: Dictionary={}
 static var _prewarmed_profiles: Dictionary={}
+static var _rowing_clips: Dictionary={}
+const ROWING_CACHE_LIMIT := 12
 
 static func collect_resident_cpu_profiles(ids: Array, reg_data: Dictionary, res_root_abs: String) -> Dictionary:
 	var out: Dictionary = {}
@@ -15,6 +17,7 @@ static func collect_resident_cpu_profiles(ids: Array, reg_data: Dictionary, res_
 		var d: Dictionary = chars.get(id, {})
 		if d.is_empty() or d.get("source", {}).get("kind", "") != "individual-frames":
 			continue
+		var base_max_height := 0 if bool(d.source.get("preserveNativeResolution", false)) else 192
 		var frames_cpu: Array = []
 		var reference := 0.0
 		for path in d.source.get("frames", []):
@@ -27,11 +30,11 @@ static func collect_resident_cpu_profiles(ids: Array, reg_data: Dictionary, res_
 				var calibrated: float = float(d.source.get("referenceHeightPixels", used.size.y))
 				var pivot: Array = d.source.get("pivot", [.5, 1])
 				var orig_h := float(image.get_height())
-				image = _prepare_modular_image(image, 192)
+				image = _prepare_modular_image(image, base_max_height)
 				frames_cpu.append({"img": image, "height_scale": orig_h / calibrated, "floor_offset": float(pivot[1]) - 1.0, "silhouette_size": Vector2(used.size) / calibrated})
 			else:
 				if reference == 0: reference = float(used.size.y)
-				var cropped := _prepare_modular_image(image.get_region(used), 192)
+				var cropped := _prepare_modular_image(image.get_region(used), base_max_height)
 				frames_cpu.append({"img": cropped, "height_scale": float(used.size.y) / reference, "floor_offset": 0.0, "silhouette_size": Vector2(used.size) / reference})
 		if frames_cpu.is_empty(): continue
 		var extra_anims: Array = []
@@ -58,7 +61,7 @@ static func apply_resident_cpu_profiles(bundles: Dictionary) -> void:
 static func _prepare_modular_image(image: Image, max_h: int = 192, _compress_vram: bool = false) -> Image:
 	if image.get_format() != Image.FORMAT_RGBA8:
 		image.convert(Image.FORMAT_RGBA8)
-	if image.get_height() > max_h:
+	if max_h > 0 and image.get_height() > max_h:
 		var sc := float(max_h) / float(maxi(image.get_height(), 1))
 		var nh := maxi(4, int(round(image.get_height() * sc)))
 		var nw := maxi(4, int(round(image.get_width() * sc)))
@@ -77,7 +80,9 @@ static func _build_animation_pose_cpu(image: Image, frame: Dictionary, animation
 	var max_h := 448 if animation.has("restVolume") else 192
 	if animation.has("toolGrip") or str(animation.get("action", "")).begins_with("retreat_desk_"):
 		max_h = 320
-	if image.get_height() > max_h:
+	if bool(animation.get("production", {}).get("preserveNativeResolution", false)):
+		max_h = 0
+	if max_h > 0 and image.get_height() > max_h:
 		var sc_f := float(max_h) / float(image.get_height())
 		var nh_f := maxi(4, int(round(image.get_height() * sc_f)))
 		var nw_f := maxi(4, int(round(image.get_width() * sc_f)))
@@ -133,14 +138,39 @@ static func data() -> Dictionary:
 		if path.ends_with("/catalogue.json") and FileAccess.file_exists("res://characters/candidate-catalogue.json"):
 			var candidate: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
 			if candidate.get("revision","")!=_data.get("revision",""): _data=candidate
+		_add_rowing_scope()
+		_add_retreat_sprite_scope()
 		_add_retreat_diagonal_walk_scope()
 	return _data
 static func inspect_candidate() -> void:
 	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json")); _profiles.clear()
+	_add_rowing_scope()
+	_add_retreat_sprite_scope()
 	_add_retreat_diagonal_walk_scope()
-
+	_rowing_clips.clear()
+	const RUNARA_SCOPE := "res://characters/scopes/runara-marcha.candidate.json"
+	if FileAccess.file_exists(RUNARA_SCOPE):
+		var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RUNARA_SCOPE))
+		_data.characters.merge(scope.characters, true)
+		_data.animations.merge(scope.animations, true)
+		_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+static func _add_rowing_scope() -> void:
+	const PATH := "res://characters/scopes/rowboat-sprites.candidate.json"
+	if not FileAccess.file_exists(PATH):
+		return
+	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	_data.animations.merge(scope.animations, true)
+	_data["rowing_revision"] = scope.revision
+	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
 static func _add_retreat_diagonal_walk_scope() -> void:
 	const PATH := "res://characters/scopes/retreat-diagonal-walk.candidate.json"
+	if not FileAccess.file_exists(PATH):
+		return
+	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	_data.animations.merge(scope.animations, true)
+	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+static func _add_retreat_sprite_scope() -> void:
+	const PATH := "res://characters/scopes/retreat-sprite-detail.candidate.json"
 	if not FileAccess.file_exists(PATH):
 		return
 	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
@@ -153,8 +183,8 @@ static func character(id: String) -> Dictionary:
 		for alias in d.get("aliases",[]):
 			if str(alias).to_lower()==id.to_lower(): return d
 	return {}
-static func _pack_modular_texture(image: Image, compress_vram: bool = true) -> ImageTexture:
-	return ImageTexture.create_from_image(_prepare_modular_image(image, 224, compress_vram))
+static func _pack_modular_texture(image: Image, max_height: int) -> ImageTexture:
+	return ImageTexture.create_from_image(_prepare_modular_image(image, max_height))
 static func profile(id: String) -> Dictionary:
 	var d:=character(id)
 	if d.is_empty(): return {}
@@ -196,6 +226,7 @@ static func profile(id: String) -> Dictionary:
 					res_p.dir_states.combat_idle[direc] = a_clip
 			_profiles[d.id] = res_p
 			return _profiles[d.id]
+	var base_max_height := 0 if bool(d.source.get("preserveNativeResolution", false)) else 224
 	var frames: Array=[]
 	var reference:=0.0
 	for path in d.source.get("frames",[]):
@@ -207,11 +238,11 @@ static func profile(id: String) -> Dictionary:
 			var calibrated: float=float(d.source.get("referenceHeightPixels",used.size.y))
 			var pivot: Array=d.source.get("pivot",[.5,1])
 			var orig_h := float(image.get_height())
-			frames.append({"tex":_pack_modular_texture(image),"height_scale":orig_h/calibrated,"floor_offset":float(pivot[1])-1.0,"silhouette_size":Vector2(used.size)/calibrated})
+			frames.append({"tex":_pack_modular_texture(image, base_max_height),"height_scale":orig_h/calibrated,"floor_offset":float(pivot[1])-1.0,"silhouette_size":Vector2(used.size)/calibrated})
 			continue
 		if reference==0: reference=float(used.size.y)
 		var cropped:=image.get_region(used)
-		frames.append({"tex":_pack_modular_texture(cropped),"height_scale":float(used.size.y)/reference,"floor_offset":0.0,"silhouette_size":Vector2(used.size)/reference})
+		frames.append({"tex":_pack_modular_texture(cropped, base_max_height),"height_scale":float(used.size.y)/reference,"floor_offset":0.0,"silhouette_size":Vector2(used.size)/reference})
 	if frames.is_empty(): return {}
 	var clip: Dictionary={"frames":frames,"fps":float(d.source.get("fps",3)),"loop":true,"drawn_motion":true}
 	if d.get("campaign","")=="stormwreck-isle": clip.modular_definition=d.id
@@ -223,14 +254,14 @@ static func with_animations(profile: Dictionary,definition: Dictionary) -> Dicti
 	if not profile.has("clips"): profile["clips"] = {}
 	for animation in data().get("animations",{}).values():
 		if animation.character!=definition.id or animation.anatomy!=definition.anatomy: continue
-		var frames: Array=[]
-		for frame in animation.get("runtimeFrames",[]):
-			var image:=Image.load_from_file(ProjectSettings.globalize_path(frame.file))
-			if image==null or image.is_empty(): continue
-			var pose_cpu := _build_animation_pose_cpu(image, frame, animation)
-			frames.append(_finalize_prewarmed_pose(pose_cpu))
-		if frames.is_empty(): continue
+		var streamed := str(animation.action) == "row"
+		var frames: Array = [] if streamed else _animation_frames(animation)
+		if frames.is_empty() and not streamed: continue
 		var clip: Dictionary={"frames":frames,"fps":animation.fps,"loop":animation.get("loop",false),"drawn_motion":true,"modular_definition":animation.id,"events":animation.get("events",[])}
+		if animation.get("groundedPose", false):
+			clip["grounded_pose"] = true
+		if streamed:
+			clip["deferred_animation"] = animation.id
 		if animation.has("viewAngleDegrees"):
 			clip["view_bearing"] = deg_to_rad(float(animation.viewAngleDegrees))
 		var action: String=animation.action; var direction: String=animation.get("direction","s")
@@ -248,6 +279,27 @@ static func with_animations(profile: Dictionary,definition: Dictionary) -> Dicti
 					alias_clip["frames"] = frames.slice(phase_offset) + frames.slice(0, phase_offset)
 			profile.dir_states[action][alias_direction] = alias_clip
 		if direction=="s": profile.clips[action]=clip
+		var directions: Dictionary = animation.get("directionAliases", {})
+		for alias_direction in directions:
+			var directional_clip := clip
+			if directions[alias_direction]:
+				directional_clip = clip.duplicate()
+				directional_clip["flip_h"] = true
+			profile.dir_states[action][alias_direction] = directional_clip
+		for alias_action in animation.get("presentationAliases", []):
+			if not profile.dir_states.has(alias_action):
+				profile.dir_states[alias_action] = {}
+			profile.dir_states[alias_action][direction] = clip
+			for alias_direction in directions:
+				profile.dir_states[alias_action][alias_direction] = profile.dir_states[action][alias_direction]
+			if direction == "s":
+				profile.clips[alias_action] = clip
+		for alias in animation.get("presentationAliases", []):
+			if not profile.dir_states.has(alias):
+				profile.dir_states[alias] = {}
+			profile.dir_states[alias][direction] = clip
+			if direction == "s":
+				profile.clips[alias] = clip
 		if action=="idle" and animation.get("production",{}).get("method","")=="reuse-existing-authored-idle-row":
 			# NPC ambience alternates idle/combat_idle. Keep its reused stance
 			# aliases on the same registered frames so the root never jumps.
@@ -257,6 +309,34 @@ static func with_animations(profile: Dictionary,definition: Dictionary) -> Dicti
 			if not profile.dir_states.has("combat_idle"): profile.dir_states.combat_idle={}
 			profile.dir_states.combat_idle[direction]=clip
 	return profile
+
+static func load_rowing_clip(clip: Dictionary) -> Dictionary:
+	var id := str(clip.get("deferred_animation", ""))
+	if id.is_empty():
+		return clip
+	if _rowing_clips.has(id):
+		var cached: Dictionary = _rowing_clips[id]
+		_rowing_clips.erase(id)
+		_rowing_clips[id] = cached
+		return cached
+	var loaded := clip.duplicate()
+	loaded.frames = _animation_frames(data().animations[id])
+	if loaded.frames.size() < 6:
+		return {}
+	if _rowing_clips.size() >= ROWING_CACHE_LIMIT:
+		_rowing_clips.erase(_rowing_clips.keys()[0])
+	_rowing_clips[id] = loaded
+	return loaded
+
+static func _animation_frames(animation: Dictionary) -> Array:
+	var frames: Array = []
+	for frame in animation.get("runtimeFrames", []):
+		var image := Image.load_from_file(ProjectSettings.globalize_path(frame.file))
+		if image == null or image.is_empty():
+			continue
+		var pose_cpu := _build_animation_pose_cpu(image, frame, animation)
+		frames.append(_finalize_prewarmed_pose(pose_cpu))
+	return frames
 
 static func _rest_contour(image: Image) -> Array[PackedVector2Array]:
 	var contour: Array[PackedVector2Array] = []

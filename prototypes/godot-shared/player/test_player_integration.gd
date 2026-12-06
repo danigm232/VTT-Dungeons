@@ -64,7 +64,11 @@ func run() -> void:
 		combat.rules.cancel(); combat._basic("help"); check(combat.armed.get("target_mode","")=="ally","help still asks for ally "+path); combat.armed.clear()
 		combat.wheel_open=true; combat.category=""; combat.refresh(); await process_frame
 		var buttons: Array=combat.wheel.find_children("CombatIcon_*","Button",true,false)
-		check(buttons.size()==4,"rose has four categories "+path)
+		# Main rose: Ataques, Trucos, Conjuros, Tácticas and Exploración, capped by the visible wheel slots.
+		var expected_ids: Array=["weapons","cantrips","spells","other","explore"].slice(0,mini(5,combat._wheel_slots))
+		var shown_ids: Array=buttons.map(func(b): return str(b.name).trim_prefix("CombatIcon_"))
+		shown_ids.sort(); expected_ids.sort()
+		check(shown_ids==expected_ids,"rose shows its main categories "+path+" "+str(shown_ids))
 		for button in buttons: check(button.size.x>=44 and button.size.y>=44 and Rect2(Vector2.ZERO,ui.ui_root.get_viewport_rect().size).encloses(button.get_global_rect()),"rose touch target stays visible "+path+button.name)
 		var event:=InputEventKey.new(); event.keycode=KEY_ESCAPE; event.pressed=true; combat._unhandled_input(event); check(not combat.wheel_open,"Esc closes rose "+path)
 		prefs.values=original; prefs.role_values.player=original.duplicate(true); prefs.save(); prefs.apply()

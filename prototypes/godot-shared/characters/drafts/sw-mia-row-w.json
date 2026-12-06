@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-mia-row-w",
+  "campaign": "stormwreck-isle",
+  "character": "mia",
+  "anatomy": "humanoid-dwarf",
+  "action": "row",
+  "direction": "w",
+  "plannedFrameCount": 8,
+  "loop": true,
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-w.png",
+    "method": "ImageGen con referencia original"
+  },
+  "compatibility": {
+    "anchor": "Pelvis en la bancada; manos sobre mangos posicionados por la escena.",
+    "embeddedSlotsRetained": true
+  },
+  "review": {
+    "technical": "pending",
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

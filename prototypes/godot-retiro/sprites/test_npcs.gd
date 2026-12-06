@@ -44,10 +44,16 @@ func _run() -> void:
 		check(is_equal_approx(body.sprite.modulate.a,1.0),key+" cleared invisibility")
 		body._resolve_and_apply_clip("condition_derribada","s",true)
 		check(body._resolve_desired_state(Vector2.ZERO)=="idle",key+" cleared condition returns to rest")
-		runtime.collapse(body,.11)
+		runtime.collapse(body,.15)
 		check(body.anim_frame_idx>0 and body.is_defeated,key+" collapse advances while frozen")
+		var grounded: bool = body.char_profile.get("clips", {}).get("defeated", {}).get("grounded_pose", false)
+		var final_fall_frame: Dictionary = body.active_clip_frames[-1]
 		runtime.collapse(body,2.0)
-		check(body.anim_frame_idx==7,key+" corpse holds last pose")
+		if grounded:
+			check(body.current_anim == "defeated" and body.active_clip_grounded_pose,key+" collapse settles on a registered ground pose")
+			check(body.sprite.texture.get_image().get_data() == final_fall_frame.tex.get_image().get_data(),key+" corpse matches the final fall frame")
+		else:
+			check(body.anim_frame_idx==7,key+" corpse holds last pose")
 		runtime.recover(body)
 		check(not body.is_defeated and body.active_clip_frames.size()==8,key+" recovery restores living animation")
 		body.set_physics_process(false)

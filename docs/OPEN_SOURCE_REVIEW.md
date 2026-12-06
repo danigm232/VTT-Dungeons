@@ -1,5 +1,25 @@
 # Revisión open source y reutilización — actualizado 2026-09-22
 
+## Vuelo sostenido de Runara — 04/12/2026
+
+Usa el cálculo existente de rumbos de cámara y los sprites del reposo y el despegue como referencias. ImageGen produjo cinco láminas de ocho fases. Tres vistas reaprovechan recortes mediante simetría bilateral. [Procedencia](../campaigns/stormwreck-isle/public/art/characters/runara-flight-v1/provenance.json).
+
+## Despegue de Runara — 04/12/2026
+
+Reutiliza el reposo dracónico, el renderizador del residente y la clasificación de suelo de los pasos. Los dos atlas intermedios se generaron con ImageGen a partir del sprite del proyecto. El efecto de suelo usa partículas y geometría de Godot. [Procedencia](../campaigns/stormwreck-isle/public/art/characters/runara-takeoff-v1/provenance.json).
+
+## Transformación de Runara — 03/12/2026
+
+Se reutilizaron los diseños y reposos de ambas formas y el renderizador de residente. Las 24 poses intermedias proceden de ImageGen con las referencias del proyecto. Los efectos usan geometría e iluminación de Godot. [Originales, prompts y hashes](../campaigns/stormwreck-isle/public/art/characters/runara-transformation-v1/provenance.json).
+
+## Marcha de Runara — 03/12/2026
+
+Se reutilizaron el diseño de Runara, el recortador y la carga nativa del Taller. ImageGen generó tres vistas y la simetría bilateral permitió cubrir tres rumbos más con el catálogo existente. [Registro de recursos](evidence/STORMWRECK_RUNARA_WALK_20261203.md#marcha-en-ocho-rumbos).
+
+## Remo de Stormwreck — 02/12/2026
+
+REUTILIZAR las láminas de Mike y Trinity que aportó el usuario y el perfil oeste de Mía. ADAPTAR sus poses sentadas registradas para completar direcciones y corregir el noroeste de Mike. El casco, los remos y el reloj de animación existentes controlan la reproducción en Godot. Los archivos WebP utilizan el mismo flujo de importación de personajes, sin nuevas dependencias de ejecución ni paquetes de arte externos. [Procedencia de las láminas](../campaigns/stormwreck-isle/public/art/characters/rowing-v1/SOURCE_MANIFEST.json).
+
 ## Reconstrucción del Pecio — 09/10/2026
 
 ADAPT: Babylon.js 9.26.0 instalado, VertexData/MeshBuilder/agrupado, ShaderMaterial,

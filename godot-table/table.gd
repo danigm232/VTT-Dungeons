@@ -1,6 +1,9 @@
 extends CanvasLayer
 
 const Lan = preload("res://table/lan.gd")
+const Qr = preload("res://table/qr_code.gd")
+const Director = preload("res://table/audio_director.gd")
+const DmBridge = preload("res://table/dm_bridge.gd")
 const MobileBridge = preload("res://table/mobile_bridge.gd")
 const MAPS = {
 	"retiro": ["Retiro del Dragón", "res://scenes/main.tscn"],
@@ -32,6 +35,7 @@ var ui: Node
 var active_map: Node
 var scene_id := ""
 var last_arrival_spawn_id := ""
+var _travel_arrival_map := ""
 var party := {}
 var scene_states := {}
 var clock := 43200
@@ -39,6 +43,8 @@ var clock_running := true
 var selected_actor := "mia"
 var epoch := 0
 var rolls: Array[Dictionary] = []
+var remote_audio_version: int = 0
+var projector_camera_shared := true
 var menu: PanelContainer
 var picker: OptionButton
 var message: Label
@@ -52,6 +58,10 @@ var projector_status: Label
 var movement := {}
 var bound_inventory_actor := ""
 var qr_texture: Texture2D
+var dm_qr_texture: Texture2D
+var audio_director = Director.new()
+var dm_bridge = DmBridge.new(self)
+var _audio_weather := ""
 var connection_version := 0
 var bypass_travel_2d := false
 var pending_travel_cfg: Dictionary = {}
@@ -66,6 +76,8 @@ var travel_world_state: Dictionary = {
 	"travel_resume_point": {},
 }
 var env_weather := "clear"
+var active_role := "dm"
+var active_projector_ready := false
 var _last_travel_snapshot: Dictionary = {}
 var _seat_sync_accum := 0.0
 var _last_lan_version := -1
@@ -84,9 +96,43 @@ func _ready() -> void:
 	lan = Lan.new()
 	add_child(lan)
 	lan.configure(self)
+	add_child(audio_director)
+	_refresh_qrs()
+	loader.map_entered.connect(_sync_audio_scene)
 	_build_menu()
 	if not "--table-test" in OS.get_cmdline_user_args():
 		switch_map.call_deferred("retiro")
+
+func sync_active_role(new_role: String, proj_ready: bool = false) -> void:
+	var norm := new_role.strip_edges().to_lower()
+	if norm in ["dm", "master", "director"]:
+		active_role = "dm"
+	elif norm in ["projector", "proyector", "mesa"]:
+		active_role = "projector"
+	else:
+		active_role = "player"
+	active_projector_ready = active_projector_ready or proj_ready or (active_role == "projector")
+	if is_instance_valid(loader):
+		loader.role = active_role
+	var mt := get_node_or_null("/root/MapTransition")
+	if mt:
+		mt.set("pending_role", active_role)
+
+func _on_map_role_changed(new_role: String) -> void:
+	var proj := active_projector_ready
+	if scene_id == "travel" and is_instance_valid(active_map) and "projector_ready" in active_map:
+		proj = proj or bool(active_map.get("projector_ready"))
+	elif is_instance_valid(ui) and "projector_ready" in ui:
+		proj = proj or bool(ui.projector_ready)
+	sync_active_role(new_role, proj)
+
+func _capture_current_role() -> void:
+	if scene_id == "travel" and is_instance_valid(active_map) and "current_role" in active_map:
+		sync_active_role(String(active_map.get("current_role")), bool(active_map.get("projector_ready")))
+	elif is_instance_valid(ui) and "current_role" in ui:
+		sync_active_role(String(ui.current_role), bool(ui.projector_ready))
+	elif is_instance_valid(loader):
+		loader.role = active_role
 
 func switch_map(id: String) -> bool:
 	var aliases := {
@@ -106,6 +152,7 @@ func switch_map(id: String) -> bool:
 		if not ui.combat_controller.rules.order.is_empty() or not ui.combat_controller.rules.pending.is_empty():
 			message.text = "Termina el combate o la resolución antes de viajar."
 			return false
+	_capture_current_role()
 	loader.load_map(MAPS[id][1], MAPS[id][0], "table")
 	return true
 
@@ -142,6 +189,7 @@ func start_travel_route(route_id: String, direction: String = "outbound", option
 	var actor_list: Array = []
 	if is_instance_valid(ui) and "actors" in ui:
 		actor_list = ui.actors.duplicate(true)
+	_capture_current_role()
 	var seat_map: Dictionary = {}
 	if is_instance_valid(lan) and "seats" in lan:
 		for tok in lan.seats.keys():
@@ -151,6 +199,8 @@ func start_travel_route(route_id: String, direction: String = "outbound", option
 	pending_travel_cfg = {
 		"route_id": route_id,
 		"direction": clean_dir,
+		"role": active_role,
+		"projector_ready": active_projector_ready,
 		"clock_seconds": int(options.get("clock_seconds", clock)),
 		"weather": String(options.get("weather", env_weather)),
 		"actors": actor_list,
@@ -170,9 +220,12 @@ func resume_travel_from_camp() -> bool:
 	var res: Dictionary = travel_world_state.get("travel_resume_point", {})
 	if res.is_empty():
 		return false
+	_capture_current_role()
 	pending_travel_cfg = {
 		"route_id": String(res.get("route_id", "P1")),
 		"direction": String(res.get("direction", "outbound")),
+		"role": active_role,
+		"projector_ready": active_projector_ready,
 		"clock_seconds": int(res.get("clock", {}).get("clock_seconds", clock)),
 		"weather": String(res.get("weather", {}).get("weather_str", env_weather)),
 		"world_state": travel_world_state.duplicate(true),
@@ -203,13 +256,15 @@ func complete_travel_arrival(target_info: Dictionary, snapshot: Dictionary = {})
 		var entry_choice := String(travel_world_state.get("pecio_state", {}).get("entry_choice", "c1_shrouds"))
 		spawn_id = "from_travel_c9" if entry_choice == "c9_hull_breach" else "from_travel_c1"
 	last_arrival_spawn_id = spawn_id
+	_travel_arrival_map = target_map
 	var mt := get_node_or_null("/root/MapTransition")
 	if mt:
 		mt.set("pending_spawn_id", spawn_id)
 		var tide_tbl := String(snapshot.get("tide", {}).get("table_state", "low"))
 		if mt.has_method("set_tide_state"):
 			mt.call("set_tide_state", tide_tbl)
-	switch_map(target_map)
+	if not switch_map(target_map):
+		_travel_arrival_map = ""
 
 func get_travel_lan_snapshot() -> Dictionary:
 	if scene_id == "travel" and is_instance_valid(active_map) and active_map.has_method("export_snapshot"):
@@ -228,6 +283,19 @@ func apply_travel_player_action(actor_id: String, payload: Dictionary, seat_id: 
 		return {"ok": false, "error": "No hay un viaje 2D activo"}
 	if active_map.has_method("apply_player_travel_action"):
 		return active_map.call("apply_player_travel_action", actor_id, payload, seat_id)
+	var kind := str(payload.get("kind", "resolve_event"))
+	var choice_id := str(payload.get("choice", payload.get("action_id", "")))
+	if choice_id.is_empty():
+		return {"ok": false, "error": "Acción vacía"}
+	if kind == "tide_choice":
+		if choice_id == "dm_override":
+			return {"ok": false, "error": "La excepción de marea es exclusiva del DM"}
+		if active_map.has_method("execute_tide_tactical_choice"):
+			return active_map.call("execute_tide_tactical_choice", choice_id, actor_id, false)
+	elif kind == "resolve_event":
+		var enc = active_map.get("encounter_ctrl")
+		if enc and enc.has_method("resolve_action"):
+			return enc.call("resolve_action", active_map, choice_id, -1, actor_id)
 	return {"ok": false, "error": "Acción no permitida para jugadores"}
 
 func on_travel_seat_disconnected(actor_id: String) -> void:
@@ -248,6 +316,7 @@ func _on_travel_combat_pause(enc_cfg: Dictionary, resume_snap: Dictionary) -> vo
 		]
 
 func _capture_map(map: Node) -> void:
+	_capture_current_role()
 	if scene_id == "travel" and is_instance_valid(active_map) and active_map.has_method("export_snapshot"):
 		_on_travel_state_changed(active_map.call("export_snapshot"))
 		ui = null
@@ -298,6 +367,8 @@ func _entered_map(scene_path: String) -> void:
 			scene_id = id
 			picker.select(MAPS.keys().find(id))
 			break
+	var use_travel_spawn := scene_id == _travel_arrival_map
+	_travel_arrival_map = ""
 	if scene_id == "travel" or (is_instance_valid(active_map) and active_map.has_method("setup_session")):
 		ui = null
 		scene_id = "travel"
@@ -306,12 +377,16 @@ func _entered_map(scene_path: String) -> void:
 		lan.map_ready()
 		if active_map.has_signal("state_changed") and not active_map.state_changed.is_connected(_on_travel_state_changed):
 			active_map.state_changed.connect(_on_travel_state_changed)
+		if active_map.has_signal("role_changed") and not active_map.role_changed.is_connected(_on_map_role_changed):
+			active_map.role_changed.connect(_on_map_role_changed)
 		if active_map.has_signal("camp_detour_requested") and not active_map.camp_detour_requested.is_connected(_on_travel_camp_detour):
 			active_map.camp_detour_requested.connect(_on_travel_camp_detour)
 		if active_map.has_signal("combat_pause_requested") and not active_map.combat_pause_requested.is_connected(_on_travel_combat_pause):
 			active_map.combat_pause_requested.connect(_on_travel_combat_pause)
 		if active_map.has_signal("travel_completed") and not active_map.travel_completed.is_connected(complete_travel_arrival):
 			active_map.travel_completed.connect(complete_travel_arrival)
+		if active_map.has_method("configure_initial_role"):
+			active_map.call("configure_initial_role", active_role, active_projector_ready)
 		_sync_projector_mode()
 		if is_instance_valid(projector_status): projector_status.hide()
 		return
@@ -319,6 +394,10 @@ func _entered_map(scene_path: String) -> void:
 	if ui == null:
 		message.text = "El destino no tiene mesa."
 		return
+	if ui.has_signal("role_changed") and not ui.role_changed.is_connected(_on_map_role_changed):
+		ui.role_changed.connect(_on_map_role_changed)
+	if ui.current_role != active_role or ui.projector_ready != active_projector_ready:
+		ui.configure_initial(active_role, active_projector_ready, true)
 	epoch += 1
 	lan.map_ready()
 	_sync_projector_mode()
@@ -347,7 +426,7 @@ func _entered_map(scene_path: String) -> void:
 			var store: Dictionary = ui.inventory_bridge.items_for_actor(id)
 			store.clear()
 			store.merge(data.items.duplicate(true))
-		if is_instance_valid(token) and state.get("positions", {}).has(id):
+		if not use_travel_spawn and is_instance_valid(token) and state.get("positions", {}).has(id):
 			token.global_transform = state.positions[id]
 			token.velocity = Vector3.ZERO
 	for node_path in state.get("doors", {}):
@@ -367,6 +446,7 @@ func _entered_map(scene_path: String) -> void:
 	if is_instance_valid(projector_status): projector_status.hide()
 
 func _load_failed(_path: String) -> void:
+	_travel_arrival_map = ""
 	var transition := get_node_or_null("/root/MapTransition")
 	if transition and "is_transitioning" in transition: transition.is_transitioning = false
 	active_map = loader.loaded_map
@@ -414,11 +494,6 @@ func _build_menu() -> void:
 	message.text = lan.instructions()
 	message.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	box.add_child(message)
-	var qr_abs := ProjectSettings.globalize_path("res://table/join-qr.png")
-	if FileAccess.file_exists(qr_abs):
-		var image := Image.load_from_file(qr_abs)
-		if image and not image.is_empty():
-			qr_texture = ImageTexture.create_from_image(image)
 	if lan.available:
 		var copy := Button.new()
 		copy.text = "Copiar enlace móvil"
@@ -461,6 +536,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			else:
 				menu.visible = not menu.visible
 			get_viewport().set_input_as_handled()
+		elif scene_id == "travel" and active_role == "dm" and is_instance_valid(menu):
+			menu.visible = not menu.visible
+			get_viewport().set_input_as_handled()
 
 func is_projector_window_open() -> bool:
 	return is_instance_valid(projector)
@@ -487,6 +565,11 @@ func toggle_projector_window() -> bool:
 	open_projector_window()
 	return true
 
+func set_projector_camera_shared(enabled: bool) -> void:
+	projector_camera_shared = enabled
+	if is_instance_valid(ui) and is_instance_valid(ui.camera) and "share_camera" in ui.camera:
+		ui.camera.share_camera = enabled
+
 func release_seat(actor_id: String) -> void:
 	lan.release_actor(actor_id)
 	connection_version += 1
@@ -509,7 +592,7 @@ func get_connection_state() -> Dictionary:
 		"url": lan.url(),
 		"address": str(lan.address),
 		"baked_address": str(lan.baked_address),
-		"ip_mismatch": bool(lan.ip_mismatch),
+		"ip_mismatch": false,
 		"port": int(lan.port),
 		"qr_texture": qr_texture,
 		"actors": ACTORS,
@@ -519,6 +602,28 @@ func get_connection_state() -> Dictionary:
 		"projector_open": is_projector_window_open(),
 		"version": get_connection_version(),
 	}
+
+func get_dm_connection() -> Dictionary:
+	if active_role != "dm" or not lan.available: return {}
+	return {"url": _dm_url(), "qr": dm_qr_texture}
+
+func _dm_url() -> String:
+	return lan.url() + "/dm-mobile#key=" + lan.dm_token
+
+func _refresh_qrs() -> void:
+	if not lan.available: return
+	qr_texture = Qr.to_texture(lan.url() + "/", 5, 4)
+	dm_qr_texture = Qr.to_texture(_dm_url(), 5, 4)
+
+func regenerate_dm_token() -> void:
+	if active_role != "dm": return
+	lan.dm_token = Crypto.new().generate_random_bytes(24).hex_encode()
+	_refresh_qrs()
+	connection_version += 1
+
+func _sync_audio_scene(_path: String) -> void:
+	_audio_weather = ui.get_env_weather() if is_instance_valid(ui) else env_weather
+	audio_director.sync_scene(scene_id, _audio_weather)
 
 func _open_projector() -> void:
 	if is_instance_valid(projector):
@@ -563,6 +668,7 @@ func _open_projector() -> void:
 	connection_version += 1
 
 func _sync_projector_mode() -> void:
+	_last_cam_size = -1.0
 	if not is_instance_valid(projector):
 		return
 	projector.world_2d = get_viewport().find_world_2d()
@@ -577,6 +683,10 @@ func _sync_projector_mode() -> void:
 			projector_camera.make_current()
 
 func _process(delta: float) -> void:
+	var weather: String = ui.get_env_weather() if is_instance_valid(ui) else env_weather
+	if weather != _audio_weather:
+		_audio_weather = weather
+		audio_director.sync_weather(weather)
 	_seat_sync_accum += delta
 	if _seat_sync_accum >= 0.45:
 		_seat_sync_accum = 0.0
@@ -584,13 +694,16 @@ func _process(delta: float) -> void:
 			_last_lan_version = lan.version
 			var occupants: PackedStringArray = lan.occupied_labels()
 			seat_label.text = "En la mesa: " + (" · ".join(occupants) if not occupants.is_empty() else "sin móviles")
-	if scene_id == "travel" and is_instance_valid(projector) and is_instance_valid(projector_camera_2d):
-		var cam2d: Camera2D = get_viewport().get_camera_2d()
-		if cam2d:
-			projector_camera_2d.global_position = cam2d.global_position
-			projector_camera_2d.zoom = cam2d.zoom
-			projector_camera_2d.offset = cam2d.offset
-			projector_camera_2d.rotation = cam2d.rotation
+	if scene_id == "travel":
+		if active_role != "dm" and is_instance_valid(menu) and menu.visible:
+			menu.hide()
+		if is_instance_valid(projector) and is_instance_valid(projector_camera_2d):
+			var cam2d: Camera2D = get_viewport().get_camera_2d()
+			if cam2d:
+				projector_camera_2d.global_position = cam2d.global_position
+				projector_camera_2d.zoom = cam2d.zoom
+				projector_camera_2d.offset = cam2d.offset
+				projector_camera_2d.rotation = cam2d.rotation
 		return
 	if not is_instance_valid(ui):
 		return
@@ -598,7 +711,7 @@ func _process(delta: float) -> void:
 	if ui.current_role != "dm" and menu.visible:
 		menu.hide()
 	_bind_inventory()
-	if is_instance_valid(projector_camera):
+	if is_instance_valid(projector_camera) and (projector_camera_shared or _last_cam_size < 0.0):
 		var target: Camera3D = get_viewport().get_camera_3d()
 		if target and (target.global_transform != _last_cam_xform or not is_equal_approx(target.size, _last_cam_size)):
 			_last_cam_xform = target.global_transform
@@ -650,12 +763,12 @@ func mobile_interact(id: String) -> bool:
 	if not is_instance_valid(ui): return false
 	# The native interaction UI owns target selection. Queue the existing action
 	# for the DM to resolve from that hero's context.
-	rolls.append({"actor": id, "kind": "interact", "status": "pending"})
+	rolls.append({"id": str(rolls.size()), "actor": id, "kind": "interact", "status": "pending"})
 	_refresh_rolls()
 	return true
 
 func add_roll(id: String, sides: int, value: int) -> void:
-	rolls.append({"actor": id, "kind": "roll", "sides": sides, "value": value, "status": "pending"})
+	rolls.append({"id": str(rolls.size()), "actor": id, "kind": "roll", "sides": sides, "value": value, "status": "pending"})
 	_refresh_rolls()
 
 func _refresh_rolls() -> void:

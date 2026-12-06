@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04",
+  "method": "ImageGen y recorte RGBA nativo",
+  "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara-dragon/idle-01.png",
+  "referenceSha256": "9937e6979b5a63e62970e6878aea40a43f03a014cccc503f40fb567dd0f40837",
+  "originals": [
+    {
+      "file": "atlas-01.png",
+      "sha256": "15e044d4b691662fbca2e275c511ebcf0f3fc8f9b82120b7cc199d9d36c811f8"
+    },
+    {
+      "file": "atlas-02.png",
+      "sha256": "ac429e18d7796ed546ef303a26c524ab9bc73e6cb05562cf851229440d2fd39a"
+    }
+  ],
+  "prompts": [
+    "Our original game Dungeons. Using this exact bronze adult dragon Runara sprite as identity and perspective reference, make a clean 3-column 2-row landscape sprite sheet with exactly 6 separate full-body game animation drawings, true transparent RGBA clear gutters. Slightly overhead southeast 3/4, faces screen right, whole tail left, both wings, FOUR legs and all claws visible, muted bronze olive richly painted same style same head horns chest and proportions. No shadows, particles, lettering, smoke, sand, floor, glow or background. Read in row-major order. Takeoff early progression. 1 alert standing, wings relaxed like canonical, 2 weight shifts back and forelegs flex, wings slightly rise, 3 deep load onto hindlegs while wings open halfway, 4 forebody rises, both hind feet compressed on ground and wings reach up, 5 forepaws lifting and hindlegs pushing, wings high, 6 both hind claw toes at final push, front paws tucked, wings raised preparing downstroke. Each silhouette small successive changes, leave good gutters.",
+    "Our original game Dungeons. Using this exact bronze adult dragon Runara sprite as identity and perspective reference, make a clean 3-column 2-row landscape sprite sheet with exactly 6 separate full-body game animation drawings, true transparent RGBA clear gutters. Slightly overhead southeast 3/4, faces screen right, whole tail left, both wings, FOUR legs and all claws visible, muted bronze olive richly painted same style same head horns chest and proportions. No shadows, particles, lettering, smoke, sand, floor, glow or background. Read in row-major order. Takeoff launch and recovery progression. 1 four paws just off ground, hind toes extend behind and down, forepaws tuck, very high wings; 2 unmistakable downward and outward powerful wing stroke, tail stabilizes; 3 wings dip lower mid stroke, legs curled in; 4 wings extend and start their upward recovery, body leveling; 5 halfway upstroke, tucked paws, steady horizontally elongated pose; 6 wings high, calm forward aerial pose with horizontal body and tucked legs. Same size chest, head and trunk throughout with wing poses clearly distinct."
+  ]
+}

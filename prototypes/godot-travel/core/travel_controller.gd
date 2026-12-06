@@ -9,6 +9,7 @@ signal travel_completed(target_info: Dictionary, snapshot: Dictionary)
 signal camp_detour_requested(camp_map_id: String, resume_snapshot: Dictionary)
 signal combat_pause_requested(encounter_cfg: Dictionary, resume_snapshot: Dictionary)
 signal state_changed(snapshot: Dictionary)
+signal role_changed(new_role: String)
 
 const PX_PER_KM := 960.0
 const TACTICAL_PX_PER_M := 16.0 ## 15 m configurable default separation = 240 px on screen (independent of macro km compression!)
@@ -36,6 +37,15 @@ var ui_node: TravelUI = null
 var dm_panel: TravelDMController = null
 
 var initialized: bool = false
+var current_role: String = "player"
+var projector_ready: bool = false
+var _dm_panel_open: bool = true
+var camera = null
+var combat_controller = null
+var map_interaction = null
+var tokens_by_node: Dictionary = {}
+var role_switcher_panel: PanelContainer
+var role_buttons: Dictionary = {}
 var _emit_accum: float = 0.0
 var _arrived_dispatched: bool = false
 var _last_eval_tide: Dictionary = {}
@@ -121,9 +131,16 @@ func _ensure_party_node() -> void:
 			execute_tide_tactical_choice(cid, _selected_actor_id, false)
 		)
 		ui_node.dm_toggle_requested.connect(func():
-			if dm_panel:
-				dm_panel.toggle_panel()
+			if current_role != "dm":
+				return
+			if dm_panel and dm_panel.has_method("toggle_panel"):
+				dm_panel.call("toggle_panel")
 		)
+		ui_node.role_selected.connect(func(new_role: String):
+			set_role(new_role)
+		)
+		role_switcher_panel = ui_node.role_switcher_panel
+		role_buttons = ui_node.role_buttons
 	if dm_panel == null or not is_instance_valid(dm_panel):
 		dm_panel = TravelDMController.new()
 		dm_panel.name = "TravelDMController"
@@ -133,6 +150,7 @@ func _ensure_party_node() -> void:
 				ui_node.call("set_dm_header_clearance", dm_panel.visible)
 		)
 		add_child(dm_panel)
+	_apply_role_state()
 
 func _connect_subsystems() -> void:
 	if not progress.segment_changed.is_connected(_on_segment_changed):
@@ -162,13 +180,60 @@ func _auto_boot_default() -> void:
 			cfg["clock_seconds"] = int(float(a.trim_prefix("--travel-hour=")) * 3600.0)
 		elif a.begins_with("--travel-weather="):
 			cfg["weather"] = a.trim_prefix("--travel-weather=")
+		elif a.begins_with("--role="):
+			cfg["role"] = a.trim_prefix("--role=")
 	# Check if StormwreckTable holds pending travel config
 	var tbl := get_node_or_null("/root/StormwreckTable")
 	if tbl != null and tbl.has_method("consume_pending_travel_config"):
 		var table_cfg: Dictionary = tbl.consume_pending_travel_config()
 		if not table_cfg.is_empty():
 			cfg = table_cfg
+		elif not cfg.has("role") and "active_role" in tbl:
+			cfg["role"] = String(tbl.get("active_role"))
+			cfg["projector_ready"] = bool(tbl.get("active_projector_ready"))
 	setup_session(cfg)
+
+func _normalize_role(raw: String) -> String:
+	var r := raw.strip_edges().to_lower()
+	if r in ["dm", "master", "director"]:
+		return "dm"
+	if r in ["projector", "proyector", "mesa"]:
+		return "projector"
+	return "player"
+
+func configure_initial_role(new_role: String, ready_projector: bool = false) -> void:
+	current_role = _normalize_role(new_role)
+	projector_ready = projector_ready or ready_projector or (current_role == "projector")
+	if current_role == "dm":
+		_dm_panel_open = true
+	_apply_role_state()
+	role_changed.emit(current_role)
+
+func set_role(new_role: String) -> void:
+	var prev_role := current_role
+	current_role = _normalize_role(new_role)
+	projector_ready = projector_ready or (current_role == "projector")
+	if current_role == "dm" and prev_role != "dm":
+		_dm_panel_open = true
+	_apply_role_state()
+	var tbl := get_node_or_null("/root/StormwreckTable")
+	if tbl != null and tbl.has_method("sync_active_role"):
+		tbl.call("sync_active_role", current_role, projector_ready)
+	var loader := get_node_or_null("/root/SkillLoading")
+	if loader != null and "role" in loader:
+		loader.set("role", current_role)
+	role_changed.emit(current_role)
+
+func _apply_role_state() -> void:
+	if dm_panel and is_instance_valid(dm_panel):
+		dm_panel.visible = (current_role == "dm")
+		if current_role == "dm" and dm_panel.get("appearance"):
+			dm_panel.get("appearance").call("schedule_refresh", true)
+	if ui_node and is_instance_valid(ui_node):
+		if ui_node.has_method("set_dm_panel_open"):
+			ui_node.call("set_dm_panel_open", _dm_panel_open)
+		if ui_node.has_method("set_role"):
+			ui_node.call("set_role", current_role, projector_ready)
 
 func register_routes_catalog(catalog: Dictionary) -> void:
 	routes_catalog = catalog.duplicate()
@@ -176,6 +241,16 @@ func register_routes_catalog(catalog: Dictionary) -> void:
 func setup_session(cfg: Dictionary) -> void:
 	initialized = true
 	_arrived_dispatched = false
+	if cfg.has("role") or cfg.has("projector_ready"):
+		configure_initial_role(String(cfg.get("role", current_role)), bool(cfg.get("projector_ready", projector_ready)))
+	else:
+		var tbl_role := get_node_or_null("/root/StormwreckTable")
+		if tbl_role != null and "active_role" in tbl_role:
+			configure_initial_role(String(tbl_role.get("active_role")), bool(tbl_role.get("active_projector_ready")))
+		else:
+			var ldr := get_node_or_null("/root/SkillLoading")
+			if ldr != null and "role" in ldr and not String(ldr.get("role")).is_empty():
+				configure_initial_role(String(ldr.get("role")), projector_ready)
 	if presentation != null:
 		presentation.skip_active()
 
@@ -1353,6 +1428,8 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 			var cfg := {
 				"route_id": rid,
 				"direction": rdir,
+				"role": current_role,
+				"projector_ready": projector_ready,
 				"clock_seconds": clock.clock_seconds,
 				"day_count": clock.day_count,
 				"weather": TravelTypes.weather_to_string(weather.current_kind),
@@ -1554,7 +1631,7 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 			if lerr != OK:
 				return {"ok": false, "action": act, "path": load_path, "error": lerr}
 			if not persistence.active_travel.is_empty():
-				setup_session({"resume_snapshot": persistence.active_travel.duplicate(true), "world_state": persistence.to_dict()})
+				setup_session({"resume_snapshot": persistence.active_travel.duplicate(true), "world_state": persistence.to_dict(), "role": current_role, "projector_ready": projector_ready})
 			emit_snapshot()
 			return {"ok": true, "action": act, "path": load_path}
 		_:

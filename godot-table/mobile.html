@@ -828,8 +828,9 @@ function renderBag(force) {
   const inv = state.inventory;
   const q = byId('bag-search').value.trim().toLowerCase();
   if (!force && !sigChanged('bag', { inv, bagCat, q })) return;
+  const capLabel = s => { const t = String(s || '').trim(); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
   byId('bag-gold-pill').textContent = `${inv.gold} po`;
-  byId('bag-held-lbl').textContent = inv.held_name ? `En mano: ${inv.held_name}` : 'En mano: nada equipado';
+  byId('bag-held-lbl').textContent = inv.held_name ? `En mano: ${capLabel(inv.held_name)}` : 'En mano: nada equipado';
   byId('bag-torch-btn').classList.toggle('gold', !!state.vision?.torch_lit);
   const items = (inv.items || []).filter(it => (bagCat === 'all' || it.category === bagCat) && (!q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q)));
   const box = byId('bag-list');
@@ -842,7 +843,7 @@ function renderBag(force) {
     row.className = 'item-row' + (it.held ? ' held' : '');
     const img = safeIcon(document.createElement('img'), it.icon);
     const info = document.createElement('div');
-    info.innerHTML = `<strong>${it.name}</strong> <span class="muted">×${it.count}${it.held ? ' · EN MANO' : ''}</span><div class="muted" style="font-size:12px;">${it.desc}</div>`;
+    info.innerHTML = `<strong>${capLabel(it.name)}</strong> <span class="muted">×${it.count}${it.held ? ' · EN MANO' : ''}</span><div class="muted" style="font-size:12px;">${it.desc}</div>`;
     const btn = document.createElement('button');
     if (it.healing_range && it.healing_range.length === 2) {
       btn.className = 'gold chip';

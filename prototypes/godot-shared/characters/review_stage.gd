@@ -25,4 +25,17 @@ static func pose(body: Node3D,state: String="idle",direction: String="s",index: 
 	var visual=body.get_node("CharacterVisual")
 	body.facing_dir=direction; body._resolve_and_apply_clip(visual.animation_for(state),direction,true)
 	body.anim_frame_idx=mini(index,body.active_clip_frames.size()-1); body.update_sprite_frame(); body._apply_procedural_motion(0,Vector2.ZERO,state)
+	if body.has_meta("rowing_preview_plane"):
+		body.position.y = float(body.get_meta("rowing_preview_plane"))
+		body.remove_meta("rowing_preview_plane")
+	# The row pose is anchored at the pelvis in game. Raise it in the
+	# workshop so the floor does not hide the registered boots.
+	var sprite := body.get("sprite") as Sprite3D
+	if state == "row" and not body.active_clip_frames.is_empty() and sprite and sprite.texture:
+		var frame: Dictionary = body.active_clip_frames[body.anim_frame_idx]
+		if frame.has("sole_contact"):
+			var boot := Vector2(frame.sole_contact).y
+			var below_center := (boot - 0.5) * sprite.texture.get_height() * sprite.pixel_size
+			body.set_meta("rowing_preview_plane", body.position.y)
+			body.position.y = maxf(body.position.y, below_center - sprite.position.y)
 	visual.sync_render()

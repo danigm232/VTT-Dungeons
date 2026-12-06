@@ -1,0 +1,5460 @@
+{
+  "version": 1,
+  "status": "inspection-only",
+  "revision": "b7a6cb5e0429e90cde1951b706f0c376c98a625b9f6cd86147a75d97b15f27c3",
+  "characters": {
+    "maria": {
+      "version": 1,
+      "visualStyle": "existing painted D&D character art; coherent map lighting",
+      "orientation": "camera-relative eight directions where authored",
+      "scale": "character_stature.json or explicit source setting; never pose-envelope normalisation",
+      "pivot": "logical feet; preserve source frame floor offset",
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "dependencies": [],
+      "review": {
+        "technical": "pending current run",
+        "visual": "sample review pending",
+        "userAcceptance": "pending",
+        "evidence": []
+      },
+      "kind": "character",
+      "id": "maria",
+      "name": "Trinity · María Pies Ligeros",
+      "anatomy": "humanoid-small",
+      "source": {
+        "kind": "legacy-profile",
+        "key": "rogue"
+      },
+      "aliases": [
+        "maria",
+        "Trinity",
+        "María Pies Ligeros",
+        "Maria Piesligeros"
+      ],
+      "statureRef": "rogue",
+      "embeddedSlots": [
+        "clothing",
+        "main_hand",
+        "off_hand",
+        "waist"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "swim",
+        "dive",
+        "open_door",
+        "open_chest",
+        "dive_chest",
+        "stow_item"
+      ],
+      "combatMotionReuse": {
+        "catalogue": "prototypes/godot-shared/combat/catalogue.json#frames.rogue",
+        "source": "tokens/generated-20261004/rogue-rise.png",
+        "actions": [
+          "fall",
+          "stand"
+        ],
+        "framesPerAction": 4,
+        "compatibility": "Legacy painted clothing and equipment, logical feet unchanged. Existing recovery and fall sequences, no new atlas or fitted equipment.",
+        "exception": "Existing four-frame sequences are retained through the legacy adapter. This is not a newly drawn Stormwreck cycle."
+      },
+      "limitations": [
+        "Compatibility adapter: existing animations are retained; anatomical seeds are editable and are not approved equipment fitting.",
+        "No newly authored animation or clothing is implied."
+      ],
+      "compatibility": "legacy body preserved; modular candidate",
+      "frameOverrides": {},
+      "equipmentPoseOverrides": {},
+      "migration": {
+        "body": "reused",
+        "overlays": "current-frame alpha adapter",
+        "equipment": "deferred by user; no slots enabled"
+      },
+      "aquaticCompatibility": {
+        "campaign": "stormwreck-isle",
+        "vfx": "independent",
+        "bodyWetness": "depth-and-weather",
+        "dedicatedSwimmingSpeed": false
+      }
+    },
+    "mia": {
+      "version": 1,
+      "visualStyle": "existing painted D&D character art; coherent map lighting",
+      "orientation": "camera-relative eight directions where authored",
+      "scale": "character_stature.json or explicit source setting; never pose-envelope normalisation",
+      "pivot": "logical feet; preserve source frame floor offset",
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "dependencies": [],
+      "review": {
+        "technical": "pending current run",
+        "visual": "sample review pending",
+        "userAcceptance": "pending",
+        "evidence": []
+      },
+      "kind": "character",
+      "id": "mia",
+      "name": "Mía",
+      "anatomy": "humanoid-dwarf",
+      "source": {
+        "kind": "legacy-profile",
+        "key": "cleric"
+      },
+      "aliases": [
+        "Mia",
+        "Mía",
+        "cleric"
+      ],
+      "statureRef": "cleric",
+      "embeddedSlots": [
+        "clothing",
+        "armor",
+        "main_hand",
+        "off_hand"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "swim",
+        "dive",
+        "open_door",
+        "open_chest",
+        "dive_chest",
+        "stow_item"
+      ],
+      "limitations": [
+        "Compatibility adapter: existing animations are retained; anatomical seeds are editable and are not approved equipment fitting.",
+        "No newly authored animation or clothing is implied."
+      ],
+      "compatibility": "legacy body preserved; modular candidate",
+      "frameOverrides": {},
+      "equipmentPoseOverrides": {},
+      "migration": {
+        "body": "reused",
+        "overlays": "current-frame alpha adapter",
+        "equipment": "deferred by user; no slots enabled"
+      },
+      "aquaticCompatibility": {
+        "campaign": "stormwreck-isle",
+        "vfx": "independent",
+        "bodyWetness": "depth-and-weather",
+        "dedicatedSwimmingSpeed": false
+      }
+    },
+    "mike": {
+      "version": 1,
+      "visualStyle": "existing painted D&D character art; coherent map lighting",
+      "orientation": "camera-relative eight directions where authored",
+      "scale": "character_stature.json or explicit source setting; never pose-envelope normalisation",
+      "pivot": "logical feet; preserve source frame floor offset",
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "dependencies": [],
+      "review": {
+        "visual": "pending",
+        "userAcceptance": "pending",
+        "evidence": []
+      },
+      "kind": "character",
+      "id": "mike",
+      "name": "Mike",
+      "anatomy": "humanoid-tall",
+      "source": {
+        "kind": "legacy-profile",
+        "key": "wizard"
+      },
+      "aliases": [
+        "wizard",
+        "Mike",
+        "Mago"
+      ],
+      "statureRef": "wizard",
+      "embeddedSlots": [
+        "clothing",
+        "off_hand"
+      ],
+      "equipmentSlots": [
+        "head",
+        "armor",
+        "main_hand",
+        "off_hand",
+        "back",
+        "waist"
+      ],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "run",
+        "combat_idle",
+        "attack",
+        "spell",
+        "swim",
+        "dive",
+        "open_door",
+        "open_chest",
+        "dive_chest",
+        "stow_item"
+      ],
+      "limitations": [
+        "Robes are baked. Replacing clothing requires an authored replacement mask; optional outer armour is separate."
+      ],
+      "compatibility": "legacy body preserved; modular candidate",
+      "frameOverrides": {},
+      "equipmentPoseOverrides": {
+        "attack": "attack_unarmed"
+      },
+      "bindingFit": {
+        "torsoHalfWidth": 0.15
+      },
+      "aquaticCompatibility": {
+        "campaign": "stormwreck-isle",
+        "vfx": "independent",
+        "bodyWetness": "depth-and-weather",
+        "dedicatedSwimmingSpeed": false
+      }
+    }
+  },
+  "variants": {},
+  "equipment": {},
+  "animations": {
+    "sw-maria-row-e": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-maria-row-e",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "anatomy": "humanoid-small",
+      "action": "row",
+      "direction": "e",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 306,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.6442307692307693,
+        0.7825
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-e.png",
+        "original": "output/rowboat-sprites-20261202/originals/trinity-row-e.png",
+        "originalSHA256": "9818ce6209cc56b3d5179e5739785090b1f3fd4f2b6ea46257007352216bb32f",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1T0BebQIpZbt_gTOiYOW7MseiBRlrvOXh/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-row-e/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-e/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-e/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-e/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-e/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-e/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-e/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-e/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-maria-row-n": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-maria-row-n",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "anatomy": "humanoid-small",
+      "action": "row",
+      "direction": "n",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 306,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.5,
+        0.7975
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-n.png",
+        "original": "output/rowboat-sprites-20261202/originals/trinity-row-n.png",
+        "originalSHA256": "eddbbd91383458751fc308914d020292da2b803936edb62c312d18b675aebb80",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1aIXJxBIgeXslQy2El2w4LPa2LoBgFYVA/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-row-n/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-n/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-n/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-n/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-n/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-n/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-n/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-n/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-maria-row-ne": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-maria-row-ne",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "anatomy": "humanoid-small",
+      "action": "row",
+      "direction": "ne",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 306,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.6485576923076923,
+        0.7731250000000001
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-ne.png",
+        "original": "output/rowboat-sprites-20261202/originals/trinity-row-ne.png",
+        "originalSHA256": "3d6e19d6e468ddaa1a743450c43bc89a9212509d0ad104c6fffff17d83a341cf",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1y4QDJQU8bNKE26esRT_kJDjEg8BSrvob/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-row-ne/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-ne/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-ne/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-ne/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-ne/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-ne/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-ne/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-ne/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-maria-row-nw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-maria-row-nw",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "anatomy": "humanoid-small",
+      "action": "row",
+      "direction": "nw",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 306,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.37451923076923077,
+        0.780625
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-nw.png",
+        "original": "output/rowboat-sprites-20261202/originals/trinity-row-nw.png",
+        "originalSHA256": "fd7336c58f3d1db57e7322de5f03c939baab4b5ba9b3735e0585712c7ca9c266",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1yzVRJsSfVKZP0Q-kC_-gwhZWmvW2Ykbj/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-row-nw/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-nw/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-nw/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-nw/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-nw/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-nw/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-nw/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-nw/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-maria-row-s": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-maria-row-s",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "anatomy": "humanoid-small",
+      "action": "row",
+      "direction": "s",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 306,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.5,
+        0.8743749999999999
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-s.png",
+        "original": "output/rowboat-sprites-20261202/originals/trinity-row-s.png",
+        "originalSHA256": "31829431268664895e099e80717a5e729009838b9db3b54867038bbf6d396300",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1xtXChKJFcNTKFdZ1DUyW3Zs4rw1AU1sU/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-row-s/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-s/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-s/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-s/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-s/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-s/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-s/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-s/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-maria-row-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-maria-row-se",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "anatomy": "humanoid-small",
+      "action": "row",
+      "direction": "se",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 306,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.44375,
+        0.844375
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-sw.png",
+        "original": "output/rowboat-sprites-20261202/originals/trinity-row-se.png",
+        "originalSHA256": "b6f6ca4b023366f18fa0aaefa94a5f32037817e22f374487f39f1599496601e8",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1I2lefWZeUcpEcIYNZi2Uhb5pfiaQDttR/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-row-se/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-se/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-se/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-se/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-se/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-se/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-se/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-se/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-maria-row-sw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-maria-row-sw",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "anatomy": "humanoid-small",
+      "action": "row",
+      "direction": "sw",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 306,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.44375,
+        0.844375
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-sw.png",
+        "original": "output/rowboat-sprites-20261202/originals/trinity-row-sw.png",
+        "originalSHA256": "82f0a29a880d3be09cce211e404700d9efe7e7eaf62b873f70ba831d723a8884",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1_ryowBZ3bkiBgHrxur0e6zk6_iMPWeW-/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-row-sw/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-sw/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-sw/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-sw/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-sw/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-sw/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-sw/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-sw/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-maria-row-w": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-maria-row-w",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "anatomy": "humanoid-small",
+      "action": "row",
+      "direction": "w",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 306,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.3543269230769231,
+        0.784375
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-w.png",
+        "original": "output/rowboat-sprites-20261202/originals/trinity-row-w.webp",
+        "originalSHA256": "aac75341d7f2480f99135e827201d3cb9e3739247945747f2efa31cf90c06a5e",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1ed8sGi6q5XAgKiIyE1VM95jSTKaR-dQ3/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-row-w/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-w/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-w/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-w/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-w/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-w/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-w/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-row-w/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-mia-row-e": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mia-row-e",
+      "campaign": "stormwreck-isle",
+      "character": "mia",
+      "anatomy": "humanoid-dwarf",
+      "action": "row",
+      "direction": "e",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.6024096385542169
+      ],
+      "soleContact": [
+        0.6860576923076922,
+        0.7759036144578314
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-e.png",
+        "original": "output/rowboat-sprites-20261202/derived-sheets/mia-e-cutout.png",
+        "originalSHA256": "39567b4489955de74ec50a4cce6aca432c8909e17b1b06fa1e6b0b850b0cf73d",
+        "provenance": "ImageGen con la pose oficial y lámina del usuario; segunda pasada de extracción de alfa",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mia-row-e/00-01.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-e/01-02.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-e/02-03.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-e/03-04.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-e/04-05.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-e/05-06.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-e/06-07.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-e/07-08.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        }
+      ]
+    },
+    "sw-mia-row-n": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mia-row-n",
+      "campaign": "stormwreck-isle",
+      "character": "mia",
+      "anatomy": "humanoid-dwarf",
+      "action": "row",
+      "direction": "n",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.6024096385542169
+      ],
+      "soleContact": [
+        0.4942307692307692,
+        0.7759036144578314
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-n.png",
+        "original": "output/rowboat-sprites-20261202/derived-sheets/mia-n.png",
+        "originalSHA256": "458c5e807fd5f7960544f039e84e8c998a1d36d5f1af546d742a88bd9107a796",
+        "provenance": "ImageGen con la pose oficial y la lámina de remo aportada",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mia-row-n/00-01.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-n/01-02.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-n/02-03.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-n/03-04.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-n/04-05.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-n/05-06.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-n/06-07.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-n/07-08.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        }
+      ]
+    },
+    "sw-mia-row-ne": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mia-row-ne",
+      "campaign": "stormwreck-isle",
+      "character": "mia",
+      "anatomy": "humanoid-dwarf",
+      "action": "row",
+      "direction": "ne",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.6024096385542169
+      ],
+      "soleContact": [
+        0.6399038461538461,
+        0.7704819277108435
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-ne.png",
+        "original": "output/rowboat-sprites-20261202/derived-sheets/mia-ne.png",
+        "originalSHA256": "7a82868036a7f3aaedc04021b52cb05adc7ca4c9953be4e2d5a4cdb0f5b7edb8",
+        "provenance": "ImageGen con la pose oficial y la lámina de remo aportada",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mia-row-ne/00-01.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-ne/01-02.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-ne/02-03.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-ne/03-04.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-ne/04-05.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-ne/05-06.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-ne/06-07.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-ne/07-08.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        }
+      ]
+    },
+    "sw-mia-row-nw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mia-row-nw",
+      "campaign": "stormwreck-isle",
+      "character": "mia",
+      "anatomy": "humanoid-dwarf",
+      "action": "row",
+      "direction": "nw",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.6024096385542169
+      ],
+      "soleContact": [
+        0.3701923076923077,
+        0.7451807228915662
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-nw.png",
+        "original": "output/rowboat-sprites-20261202/derived-sheets/mia-nw.png",
+        "originalSHA256": "cac6a1061da84e86685c54e232daa1bc9425aea60f1ee4ed7cf25e4b08477b76",
+        "provenance": "ImageGen con la pose oficial y la lámina de remo aportada",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mia-row-nw/00-01.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-nw/01-02.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-nw/02-03.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-nw/03-04.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-nw/04-05.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-nw/05-06.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-nw/06-07.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-nw/07-08.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        }
+      ]
+    },
+    "sw-mia-row-s": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mia-row-s",
+      "campaign": "stormwreck-isle",
+      "character": "mia",
+      "anatomy": "humanoid-dwarf",
+      "action": "row",
+      "direction": "s",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.6024096385542169
+      ],
+      "soleContact": [
+        0.5014423076923077,
+        0.8734939759036144
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-s.png",
+        "original": "output/rowboat-sprites-20261202/derived-sheets/mia-s.png",
+        "originalSHA256": "62b5dee2fa0d3d405c97401cd1b6f1a0e3300902fdedade16906489e6e47cf96",
+        "provenance": "ImageGen con la pose oficial y la lámina de remo aportada",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mia-row-s/00-01.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-s/01-02.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-s/02-03.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-s/03-04.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-s/04-05.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-s/05-06.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-s/06-07.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-s/07-08.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        }
+      ]
+    },
+    "sw-mia-row-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mia-row-se",
+      "campaign": "stormwreck-isle",
+      "character": "mia",
+      "anatomy": "humanoid-dwarf",
+      "action": "row",
+      "direction": "se",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.6024096385542169
+      ],
+      "soleContact": [
+        0.5850961538461539,
+        0.8409638554216867
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-se.png",
+        "original": "output/rowboat-sprites-20261202/derived-sheets/mia-se-cutout.png",
+        "originalSHA256": "6fa648c0617a70b2a3c9a051cbae7c9492d768ba3585336fd6fb979c682897c5",
+        "provenance": "ImageGen con la pose oficial y lámina del usuario; segunda pasada de extracción de alfa",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mia-row-se/00-01.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-se/01-02.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-se/02-03.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-se/03-04.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-se/04-05.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-se/05-06.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-se/06-07.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-se/07-08.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        }
+      ]
+    },
+    "sw-mia-row-sw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mia-row-sw",
+      "campaign": "stormwreck-isle",
+      "character": "mia",
+      "anatomy": "humanoid-dwarf",
+      "action": "row",
+      "direction": "sw",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.6024096385542169
+      ],
+      "soleContact": [
+        0.41346153846153844,
+        0.8120481927710844
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-sw.png",
+        "original": "output/rowboat-sprites-20261202/derived-sheets/mia-sw.png",
+        "originalSHA256": "fe175aab563a2d52dc67baaab23259801985b0f1e8e777d3832c0de67bd0cf9c",
+        "provenance": "ImageGen con la pose oficial y la lámina de remo aportada",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mia-row-sw/00-01.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-sw/01-02.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-sw/02-03.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-sw/03-04.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-sw/04-05.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-sw/05-06.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-sw/06-07.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-sw/07-08.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        }
+      ]
+    },
+    "sw-mia-row-w": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mia-row-w",
+      "campaign": "stormwreck-isle",
+      "character": "mia",
+      "anatomy": "humanoid-dwarf",
+      "action": "row",
+      "direction": "w",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.6024096385542169
+      ],
+      "soleContact": [
+        0.2793269230769231,
+        0.772289156626506
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-w.png",
+        "original": "output/rowboat-sprites-20261202/derived-sheets/mia-w.png",
+        "originalSHA256": "14e8a26f9befe5fab5952bb2e2500100ac1e79cbb8567394f16f08fc9b5ea97a",
+        "provenance": "Lámina lateral adjunta por el usuario",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mia-row-w/00-01.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-w/01-02.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-w/02-03.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-w/03-04.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-w/04-05.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-w/05-06.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-w/06-07.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mia-row-w/07-08.webp",
+          "pivot": [
+            0.5,
+            0.6024096385542169
+          ]
+        }
+      ]
+    },
+    "sw-mike-row-e": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mike-row-e",
+      "campaign": "stormwreck-isle",
+      "character": "mike",
+      "anatomy": "humanoid-tall",
+      "action": "row",
+      "direction": "e",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.6903846153846154,
+        0.8556250000000001
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-e.png",
+        "original": "output/rowboat-sprites-20261202/originals/mike-row-e.png",
+        "originalSHA256": "41e65a78a6c5555eb9b73d8918fe8c2ca53865049c0aaf67a2f4ef595c1132e8",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1Ac4y6toNE7MDZp3Masa13IyZ4_1hiENH/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mike-row-e/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-e/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-e/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-e/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-e/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-e/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-e/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-e/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-mike-row-n": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mike-row-n",
+      "campaign": "stormwreck-isle",
+      "character": "mike",
+      "anatomy": "humanoid-tall",
+      "action": "row",
+      "direction": "n",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.5057692307692307,
+        0.8931250000000001
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-n.png",
+        "original": "output/rowboat-sprites-20261202/originals/mike-row-n.png",
+        "originalSHA256": "5abfc74f5bb77112624977a302db2853a04cb55b306df0a258b4a6e7f4064bb1",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1hOZBuaoOJYg23y5FG1fjZnS_ex9hNzYe/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mike-row-n/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-n/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-n/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-n/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-n/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-n/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-n/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-n/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-mike-row-ne": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mike-row-ne",
+      "campaign": "stormwreck-isle",
+      "character": "mike",
+      "anatomy": "humanoid-tall",
+      "action": "row",
+      "direction": "ne",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.6889423076923078,
+        0.8387499999999999
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-ne.png",
+        "original": "output/rowboat-sprites-20261202/originals/mike-row-ne.png",
+        "originalSHA256": "e231d07f089b1938dd7308dc837b6f44c5a6fe75eb09e419b8b72a05a2baed49",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1sbpoJrdSAm9q5x2w02xR5_w2hY3hGPxN/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mike-row-ne/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-ne/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-ne/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-ne/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-ne/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-ne/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-ne/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-ne/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-mike-row-nw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mike-row-nw",
+      "campaign": "stormwreck-isle",
+      "character": "mike",
+      "anatomy": "humanoid-tall",
+      "action": "row",
+      "direction": "nw",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.2865384615384615,
+        0.85375
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-nw.png",
+        "original": "output/rowboat-sprites-20261202/derived-sheets/mike-nw.png",
+        "originalSHA256": "95398a3f483bea16c62281c17d40b77f880dd166e6d2f21518fb6866465ba798",
+        "provenance": "Corrección ImageGen con Mike sentado NW y lámina NE. Original NW recibido: https://drive.google.com/file/d/1N7xEViOBIzqO2KHCtRBRDXwZxVrCipyv/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mike-row-nw/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-nw/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-nw/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-nw/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-nw/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-nw/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-nw/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-nw/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-mike-row-s": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mike-row-s",
+      "campaign": "stormwreck-isle",
+      "character": "mike",
+      "anatomy": "humanoid-tall",
+      "action": "row",
+      "direction": "s",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.5,
+        0.9099999999999999
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-s.png",
+        "original": "output/rowboat-sprites-20261202/originals/mike-row-s.png",
+        "originalSHA256": "e7e0dc39e2f3edc0974800b354f3570a9a76f6a7c810d9afe4a4b041b6ee5806",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1TkldaNZJtUX9_8QtQhqWRBMeZzcIfKoI/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mike-row-s/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-s/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-s/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-s/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-s/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-s/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-s/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-s/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-mike-row-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mike-row-se",
+      "campaign": "stormwreck-isle",
+      "character": "mike",
+      "anatomy": "humanoid-tall",
+      "action": "row",
+      "direction": "se",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.59375,
+        0.896875
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-se.png",
+        "original": "output/rowboat-sprites-20261202/originals/mike-row-se.png",
+        "originalSHA256": "796c3d8207e6a2a477ae7fabfe8c724aa99da7f5ff20ebd305a948e5799bf26f",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/14VZAd3e-ZtTRqMT4bN7lRKNtYUXc4gVg/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mike-row-se/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-se/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-se/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-se/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-se/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-se/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-se/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-se/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-mike-row-sw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mike-row-sw",
+      "campaign": "stormwreck-isle",
+      "character": "mike",
+      "anatomy": "humanoid-tall",
+      "action": "row",
+      "direction": "sw",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.4206730769230769,
+        0.8856249999999999
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-sw.png",
+        "original": "output/rowboat-sprites-20261202/originals/mike-row-sw.png",
+        "originalSHA256": "43bedb937ad779e754ddc2751ac0760ace1ba6867e2293eee8418f6d80fa9bb3",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1fIgVRw41UIXtddt1lCehTomk62hgyQJn/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mike-row-sw/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-sw/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-sw/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-sw/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-sw/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-sw/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-sw/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-sw/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    },
+    "sw-mike-row-w": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mike-row-w",
+      "campaign": "stormwreck-isle",
+      "character": "mike",
+      "anatomy": "humanoid-tall",
+      "action": "row",
+      "direction": "w",
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/01.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/02.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/03.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/04.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/05.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/06.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/07.webp",
+        "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/08.webp"
+      ],
+      "fps": 8,
+      "loop": true,
+      "referenceHeight": 318,
+      "pivot": [
+        0.5,
+        0.5875
+      ],
+      "soleContact": [
+        0.2879807692307692,
+        0.865
+      ],
+      "compatibility": {
+        "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+        "embeddedSlotsRetained": true,
+        "oars": "propiedad de la escena"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-w.png",
+        "original": "output/rowboat-sprites-20261202/originals/mike-row-w.png",
+        "originalSHA256": "543934209b903c1551be938c1f27ea1ce4d12dcbb1d7b93ff4ef993b19c8bd54",
+        "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1EPYuKA5ZlRhzIJ1CDOzZcRosSzJZeVbI/view?usp=drivesdk",
+        "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "candidate"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mike-row-w/00-01.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-w/01-02.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-w/02-03.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-w/03-04.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-w/04-05.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-w/05-06.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-w/06-07.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mike-row-w/07-08.webp",
+          "pivot": [
+            0.5,
+            0.5875
+          ]
+        }
+      ]
+    }
+  },
+  "overlays": {},
+  "bindings": {},
+  "anatomies": {
+    "cephalopod": {
+      "version": 1,
+      "id": "cephalopod",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.23
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "mantle": [
+          0.5,
+          0.28
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "arm_1": [
+          0.12,
+          0.64
+        ],
+        "arm_2": [
+          0.2,
+          0.82
+        ],
+        "arm_3": [
+          0.35,
+          0.94
+        ],
+        "arm_4": [
+          0.48,
+          0.98
+        ],
+        "arm_5": [
+          0.62,
+          0.94
+        ],
+        "arm_6": [
+          0.77,
+          0.82
+        ],
+        "arm_7": [
+          0.88,
+          0.64
+        ],
+        "arm_8": [
+          0.82,
+          0.44
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "mantle",
+        "root",
+        "arm_1",
+        "arm_2",
+        "arm_3",
+        "arm_4",
+        "arm_5",
+        "arm_6",
+        "arm_7",
+        "arm_8"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "dragon-quadruped": {
+      "version": 1,
+      "id": "dragon-quadruped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.35,
+          0.35
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ],
+        "jaw": [
+          0.22,
+          0.35
+        ],
+        "wing_left": [
+          0.22,
+          0.2
+        ],
+        "wing_right": [
+          0.78,
+          0.2
+        ],
+        "tail_root": [
+          0.72,
+          0.55
+        ],
+        "tail_tip": [
+          0.96,
+          0.84
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "fungal-biped": {
+      "version": 1,
+      "id": "fungal-biped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "crown": [
+          0.5,
+          0.15
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "humanoid-dwarf": {
+      "id": "humanoid-dwarf",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-small": {
+      "id": "humanoid-small",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-tall": {
+      "id": "humanoid-tall",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "limbless-winged": {
+      "version": 1,
+      "id": "limbless-winged",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "wing_left": [
+          0.13,
+          0.29
+        ],
+        "wing_right": [
+          0.86,
+          0.29
+        ],
+        "tail_root": [
+          0.63,
+          0.66
+        ],
+        "tail_tip": [
+          0.83,
+          0.88
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "plant": {
+      "id": "plant",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "crown": [
+          0.5,
+          0.18
+        ],
+        "stem": [
+          0.5,
+          0.5
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "branch_left": [
+          0.2,
+          0.45
+        ],
+        "branch_right": [
+          0.8,
+          0.45
+        ]
+      },
+      "requiredAnchors": [
+        "crown",
+        "stem",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "quadruped": {
+      "id": "quadruped",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.7,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [
+        "back",
+        "waist"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "reptilian-small": {
+      "version": 1,
+      "id": "reptilian-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "reptilian-winged-small": {
+      "version": 1,
+      "id": "reptilian-winged-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ],
+        "wing_left": [
+          0.16,
+          0.35
+        ],
+        "wing_right": [
+          0.84,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "serpentine": {
+      "version": 1,
+      "id": "serpentine",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.18
+        ],
+        "neck": [
+          0.45,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.56
+        ],
+        "tail_root": [
+          0.61,
+          0.7
+        ],
+        "tail_tip": [
+          0.86,
+          0.9
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "neck",
+        "torso",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged-insect": {
+      "version": 1,
+      "id": "winged-insect",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.26
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "proboscis": [
+          0.5,
+          0.76
+        ],
+        "wing_left": [
+          0.15,
+          0.34
+        ],
+        "wing_right": [
+          0.85,
+          0.34
+        ],
+        "leg_1": [
+          0.28,
+          0.6
+        ],
+        "leg_2": [
+          0.3,
+          0.73
+        ],
+        "leg_3": [
+          0.36,
+          0.87
+        ],
+        "leg_4": [
+          0.72,
+          0.6
+        ],
+        "leg_5": [
+          0.7,
+          0.73
+        ],
+        "leg_6": [
+          0.64,
+          0.87
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "proboscis",
+        "wing_left",
+        "wing_right",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4",
+        "leg_5",
+        "leg_6",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged": {
+      "id": "winged",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "wing_left": [
+          0.15,
+          0.35
+        ],
+        "wing_right": [
+          0.85,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    }
+  },
+  "provenance": [
+    {
+      "id": "sw-maria-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-e/00-01.webp",
+      "sha256": "e95bcfc73b40fec434b59dbff265ee5ced0cacdd7682ac95d3bed4c5c90da736",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-e/01-02.webp",
+      "sha256": "8ff9bf5f08c3d0617bdd1f55e88723cf375a6f11d3675ee75fc51c933801ace2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-e/02-03.webp",
+      "sha256": "0f1da1ca42077ef724e0082f32bf59d74090cd503933af8b3d0ce2e187d20c97",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-e/03-04.webp",
+      "sha256": "328b678686ce3eb00958c2efc84f3a633517825f69739be496c66641c8cb619c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-e/04-05.webp",
+      "sha256": "2abfb2e3d1dd473ad300cce63cfd0c3da1e552a209807f06688bf8152b205c4f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-e/05-06.webp",
+      "sha256": "de2bae75920185ad115171828d0847de2b407434ea2f80378f61fc2a51afca52",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-e/06-07.webp",
+      "sha256": "0901f43fbfb81dcab8165c4368fd21730e1712472d61834de804cf19f1d758ef",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-e/07-08.webp",
+      "sha256": "32460b9f7f486a525a22ce0fd2b408a6d866aa7ca6652ae13d0666b545332fe1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-e",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-row-e.json",
+      "sha256": "381fc66faf9060393002aab67b68ec09bd58318fc8b80cf9646aa929661729be"
+    },
+    {
+      "id": "sw-maria-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-n/00-01.webp",
+      "sha256": "5294517c0c389f7eaa7748565575a7be33342ec355fb9d800d084a4d1bcd34ae",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-n/01-02.webp",
+      "sha256": "ccbdf844b7f684c03ecea6bc6fe01438a3381a9786d0e9d424055bf42acf42a9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-n/02-03.webp",
+      "sha256": "4c748dc111ed8d92ce8f3c951361de3eff60db34d43108445f5b48f206b00dc1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-n/03-04.webp",
+      "sha256": "60e55ef4342fef9a633edce7a49ea46c564325c57e70a604eaa8ca8639272bd8",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-n/04-05.webp",
+      "sha256": "d13e54fe025ef5364f5d008ddd322d3978db3900d447f41ed79c2ea816ca4fdf",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-n/05-06.webp",
+      "sha256": "832c6a2f54816ac639d1ade51d63b313415073638942a0c88651246fdd05ad2f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-n/06-07.webp",
+      "sha256": "1fa6148c5d9332bc44142e558c455a9fa9b6c8ce6f02cd1b9df4c52090f42ce4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-n/07-08.webp",
+      "sha256": "67d60fe89e446e69f953e5b03359f0b0d3983ad6d85b2ebb03256b35e1f55db6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-n",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-row-n.json",
+      "sha256": "60a54de0c97cd3194f37c7c40c5209ac2354bf490b7f9d0f0c387bd478ac0960"
+    },
+    {
+      "id": "sw-maria-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-ne/00-01.webp",
+      "sha256": "dac81523214e05c76bd826e00898a65de1015a9a67202fab32c178a5a0e2fc71",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-ne/01-02.webp",
+      "sha256": "b271cbd9e5134652f24977f7a9368db7fe0bd37859ce5f80f1b923f56057a594",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-ne/02-03.webp",
+      "sha256": "412be0f06447cf63f775d6f829abed805ddd892e6e6caa09c663a4fbc0c42058",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-ne/03-04.webp",
+      "sha256": "62edec5f555e0672f2fe9fa836c0d2c47cd1cb4f8f2a9fe24b644268fef73f97",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-ne/04-05.webp",
+      "sha256": "132f697f2bdf6ef679206f4acf19bfd2c3e3bd9eabdc44099fb9e906d64783e5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-ne/05-06.webp",
+      "sha256": "48f600f618bcbe3128186e42300d094c439b8f80cf8d50a98b78c571af6e6317",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-ne/06-07.webp",
+      "sha256": "e29d3c1f3de72d88a7019dc417b4991ce9d6146888b9403ce83e8794ebff1bda",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-ne/07-08.webp",
+      "sha256": "312baf3dbe0e50bb87d175024c17f3768fd4fe1d2f0464687ff7ef8b0452af4c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-ne",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-row-ne.json",
+      "sha256": "9107f5c4cc792e457f50d5df03463fd54bd44983e838132d59a943a97f8c68fe"
+    },
+    {
+      "id": "sw-maria-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-nw/00-01.webp",
+      "sha256": "75afc20791ac5f37bc1cdd206bd4b31ba4877f178e687e8b3d13ae560cc93898",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-nw/01-02.webp",
+      "sha256": "f60d1a587aa50e85c51c573a8eb41bb2fb318fb2999df9b712e6439a070e3600",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-nw/02-03.webp",
+      "sha256": "3b3972b19cba98c26a15b7d25e7b78769794d18887c5b9e15995b73c6a708847",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-nw/03-04.webp",
+      "sha256": "de1439f156bbe1be31a15cce646c8b9155b9f96b133d4eba721bd19fcc5f4662",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-nw/04-05.webp",
+      "sha256": "b79449f448464a888fb2c68cac7fc47c32c05465038afc225675b5c05bc50d18",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-nw/05-06.webp",
+      "sha256": "6c23e43dd432a2e39bfe7d7b0b3c9a577479eca4d8c4d8eb8ce3c2e7c380efca",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-nw/06-07.webp",
+      "sha256": "89daf7e99e4e218d5db291b1ffc369153d1fc6c4bedb7a065eba17c5f4ea0e82",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-nw/07-08.webp",
+      "sha256": "c3c64813543941c9640014abe35e5fc7fe466b1d3bc73222e7ca4bf16994ac1f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-nw",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-row-nw.json",
+      "sha256": "1b9016eb849041b7b2d0ab860a7e27b8159e35438e81de0f8586f98731f324d8"
+    },
+    {
+      "id": "sw-maria-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-s/00-01.webp",
+      "sha256": "392828fd9be0d35877e1b4c007eeaf4eec14e94f73180b25ed0ae80ca8561c9b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-s/01-02.webp",
+      "sha256": "2bb8eccf3892a18839e2d0bf7b5b075f650104332d98555f7071215426088a21",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-s/02-03.webp",
+      "sha256": "4a89897fd10a76425a2340c5b6be89480a90c6015e4d22a0b96cdcd988454c61",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-s/03-04.webp",
+      "sha256": "a8787d07a266287022b5ae0174555095550d978ae88d84245a9aaf2175a5d3fb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-s/04-05.webp",
+      "sha256": "363afe7bfcb824802580d4630dd2bfcba6b7717fa8e05cde54ccf76ad6a75697",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-s/05-06.webp",
+      "sha256": "f03623b9daed46536e04304f25c8ef6687b6100eeecf4a44c734bedbb61e4383",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-s/06-07.webp",
+      "sha256": "4ff329cd7a44058588fef0d286e6ada7e27d005341b1dad2c8d43479a66f93a7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-s/07-08.webp",
+      "sha256": "f6f95b1aabd878e1984597e6fea2421d32021bce97a45f08c27a9b8c5adc89d3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-s",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-row-s.json",
+      "sha256": "f5f0cc74a3eba7af0d19f4a29e88056a2f57ca4cb565245857442a864b096e57"
+    },
+    {
+      "id": "sw-maria-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-se/00-01.webp",
+      "sha256": "707f086de40596153926dbe0463e050dfb7679a9cc57057fa42753da3f45a843",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-se/01-02.webp",
+      "sha256": "7901555ecf1e79de00a56c152fc7478753a845f01f10438f887b1cc0956ae598",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-se/02-03.webp",
+      "sha256": "4d6f7c7842ede84624d74ff1b84b44111ef19a4234823b8642f4b4b0c7cedbec",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-se/03-04.webp",
+      "sha256": "9389d9ada5d56fed1798c99447a188388805515a5a748ca49f8fcbdd541bbed3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-se/04-05.webp",
+      "sha256": "cabfeeccab2a0e1b8f4e29dbe28cb7809898884f47730e0eed7c49fb4c4b719d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-se/05-06.webp",
+      "sha256": "954f6c44ff64974ff763cea072c5d8db98ede9cb98361984ca11a2a55b07257f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-se/06-07.webp",
+      "sha256": "423ad0a34bcaf3a13e7bd718f824ddc1e9e45fd8cded5a52445a67ce87e188d0",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-se/07-08.webp",
+      "sha256": "f49f17ada6de2969bc078db5dbda409addd7820247215bda03e4b34f6d1247f2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-row-se.json",
+      "sha256": "ca4626a5e93a3f0ab36a97bf1acba773c284b3695801e6af31c183ea427a420d"
+    },
+    {
+      "id": "sw-maria-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-sw/00-01.webp",
+      "sha256": "ba86bf589da31b23da594b52e8a81f5011eee46a3810ed74e51741f83d556027",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-sw/01-02.webp",
+      "sha256": "111dde7ccfbe838a3e0b3787687b189b4e6c7019171669b6fb837ad09ba9c95c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-sw/02-03.webp",
+      "sha256": "93eba45ece8ff514673b84fd1032c45888050ed1adafad904daac5728935b433",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-sw/03-04.webp",
+      "sha256": "267a842e978936d3d71719c831e390d18b34ea7e8bdf9d82c2209190fc537543",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-sw/04-05.webp",
+      "sha256": "35766c317a14f5e2fff454981933b26ce5da9c3d40fc7cda51ce6c4202112f9f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-sw/05-06.webp",
+      "sha256": "4e4782d4b8c45e06078c8b1e25b26b28cf9c782908ebb9f095eb6816755c6906",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-sw/06-07.webp",
+      "sha256": "c8f72f08ae7ce2ff798e5f805367d066a495b886ab9f4f624fadfc8d54abda76",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-sw/07-08.webp",
+      "sha256": "20f6ec117fa11361dc134b45de0878e2d25dfeb2bf95fd419c7a7c11d23a3f6f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-sw",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-row-sw.json",
+      "sha256": "1b2edee6c00b60356d4e5d1cec75f64defdc13fdd3d4ce51bbbea955eaaf14a2"
+    },
+    {
+      "id": "sw-maria-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-w/00-01.webp",
+      "sha256": "23d6088dbcc6026c7955b78b060be2e1c6ba78463bcc9d6e5b0cc1f58e22c818",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-w/01-02.webp",
+      "sha256": "38a31124b7cc7b4f6a3a0b097f410ce3d86b5ca5b727d6d92d44a02079067254",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-w/02-03.webp",
+      "sha256": "ddd28c13947617745c24e8fdbee274b05f28d5f13b17fbdbe2b03e72fe28e98b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-w/03-04.webp",
+      "sha256": "b0fe45477823ccf476d182ced1ad9bb0f0611be17944c53e397455f8e44b53af",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-w/04-05.webp",
+      "sha256": "7b21c432a00ce2a91c31a1f2ac05eedb68e016a310bcadb1cbdcd295ff2a7392",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-w/05-06.webp",
+      "sha256": "c161e874910d4a9aa918050adfd13514b6348c7fad0a3fbe63e58a1aa257a4e0",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-w/06-07.webp",
+      "sha256": "763b3e71b0acc15d94cd6b978fbdb3c607729fc4270d67d7263d452509ee432a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-row-w/07-08.webp",
+      "sha256": "617a93347ae2fcdbc6c89990b68c22d82846db56979069dc7eab6723b25632ff",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-row-w",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-row-w.json",
+      "sha256": "6c2188d1b1496e76f7cd3df08dbf6a8065b1e695f09d1ffa866622221141332a"
+    },
+    {
+      "id": "sw-mia-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-e/00-01.webp",
+      "sha256": "db638b86cb42bb07e1fa18143c642e6ec4578594f0f9c01490b27f4b47eb2798",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-e/01-02.webp",
+      "sha256": "d135c41d612302f9498076505bedd4fcde30eaca2017d43962141ba53fbe31b9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-e/02-03.webp",
+      "sha256": "951055794d0dcfa8e73eb00d493f8355bd76622e5279905e94d066906ac968bb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-e/03-04.webp",
+      "sha256": "ac87be659e6bd3434a48ed82750ae819d2e7775ae69c23a0053df2be9e9f4ef3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-e/04-05.webp",
+      "sha256": "3ce2d8102aa56708cc9aa404e30a6d1ed1463c95a0e513dc7db5d02691a15d33",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-e/05-06.webp",
+      "sha256": "5ef0e02140099fa16a7b9b5ea70aa172abd0c01b7528417a6cfeb18b85dac14d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-e/06-07.webp",
+      "sha256": "c8b2fc1801987ee7d8826f5abffc915a5ace9cea877f29465e188577cf6294b0",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-e/07-08.webp",
+      "sha256": "167845c0ea8c55e93cec2d1194a33fb0f08cc298de18adcd586818242ba268f7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-e",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mia-row-e.json",
+      "sha256": "b13ea62c3de88ae794c129003a4d69b3d5349bd0218c4b0fdb32451a2a125faa"
+    },
+    {
+      "id": "sw-mia-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-n/00-01.webp",
+      "sha256": "1924daf68823a2762f9b61ce8dc012d2e8da57e1b1f567803bbae60a311b35c7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-n/01-02.webp",
+      "sha256": "b3d20d1fe7323a7a7376334266db553be3db626310c233628f5dc1d938c9e70b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-n/02-03.webp",
+      "sha256": "9c39811ddb2ce3adcf72a3e42461cffde7fbaafe667468d405b0795c4e083f83",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-n/03-04.webp",
+      "sha256": "ca552f7f99bbd89ec98a994f8261f915b417b1907337c0edd8b357b487ddbe07",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-n/04-05.webp",
+      "sha256": "9b410975154680546796af6cb942c12f5078f08291033f85d1191a451b9cd4c1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-n/05-06.webp",
+      "sha256": "1eb5f73c79f0116a09ca09548035f33c8fd80e3cfdec973b9e2533b685a94bdf",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-n/06-07.webp",
+      "sha256": "aff6dff04783f92d52e6eb5c73154551e5c9e227488692de25cc5c9e319be046",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-n/07-08.webp",
+      "sha256": "46d0ce22b2a47bbe5b56228e9287f87f97cd5f7c63ff99af9e62603f915da681",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-n",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mia-row-n.json",
+      "sha256": "9128f80da00b58a897f966a4b5fdf529b2e3f224bb8902aa045e3c035c1dad9c"
+    },
+    {
+      "id": "sw-mia-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-ne/00-01.webp",
+      "sha256": "6436a41d14982770d6d5326baf8129a114011730e2c8ca1edf65a1a61cedb641",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-ne/01-02.webp",
+      "sha256": "f7eb61a3b7d592ba0d6f5584deb3a7fd41d55c69df62c551300cb5b0e3613bc6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-ne/02-03.webp",
+      "sha256": "77364e04c69a6e12b59fec2f6fd78214fb4ef9fc14290ea6a5fc8d613445601b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-ne/03-04.webp",
+      "sha256": "112f0f820a2890f43735d6826e330a888bd1c6d4aae3595f71bdac29bc3810cc",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-ne/04-05.webp",
+      "sha256": "1243032fa60757602ba0f0bfe7d8c60e5475e2054cbfd5302bd4686f1fe98560",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-ne/05-06.webp",
+      "sha256": "dc3b10e30cbc0f76e329f107be24fdd39c539617d059471e8835221e043c2c68",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-ne/06-07.webp",
+      "sha256": "4cc4680adaee20bde8f94813bd54d4967a0f9ccf93aca941a524846ac9ce216a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-ne/07-08.webp",
+      "sha256": "9b0d9fca08ed8e417cfa795c1b81c1e46da3e45f93eeff5b43ea479224313a2e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-ne",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mia-row-ne.json",
+      "sha256": "1143fa817f225eece8cefeff783ad777c7a1887fda92a899c41804d2ff806202"
+    },
+    {
+      "id": "sw-mia-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-nw/00-01.webp",
+      "sha256": "39499afbf5fb880348679efad3b857eb85001688b61f47fe6c130193d37c28c7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-nw/01-02.webp",
+      "sha256": "cfd6cecd252bf0c3cafd67bc3321707afa9a023ef134bf5c333c8af1ace4c375",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-nw/02-03.webp",
+      "sha256": "0b3b78728f38e36a6cc7d8076ab3f1db448fc978445023c85b023f3b7e2feecd",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-nw/03-04.webp",
+      "sha256": "a70213cf1e060ff99e3fd6c4ab7d29f44d6106edaa752f9acd98d941b99b6b10",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-nw/04-05.webp",
+      "sha256": "b14d9f75cfb1477980b6f65874cef0549b1cd951a5c0084821f1eb3ed03f6316",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-nw/05-06.webp",
+      "sha256": "2ad398340af5f82b991431f982fdc190d7e866e607ba7799698df3c674dbd9b6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-nw/06-07.webp",
+      "sha256": "eb8bb841e7b9046a4d30149f9ddb20fa02cef8d9bd7fa6b9146eff3d5202c634",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-nw/07-08.webp",
+      "sha256": "105cdfbd4b2f270624abc673752378def68088959ce8959b379b310059d2ba40",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-nw",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mia-row-nw.json",
+      "sha256": "fe234a515930569b5cd670895655ca8fde2626bdd2d0ab63900eb92546bffbb5"
+    },
+    {
+      "id": "sw-mia-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-s/00-01.webp",
+      "sha256": "c80181e83d3a601b8f8809ead8ea97c2649dc55a5efcba4ab05e37193aaff357",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-s/01-02.webp",
+      "sha256": "2cf373f9ee4feef34eee23976f172fde28c7dcc60a81fdf3b21285d0fb7ec848",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-s/02-03.webp",
+      "sha256": "1411dc1c8dcc97847bf64a1ba955efc1597f891df2871a3ce74e2de7856bc72a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-s/03-04.webp",
+      "sha256": "fbd5a78b966b4a9c7d11bdf238254c21a2734cc167528a37c8d95504ba3ba5bf",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-s/04-05.webp",
+      "sha256": "836c6f1bb26937ad0a36e5edfecbd0870f35a9a043c11455b355ff9e5278bcba",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-s/05-06.webp",
+      "sha256": "16072cc5720ad7dc7654d372f6f220cc27b4ccf354a91fc945726a8078a38e3f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-s/06-07.webp",
+      "sha256": "18e0022197649ddb274592077638d0fa892156122ccfcf681e77b974ce2ce2da",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-s/07-08.webp",
+      "sha256": "16a68586137fbc228c94ef0c6d7af7626b6898a4074fc8fbed826ac768002f6c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-s",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mia-row-s.json",
+      "sha256": "f48e2ee0650760d7be0466d4b6a019f3f7a65416d6d553a7d7644894358b98bf"
+    },
+    {
+      "id": "sw-mia-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-se/00-01.webp",
+      "sha256": "4d9c1abedac158abfc1e80803ea6e87fb9976335495fb799a214fbeca123c28c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-se/01-02.webp",
+      "sha256": "44310694c33409aec134a05d4092363bcf7ae66f4ee374bbe7dc92133f6ee1dd",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-se/02-03.webp",
+      "sha256": "b227abfb868ad992869551d44c30972cca57be2a4648923b6355728df5d05a08",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-se/03-04.webp",
+      "sha256": "ae14ced4190d0878c9c540073951d9a4c06a32f6f44d22a27c5456571c071ffb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-se/04-05.webp",
+      "sha256": "c00f96425d0ddd403c5cfca160ba1d08e4d24763a3b646715d5343e07bd7c56a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-se/05-06.webp",
+      "sha256": "4010eeff7d66aae602b4b7d5cfd3fed449aacebc2e018662322579dd478e12cb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-se/06-07.webp",
+      "sha256": "6a2b2e57a6db3c44467262f280420a2081662b08cd5fe21fe98ba5f292b49be7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-se/07-08.webp",
+      "sha256": "ff3ed92b0b6858bf6533bd0c2f66f11810760ed24517a252c88691f195595fc2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mia-row-se.json",
+      "sha256": "3efaea060582f1a3fcfaa37251fa8d8c21b01fe572819a80f376a844cba97f10"
+    },
+    {
+      "id": "sw-mia-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-sw/00-01.webp",
+      "sha256": "703bc586b4dfcd2dbf42edbb76b806184fe0ceb4a2179d3c0bba5abe42a61c8c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-sw/01-02.webp",
+      "sha256": "6573d30fd2ff710f4efbb1112805f10f8c63b30805a6a81e243b526ff3a29c53",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-sw/02-03.webp",
+      "sha256": "f6049b8e74215898fe496d9d392b1fe0284f04cf900faf8a000ab8ac196c0720",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-sw/03-04.webp",
+      "sha256": "36e0235978d4eb437c712fc221c29a3c6837924185e0e037ac7de92aa849582a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-sw/04-05.webp",
+      "sha256": "4025256b54d05d4691206908b6e8d5adbbb9f43e5ce186f9724b1a24dc1c55e1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-sw/05-06.webp",
+      "sha256": "a950a91d3407dd60c26bf1d2176a58f9b0663e98fa3997eaee570e0c51392b2b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-sw/06-07.webp",
+      "sha256": "9aaf5d0acd9c85774c7be85d9cc8f2d48d8a0fbfb7a0257b3f9b98b68457a3f2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-sw/07-08.webp",
+      "sha256": "e41d24ab40f4c83d8ab32fe8e6e17fb5bbf95a88a2e0d1955e872486c43aa47c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-sw",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mia-row-sw.json",
+      "sha256": "d4f3b0c7a34d264c44f17640082be18c642b5f13240711fde4a54853fdd0bd21"
+    },
+    {
+      "id": "sw-mia-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-w/00-01.webp",
+      "sha256": "bb4c64e3b13cc207ba4c15eb2af8e8f7e23664e2b53d8b02499dda9e20c3e0bb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-w/01-02.webp",
+      "sha256": "1d61174db96264b285c1acb4ddee5b326567734870477e31455a295e83aad03c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-w/02-03.webp",
+      "sha256": "255bd67a6dff3c69e490076433c5c4c616644a374bb7ec318c1dbf3b3acffc67",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-w/03-04.webp",
+      "sha256": "a0049daafa19003aa876ee2c65fec6ec198e9ef1dac27cfca527875b30b3db88",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-w/04-05.webp",
+      "sha256": "ccd177b2fc80111a726bbfc78127cc8e3ed6dc0833ced332aca881925d8432b5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-w/05-06.webp",
+      "sha256": "399692093fa367e1c37d55c0bd3ecb64dd6f56ab37130ee4317a985f55c112a3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-w/06-07.webp",
+      "sha256": "3020813c2a9e06ca0783eae19517e452061eaefac1879e4f4ce82bbaa0c1c844",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mia-row-w/07-08.webp",
+      "sha256": "af3d01b367f6e67a0b4f26e03a42d8c276650260ca296bf06e136304bd22ba7b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mia-row-w",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mia-row-w.json",
+      "sha256": "83d62bbbb4b0ed353677d966b3e598531d982ecd1a2999f3f0cb9103cef95475"
+    },
+    {
+      "id": "sw-mike-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-e/00-01.webp",
+      "sha256": "8ad07902679d31a3f2081b0c889f6146cace007944c8828e36d597f1c7cbc577",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-e/01-02.webp",
+      "sha256": "cd002a6dad08915ba13550e47b122f7ab4facfeeab3bd0169103bd9458531df7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-e/02-03.webp",
+      "sha256": "ad4602b2fe367f685532e3d25d318bf550d1a990324e480a0339d402e4c03d52",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-e/03-04.webp",
+      "sha256": "6d7f66e42baa80c0671a832be6d1c07cd06a697f684677768ac53ec22c218b90",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-e/04-05.webp",
+      "sha256": "20a1dded0b633686e130c47d3c2314c91b2f5d913c3d21742f6efdc115c1c1a7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-e/05-06.webp",
+      "sha256": "727cbc58610835a304e932f241e56e80b419b356eadcb770058d842c57826799",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-e/06-07.webp",
+      "sha256": "bd803d88ade82239e16947d7e8736c122bb64bad4ed0ba95c9a906c1e8c9ea5f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-e/07-08.webp",
+      "sha256": "e5573e4445f7c1ed3eb90a35d739b3b8a2b863bb881ab17bb44800886ddba5e5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-e",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mike-row-e.json",
+      "sha256": "5fb30e2828870e447e6c7cf8c010422e71c58be97f4fb12188300c7238cc2dbc"
+    },
+    {
+      "id": "sw-mike-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-n/00-01.webp",
+      "sha256": "db52b34b28122c165b297665635e2be8ec9790ec5fb9f061fb6e31a6f6456f81",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-n/01-02.webp",
+      "sha256": "2c99a2681c44718c921a592a432b1a4838cf71a3388227fd17a7c57b134d376e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-n/02-03.webp",
+      "sha256": "63873c85853431f0b24b93edeab6c48bc64d65690dba6114675f7dfa4c292468",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-n/03-04.webp",
+      "sha256": "a3fd72e679984f0cbe223e4831f0dc91a8c4fefbb059ef490e6d5f5b220da7ad",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-n/04-05.webp",
+      "sha256": "97c1ecb9273444bedcfa17c05fa5c9a05d033bc92170dc30878661bd126ef3ea",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-n/05-06.webp",
+      "sha256": "b7484977b16257d607ef6e65ed5e80b23fb3a5087ea82e04a16b44c7f444f129",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-n/06-07.webp",
+      "sha256": "df49873f83ef4ab15ecccddcbf7d57601d0743e9a1ef969d2cad9c7426c3a5c7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-n/07-08.webp",
+      "sha256": "107c49105c2d52ac466f3ddaee5932ebae999abe8392395c435b087672f32c99",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-n",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mike-row-n.json",
+      "sha256": "5009e3941171185fac1eb926bbc6d019797af114d81139c683fa8846a11c9220"
+    },
+    {
+      "id": "sw-mike-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-ne/00-01.webp",
+      "sha256": "f525136c9cc1a1d2e4f5951f5b3b9cd830f3da16819b953dbe9023d42622df8f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-ne/01-02.webp",
+      "sha256": "863cafc7fc3f008c8ddb8f816c4fd5898aa2a284ccd2e3557f6b06c96e083f53",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-ne/02-03.webp",
+      "sha256": "c35f2db4786b26171b432d5a60aa36a1b2bd0f37596848ef44baae8852669d39",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-ne/03-04.webp",
+      "sha256": "b949668552fd381e244b8f37954c08c8efeda47b5940a80f28165be10096febe",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-ne/04-05.webp",
+      "sha256": "b2b8be5a5aa533e6af310f6a44030f4934a8cc8f0dd9f64a20ba30baad9354fe",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-ne/05-06.webp",
+      "sha256": "6e8357cecd4061f0705f0b3a050f86c37c904245d3fed59a718f73892ad53e7f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-ne/06-07.webp",
+      "sha256": "f96082410871155854cb33e7b2857bdbb59307194888899a701608eec74e14fc",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-ne/07-08.webp",
+      "sha256": "18b5ccb2211f2408fd284f830f15b51cb16fcfaea0283d3b18aa29e6babb6c84",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-ne",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mike-row-ne.json",
+      "sha256": "bdf90eacc7e378cae06b980504b519741b305ac9b5346fba18f0ef2a0750d8f0"
+    },
+    {
+      "id": "sw-mike-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-nw/00-01.webp",
+      "sha256": "b63d4c764b9069ac5d761486794cbdf4d557fda6d7b7a9a7f710f221b6495977",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-nw/01-02.webp",
+      "sha256": "f4a7dc33e1323fb8796b8801d839ecc8efd1e8186ea51c8bd4a3d1e964fc52c7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-nw/02-03.webp",
+      "sha256": "a5462c7c711de1c829ea0800f9593e97a44095db3089e550df0b71ad3d0fc4f2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-nw/03-04.webp",
+      "sha256": "d6461ea1653c9f7a84871ab4bfc5027b05c804bb5839d90ea9b2c71b333bc761",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-nw/04-05.webp",
+      "sha256": "506bfe1ac49c5937667553a0d2a1f61649f1480149327c30d1319491c8f5796b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-nw/05-06.webp",
+      "sha256": "194ee1f5bb3fd7e71a25ad20408c59588f4bc3ea076a87d0dd85ff9f916bac66",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-nw/06-07.webp",
+      "sha256": "a49cb889fc7598d1e5e6651a0aa334b92546a56246e53aaec7df5b0f2bcf70e6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-nw/07-08.webp",
+      "sha256": "b86ead7b1f417eb82186187bd0c6651c0377d8cf3a6128b7971f14f0260e7e3d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-nw",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mike-row-nw.json",
+      "sha256": "6e16f4d56f820e18d7b7ac07f81a3ab11ca5c2601904883e48e0aacee35ba23d"
+    },
+    {
+      "id": "sw-mike-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-s/00-01.webp",
+      "sha256": "4ed45c44d77ab03e2e6a98d3300e31cf72b9ca4c0c3b7af4f4ecf296202f00c1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-s/01-02.webp",
+      "sha256": "72785e005232b0fcb267b3c4b2fdf6d85ebd376fa044070b8f5f09e35dabd3c1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-s/02-03.webp",
+      "sha256": "699036bcace7b6c667580dbdf6f2e1d1d742b0f1f285d2c56a6a39c7b0500f65",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-s/03-04.webp",
+      "sha256": "ae774bd9462c52cf21da163ca8db7320cb4481e26a961dbf6514e87472dd0659",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-s/04-05.webp",
+      "sha256": "31be47d9a0d67e156ac6771b5b51d9073fa7534b1e66b703d6496a9e4d836f1f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-s/05-06.webp",
+      "sha256": "9b353d0d2ddb287585e534848b42357d4d865dbdc00ee48f7ab2db718c233052",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-s/06-07.webp",
+      "sha256": "7eb0ee28c8f0af9b9708185bd48a91f6074298927c0eff1277db74c79f5fa9ed",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-s/07-08.webp",
+      "sha256": "35d11a4cf5a56672e4d6ea4fd5d6254a3c9acf7d06e2a9fc207d5f3d1e8e0ea3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-s",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mike-row-s.json",
+      "sha256": "5a1eb4c7c2d8588acda7d9053f85fd0ebb19a86ff1fe154498a76ad25a97ff6e"
+    },
+    {
+      "id": "sw-mike-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-se/00-01.webp",
+      "sha256": "3a0ecdaefe608545ceb815ab35af7fd297d6e1deb2e52f251a8c5068a44d5a52",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-se/01-02.webp",
+      "sha256": "c7b26d037cd0a1d7a1998ba995c0e7396232098fa5af723b6e70ede45b033bb8",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-se/02-03.webp",
+      "sha256": "fa71189f855ed9fde8fad671f50e56092eefc805d0ef4f96f0f78056eff2e273",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-se/03-04.webp",
+      "sha256": "f8dfb304de4d7e1f577d95cb2d1ba2f12bc10616e775295c5bd6cc001e0d88d2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-se/04-05.webp",
+      "sha256": "985bc3c453bc8d9acfc376e565a1a55018bf8bc6a7a6ce002dc9d85bbaa8e27e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-se/05-06.webp",
+      "sha256": "4d31f665d33b27d7fab279c0f4786df138db4333d9348c21e861c148fcd5bfd7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-se/06-07.webp",
+      "sha256": "e9a130f9e7f1c254031c1015626b34decccb91859fc575c79f960ee2b546d0a1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-se/07-08.webp",
+      "sha256": "f5049acc79b04942a7df9e898996106ac59d23a08985b24ceef8d1bbbfd5fd19",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mike-row-se.json",
+      "sha256": "407599ee496543bd7a524330b30d9d56df8a957f94692bad3d9c3fb0eafb4126"
+    },
+    {
+      "id": "sw-mike-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-sw/00-01.webp",
+      "sha256": "68af5bd5335ccacb2c3698c22edabd45e39e645701102f74f4a665738f442199",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-sw/01-02.webp",
+      "sha256": "b49559a27a6d75b9c0a0dbe2e6acd85601d01d0631191a42a81bcd019c993c67",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-sw/02-03.webp",
+      "sha256": "f2cb6a308b6224dd25f30239bf63e73958e334f8d44f3ff9ff4539a8a9b34cd4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-sw/03-04.webp",
+      "sha256": "c166ab72d936e7a8d3d8306dba395e2174ccc7905d3c021bc8354b435138dd4b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-sw/04-05.webp",
+      "sha256": "0e4aa8eeaf94be77ef6fc7f3310463904315ff0547593a5890027581cadea4ea",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-sw/05-06.webp",
+      "sha256": "d1894be688801494658fbb0b812105929b3ae56d0d3c139b0a7eb7f3fb0e6d28",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-sw/06-07.webp",
+      "sha256": "3712bbbf3a1fae8671b978167a00b4b588690f716c63b6cd155ea8ce2d2444fe",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-sw/07-08.webp",
+      "sha256": "9282517ce94665709e75cd236bcaf8a5ff25983ab0ae9ba4d05f950c8d625847",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-sw",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mike-row-sw.json",
+      "sha256": "6a3e0313342c52df034459f1d821ad45f1b6d2e35975c9453e0bac71b8341e17"
+    },
+    {
+      "id": "sw-mike-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-w/00-01.webp",
+      "sha256": "26c3faf8f9c457c6017c1694ae1daeb0dacf5985ba428f3f903876b53154f91d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-w/01-02.webp",
+      "sha256": "888edeafd27151c6ed989c4ca9b1eae646272cff59fa11efc6f9523406655d3e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-w/02-03.webp",
+      "sha256": "e85a6275c8b7b5b6e9dc1bdcc2ad504ae5c6db707281468c9fcdce544833619f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-w/03-04.webp",
+      "sha256": "d7a05f90a41dacc5359384772d74ba073eac84202db3853c47528c6ebb883313",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-w/04-05.webp",
+      "sha256": "1f7ca085e3c06ce65cfa1f17a27021c6e2f4795a4e83ccaa884997c2261d3910",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-w/05-06.webp",
+      "sha256": "95dd66db681b12637095aed0b5a90346d25a06dd1c34c5a7a2f12403b1383681",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-w/06-07.webp",
+      "sha256": "946a7eaa3f4da3e7b15365ef430987c1da97721428396f2d5e40308e565cb8a0",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mike-row-w/07-08.webp",
+      "sha256": "5fdead228ce14763af8ee65b1e4fc903950ff8fd6405f59cc997c3a809aeeab3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mike-row-w",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mike-row-w.json",
+      "sha256": "c59df964ab7ffd2e4786e55ddc754a6eb0d3f3a1133ba69d7b9056ce6f1103e1"
+    },
+    {
+      "id": "maria",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/maria.json",
+      "sha256": "f351e3931a93416611402542f5cc874c640a3a3437b459453ff9a6354329335f"
+    },
+    {
+      "id": "mia",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/mia.json",
+      "sha256": "80fa586a63401eeb62a52f9145c150e65d2d1a8fde85504356d2b5ca3ac435d0"
+    },
+    {
+      "id": "mike",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/mike.json",
+      "sha256": "e5baa47bd6d886a64241365b763b3946f2ab9b241e16c81497d3edb61d142a46"
+    }
+  ],
+  "review": null,
+  "scope": {
+    "name": "rowboat-sprites",
+    "ids": [
+      "maria",
+      "mia",
+      "mike",
+      "sw-mike-row-sw",
+      "sw-mike-row-s",
+      "sw-mike-row-se",
+      "sw-mike-row-e",
+      "sw-mike-row-ne",
+      "sw-mike-row-n",
+      "sw-mike-row-nw",
+      "sw-mike-row-w",
+      "sw-maria-row-w",
+      "sw-maria-row-sw",
+      "sw-maria-row-s",
+      "sw-maria-row-se",
+      "sw-maria-row-e",
+      "sw-maria-row-ne",
+      "sw-maria-row-n",
+      "sw-maria-row-nw",
+      "sw-mia-row-w",
+      "sw-mia-row-nw",
+      "sw-mia-row-n",
+      "sw-mia-row-ne",
+      "sw-mia-row-s",
+      "sw-mia-row-sw",
+      "sw-mia-row-e",
+      "sw-mia-row-se"
+    ]
+  }
+}

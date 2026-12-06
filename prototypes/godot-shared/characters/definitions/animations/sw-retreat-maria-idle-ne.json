@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-retreat-maria-idle-ne",
+  "character": "maria",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-small",
+  "action": "idle",
+  "direction": "ne",
+  "fps": 1,
+  "loop": true,
+  "referenceHeight": 418,
+  "pivot": [
+    0.531008,
+    0.986047
+  ],
+  "frames": [
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/maria-facings/04.png",
+      "pivot": [
+        0.531008,
+        0.986047
+      ]
+    }
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlays": true,
+    "equipment": false
+  },
+  "production": {
+    "method": "original project character reference; native extraction, alpha cleanup and ground registration",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/maria/idle-01.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/retreat-detail-v1/originals/maria-facings-1e0a82a17fde.png",
+    "originalSha256": "1e0a82a17fde957d58d77fc165e35deaf5c91bd11fcac6b4b74b97de8bc2b23f",
+    "preserveNativeResolution": true,
+    "visualAudit": [
+      "VA-01",
+      "VA-03",
+      "VA-07",
+      "VA-17"
+    ]
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "evidence": "output/retiro-sprites-20261204/index.html"
+  },
+  "poseKind": "hold"
+}

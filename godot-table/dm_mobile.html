@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="/dm-manifest.json">
+<title>Consola DM · Stormwreck</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;color:#f5ead5;background:#101a1c}
+main{max-width:760px;margin:auto;padding:16px} h1{font:700 1.75rem Georgia;margin:.2em 0}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit;background:#203135;color:#fff4dc;border:1px solid #6e807c;border-radius:6px;min-height:44px;padding:6px 10px;max-width:100%}
+button[aria-pressed=true]{border-color:#e4bd70;background:#453820}
+section{padding:12px;border:1px solid #394e52;border-radius:8px;margin:12px 0}
+h2{font-size:1.04rem;color:#e4bd70;margin:0 0 .6em}
+label{display:inline-flex;align-items:center;gap:8px;margin:4px 0}
+small,#status{color:#d7c19a} #status{min-height:1.5em}
+</style>
+<main>
+<h1>Consola DM</h1>
+<p id="status" role="status"></p>
+<nav aria-label="Paneles" id="tabs"></nav>
+<div id="body"></div>
+</main>
+<script>
+const body = document.querySelector('#body'), tabs = document.querySelector('#tabs'), status = document.querySelector('#status');
+const keyName = 'stormwreck.dm.key';
+const scanned = new URLSearchParams(location.hash.slice(1)).get('key');
+if (location.hash) history.replaceState(null, '', location.pathname);
+if (/^[a-f0-9]{48}$/.test(scanned || '')) sessionStorage.setItem(keyName, scanned);
+let key = sessionStorage.getItem(keyName), state, tab = 'Sonido', filter = 'map', busy = false;
+const categories = {map:'Mapa', all:'Todo', movement:'Pasos', combat:'Combate', magic:'Magia', creature:'Criaturas', object:'Objetos', scene:'Escena'};
+function node(tag, name, parent) {
+  const el = document.createElement(tag);
+  if (name) el.textContent = name;
+  parent?.append(el);
+  return el;
+}
+function button(parent, name, run) {
+  const el = node('button', name, parent);
+  el.onclick = run;
+  return el;
+}
+function card(name) {
+  const outer = node('section', '', body);
+  node('h2', name, outer);
+  const row = node('div', '', outer); row.className = 'row';
+  return row;
+}
+function select(parent, name, options, selected) {
+  const el = node('select', '', parent);
+  el.setAttribute('aria-label', name);
+  for (const [id,label] of options) {
+    const option = node('option', label, el); option.value = id;
+  }
+  if (selected !== undefined) el.value = selected;
+  return el;
+}
+function number(parent, label, value, min, max, step = 1) {
+  const wrapper = node('label', label, parent), el = node('input', '', wrapper);
+  Object.assign(el, {type:'number', value, min, max, step});
+  return el;
+}
+async function update(command) {
+  if (busy) return;
+  if (!key) { status.textContent = 'Escanea el QR privado desde Conexión y proyector.'; return; }
+  busy = true;
+  const headers = {Authorization: 'Bearer ' + key};
+  try {
+    if (command) {
+      const response = await fetch('/api/dm/command', {method:'POST', headers:{...headers,'Content-Type':'application/json'},
+        body: JSON.stringify(command), signal: AbortSignal.timeout(7000)});
+      if (response.status === 401 || response.status === 403) throw new Error('Clave caducada. Escanea el QR privado de nuevo.');
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || result.reason || 'Orden rechazada.');
+    }
+    const response = await fetch('/api/dm/state', {headers, cache:'no-store', signal: AbortSignal.timeout(7000)});
+    if (response.status === 401 || response.status === 403) throw new Error('Clave caducada. Escanea el QR privado de nuevo.');
+    if (!response.ok) throw new Error('Godot está preparando la mesa. Pulsa Actualizar.');
+    state = await response.json();
+    status.textContent = command ? 'Orden aplicada.' : 'Conectado';
+    render();
+  } catch(error) { status.textContent = error.message; }
+  finally { busy = false; }
+}
+const send = (action, id = '', value = null) => update({action, id, value, epoch:state.epoch});
+function choices(parent, action, list) {
+  for (const [id,label] of list) button(parent, label, () => send(action,id));
+}
+function audio() {
+  const a = state.audio, presets = card('Presets');
+  choices(presets,'audio_preset',a.catalog.presets.map(p => [p.id,p.label]));
+  button(presets,a.muted ? 'Activar audio' : 'Silenciar', () => send('audio_mute','',!a.muted));
+  for (const [id,label] of Object.entries({music:'Música de escena',ocean:'Oleaje',wind:'Viento',wood:'Madera',rain:'Lluvia'})) {
+    const row = card(label), channel = id === 'music' ? a.music : a.layers[id];
+    const tracks = (id === 'music' ? a.catalog.music : a.catalog.ambience).map(p=>[p.id,p.label]);
+    const track = select(row,'Pista',tracks,channel.asset_id);
+    const volume = number(row,'Volumen %',Math.round(channel.volume*100),0,100);
+    const loop = id === 'music' ? null : select(row,'Modo',[['loop','Bucle'],['repeat','Repeticiones']],channel.loop?'loop':'repeat');
+    const repeats = loop && number(row,'Veces',channel.repeats,1,12);
+    const rate = loop && number(row,'Velocidad',channel.rate,0.5,1.5,0.05);
+    function commit(playing) {
+      const patch = {playing, asset_id:track.value, volume:Number(volume.value)/100};
+      if (loop) Object.assign(patch,{loop:loop.value==='loop', repeats:Number(repeats.value), rate:Number(rate.value)});
+      send('audio_channel',id,patch);
+    }
+    button(row,'Aplicar',()=>commit(channel.playing));
+    button(row,channel.playing?'Pausar':'Reproducir',()=>commit(!channel.playing));
+  }
+  const effects = card('Biblioteca SFX');
+  const picker = select(effects,'Categoría',Object.entries(categories),filter);
+  picker.onchange=()=>{filter=picker.value;render()};
+  for(const sfx of a.catalog.sfx.filter(s=>filter==='all'||(filter==='map'?a.recommended_sfx.includes(s.id):s.category===filter))) {
+    button(effects,sfx.label,()=>send('sfx',sfx.id));
+    if(sfx.loopable) {
+      const running = a.sfx_loops[sfx.id]?.playing;
+      button(effects,(running?'Parar ':'Bucle ') + sfx.label,()=>send('sfx_loop',sfx.id,{playing:!running,loop:true}));
+    }
+  }
+}
+function climate() {
+  const travel = state.scene === 'travel';
+  const row = card('Clima · ' + (travel ? state.travel.weather : state.weather));
+  for(const [id,label] of [['clear','Despejado'],['rain','Lluvia'],['storm','Tormenta'],['fog','Niebla']])
+    button(row,label,()=> travel ? travelCmd('set_weather',id) : send('weather',id));
+  button(row,'Relámpago',()=>send('lightning'));
+  button(row,'Efectos suaves',()=>travel?travelCmd('set_reduced_effects',true):send('reduced','',true));
+  button(row,'Efectos normales',()=>travel?travelCmd('set_reduced_effects',false):send('reduced','',false));
+  if(travel || state.scene==='retiro') {
+    const tide=card('Marea');
+    for (const [id,label] of [['low','Baja'],['rising','Subiendo'],['high','Alta']])
+      button(tide,label,()=>travel?travelCmd('set_tide',id):send('tide',id));
+  }
+  const clock=card('Reloj');
+  button(clock,(travel ? !state.travel.paused : state.running)?'Pausar':'Reanudar',
+    ()=>travel?travelCmd('toggle_pause'):send('clock_run','',!state.running));
+  for(const [minutes,label] of [[10,'+10 min'],[60,'+1 h'],[480,'+8 h']])
+    button(clock,label,()=>travel?travelCmd('advance_minutes',minutes):send('clock_add','',minutes*60));
+  const time=node('input','',clock); time.type='time'; time.setAttribute('aria-label','Hora exacta');
+  const m=Math.floor(state.clock/60)%1440;
+  time.value=travel?state.travel.clock:[Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
+  button(clock,'Fijar hora',()=>{if(!time.value)return;const [h,min]=time.value.split(':').map(Number);travel?travelCmd('set_hour',h+min/60):send('clock_set','',h*60+min)});
+  if(!travel) choices(clock,'time',[['dawn','Amanecer'],['day','Día'],['dusk','Atardecer'],['night','Noche']]);
+  if(state.scene.startsWith('camp-')) choices(card('Campamento'),'camp',[['fire-toggle','Encender / apagar'],['tend-fire','Avivar'],['short-rest','Descanso corto'],['long-rest','Descanso largo']]);
+}
+const travelCmd = (action,value) => send('travel','',{action,value});
+function scene() {
+  const maps=card('Mapa activo · ' + state.scene);
+  const destination=select(maps,'Destino',state.maps.map(m=>[m.id,m.label]),state.scene);
+  button(maps,'Cambiar mapa',()=>send('map',destination.value));
+  const routes=card('Viaje 2D');
+  const route=select(routes,'Ruta',state.routes.map((r,index)=>[index,r.label]));
+  button(routes,'Iniciar ruta',()=>{
+    const selected=state.routes[Number(route.value)];
+    if(selected) send('route',selected.id,selected.dir);
+  });
+  if(state.scene==='travel') {
+    node('small',state.travel.route,routes);
+    for(const [action,label] of [['reverse','Invertir recorrido'],['skip_to_next_event','Siguiente evento'],['dm_regroup_all','Reagrupar'],['dm_stop_all','Detener grupo'],['complete_arrival','Completar llegada']])
+      button(routes,label,()=>travelCmd(action));
+    button(routes,'Marcha automática',()=>travelCmd('dm_set_auto_march_all',true));
+    const speed=select(routes,'Velocidad',[['0.5','0,5×'],['1','1×'],['2','2×'],['4','4×'],['8','8×']],'1');
+    button(routes,'Aplicar velocidad',()=>travelCmd('set_speed',Number(speed.value)));
+    const target=select(routes,'Enfoque',[['group','Grupo'],...Object.entries(state.party)]);
+    button(routes,'Enfocar cámara 2D',()=>travelCmd('dm_set_camera_focus',target.value));
+  }
+  const projection=card('Cámara y proyector');
+  button(projection,state.projector?'Cerrar proyector':'Abrir proyector',()=>send('projector','',!state.projector));
+  if (!state.ready) return;
+  choices(projection,'camera',[['left','Girar a izquierda'],['right','Girar a derecha'],['reset','Centrar cámara'],['overview','Vista general']]);
+  for(const on of [true,false]) {
+    button(projection,on?'Mostrar cuadrícula':'Ocultar cuadrícula',()=>send('grid','',on));
+    button(projection,on?'Compartir cámara':'Dejar de compartir',()=>send('camera','share',on));
+  }
+  if(state.zones.length) {
+    const zones=card('Zonas y traslado');
+    const zone=select(zones,'Zona',state.zones.map(z=>[z.id,z.title??z.label??z.id]));
+    button(zones,'Enfocar zona',()=>send('zone',zone.value));
+    button(zones,'Mover al grupo',()=>send('party_zone',zone.value));
+  }
+  if(state.doors.length) choices(card('Puertas'),'door',state.doors.map(d=>[d.id,(d.open?'Cerrar ':'Abrir ')+d.label]));
+  if(state.exits.length) {
+    const exits=card('Salidas');
+    for(const exit of state.exits) {
+      button(exits,'Ir a '+exit.label,()=>send('exit',exit.id));
+      button(exits,(exit.locked?'Desbloquear ':'Bloquear ')+exit.label,()=>send('exit_lock',exit.id));
+    }
+  }
+}
+function party() {
+  for(const actor of state.actors) {
+    const row=card(actor.name+' · PG '+actor.hp+'/'+actor.max);
+    const delta=number(row,'Cambio de PG',-1,-100,100);
+    button(row,'Aplicar PG',()=>send('hp',actor.id,Number(delta.value)));
+    button(row,'Antorcha',()=>send('torch',actor.id));
+    if(state.seats.includes(actor.id)) button(row,'Liberar asiento',()=>send('release',actor.id));
+    const initiative=number(row,'Iniciativa',10,-100,100);
+    button(row,'Registrar iniciativa',()=>send('initiative',actor.id,Number(initiative.value)));
+  }
+  if(state.ready) choices(card('Combate'),'combat',[['start','Preparar combate'],['next','Siguiente turno'],['end','Terminar']]);
+  const requests=card('Solicitudes');
+  if(state.roll?.actor) {
+    const roll=state.roll;
+    node('small',state.party[roll.actor]+' · '+(roll.kind==='interact'?'Interacción':'d'+roll.sides+' = '+roll.value),requests);
+    button(requests,'Aprobar',()=>send('roll',roll.id,true));
+    button(requests,'Descartar',()=>send('roll',roll.id,false));
+  }
+  for(const req of state.requests) {
+    node('small',String(req.action??req.id),requests);
+    button(requests,'Éxito',()=>send('request',req.id,true));
+    button(requests,'Fallo',()=>send('request',req.id,false));
+  }
+  if(state.enemies.length) {
+    const enemies=card('PNJ y amenazas');
+    for(const enemy of state.enemies) {
+      button(enemies,(enemy.revealed?'Ocultar ':'Revelar ')+enemy.name,()=>send('enemy_reveal',enemy.id));
+      button(enemies,'Enfocar '+enemy.name,()=>send('enemy_focus',enemy.id));
+    }
+  }
+  if(state.scene==='retiro') choices(card('Hitos del Retiro'),'retreat',[['dining','Reunión en el comedor'],['zombies','Reaparición de zombis'],['runara','Revelación de Runara']]);
+}
+function render() {
+  tabs.replaceChildren();
+  const panels={Sonido:audio,Clima:climate,Mesa:scene,Grupo:party};
+  for(const name of Object.keys(panels)) button(tabs,name,()=>{tab=name;render()}).setAttribute('aria-pressed',String(tab===name));
+  button(tabs,'Actualizar',()=>update());
+  body.replaceChildren();
+  if(state) panels[tab]();
+}
+render();
+void update();
+</script>
+</html>

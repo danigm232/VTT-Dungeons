@@ -444,13 +444,20 @@ func _wheel_payload(ui: Node, actor_id: String, sheet: Dictionary) -> Dictionary
 		"items": by_cat,
 	}
 
+static func _capitalize_label(raw: String, fallback: String = "") -> String:
+	var clean := raw.strip_edges()
+	if clean.is_empty():
+		return fallback
+	return clean.left(1).to_upper() + clean.substr(1)
+
 func _inventory_payload(ui: Node, actor_id: String) -> Dictionary:
 	var bridge = ui.get("inventory_bridge")
 	if not bridge:
 		return {"items": [], "gold": 0, "held_key": "", "held_name": ""}
 	var stock: Dictionary = bridge.items_for_actor(actor_id)
 	var held_key := str(bridge.held.get(actor_id, ""))
-	var held_name := str(stock.get(held_key, {}).get("name", "")) if not held_key.is_empty() else ""
+	var held_raw := str(stock.get(held_key, {}).get("name", "")) if not held_key.is_empty() else ""
+	var held_name := _capitalize_label(held_raw) if not held_raw.is_empty() else ""
 	var items_out: Array = []
 	for k in stock.keys():
 		var item: Dictionary = stock[k]
@@ -461,8 +468,7 @@ func _inventory_payload(ui: Node, actor_id: String) -> Dictionary:
 		var is_torch := icon_id == "torch"
 		var tok := _actor_token(ui, actor_id)
 		var is_held: bool = bool(tok.get("is_torch_lit")) if (is_torch and is_instance_valid(tok)) else (held_key == k)
-		var raw_name := str(item.get("name", k)).strip_edges()
-		var disp_name: String = (raw_name.left(1).to_upper() + raw_name.substr(1)) if not raw_name.is_empty() else str(k)
+		var disp_name := _capitalize_label(str(item.get("name", k)), str(k))
 		items_out.append({
 			"key": k,
 			"name": disp_name,
@@ -686,6 +692,7 @@ func _travel_actor_state(table: Node, actor_id: String, recent_rolls: Array) -> 
 		},
 		"states": [
 			{"id": "travel_slot", "label": String(my_st.get("slot_label", member.get("slot_label", "Grupo"))), "tone": "gold"},
+			{"id": "travel_motion", "label": "Navegando" if String(safe_travel.get("transport", "")) == "boat" else ("Auto" if bool(my_st.get("auto_march", false)) else ("Manual" if bool(my_st.get("moving", false)) else "Detenido")), "tone": "neutral"},
 		],
 		"vision": {"mode": "night" if is_dark else "day", "is_dark": is_dark, "darkvision_m": dv_m, "torch_lit": torch_lit, "label": vis_lbl},
 		"jump": {},

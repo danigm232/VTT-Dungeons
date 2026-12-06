@@ -176,7 +176,8 @@ if not errors:
         canvas = Image.new('RGBA', (width, height))
         canvas.paste(im, (half_width - horizontal_pivots[index] - crop_left, y))
         path = target / f'{index + 1:02}.{args.format}'
-        if is_pose_grid or carrying or definition['action'] == 'walk' and definition['direction'] in ('n', 's'):
+        if (definition['production'].get('tightCanvas', False) or is_pose_grid or carrying
+                or definition['action'] == 'walk' and definition['direction'] in ('n', 's')):
             # Strip unused gutters at native resolution while retaining the
             # authored scale and registration of the body.
             used = canvas.getbbox()

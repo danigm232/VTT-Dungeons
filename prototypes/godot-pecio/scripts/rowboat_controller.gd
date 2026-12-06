@@ -5,14 +5,11 @@ extends "res://scripts/buoyant_boat.gd"
 # Abordaje contextual [T] para 1–4 jugadores, conducción WASD y 2 remos sincronizados en chumaceras.
 
 const WreckStructure = preload("res://scripts/wreck_structure.gd")
+const Model = preload("res://scripts/rowboat_model.gd")
+const Motion = preload("res://scripts/rowboat_motion.gd")
+const Prefs = preload("res://player/player_preferences.gd")
 
-const MAX_SEATS: int = 4
-const SEAT_OFFSETS: Array[Vector3] = [
-	Vector3(-1.32, 0.42, -0.34),
-	Vector3(-0.45, 0.42, 0.36),
-	Vector3(0.45, 0.42, -0.34),
-	Vector3(1.12, 0.42, 0.22),
-]
+const MAX_SEATS := 4
 
 @export var row_speed: float = 4.6
 @export var sprint_row_speed: float = 6.6
@@ -34,16 +31,19 @@ var row_phase: float = 0.0
 var ship_vessel: Node3D = null
 var _was_prompt_active: bool = false
 var _last_prompt_key: String = ""
-
-var _oar_port_rest: Vector3 = Vector3(10.0, 188.0, 0.0)
-var _oar_stbd_rest: Vector3 = Vector3(10.0, -8.0, 0.0)
+var _seat_riders: Array[Node3D] = [null, null, null, null]
+var _boarding: Dictionary = {}
+var _row_strength := 0.0
+var _oar_port_rest := Vector3.ZERO
+var _oar_stbd_rest := Vector3.ZERO
 
 func _ready() -> void:
 	super._ready()
+	set_meta("rowboat_id", Model.ID)
 	if oar_port:
-		_oar_port_rest = oar_port.rotation_degrees
+		_oar_port_rest = oar_port.rotation
 	if oar_stbd:
-		_oar_stbd_rest = oar_stbd.rotation_degrees
+		_oar_stbd_rest = oar_stbd.rotation
 	_setup_boarding_trigger()
 
 func _setup_boarding_trigger() -> void:
@@ -72,7 +72,7 @@ func _on_body_exited(body: Node) -> void:
 
 func _find_active_nearby_player() -> Node3D:
 	for candidate in nearby_players:
-		if is_instance_valid(candidate) and candidate.get("is_active_player"):
+		if is_instance_valid(candidate) and candidate.get("is_active_player") and not candidate.get("is_defeated") and not candidate.get("is_transitioning"):
 			return candidate
 	return null
 
@@ -85,6 +85,8 @@ func _find_active_rider() -> Node3D:
 func _desired_prompt_text() -> String:
 	var active_rider := _find_active_rider()
 	if active_rider and active_rider.get("is_active_player"):
+		if _boarding.has(_seat_riders.find(active_rider)):
+			return "Embarcando…"
 		return "[T] Bajar del Bote (%d/%d) · WASD remar" % [riders.size(), MAX_SEATS]
 	var candidate := _find_active_nearby_player()
 	if candidate and riders.size() < MAX_SEATS:
@@ -154,7 +156,8 @@ func interact() -> void:
 func _toggle_boarding() -> bool:
 	var active_rider := _find_active_rider()
 	if active_rider and active_rider.get("is_active_player"):
-		disembark(active_rider)
+		if not _boarding.has(_seat_riders.find(active_rider)):
+			disembark(active_rider)
 		return true
 	var candidate := _find_active_nearby_player()
 	if candidate and riders.size() < MAX_SEATS:
@@ -165,10 +168,11 @@ func _toggle_boarding() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() and not event.ctrl_pressed and not event.alt_pressed:
 		var kev := event as InputEventKey
-		if kev.keycode == KEY_T:
+		if not kev.meta_pressed and not Prefs.is_capturing_key() and Prefs.matches_key("interact", kev.keycode):
 			var active_rider := _find_active_rider()
 			if active_rider and active_rider.get("is_active_player"):
-				disembark(active_rider)
+				if not _boarding.has(_seat_riders.find(active_rider)):
+					disembark(active_rider)
 				get_viewport().set_input_as_handled()
 				return
 			var candidate := _find_active_nearby_player()
@@ -177,19 +181,25 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 
 func board(tok: Node3D) -> void:
-	if not tok or riders.size() >= MAX_SEATS or riders.has(tok):
+	if not is_instance_valid(tok) or not tok.has_method("enter_boat") or tok.get("in_boat") or tok.get("is_defeated"):
 		return
+	var seat_idx := _seat_riders.find(null)
+	if seat_idx < 0:
+		return
+	var from_water := bool(tok.get("in_water")) or tok.global_position.y < global_position.y - 0.20
+	var plan := Motion.make_boarding(self, tok, Model.SEATS[seat_idx], from_water)
+	plan["elapsed"] = 0.0
+	_boarding[seat_idx] = plan
+	_seat_riders[seat_idx] = tok
+	tok.set_meta(Motion.POSE_META, Motion.boarding_pose(self, plan, 0.0))
 	riders.append(tok)
 	is_occupied = true
 	rider = _find_active_rider()
 	if deck_collider:
-		deck_collider.disabled = true
+		deck_collider.set_deferred("disabled", true)
 	if painter_rope:
 		painter_rope.visible = false
-	var seat_idx := mini(riders.size() - 1, SEAT_OFFSETS.size() - 1)
-	tok.global_position = to_global(SEAT_OFFSETS[seat_idx])
-	if tok.has_method("enter_boat"):
-		tok.enter_boat(self)
+	tok.enter_boat(self)
 	var inv := get_tree().root.find_child("InventoryManager", true, false)
 	if inv:
 		inv.show_notification("🚣 Bote (%d/%d): WASD remar · [T] bajar" % [riders.size(), MAX_SEATS])
@@ -201,11 +211,14 @@ func disembark(tok: Node3D = null) -> void:
 	var target: Node3D = tok if tok != null else _find_active_rider()
 	if not target or not riders.has(target):
 		return
+	var seat_idx := _seat_riders.find(target)
+	_boarding.erase(seat_idx)
+	_seat_riders[seat_idx] = null
 	riders.erase(target)
 	is_occupied = not riders.is_empty()
 	rider = _find_active_rider()
 	if deck_collider and not is_occupied:
-		deck_collider.disabled = false
+		deck_collider.set_deferred("disabled", false)
 	var exit_world := to_global(Vector3(0.0, 0.55, -2.35))
 	if ship_vessel:
 		var loc := ship_vessel.to_local(exit_world)
@@ -230,6 +243,10 @@ func _process(delta: float) -> void:
 	for i in range(riders.size() - 1, -1, -1):
 		if not is_instance_valid(riders[i]):
 			riders.remove_at(i)
+	for slot in range(MAX_SEATS):
+		if not is_instance_valid(_seat_riders[slot]):
+			_seat_riders[slot] = null
+			_boarding.erase(slot)
 	is_occupied = not riders.is_empty()
 	rider = _find_active_rider()
 	_sync_boarding_state(false)
@@ -237,19 +254,26 @@ func _process(delta: float) -> void:
 	var row_input := Vector2.ZERO
 	var rowing_fast := false
 	var active_pilot := _find_active_rider()
-	if active_pilot and active_pilot.get("is_active_player"):
-		if Input.is_action_pressed("ui_right") or Input.is_key_pressed(KEY_D):
+	if active_pilot and active_pilot.get("is_active_player") and _boarding.is_empty() and not Prefs.is_capturing_key():
+		row_input = active_pilot.get("input_override")
+		if Input.is_action_pressed("ui_right") or Prefs.is_held("move_right"):
 			row_input.x += 1.0
-		if Input.is_action_pressed("ui_left") or Input.is_key_pressed(KEY_A):
+		if Input.is_action_pressed("ui_left") or Prefs.is_held("move_left"):
 			row_input.x -= 1.0
-		if Input.is_action_pressed("ui_down") or Input.is_key_pressed(KEY_S):
+		if Input.is_action_pressed("ui_down") or Prefs.is_held("move_down"):
 			row_input.y += 1.0
-		if Input.is_action_pressed("ui_up") or Input.is_key_pressed(KEY_W):
+		if Input.is_action_pressed("ui_up") or Prefs.is_held("move_up"):
 			row_input.y -= 1.0
 		rowing_fast = Input.is_key_pressed(KEY_SHIFT)
 		row_input = row_input.normalized()
 
 	var is_moving := row_input.length_squared() > 0.04
+	if is_moving and _seat_riders[0] == null:
+		var previous_slot := _seat_riders.find(active_pilot)
+		_seat_riders[previous_slot] = null
+		_seat_riders[0] = active_pilot
+		_boarding[0] = {"start": to_local(active_pilot.global_position), "seat": Model.SEATS[0], "reseat": true, "duration": 0.35, "elapsed": 0.0}
+		is_moving = false
 	if is_moving:
 		var move_dir := Vector3(row_input.x, 0.0, row_input.y)
 		var cam := get_viewport().get_camera_3d()
@@ -271,27 +295,27 @@ func _process(delta: float) -> void:
 		rotation.y = initial_rot_y
 
 		row_phase += delta * (7.8 if rowing_fast else 5.4)
-		var stroke := cos(row_phase)
-		var dip := sin(row_phase)
-		if oar_port:
-			oar_port.rotation_degrees = _oar_port_rest + Vector3(dip * 12.0, stroke * 26.0, 0.0)
-		if oar_stbd:
-			oar_stbd.rotation_degrees = _oar_stbd_rest + Vector3(dip * 12.0, -stroke * 26.0, 0.0)
-	else:
-		if oar_port:
-			oar_port.rotation_degrees = oar_port.rotation_degrees.lerp(_oar_port_rest, clampf(delta * 5.0, 0.0, 1.0))
-		if oar_stbd:
-			oar_stbd.rotation_degrees = oar_stbd.rotation_degrees.lerp(_oar_stbd_rest, clampf(delta * 5.0, 0.0, 1.0))
+	_row_strength = move_toward(_row_strength, 1.0 if is_moving else 0.0, delta * 5.0)
+	Motion.apply_oar_stroke(oar_port, _oar_port_rest, -1.0, row_phase, _row_strength)
+	Motion.apply_oar_stroke(oar_stbd, _oar_stbd_rest, 1.0, row_phase, _row_strength)
 
 	super._process(delta)
 
-	var fwd := Vector3(cos(-initial_rot_y), 0.0, sin(-initial_rot_y))
-	for i in range(riders.size()):
-		var passenger := riders[i]
-		var seat_idx := mini(i, SEAT_OFFSETS.size() - 1)
-		passenger.global_position = to_global(SEAT_OFFSETS[seat_idx])
-		if passenger.has_method("sync_boat_heading"):
-			passenger.sync_boat_heading(Vector2(fwd.x, fwd.z))
+	for slot in range(MAX_SEATS):
+		var passenger := _seat_riders[slot]
+		if passenger == null:
+			continue
+		var pose: Dictionary
+		if _boarding.has(slot):
+			var plan: Dictionary = _boarding[slot]
+			plan.elapsed += delta
+			pose = Motion.boarding_pose(self, plan, minf(1.0, plan.elapsed / plan.duration))
+			if plan.elapsed >= plan.duration:
+				_boarding.erase(slot)
+		else:
+			pose = Motion.seated_pose(self, Model.SEATS[slot], row_phase, _row_strength if slot == 0 else 0.0)
+		passenger.global_position = pose.position
+		passenger.set_meta(Motion.POSE_META, pose)
 
 func _resolve_sea_bounds_and_hull(cur_pos: Vector3, next_pos: Vector3) -> Vector3:
 	var out := next_pos

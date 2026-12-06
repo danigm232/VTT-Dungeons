@@ -103,6 +103,16 @@ No se ha copiado código de RPGJS, VeilCast, Open-VTT, MiniVTT ni RPGAtlas. Kenn
 
 ## Originales aportados y revisión pendiente
 
+El 03/12/2026 se generaron con ImageGen cuatro láminas de transformación de Runara y un estudio anatómico intermedio a partir de sus dos ilustraciones del proyecto. El recorte RGBA conserva el tamaño nativo de cada dibujo. Arte derivado para la mesa Dungeons, sin licencia abierta asignada. [Originales, referencias y procesamiento](campaigns/stormwreck-isle/public/art/characters/runara-transformation-v1/provenance.json).
+
+El 04/12/2026 se generaron con ImageGen dos láminas de despegue a partir del sprite dracónico original de Runara. Los recortes se conservan como PNG RGBA a tamaño nativo. Arte derivado para la mesa Dungeons, sin licencia abierta asignada. [Originales, prompts y hashes](campaigns/stormwreck-isle/public/art/characters/runara-takeoff-v1/provenance.json).
+
+El 04/12/2026 se generaron con ImageGen cinco láminas de vuelo sostenido de Runara a partir del reposo dracónico y la última pose del despegue. El recorte RGBA conserva la resolución nativa. Arte derivado para la mesa Dungeons, sin licencia abierta asignada. [Originales, prompts y hashes](campaigns/stormwreck-isle/public/art/characters/runara-flight-v1/provenance.json).
+
+El 03/12/2026 se generaron tres láminas de la marcha de Runara con ImageGen integrada a partir de la ilustración del personaje que ya usa el proyecto. El Taller reutiliza tres vistas bilaterales y el recorte de Stormwreck genera WebP sin pérdida. Arte derivado para la mesa Dungeons, sin licencia abierta asignada. [Procedencia y definiciones](docs/evidence/STORMWRECK_RUNARA_WALK_20261203.md#marcha-en-ocho-rumbos).
+
+El 02/12/2026 se recuperaron de Google Drive 16 láminas de remo aportadas por el usuario para Mike y Trinity. Se reutilizó su lámina oeste de Mía. Las otras siete orientaciones de Mía y la corrección noroeste de Mike se obtuvieron con ImageGen a partir de sus poses oficiales del proyecto. Los originales se conservan en el directorio de trabajo de la auditoría. El [manifiesto de remo](campaigns/stormwreck-isle/public/art/characters/rowing-v1/SOURCE_MANIFEST.json) registra referencias, transformación y hashes. Arte derivado para la mesa de Dungeons, sin licencia abierta asignada.
+
 El 20/10/2026 se generaron con `imagegen` integrada dos albedos originales para el Espejo, sin imágenes de entrada: `campaigns/one-shot/public/art/materials/mirror/glacial-{slate,floor}-v1.png`. Prompts exactos y trazabilidad en [materiales del Espejo](campaigns/one-shot/public/art/materials/mirror/README.md). No son arte oficial ni recursos declarados CC0; no contienen capturas de Octopath ni de la referencia del usuario.
 
 El 13/10/2026 se generaron con ImageGen integrada siete PNG de D8 V52: fondo costero de isla plana, cuatro vistas de tres parroquianos bebiendo, oración de los dos personajes y Margaret sujetando una cuerda. Destinos en `campaigns/one-shot/public/art/v52/`; referencias, prompts de trabajo, originales y límites de aceptación en `docs/evidence/D8_V52_ASSET_PROMPTS.md` y `docs/evidence/D8_V52_CORRECTIONS_20261013.md`. Son derivados para la mesa privada, no arte oficial ni recursos declarados CC0. La generación no certifica derechos de redistribución de las referencias.

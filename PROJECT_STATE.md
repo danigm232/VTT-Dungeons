@@ -55,6 +55,61 @@ Implementada en la rama `feat/travel-2d-v2` (worktree `tmp/travel-2d-v2`) la pri
 - **Motor reutilizable + 4 rutas bidireccionales (`P1`, `P2`, `P3`, `R1`):** núcleo separado en `core/` (progreso real 30:1 sin volteo especular en retorno, mareas canónicas de 6 h y escape `P2→P1`, bote singleton `retiro_rowboat_01`, reglas D&D 5e 2014 con ritmos/marcha forzada/visión en oscuridad/dados digitales o físicos, 9 capas `Parallax2D`, 6 shaders `canvas_item`, 36 PNG propios + `SOURCE_MANIFEST.json`, sprites reales del repositorio para Mía/Mike/Trinity y criaturas, audio ambiental con carga directa de disco, HUD limpio para proyector y panel DM en `CanvasLayer 25` + endpoints LAN `/api/travel/state` y `/api/travel/dm`) más configuración de campaña en `campaigns/stormwreck/` (incluyendo stubs configurables de Entrega 2 `O1/O2/O3/G1`, 3 encuentros oficiales pp. 14–15, 18 eventos propios y los 8 estados persistentes del Pecio con entradas `C1`/`C9`).
 - **Pruebas y rendimiento tras los últimos cambios:** `test_travel_suite.gd` (`T01–T40`) **`40 PASSED, 0 FAILED`**, puente unificado DM/Proyector/LAN `verify_table_travel.gd` **`checks=19 failures=0`** (incluyendo selector `F6`, HUD DM 3D `VIAJES 2D` y cambio en vivo `switch_route` en `Tab`), `--table-lan-smoke` **`10/10`**, `test_table.gd` completo **`32/32`** (previo al ajuste de selectores DM/LAN), `test_map_exits` **`128/128`**, `test_retreat_layout` **`152/152`**, `test_camps_layout` **`297/297`**, `test_vtt_interfaces` **`59/59`**. En `Forward+` (`1920×1080` sobre `GeForce MX350`): **`60.2 FPS`** media (**`55.0 FPS`** p1), **`16.62 ms`** frame time (**`18.2 ms`** p99), **`47.4`** draw calls y **`93.6 MB`** RAM estática. Visor QA en `output/travel-2d-v2/index.html` y ficha completa en [`docs/evidence/TRAVEL_2D_V2_20261201.md`](docs/evidence/TRAVEL_2D_V2_20261201.md). Aceptación artística final del usuario y pruebas físicas reales en mesa quedan separadas y pendientes.
 
+## Inmersión del remo en Viajes 2D — 2026-12-04
+
+La pala entra en el agua, pierde contraste bajo la superficie y reacciona con ondas, espuma y gotas en las distintas partes de la palada. [Comparativas de P3 y R1](docs/evidence/STORMWRECK_ROWBOAT_OAR_WATER_20261204.md).
+
+## Agarre y apoyo en la barca de Viajes 2D — 2026-12-04
+
+Mía, Mike y Trinity apoyan el cuerpo sobre la bancada al remar y al descansar. El remo activo sigue la mano dibujada en las 48 fases de ida y vuelta. El remo de reserva se estiba dentro del casco. [Comparativas y seis ciclos](docs/evidence/STORMWRECK_ROWBOAT_GRIP_20261204.md).
+
+## Consola DM remota de Stormwreck — 2026-12-04
+
+La mesa unificada incorpora un QR privado y revocable para el DM en **Conexión y proyector**. El mando concentra sonido, clima y reloj, mapas y Viajes 2D, proyección, grupo, solicitudes y combate. Comparte el mezclador de escritorio en Retiro, Pecio y Campamentos. La compilación de revisión está en `runtime/godot-table-dm-review`. La promoción al lanzador habitual queda pendiente del ensayo con móvil, audio y proyector físicos. [Implementación y pruebas](docs/evidence/GODOT_UNIFIED_TABLE_20261128.md#consola-dm-remota-y-mezcla-de-audio--2026-12-04).
+
+## Contacto y composición de la barca de Viajes 2D — 2026-12-04
+
+P3 y R1 separan el tramo interior y exterior de cada remo por el tolete, dejan espacio entre la tripulación y sitúan la pala, la estela y el reflejo en la línea de agua. El farol se sujeta a la borda de proa con abrazaderas y cuelga hacia fuera. [Auditoría y comparativa](docs/evidence/STORMWRECK_ROWBOAT_CONTACT_20261204.md).
+
+## Corrección de sprites del Retiro — 2026-12-04
+
+Mike conserva su aspecto al caminar en ocho rumbos, Trinity tiene un reposo con las manos libres y los tres marineros de la playa estrenan poses de pie, derribo y caída. Candidata revisada en Godot Forward+ y en el Taller. [Auditoría y comparativas](docs/evidence/STORMWRECK_RETREAT_SPRITE_DETAIL_20261204.md).
+
+## Farol colgante en Viajes 2D — 2026-12-04
+
+P3 y R1 comparten un farol suspendido de un poste en proa. La cadena acompaña el oleaje, y la luz se concentra en la madera cercana y se refleja en el agua. [Auditoría y comparativa](docs/evidence/STORMWRECK_ROWBOAT_LANTERN_20261204.md).
+
+## Barca de Viajes 2D — 2026-12-04
+
+P3 y R1 comparten la escala del casco de 4,60 m para los tres pasajeros, la borda delantera oculta piernas y bancadas según profundidad, y las manos mueven el remo en 48 poses de boga registradas. El reflejo y las gotas se anclan a la línea de flotación. [Auditoría y comparativas](docs/evidence/STORMWRECK_ROWBOAT_TRAVEL_20261204.md).
+
+## Vuelo sostenido de Runara — 2026-12-04
+
+El despegue enlaza con un bucle de ocho poses en cada uno de los ocho rumbos de cámara. Son cinco vistas dibujadas y tres reflejos. El rumbo de cámara conserva la fase de aleteo, el anclaje corporal y la resolución nativa. [Alcance y procedencia](docs/evidence/STORMWRECK_RUNARA_FLIGHT_20261204.md).
+
+## Despegue de Runara — 2026-12-04
+
+Secuencia sureste de 13 poses con dos ráfagas vinculadas al suelo y proporcionales a la envergadura. La acción está en **DM → Mesa → Rutinas del Retiro**. [Alcance y procedencia](docs/evidence/STORMWRECK_RUNARA_TAKEOFF_20261204.md).
+
+## Transformación de Runara — 2026-12-03
+
+Runara cambia de humana a dragón y vuelve mediante dos secuencias anatómicas de 14 poses con efectos de bronce. El DM dispone de ambas acciones en **Mesa → Rutinas del Retiro**. La forma dracónica queda en reposo y las rutinas vuelven al recuperar la forma humana. Validado en Godot Forward+ en el Retiro. [Evidencia](docs/evidence/STORMWRECK_RUNARA_TRANSFORMATION_20261203.md).
+
+## Marcha de Runara dragona — 2026-12-03
+
+Ocho rumbos de marcha de ocho fases en el Taller del Retiro. Tres láminas nuevas y tres vistas reflejadas completan las dos anteriores. Godot Forward+ conserva los píxeles de los WebP y la fase del paso al girar. La candidata queda pendiente de revisión en partida. [Producción y pruebas](docs/evidence/STORMWRECK_RUNARA_WALK_20261203.md).
+
+## Barca de Stormwreck — 2026-12-02
+
+El Retiro, Pecio y las escalas costeras comparten casco y plazas de la barca. El embarque distingue agua y superficie seca. En Pecio la tripulación conserva las plazas al navegar y el remero se sincroniza con los dos remos. La rama `feat/travel-2d-v3` conecta el embarque con P3 y R1 y aplica los puntos de apoyo del asiento al vehículo 2D. [Auditoría y pruebas](docs/evidence/STORMWRECK_ROWBOAT_20261202.md).
+
+## Auditoría y mejora visual de Interfaz DM y Configuración del Jugador (Godot) — 2026-12-01
+
+Rediseño y auditoría visual completa de todas las ventanas, cajones, popovers y diálogos del **DM** y de **Configuración + modales de control del Jugador** en `prototypes/godot-shared/{dm_style,player}/`, sincronizado en **Pecio**, **Retiro del Dragón** y **Campamentos** conservando las funciones específicas de cada campaña y sin tocar mapas, sprites ni `combat/`:
+- **DM (todas las vistas y 3 paletas):** `Obsidiana y latón`, `Crónica de pergamino` (con textura `vellum.jpg` real) y `Atlas astral`; 42 iconos SVG unificados; capas separadas `_DmBackdrop` (fondo + banda de cabecera) y `_DmEngraving` (filigrana hueca de 16 px a `z_index = 0`, eliminando solapamientos con títulos y filtraciones sobre cajones/popovers); cabecera despejada sin colisionar con `RoleSwitcher`; raíl lateral de 86 px (`Conexión` legible); los 3 héroes visibles completos en `Jugadores`; scroll acotado (`62 px`) + barra de PG y busto centrado en `PNJ`; altura dinámica en `Cámara`; tarjetas por sección en los 5 cajones (`Mesa`, `Clima`, `Sonido`, `Conexión`, `Ajustes`) y diálogo `Aspecto de los estados`.
+- **Jugador (Configuración y modales):** nuevo `player_ui_style.gd` con `CrimsonPro`, marcos grabados con cabecera diferenciada, toggles píldora SVG, sliders con pomo romboidal dorado, `OptionButton`/popup temados, `ColorPickerButton`, `SpinBox` centrado, buscador + `keycaps` 3D en `Mapeo de Teclas`, seguimiento activo + guía de 8 atajos en `Cámara`, y cohesión visual en `Elige tu aventurero`, `Puntos de golpe` y `Menú de identidad`.
+- **Verificación tras la última edición:** `test_dm_style.gd` **63/0** en Pecio, Retiro y Campamentos (**189/189 PASS**), `test_player_preferences.gd` **134/0**, `test_vtt_interfaces.gd` **62/0**, `test_player_integration.gd` **23/0** en Pecio, **92/0** en Retiro y **115/0** en Campamentos (corregido el 04/12/2026 tras actualizar la aserción de categorías principales para incluir `Exploración`), `test_combat_integration.gd` **36/0** en Pecio y Retiro, `test_backpack.gd` **159/0** en Pecio y **163/0** en Retiro (normalizada la mayúscula inicial visible en `inventory_bridge.gd`, `mobile_bridge.gd` y `mobile.html`, verificado también en `runtime/godot-table` con `test_table.gd` **15/0**), 0 errores de script y 22 pares `Antes/Después` revisados en Godot 4.7.2 Forward+. [Informe interactivo (22 pares + SHA-256)](output/dm-player-ui-audit-20261201/index.html). Aceptación estética del usuario y prueba física en dispositivos pendientes.
+
 ## Unificación de instrucciones y coordinación multi-IA V1 — 2026-12-01
 
 Consolidación en GitHub del sistema compartido de gobernanza entre Antigravity, Codex, ChatGPT y otras IA (sin modificar código de juego, mapas, sprites ni worktrees paralelos):

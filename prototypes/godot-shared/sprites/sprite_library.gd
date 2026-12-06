@@ -3,6 +3,12 @@ extends RefCounted
 const MINIMUM_MOVEMENT_FRAMES := 8
 const DIRECTIONS := ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
 const ACTIONS := ["run", "stealth", "climb", "swim", "crawl", "jump", "attack", "spell"]
+# Pixels per unit of standing height, measured against the matching idle
+# view. Each row keeps a single scale so the stride retains its posture.
+const WALK_REFERENCE_HEIGHTS := {
+	"cleric-walk": [139.5, 135.4, 137.0, 133.2, 141.6, 133.0, 137.0, 134.9],
+	"wizard-walk": [149.3, 147.2, 145.5, 142.8, 147.1, 144.0, 145.0, 144.1],
+}
 static var _data: Dictionary = {}
 static var _textures: Dictionary = {}
 static var _prewarmed_images: Dictionary = {}
@@ -65,14 +71,19 @@ static func _row(atlas_id: String, row: int, fps: float, loop: bool) -> Dictiona
 			_prewarmed_images.erase(atlas_id)
 		_textures[atlas_id] = ImageTexture.create_from_image(image)
 	var frames: Array = []
+	var authored_height := float(spec.reference_height)
+	var row_heights: Array = WALK_REFERENCE_HEIGHTS.get(atlas_id, [])
+	var reference_height := authored_height if row_heights.is_empty() else float(row_heights[row])
+	var scale_adjustment := authored_height / reference_height
 	for entry in spec.frames.slice(row * 8, row * 8 + 8):
 		var texture := AtlasTexture.new()
 		texture.atlas = _textures[atlas_id]
 		texture.region = Rect2(entry.x, entry.y, entry.width, entry.height)
 		texture.filter_clip = true
 		var bounds: Array=entry.get("source_bounds",[0,0,entry.width,entry.height])
-		var silhouette:=Vector2(float(bounds[2]),float(bounds[3]))/float(spec.reference_height)
-		frames.append({"tex": texture, "height_scale": entry.height_scale, "flip_h": false, "floor_offset": -6.0 / entry.height, "silhouette_size":silhouette})
+		var silhouette:=Vector2(float(bounds[2]),float(bounds[3])) / reference_height
+		var height_scale := float(entry.height_scale) * scale_adjustment
+		frames.append({"tex": texture, "height_scale": height_scale, "flip_h": false, "floor_offset": -6.0 / entry.height, "silhouette_size":silhouette})
 	if frames.size() < MINIMUM_MOVEMENT_FRAMES:
 		push_error("Incomplete movement atlas: " + atlas_id)
 		return {}

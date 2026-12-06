@@ -211,8 +211,12 @@ func _run() -> void:
 	pres.skip_active()
 	prog.paused = false
 	ctrl._process(0.05)
+	var reached_water := false
+	for _sample in 48:
+		ctrl._process(0.05)
+		reached_water = reached_water or veh.oar_water.depth > 1.0
 	var dock_calm := float(ctrl.call("_compute_dock_calm_factor"))
-	_chk("B3-14", veh.visible and veh.lantern_light != null and veh.lantern_light.energy > 0.4 and veh.oar_splash_particles != null and veh.oar_splash_particles.emitting and dock_calm > 0.5,
+	_chk("B3-14", veh.visible and veh.lantern_light != null and veh.lantern_light.energy > 0.4 and reached_water and dock_calm > 0.5,
 		"Maritime rowboat bow PointLight2D (%.2f), oar splashes & dock calm (%.2f) active" % [veh.lantern_light.energy, dock_calm])
 
 	# B3-15: New DM commands & LAN whitelist

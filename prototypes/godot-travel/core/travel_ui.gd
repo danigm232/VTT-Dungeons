@@ -10,6 +10,7 @@ signal player_action_selected(action_id: String)
 signal tide_choice_selected(choice_id: String)
 signal actor_selected(actor_id: String)
 signal dm_toggle_requested()
+signal role_selected(role_id: String)
 
 const WEATHER_ES := {
 	"clear": "Despejado",
@@ -57,7 +58,11 @@ var ev_buttons_box: VBoxContainer
 
 var top_right_bar: HBoxContainer
 var toggle_hud_btn: Button
-var dm_btn: Button = null ## Removed from public/projector HUD in V3.1 (DM uses General DM Interface!)
+var dm_btn: Button = null ## Null on public/projector HUD (DM uses General DM Interface on Layer 25!)
+var table_btn: Button
+var _role_layer: CanvasLayer
+var role_switcher_panel: PanelContainer
+var role_buttons: Dictionary = {}
 
 ## V3.1 Public Projector Indicators (CanvasLayer 10)
 var separation_banner: PanelContainer
@@ -92,6 +97,9 @@ var _last_formation_sig: String = ""
 var _player_controls_enabled: bool = true
 
 var _controller: Node = null
+var current_role: String = "player"
+var projector_ready: bool = false
+var _dm_panel_open: bool = true
 var _hud_visible: bool = true
 var _details_expanded: bool = false
 var _show_progress_bar: bool = true
@@ -119,6 +127,10 @@ func _ready() -> void:
 	title_font = TravelResourceResolver.resolve_ui_font("Metamorphous-Regular.ttf")
 	body_font = TravelResourceResolver.resolve_ui_font("Almendra-Regular.ttf")
 	_build_ui()
+	if get_viewport() and not get_viewport().size_changed.is_connected(_layout_responsive):
+		get_viewport().size_changed.connect(_layout_responsive)
+	_layout_responsive()
+	set_role(current_role, projector_ready)
 
 func bind_controller(ctrl: Node) -> void:
 	_controller = ctrl
@@ -166,8 +178,8 @@ func _build_ui() -> void:
 	# Top-left minimal permanent journey badge (destination, time, weather + optional progress bar)
 	hud_panel = PanelContainer.new()
 	hud_panel.name = "MinimalHudPanel"
-	hud_panel.position = Vector2(20, 16)
-	hud_panel.custom_minimum_size = Vector2(460, 0)
+	hud_panel.position = Vector2(16, 12)
+	hud_panel.custom_minimum_size = Vector2(360, 0)
 	hud_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.05, 0.07, 0.10, 0.78), Color(0.76, 0.62, 0.36, 0.74), 10))
 	root_ctrl.add_child(hud_panel)
 
@@ -181,7 +193,9 @@ func _build_ui() -> void:
 
 	route_lbl = Label.new()
 	route_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_label(route_lbl, 18, Color("#f5e3be"), true)
+	route_lbl.clip_text = true
+	route_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_style_label(route_lbl, 17, Color("#f5e3be"), true)
 	top_row.add_child(route_lbl)
 
 	details_toggle_btn = Button.new()
@@ -222,10 +236,13 @@ func _build_ui() -> void:
 	_style_label(details_lbl, 14, Color("#cbd9e2"), false)
 	details_box.add_child(details_lbl)
 
-	# Party marching formation & HP strip (bottom-left, positioned cleanly above player_bar!)
+	# Party marching formation & HP strip (bottom-left, cleanly above player_bar!)
 	party_strip_wrap = PanelContainer.new()
 	party_strip_wrap.name = "PartyFormationStrip"
-	party_strip_wrap.position = Vector2(20, 772)
+	party_strip_wrap.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	party_strip_wrap.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	party_strip_wrap.offset_left = 16
+	party_strip_wrap.offset_bottom = -78
 	party_strip_wrap.visible = _details_expanded
 	party_strip_wrap.add_theme_stylebox_override("panel", _make_card_style(Color(0.05, 0.07, 0.10, 0.78), Color(0.62, 0.50, 0.30, 0.65), 8))
 	root_ctrl.add_child(party_strip_wrap)
@@ -234,10 +251,17 @@ func _build_ui() -> void:
 	party_strip_box.add_theme_constant_override("separation", 14)
 	party_strip_wrap.add_child(party_strip_box)
 
-	# Top-right subtle controls (NO DM buttons on projector! Hidden in projector-clean mode)
+	# Unified role switcher tabs (JUGADOR · F1 | DM · F2 | PROYECTOR · F3)
+	_build_role_switcher()
+
+	# Top-right subtle controls (DM panel toggle visible ONLY in DM mode; completely hidden in projector-clean)
 	top_right_bar = HBoxContainer.new()
 	top_right_bar.name = "TopRightControls"
-	top_right_bar.position = Vector2(1380, 16)
+	top_right_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	top_right_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	top_right_bar.offset_top = 10
+	top_right_bar.offset_right = -16
+	top_right_bar.offset_bottom = 44
 	top_right_bar.add_theme_constant_override("separation", 8)
 	root_ctrl.add_child(top_right_bar)
 
@@ -246,10 +270,21 @@ func _build_ui() -> void:
 	toggle_hud_btn.pressed.connect(toggle_hud)
 	top_right_bar.add_child(toggle_hud_btn)
 
+	table_btn = Button.new()
+	table_btn.name = "TravelTableMenuBtn"
+	table_btn.text = "Mesa [F6]"
+	table_btn.visible = false
+	table_btn.pressed.connect(func():
+		var tbl := get_node_or_null("/root/StormwreckTable")
+		if tbl and "menu" in tbl and is_instance_valid(tbl.menu):
+			tbl.menu.visible = not tbl.menu.visible
+	)
+	top_right_bar.add_child(table_btn)
+
 	# Public separation notice banner (top-center, discrete)
 	separation_banner = PanelContainer.new()
 	separation_banner.name = "SeparationNoticeBanner"
-	separation_banner.position = Vector2(520, 16)
+	separation_banner.position = Vector2(520, 52)
 	separation_banner.custom_minimum_size = Vector2(520, 0)
 	separation_banner.visible = false
 	separation_banner.add_theme_stylebox_override("panel", _make_card_style(Color(0.22, 0.13, 0.05, 0.88), Color(0.92, 0.68, 0.28, 0.88), 8))
@@ -283,8 +318,14 @@ func _build_ui() -> void:
 
 	# Cinematic caption box (bottom-center)
 	cinematic_panel = PanelContainer.new()
-	cinematic_panel.position = Vector2(330, 736)
-	cinematic_panel.custom_minimum_size = Vector2(940, 96)
+	cinematic_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	cinematic_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	cinematic_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	cinematic_panel.offset_left = -380
+	cinematic_panel.offset_right = 380
+	cinematic_panel.offset_top = -124
+	cinematic_panel.offset_bottom = -18
+	cinematic_panel.custom_minimum_size = Vector2(540, 90)
 	cinematic_panel.visible = false
 	cinematic_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.03, 0.04, 0.06, 0.90), Color(0.84, 0.70, 0.42, 0.85), 12))
 	root_ctrl.add_child(cinematic_panel)
@@ -327,8 +368,8 @@ func _build_ui() -> void:
 
 	# Player-facing event / encounter / tide tactical card (center-left)
 	event_panel = PanelContainer.new()
-	event_panel.position = Vector2(20, 152)
-	event_panel.custom_minimum_size = Vector2(540, 0)
+	event_panel.position = Vector2(16, 136)
+	event_panel.custom_minimum_size = Vector2(460, 0)
 	event_panel.visible = false
 	event_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.05, 0.07, 0.11, 0.92), Color(0.80, 0.65, 0.36, 0.90), 12))
 	root_ctrl.add_child(event_panel)
@@ -554,14 +595,153 @@ func _build_player_desktop_layer() -> void:
 	)
 	act_row.add_child(prep_ready_btn)
 
+func _build_role_switcher() -> void:
+	_role_layer = CanvasLayer.new()
+	_role_layer.name = "TravelRoleSwitcherLayer"
+	_role_layer.layer = 30
+	_role_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_role_layer)
+
+	var role_root := Control.new()
+	role_root.name = "RoleSwitcherRoot"
+	role_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	role_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_role_layer.add_child(role_root)
+
+	role_switcher_panel = PanelContainer.new()
+	role_switcher_panel.name = "RoleSwitcherBar"
+	var pill := _make_card_style(Color(0.03, 0.075, 0.09, 0.94), Color(0.76, 0.62, 0.36, 0.85), 5)
+	pill.set_corner_radius_all(999)
+	pill.set_content_margin_all(4)
+	role_switcher_panel.add_theme_stylebox_override("panel", pill)
+	role_root.add_child(role_switcher_panel)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	role_switcher_panel.add_child(row)
+
+	for r in [["player", "JUGADOR · F1"], ["dm", "DM · F2"], ["projector", "PROYECTOR · F3"]]:
+		var b := Button.new()
+		b.name = "RoleBtn_" + r[0]
+		b.text = r[1]
+		b.focus_mode = Control.FOCUS_NONE
+		if body_font:
+			b.add_theme_font_override("font", body_font)
+		b.add_theme_font_size_override("font_size", 13)
+		b.pressed.connect(func(): role_selected.emit(r[0]))
+		row.add_child(b)
+		role_buttons[r[0]] = b
+
+func _style_role_button(b: Button, is_active: bool) -> void:
+	var n_sb := StyleBoxFlat.new()
+	n_sb.set_corner_radius_all(999)
+	n_sb.content_margin_left = 10
+	n_sb.content_margin_right = 10
+	n_sb.content_margin_top = 4
+	n_sb.content_margin_bottom = 4
+	n_sb.set_border_width_all(2 if is_active else 1)
+	if is_active:
+		n_sb.bg_color = Color(0.24, 0.19, 0.10, 0.95)
+		n_sb.border_color = Color(0.92, 0.76, 0.42, 1.0)
+		b.add_theme_color_override("font_color", Color("#fff3d4"))
+	else:
+		n_sb.bg_color = Color(0.07, 0.11, 0.14, 0.88)
+		n_sb.border_color = Color(0.45, 0.48, 0.52, 0.45)
+		b.add_theme_color_override("font_color", Color("#b8c4c9"))
+	var h_sb := n_sb.duplicate()
+	h_sb.border_color = Color(0.88, 0.72, 0.40, 0.95)
+	b.add_theme_stylebox_override("normal", n_sb)
+	b.add_theme_stylebox_override("hover", h_sb)
+	b.add_theme_stylebox_override("pressed", n_sb)
+	b.add_theme_stylebox_override("focus", n_sb)
+
+func _position_role_switcher() -> void:
+	if not is_instance_valid(role_switcher_panel):
+		return
+	role_switcher_panel.reset_size()
+	if current_role == "projector":
+		role_switcher_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		role_switcher_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		role_switcher_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		role_switcher_panel.offset_left = -role_switcher_panel.get_combined_minimum_size().x - 18.0
+		role_switcher_panel.offset_top = -role_switcher_panel.get_combined_minimum_size().y - 16.0
+		role_switcher_panel.offset_right = -18.0
+		role_switcher_panel.offset_bottom = -16.0
+		role_switcher_panel.modulate = Color(1, 1, 1, 0.78)
+		role_switcher_panel.visible = true
+	else:
+		var half_w: float = maxf(160.0, role_switcher_panel.get_combined_minimum_size().x * 0.5)
+		role_switcher_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		role_switcher_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		role_switcher_panel.grow_vertical = Control.GROW_DIRECTION_END
+		role_switcher_panel.offset_left = -half_w
+		role_switcher_panel.offset_top = 8.0
+		role_switcher_panel.offset_right = half_w
+		role_switcher_panel.offset_bottom = 44.0
+		role_switcher_panel.modulate = Color(1, 1, 1, 1)
+		role_switcher_panel.visible = true
+
+func _layout_responsive() -> void:
+	var vp := Vector2(1600.0, 900.0)
+	if get_viewport():
+		var rect := get_viewport().get_visible_rect()
+		if rect.size.x > 100.0 and rect.size.y > 100.0:
+			vp = rect.size
+	if is_instance_valid(hud_panel):
+		var max_hud_w := clampf(vp.x * 0.33, 320.0, 424.0)
+		hud_panel.custom_minimum_size.x = max_hud_w
+		hud_panel.size.x = max_hud_w
+	if is_instance_valid(cinematic_panel):
+		var cin_w := clampf(vp.x * 0.60, 520.0, 920.0)
+		cinematic_panel.offset_left = -cin_w * 0.5
+		cinematic_panel.offset_right = cin_w * 0.5
+	if is_instance_valid(toggle_hud_btn):
+		var compact := vp.x < 1420.0
+		if compact:
+			toggle_hud_btn.text = "HUD [H]" if _hud_visible else "Ver HUD [H]"
+		else:
+			toggle_hud_btn.text = "Ocultar HUD [H]" if _hud_visible else "Mostrar HUD [H]"
+	_position_role_switcher()
+
+func set_role(new_role: String, ready_proj: bool = false) -> void:
+	var norm := new_role.strip_edges().to_lower()
+	if norm in ["dm", "master", "director"]:
+		current_role = "dm"
+	elif norm in ["projector", "proyector", "mesa"]:
+		current_role = "projector"
+	else:
+		current_role = "player"
+	projector_ready = projector_ready or ready_proj or (current_role == "projector")
+	if is_instance_valid(root_ctrl):
+		root_ctrl.visible = (current_role != "dm")
+	for rk in role_buttons.keys():
+		_style_role_button(role_buttons[rk], rk == current_role)
+	set_projector_clean_mode(current_role == "projector")
+	if player_layer:
+		player_layer.visible = (current_role == "player") and (not _projector_clean) and _player_controls_enabled
+	_sync_dm_controls()
+	_position_role_switcher()
+
+func set_dm_panel_open(is_open: bool) -> void:
+	_dm_panel_open = is_open
+	if is_instance_valid(dm_btn):
+		dm_btn.text = ("Ocultar Panel [Tab]" if current_role == "dm" and _dm_panel_open else "Panel DM [Tab]")
+
+func _sync_dm_controls() -> void:
+	var is_dm := current_role == "dm" and not _projector_clean
+	if is_instance_valid(dm_btn):
+		dm_btn.visible = is_dm
+		dm_btn.text = ("Ocultar Panel [Tab]" if _dm_panel_open else "Panel DM [Tab]")
+	if is_instance_valid(table_btn):
+		table_btn.visible = is_dm and (get_node_or_null("/root/StormwreckTable") != null)
+
 func set_hud_visible(is_visible: bool) -> void:
 	_hud_visible = is_visible
 	if hud_panel:
 		hud_panel.visible = _hud_visible
 	if party_strip_wrap:
 		party_strip_wrap.visible = _hud_visible and _details_expanded
-	if toggle_hud_btn:
-		toggle_hud_btn.text = "Ocultar HUD [H]" if _hud_visible else "Mostrar HUD [H]"
+	_layout_responsive()
 
 func toggle_hud() -> void:
 	set_hud_visible(not _hud_visible)
@@ -589,48 +769,70 @@ func set_projector_clean_mode(is_clean: bool) -> void:
 		top_right_bar.visible = not is_clean
 	if details_toggle_btn:
 		details_toggle_btn.visible = not is_clean
+	if is_instance_valid(cin_pause_btn) and is_instance_valid(cin_pause_btn.get_parent()):
+		cin_pause_btn.get_parent().visible = not is_clean
+	if is_instance_valid(ev_actor_row):
+		ev_actor_row.visible = not is_clean
+	if is_instance_valid(ev_buttons_box):
+		ev_buttons_box.visible = not is_clean
 	if player_layer:
-		player_layer.visible = (not is_clean) and _player_controls_enabled
+		player_layer.visible = (current_role == "player") and (not is_clean) and _player_controls_enabled
 	if party_strip_wrap:
-		party_strip_wrap.position.y = 816.0 if is_clean else 772.0
+		party_strip_wrap.offset_bottom = -16 if is_clean else -78
+	_sync_dm_controls()
 
 func set_player_controls_visible(vis: bool) -> void:
 	_player_controls_enabled = vis
 	if player_layer:
-		player_layer.visible = vis and not _projector_clean
+		player_layer.visible = (current_role == "player") and vis and not _projector_clean
 	if party_strip_wrap:
-		party_strip_wrap.position.y = 772.0 if (vis and not _projector_clean) else 816.0
+		party_strip_wrap.offset_bottom = -78 if (vis and not _projector_clean) else -16
 
 func set_dm_header_clearance(dm_open: bool) -> void:
 	if hud_panel:
-		hud_panel.position.y = 66.0 if dm_open else 16.0
+		hud_panel.position.y = 66.0 if dm_open else 12.0
 	if separation_banner:
-		separation_banner.position.y = 66.0 if dm_open else 16.0
+		separation_banner.position.y = 66.0 if dm_open else 52.0
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_H:
+		var kev := event as InputEventKey
+		if kev.ctrl_pressed or kev.alt_pressed:
+			return
+		var focused := get_viewport().gui_get_focus_owner() if get_viewport() else null
+		if focused is LineEdit or focused is TextEdit:
+			return
+		if kev.keycode == KEY_F1:
+			role_selected.emit("player")
+			get_viewport().set_input_as_handled()
+		elif kev.keycode == KEY_F2:
+			role_selected.emit("dm")
+			get_viewport().set_input_as_handled()
+		elif kev.keycode == KEY_F3:
+			role_selected.emit("projector")
+			get_viewport().set_input_as_handled()
+		elif kev.keycode == KEY_H and current_role != "dm":
 			toggle_hud()
 			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_D:
+		elif kev.keycode == KEY_D and current_role != "dm" and not _projector_clean:
 			toggle_details()
 			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_G and _controller and _controller.has_method("set_actor_auto_march"):
+		elif kev.keycode == KEY_G and current_role == "player" and _controller and _controller.has_method("set_actor_auto_march"):
 			var cur_on := bool(auto_march_btn.get_meta("auto_on", false)) if auto_march_btn else false
 			_controller.call("set_actor_auto_march", _selected_actor_id, not cur_on, "", false)
 			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_R and _controller and _controller.has_method("request_regroup"):
+		elif kev.keycode == KEY_R and current_role == "player" and _controller and _controller.has_method("request_regroup"):
 			_controller.call("request_regroup", _selected_actor_id, false, "", false)
 			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_E and _controller and _controller.has_method("interact_near"):
+		elif kev.keycode == KEY_E and current_role == "player" and _controller and _controller.has_method("interact_near"):
 			_controller.call("interact_near", _selected_actor_id, "")
 			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_F:
+		elif kev.keycode == KEY_F and current_role == "player":
 			_formation_drawer_open = not _formation_drawer_open
 			if prep_panel:
 				prep_panel.visible = _formation_drawer_open
 			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_TAB or event.keycode == KEY_F6:
+		elif kev.keycode == KEY_TAB and current_role == "dm":
 			dm_toggle_requested.emit()
 			get_viewport().set_input_as_handled()
 
@@ -776,7 +978,6 @@ func _update_player_controls_and_formation(snap: Dictionary, order: Array) -> vo
 	var active_aid := String(snap.get("active_actor_id", _selected_actor_id))
 	if not active_aid.is_empty():
 		_selected_actor_id = active_aid
-	# Sync desktop player selector
 	var sel_sig := ""
 	for m in order:
 		sel_sig += String(m.get("id", "")) + ":" + String(m.get("name", "")) + ";"
@@ -812,7 +1013,6 @@ func _update_player_controls_and_formation(snap: Dictionary, order: Array) -> vo
 	interact_btn.text = ("Interactuar: %s [E]" % String(nearby[0].get("label", "")).left(24)) if not nearby.is_empty() else "Observar [E]"
 	player_notice_lbl.text = String(snap.get("last_interaction_notice", ""))
 
-	# Preparation & Dynamic N-Participant Formation Panel
 	var form: Dictionary = snap.get("formation", {})
 	var prep_on := bool(form.get("prep_active", false))
 	prep_panel.visible = (prep_on or _formation_drawer_open) and player_layer.visible

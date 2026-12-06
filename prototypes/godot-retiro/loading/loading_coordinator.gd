@@ -162,10 +162,16 @@ func load_map(path: String, destination: String, _reason: String = "map") -> voi
 		if active_ui != null:
 			role = active_ui.current_role
 			local_character = active_ui.selected_actor_id
-			if role == "player":
-				if session.join("desktop", local_character) and session.clients.has("desktop"):
-					session.clients.desktop.ready = true
-			else: session.leave("desktop")
+		elif "current_role" in loaded_map:
+			role = str(loaded_map.get("current_role"))
+		if role == "player":
+			if session.join("desktop", local_character) and session.clients.has("desktop"):
+				session.clients.desktop.ready = true
+		else:
+			session.leave("desktop")
+	var tbl_check = get_node_or_null("/root/StormwreckTable")
+	if tbl_check != null and "active_role" in tbl_check:
+		role = str(tbl_check.get("active_role"))
 	review = false
 	var contest = session.eligible().size() >= 2 and session.rng.randf() < 0.35
 	session.begin(("acrobatics" if session.rng.randf() < 0.5 else "performance") if contest else "", destination, contest)
@@ -336,9 +342,18 @@ func _attach_map() -> void:
 		await get_tree().process_frame
 		get_tree().root.add_child(loaded_map)
 	var hud = loaded_map.find_child("VttRoleUi", true, false)
-	if role == "player" and hud != null: hud.select_player_character(local_character)
-	elif role == "dm" and hud != null: hud.configure_initial("dm", false, true)
-	elif role == "projector" and hud != null: hud.configure_initial("projector", true, true)
+	var tbl_node = get_node_or_null("/root/StormwreckTable")
+	var proj_r := bool(tbl_node.get("active_projector_ready")) if (tbl_node != null and "active_projector_ready" in tbl_node) else false
+	if hud != null:
+		if role == "player":
+			hud.select_player_character(local_character)
+			hud.configure_initial("player", proj_r, true)
+		elif role == "dm":
+			hud.configure_initial("dm", proj_r, true)
+		elif role == "projector":
+			hud.configure_initial("projector", true, true)
+	elif loaded_map.has_method("configure_initial_role"):
+		loaded_map.call("configure_initial_role", role, proj_r or role == "projector")
 	loaded_map.process_mode = Node.PROCESS_MODE_DISABLED
 	get_tree().current_scene = loaded_map
 	if is_instance_valid(old_map): old_map.queue_free()

@@ -1,5 +1,9 @@
 extends "res://scripts/player_token.gd"
 
+const RunaraTransformation := preload("res://scripts/runara_transformation.gd")
+
+const RunaraTakeoff := preload("res://scripts/runara_takeoff.gd")
+
 const TALK_REACH := 2.65
 const MAX_RISER := 0.34
 
@@ -41,6 +45,85 @@ var _fishing_stage := ""
 var _fishing_fallback := ""
 var _work_prop := ""
 var _lowering_poses: Dictionary = {}
+var _runara_transformation: RunaraTransformation
+var _runara_takeoff: RunaraTakeoff
+
+func is_runara_airborne() -> bool:
+	return is_instance_valid(_runara_takeoff)
+
+func is_runara_in_sustained_flight() -> bool:
+	return is_runara_airborne() and _runara_takeoff.is_sustaining_flight()
+
+func reset_runara_takeoff() -> void:
+	if is_runara_airborne():
+		_runara_takeoff.restore_ground_presentation(self)
+		_runara_takeoff.hide()
+		_runara_takeoff.queue_free()
+		_runara_takeoff = null
+
+func start_runara_takeoff(gentle: bool) -> bool:
+	var surface := get_current_footstep_surface()
+	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.4, global_position - Vector3.UP * 0.45, 1, [get_rid()])
+	var contact := get_world_3d().direct_space_state.intersect_ray(ray)
+	var floor_body: Node = contact.get("collider")
+	if is_instance_valid(floor_body):
+		surface = str(floor_body.get_meta("takeoff_surface", surface))
+	var takeoff := RunaraTakeoff.new()
+	if not takeoff.prepare(surface, gentle):
+		takeoff.free()
+		return false
+	_runara_takeoff = takeoff
+	add_child(takeoff)
+	takeoff.align_heading(self)
+	return true
+
+func is_runara_dragon() -> bool:
+	return is_instance_valid(_runara_transformation) and _runara_transformation.dragon
+
+func is_runara_transforming() -> bool:
+	return is_instance_valid(_runara_transformation) and _runara_transformation.playing
+
+func load_runara_forms() -> bool:
+	if resident_id != "runara":
+		return false
+	if is_instance_valid(_runara_transformation):
+		return true
+	var form := RunaraTransformation.new()
+	if not form.load_art(Registry, target_height):
+		form.free()
+		return false
+	_runara_transformation = form
+	form.name = "RunaraTransformation"
+	add_child(form)
+	return true
+
+func start_runara_transformation(reduced_effects: bool) -> void:
+	face_world_direction(world_heading_for_pose("se"))
+	_runara_transformation.start(reduced_effects)
+	_process_pose_visuals(0.0, Vector2.ZERO, "idle")
+
+func restore_runara_dragon() -> void:
+	if load_runara_forms():
+		_runara_transformation.restore_dragon()
+		_process_pose_visuals(0.0, Vector2.ZERO, "idle")
+
+func _process_pose_visuals(delta: float, input_dir: Vector2, desired_state: String) -> void:
+	if is_runara_airborne():
+		_runara_takeoff.tick(delta)
+		_runara_takeoff.pose(self)
+		return
+	if is_runara_transforming() or is_runara_dragon():
+		_runara_transformation.tick(delta)
+		if is_runara_transforming() or is_runara_dragon():
+			_runara_transformation.apply_pose(self)
+			_apply_procedural_motion(delta, Vector2.ZERO, "runara_transformation")
+			if contact_shadow:
+				var growth := clampf((current_height_scale - 1.0) / 1.42, 0.0, 1.0)
+				contact_shadow.scale = Vector3(lerpf(0.93, 2.85, growth), 1.0, lerpf(0.93, 2.25, growth))
+			return
+		sprite.offset.x = 0.0
+		_resolve_and_apply_clip("idle", facing_dir, true)
+	super._process_pose_visuals(delta, input_dir, desired_state)
 
 func stabilize_view_octant(bearing: float) -> int:
 	const STEP := PI / 4.0

@@ -1195,8 +1195,7 @@ func _create_catenary_rope(parent: Node3D, node_name: String, a: Vector3, b: Vec
 		seg.look_at_from_position((p0 + p1) * 0.5, (p0 + p1) * 0.5 + ref_up, dir)
 		seg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func _build_canonical_large_rowboat(parent: Node3D, boat_pos: Vector3, yaw_rad: float, mat_hull: Material, mat_inner: Material, mat_trim: Material, mat_iron_m: Material, mat_rope: Material) -> Node3D:
-	# Gran bote de remos canónico (~4.60 m eslora x ~1.68 m manga): casco hueco con cuadernas, bancadas y remos
+func _build_canonical_large_rowboat(parent: Node3D, boat_pos: Vector3, yaw_rad: float, mat_hull: Material, mat_inner: Material, mat_trim: Material, mat_iron: Material) -> void:
 	var boat_root := Node3D.new()
 	boat_root.name = "CoastalRowboat"
 	boat_root.position = boat_pos
@@ -1209,164 +1208,9 @@ func _build_canonical_large_rowboat(parent: Node3D, boat_pos: Vector3, yaw_rad: 
 	_boat_bob_node = bob_pivot
 	_boat_base_pos = Vector3.ZERO
 	_boat_base_rot = Vector3.ZERO
-
-	var half_len := 2.30
-	var max_half_beam := 0.84
-	var wall_thick := 0.065
-	var n_len := 14
-	var n_half_prof := 5
-
-	var outer_rings: Array = []
-	var inner_rings: Array = []
-	for ix in range(n_len + 1):
-		var u := lerpf(-1.0, 1.0, float(ix) / float(n_len)) # -1 = popa, +1 = proa
-		var lx := u * half_len
-		# Manga redondeada al centro, espejo estrecho en popa (0.34) y proa afilada (0.04)
-		var beam_env: float
-		if u >= 0.0:
-			beam_env = maxf(0.04, pow(cos(u * PI * 0.5), 0.78))
-		else:
-			beam_env = maxf(0.32, pow(cos(u * PI * 0.38), 0.85))
-		var hb := max_half_beam * beam_env
-		var sheer_y := 0.56 + 0.14 * pow(maxf(0.0, u), 1.8) + 0.08 * pow(maxf(0.0, -u), 1.8)
-		var keel_y := -0.14 + 0.06 * pow(absf(u), 2.4)
-
-		var o_pts: Array[Vector3] = []
-		var o_cols: Array[Color] = []
-		var i_pts: Array[Vector3] = []
-		var i_cols: Array[Color] = []
-		for side in range(-n_half_prof, n_half_prof + 1):
-			var s_sign := signf(float(side))
-			var v := absf(float(side)) / float(n_half_prof) # 0 = quilla, 1 = regala
-			var flare := pow(v, 0.62)
-			var y_frac := pow(v, 1.38)
-			var py := lerpf(keel_y, sheer_y, y_frac)
-			var pz := s_sign * hb * flare
-			var plank_step := 0.015 if (int(v * 4.0) % 2 == 1 and v > 0.15 and v < 0.96) else 0.0
-			var pz_out := pz + s_sign * plank_step
-			o_pts.append(Vector3(lx, py, pz_out))
-			var c_out := Color("#544335").lerp(Color("#a88b6d"), smoothstep(0.18, 0.88, v))
-			o_cols.append(c_out)
-
-			var in_pz := s_sign * maxf(0.0, absf(pz) - wall_thick * (0.45 + 0.55 * v))
-			var in_py := py + (wall_thick * 0.85 if v < 0.92 else 0.0)
-			i_pts.append(Vector3(clampf(lx, -half_len + wall_thick * 1.4, half_len - wall_thick * 1.6), minf(sheer_y - 0.01, in_py), in_pz))
-			var c_in := Color("#624d3b").lerp(Color("#967a5c"), smoothstep(0.2, 0.95, v))
-			i_cols.append(c_in)
-
-		outer_rings.append({"pts": o_pts, "cols": o_cols, "x": lx})
-		inner_rings.append({"pts": i_pts, "cols": i_cols, "x": lx})
-
-	var st_hull := SurfaceTool.new()
-	st_hull.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st_hull.set_smooth_group(-1)
-	var prof_cnt := n_half_prof * 2
-	for ix in range(n_len):
-		var oa: Array = outer_rings[ix]["pts"]
-		var ob: Array = outer_rings[ix + 1]["pts"]
-		var oca: Array = outer_rings[ix]["cols"]
-		var ocb: Array = outer_rings[ix + 1]["cols"]
-		var ia: Array = inner_rings[ix]["pts"]
-		var ib: Array = inner_rings[ix + 1]["pts"]
-		var ica: Array = inner_rings[ix]["cols"]
-		var icb: Array = inner_rings[ix + 1]["cols"]
-		for j in range(prof_cnt):
-			# Casco exterior (babor j=0 -> quilla -> estribor j=prof_cnt) con normales hacia fuera
-			_emit_quad_st(
-				st_hull,
-				oa[j], ob[j], ob[j + 1], oa[j + 1],
-				oca[j], ocb[j], ocb[j + 1], oca[j + 1],
-				Vector2(float(ix) * 0.25, float(j) * 0.12),
-				Vector2(float(ix + 1) * 0.25, float(j) * 0.12),
-				Vector2(float(ix + 1) * 0.25, float(j + 1) * 0.12),
-				Vector2(float(ix) * 0.25, float(j + 1) * 0.12)
-			)
-			# Forro interior del casco con normales hacia el hueco del bote
-			_emit_quad_st(
-				st_hull,
-				ia[j], ia[j + 1], ib[j + 1], ib[j],
-				ica[j], ica[j + 1], icb[j + 1], icb[j],
-				Vector2(float(ix) * 0.25, float(j) * 0.12),
-				Vector2(float(ix) * 0.25, float(j + 1) * 0.12),
-				Vector2(float(ix + 1) * 0.25, float(j + 1) * 0.12),
-				Vector2(float(ix + 1) * 0.25, float(j) * 0.12)
-			)
-		# Borde superior de regala (babor y estribor) uniendo casco exterior e interior
-		_emit_quad_st(
-			st_hull,
-			oa[0], ia[0], ib[0], ob[0],
-			oca[0], ica[0], icb[0], ocb[0],
-			Vector2(float(ix) * 0.25, 0.0), Vector2(float(ix) * 0.25, 0.1),
-			Vector2(float(ix + 1) * 0.25, 0.1), Vector2(float(ix + 1) * 0.25, 0.0)
-		)
-		_emit_quad_st(
-			st_hull,
-			ia[prof_cnt], oa[prof_cnt], ob[prof_cnt], ib[prof_cnt],
-			ica[prof_cnt], oca[prof_cnt], ocb[prof_cnt], icb[prof_cnt],
-			Vector2(float(ix) * 0.25, 0.0), Vector2(float(ix) * 0.25, 0.1),
-			Vector2(float(ix + 1) * 0.25, 0.1), Vector2(float(ix + 1) * 0.25, 0.0)
-		)
-
-	# Espejo de popa macizo (ix = 0) cerrando el casco en la parte trasera
-	var t_out: Array = outer_rings[0]["pts"]
-	var t_in: Array = inner_rings[0]["pts"]
-	for j in range(prof_cnt):
-		var kc := Color("#6a533f")
-		_emit_quad_st(
-			st_hull,
-			t_out[j], t_out[j + 1], t_in[j + 1], t_in[j],
-			kc, kc, kc.lightened(0.08), kc.lightened(0.08),
-			Vector2(0, 0), Vector2(0.2, 0), Vector2(0.2, 0.2), Vector2(0, 0.2)
-		)
-
-	st_hull.generate_normals()
-	var hull_inst := MeshInstance3D.new()
-	hull_inst.name = "BoatHullMesh"
-	hull_inst.mesh = st_hull.commit()
-	hull_inst.material_override = mat_hull
-	hull_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	bob_pivot.add_child(hull_inst)
-
-	# Quilla exterior, roda de proa y tablazón de fondo interior
-	_create_box_prop(bob_pivot, "BoatKeelBeam", Vector3(0.0, -0.15, 0.0), Vector3(half_len * 1.94, 0.08, 0.10), mat_trim)
-	var stem := _create_box_prop(bob_pivot, "BoatBowStempost", Vector3(half_len - 0.02, 0.34, 0.0), Vector3(0.10, 0.72, 0.10), mat_trim)
-	stem.rotation.z = -0.26
-	for fb_v in [-0.14, 0.0, 0.14]:
-		var fb_z := float(fb_v)
-		_create_box_prop(bob_pivot, "BoatFloorboard_%d" % int((fb_z + 0.2) * 10), Vector3(-0.08, -0.02, fb_z), Vector3(3.15, 0.035, 0.12), mat_inner)
-
-	# Cuadernas transversales interiores
-	for r_i in range(6):
-		var rx := lerpf(-1.55, 1.45, float(r_i) / 5.0)
-		var rib_w := max_half_beam * cos((rx / half_len) * 1.08) * 1.42
-		_create_box_prop(bob_pivot, "BoatFloorRib_%d" % r_i, Vector3(rx, -0.04, 0.0), Vector3(0.06, 0.06, rib_w), mat_trim)
-
-	# Tres bancadas robustas de boga + banco de popa + triángulo de proa para 4-6 viajeros
-	for th_v in [-1.05, 0.0, 0.95]:
-		var th_x := float(th_v)
-		var th_span := max_half_beam * cos((th_x / half_len) * 1.05) * 1.82
-		_create_box_prop(bob_pivot, "BoatThwart_%d" % int((th_x + 2.0) * 10), Vector3(th_x, 0.38, 0.0), Vector3(0.32, 0.055, th_span), mat_hull)
-	_create_box_prop(bob_pivot, "BoatSternSeat", Vector3(-1.95, 0.40, 0.0), Vector3(0.42, 0.055, 0.76), mat_hull)
-	_create_box_prop(bob_pivot, "BoatBowDeck", Vector3(1.85, 0.44, 0.0), Vector3(0.45, 0.05, 0.54), mat_hull)
-
-	# Toletes de hierro en la regala y dos remos largos listos sobre las bancadas
-	for ox_v in [-0.35, 0.55]:
-		var ox := float(ox_v)
-		for oz_v in [-1.0, 1.0]:
-			var oz := float(oz_v)
-			var z_pos: float = oz * max_half_beam * cos((ox / half_len) * 1.05) * 0.94
-			_create_cylinder(bob_pivot, "BoatOarlock_%d_%s" % [int((ox + 1.0) * 10), "S" if oz > 0.0 else "P"], Vector3(ox, 0.62, z_pos), 0.022, 0.14, mat_iron_m)
-	for oar_idx in range(2):
-		var o_sign := -1.0 if oar_idx == 0 else 1.0
-		var oar_grp := Node3D.new()
-		oar_grp.name = "BoatOar_%d" % oar_idx
-		oar_grp.position = Vector3(-0.15 + float(oar_idx) * 0.18, 0.44, o_sign * 0.24)
-		oar_grp.rotation = Vector3(0.0, 0.08 * o_sign, 0.04)
-		bob_pivot.add_child(oar_grp)
-		var loom := _create_cylinder(oar_grp, "OarShaft", Vector3.ZERO, 0.025, 2.75, mat_trim)
-		loom.rotation.z = PI * 0.5
-		_create_box_prop(oar_grp, "OarBlade", Vector3(-1.12, 0.0, 0.0), Vector3(0.72, 0.024, 0.14), mat_hull)
-
+	preload("res://scripts/rowboat_model.gd").populate(bob_pivot, mat_hull, mat_inner, mat_trim, mat_iron)
+	var collider := SceneEnhancer.add_box_collider(boat_root, Vector3(0.0, 0.30, 0.0), Vector3(4.35, 0.85, 1.56), 0.0)
+	bob_pivot.set_meta("mooring_collider", collider)
 	# Sombra ovalada de contacto del casco sobre la lámina de agua (evita que el bote flote)
 	var hull_ao := MeshInstance3D.new()
 	hull_ao.name = "BoatWaterContactAO"
@@ -1394,16 +1238,7 @@ void fragment() {
 
 	# Colisión estática sólida alrededor del casco (evita que los jugadores atraviesen el bote)
 	SceneEnhancer.add_box_collider(boat_root, Vector3(0.0, 0.30, 0.0), Vector3(4.35, 0.85, 1.56), 0.0)
-	_create_cylinder(bob_pivot, "BoatMooringCleatBow", Vector3(half_len - 0.18, 0.66, 0.0), 0.035, 0.14, mat_iron_m)
-	_create_cylinder(bob_pivot, "BoatMooringCleatStern", Vector3(-half_len + 0.16, 0.60, -0.18), 0.035, 0.14, mat_iron_m)
-	for child in bob_pivot.get_children():
-		if child is MeshInstance3D and not ("Hull" in child.name):
-			(child as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		elif child.name.begins_with("BoatOar_"):
-			for oc in child.get_children():
-				if oc is MeshInstance3D:
-					(oc as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return boat_root
+
 
 # 2B. Embarcadero artesanal desvencijado Z1, gran bote de remos amarrado y elementos marítimos
 func _build_coastal_pier_and_beach() -> void:
@@ -1566,11 +1401,15 @@ func _build_coastal_pier_and_beach() -> void:
 	# 2.4 Gran bote de remos canónico amarrado con separación creíble y amarres tensos
 	var boat_pos := Vector3(23.0, 0.12, 115.58)
 	var boat_yaw := 0.14
-	_build_canonical_large_rowboat(pier_node, boat_pos, boat_yaw, mat_boat_hull, mat_pier_wet, mat_pier_b, mat_iron, mat_hemp)
+	_build_canonical_large_rowboat(pier_node, boat_pos, boat_yaw, mat_boat_hull, mat_pier_wet, mat_pier_b, mat_iron)
 	var bow_world := boat_pos + Basis(Vector3.UP, boat_yaw) * Vector3(2.12, 0.66, 0.0)
 	var stern_world := boat_pos + Basis(Vector3.UP, boat_yaw) * Vector3(-2.14, 0.60, -0.18)
-	_create_catenary_rope(wharf, "BoatBowMooringLine", Vector3(25.15, 0.85, 115.15), bow_world, 0.07, 0.026, 6, mat_hemp)
-	_create_catenary_rope(wharf, "BoatSternMooringLine", Vector3(20.95, 0.86, 113.96), stern_world, 0.09, 0.026, 6, mat_hemp)
+	var mooring_lines := Node3D.new()
+	mooring_lines.name = "RowboatMooringLines"
+	wharf.add_child(mooring_lines)
+	_create_catenary_rope(mooring_lines, "BoatBowMooringLine", Vector3(25.15, 0.85, 115.15), bow_world, 0.07, 0.026, 6, mat_hemp)
+	_create_catenary_rope(mooring_lines, "BoatSternMooringLine", Vector3(20.95, 0.86, 113.96), stern_world, 0.09, 0.026, 6, mat_hemp)
+	_boat_bob_node.set_meta("mooring_lines", mooring_lines)
 
 	# 2.3 Props curados del muelle: 1 poste de amarre claro, 1 barril con aros, 2 cajas ordenadas, 1 rollo de cuerda y 1 red
 	var hero_post := _create_cylinder(wharf, "PierMainMooringPost", Vector3(20.95, 0.78, 113.96), 0.135, 0.76, mat_pier_wet)
@@ -4496,6 +4335,9 @@ func _build_scenic_transition_paths() -> void:
 	boat_exit.target_spawn_id = "from_retreat_boat"
 	boat_exit.entry_facing = "s"
 	boat_exit.transition_mode = "boat"
+	boat_exit.boarding_boat = _boat_bob_node
+	boat_exit.boarding_port = "retiro_pier"
+	boat_exit.arrival_port = "pecio_south"
 	boat_exit.trigger_radius = 2.5
 	boat_exit.trigger_height = 3.2
 	boat_exit.auto_trigger = false
@@ -4509,7 +4351,8 @@ func _build_scenic_transition_paths() -> void:
 		"scene_path": "res://scenes/pleamar_coves.tscn",
 		"spawn_id": "from_pleamar_sea",
 		"facing": "sw",
-		"mode": "boat"
+		"mode": "boat",
+		"arrival_port": "pleamar_b1"
 	}]
 	boat_exit.path_direction = Vector3(0.0, 0.0, 1.0)
 	boat_exit.position = Vector3(22.2, 0.55, 113.2)

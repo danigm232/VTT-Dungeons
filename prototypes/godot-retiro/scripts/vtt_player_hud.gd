@@ -2,6 +2,7 @@ class_name VttPlayerHud
 extends RefCounted
 
 const ThemeKit := preload("res://scripts/vtt_ui_theme.gd")
+const UiStyle := preload("res://player/player_ui_style.gd")
 const CampaignData := preload("res://scripts/vtt_campaign_data.gd")
 
 var ui # VttRoleUi
@@ -57,6 +58,8 @@ var hp_modal: PanelContainer
 var hp_modal_title: Label
 var hp_modal_current_lbl: Label
 var hp_amount_spin: SpinBox
+var hp_modal_bar: ProgressBar
+var _cam_follow_btns: Dictionary = {}
 
 var sheet_modal: PanelContainer
 var sheet_title_lbl: Label
@@ -147,32 +150,33 @@ func _build_top_identity() -> void:
 	row.add_child(torch_wrap)
 
 	# Desplegable rápido de jugador
-	identity_menu = ThemeKit.make_window_panel(ThemeKit.COL_GOLD, 12)
+	identity_menu = ThemeKit.make_window_panel(ThemeKit.COL_GOLD, 10)
 	identity_menu.name = "IdentityMenu"
 	identity_menu.visible = false
+	UiStyle.decorate_modal(identity_menu, 0.0, 12, 10, true)
 	wrap.add_child(identity_menu)
 
 	var mbox := VBoxContainer.new()
-	mbox.add_theme_constant_override("separation", 6)
+	mbox.add_theme_constant_override("separation", 5)
 	identity_menu.add_child(mbox)
 
 	var actions := [
-		["▤ Hoja de personaje", func(): open_modal("sheet")],
-		["🎒 Mochila y equipo [I]", func(): open_modal("inventory")],
-		["⇄ Cambiar aventurero", func(): open_modal("join")],
-		["⚙ Configuración y cámara", func(): open_modal("settings")],
-		["◎ Enfocar vista Detalle", func(): ui.cam_detail()],
-		["▧ Vista Conjunto / Mapa", func(): ui.cam_overview_toggle()]
+		["Hoja de personaje", "scroll", func(): open_modal("sheet")],
+		["Mochila y equipo [I]", "backpack", func(): open_modal("inventory")],
+		["Cambiar aventurero", "party", func(): open_modal("join")],
+		["Configuración y controles", "settings", func(): open_modal("settings")],
+		["Enfocar vista Detalle", "compass", func(): ui.cam_detail()],
+		["Vista Conjunto / Mapa", "map", func(): ui.cam_overview_toggle()]
 	]
 	for item in actions:
 		var b := Button.new()
 		b.text = item[0]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		ThemeKit.style_button(b, "ghost", 8, 10, 6)
+		UiStyle.style_button(b, "ghost", item[1])
 		b.pressed.connect(func():
 			identity_menu_open = false
 			identity_menu.visible = false
-			item[1].call()
+			item[2].call()
 		)
 		mbox.add_child(b)
 
@@ -410,30 +414,39 @@ func _build_modals() -> void:
 	_build_settings_modal()
 
 func _build_join_modal() -> void:
-	join_modal = ThemeKit.make_window_panel(ThemeKit.COL_GOLD, 16)
+	join_modal = ThemeKit.make_window_panel(ThemeKit.COL_GOLD, 12)
 	join_modal.name = "PlayerJoinModal"
 	join_modal.set_anchors_preset(Control.PRESET_CENTER)
-	join_modal.offset_left = -360
-	join_modal.offset_top = -200
-	join_modal.offset_right = 360
-	join_modal.offset_bottom = 200
+	join_modal.offset_left = -380
+	join_modal.offset_top = -215
+	join_modal.offset_right = 380
+	join_modal.offset_bottom = 215
 	join_modal.visible = false
+	UiStyle.decorate_modal(join_modal, 72.0, 22, 16)
 	root.add_child(join_modal)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
 	join_modal.add_child(vb)
 
-	var eye := ThemeKit.make_eyebrow(ui.meta.get("title", "El Rosa de los Vientos") + " · MESA DE JUGADORES")
-	vb.add_child(eye)
-	var title := ThemeKit.make_label("Elige tu aventurero", 22, ThemeKit.COL_HEADING)
-	vb.add_child(title)
-	var sub := ThemeKit.make_label("Selecciona el personaje con el que vas a explorar, combatir y abrir tu mochila o ficha.", 12, ThemeKit.COL_MUTED)
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 10)
+	vb.add_child(hdr)
+	hdr.add_child(UiStyle.glyph("party", 26, UiStyle.GOLD))
+	var hcol := VBoxContainer.new()
+	hcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hcol.add_theme_constant_override("separation", 2)
+	hdr.add_child(hcol)
+	hcol.add_child(ThemeKit.make_eyebrow(ui.meta.get("title", "El Rosa de los Vientos") + " · MESA DE JUGADORES"))
+	hcol.add_child(ThemeKit.make_label("Elige tu aventurero", 21, ThemeKit.COL_HEADING))
+
+	var sub := UiStyle.make_label("Selecciona el personaje con el que vas a explorar, combatir y consultar tu mochila o ficha.", 14, UiStyle.MUTED)
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(sub)
 
 	join_cards_row = HBoxContainer.new()
-	join_cards_row.add_theme_constant_override("separation", 10)
+	join_cards_row.add_theme_constant_override("separation", 12)
+	join_cards_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_child(join_cards_row)
 
 	var footer := HBoxContainer.new()
@@ -443,14 +456,14 @@ func _build_join_modal() -> void:
 
 	var cancel_btn := Button.new()
 	cancel_btn.text = "Cerrar"
-	ThemeKit.style_button(cancel_btn, "secondary", 8, 14, 8)
+	UiStyle.style_button(cancel_btn, "secondary")
 	cancel_btn.pressed.connect(func(): close_modals())
 	footer.add_child(cancel_btn)
 
 	join_confirm_btn = Button.new()
 	join_confirm_btn.name = "JoinConfirmButton"
 	join_confirm_btn.text = "Entrar a la mesa"
-	ThemeKit.style_button(join_confirm_btn, "gold_solid", 8, 18, 9)
+	UiStyle.style_button(join_confirm_btn, "gold_solid", "check")
 	join_confirm_btn.pressed.connect(func():
 		ui.select_player_character(_pending_join_id)
 		close_modals()
@@ -458,34 +471,67 @@ func _build_join_modal() -> void:
 	footer.add_child(join_confirm_btn)
 
 func _build_hp_modal() -> void:
-	hp_modal = ThemeKit.make_window_panel(ThemeKit.COL_GOLD, 14)
+	hp_modal = ThemeKit.make_window_panel(ThemeKit.COL_GOLD, 12)
 	hp_modal.name = "HpDialogModal"
 	hp_modal.set_anchors_preset(Control.PRESET_CENTER)
-	hp_modal.offset_left = -190
-	hp_modal.offset_top = -130
-	hp_modal.offset_right = 190
-	hp_modal.offset_bottom = 130
+	hp_modal.offset_left = -215
+	hp_modal.offset_top = -155
+	hp_modal.offset_right = 215
+	hp_modal.offset_bottom = 155
 	hp_modal.visible = false
+	UiStyle.decorate_modal(hp_modal, 50.0, 20, 16)
 	root.add_child(hp_modal)
 
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
 	hp_modal.add_child(vb)
 
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 8)
+	vb.add_child(hdr)
+	hdr.add_child(UiStyle.glyph("heart", 20, UiStyle.DANGER))
 	hp_modal_title = ThemeKit.make_label("Puntos de golpe", 18, ThemeKit.COL_HEADING)
-	vb.add_child(hp_modal_title)
-	hp_modal_current_lbl = ThemeKit.make_label("Actuales: 11 / 11", 14, ThemeKit.COL_INK)
-	vb.add_child(hp_modal_current_lbl)
+	hp_modal_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr.add_child(hp_modal_title)
+	var x_btn := Button.new()
+	x_btn.text = "✕"
+	UiStyle.style_button(x_btn, "ghost")
+	x_btn.pressed.connect(func(): close_modals())
+	hdr.add_child(x_btn)
+
+	var status_card := UiStyle.make_section_card(vb, "")
+	hp_modal_current_lbl = UiStyle.make_label("Actuales: 11 / 11", 15, UiStyle.GOLD_HI, true)
+	hp_modal_current_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_card.add_child(hp_modal_current_lbl)
+	hp_modal_bar = ProgressBar.new()
+	UiStyle.style_hp_bar(hp_modal_bar, 11.0, 11.0)
+	status_card.add_child(hp_modal_bar)
+
+	var quick_row := HBoxContainer.new()
+	quick_row.add_theme_constant_override("separation", 6)
+	vb.add_child(quick_row)
+	for qd in [[-5, "−5"], [-1, "−1"], [1, "+1"], [5, "+5"]]:
+		var qb := Button.new()
+		qb.text = qd[1]
+		qb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		UiStyle.style_button(qb, "danger" if qd[0] < 0 else "secondary")
+		var d_val: int = qd[0]
+		qb.pressed.connect(func():
+			ui.apply_hp_delta(ui.selected_actor_id, d_val)
+			refresh()
+		)
+		quick_row.add_child(qb)
 
 	var spin_row := HBoxContainer.new()
 	spin_row.add_theme_constant_override("separation", 10)
 	vb.add_child(spin_row)
-	spin_row.add_child(ThemeKit.make_label("Cantidad:", 13, ThemeKit.COL_MUTED))
+	spin_row.add_child(UiStyle.make_label("Cantidad exacta:", 14, UiStyle.MUTED))
 	hp_amount_spin = SpinBox.new()
 	hp_amount_spin.min_value = 1
 	hp_amount_spin.max_value = 99
 	hp_amount_spin.value = 1
 	hp_amount_spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UiStyle.style_spinbox(hp_amount_spin)
 	spin_row.add_child(hp_amount_spin)
 
 	var btn_row := HBoxContainer.new()
@@ -496,7 +542,7 @@ func _build_hp_modal() -> void:
 	dmg_btn.name = "HpDamageButton"
 	dmg_btn.text = "Daño −"
 	dmg_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ThemeKit.style_button(dmg_btn, "danger", 8, 12, 8)
+	UiStyle.style_button(dmg_btn, "danger")
 	dmg_btn.pressed.connect(func():
 		ui.apply_hp_delta(ui.selected_actor_id, -int(hp_amount_spin.value))
 		refresh()
@@ -507,7 +553,7 @@ func _build_hp_modal() -> void:
 	heal_btn.name = "HpHealButton"
 	heal_btn.text = "Curación +"
 	heal_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ThemeKit.style_button(heal_btn, "primary", 8, 12, 8)
+	UiStyle.style_button(heal_btn, "primary")
 	heal_btn.pressed.connect(func():
 		ui.apply_hp_delta(ui.selected_actor_id, int(hp_amount_spin.value))
 		refresh()
@@ -516,7 +562,7 @@ func _build_hp_modal() -> void:
 
 	var close_btn := Button.new()
 	close_btn.text = "Listo"
-	ThemeKit.style_button(close_btn, "secondary", 8, 12, 6)
+	UiStyle.style_button(close_btn, "secondary", "check")
 	close_btn.pressed.connect(func(): close_modals())
 	vb.add_child(close_btn)
 
@@ -550,15 +596,25 @@ func _build_inventory_modal() -> void:
 	inventory_modal.close_requested.connect(close_modals)
 	root.add_child(inventory_modal)
 
+func _sync_camera_follow_buttons() -> void:
+	if _cam_follow_btns.is_empty():
+		return
+	var cur_fm: String = str(ui.camera.get("follow_mode")) if ui.camera else "follow"
+	for mode_id in _cam_follow_btns:
+		var btn: Button = _cam_follow_btns[mode_id]
+		if is_instance_valid(btn):
+			UiStyle.style_button(btn, "primary" if cur_fm == mode_id else "secondary")
+
 func _build_settings_modal() -> void:
-	settings_modal = ThemeKit.make_window_panel(ThemeKit.COL_GOLD, 14)
+	settings_modal = ThemeKit.make_window_panel(ThemeKit.COL_GOLD, 12)
 	settings_modal.name = "PlayerSettingsModal"
 	settings_modal.set_anchors_preset(Control.PRESET_CENTER)
-	settings_modal.offset_left = -310
-	settings_modal.offset_top = -255
-	settings_modal.offset_right = 310
-	settings_modal.offset_bottom = 255
+	settings_modal.offset_left = -360
+	settings_modal.offset_top = -300
+	settings_modal.offset_right = 360
+	settings_modal.offset_bottom = 300
 	settings_modal.visible = false
+	UiStyle.decorate_modal(settings_modal, 62.0, 20, 16)
 	root.add_child(settings_modal)
 
 	var outer_vb := VBoxContainer.new()
@@ -566,13 +622,18 @@ func _build_settings_modal() -> void:
 	settings_modal.add_child(outer_vb)
 
 	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 10)
 	outer_vb.add_child(hdr)
-	var title := ThemeKit.make_label("Configuración y controles", 18, ThemeKit.COL_HEADING)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hdr.add_child(title)
+	hdr.add_child(UiStyle.glyph("settings", 24, UiStyle.GOLD))
+	var title_col := VBoxContainer.new()
+	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_col.add_theme_constant_override("separation", 1)
+	hdr.add_child(title_col)
+	title_col.add_child(ThemeKit.make_label("Configuración y controles", 19, ThemeKit.COL_HEADING))
+	title_col.add_child(UiStyle.make_label("Preferencias locales del jugador · Guardado automático", 12, UiStyle.MUTED))
 	var close_b := Button.new()
 	close_b.text = "✕"
-	ThemeKit.style_button(close_b, "secondary", 8, 9, 4)
+	UiStyle.style_button(close_b, "ghost")
 	close_b.pressed.connect(func(): close_modals())
 	hdr.add_child(close_b)
 
@@ -582,16 +643,16 @@ func _build_settings_modal() -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.name = "PlayerSettingsScroll"
-	scroll.custom_minimum_size = Vector2(minf(610, root.get_viewport_rect().size.x - 48), minf(470, root.get_viewport_rect().size.y - 190))
+	scroll.custom_minimum_size = Vector2(minf(684.0, root.get_viewport_rect().size.x - 68.0), minf(488.0, root.get_viewport_rect().size.y - 210.0))
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var sbar := scroll.get_v_scroll_bar()
 	if sbar:
-		sbar.custom_minimum_size.x = 8.0
+		sbar.custom_minimum_size.x = 7.0
 		var st_track := StyleBoxFlat.new()
 		st_track.bg_color = Color(0.02, 0.05, 0.06, 0.55)
 		st_track.set_corner_radius_all(4)
 		var st_grab := StyleBoxFlat.new()
-		st_grab.bg_color = Color(0.82, 0.65, 0.33, 0.78)
+		st_grab.bg_color = Color(0.84, 0.68, 0.36, 0.78)
 		st_grab.set_corner_radius_all(4)
 		sbar.add_theme_stylebox_override("scroll", st_track)
 		sbar.add_theme_stylebox_override("grabber", st_grab)
@@ -611,39 +672,39 @@ func _build_settings_modal() -> void:
 
 	var panel_wheel := VBoxContainer.new()
 	panel_wheel.name = "SettingsWheelTab"
-	panel_wheel.add_theme_constant_override("separation", 8)
+	panel_wheel.add_theme_constant_override("separation", 10)
 	vb.add_child(panel_wheel)
 	ui.preferences.build_wheel_controls(panel_wheel)
 
 	var panel_display := VBoxContainer.new()
 	panel_display.name = "SettingsDisplayTab"
-	panel_display.add_theme_constant_override("separation", 8)
+	panel_display.add_theme_constant_override("separation", 10)
 	panel_display.visible = false
 	vb.add_child(panel_display)
 	ui.preferences.build_controls(panel_display)
 
 	var panel_keys := VBoxContainer.new()
 	panel_keys.name = "SettingsKeybindsTab"
-	panel_keys.add_theme_constant_override("separation", 6)
+	panel_keys.add_theme_constant_override("separation", 8)
 	panel_keys.visible = false
 	vb.add_child(panel_keys)
 	ui.preferences.build_keybinds_ui(panel_keys)
 
 	var panel_cam := VBoxContainer.new()
 	panel_cam.name = "SettingsCameraTab"
-	panel_cam.add_theme_constant_override("separation", 8)
+	panel_cam.add_theme_constant_override("separation", 10)
 	panel_cam.visible = false
 	vb.add_child(panel_cam)
 
-	panel_cam.add_child(ThemeKit.make_eyebrow("CÁMARA TÁCTICA"))
+	var cam_card := UiStyle.make_section_card(panel_cam, "Cámara táctica y encuadres", "camera", "Controla la órbita (±30°), la inclinación continua (5°–25°) y las vistas rápidas sobre el tablero.")
 	var cam_row1 := HBoxContainer.new()
 	cam_row1.add_theme_constant_override("separation", 6)
-	panel_cam.add_child(cam_row1)
-	for c in [["↶ Orbitar -", func(): ui.cam_orbit(-1)], ["↷ Orbitar +", func(): ui.cam_orbit(1)], ["↓ Bajar", func(): ui.cam_tilt(-1)], ["↑ Subir", func(): ui.cam_tilt(1)]]:
+	cam_card.add_child(cam_row1)
+	for c in [["↶ Orbitar −", func(): ui.cam_orbit(-1)], ["↷ Orbitar +", func(): ui.cam_orbit(1)], ["↓ Bajar", func(): ui.cam_tilt(-1)], ["↑ Subir", func(): ui.cam_tilt(1)]]:
 		var cb := Button.new()
 		cb.text = c[0]
 		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ThemeKit.style_button(cb, "secondary", 8, 8, 5)
+		UiStyle.style_button(cb, "secondary")
 		if cb.text.begins_with("↓") or cb.text.begins_with("↑"):
 			var direction: int = -1 if cb.text.begins_with("↓") else 1
 			cb.button_down.connect(func(): ui.camera._begin_tilt_hold(direction))
@@ -654,32 +715,55 @@ func _build_settings_modal() -> void:
 
 	var cam_row2 := HBoxContainer.new()
 	cam_row2.add_theme_constant_override("separation", 6)
-	panel_cam.add_child(cam_row2)
-	for c in [["◎ Detalle", func(): ui.cam_detail()], ["▧ Conjunto", func(): ui.cam_overview_toggle()], ["↺ Inicio", func(): ui.cam_reset()]]:
+	cam_card.add_child(cam_row2)
+	for c in [["Detalle", "compass", func(): ui.cam_detail()], ["Conjunto", "map", func(): ui.cam_overview_toggle()], ["Inicio", "refresh", func(): ui.cam_reset()]]:
 		var cb := Button.new()
 		cb.text = c[0]
 		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ThemeKit.style_button(cb, "secondary", 8, 8, 5)
-		cb.pressed.connect(c[1])
+		UiStyle.style_button(cb, "secondary", c[1])
+		cb.pressed.connect(c[2])
 		cam_row2.add_child(cb)
 
-	panel_cam.add_child(ThemeKit.make_eyebrow("SEGUIMIENTO DE CÁMARA"))
+	var follow_card := UiStyle.make_section_card(panel_cam, "Modo de seguimiento", "compass", "Elige si la cámara sigue al personaje activo, se ancla por zonas o permanece fija.")
 	var follow_row := HBoxContainer.new()
-	follow_row.add_theme_constant_override("separation", 6)
-	panel_cam.add_child(follow_row)
+	follow_row.add_theme_constant_override("separation", 8)
+	follow_card.add_child(follow_row)
+	_cam_follow_btns.clear()
 	for item in [["Fija", "fixed"], ["Por zonas", "semiFixed"], ["Seguir", "follow"]]:
 		var button := Button.new()
 		button.text = item[0]
-		ThemeKit.style_button(button, "secondary", 8, 8, 5)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(func(): ui.camera.set_follow_mode(item[1]))
+		UiStyle.style_button(button, "secondary")
+		var fm_id: String = item[1]
+		button.pressed.connect(func():
+			ui.camera.set_follow_mode(fm_id)
+			_sync_camera_follow_buttons()
+		)
 		follow_row.add_child(button)
+		_cam_follow_btns[fm_id] = button
+	_sync_camera_follow_buttons()
+
+	var tips_card := UiStyle.make_section_card(panel_cam, "Atajos rápidos de cámara", "keyboard")
+	var tips_grid := GridContainer.new()
+	tips_grid.columns = 2
+	tips_grid.add_theme_constant_override("h_separation", 16)
+	tips_grid.add_theme_constant_override("v_separation", 6)
+	tips_card.add_child(tips_grid)
+	for pair in [["Q / E", "Orbitar cámara"], ["R / F", "Inclinar ángulo"], ["Rueda", "Zoom ortográfico"], ["Espacio", "Centrar en héroe"], ["O", "Vista conjunto"], ["P", "Perspectiva / Ortogonal"], ["C", "Encuadre de grupo"], ["Inicio", "Restablecer cámara"]]:
+		var trow := HBoxContainer.new()
+		trow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		trow.add_theme_constant_override("separation", 8)
+		tips_grid.add_child(trow)
+		var kb := UiStyle.make_keycap_badge(pair[0])
+		kb.custom_minimum_size.x = 68
+		trow.add_child(kb)
+		trow.add_child(UiStyle.make_label(pair[1], 13, UiStyle.INK))
 
 	var tab_defs := [
-		["wheel", "Rosa y Controles", panel_wheel],
-		["display", "Mapa y HUD", panel_display],
-		["keys", "Mapeo de Teclas", panel_keys],
-		["camera", "Cámara", panel_cam],
+		["wheel", "Rosa y Controles", "wheel", panel_wheel],
+		["display", "Mapa y HUD", "grid", panel_display],
+		["keys", "Mapeo de Teclas", "keyboard", panel_keys],
+		["camera", "Cámara", "camera", panel_cam],
 	]
 	var tab_buttons: Array[Button] = []
 	var switch_tab := func(target_id: String):
@@ -689,14 +773,16 @@ func _build_settings_modal() -> void:
 		for i in range(tab_defs.size()):
 			var td: Array = tab_defs[i]
 			var active: bool = td[0] == target_id
-			td[2].visible = active
-			ThemeKit.style_button(tab_buttons[i], "primary" if active else "secondary", 8, 10, 6)
+			td[3].visible = active
+			UiStyle.style_tab(tab_buttons[i], active, td[2])
+		if target_id == "camera":
+			_sync_camera_follow_buttons()
 	for td in tab_defs:
 		var tb := Button.new()
 		tb.name = "SettingsTab_" + td[0]
 		tb.text = td[1]
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ThemeKit.style_button(tb, "primary" if td[0] == "wheel" else "secondary", 8, 10, 6)
+		UiStyle.style_tab(tb, td[0] == "wheel", td[2])
 		var tid: String = td[0]
 		tb.pressed.connect(func(): switch_tab.call(tid))
 		tabs_row.add_child(tb)
@@ -724,7 +810,9 @@ func open_modal(kind: String) -> void:
 	elif kind == "hp":
 		var a: Dictionary = ui.get_active_actor()
 		hp_modal_title.text = "Puntos de golpe · %s" % a["name"]
-		hp_modal_current_lbl.text = "Actuales: %d / %d" % [a["hp"], a["hp_max"]]
+		hp_modal_current_lbl.text = "Actuales: %d / %d PG" % [a["hp"], a["hp_max"]]
+		if is_instance_valid(hp_modal_bar):
+			UiStyle.style_hp_bar(hp_modal_bar, float(a["hp"]), float(a["hp_max"]))
 		hp_modal.visible = true
 	elif kind == "sheet":
 		_rebuild_sheet_body()
@@ -735,6 +823,7 @@ func open_modal(kind: String) -> void:
 		inventory_modal.visible = true
 	elif kind == "settings":
 		ui.preferences.sync_controls()
+		_sync_camera_follow_buttons()
 		settings_modal.visible = true
 
 func close_modals() -> void:
@@ -760,27 +849,40 @@ func _rebuild_join_cards() -> void:
 	for actor in ui.actors:
 		var aid: String = actor["id"]
 		var is_sel := aid == _pending_join_id
-		var card := ThemeKit.make_window_panel(actor["color"] if is_sel else ThemeKit.COL_BORDER, 12)
+		var card := PanelContainer.new()
+		var csb := StyleBoxFlat.new()
+		csb.bg_color = UiStyle.BG_HOVER if is_sel else UiStyle.BG_CARD
+		csb.border_color = actor["color"] if is_sel else UiStyle.EDGE_SOFT
+		csb.set_border_width_all(2 if is_sel else 1)
+		csb.set_corner_radius_all(10)
+		csb.set_content_margin_all(14)
+		card.add_theme_stylebox_override("panel", csb)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		join_cards_row.add_child(card)
 		var vb := VBoxContainer.new()
-		vb.add_theme_constant_override("separation", 6)
+		vb.add_theme_constant_override("separation", 7)
 		card.add_child(vb)
 		var portrait := preload("res://character_sheet/presentation.gd").Medallion.new()
 		portrait.texture = preload("res://character_sheet/presentation.gd").portrait(actor, ui.tokens_by_node.get(actor.get("node_name", "")))
-		portrait.custom_minimum_size = Vector2(76, 76)
+		portrait.custom_minimum_size = Vector2(82, 82)
 		portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		vb.add_child(portrait)
-		var nm := ThemeKit.make_label(actor["name"], 17, actor["color"])
+		var nm := ThemeKit.make_label(actor["name"], 18, actor["color"])
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vb.add_child(nm)
-		var arch := ThemeKit.make_label(actor["archetype"], 12, ThemeKit.COL_INK)
+		var arch := UiStyle.make_label(actor["archetype"], 13, UiStyle.INK)
+		arch.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		arch.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vb.add_child(arch)
-		var stats := ThemeKit.make_label("PG %d/%d · CA %d · Vel %.1f m" % [actor["hp"], actor["hp_max"], actor["ac"], actor["speed"]], 11, ThemeKit.COL_MUTED)
+		var jbar := ProgressBar.new()
+		UiStyle.style_hp_bar(jbar, float(actor["hp"]), float(actor["hp_max"]))
+		vb.add_child(jbar)
+		var stats := UiStyle.make_label("PG %d/%d · CA %d · Vel %.1f m" % [actor["hp"], actor["hp_max"], actor["ac"], actor["speed"]], 12, UiStyle.MUTED)
+		stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vb.add_child(stats)
 		var pick_btn := Button.new()
-		pick_btn.text = "Seleccionado ✓" if is_sel else "Elegir"
-		ThemeKit.style_button(pick_btn, "primary" if is_sel else "secondary", 8, 10, 6)
+		pick_btn.text = "Seleccionado" if is_sel else "Elegir"
+		UiStyle.style_button(pick_btn, "primary" if is_sel else "secondary", "check" if is_sel else "")
 		pick_btn.pressed.connect(func():
 			_pending_join_id = aid
 			_rebuild_join_cards()
@@ -889,7 +991,9 @@ func refresh() -> void:
 		identity_btn.text = "%s ⌄" % a["name"]
 		hp_btn.text = "♥ PG %d/%d" % [a["hp"], a["hp_max"]]
 		if hp_modal.visible:
-			hp_modal_current_lbl.text = "Actuales: %d / %d" % [a["hp"], a["hp_max"]]
+			hp_modal_current_lbl.text = "Actuales: %d / %d PG" % [a["hp"], a["hp_max"]]
+			if is_instance_valid(hp_modal_bar):
+				UiStyle.style_hp_bar(hp_modal_bar, float(a["hp"]), float(a["hp_max"]))
 	var torch_lit: bool = ui.is_torch_lit()
 	torch_chip.text = "🔥 Antorcha viva" if torch_lit else "🕯 Sin antorcha"
 	torch_chip.add_theme_color_override("font_color", ThemeKit.COL_GOLD_BRIGHT if torch_lit else ThemeKit.COL_MUTED)

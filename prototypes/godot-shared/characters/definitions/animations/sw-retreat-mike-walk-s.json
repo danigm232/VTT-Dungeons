@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-retreat-mike-walk-s",
+  "character": "mike",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "walk",
+  "direction": "s",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 470,
+  "pivot": [
+    0.469697,
+    0.987578
+  ],
+  "frames": [
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/mike-s/01.png",
+      "pivot": [
+        0.469697,
+        0.987578
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/mike-s/02.png",
+      "pivot": [
+        0.5,
+        0.987474
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/mike-s/03.png",
+      "pivot": [
+        0.497685,
+        0.987578
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/mike-s/04.png",
+      "pivot": [
+        0.47619,
+        0.987603
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/mike-s/05.png",
+      "pivot": [
+        0.495349,
+        0.987526
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/mike-s/06.png",
+      "pivot": [
+        0.5,
+        0.9875
+      ]
+    }
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlays": true,
+    "equipment": false
+  },
+  "production": {
+    "method": "original project character reference; native extraction, alpha cleanup and ground registration",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mike/idle-01.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/retreat-detail-v1/originals/mike-s-091b122a176b.png",
+    "originalSha256": "091b122a176be2c5034a5dec33f1a6247d530c14005ab68b49f737def5498f6d",
+    "preserveNativeResolution": true,
+    "visualAudit": [
+      "VA-01",
+      "VA-03",
+      "VA-07",
+      "VA-17"
+    ]
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "evidence": "output/retiro-sprites-20261204/index.html"
+  },
+  "minimumDistinctFrames": 6
+}

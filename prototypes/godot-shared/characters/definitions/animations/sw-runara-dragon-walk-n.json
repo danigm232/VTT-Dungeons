@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-runara-dragon-walk-n",
+  "name": "Runara dragona · marcha norte",
+  "campaign": "stormwreck-isle",
+  "character": "sw-runara-dragon",
+  "anatomy": "dragon-quadruped",
+  "action": "walk",
+  "direction": "n",
+  "fps": 8,
+  "loop": true,
+  "dependencies": [
+    "sw-runara-dragon"
+  ],
+  "minimumDistinctFrames": 8,
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "anchored claws on a common baseline; eight quadrupedal walking phases"
+  },
+  "production": {
+    "method": "Built-in ImageGen, original Runara identity reference, native-size lossless extraction",
+    "columns": 4,
+    "minimumVisibleStandingPixels": 280,
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara-dragon.png",
+    "idleReference": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara-dragon/idle-01.png",
+    "prompt": "NORTH VIEW. CAMERA IS DEAD CENTER BEHIND THE DRAGON, centered on its spine, slightly above and looking down around 15 degrees. It is walking directly away towards the top edge of the screen. Show the back of the head and horns, the back surfaces of both folded wings and the back of the hips; muzzle and face fully hidden. Both sides of the body equally foreshortened; tail sweeps out rearwards but stays raised above the lowest claw line. This is a true opposite of a head-on front view, with no side-profile or three-quarter turn. Use the second reference for rear color and pattern only; draw a new rear-centered view.\n\nA production 2D game walk sprite atlas for Dungeons, using attached original as the exact reference for Runara, the adult coastal bronze dragon. Keep the same character identity in every drawing: weathered natural olive bronze, golden-beige overlapping ventral armor, swept-back bony horns and fins, narrow wise eyes, four powerful scaled legs with curved black claws, two leathery folded wings, thick tapered long scaled tail. Match the color, intricate matte illustrated scale detail, proportions and horns of the original. This is a grounded unhurried four-beat quadruped walk in place, not a hop or a run. Show alternate lifted legs and distinct extended/planted steps. Cyclic reading order across the first row and then the second: 1 lift left hind, 2 plant left hind, 3 lift left front, 4 plant left front, 5 lift right hind, 6 plant right hind, 7 lift right front, 8 plant right front. A little tail weight shift, folded wings held close, no wing beats, preserve coherent anatomy and the same camera and body height in all 8. At least one forefoot and at least one hind foot support the dragon. Keep the tail above planted claw tips so it doesn't touch the ground. EXACTLY eight complete figures, in FOUR equal columns by TWO equal rows. Wide high-resolution two-row sheet; fill cells with uniform relatively large figures and retain generous NEUTRAL transparent clear margins, especially around wings, tail, claws and horns. Native-resolution texture for a large actor. Actual isolated RGBA alpha background. No floor graphic, shadow, smoke, text, lines, decoration, highlights on a backdrop, or additional figures.",
+    "tightCanvas": true,
+    "preserveNativeResolution": true,
+    "calibration": "Median planted silhouette height matched to the established Runara rest and walk views",
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-runara-dragon-walk-n-2bfd19c0cd14.png",
+    "originalSha256": "2bfd19c0cd1484428b7fdb64cb75c8b28ae549562fccc8038cb38785ad4cca0d",
+    "importReport": "output/stormwreck-motion-detail/sw-runara-dragon-walk-n-2bfd19c0cd14.json",
+    "minimumAlpha": 24,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-dragon-walk-n/2bfd19c0cd14/01.webp",
+      "pivot": [
+        0.5018050541516246,
+        0.9904076738609112
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-dragon-walk-n/2bfd19c0cd14/02.webp",
+      "pivot": [
+        0.5018050541516246,
+        0.9903846153846154
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-dragon-walk-n/2bfd19c0cd14/03.webp",
+      "pivot": [
+        0.49458483754512633,
+        0.9903846153846154
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-dragon-walk-n/2bfd19c0cd14/04.webp",
+      "pivot": [
+        0.4963768115942029,
+        0.9903381642512077
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-dragon-walk-n/2bfd19c0cd14/05.webp",
+      "pivot": [
+        0.5018050541516246,
+        0.9902439024390244
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-dragon-walk-n/2bfd19c0cd14/06.webp",
+      "pivot": [
+        0.5018050541516246,
+        0.9902439024390244
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-dragon-walk-n/2bfd19c0cd14/07.webp",
+      "pivot": [
+        0.4963768115942029,
+        0.9902439024390244
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-dragon-walk-n/2bfd19c0cd14/08.webp",
+      "pivot": [
+        0.4963768115942029,
+        0.9902439024390244
+      ]
+    }
+  ],
+  "referenceHeight": 406,
+  "pivot": [
+    0.5,
+    0.9222462203023758
+  ]
+}

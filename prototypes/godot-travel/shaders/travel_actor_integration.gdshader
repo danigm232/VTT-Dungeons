@@ -14,13 +14,45 @@ uniform float darkness : hint_range(0.0, 1.0) = 0.0;
 uniform float torch_boost : hint_range(0.0, 1.0) = 0.0;
 uniform float local_warm_light : hint_range(0.0, 1.0) = 0.0;
 uniform float storm_flash : hint_range(0.0, 1.0) = 0.0;
+uniform bool hull_foreground = false;
+uniform vec2 bow_light_uv = vec2(0.0, 0.0);
+uniform float bow_light_strength = 0.0;
+uniform bool vessel_sprite = false;
+uniform bool hull_water_contact = false;
+uniform float water_surface_world_y = 0.0;
+
+varying vec4 sprite_modulate;
+varying vec2 world_point;
+
+void vertex() {
+	sprite_modulate = COLOR;
+	world_point = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+
+// Height of the near gunwale in the 360 × 114 V3 hull. The rear hull keeps the same drawing.
+float hull_rim_y(float x) {
+	if (x < 0.18) {
+		return mix(0.32, 0.478, x / 0.18);
+	}
+	if (x < 0.45) {
+		return mix(0.478, 0.498, (x - 0.18) / 0.27);
+	}
+	if (x < 0.73) {
+		return mix(0.498, 0.433, (x - 0.45) / 0.28);
+	}
+	return mix(0.433, 0.082, (x - 0.73) / 0.27);
+}
 
 void fragment() {
+	if (hull_foreground && UV.y < hull_rim_y(UV.x)) {
+		discard;
+	}
 	vec4 tex = texture(TEXTURE, UV);
 	if (tex.a < 0.05) {
 		discard;
 	}
-	vec3 col = tex.rgb * COLOR.rgb * env_tint.rgb;
+	vec4 modulation = vessel_sprite ? sprite_modulate : COLOR;
+	vec3 col = tex.rgb * modulation.rgb * env_tint.rgb;
 
 	// Subtle ground-foot ambient occlusion anchoring boots into trail surface
 	float foot_ao = smoothstep(0.72, 0.99, UV.y);
@@ -62,6 +94,13 @@ void fragment() {
 		col += warm_bounce * (0.09 + center_glow * 0.16) * warm_total;
 	}
 
+	if (bow_light_strength > 0.01) {
+		float distance_to_lamp = length((UV - bow_light_uv) * vec2(1.0, 0.34));
+		float falloff = 1.0 - smoothstep(0.06, 0.70, distance_to_lamp);
+		vec3 warmed_wood = tex.rgb * vec3(1.55, 1.00, 0.59) + vec3(0.105, 0.045, 0.014);
+		col = mix(col, warmed_wood, falloff * bow_light_strength * 0.76);
+	}
+
 	// Wet rain / sea-spray specular glint on armor, cloaks, and shoulders
 	if (wetness > 0.02) {
 		float luma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
@@ -76,5 +115,12 @@ void fragment() {
 		col += vec3(0.68, 0.82, 1.0) * storm_flash * (0.18 + flash_top * 0.35);
 	}
 
-	COLOR = vec4(clamp(col, 0.0, 1.0), tex.a * COLOR.a * env_tint.a);
+	float alpha = tex.a * modulation.a * env_tint.a;
+	if (hull_water_contact) {
+		float depth = world_point.y - water_surface_world_y;
+		depth += sin(world_point.x * 0.072 + TIME * 1.2) * 0.8;
+		col *= mix(vec3(1.0), vec3(0.62, 0.76, 0.85), smoothstep(-4.0, 3.0, depth));
+		alpha *= 1.0 - smoothstep(-1.0, 5.2, depth);
+	}
+	COLOR = vec4(clamp(col, 0.0, 1.0), alpha);
 }

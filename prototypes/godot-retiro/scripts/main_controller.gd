@@ -9,6 +9,9 @@ extends Node3D
 const Structure = preload("res://scripts/retreat_structure.gd")
 const VttRoleUi = preload("res://scripts/vtt_role_ui.gd")
 const RetreatResidents = preload("res://scripts/retreat_residents.gd")
+const CharacterRegistry = preload("res://characters/registry.gd")
+const KoboldContour = preload("res://scripts/retreat_kobold_contour.gd")
+const RESIDENT_FILL_LAYER := 1 << 19
 
 @onready var player: Node = get_node_or_null("PlayerToken")
 @onready var camera: Node = get_node_or_null("TacticalCamera")
@@ -66,6 +69,7 @@ func _ready() -> void:
 	add_child(vtt_ui)
 	retreat_residents = RetreatResidents.new()
 	retreat_residents.name = "RetreatResidents"
+	retreat_residents.child_entered_tree.connect(_configure_resident_presentation)
 	add_child(retreat_residents)
 	if ui_layer:
 		ui_layer.visible = false
@@ -80,6 +84,17 @@ func _ready() -> void:
 		call_deferred("_run_capture_suite_and_quit")
 	elif not _capture_path.is_empty():
 		call_deferred("_run_capture_and_quit")
+
+func _configure_resident_presentation(child: Node) -> void:
+	var sprite := child.get_node_or_null("Sprite3D") as Sprite3D
+	if not sprite:
+		return
+	var resident_id := str(child.get("resident_id"))
+	if resident_id in ["tarak", "runara"]:
+		sprite.layers |= RESIDENT_FILL_LAYER
+	var definition := CharacterRegistry.character("sw-" + resident_id)
+	if definition.get("anatomy") in ["reptilian-small", "reptilian-winged-small"]:
+		sprite.add_child.call_deferred(KoboldContour.new())
 
 func _collect_party() -> void:
 	party.clear()

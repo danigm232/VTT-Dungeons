@@ -116,14 +116,26 @@ func select_actor(id: String) -> void:
 		menu.item_selected.connect(func(index): var result: Dictionary=visual.equip(slot,str(menu.get_item_metadata(index))); note.text="" if result.ok else result.reason)
 	var single_view: bool=visual.definition.get("source",{}).get("kind","")=="individual-frames"
 	if single_view or campaign_filter=="stormwreck-isle": direction=StormwreckRoster.idle_direction(id)
-	for index in range(direction_menu.item_count):
-		var item_dir: String=direction_menu.get_item_text(index).to_lower()
-		direction_menu.set_item_disabled(index,single_view and item_dir!=direction)
-		if item_dir==direction: direction_menu.select(index)
-	note.text="Ocho fases de reposo en una vista base. Las demás direcciones aún no están dibujadas." if single_view else "Se conservan las direcciones y acciones existentes. El reposo nuevo se indica por su vista y número de fotogramas."
+	note.text="El selector muestra los rumbos dibujados para cada animación." if single_view else "Se conservan las direcciones y acciones existentes. El reposo nuevo se indica por su vista y número de fotogramas."
 	pose()
+func _refresh_directions() -> void:
+	var single_view: bool = visual.definition.get("source", {}).get("kind", "") == "individual-frames"
+	var authored: Dictionary = body.char_profile.get("dir_states", {}).get(animation, {})
+	var available := authored.keys()
+	if single_view:
+		if available.is_empty():
+			available.append(StormwreckRoster.idle_direction(visual.definition.id))
+		if direction not in available:
+			direction = str(available[0])
+	for index in range(direction_menu.item_count):
+		var item_dir: String = direction_menu.get_item_text(index).to_lower()
+		direction_menu.set_item_disabled(index, single_view and item_dir not in available)
+		if item_dir == direction:
+			direction_menu.select(index)
+
 func pose() -> void:
 	if not body: return
+	_refresh_directions()
 	Stage.pose(body,animation,direction,frame_index)
 	for index in range(animation_menu.item_count):
 		if animation_menu.get_item_text(index)==animation: animation_menu.select(index)

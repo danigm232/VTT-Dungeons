@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-runara-dragon-fly-s",
+  "name": "Runara · vuelo sostenido S",
+  "campaign": "stormwreck-isle",
+  "character": "sw-runara-dragon",
+  "anatomy": "dragon-quadruped",
+  "direction": "s",
+  "action": "fly",
+  "fps": 7,
+  "loop": true,
+  "referenceHeight": 347.4226804123711,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "preserveNativeResolution": true,
+  "minimumDistinctFrames": 8,
+  "mirrorHorizontally": false,
+  "dependencies": [
+    "sw-runara-dragon"
+  ],
+  "compatibility": {
+    "anatomies": [
+      "dragon-quadruped"
+    ],
+    "equipment": false,
+    "overlays": false
+  },
+  "frames": [
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-flight/s/01.png",
+      "pivot": [
+        0.4940611764705882,
+        0.6248453410182516
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-flight/s/02.png",
+      "pivot": [
+        0.5003614274867123,
+        0.6248453410182516
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-flight/s/03.png",
+      "pivot": [
+        0.5007585185185184,
+        0.6316618635926994
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-flight/s/04.png",
+      "pivot": [
+        0.49918341307815,
+        0.6316618635926994
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-flight/s/05.png",
+      "pivot": [
+        0.5012693333333333,
+        0.47377777777777785
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-flight/s/06.png",
+      "pivot": [
+        0.5003614274867123,
+        0.47377777777777785
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-flight/s/07.png",
+      "pivot": [
+        0.49550222222222245,
+        0.47377777777777785
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-flight/s/08.png",
+      "pivot": [
+        0.4959172209903918,
+        0.47377777777777785
+      ]
+    }
+  ],
+  "production": {
+    "method": "ImageGen, recorte nativo y reflejo bilateral en tres vistas",
+    "sources": "campaigns/stormwreck-isle/public/art/characters/runara-flight-v1/provenance.json",
+    "mirroredFrom": null
+  }
+}

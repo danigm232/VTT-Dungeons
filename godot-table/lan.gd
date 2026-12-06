@@ -36,6 +36,8 @@ func configure(owner: Node) -> void:
 		selected_port = int(config.get("port", selected_port))
 	baked_address = address
 	var args := OS.get_cmdline_user_args()
+	if "--table-local-only" in args:
+		return
 	if not "--table-test" in args:
 		var live := _pick_live_address(baked_address)
 		if not live.is_empty():
@@ -79,6 +81,26 @@ func instructions() -> String:
 	if available: return "Móvil: %s  ·  Acceso libre en LAN" % url()
 	return "Mando móvil no disponible."
 
+func _route_request(socket: StreamPeerTCP, method: String, path: String, body: String, headers: Dictionary) -> void:
+	if path in ["/api/dm/state", "/api/dm/command"]:
+		var auth := str(headers.get("authorization", ""))
+		if auth.is_empty() or auth != "Bearer " + dm_token or dm_token.is_empty():
+			_reply(socket, 401 if auth.is_empty() else 403, {"ok": false, "error": "Autorización de DM requerida"})
+			return
+		if method == "GET" and path == "/api/dm/state":
+			_reply(socket, 200, table.dm_bridge.snapshot())
+		elif method == "POST" and path == "/api/dm/command":
+			var data: Variant = JSON.parse_string(body)
+			if not data is Dictionary:
+				_reply(socket, 400, {"ok": false, "error": "Orden inválida"})
+				return
+			var result: Dictionary = table.dm_bridge.execute(data)
+			_reply(socket, 200 if result.get("ok", false) else 409, result)
+		else:
+			_reply(socket, 405, {"ok": false})
+		return
+	super._route_request(socket, method, path, body, headers)
+
 func _parse_query(qs: String) -> Dictionary:
 	var out := {}
 	for pair in qs.split("&", false):
@@ -92,6 +114,11 @@ func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -
 	var clean_path := path.substr(0, q_idx) if q_idx >= 0 else path
 	var query := _parse_query(path.substr(q_idx + 1)) if q_idx >= 0 else {}
 	if clean_path.is_empty(): clean_path = "/"
+	if method == "GET" and clean_path in ["/dm-mobile", "/dm", "/dm-manifest.json"]:
+		var manifest := clean_path == "/dm-manifest.json"
+		_reply(socket, 200, FileAccess.get_file_as_string("res://table/dm_manifest.json" if manifest else "res://table/dm_mobile.html"),
+			"application/manifest+json; charset=utf-8" if manifest else "text/html; charset=utf-8")
+		return
 	if method == "GET" and clean_path == "/":
 		_reply(socket, 200, FileAccess.get_file_as_string("res://table/mobile.html"), "text/html; charset=utf-8")
 		return
