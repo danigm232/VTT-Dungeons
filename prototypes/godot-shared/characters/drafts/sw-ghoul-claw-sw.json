@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-claw-sw",
+  "character": "sw-ghoul",
+  "anatomy": "humanoid-tall",
+  "campaign": "stormwreck-isle",
+  "action": "claw",
+  "direction": "sw",
+  "fps": 10,
+  "loop": false,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "Current frame alpha; physical attachments remain unverified."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-claw-sw/907123b46b6a/01.webp",
+      "pivot": [
+        0.4798657718120805,
+        0.9859484777517564
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-claw-sw/907123b46b6a/02.webp",
+      "pivot": [
+        0.4707692307692308,
+        0.9880952380952381
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-claw-sw/907123b46b6a/03.webp",
+      "pivot": [
+        0.45565749235474007,
+        0.9881796690307328
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-claw-sw/907123b46b6a/04.webp",
+      "pivot": [
+        0.48579545454545453,
+        0.9883177570093458
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-claw-sw/907123b46b6a/05.webp",
+      "pivot": [
+        0.5249343832020997,
+        0.9881516587677726
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-claw-sw/907123b46b6a/06.webp",
+      "pivot": [
+        0.5408653846153846,
+        0.9881516587677726
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-claw-sw/907123b46b6a/07.webp",
+      "pivot": [
+        0.4646153846153846,
+        0.9858156028368794
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-claw-sw/907123b46b6a/08.webp",
+      "pivot": [
+        0.4551282051282051,
+        0.9881516587677726
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and directional sources, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+    "prompt": "Generate one movement cycle for this exact existing game character. Reference 1 is the required camera angle in all eight frames, not the action. Reference 2 locks body, colors and clothing. Reference 3 gives the motion.  ANGLE: Front three-quarter view pointing diagonally down and screen left. See chest and left shoulder. Nose always lies to screen left of the skull. Keep the blue-gray skin, bald head, pointed ears, curling tongue, ragged tan hip cloth and forearm wraps. Left shin is wrapped; maintain this anatomical asymmetry. ACTION: A single claw strike. 1 guard, 2 weight shifts, 3 elbow draws back, 4 winds up, 5 one decisive open-claw sweep toward its facing direction, 6 follow-through, 7 lower arm, 8 settled guard. No object or target; the opposite hand balances. Keep at least one foot supporting the body. One full creature per cell. Exactly four columns x two rows, eight drawings in time order top row then bottom row. Consistent body scale and in-place pelvis registration. Fit full limbs, head and toes with generous clear margins; no contact with adjacent cells. Slightly elevated orthographic game camera. Actual transparent RGBA (alpha 0 in all gutters and corners). No backdrop, shadow, checkerboard, ground, target, type, weapon effects, gore or labels. Match the precise illustrated finish of the existing sprite, not pixel art.",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-sw-c05999e03f99.png",
+      "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-claw-se-765c39ca16d9.png"
+    ],
+    "minimumVisibleStandingPixels": 245,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-claw-sw-907123b46b6a.png",
+    "originalSha256": "907123b46b6a5c894a85c620914dca1ae4ae289a33383419c1f092334e08c6b3",
+    "importReport": "output/stormwreck-motion-detail/sw-ghoul-claw-sw-907123b46b6a.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending native review",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 412,
+  "pivot": [
+    0.5,
+    0.9564270152505446
+  ]
+}

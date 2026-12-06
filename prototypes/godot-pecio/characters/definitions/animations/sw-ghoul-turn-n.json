@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-turn-n",
+  "character": "sw-ghoul",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "turn",
+  "direction": "n",
+  "fps": 12,
+  "loop": false,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "Current frame alpha; existing embedded wraps retained."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-turn-n/a270393a9ba6/01.webp",
+      "pivot": [
+        0.5114503816793893,
+        0.9852941176470589
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-turn-n/a270393a9ba6/02.webp",
+      "pivot": [
+        0.5057471264367817,
+        0.9852941176470589
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-turn-n/a270393a9ba6/03.webp",
+      "pivot": [
+        0.48872180451127817,
+        0.9852216748768473
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-turn-n/a270393a9ba6/04.webp",
+      "pivot": [
+        0.4888888888888889,
+        0.9851851851851852
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-turn-n/a270393a9ba6/05.webp",
+      "pivot": [
+        0.48518518518518516,
+        0.9851116625310173
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-turn-n/a270393a9ba6/06.webp",
+      "pivot": [
+        0.5,
+        0.9851851851851852
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-turn-n/a270393a9ba6/07.webp",
+      "pivot": [
+        0.49809885931558934,
+        0.9852216748768473
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-turn-n/a270393a9ba6/08.webp",
+      "pivot": [
+        0.5095057034220533,
+        0.9852579852579852
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and directional sources, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+    "prompt": "Generate one movement cycle for this exact existing game character. Reference 1 is the required camera angle in all eight frames, not the action. Reference 2 locks body, colors and clothing.  ANGLE: Straight away from the viewer, back symmetrical, horizontal angle 180 degrees. No face visible. Keep the blue-gray skin, bald head, pointed ears, curling tongue, ragged tan hip cloth and forearm wraps. Left shin is wrapped; maintain this anatomical asymmetry. ACTION: short standing pivot: holds position, shifts weight onto one planted foot, adjusts hips and shoulders a few degrees and regains guard. Keep the same approximate heading in all phases so it can resolve from a runtime octant. No step away, no attack. Reference 2 shows the timing. One in-place sequence. One full creature per fixed cell. Exactly four equal columns and two equal rows, eight drawings in time order top row then bottom row. Consistent body size and registered pelvis. 20 transparent pixels minimum all around each drawing. Slightly elevated orthographic game camera. Actual transparent RGBA in all gutters and corners. No floor, shadow, writing, target, effects or blood. Match the precise illustrated finish of both references.",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-n-bd28dac3d3bd.png",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-turn-nw-1b041a3e9959.png"
+    ],
+    "minimumVisibleStandingPixels": 245,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-turn-n-a270393a9ba6.png",
+    "originalSha256": "a270393a9ba62214b1d101ce3b46ab46aa8abaca3bcfd9f27d17ead464cfcc2c",
+    "importReport": "output/stormwreck-motion-detail/sw-ghoul-turn-n-a270393a9ba6.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Eight distinct frames, margins and transparent alpha validated",
+    "visual": "Directional contact sheet reviewed",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 394,
+  "pivot": [
+    0.5,
+    0.918859649122807
+  ]
+}

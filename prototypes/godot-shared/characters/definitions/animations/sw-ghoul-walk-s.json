@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-walk-s",
+  "character": "sw-ghoul",
+  "anatomy": "humanoid-tall",
+  "campaign": "stormwreck-isle",
+  "action": "walk",
+  "direction": "s",
+  "fps": 10,
+  "loop": true,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "Current frame alpha; physical attachments remain unverified."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/01.webp",
+      "pivot": [
+        0.5143884892086331,
+        0.9851485148514851
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/02.webp",
+      "pivot": [
+        0.5681818181818182,
+        0.9877450980392157
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/03.webp",
+      "pivot": [
+        0.5228215767634855,
+        0.9856801909307876
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/04.webp",
+      "pivot": [
+        0.5373134328358209,
+        0.9854014598540146
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/05.webp",
+      "pivot": [
+        0.5098039215686274,
+        0.9873096446700508
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/06.webp",
+      "pivot": [
+        0.5551181102362205,
+        0.9850746268656716
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/07.webp",
+      "pivot": [
+        0.5344129554655871,
+        0.9851485148514851
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/08.webp",
+      "pivot": [
+        0.5,
+        0.9850374064837906
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+    "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established gaunt blue-gray ghoul, bald skull, pointed ears, long curled tongue, tan forearm and left shin wraps, ragged tan hip cloth and dark claws. Straight SOUTH / directly toward the viewer in a slightly elevated game camera; see the front of the chest and both eyes, muzzle centered, NO sideways three-quarter view. Eight phases of one complete grounded alternating walk cycle, two clearly alternating planted feet with forearm counter-swing. Feet stay on in-place registration, with bob arising from the motion. One direction for every frame. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte.",
+    "minimumVisibleStandingPixels": 245,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-s-40a79ceb0b7b.png",
+    "originalSha256": "40a79ceb0b7b104d16919607e3bced1a947f7f9dda79c3a4155b7672e45ae2c1",
+    "importReport": "output/stormwreck-motion-detail/sw-ghoul-walk-s-40a79ceb0b7b.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending native review",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 392,
+  "pivot": [
+    0.5,
+    0.9129511677282378
+  ]
+}

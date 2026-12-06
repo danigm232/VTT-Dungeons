@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-harpy-land-se",
+  "character": "harpy",
+  "campaign": "stormwreck-isle",
+  "anatomy": "winged",
+  "action": "land",
+  "direction": "se",
+  "fps": 12,
+  "loop": false,
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "Current frame alpha; physical attachments remain unverified."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/01.webp",
+      "pivot": [
+        0.5012285012285013,
+        0.9800664451827242
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/02.webp",
+      "pivot": [
+        0.49534883720930234,
+        0.9822485207100592
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/03.webp",
+      "pivot": [
+        0.5012787723785166,
+        0.9861111111111112
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/04.webp",
+      "pivot": [
+        0.5294117647058824,
+        0.9857954545454546
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/05.webp",
+      "pivot": [
+        0.5236842105263158,
+        0.9825072886297376
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/06.webp",
+      "pivot": [
+        0.511049723756906,
+        0.9820359281437125
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/07.webp",
+      "pivot": [
+        0.5134328358208955,
+        0.9818181818181818
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/08.webp",
+      "pivot": [
+        0.4876543209876543,
+        0.9814814814814815
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/harpy/harpia_base.png",
+    "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established copper-winged harpy, auburn plume, blue cloth, taloned golden legs and one bone club gripped in her anatomical left hand. SOUTHEAST, front three-quarter view approaching toward screen right. Show the front of the chest and the other flank, face points right. One bone club remains in her anatomical left hand in every pose, never duplicated or mirrored. If the hand is partly behind the body naturally occlude it. Leave enough room for both full wings. Eight ordered phases of landing: 1–2 air braking with both wings extended, 3–4 lower the talons, 5 approach the ground, 6 both talons contact an invisible landing surface, 7 weight settles, 8 grounded stable crouch with folded wings. Same facing all eight phases. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte. Do not rotate partway through the action. Keep the two wings, and keep the anatomical left arm as the only arm holding the club. Deliver a clean RGBA sprite atlas: the corners of all eight cells MUST be completely transparent alpha zero, with NO white, light gray, colored texture, opaque backing, background glow, or checkerboard drawn into the image.",
+    "minimumVisibleStandingPixels": 195,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "directionalArrival": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-land-se-461d2a350377.png",
+    "originalSha256": "461d2a350377445114250c324cd2614f4cd4400719c076706f439c6d4a2ae450",
+    "importReport": "output/stormwreck-motion-detail/sw-harpy-land-se-461d2a350377.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending native review",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 324,
+  "pivot": [
+    0.5,
+    0.7879924953095685
+  ]
+}

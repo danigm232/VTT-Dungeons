@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-run-sw",
+  "character": "sw-ghoul",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "run",
+  "direction": "sw",
+  "fps": 15,
+  "loop": true,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "Current frame alpha; existing embedded wraps retained."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-run-sw/ce7c8c73221a/01.webp",
+      "pivot": [
+        0.5170278637770898,
+        0.9848101265822785
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-run-sw/ce7c8c73221a/02.webp",
+      "pivot": [
+        0.5246478873239436,
+        0.9871794871794872
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-run-sw/ce7c8c73221a/03.webp",
+      "pivot": [
+        0.5422535211267606,
+        0.9868766404199475
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-run-sw/ce7c8c73221a/04.webp",
+      "pivot": [
+        0.5617977528089888,
+        0.9863013698630136
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-run-sw/ce7c8c73221a/05.webp",
+      "pivot": [
+        0.5032258064516129,
+        0.9846938775510204
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-run-sw/ce7c8c73221a/06.webp",
+      "pivot": [
+        0.4876325088339223,
+        0.9844961240310077
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-run-sw/ce7c8c73221a/07.webp",
+      "pivot": [
+        0.5406360424028268,
+        0.9837837837837838
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-run-sw/ce7c8c73221a/08.webp",
+      "pivot": [
+        0.5432525951557093,
+        0.9842105263157894
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and directional sources, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+    "prompt": "Exact southwest 3/4 front view. FACE POINTS SCREEN LEFT WITH CHEST VISIBLE. Use the same body, colours and outline seen in the first reference. Original blue-grey undead character, loincloth and wraps.  Fast grounded sprint gait, with visible alternate foot strikes, compact forward lean, counter-swinging arms. First 4 frames left lead, next 4 frames right lead. No jump or attack. Draw only the painted sprite silhouette. No white halo, white contour, sticker outline or translucent backdrop. Pixels outside the limbs must be truly alpha 0. One in-place cycle. One full creature per cell. Exactly four columns x two rows, eight drawings in time order top row then bottom row. Consistent body scale and in-place pelvis registration. Fit full limbs, head and toes with generous clear margins; no contact with adjacent cells. Slightly elevated orthographic game camera. Actual transparent RGBA (alpha 0 in all gutters and corners). No backdrop, shadow, checkerboard, ground, target, type, weapon effects, gore or labels. Match the precise illustrated finish of the existing sprite, not pixel art.",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-sw-c05999e03f99.png",
+      "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png"
+    ],
+    "minimumVisibleStandingPixels": 245,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-run-sw-ce7c8c73221a.png",
+    "originalSha256": "ce7c8c73221a2e4cb08313b005c3b076a408a3e5eac3dd18b8f498f992e08a19",
+    "importReport": "output/stormwreck-motion-detail/sw-ghoul-run-sw-ce7c8c73221a.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending native review",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 373,
+  "pivot": [
+    0.5,
+    0.8767967145790554
+  ]
+}
