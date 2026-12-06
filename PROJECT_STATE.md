@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## Integración de worktrees · candidata aislada — 2026-12-06
+
+La rama `codex/integracion-worktrees-20261206` reúne la marcha diagonal de Retiro, los commits de viaje V3.1 y las instantáneas de trabajo local de la raíz y de viaje. Los originales permanecen en sus worktrees. Se conservaron la boga dibujada, la interfaz DM unificada y el retorno marítimo desde el Pecio; se corrigieron la fase de los sprites reflejados y la espera de física en cambios rápidos de mapa. En copia aislada pasaron las suites de viaje 40/40, 12/12, 14/14, 6/6 y 15/15; bote visual 486/486, farol 21/21, boga del Pecio 512/512, marcha de Retiro 588/588 y fase reflejada 20/20. La mesa integrada pasó 26/26, sin los avisos de residentes y cuadrículas vacías de la primera repetición. Pruebas actuales sin pantalla, con caché copiada e importación completa pendiente; revisión visual, aceptación y prueba física siguen pendientes. [Ficha y límites](docs/governance/tasks/20261206-codex-integracion-worktrees.md).
+
 ## Retiro del Dragón · paso seguro y cuadrícula — 2026-12-05
 
 El movimiento normal conserva el apoyo al llegar a un desnivel. Se ajustaron los muros A3/A4 y las colisiones de barandillas y basaltos de sendero. La cuadrícula incorpora apoyos de escaleras, puentes y caminos, sigue al jugador o la cámara del DM y cubre el mapa en vista general. Candidata aislada en `runtime/godot-table-retreat-review`. [Pruebas y alcance](docs/evidence/RETIRO_WALKABLE_GRID_20261205.md).

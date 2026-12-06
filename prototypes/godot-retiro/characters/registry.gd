@@ -280,12 +280,6 @@ static func with_animations(profile: Dictionary,definition: Dictionary) -> Dicti
 			profile.dir_states[action][alias_direction] = alias_clip
 		if direction=="s": profile.clips[action]=clip
 		var directions: Dictionary = animation.get("directionAliases", {})
-		for alias_direction in directions:
-			var directional_clip := clip
-			if directions[alias_direction]:
-				directional_clip = clip.duplicate()
-				directional_clip["flip_h"] = true
-			profile.dir_states[action][alias_direction] = directional_clip
 		for alias_action in animation.get("presentationAliases", []):
 			if not profile.dir_states.has(alias_action):
 				profile.dir_states[alias_action] = {}
@@ -294,12 +288,6 @@ static func with_animations(profile: Dictionary,definition: Dictionary) -> Dicti
 				profile.dir_states[alias_action][alias_direction] = profile.dir_states[action][alias_direction]
 			if direction == "s":
 				profile.clips[alias_action] = clip
-		for alias in animation.get("presentationAliases", []):
-			if not profile.dir_states.has(alias):
-				profile.dir_states[alias] = {}
-			profile.dir_states[alias][direction] = clip
-			if direction == "s":
-				profile.clips[alias] = clip
 		if action=="idle" and animation.get("production",{}).get("method","")=="reuse-existing-authored-idle-row":
 			# NPC ambience alternates idle/combat_idle. Keep its reused stance
 			# aliases on the same registered frames so the root never jumps.

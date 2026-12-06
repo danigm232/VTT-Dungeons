@@ -101,10 +101,12 @@ func _ready() -> void:
 	_spawn_residents.call_deferred()
 
 func _spawn_residents() -> void:
-	while is_inside_tree() and not can_process():
+	var ready_frames := 0
+	while is_inside_tree() and ready_frames < 2:
 		await get_tree().physics_frame
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+		ready_frames = ready_frames + 1 if can_process() else 0
 	if not is_inside_tree():
 		return
 	var view: Camera3D = _main.camera
