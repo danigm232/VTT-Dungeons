@@ -55,6 +55,7 @@
 
 | Fecha | Nivel | Bloque evaluado | Comprobaciones realizadas | Ahorro / hallazgo / deuda registrada | Evidencia |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 | **Nivel A** | Integración y verificación para publicación | Importación limpia, pruebas de mesa, consola DM, viajes y marcha en Forward+. | Corregido el contenedor huérfano de mochila. Pendientes las pruebas físicas y la auditoría profunda de distribución. | [Ficha](tasks/20261206-codex-integracion-worktrees.md) |
 | 2026-12-05 | **Nivel A** | Navegación y cuadrícula del Retiro | Colisiones, desniveles, cuadrícula por zonas y vista general. | Deduplicación por casilla y altura. Recorrido físico y perfil de GPU pendientes. | [Evidencia](../evidence/RETIRO_WALKABLE_GRID_20261205.md) |
 | 2026-12-05 | **Nivel A** | Contorno de los nueve kobolds | 14 pares Forward+, 153 comprobaciones de marcha, control de oclusión, 152 pruebas de mapa y ensamblado separado. | Reutiliza el alfa de los fotogramas instalados. Ensayo físico y perfil de GPU pendientes. | [Evidencia](../evidence/RETIRO_KOBOLD_LEGIBILITY_20261205.md) |
 | 2026-12-05 | **Nivel A** | Relleno de Tarak y Runara | Revisión de alcance, seis pares Forward+, máscara de residentes y 152 comprobaciones de mapa. | Dos luces locales en la escena. La suite de residentes reproduce las ocho aserciones previas de altura. Ensayo físico y perfil de fotogramas pendientes. | [Evidencia](../evidence/RETIRO_RESIDENT_FILL_20261205.md) |
