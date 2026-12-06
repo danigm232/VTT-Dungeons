@@ -173,7 +173,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() and not event.ctrl_pressed and not event.alt_pressed:
 		var kev := event as InputEventKey
 		if not kev.meta_pressed and not Prefs.is_capturing_key() and Prefs.matches_key("alt_route", kev.keycode) and _can_depart():
-			get_node("/root/StormwreckTable").call("start_travel_route", "R1", "return")
+			request_return_to_retiro()
 			get_viewport().set_input_as_handled()
 			return
 		if not kev.meta_pressed and not Prefs.is_capturing_key() and Prefs.matches_key("interact", kev.keycode):
@@ -191,7 +191,62 @@ func _unhandled_input(event: InputEvent) -> void:
 func _can_depart() -> bool:
 	var table := get_node_or_null("/root/StormwreckTable")
 	var pilot := _find_active_rider()
-	return table != null and table.has_method("start_travel_route") and not bool(table.get("bypass_travel_2d")) and pilot != null and pilot.get("is_active_player") and _boarding.is_empty() and global_position.distance_to(_mooring_position) <= 5.0
+	return table != null and table.has_method("start_travel_route") and not bool(table.get("bypass_travel_2d")) and pilot != null and pilot.get("is_active_player") and _boarding.is_empty() and global_position.distance_to(_mooring_position) <= 6.5
+
+func check_party_ready_for_departure() -> Dictionary:
+	var table := get_node_or_null("/root/StormwreckTable")
+	var split_pol := "require_regroup"
+	if table != null and "travel_world_state" in table and table.travel_world_state is Dictionary:
+		split_pol = String(table.travel_world_state.get("expedition_split_policy", "require_regroup"))
+	var main := get_tree().current_scene
+	var total_alive := 0
+	var missing_names: Array[String] = []
+	if main != null and "party" in main:
+		for member in main.party:
+			if is_instance_valid(member) and not bool(member.get("is_defeated")):
+				total_alive += 1
+				if not riders.has(member):
+					missing_names.append(String(member.get("token_name")))
+	var blocked := (split_pol != "dm_allow_split") and not missing_names.is_empty()
+	return {
+		"ok": not blocked,
+		"aboard": riders.size(),
+		"total": total_alive,
+		"missing": missing_names,
+		"policy": split_pol,
+	}
+
+func request_return_to_retiro(force_split: bool = false) -> Dictionary:
+	var table := get_node_or_null("/root/StormwreckTable")
+	if table == null or not table.has_method("start_travel_route"):
+		return {"ok": false, "reason": "no_table"}
+	var chk := check_party_ready_for_departure()
+	if not bool(chk["ok"]) and not force_split:
+		var msg := "Faltan compañeros por embarcar (%s). Reagrupaos en el bote o que el DM autorice la división." % ", ".join(chk["missing"])
+		var inv := get_tree().root.find_child("InventoryManager", true, false)
+		if inv and inv.has_method("show_notification"):
+			inv.show_notification(msg)
+		return {"ok": false, "split_blocked": true, "missing": chk["missing"], "message": msg}
+	var started: bool = bool(table.call("start_travel_route", "R1", "return", {"expedition_manual": true}))
+	return {"ok": started, "route_id": "R1", "direction": "return"}
+
+func seat_party_immediately(crew: Array) -> void:
+	for item in crew:
+		if not (item is Node3D):
+			continue
+		var tok := item as Node3D
+		if not is_instance_valid(tok) or tok.get("in_boat"):
+			continue
+		tok.global_position = global_position + Vector3(0.0, 0.25, 0.0)
+		board(tok)
+	_boarding.clear()
+	for slot in range(MAX_SEATS):
+		var passenger := _seat_riders[slot]
+		if is_instance_valid(passenger):
+			var pose := Motion.seated_pose(self, Model.SEATS[slot], row_phase, 0.0)
+			passenger.global_position = pose.position
+			passenger.set_meta(Motion.POSE_META, pose)
+	_sync_boarding_state(true)
 
 func board(tok: Node3D) -> void:
 	if not is_instance_valid(tok) or not tok.has_method("enter_boat") or tok.get("in_boat") or tok.get("is_defeated"):

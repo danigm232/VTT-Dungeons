@@ -31,6 +31,10 @@ var controls: PanelContainer
 var hud_layer: CanvasLayer
 var hud_toggle_button: Button
 var external_ui_managed: bool = false
+var _shadow_blockers_node: Node3D = null
+var _c9_caustic_mat: ShaderMaterial = null
+var _last_zone_sig: String = ""
+var _actor_light_tick: int = 0
 
 func _ready() -> void:
 	initialize.call_deferred()
@@ -72,9 +76,12 @@ func initialize() -> void:
 			"ext_shadow": is_ext_shadow,
 			"int_shadow": is_int_shadow,
 		})
-		light.shadow_enabled = is_int_shadow
+		light.shadow_enabled = false
 		if light.name in ["C9_DepthGlimmer", "C9_HoldAmbient"]:
 			light.light_energy = 0.0 # Only the breach, hatch spill and carried lamps provide light below.
+	var caustic_init := vessel.find_child("C9_CausticsOverlay", true, false) as MeshInstance3D
+	if caustic_init:
+		_c9_caustic_mat = caustic_init.get_active_material(0) as ShaderMaterial
 	for actor in vessel.get_children():
 		_register_actor(actor)
 	vessel.child_entered_tree.connect(_register_actor)
@@ -142,6 +149,13 @@ func _optimize_scene_geometry(main: Node3D) -> void:
 			var protected := ("Door" in parent_nm or "Bulkhead" in nm or "Hull" in nm or "Frame" in nm or "Mast" in nm or "Beam" in nm or "Stanchion" in nm or "Rail" in nm or "Blocker" in parent_nm)
 			if max_dim < 0.72 and not protected:
 				mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				continue
+			# EXP01-R2 Fase 10: Underwater submerged meshes & far outer perimeter reefs do not cast visible deck shadows
+			if mesh_inst.is_inside_tree() and not protected:
+				var wpos := mesh_inst.global_position
+				var top_y := wpos.y + aabb.end.y * maxf(0.1, absf(mesh_inst.scale.y))
+				if top_y < -3.05 or absf(wpos.x) > 38.0 or absf(wpos.z) > 24.0:
+					mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _batch_static_containers(main: Node3D) -> void:
 	# 2. Fusionar hojas estáticas anónimas por (material, capa de sala, sombra) DESPUÉS de _catalogue_surfaces
@@ -154,6 +168,8 @@ func _batch_static_containers(main: Node3D) -> void:
 		"C3_AgingAndNarrative", "Zone_C1_MainDeck", "Zone_C2_Forecastle",
 		"Zone_C3_PoopDeck", "AftCabins_C4_C5",
 		"ForeCabins_C6_C7", "LowerDeck_C8", "SubmergedHold_C9",
+		"SternReef", "BowReef", "DragonBones", "Ribs", "VertebraeSpine",
+		"BowDragonRemains", "DistantSkeletalSpires", "ShipHull", "ShipConstruction", "Rigging",
 	]
 	for cname in safe_batch_containers:
 		var node := main.find_child(cname, true, false) as Node3D
@@ -209,7 +225,9 @@ func _build_shadow_blockers(main: Node3D) -> void:
 	# their visible faces are hidden. These copies cast shadows only, never collide.
 	var blockers := Node3D.new()
 	blockers.name = "InteriorShadowBlockers"
+	blockers.visible = false
 	add_child(blockers)
+	_shadow_blockers_node = blockers
 	for original: MeshInstance3D in main.find_children("*", "MeshInstance3D", true, false):
 		if not original.mesh or not (original.name.begins_with("Bulkhead") or original.name.begins_with("HullInner")): continue
 		var copy := MeshInstance3D.new()
@@ -295,6 +313,12 @@ func apply_state(_immediate: bool = true) -> void:
 	environment.glow_intensity = 0.30
 	environment.glow_bloom = 0.04
 	exterior_fog_density = 0.011 if weather == "fog" else (0.0042 if weather == "storm" else 0.0018)
+	# EXP01-R2 Fase 10: Analytic exponential fog + aerial perspective avoids heavy 3D froxel volumetric raymarching on MX350!
+	environment.volumetric_fog_enabled = false
+	environment.fog_enabled = true
+	environment.fog_density = exterior_fog_density * (1.28 if weather == "fog" else 0.85)
+	environment.fog_light_color = Color("#4d6988") if night else (Color("#b89586") if dusk else Color("#a6bec8"))
+	environment.fog_aerial_perspective = 0.68 if weather == "fog" else 0.56
 	environment.volumetric_fog_density = exterior_fog_density
 	environment.volumetric_fog_albedo = Color("#4d6988") if night else (Color("#b08d7e") if dusk else Color("#9cb4bd"))
 	environment.volumetric_fog_emission_energy = 0.0
@@ -331,9 +355,15 @@ func apply_state(_immediate: bool = true) -> void:
 	if vfx and vfx.has_method("set_time_lighting"):
 		vfx.call("set_time_lighting", time_of_day, weather)
 	_apply_wetness()
+	_last_zone_sig = ""
 	sync_zone_lighting()
 
 func sync_zone_lighting() -> void:
+	var zone_sig := "%s|%s|%s|%d" % [roof.current_interior_state, time_of_day, weather, int(reduced_effects)]
+	var zone_changed := (zone_sig != _last_zone_sig)
+	_actor_light_tick += 1
+	if not zone_changed and (_actor_light_tick % 4 != 0):
+		return
 	var active_mask := 1
 	match roof.current_interior_state:
 		"aft_c4_port": active_mask = 2
@@ -345,13 +375,41 @@ func sync_zone_lighting() -> void:
 		"lower_c8_bilge": active_mask = 32
 		"lower_c9_hold": active_mask = 64
 		"lower_c8_c9": active_mask = 32 | 64
-	var exterior_dark := time_of_day != "day"
-	for entry in local_lights:
-		var lnode: OmniLight3D = entry["node"]
-		var active_room: bool = (entry["room"] & active_mask) != 0
-		lnode.visible = active_room
-		if entry.get("ext_shadow", false):
-			lnode.shadow_enabled = active_room and exterior_dark
+	var interior: bool = roof.current_interior_state != "exterior"
+	if zone_changed:
+		_last_zone_sig = zone_sig
+		var exterior_dark := time_of_day != "day"
+		if is_instance_valid(_shadow_blockers_node):
+			_shadow_blockers_node.visible = interior
+		var shaft_mul := 0.24 if time_of_day == "night" else (0.58 if time_of_day == "dusk" else 1.0)
+		for entry in local_lights:
+			var lnode: OmniLight3D = entry["node"]
+			var active_room: bool = (entry["room"] & active_mask) != 0
+			lnode.visible = active_room
+			# EXP01-R2 Fase 10: ONLY active room shadow lights cast cubemap shadows (eliminates 30 idle shadow passes in exterior!)
+			if entry.get("ext_shadow", false):
+				lnode.shadow_enabled = active_room and exterior_dark
+			elif entry.get("int_shadow", false):
+				lnode.shadow_enabled = active_room and interior
+			else:
+				lnode.shadow_enabled = false
+			if lnode.has_meta("c8_shaft_base_energy"):
+				lnode.light_energy = float(lnode.get_meta("c8_shaft_base_energy")) * shaft_mul
+		var in_lower_bilge: bool = roof.current_interior_state in ["lower_c8_bilge", "lower_c9_hold", "lower_c8_c9"]
+		if in_lower_bilge:
+			# Sentina C8 y Bodega C9 en penumbra cerrada (sin cielo azul soleado de fondo)
+			environment.background_mode = Environment.BG_COLOR
+			environment.background_color = Color("#040b10") if roof.current_interior_state == "lower_c9_hold" else Color("#081318")
+			environment.ambient_light_energy = 0.12 if roof.current_interior_state == "lower_c9_hold" else 0.30
+		else:
+			environment.background_mode = Environment.BG_SKY
+			environment.ambient_light_energy = 0.38 if time_of_day == "night" else (0.46 if time_of_day == "dusk" else 0.56)
+		var eff_fog := (0.0032 if roof.current_interior_state == "lower_c9_hold" else (0.0022 if in_lower_bilge else 0.0006)) if interior else exterior_fog_density
+		environment.volumetric_fog_density = eff_fog
+		environment.fog_density = eff_fog * (1.28 if weather == "fog" and not interior else 0.85)
+		vfx.set_environment(weather, interior, reduced_effects)
+		if _c9_caustic_mat:
+			_c9_caustic_mat.set_shader_parameter("light_energy", 0.12 if time_of_day == "night" else 0.24)
 	var fill_tint := Color("#d0dded") if time_of_day == "night" else (Color("#ffe5c9") if time_of_day == "dusk" else Color("#f2f4f0"))
 	var fill_energy := 0.29 if time_of_day == "day" else (0.24 if time_of_day == "dusk" else 0.20)
 	if weather != "clear":
@@ -369,27 +427,6 @@ func sync_zone_lighting() -> void:
 			tint = Color("#bfd3dc") if room >= 32 else Color("#eedbc4")
 			energy = 0.12 if room == 64 else (0.17 if room == 32 else 0.22)
 		actor.set_area_lighting(room, tint, energy)
-	var interior: bool = roof.current_interior_state != "exterior"
-	var in_lower_bilge: bool = roof.current_interior_state in ["lower_c8_bilge", "lower_c9_hold", "lower_c8_c9"]
-	if in_lower_bilge:
-		# Sentina C8 y Bodega C9 en penumbra cerrada (sin cielo azul soleado de fondo)
-		environment.background_mode = Environment.BG_COLOR
-		environment.background_color = Color("#040b10") if roof.current_interior_state == "lower_c9_hold" else Color("#081318")
-		environment.ambient_light_energy = 0.12 if roof.current_interior_state == "lower_c9_hold" else 0.30
-	else:
-		environment.background_mode = Environment.BG_SKY
-		environment.ambient_light_energy = 0.38 if time_of_day == "night" else (0.46 if time_of_day == "dusk" else 0.56)
-	var shaft_mul := 0.24 if time_of_day == "night" else (0.58 if time_of_day == "dusk" else 1.0)
-	for entry in local_lights:
-		var ln: OmniLight3D = entry["node"]
-		if ln.has_meta("c8_shaft_base_energy"):
-			ln.light_energy = float(ln.get_meta("c8_shaft_base_energy")) * shaft_mul
-	environment.volumetric_fog_density = (0.0032 if roof.current_interior_state == "lower_c9_hold" else (0.0022 if in_lower_bilge else 0.0006)) if interior else exterior_fog_density
-	vfx.set_environment(weather, interior, reduced_effects)
-	var caustic := vessel.find_child("C9_CausticsOverlay", true, false) as MeshInstance3D
-	if caustic:
-		var mat := caustic.get_active_material(0) as ShaderMaterial
-		if mat: mat.set_shader_parameter("light_energy", 0.12 if time_of_day == "night" else 0.24)
 
 func _build_horizon(ocean: MeshInstance3D) -> void:
 	var st := Geometry.begin(ocean.get_active_material(0))

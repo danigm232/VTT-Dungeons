@@ -62,6 +62,13 @@ func _run() -> void:
 			out_p.save_png(out_dir.path_join("v4_retiro_pier_3d.png"))
 			print("STYLIZED v4_retiro_pier_3d.png ", out_p.get_size())
 
+		var r_hint := _load_rgba(raw_dir.path_join("retiro_hinterland_raw.png"))
+		if r_hint != null:
+			var rh_rect := _padded_used_rect(r_hint, 14)
+			var out_h := _stylize_hinterland_hd2d(r_hint, rh_rect, 1920, 620)
+			out_h.save_png(out_dir.path_join("v4_retiro_hinterland.png"))
+			print("STYLIZED v4_retiro_hinterland.png ", out_h.get_size())
+
 	if retiro_maritime_only:
 		print("STYLIZE_3D2D_DONE (retiro_maritime_only)")
 		quit(0)
@@ -82,53 +89,93 @@ func _run() -> void:
 
 	# 3. RETIRO PIER 3D already stylized in step 1 with pixel-exact shared union rect!
 
-	# 4. PECIO SHIP + DRAGON BONES + REEFS (SHARED UNION BOUNDING RECT -> PIXEL-EXACT ALIGNMENT!)
+	# 4. PECIO SHIP + DRAGON BONES (BACK/FULL + Z-OCCLUDED FRONT) + REEFS + WATER FOAM (SHARED UNION RECT!)
 	var p_ship := _load_rgba(raw_dir.path_join("pecio_ship_raw.png"))
 	var p_bones := _load_rgba(raw_dir.path_join("pecio_bones_raw.png"))
+	var p_bones_full := _load_rgba(raw_dir.path_join("pecio_bones_full_raw.png"))
 	var p_reefs := _load_rgba(raw_dir.path_join("pecio_reefs_raw.png"))
 	if p_ship != null:
-		var urect := _padded_used_rect(p_ship, 14)
-		if p_bones != null:
-			var rb := _padded_used_rect(p_bones, 14)
-			if rb.size.x > 4 and rb.size.y > 4:
-				urect = urect.merge(rb)
-		if p_reefs != null:
-			var rr := _padded_used_rect(p_reefs, 14)
-			if rr.size.x > 4 and rr.size.y > 4:
-				urect = urect.merge(rr)
+		var urect := _padded_used_rect(p_ship, 16)
+		for opt_im in [p_bones, p_bones_full, p_reefs]:
+			if opt_im != null:
+				var rb := _padded_used_rect(opt_im, 16)
+				if rb.size.x > 4 and rb.size.y > 4:
+					urect = urect.merge(rb)
 		urect = urect.intersection(Rect2i(Vector2i.ZERO, p_ship.get_size()))
 
-		var out_ship := _stylize_crop(p_ship, urect, 1160, 580, 1.18, 0.34, false, 0.05, false)
+		var out_ship := _stylize_crop(p_ship, urect, 1440, 720, 1.18, 0.28, false, 0.045, false)
+		_strip_pecio_yellow_ring(out_ship)
+		_apply_waterline_wetness(out_ship, 20, false)
 		out_ship.save_png(out_dir.path_join("v4_pecio_ship.png"))
 		print("STYLIZED v4_pecio_ship.png ", out_ship.get_size())
 
-		# Exact same-ship Curse-Broken Mist variant (ZERO incompatible ship swap!)
 		var out_ghost := _make_ghost_variant(out_ship)
 		out_ghost.save_png(out_dir.path_join("v4_pecio_ship_ghost.png"))
 		print("STYLIZED v4_pecio_ship_ghost.png ", out_ghost.get_size())
 
+		var out_bones: Image = null
 		if p_bones != null:
-			var out_bones := _stylize_crop(p_bones, urect, out_ship.get_width(), out_ship.get_height(), 1.12, 0.36, true, 0.08, true)
-			_strip_center_speck(out_bones)
+			out_bones = _stylize_pecio_bones_hd2d(p_bones, urect, out_ship.get_width(), out_ship.get_height())
 			out_bones.save_png(out_dir.path_join("v4_pecio_bones.png"))
-			print("STYLIZED v4_pecio_bones.png ", out_bones.get_size())
+			print("STYLIZED v4_pecio_bones.png (Z-occluded front) ", out_bones.get_size())
 
+		if p_bones_full != null:
+			var out_bf := _stylize_pecio_bones_hd2d(p_bones_full, urect, out_ship.get_width(), out_ship.get_height())
+			out_bf.save_png(out_dir.path_join("v4_pecio_bones_back.png"))
+			print("STYLIZED v4_pecio_bones_back.png (full/back) ", out_bf.get_size())
+
+		var out_reefs: Image = null
 		if p_reefs != null:
-			var out_reefs := _stylize_crop(p_reefs, urect, out_ship.get_width(), out_ship.get_height(), 1.16, 0.30, true, 0.07, false)
-			_strip_underwater_reef_corals(out_reefs)
+			out_reefs = _stylize_crop(p_reefs, urect, out_ship.get_width(), out_ship.get_height(), 1.12, 0.28, true, 0.04, false)
+			_strip_center_speck(out_reefs)
+			_apply_waterline_wetness(out_reefs, 22, true)
 			out_reefs.save_png(out_dir.path_join("v4_pecio_reefs.png"))
 			print("STYLIZED v4_pecio_reefs.png ", out_reefs.get_size())
 
-	# 5. PECIO APPROACH BONES (R1.3 early skeletal spine & spires reveal)
+		var out_pfoam := _generate_pecio_water_foam(out_ship, out_reefs, out_bones)
+		out_pfoam.save_png(out_dir.path_join("v4_pecio_water_foam.png"))
+		print("GENERATED v4_pecio_water_foam.png ", out_pfoam.get_size())
+
+	# 5. PECIO APPROACH SHOALS & PARTIAL BONE SPIRES (R1.3 — rocks + wet semi-submerged bones, ZERO floating spine!)
 	var p_app := _load_rgba(raw_dir.path_join("pecio_approach_bones_raw.png"))
 	if p_app != null:
-		var ra := _padded_used_rect(p_app, 12)
-		var out_app := _stylize_crop(p_app, ra, 780, 380, 1.12, 0.36, false, 0.08, true)
+		var ra := _padded_used_rect(p_app, 14)
+		var out_app := _stylize_pecio_approach_hd2d(p_app, ra, 920, 440)
 		out_app.save_png(out_dir.path_join("v4_pecio_approach_bones.png"))
 		print("STYLIZED v4_pecio_approach_bones.png ", out_app.get_size())
 
+	# 6. CAMPAMENTO PLAYA (R1.2 real 3D->2D lateral cove with feathered coastal flanks!)
+	var r_playa := _load_rgba(raw_dir.path_join("camp_playa_raw.png"))
+	if r_playa != null:
+		var rp := _padded_used_rect(r_playa, 14)
+		var out_playa := _stylize_camp_playa_hd2d(r_playa, rp, 1020, 520)
+		out_playa.save_png(out_dir.path_join("v4_camp_playa_cove.png"))
+		print("STYLIZED v4_camp_playa_cove.png ", out_playa.get_size())
+		var playa_foam := _generate_coastal_shore_contact(out_playa, null)
+		_feather_horizontal_coast_edges(playa_foam, 96)
+		playa_foam.save_png(out_dir.path_join("v4_camp_playa_foam.png"))
+		print("GENERATED v4_camp_playa_foam.png ", playa_foam.get_size())
+
 	print("STYLIZE_3D2D_DONE")
 	quit(0)
+
+func _strip_magenta_holdout(im: Image) -> void:
+	# Keys out pure magenta depth-holdout pixels (1,0,1) cleanly and desaturates 1px magenta fringes.
+	var w := im.get_width()
+	var h := im.get_height()
+	for y in range(h):
+		for x in range(w):
+			var c := im.get_pixel(x, y)
+			if c.a < 0.02:
+				continue
+			var mag_excess := minf(c.r, c.b) - c.g
+			if mag_excess > 0.34 and c.r > 0.55 and c.b > 0.55:
+				im.set_pixel(x, y, Color(0, 0, 0, 0))
+			elif mag_excess > 0.14 and c.r > 0.32 and c.b > 0.32:
+				var spill := clampf((mag_excess - 0.14) / 0.22, 0.0, 1.0)
+				var l := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+				var na := c.a * (1.0 - spill * 0.92)
+				im.set_pixel(x, y, Color(lerpf(c.r, l * 0.85, spill), lerpf(c.g, l * 0.92, spill), lerpf(c.b, l * 0.95, spill), na))
 
 func _load_rgba(p: String) -> Image:
 	if not FileAccess.file_exists(p):
@@ -137,6 +184,7 @@ func _load_rgba(p: String) -> Image:
 	if im == null or im.is_empty():
 		return null
 	im.convert(Image.FORMAT_RGBA8)
+	_strip_magenta_holdout(im)
 	return im
 
 func _padded_used_rect(im: Image, pad: int) -> Rect2i:
@@ -318,9 +366,9 @@ func _generate_coastal_shore_contact(cliff_img: Image, pier_img: Image) -> Image
 		var by := smooth_bot[x]
 		if by > 0.0:
 			var is_sw_cove := vx < 0.44
-			# SW rocky cove has wider luminous turquoise shallows (matching Imagen B!); main sheer cliff has crisp tight surf + dark cliff shadow
-			var shallow_depth := (52.0 if is_sw_cove else 24.0) * (0.85 + 0.15 * sin(vx * 29.0))
-			var foam_thick := (5.5 if is_sw_cove else 4.2) + 2.2 * sin(vx * 78.0 + 0.6) * cos(vx * 33.0)
+			# Soft coastal shallow band (avoids sharp vertical blue teeth below isolated SW cove boulders!)
+			var shallow_depth := (18.0 if is_sw_cove else 20.0) * (0.85 + 0.15 * sin(vx * 29.0))
+			var foam_thick := (4.4 if is_sw_cove else 4.0) + 1.8 * sin(vx * 78.0 + 0.6) * cos(vx * 33.0)
 			var y_start := maxi(0, int(by) - 4)
 			var y_end := mini(h - 1, int(by + shallow_depth + 12.0))
 			for y in range(y_start, y_end + 1):
@@ -336,7 +384,7 @@ func _generate_coastal_shore_contact(cliff_img: Image, pier_img: Image) -> Image
 				var turq_a := 0.0
 				if dy >= -1.0 and dy < shallow_depth:
 					var t_env := clampf(1.0 - maxf(0.0, dy) / shallow_depth, 0.0, 1.0)
-					var cov_f := 0.52 if is_sw_cove else (0.34 if vx > 0.88 else 0.18)
+					var cov_f := 0.28 if is_sw_cove else (0.30 if vx > 0.88 else 0.16)
 					turq_a = pow(t_env, 1.35) * cov_f * (0.82 + 0.18 * sin(vx * 42.0 + dy * 0.18))
 				# 3. Crisp broken white surf line hugging the exact rocky waterline!
 				var foam_a := 0.0
@@ -460,12 +508,10 @@ func _stylize_retiro_maritime_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: 
 	for y in range(nh):
 		for x in range(nw):
 			var c := crop.get_pixel(x, y)
-			# Clean isolated pinkish submerged coral specks & stray underwater twigs below SW beach rocks, plus tiny bird speck upper-right
+			# Clean isolated pinkish submerged coral specks below SW beach rocks (no hard box crops!)
 			if c.a > 0.08:
 				var is_coral := (x < int(nw * 0.24) and y > int(nh * 0.80) and c.r > c.g * 1.16 and c.b > c.g * 1.05)
-				var is_twig := (x < int(nw * 0.16) and y > int(nh * 0.90) and (c.r + c.g + c.b) / 3.0 > 0.32)
-				var is_bird := (x > int(nw * 0.77) and x < int(nw * 0.82) and y < int(nh * 0.18))
-				if is_coral or is_twig or is_bird:
+				if is_coral:
 					crop.set_pixel(x, y, Color(0, 0, 0, 0))
 					c = Color(0, 0, 0, 0)
 			if c.a > 0.25:
@@ -547,10 +593,12 @@ func _stylize_retiro_maritime_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: 
 						g = lerpf(g, ink_col.g, edge * ink_w)
 						b = lerpf(b, ink_col.b, edge * ink_w)
 
-				# Softly feather extreme far-left edge (first 24px) only if touching raw left border so return camera NEVER shows a vertical cut!
+				# Softly feather extreme far-left/right edges only if touching raw border so camera NEVER shows a vertical cut!
 				var edge_a := 1.0
-				if x < 24 and rect.position.x <= 4:
-					edge_a = smoothstep(0.0, 24.0, float(x))
+				if x < 34 and rect.position.x <= 6:
+					edge_a *= smoothstep(0.0, 34.0, float(x))
+				if x > nw - 35 and rect.position.x + rect.size.x >= src.get_width() - 6:
+					edge_a *= smoothstep(0.0, 34.0, float(nw - 1 - x))
 				out.set_pixel(x, y, Color(r, g, b, clampf((a - 0.10) / 0.85, 0.0, 1.0) * edge_a))
 			else:
 				# Crisp subtle 1px silhouette outline (softer on upper forest crest, crisper on architecture/cliff)
@@ -594,3 +642,216 @@ func _extract_emissive_mask_soft(src: Image, rect: Rect2i, out_w: int, out_h: in
 			else:
 				out.set_pixel(x, y, Color(0, 0, 0, 0))
 	return out
+
+
+func _apply_waterline_wetness(im: Image, band_px: int = 24, add_algae: bool = true) -> void:
+	# EXP01-R2 Fase 4.1: Darkens lower submerged/splash contact edges with wet brine, marine algae and soft water occlusion!
+	var w := im.get_width()
+	var h := im.get_height()
+	for x in range(w):
+		var by := -1
+		for y in range(h - 1, -1, -1):
+			if im.get_pixel(x, y).a > 0.25:
+				by = y
+				break
+		if by < int(h * 0.42):
+			continue
+		var y0 := maxi(0, by - band_px)
+		for y in range(y0, by + 1):
+			var c := im.get_pixel(x, y)
+			if c.a < 0.05:
+				continue
+			var d := float(by - y) / float(maxi(1, band_px))
+			var wet := pow(1.0 - d, 1.35)
+			var r := c.r * (1.0 - wet * 0.44)
+			var g := c.g * (1.0 - wet * 0.34)
+			var b := c.b * (1.0 - wet * 0.26)
+			if add_algae:
+				var alg := pow(1.0 - clampf(d / 0.65, 0.0, 1.0), 1.4) * (0.55 + 0.45 * sin(float(x) * 0.28 + float(y) * 0.16))
+				r = lerpf(r, 0.14, alg * 0.42)
+				g = lerpf(g, 0.24, alg * 0.42)
+				b = lerpf(b, 0.20, alg * 0.42)
+			var occl := smoothstep(0.0, 4.5, float(by - y))
+			im.set_pixel(x, y, Color(clampf(r, 0.0, 1.0), clampf(g, 0.0, 1.0), clampf(b, 0.0, 1.0), c.a * lerpf(0.28, 1.0, occl)))
+
+func _strip_pecio_yellow_ring(im: Image) -> void:
+	# Removes the bright yellow active-token selection ring on C1 deck (x=53..58%, y=68..76%) by blending nearby deck timber
+	var w := im.get_width()
+	var h := im.get_height()
+	for y in range(int(h * 0.67), int(h * 0.77)):
+		for x in range(int(w * 0.52), int(w * 0.59)):
+			var c := im.get_pixel(x, y)
+			if c.a > 0.1 and c.r > 0.72 and c.g > 0.62 and c.b < 0.38:
+				var rep := im.get_pixel(x, maxi(0, y - 6))
+				im.set_pixel(x, y, Color(rep.r, rep.g, rep.b, c.a))
+
+func _stylize_pecio_bones_hd2d(src: Image, rect: Rect2i, out_w: int, out_h: int) -> Image:
+	# EXP01-R2 Fase 4.1: Ancient sea-weathered dragon ivory with volumetric shading (NEVER flat bright white!),
+	# salt-darkened wet waterline bases, marine algae/barnacle staining and water meniscus occlusion.
+	var im := _stylize_crop(src, rect, out_w, out_h, 0.94, 0.30, true, 0.01, false)
+	for y in range(out_h):
+		for x in range(out_w):
+			var c := im.get_pixel(x, y)
+			if c.a < 0.05:
+				continue
+			# Strip tiny center selection ring speck in open mid-channel gap & stray dark rigging fragments
+			if x > int(out_w * 0.52) and x < int(out_w * 0.59) and y > int(out_h * 0.64) and y < int(out_h * 0.76):
+				im.set_pixel(x, y, Color(0, 0, 0, 0))
+				continue
+			var l := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+			if l < 0.16 and y < int(out_h * 0.80):
+				im.set_pixel(x, y, Color(0, 0, 0, 0))
+				continue
+			var wear := 0.90 + 0.10 * sin(float(x) * 0.17 + float(y) * 0.23) * cos(float(x) * 0.09 - float(y) * 0.14)
+			var wl := clampf(l * 0.92 * wear, 0.0, 0.88)
+			var r := clampf(lerpf(c.r * 0.92, wl * 0.95, 0.45), 0.0, 1.0)
+			var g := clampf(lerpf(c.g * 0.90, wl * 0.90, 0.45), 0.0, 1.0)
+			var b := clampf(lerpf(c.b * 0.84, wl * 0.77, 0.45), 0.0, 1.0)
+			im.set_pixel(x, y, Color(r, g, b, c.a))
+	_apply_waterline_wetness(im, 30, true)
+	return im
+
+func _stylize_pecio_approach_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int) -> Image:
+	# EXP01-R2 Fase 4: R1.3 emergent reef rocks + partial dragon bone spires rising out of foaming shoals!
+	var im := _stylize_crop(src, rect, max_w, max_h, 1.02, 0.28, false, 0.02, false)
+	var w := im.get_width()
+	var h := im.get_height()
+	for y in range(h):
+		for x in range(w):
+			var c := im.get_pixel(x, y)
+			if c.a < 0.05:
+				continue
+			var l := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+			if l > 0.48:
+				im.set_pixel(x, y, Color(c.r * 0.86, c.g * 0.84, c.b * 0.78, c.a))
+	_apply_waterline_wetness(im, 28, true)
+	var foam := _generate_pecio_water_foam(null, im, null)
+	for y in range(h):
+		for x in range(w):
+			var fc := foam.get_pixel(x, y)
+			if fc.a > 0.02:
+				var bc := im.get_pixel(x, y)
+				if bc.a < 0.25:
+					im.set_pixel(x, y, fc)
+				else:
+					im.set_pixel(x, y, Color(lerpf(bc.r, fc.r, fc.a * 0.65), lerpf(bc.g, fc.g, fc.a * 0.65), lerpf(bc.b, fc.b, fc.a * 0.65), maxf(bc.a, fc.a)))
+	return im
+
+func _generate_pecio_water_foam(ship_img: Image, reefs_img: Image, bones_img: Image) -> Image:
+	var ref_im: Image = ship_img if ship_img != null else (reefs_img if reefs_img != null else bones_img)
+	var w := ref_im.get_width()
+	var h := ref_im.get_height()
+	var out := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var bot := PackedInt32Array()
+	bot.resize(w)
+	for x in range(w):
+		bot[x] = -1
+		for im in [ship_img, reefs_img, bones_img]:
+			if im == null:
+				continue
+			for y in range(h - 1, -1, -1):
+				if im.get_pixel(x, y).a > 0.30:
+					bot[x] = maxi(bot[x], y)
+					break
+	for x in range(w):
+		if bot[x] < int(h * 0.45):
+			continue
+		var by := float(bot[x])
+		var vx := float(x) / float(maxi(1, w - 1))
+		var surf_w := 5.5 + 2.6 * sin(vx * 72.0 + 0.8) * cos(vx * 31.0)
+		var y0 := maxi(0, int(by) - 4)
+		var y1 := mini(h - 1, int(by) + 26)
+		for y in range(y0, y1 + 1):
+			var dy := float(y) - by
+			var sh_a := pow(clampf(1.0 - maxf(0.0, dy) / 24.0, 0.0, 1.0), 1.45) * 0.56 if dy >= 0.0 else 0.0
+			var wb := 0.54 + 0.46 * sin(vx * 88.0 + 1.1) * cos(vx * 37.0 - 0.4)
+			var f_a := 0.0
+			if dy >= -2.5 and dy <= surf_w:
+				f_a = clampf((1.0 - absf(dy - 1.0) / maxf(1.5, surf_w)) * wb * 0.82, 0.0, 0.82)
+			elif dy > surf_w + 2.0 and dy < surf_w + 9.0:
+				f_a = clampf((1.0 - absf(dy - (surf_w + 5.5)) / 3.5) * wb * 0.34, 0.0, 0.36)
+			var col := Color(0.03, 0.09, 0.14, sh_a)
+			var alpha := sh_a
+			if f_a > 0.02:
+				col = col.lerp(Color(0.88, 0.95, 0.98, 1.0), clampf(f_a * 1.15, 0.0, 1.0))
+				alpha = maxf(alpha, f_a)
+			if alpha > 0.01:
+				out.set_pixel(x, y, Color(col.r, col.g, col.b, clampf(alpha, 0.0, 0.88)))
+	return out
+
+func _feather_horizontal_coast_edges(im: Image, fade_px: int = 88) -> void:
+	var w := im.get_width()
+	var h := im.get_height()
+	var fp := float(maxi(8, fade_px))
+	for y in range(h):
+		for x in range(w):
+			if x >= fade_px and x < w - fade_px:
+				continue
+			var c := im.get_pixel(x, y)
+			if c.a < 0.01:
+				continue
+			var fx := smoothstep(0.0, fp, float(x)) * smoothstep(0.0, fp, float(w - 1 - x))
+			im.set_pixel(x, y, Color(c.r, c.g, c.b, c.a * fx))
+
+func _stylize_camp_playa_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int) -> Image:
+	# EXP01-R2 Fase 3.3: Preserves 100% of real 3D Campamento Playa cove geometry (tent, campfire, ship wreck,
+	# stepping boulders, pines) while organically tapering the 3D diorama box flanks into natural sloping
+	# Stormwreck coastal hills and harmonizing bright dry sand with the island's volcanic slate palette.
+	var im := _stylize_retiro_maritime_hd2d(src, rect, max_w, max_h)
+	var w := im.get_width()
+	var h := im.get_height()
+	for y in range(h):
+		var vy := float(y) / float(maxi(1, h - 1))
+		# Wider organic coastal slope fade toward upper corners so the cove reads as a natural bay, not a flat box!
+		var top_taper := pow(clampf(1.0 - vy, 0.0, 1.0), 1.25)
+		var left_fade := 72.0 + top_taper * 150.0 + 16.0 * sin(vy * 11.0 + 0.5)
+		var right_fade := 72.0 + top_taper * 150.0 + 16.0 * cos(vy * 9.5 - 0.3)
+		for x in range(w):
+			var c := im.get_pixel(x, y)
+			if c.a < 0.02:
+				continue
+			var d_left := float(x)
+			var d_right := float(w - 1 - x)
+			var fx_l := smoothstep(0.0, left_fade, d_left)
+			var fx_r := smoothstep(0.0, right_fade, d_right)
+			var fx := fx_l * fx_r
+			var r := c.r
+			var g := c.g
+			var b := c.b
+			var l := r * 0.299 + g * 0.587 + b * 0.114
+			var sat := maxf(r, maxf(g, b)) - minf(r, minf(g, b))
+			# Gently tone down over-bright raw sandy walls while keeping warm wood wreck, camp fire & green pines crisp
+			if l > 0.48 and sat < 0.24 and not (r > b * 1.38 and r - g > 0.08):
+				var sand_t := clampf((l - 0.48) / 0.38, 0.0, 1.0)
+				r = lerpf(r, r * 0.80 + 0.02, sand_t * 0.72)
+				g = lerpf(g, g * 0.82 + 0.02, sand_t * 0.72)
+				b = lerpf(b, b * 0.86 + 0.04, sand_t * 0.68)
+			# Blend cool volcanic cliff shade onto outer sloping flanks so it merges seamlessly with Stormwreck hills
+			var flank_shade := (1.0 - smoothstep(left_fade * 0.35, left_fade * 1.45, d_left)) + (1.0 - smoothstep(right_fade * 0.35, right_fade * 1.45, d_right))
+			flank_shade = clampf(flank_shade, 0.0, 1.0)
+			if flank_shade > 0.01:
+				r = lerpf(r, r * 0.62 + 0.08, flank_shade * 0.55)
+				g = lerpf(g, g * 0.68 + 0.11, flank_shade * 0.55)
+				b = lerpf(b, b * 0.76 + 0.15, flank_shade * 0.55)
+			im.set_pixel(x, y, Color(clampf(r, 0.0, 1.0), clampf(g, 0.0, 1.0), clampf(b, 0.0, 1.0), c.a * fx))
+	return im
+
+func _stylize_hinterland_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int) -> Image:
+	# EXP01-R2 Fase 2.2: Distant continuous Stormwreck Island interior ridge with soft atmospheric haze & edge feathering!
+	var im := _stylize_crop(src, rect, max_w, max_h, 0.88, 0.12, false, 0.05, false)
+	var w := im.get_width()
+	var h := im.get_height()
+	for y in range(h):
+		var vy := float(y) / float(maxi(1, h - 1))
+		for x in range(w):
+			var c := im.get_pixel(x, y)
+			if c.a < 0.04:
+				continue
+			var haze := clampf(0.32 + (1.0 - vy) * 0.22, 0.28, 0.56)
+			var r := lerpf(clampf(c.r * 1.18, 0.0, 1.0), 0.48, haze)
+			var g := lerpf(clampf(c.g * 1.22, 0.0, 1.0), 0.58, haze)
+			var b := lerpf(clampf(c.b * 1.26, 0.0, 1.0), 0.67, haze)
+			var edge_x := smoothstep(0.0, 64.0, float(x)) * smoothstep(0.0, 64.0, float(w - 1 - x))
+			var edge_bot := smoothstep(0.0, 16.0, float(h - 1 - y))
+			im.set_pixel(x, y, Color(r, g, b, c.a * edge_x * edge_bot))
+	return im

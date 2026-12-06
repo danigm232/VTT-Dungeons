@@ -340,7 +340,7 @@ static func build_all_routes() -> Dictionary:
 				{
 					"id": "R1.2",
 					"display_name": "Aguas frías y primeros restos a la deriva",
-					"subtitle": "Silencio espeso, maderas astilladas flotando y aguas pizarra bajo bruma fría.",
+					"subtitle": "Silencio espeso, maderas astilladas flotando y acceso a la cala lateral de Playa bajo bruma fría.",
 					"km": 1.5,
 					"base_minutes": 35.0,
 					"biome_id": "northern_wreck_sea",
@@ -348,6 +348,7 @@ static func build_all_routes() -> Dictionary:
 					"ambient_audio_id": "boat_waves",
 					"secondary_audio_id": "cliff_wind",
 					"footstep_surface": "wood",
+					"allow_camp_id": "camp-playa",
 					"encounter_weight": 0.85,
 					"encounter_pool": ["ev_wreck_flotsam", "ev_calm_sea_silence", "ev_fog_bank", "ev_distant_harpy_shadow"],
 					"wind_strength": 0.48,

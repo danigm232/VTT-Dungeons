@@ -176,38 +176,43 @@ func _build_ui() -> void:
 	add_child(root_ctrl)
 
 	# Top-left minimal permanent journey badge (destination, time, weather + optional progress bar)
+	# EXP01-R2 Fase 9: full-width route title on top row + Details toggle on meta row so title NEVER truncates with "..."
 	hud_panel = PanelContainer.new()
 	hud_panel.name = "MinimalHudPanel"
 	hud_panel.position = Vector2(16, 12)
-	hud_panel.custom_minimum_size = Vector2(360, 0)
-	hud_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.05, 0.07, 0.10, 0.78), Color(0.76, 0.62, 0.36, 0.74), 10))
+	hud_panel.custom_minimum_size = Vector2(400, 0)
+	hud_panel.add_theme_stylebox_override("panel", _make_card_style(Color(0.045, 0.065, 0.095, 0.82), Color(0.78, 0.64, 0.38, 0.78), 10))
 	root_ctrl.add_child(hud_panel)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 4)
+	vbox.add_theme_constant_override("separation", 5)
 	hud_panel.add_child(vbox)
-
-	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 10)
-	vbox.add_child(top_row)
 
 	route_lbl = Label.new()
 	route_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	route_lbl.clip_text = true
-	route_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_style_label(route_lbl, 17, Color("#f5e3be"), true)
-	top_row.add_child(route_lbl)
+	route_lbl.clip_text = false
+	route_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_style_label(route_lbl, 16, Color("#f7e7c4"), true)
+	vbox.add_child(route_lbl)
+
+	var meta_row := HBoxContainer.new()
+	meta_row.add_theme_constant_override("separation", 10)
+	vbox.add_child(meta_row)
+
+	meta_lbl = Label.new()
+	meta_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style_label(meta_lbl, 15, Color("#bce0e8"), false)
+	meta_row.add_child(meta_lbl)
 
 	details_toggle_btn = Button.new()
 	details_toggle_btn.name = "DetailsToggleBtn"
 	details_toggle_btn.text = "Detalles ▾"
 	details_toggle_btn.tooltip_text = "Mostrar u ocultar tramo, distancia, marea y formación [D]"
+	if body_font:
+		details_toggle_btn.add_theme_font_override("font", body_font)
+	details_toggle_btn.add_theme_font_size_override("font_size", 13)
 	details_toggle_btn.pressed.connect(toggle_details)
-	top_row.add_child(details_toggle_btn)
-
-	meta_lbl = Label.new()
-	_style_label(meta_lbl, 15, Color("#b8dbe3"), false)
-	vbox.add_child(meta_lbl)
+	meta_row.add_child(details_toggle_btn)
 
 	progress_bar = ProgressBar.new()
 	progress_bar.min_value = 0.0
@@ -688,7 +693,7 @@ func _layout_responsive() -> void:
 		if rect.size.x > 100.0 and rect.size.y > 100.0:
 			vp = rect.size
 	if is_instance_valid(hud_panel):
-		var max_hud_w := clampf(vp.x * 0.33, 320.0, 424.0)
+		var max_hud_w := clampf(vp.x * 0.35, 360.0, 464.0)
 		hud_panel.custom_minimum_size.x = max_hud_w
 		hud_panel.size.x = max_hud_w
 	if is_instance_valid(cinematic_panel):
@@ -995,11 +1000,16 @@ func _update_player_controls_and_formation(snap: Dictionary, order: Array) -> vo
 			break
 
 	var is_boat := String(snap.get("transport", "foot")) == "boat"
+	var exp_manual := bool(snap.get("expedition_manual", false))
 	var a_states: Dictionary = snap.get("actor_states", {})
 	var my_st: Dictionary = a_states.get(_selected_actor_id, {})
 	var auto_on := bool(snap.get("boat_auto_sail", false)) if is_boat else bool(my_st.get("auto_march", false))
 	auto_march_btn.set_meta("auto_on", auto_on)
-	auto_march_btn.text = ("Navegación auto: ON [G]" if auto_on else "Navegación auto: OFF [G]") if is_boat else ("Marcha auto: ON [G]" if auto_on else "Marcha auto: OFF [G]")
+	auto_march_btn.disabled = is_boat and exp_manual
+	if is_boat and exp_manual:
+		auto_march_btn.text = "Remo manual [A/D]"
+	else:
+		auto_march_btn.text = ("Navegación auto: ON [G]" if auto_on else "Navegación auto: OFF [G]") if is_boat else ("Marcha auto: ON [G]" if auto_on else "Marcha auto: OFF [G]")
 	regroup_btn.visible = not is_boat
 	boat_seat_opt.visible = is_boat
 	if is_boat:

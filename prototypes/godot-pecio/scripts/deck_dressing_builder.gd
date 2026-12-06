@@ -193,6 +193,28 @@ func build_zone_c1_main_deck() -> void:
 	prop_p01.interaction_radius = 2.4
 	c1_node.add_child(prop_p01)
 
+	# Transiciones físicas bidireccionales por la jarcia de estribor (P01): Bote/Agua <-> Cubierta C1
+	var trans_p01_up := InteractiveTransition.new()
+	trans_p01_up.name = "Trans_P01_Board_C1"
+	trans_p01_up.position = Vector3(2.8, -2.15, 13.0)
+	trans_p01_up.prompt_label = "Subir por la jarcia de estribor a cubierta C1 (P01)"
+	trans_p01_up.destination = Vector3(3.0, 0.18, 6.2)
+	trans_p01_up.transition_mode = "climb"
+	trans_p01_up.trigger_radius = 4.8
+	trans_p01_up.require_water_or_below_y = -0.5
+	trans_p01_up.allow_from_boat = true
+	c1_node.add_child(trans_p01_up)
+
+	var trans_p01_down := InteractiveTransition.new()
+	trans_p01_down.name = "Trans_P01_Descend_Boat"
+	trans_p01_down.position = WreckStructure.get_world_pos(2.8, 0.12, 8.15)
+	trans_p01_down.prompt_label = "Bajar por la jarcia al bote amarrado (P01)"
+	trans_p01_down.destination = Vector3(2.8, -2.15, 13.6)
+	trans_p01_down.transition_mode = "climb"
+	trans_p01_down.trigger_radius = 2.3
+	trans_p01_down.board_nearby_boat_on_arrive = true
+	c1_node.add_child(trans_p01_down)
+
 	# 4 trampas sutiles de tablones podridos en C1 (grietas casi imperceptibles; ceden al pisar -> caída a C8)
 	var weak_plank_spots := [
 		{"id": "c1_weak_plank_1", "x": -4.2, "z": -1.6},
@@ -875,7 +897,8 @@ func build_zone_c3_poop_deck() -> void:
 	stern_light.set_meta("lantern_housing", stern_lantern)
 	stern_light.omni_range = 11.5
 	stern_light.omni_attenuation = 1.35
-	stern_light.shadow_enabled = true
+	stern_light.set_meta("lantern_wants_shadow", true)
+	stern_light.shadow_enabled = false
 	stern_light.shadow_bias = 0.05
 	stern_light.shadow_normal_bias = 1.8
 	stern_light.shadow_blur = 1.5
@@ -1855,8 +1878,9 @@ func build_ambient_lanterns() -> void:
 		light.set_meta("lantern_housing", housing)
 		light.omni_range = s.range
 		light.omni_attenuation = 1.45
-		light.shadow_enabled = s["shadow"]
-		if light.shadow_enabled:
+		light.set_meta("lantern_wants_shadow", bool(s["shadow"]))
+		light.shadow_enabled = false
+		if bool(s["shadow"]):
 			light.shadow_bias = 0.05
 			light.shadow_normal_bias = 1.6
 			light.shadow_blur = 1.5
@@ -2013,8 +2037,10 @@ func _set_seagull_wing_pose(bird: Node3D, spread: float, flap_deg: float) -> voi
 	if rw:
 		rw.rotation_degrees = Vector3(lerpf(-10.0, 4.0, spread), lerpf(-68.0, -6.0, spread), lerpf(-74.0, -flap_deg, spread))
 
+var _cached_main_ctrl: Node = null
+
 func _process(delta: float) -> void:
-	# Parpadeo natural y suave SOLO en faroles encendidos (apagados permanecen exactamente a 0.0)
+	# Parpadeo natural y suave SOLO en faroles encendidos (apagados permanecen exactamente a 0.0 y sin sombra)
 	var time_now: float = float(Time.get_ticks_msec()) * 0.001
 	for fl in flickering_lights:
 		var node = fl["node"] as OmniLight3D
@@ -2022,7 +2048,12 @@ func _process(delta: float) -> void:
 			if not bool(node.get_meta("lantern_lit", false)):
 				if node.light_energy != 0.0:
 					node.light_energy = 0.0
+				if node.shadow_enabled:
+					node.shadow_enabled = false
 				continue
+			var want_sh := bool(node.get_meta("lantern_wants_shadow", false))
+			if node.shadow_enabled != want_sh:
+				node.shadow_enabled = want_sh
 			var base = fl["base"] as float
 			var speed = fl["speed"] as float
 			var offset = fl["offset"] as float
@@ -2030,7 +2061,9 @@ func _process(delta: float) -> void:
 			node.light_energy = maxf(0.2, base + flicker)
 
 	var active_tok: Node3D = null
-	var main_ctrl := get_tree().root.find_child("Main", true, false)
+	if not is_instance_valid(_cached_main_ctrl):
+		_cached_main_ctrl = get_tree().root.find_child("Main", true, false)
+	var main_ctrl := _cached_main_ctrl
 	if main_ctrl and "party" in main_ctrl and not main_ctrl.party.is_empty():
 		active_tok = main_ctrl.party[clampi(int(main_ctrl.active_party_index), 0, main_ctrl.party.size() - 1)]
 

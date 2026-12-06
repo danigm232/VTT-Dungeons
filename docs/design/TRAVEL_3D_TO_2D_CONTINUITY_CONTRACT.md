@@ -40,3 +40,36 @@
   - `scripts/travel-3d-to-2d/stylize_3d_to_2d.gd` — adaptación artística HD-2D (escala de trazo coherente con personajes/pinos V3, contornos tinta selectivos por profundidad/alfa, armonización cromática con iluminación neutra para relighting 24 h y variante espectral de maldición disipada del mismo barco).
   - `scripts/convert-travel-3d-to-2d.mjs` — orquestador único que ejecuta ambos pasos, actualiza `prototypes/godot-travel/assets/art/v4_3d2d/CONTINUITY_MANIFEST_3D2D.json` con hashes SHA-256 de escenas fuente, capturas brutas y PNG finales, y no requiere 3D alguno al jugar.
 - **Regla de no-contradicción:** si se edita en el futuro el Retiro 3D o el Pecio 3D, basta ejecutar `node scripts/convert-travel-3d-to-2d.mjs` para regenerar los sprites 2D actualizados manteniendo posiciones, accesos y estado narrativo.
+
+---
+
+## 4. Ampliación `EXP01-R2` — Contrato Geográfico, Cámaras y Capas de Profundidad (2026-12-06)
+
+### 4.1. Resolución de orientación geográfica (PDF oficial ↔ Escenarios 3D ↔ Viajes 2D)
+
+| Referencia | Orientación y ejes canónicos | Correspondencia con la Expedición 01 (`R1`) |
+| --- | --- | --- |
+| **PDF oficial pp. 5, 10–11** (*Isla de las Tempestades* y *Retiro del Dragón*) | El Retiro se enclava en la costa de la isla (no es un islote); hacia el oeste/SO discurre el litoral hacia las Cuevas de Pleamar, hacia el interior/SE ascienden las crestas volcánicas hacia el Observatorio y mar adentro al NO (~4 km, ~100 min remando) yace el pecio del *Rosa de los Vientos*. | El Retiro 3D y el Retiro 2D deben mostrar la continuidad montañosa interior detrás del claustro y los cabos volcánicos prolongándose hacia ambos flancos costeros, sin cortes rectangulares ni islotes desconectados. |
+| **Retiro 3D (`prototypes/godot-retiro/scenes/main.tscn`)** | Eje `X`: flanco oeste/Templo A5 (`X ≈ 35..50`) → plaza A1 (`X ≈ 78..132`) → Cabrestante A2 (`X ≈ 156..165`). Eje `Z`: interior montañoso de la isla (`Z < 40`, `-Z`), terrazas del claustro (`Z ≈ 45..100`), playa y muelle Z1 (`Z ≈ 102..115`), mar abierto (`+Z`). Elevaciones: mar `Y = -0.30 m`, playa/muelle `0.25 m`, A1 `9.0 m`, A2 `15.0 m`, A3/A4 `18.0 m`, A5 `27.0 m`, crestas interiores `38..72 m`. | Cámara marítima 3D→2D en perspectiva real S→N (`+Z → -Z`): mantiene Templo A5 a la izquierda, muelle Z1 abajo-izquierda, terrazas A1/A3/A4 al centro, Cabrestante A2 a la derecha, cordillera interior detrás y continuación costera basáltica a ambos lados. |
+| **Campamento Playa (`prototypes/godot-campamentos/scenes/camp_wreck_beach.tscn`)** | Ensenada arenosa costera en `R1.2` con barca varada, refugio, hoguera y cantil volcánico posterior. | Capturado directamente desde el 3D real (`--target=camp_playa` → `v4_camp_playa_cove.png`) para sustituir cualquier recorte genérico en `R1.2` y garantizar correspondencia exacta al desembarcar. |
+| **Pecio 3D (`prototypes/godot-pecio/scenes/main.tscn`) y PDF pp. 23, 25** | Eje `X`: popa con brecha sumergida C9 a la izquierda (`X ≈ -33..-24`), cubierta principal C1 y mástil/cofa C10 al centro (`X ≈ -10..+12`, `Y_top = 23.9 m`), proa y bauprés a la derecha (`X ≈ +25..+38.5`). Eje `Z`: babor (`-Z`), estribor de aproximación y amarre `P01` (`+Z`). Nivel del mar: `OceanWaves.SEA_LEVEL = -3.05 m`. Esqueleto de Clyssavar (`X = -50.2..+39.0`, cráneo en arrecife SO, costillas acunando casco y popa). | Cámara marítima 3D→2D en **perspectiva real desde aproximación de estribor (`+Z → -Z`)** con recorte/oclusión exacta en `Y = SEA_LEVEL` (`-3.05 m`) y separación en profundidad real (`reefs_back`, `bones_back`, `ship`, `bones_front`, `shore_foam`) para que ninguna costilla trasera atraviese el casco ni flote sobre el agua. La brecha C9 queda sumergida/sugerida a popa sin spoilers visuales. |
+
+### 4.2. Contrato de cámaras de captura 3D→2D (`scripts/travel-3d-to-2d/capture_3d_to_2d.gd`)
+
+| Target | Escena 3D fuente | Proyección y cámara exacta | Capas generadas (unión compartida) |
+| --- | --- | --- | --- |
+| `retiro_maritime` | `prototypes/godot-retiro/scenes/main.tscn` | `PERSPECTIVE`, `fov = 38.0°`, `far = 920.0`, `pos = (84, 21.5, 298)`, `look_at = (84, 15.5, 68)` | `v4_retiro_maritime.png` (claustro + costa + interior), `v4_retiro_hinterland.png` (cordillera interior lejana), `v4_retiro_pier_3d.png` (muelle 0 px desfase), `v4_retiro_maritime_emissive.png` (luces nocturnas), `v4_retiro_maritime_shore_foam.png` (contacto orilla/espuma) |
+| `camp_playa` | `prototypes/godot-campamentos/scenes/camp_wreck_beach.tscn` | `PERSPECTIVE`, `fov = 36.0°`, `far = 420.0`, vista frontal desde el mar mirando la cala y el promontorio | `v4_camp_playa_cove.png` (cala 3D real de `R1.2`), `v4_camp_playa_emissive.png` (hoguera nocturna), `v4_camp_playa_foam.png` |
+| `pecio` | `prototypes/godot-pecio/scenes/main.tscn` | `PERSPECTIVE`, `fov = 33.5°`, `far = 460.0`, `pos = (-3.0, 7.8, 86.0)`, `look_at = (-3.0, 2.2, 0.0)` + plano de oclusión de mar en `Y = -3.05 m` | `v4_pecio_reefs.png` (arrecifes + bases sumergidas), `v4_pecio_bones_back.png` (costillas/huesos tras el casco), `v4_pecio_ship.png` + `v4_pecio_ship_ghost.png`, `v4_pecio_bones.png` (huesos frontales en estribor con z-oclusión real contra el casco), `v4_pecio_water_foam.png`, `v4_pecio_approach_bones.png` (arrecife + puntas óseas semisumergidas para `R1.3`, sin duplicar la columna completa del pecio) |
+
+### 4.3. Jerarquía canónica de 8 capas de profundidad (Travel 2D V3.2 / `EXP01-R2`)
+
+1. **Cielo y nubes lejanas** (`SkyBackdrop` + `CloudsFar/Mid/Near`, parallax `0.02..0.10`, cero recortes rectangulares, respuesta atmosférica 24 h).
+2. **Relieve distante de la isla** (`FarIslandMassLayer`, parallax `0.10..0.14`, silueta continua de la Isla de las Tempestades, sin islotes sueltos detrás del claustro).
+3. **Montañas y bosques intermedios** (`MidIslandRidgeLayer`, parallax `0.24..0.34`, laderas volcánicas y neblina de profundidad).
+4. **Retiro del Dragón / Localización ancla** (`trail_backdrop_container`, parallax `1.00`, ahora modulado por iluminación 24 h compartida `world_grade`, con emisivos aditivos nocturnos calibrados).
+5. **Costa, muelle, arrecifes y acantilados próximos** (`props_container`, parallax `1.00`, espuma animada y reflejos en agua).
+6. **Mar navegable** (`OceanLayer`, shader `travel_ocean_2d.gdshader` con 3 bandas de profundidad, horizonte fundido en neblina atmosférica y espuma/oleaje diferenciado).
+7. **Barca y personajes** (`TravelVehicle` / `TravelParty`, parallax `1.00`, línea de flotación, oclusión de quilla, reflejo deformado, estela según velocidad/marcha atrás y farol cálido).
+8. **Elementos próximos de primer plano y bancos de bruma rasantes** (`foreground_container` + `FogBanksLayer` estratificada, parallax `1.12..1.20`).
+

@@ -40,6 +40,7 @@ var row_phase: float = 0.0
 var bob_time: float = 0.0
 var row_strength := 0.0
 var surface_y := WATERLINE_Y
+var last_lantern_glow: float = 0.0
 var _integration_shader: Shader = null
 var _grips: Dictionary = {}
 
@@ -452,15 +453,26 @@ func update_vessel(anchor: Vector2, p_facing: int, weather: TravelWeather, clock
 
 	if wake_sprite:
 		wake_sprite.visible = row_strength > 0.015
-		wake_sprite.position.y = surface_y
-		wake_sprite.modulate.a = (0.35 + 0.11 * sin(row_phase * 2.0)) * row_strength * (1.0 - clock.get_ambient_darkness() * 0.28)
-		wake_sprite.scale = Vector2(1.18 + chop * 0.22, 0.80 + chop * 0.12)
+		wake_sprite.position.y = surface_y + 1.0
+		var wake_tint: Color = vis_env.get("env_tint", Color.WHITE)
+		wake_sprite.modulate = Color(
+			clampf(wake_tint.r * lerpf(1.0, 0.58, clock.get_ambient_darkness()), 0.25, 1.0),
+			clampf(wake_tint.g * lerpf(1.0, 0.64, clock.get_ambient_darkness()), 0.30, 1.0),
+			clampf(wake_tint.b * lerpf(1.0, 0.76, clock.get_ambient_darkness()), 0.38, 1.0),
+			(0.40 + 0.12 * sin(row_phase * 2.0)) * row_strength * (1.0 - clock.get_ambient_darkness() * 0.26)
+		)
+		wake_sprite.scale = Vector2(1.22 + chop * 0.24 + row_strength * 0.14, 0.82 + chop * 0.12)
+	if keel_contact:
+		var idle_pulse := 1.0 + 0.028 * sin(bob_time * 2.4) + row_strength * 0.045
+		keel_contact.scale = Vector2(idle_pulse, 1.0 + 0.04 * cos(bob_time * 2.0))
+		keel_contact.modulate = Color(1.0, 1.0, 1.0, lerpf(0.94, 0.68, clock.get_ambient_darkness()))
 
 	var darkness := clock.get_ambient_darkness()
 	var lantern_on := darkness > 0.20 or weather.fog_density > 0.25 or clock.is_night_or_dusk()
 	var tint: Color = vis_env.get("env_tint", Color.WHITE)
 	var lantern_glow := bow_lantern.update_lantern(dt, vessel_root.rotation, pitch_rate, bob_time, wave_y,
 		WATERLINE_Y, darkness, weather.fog_density, lantern_on, weather.reduced_effects, tint)
+	last_lantern_glow = lantern_glow
 
 	# Synchronize boat + crew shader params with environment
 	var wet: float = float(vis_env.get("wetness", weather.rain_amount))
@@ -474,7 +486,11 @@ func update_vessel(anchor: Vector2, p_facing: int, weather: TravelWeather, clock
 		if hull_sprite.flip_h:
 			bow_uv.x = 1.0 - bow_uv.x
 	if hull_reflection.material is ShaderMaterial:
-		(hull_reflection.material as ShaderMaterial).set_shader_parameter("vessel_opacity", 0.68 - darkness * 0.25)
+		var rmat := hull_reflection.material as ShaderMaterial
+		rmat.set_shader_parameter("vessel_opacity", 0.74 - darkness * 0.24)
+		var sea_mid: Color = vis_env.get("water_mid", Color(0.14, 0.38, 0.48, 1.0))
+		rmat.set_shader_parameter("water_tint", Color(sea_mid.r, sea_mid.g, sea_mid.b, lerpf(0.54, 0.34, darkness)))
+		rmat.set_shader_parameter("wave_amp", 0.010 + chop * 0.014)
 	var surface_world_y := to_global(Vector2(0, surface_y)).y
 	for layer: Sprite2D in [hull_sprite, hull_front]:
 		if layer == null or not layer.material is ShaderMaterial:

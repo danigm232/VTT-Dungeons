@@ -25,6 +25,7 @@ const TIDE_BUTTONS := [
 
 const BOAT_LOCATIONS_ES := [
 	["retiro_pier", "Embarcadero Retiro"],
+	["camp_playa", "Cala Lateral (Playa)"],
 	["pleamar_b1", "Pleamar (B1)"],
 	["pecio_south", "Pecio (Sur)"],
 	["hot_springs", "Aguas Termales"],
@@ -56,6 +57,7 @@ const TABLE_MAPS := [
 	["retiro", "Retiro del Dragón"],
 	["pleamar", "Cuevas de Pleamar"],
 	["camp-bosque", "Bosque camino a Pleamar"],
+	["camp-playa", "Campamento · Playa"],
 	["camp-a1", "Campamento · Celdas A1"],
 	["pecio", "Pecio Rosa de los Vientos"],
 ]

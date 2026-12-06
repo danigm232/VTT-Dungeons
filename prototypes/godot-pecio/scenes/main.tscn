@@ -54,7 +54,13 @@ glow_enabled = true
 glow_intensity = 0.32
 glow_strength = 0.85
 glow_bloom = 0.045
-volumetric_fog_enabled = true
+volumetric_fog_enabled = false
+fog_enabled = true
+fog_mode = 0
+fog_light_color = Color(0.62, 0.74, 0.80, 1)
+fog_light_energy = 1.0
+fog_density = 0.0022
+fog_aerial_perspective = 0.72
 volumetric_fog_density = 0.003
 volumetric_fog_albedo = Color(0.55, 0.68, 0.78, 1)
 volumetric_fog_emission = Color(0.02, 0.04, 0.06, 1)
@@ -73,8 +79,8 @@ shader_parameter/wave_speed = 1.15
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ocean"]
 size = Vector2(280, 240)
-subdivide_width = 160
-subdivide_depth = 136
+subdivide_width = 96
+subdivide_depth = 80
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_ctrl")
@@ -100,7 +106,7 @@ directional_shadow_split_1 = 0.28
 directional_shadow_split_2 = 0.48
 directional_shadow_split_3 = 0.75
 directional_shadow_blend_splits = true
-directional_shadow_max_distance = 62.0
+directional_shadow_max_distance = 56.0
 
 [node name="TacticalCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
 transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 24, 34)

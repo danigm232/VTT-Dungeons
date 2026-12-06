@@ -17,6 +17,8 @@ signal transitioned(target_pos: Vector3)
 @export var visual_marker: bool = true
 @export var trigger_radius: float = 2.2
 @export var require_water_or_below_y: float = 999.0
+@export var allow_from_boat: bool = false
+@export var board_nearby_boat_on_arrive: bool = false
 
 var trigger_area: Area3D
 var is_player_nearby: bool = false
@@ -100,11 +102,17 @@ func build_visual_marker() -> void:
 	add_child(inner_disc)
 
 func _is_eligible_player(body: Node) -> bool:
-	if not (body is PlayerToken):
+	if not is_inside_tree() or not (body is PlayerToken):
 		return false
 	var tok := body as PlayerToken
-	if not tok.is_active_player or tok.is_npc or tok.in_boat:
+	if not is_instance_valid(tok) or not tok.is_inside_tree():
 		return false
+	if not tok.is_active_player or tok.is_npc:
+		return false
+	if tok.in_boat and not allow_from_boat:
+		return false
+	if tok.in_boat and allow_from_boat:
+		return tok.global_position.distance_to(global_position) <= maxf(trigger_radius, 5.5)
 	var vessel := get_tree().root.find_child("ShipVessel", true, false) as Node3D
 	var loc_y := vessel.to_local(tok.global_position).y if vessel else tok.global_position.y
 	if require_water_or_below_y < 900.0:
@@ -131,6 +139,11 @@ func _sync_nearby_state(force_prompt: bool = false) -> void:
 		for body in trigger_area.get_overlapping_bodies():
 			if _is_eligible_player(body):
 				candidate = body as PlayerToken
+				break
+	if candidate == null and allow_from_boat and is_inside_tree():
+		for tok in get_tree().root.find_children("*", "CharacterBody3D", true, false):
+			if tok is PlayerToken and _is_eligible_player(tok):
+				candidate = tok as PlayerToken
 				break
 	nearby_player = candidate
 	is_player_nearby = candidate != null
@@ -168,6 +181,8 @@ func execute_transition() -> void:
 
 	var target_player: PlayerToken = nearby_player
 	print("[TRANSITION START] ", name, " -> ", destination, " mode=", transition_mode)
+	if target_player.in_boat and is_instance_valid(target_player.current_boat) and target_player.current_boat.has_method("disembark"):
+		target_player.current_boat.call("disembark", target_player)
 	target_player.is_transitioning = true
 	if target_player.collision:
 		target_player.collision.disabled = true
@@ -225,13 +240,18 @@ func execute_transition() -> void:
 		if is_instance_valid(target_player):
 			target_player.position = destination
 			target_player.velocity = Vector3.ZERO
-			target_player.in_water = false
-			target_player.in_open_ocean = false
+			var is_swim_dest := (transition_mode == "swim")
+			target_player.in_water = is_swim_dest
+			target_player.in_open_ocean = is_swim_dest and (destination.x < -30.5 or absf(destination.z) > 10.5)
 			target_player.in_shallow_water = false
 			if target_player.collision:
 				target_player.collision.disabled = false
 			target_player.is_transitioning = false
-			target_player.play_action_animation("idle")
+			target_player.play_action_animation("swim" if is_swim_dest else "idle")
+			if board_nearby_boat_on_arrive:
+				var boat := get_tree().root.find_child("Rowboat", true, false) as Node3D
+				if is_instance_valid(boat) and boat.has_method("board") and boat.global_position.distance_to(target_player.global_position) <= 6.5:
+					boat.call("board", target_player)
 
 		# Actualización inmediata de foco de cámara
 		var cam = get_tree().root.find_child("TacticalCamera", true, false) as TacticalCamera
@@ -242,16 +262,21 @@ func execute_transition() -> void:
 
 		# Actualización de mamparos / recorte de techos
 		var cutout = get_tree().root.find_child("RoofCutout", true, false)
-		if cutout and cutout.has_method("check_exit_to_exterior"):
-			cutout.check_exit_to_exterior()
+		if cutout:
+			if destination.y < -4.5 and cutout.has_method("set_interior_mode"):
+				cutout.call("set_interior_mode", "lower_c9_hold", true)
+			elif destination.x < -30.5 and cutout.has_method("set_interior_mode"):
+				cutout.call("set_interior_mode", "exterior", true)
+			elif cutout.has_method("check_exit_to_exterior"):
+				cutout.check_exit_to_exterior()
 
 		print("[TRANSITION FINISHED] ", name, " arrived at ", destination)
 		emit_signal("transitioned", destination)
 	)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_player_nearby and nearby_player and not nearby_player.is_transitioning and not nearby_player.in_boat:
+	if is_player_nearby and nearby_player and not nearby_player.is_transitioning and (not nearby_player.in_boat or allow_from_boat):
 		if event is InputEventKey and event.is_pressed() and not event.is_echo() and not event.ctrl_pressed and not event.alt_pressed:
-			if event.keycode == KEY_T and not _has_closer_rowboat(nearby_player):
+			if event.keycode == KEY_T and (allow_from_boat or not _has_closer_rowboat(nearby_player)):
 				execute_transition()
 				get_viewport().set_input_as_handled()

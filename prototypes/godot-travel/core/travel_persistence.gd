@@ -46,6 +46,9 @@ var harvested_resources: Dictionary = {}
 var world_flags: Dictionary = {}
 var camp_visits: Array[Dictionary] = []
 var travel_resume_point: Dictionary = {} ## stored when detouring into camp or combat
+var discovered_waypoints: Array[String] = ["retiro_pier"]
+var expedition_split_policy: String = "require_regroup" ## require_regroup | dm_allow_split
+var fast_travel_history: Array[Dictionary] = []
 
 func reset_defaults() -> void:
 	active_travel.clear()
@@ -83,6 +86,19 @@ func reset_defaults() -> void:
 	world_flags.clear()
 	camp_visits.clear()
 	travel_resume_point.clear()
+	discovered_waypoints = ["retiro_pier"]
+	expedition_split_policy = "require_regroup"
+	fast_travel_history.clear()
+
+func discover_waypoint(wp_id: String) -> void:
+	var clean := wp_id.strip_edges()
+	if clean.is_empty():
+		return
+	if not discovered_waypoints.has(clean):
+		discovered_waypoints.append(clean)
+
+func has_discovered_waypoint(wp_id: String) -> bool:
+	return discovered_waypoints.has(wp_id.strip_edges())
 
 func can_depart_by_boat_from(location_id: String, force_dm_override: bool = false) -> Dictionary:
 	if force_dm_override:
@@ -175,6 +191,9 @@ func to_dict() -> Dictionary:
 		"world_flags": world_flags.duplicate(true),
 		"camp_visits": camp_visits.duplicate(true),
 		"travel_resume_point": travel_resume_point.duplicate(true),
+		"discovered_waypoints": discovered_waypoints.duplicate(),
+		"expedition_split_policy": expedition_split_policy,
+		"fast_travel_history": fast_travel_history.duplicate(true),
 	}
 
 static func migrate_legacy_payload(raw_data: Dictionary) -> Dictionary:
@@ -263,6 +282,19 @@ func apply_dict(raw_data: Dictionary) -> void:
 				camp_visits.append((item as Dictionary).duplicate(true))
 	if typeof(data.get("travel_resume_point")) == TYPE_DICTIONARY:
 		travel_resume_point = (data["travel_resume_point"] as Dictionary).duplicate(true)
+	if typeof(data.get("discovered_waypoints")) == TYPE_ARRAY:
+		discovered_waypoints.clear()
+		for wp in data["discovered_waypoints"]:
+			discover_waypoint(String(wp))
+		if discovered_waypoints.is_empty():
+			discovered_waypoints.append("retiro_pier")
+	if data.has("expedition_split_policy"):
+		var pol := String(data.get("expedition_split_policy", "require_regroup"))
+		expedition_split_policy = pol if pol in ["require_regroup", "dm_allow_split"] else "require_regroup"
+	if typeof(data.get("fast_travel_history")) == TYPE_ARRAY:
+		for fh in data["fast_travel_history"]:
+			if typeof(fh) == TYPE_DICTIONARY:
+				fast_travel_history.append((fh as Dictionary).duplicate(true))
 
 func save_atomic(path: String = DEFAULT_USER_SAVE_PATH) -> Error:
 	var abs_dir := ProjectSettings.globalize_path(path).get_base_dir()

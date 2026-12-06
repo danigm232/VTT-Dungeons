@@ -1,16 +1,16 @@
 # Encargo para Antigravity · Expedición 01
 
-- **Identificador de tarea** — `EXP01-R1`
-- **Agente responsable** — Antigravity, cuando el usuario solicite ejecutar el encargo.
-- **Rama y worktree** — candidata aislada por definir a partir de las fuentes activas de Mesa y Viajes. La raíz auditada era `feat/godot-camps-redesign`.
-- **Objetivo** — ida y vuelta manual del muelle del Retiro al Pecio del Rosa de los Vientos, con amarre a estribor, acceso físico a C1 y continuidad visible de la isla desde el puerto.
-- **Archivos y sistemas afectados** — Mesa Stormwreck, Retiro Z1/Z2, Viajes 2D R1, barca compartida y accesos del Pecio. Especificación local de la expedición subordinada a [ROADMAP_V1.md](../../../ROADMAP_V1.md).
-- **Estado** — PLANIFICADA. Auditoría realizada. Implementación pendiente de la petición expresa del usuario.
-- **Dependencias** — Godot 4.7.2 Forward+, ensamblador de Mesa, recursos vecinos de Viajes, geometría y navegación vigentes del Retiro y Pecio.
-- **Bloqueos conocidos** — falta validar una instalación del ensamblado nuevo, completar el ensayo físico y certificar al menos 30 FPS por tramo. Los fallos del paquete anterior y del ensayo alternativo a Pleamar se detallan más abajo.
-- **Último commit de referencia** — `491a896d` con cambios locales en la raíz y `b6369a55` en la rama de referencia de Viajes V3.1. Revalidar los estados al iniciar.
-- **Fecha de actualización** — 2026-12-05.
-- **Siguiente paso** — cuando llegue el encargo de ejecución, identificar y arrancar la candidata aislada de la fase 0.
+- **Identificador de tarea** — `EXP01-R1 / EXP01-R2`
+- **Agente responsable** — Antigravity (**Gemini 4 Neon · High**).
+- **Rama y worktree** — candidata aislada `feat/exp01-r1` en `tmp/exp01-r1` (base integrada `f80afb8e`, Mesa aislada en `tmp/exp01-r1/runtime/godot-table`, puerto `127.0.0.1:47941`).
+- **Objetivo** — ida y vuelta manual del muelle del Retiro al Pecio del Rosa de los Vientos (`EXP01-R1` Fases 0–5), seguido de auditoría geográfica 3D↔2D, reconstrucción costera del Retiro, salto artístico HD-2D (`3D-to-2D-V2`), coherencia lumínica 24h y optimización GPU/VRAM (`EXP01-R2` Fases 0–12).
+- **Archivos y sistemas afectados** — Mesa Stormwreck (`godot-table/{table,lan}.gd`, `loading_coordinator.gd`), Retiro (`retreat_layout_builder.gd`, `character_sprite_catalog.gd`), Viajes 2D (`travel_{controller,persistence,environment,ui,vehicle,dm_controller}.gd`, shaders `travel_{cloud_soft,ocean_2d,atmosphere_grade,water_reflection,actor_integration}.gdshader`, `assets/art/v4_3d2d/*`), Pecio (`main.tscn`, `ship_environment.gd`, `deck_dressing_builder.gd`, `roof_cutout_controller.gd`, `rowboat_controller.gd`, `interiors_builder.gd`, `character_sprite_catalog.gd`), Campamentos (`camp_scene_controller.gd`, `character_sprite_catalog.gd`) y pipeline (`scripts/convert-travel-3d-to-2d.mjs`, `scripts/travel-3d-to-2d/{capture,stylize}_3d_to_2d.gd`). Especificación local subordinada a [ROADMAP_V1.md](../../../ROADMAP_V1.md).
+- **Estado** — **LISTA PARA REVISIÓN (`EXP01-R2`)** (en candidata aislada `feat/exp01-r1`; `EXP01-R1` Fases 0–5 y `EXP01-R2` Fases 0–12 implementadas, verificadas `1.846/1.846 PASS` en 17 suites e inspeccionadas visualmente; pendientes aceptación del usuario, ensayo físico en mesa/proyector/LAN y autorización de commit/promoción).
+- **Dependencias** — Godot 4.7.2 Forward+, ensamblador de Mesa, recursos vecinos de Viajes, geometría y navegación vigentes del Retiro, Campamentos y Pecio.
+- **Bloqueos conocidos** — **P0:** ninguno. **P1 rendimiento MX350 (residual):** `Pecio 3D` bajó tiempo GPU `−60,6 %` (`31,89 → 12,56 ms`) y VRAM `−1,21 GB` (`3.663 → 2.452,6 MB`), pero en MX350 de 2 GB dedicados `2.452,6 MB` aún generan paginación PCIe (`22,9 FPS` media, peor segundo `20,0 FPS`); `Retiro` (`54,7 FPS`), `R1.1–R1.4` escritorio/proyector (`60,0 FPS`) y `Playa` (`57,0 FPS`) cumplen sobradamente. Pendientes ensayo físico y aceptación estética.
+- **Último commit de referencia** — `f80afb8e` (cambios locales sin commit en `feat/exp01-r1` pendientes de autorización).
+- **Fecha de actualización** — 2026-12-06.
+- **Siguiente paso** — revisión del usuario sobre [el informe interactivo R2](../../../output/exp01-r2/report/index.html) y [la evidencia R2](../../evidence/EXPEDICION_01_R2_20261206.md), ensayo físico en mesa y decisión sobre commit/promoción.
 
 ## Peticiones que remiten a esta ficha
 

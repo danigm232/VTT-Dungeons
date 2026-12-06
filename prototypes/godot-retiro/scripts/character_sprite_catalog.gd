@@ -854,3 +854,30 @@ static func apply_prewarm_result(res: Dictionary) -> void:
 	preload("res://inventory/sprite_library.gd").apply_cpu_profiles(res.get("inv_profs", {}))
 	preload("res://combat/combat_catalogue.gd").apply_cpu_images(res.get("combat_imgs", {}))
 	preload("res://characters/registry.gd").apply_resident_cpu_profiles(res.get("resident_profs", {}))
+
+static func release_transient_caches() -> void:
+	# EXP01-R2 Fase 10: Free temporary CPU Image dictionaries once GPU textures are committed to _catalog_cache
+	_raw_img_cache.clear()
+	_prewarmed_trimmed_imgs.clear()
+	_prewarmed_facing_imgs.clear()
+	_prewarmed_maria_walks.clear()
+	_prewarmed_maria_rows.clear()
+
+static func clear_gpu_cache() -> void:
+	# EXP01-R2 Fase 10: Evict GPU texture caches when switching to a different 3D prototype so VRAM stays <2 GB on MX350!
+	release_transient_caches()
+	_catalog_cache.clear()
+	_trimmed_single_cache.clear()
+	var spr_lib = preload("res://sprites/sprite_library.gd")
+	spr_lib._textures.clear()
+	spr_lib._prewarmed_images.clear()
+	var inv_lib = preload("res://inventory/sprite_library.gd")
+	inv_lib._profiles.clear()
+	inv_lib._prewarmed_cpu_profiles.clear()
+	var combat_cat = preload("res://combat/combat_catalogue.gd")
+	combat_cat.textures.clear()
+	combat_cat._prewarmed_images.clear()
+	var reg = preload("res://characters/registry.gd")
+	reg._profiles.clear()
+	reg._prewarmed_profiles.clear()
+	reg._rowing_clips.clear()

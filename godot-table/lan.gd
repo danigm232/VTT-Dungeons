@@ -16,6 +16,7 @@ const ALLOWED_TRAVEL_DM_ACTIONS := [
 	"dm_set_participant_present", "dm_set_max_separation", "dm_set_allow_wide_split",
 	"dm_regroup_all", "dm_set_camera_focus", "dm_set_wind", "dm_set_auto_march_all",
 	"dm_set_boat_seat", "dm_toggle_projector_hud", "clear_encounter", "dm_stop_all",
+	"dm_set_split_policy", "dm_fast_travel",
 ]
 var table: Node
 var seats := {}

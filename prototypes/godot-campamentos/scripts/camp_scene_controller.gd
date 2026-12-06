@@ -639,6 +639,18 @@ func perform_camp_activity(activity_id: String, pt: Dictionary = {}) -> void:
 	if role_ui and role_ui.has_method("notify_mesa"):
 		role_ui.notify_mesa(msg)
 
+func can_return_to_travel() -> bool:
+	var tbl := get_node_or_null("/root/StormwreckTable")
+	return tbl != null and tbl.has_method("has_travel_resume_point") and bool(tbl.call("has_travel_resume_point"))
+
+func return_to_travel_expedition() -> bool:
+	var tbl := get_node_or_null("/root/StormwreckTable")
+	if tbl == null or not tbl.has_method("resume_travel_from_camp"):
+		return false
+	if not bool(tbl.call("has_travel_resume_point")):
+		return false
+	return bool(tbl.call("resume_travel_from_camp"))
+
 ## Paso 14.10 & 14.16: Connect camp resting with VTT short/long rest rules, party HP recovery, clock & fire state
 func perform_camp_rest(rest_kind: String = "short-rest") -> Dictionary:
 	var norm := rest_kind.to_lower()

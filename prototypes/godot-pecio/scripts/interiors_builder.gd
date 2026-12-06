@@ -2286,6 +2286,16 @@ func build_hold_c9() -> void:
 	trans_p16_out.trigger_radius = 2.2
 	c9_node.add_child(trans_p16_out)
 
+	var trans_p16_in := InteractiveTransition.new()
+	trans_p16_in.name = "Trans_P16_In"
+	trans_p16_in.position = Vector3(-32.8, -3.15, 0.0)
+	trans_p16_in.prompt_label = "Bucear por la Brecha Sumergida de Popa a Bodega C9 (P16)"
+	trans_p16_in.destination = Vector3(-27.2, -5.85, 0.0)
+	trans_p16_in.transition_mode = "swim"
+	trans_p16_in.trigger_radius = 3.2
+	trans_p16_in.require_water_or_below_y = -0.8
+	c9_node.add_child(trans_p16_in)
+
 	var c9_chest_sh = PbrMaterialKit.create_blob_shadow(0.75, 0.6, 0.65)
 	c9_chest_sh.position = Vector3(-19.5, -6.38, -3.2)
 	c9_node.add_child(c9_chest_sh)

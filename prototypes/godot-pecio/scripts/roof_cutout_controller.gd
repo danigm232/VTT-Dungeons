@@ -360,6 +360,9 @@ func set_interior_mode(new_mode: String, lock_mode: bool = false) -> void:
 			if camera: camera.set_interior_cutout(true, 10.0, new_mode)
 
 		"exterior":
+			# EXP01-R2 Fase 10: Hide completely enclosed lower deck C8 & C8 lantern while viewing exterior decks
+			_set_vis(lower_c8, false)
+			_set_vis(lantern_c8, false)
 			if camera: camera.set_interior_cutout(false, 25.0, "exterior")
 
 	_sync_entity_visibility(new_mode)

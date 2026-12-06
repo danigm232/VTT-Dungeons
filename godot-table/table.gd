@@ -66,7 +66,7 @@ var connection_version := 0
 var bypass_travel_2d := false
 var pending_travel_cfg: Dictionary = {}
 var travel_world_state: Dictionary = {
-	"schema_version": 2,
+	"schema_version": 3,
 	"rowboat_state": {"id": "retiro_rowboat_01", "location_id": "retiro_pier", "route_id": "", "condition": "seaworthy", "lantern_lit": false},
 	"hot_springs_state": {"id": "loc_hot_springs", "drakes_status": "hidden", "drakes_alive": 3, "fungi_harvested": false, "spores_found": 0, "bathed_today_actor_ids": []},
 	"pecio_state": {"narrative_state": "undiscovered", "talisman_state": "in_chest", "harpy_state": "absent", "boat_moored": true, "party_level": 1, "entry_choice": "c1_shrouds"},
@@ -74,7 +74,11 @@ var travel_world_state: Dictionary = {
 	"route_history": [],
 	"resolved_events": {},
 	"travel_resume_point": {},
+	"discovered_waypoints": ["retiro_pier"],
+	"expedition_split_policy": "require_regroup",
+	"fast_travel_history": [],
 }
+var _pre_travel_rowboat_backup: Dictionary = {}
 var env_weather := "clear"
 var active_role := "dm"
 var active_projector_ready := false
@@ -196,6 +200,7 @@ func start_travel_route(route_id: String, direction: String = "outbound", option
 			var s_actor := String(lan.seats[tok].get("actor", ""))
 			if not s_actor.is_empty():
 				seat_map[s_actor] = String(tok)
+	_pre_travel_rowboat_backup = (travel_world_state.get("rowboat_state", {}) as Dictionary).duplicate(true)
 	pending_travel_cfg = {
 		"route_id": route_id,
 		"direction": clean_dir,
@@ -206,6 +211,7 @@ func start_travel_route(route_id: String, direction: String = "outbound", option
 		"actors": actor_list,
 		"seat_assignments": seat_map,
 		"enable_prep": bool(options.get("enable_prep", false)),
+		"expedition_manual": bool(options.get("expedition_manual", route_id == "R1")),
 		"world_state": travel_world_state.duplicate(true),
 		"resume_km": float(options.get("resume_km", -1.0)),
 		"options": options.duplicate(true),
@@ -214,26 +220,80 @@ func start_travel_route(route_id: String, direction: String = "outbound", option
 		active_map.call("setup_session", pending_travel_cfg)
 		_sync_projector_mode()
 		return true
-	return switch_map("travel")
+	var switched := switch_map("travel")
+	if not switched and not _pre_travel_rowboat_backup.is_empty():
+		travel_world_state["rowboat_state"] = _pre_travel_rowboat_backup.duplicate(true)
+	return switched
 
 func resume_travel_from_camp() -> bool:
 	var res: Dictionary = travel_world_state.get("travel_resume_point", {})
 	if res.is_empty():
 		return false
+	if is_instance_valid(ui):
+		clock = ui.clock_seconds
+		clock_running = ui.clock_running
+		if ui.has_method("get_env_weather"):
+			env_weather = String(ui.call("get_env_weather"))
+	var res_route := String(res.get("route_id", "P1"))
+	if res_route in ["P3", "R1"] and travel_world_state.has("rowboat_state"):
+		travel_world_state["rowboat_state"]["location_id"] = "in_transit"
+		travel_world_state["rowboat_state"]["route_id"] = res_route
+	var actor_list: Array = []
+	if is_instance_valid(ui) and "actors" in ui:
+		actor_list = ui.actors.duplicate(true)
 	_capture_current_role()
 	pending_travel_cfg = {
-		"route_id": String(res.get("route_id", "P1")),
+		"route_id": res_route,
 		"direction": String(res.get("direction", "outbound")),
 		"role": active_role,
 		"projector_ready": active_projector_ready,
-		"clock_seconds": int(res.get("clock", {}).get("clock_seconds", clock)),
-		"weather": String(res.get("weather", {}).get("weather_str", env_weather)),
+		"clock_seconds": int(clock),
+		"weather": env_weather,
+		"actors": actor_list,
+		"expedition_manual": bool(res.get("expedition_manual", res_route == "R1")),
 		"world_state": travel_world_state.duplicate(true),
 		"resume_km": float(res.get("outbound_km", -1.0)),
 		"resume_snapshot": res.duplicate(true),
 	}
 	travel_world_state["travel_resume_point"] = {}
 	return switch_map("travel")
+
+func fast_travel_to_waypoint(waypoint_id: String, dm_authorized: bool = true, force_undiscovered: bool = false) -> Dictionary:
+	if not dm_authorized:
+		return {"ok": false, "error": "El viaje rápido opcional requiere autorización del DM."}
+	var wp := waypoint_id.strip_edges()
+	const WAYPOINTS := {
+		"retiro_pier": {"map_id": "retiro", "spawn_id": "from_retreat_boat", "boat_loc": "retiro_pier", "minutes": 40},
+		"camp_playa": {"map_id": "camp-playa", "spawn_id": "", "boat_loc": "camp_playa", "minutes": 35},
+		"pecio_south": {"map_id": "pecio", "spawn_id": "from_travel_c1", "boat_loc": "pecio_south", "minutes": 60},
+	}
+	if not WAYPOINTS.has(wp):
+		return {"ok": false, "error": "Waypoint desconocido: %s" % wp}
+	var discovered: Array = travel_world_state.get("discovered_waypoints", ["retiro_pier"])
+	if not force_undiscovered and not discovered.has(wp):
+		return {"ok": false, "error": "Waypoint '%s' todavía no descubierto." % wp}
+	if not discovered.has(wp):
+		discovered.append(wp)
+		travel_world_state["discovered_waypoints"] = discovered
+	var cfg: Dictionary = WAYPOINTS[wp]
+	clock += int(cfg["minutes"]) * 60
+	if travel_world_state.has("rowboat_state"):
+		travel_world_state["rowboat_state"]["location_id"] = String(cfg["boat_loc"])
+		travel_world_state["rowboat_state"]["route_id"] = ""
+	var hist: Array = travel_world_state.get("fast_travel_history", [])
+	hist.append({"waypoint": wp, "clock_seconds": clock})
+	travel_world_state["fast_travel_history"] = hist
+	var target_map := String(cfg["map_id"])
+	var spawn_id := String(cfg["spawn_id"])
+	last_arrival_spawn_id = spawn_id
+	_travel_arrival_map = target_map
+	var mt := get_node_or_null("/root/MapTransition")
+	if mt:
+		mt.set("pending_spawn_id", spawn_id)
+	var ok := switch_map(target_map)
+	if not ok:
+		_travel_arrival_map = ""
+	return {"ok": ok, "waypoint": wp, "map_id": target_map, "spawn_id": spawn_id, "boat_location": String(cfg["boat_loc"])}
 
 func _on_travel_state_changed(snapshot: Dictionary) -> void:
 	_last_travel_snapshot = snapshot.duplicate(true)
@@ -447,6 +507,8 @@ func _entered_map(scene_path: String) -> void:
 
 func _load_failed(_path: String) -> void:
 	_travel_arrival_map = ""
+	if not _pre_travel_rowboat_backup.is_empty() and get_rowboat_location() == "in_transit":
+		travel_world_state["rowboat_state"] = _pre_travel_rowboat_backup.duplicate(true)
 	var transition := get_node_or_null("/root/MapTransition")
 	if transition and "is_transitioning" in transition: transition.is_transitioning = false
 	active_map = loader.loaded_map

@@ -2280,6 +2280,9 @@ func _should_run_custom_trim_for_mesh(aabb: AABB, low: String) -> bool:
 		return true
 	if low in ["sal1__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "r3land__a1_coastal-cliff-v10", "geo12__a1_coastal-cliff-v10", "stones3__stonecontact_a1_coastal-cliff-v10"] and (_aabb_intersects(aabb, 14.5, 20.5, 41.8, 54.8, 39.5, 50.2) or _aabb_intersects(aabb, 145.6, 15.0, 65.8, 153.4, 18.6, 69.2)):
 		return true
+	# EXP01-R2 Fase 1: recortar losas planas rectangulares heredadas de Babylon (SAL4 oeste/norte y SAL3 corte este/norte) y árboles flotantes altos en SAL2R
+	if low in ["sal4__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal3__a1_coastal-cliff-v10", "sal2r__a1_dark-oak-v5", "sal2r__a1_painted-foliage-sage-v6"]:
+		return true
 	if low in ["r3land__r3_flower_cream", "r3land__r3_lavender"] and _aabb_intersects(aabb, 73.5, 11.0, 81.0, 139.0, 16.4, 90.6):
 		return true
 	if low == "v4__a1_plaza-v6" and (_aabb_intersects(aabb, 49.2, 17.8, 47.5, 76.8, 35.2, 67.8) or _aabb_intersects(aabb, 151.3, 8.6, 65.5, 156.6, 16.2, 94.8)):
@@ -2368,6 +2371,19 @@ func _should_drop_custom_glb_tri(v0: Vector3, v1: Vector3, v2: Vector3, low: Str
 				if v.y >= ridge_y - 0.15:
 					return true
 			if v.x >= 145.6 and v.x <= 153.4 and v.z >= 65.8 and v.z <= 69.2 and v.y >= 15.05 and v.y <= 18.6:
+				return true
+	# EXP01-R2 Fase 1.2: eliminar la losa plana marrón rectangular que colgaba al oeste/norte (SAL4) y el corte vertical negro tras A2 (SAL3)
+	if low == "sal4__a1_coastal-cliff-v10":
+		for v in [v0, v1, v2]:
+			if v.x < -6.0 or v.z < 12.0 or v.x > 165.0:
+				return true
+	if low == "sal3__a1_earth-v6" or low == "sal3__a1_coastal-cliff-v10":
+		for v in [v0, v1, v2]:
+			if v.z < 12.0 or v.x > 164.0 or v.x < -6.0:
+				return true
+	if low == "sal2r__a1_dark-oak-v5" or low == "sal2r__a1_painted-foliage-sage-v6":
+		for v in [v0, v1, v2]:
+			if v.y > 40.2 and v.z < 14.0:
 				return true
 	# Limpiar flores planas heredadas que flotaban sobre la roca desnuda encima de los portales A1
 	if low in ["r3land__r3_flower_cream", "r3land__r3_lavender"]:
@@ -2696,7 +2712,10 @@ func _should_skip_babylon_mesh(mesh_name: String) -> bool:
 		# Auditoría 24/11: sustituir bolas icosaédricas low-poly en jardineras de Z2 y tarjetas flotantes sobre pared A1
 		"shore__a1_extension_small_flowers",
 		"shore__a1_extension_herbs",
-		"a1bedrock__a1_painted-foliage-sage-v6"
+		"a1bedrock__a1_painted-foliage-sage-v6",
+		# EXP01-R2 Fase 1.2: retirar 3 árboles heredados de Babylon que flotaban sobre el bosque norte (Y=42..49m)
+		"g2_3__a1_dark-oak-v5",
+		"g2_3__a1_painted-foliage-sage-v6"
 	] or low.begins_with("r2ext__"):
 		return true
 	return false
@@ -4158,7 +4177,8 @@ func _build_scenic_transition_paths() -> void:
 				Vector3(10.8, 0.52, 100.8), Vector3(8.2, 0.53, 99.3), Vector3(5.6, 0.54, 97.7),
 				Vector3(1.8, 0.55, 95.6), Vector3(-2.0, 0.57, 93.6), Vector3(-6.0, 0.62, 91.6),
 				Vector3(-10.6, 0.68, 89.6), Vector3(-15.5, 0.74, 87.6), Vector3(-20.5, 0.85, 84.8),
-				Vector3(-25.8, 0.96, 82.0)
+				Vector3(-25.8, 0.96, 82.0), Vector3(-30.5, 1.08, 79.6), Vector3(-35.5, 1.28, 76.2),
+				Vector3(-40.5, 1.58, 71.2), Vector3(-44.0, 1.92, 64.5)
 			]
 		},
 		{
@@ -4313,6 +4333,8 @@ func _build_scenic_transition_paths() -> void:
 
 	# Respaldo orografico NO y N para que la camara tactica no muestre borde recto del terreno
 	_build_horizon_backdrop_shoulders(root, rng, trail_rocks_xf, trail_rocks_col, trail_bushes_xf, trail_bushes_col, trail_trunks_xf, trail_pine_a_xf, trail_pine_a_col, trail_pine_b_xf, trail_pine_b_col, trail_pine_c_xf, trail_pine_c_col)
+	# EXP01-R1 Fase 2: Continuidad costera escenica Oeste (curva tras pleamar-low) y Este (promontorio bajo tras A2)
+	_build_exp01_coast_continuity(root, rng, trail_rocks_xf, trail_rocks_col, trail_bushes_xf, trail_bushes_col, trail_trunks_xf, trail_pine_a_xf, trail_pine_a_col, trail_pine_b_xf, trail_pine_b_col, trail_pine_c_xf, trail_pine_c_col)
 
 	# 5a conexion: Bote en el embarcadero (Z1 -> El Pecio / Pleamar por mar) con letrero interactivo y [T]/[M]
 	var boat_spawn := Marker3D.new()
@@ -4774,6 +4796,10 @@ func _eval_cove_beach_sample(wx: float, wz: float) -> Dictionary:
 	var z2_bank := smoothstep(32.5, 38.5, wx) * smoothstep(108.0, 114.5, wz)
 	if z2_bank > 0.001:
 		wy = lerpf(wy, minf(wy, -1.95), z2_bank)
+	# EXP01-R2 Fase 1.2: fundir suavemente el extremo oeste de la playa bajo el agua/escollos (elimina borde rectangular x=-32 sin tocar zona caminable x>=-24)
+	var west_feather := smoothstep(-23.8, -31.2, wx)
+	if west_feather > 0.001:
+		wy = lerpf(wy, minf(wy, -2.85), west_feather)
 	return {
 		"wy": wy,
 		"d_land": d_land,
@@ -6393,11 +6419,11 @@ func _build_horizon_backdrop_shoulders(parent: Node, rng: RandomNumberGenerator,
 	var hills := [
 		{"name": "Shoulder_PleamarHigh", "center": Vector3(6.5, 0.0, 40.2), "rx": 14.5, "rz": 11.0, "top_y": 20.15, "base_y": -1.5},
 		{"name": "BackdropHill_NW", "center": Vector3(-8.5, 0.0, 26.5), "rx": 24.0, "rz": 26.0, "top_y": 19.8, "base_y": -2.5},
-		{"name": "BackdropCoast_NW_Smooth", "center": Vector3(-16.0, 0.0, 56.0), "rx": 22.0, "rz": 20.0, "top_y": 13.5, "base_y": -3.2},
-		{"name": "Shoulder_N_ObsBoardwalk", "center": Vector3(128.5, 0.0, 20.5), "rx": 12.5, "rz": 9.0, "top_y": 36.4, "base_y": 18.0},
-		{"name": "BackdropHill_N_Obs", "center": Vector3(121.0, 0.0, -5.5), "rx": 25.0, "rz": 18.0, "top_y": 38.6, "base_y": -1.5},
+		{"name": "BackdropCoast_NW_Smooth", "center": Vector3(-16.0, 0.0, 56.0), "rx": 18.0, "rz": 16.0, "top_y": 7.6, "base_y": -3.2},
+		{"name": "Shoulder_N_ObsBoardwalk", "center": Vector3(128.5, 0.0, 20.5), "rx": 12.5, "rz": 9.0, "top_y": 34.0, "base_y": 18.0},
+		{"name": "BackdropHill_N_Obs", "center": Vector3(121.0, 0.0, 2.5), "rx": 24.0, "rz": 17.0, "top_y": 33.4, "base_y": -1.5},
 		{"name": "Ledge_NE_ObsCoast", "center": Vector3(161.2, 0.0, 22.8), "rx": 11.5, "rz": 12.0, "top_y": 32.72, "base_y": 10.0},
-		{"name": "BackdropHill_NE_Obs", "center": Vector3(153.0, 0.0, 7.5), "rx": 18.5, "rz": 18.5, "top_y": 35.8, "base_y": -1.5},
+		{"name": "BackdropHill_NE_Obs", "center": Vector3(153.0, 0.0, 7.5), "rx": 18.5, "rz": 18.5, "top_y": 33.8, "base_y": -1.5},
 	]
 	for h in hills:
 		_create_sculpted_hill_mound(parent, h["name"], h["center"], float(h["rx"]), float(h["rz"]), float(h["top_y"]), float(h["base_y"]), mound_mat, rng)
@@ -6449,20 +6475,23 @@ func _eval_hill_y(x: float, z: float, center: Vector3, rx: float, rz: float, top
 	var d2 := dx * dx + dz * dz
 	if d2 >= 1.0:
 		return base_y
-	var eff_d2 := maxf(0.0, d2 - 0.16) / 0.84
-	var bell := pow(1.0 - eff_d2, 0.68)
-	var ripple := 0.55 * sin(x * 0.24) * cos(z * 0.21)
-	return clampf(lerpf(base_y, top_y, bell) + ripple * bell * eff_d2, base_y, top_y + 0.8)
+	var eff_d2 := maxf(0.0, d2 - 0.14) / 0.86
+	var bell := pow(1.0 - eff_d2, 0.72)
+	var raw_h := lerpf(base_y, top_y, bell)
+	# Estratificación volcánica sutil para romper el perfil de cúpula lisa redondeada
+	var strata := sin(raw_h * 0.85 + x * 0.14 - z * 0.11) * 0.48
+	var ridge := (0.65 * sin(x * 0.19 + z * 0.09) + 0.42 * cos(z * 0.23 - x * 0.13)) * bell
+	return clampf(raw_h + (strata + ridge) * eff_d2, base_y, top_y + 1.1)
 
 func _create_sculpted_hill_mound(parent: Node, hill_name: String, center: Vector3, rx: float, rz: float, top_y: float, base_y: float, mat: Material, _rng: RandomNumberGenerator) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rings := 10
-	var segs := 20
+	var rings := 12
+	var segs := 24
 	var is_rock_ledge := (hill_name == "Ledge_NE_ObsCoast" or hill_name == "Shoulder_N_ObsBoardwalk" or hill_name == "BackdropCoast_NW_Smooth")
-	var col_top := Color("#666d69") if is_rock_ledge else Color("#3c5033")
-	var col_mid := Color("#6e7670")
-	var col_base := Color("#545b57")
+	var col_top := Color("#545c59") if is_rock_ledge else Color("#364a2f")
+	var col_mid := Color("#5e6664")
+	var col_base := Color("#454c4b")
 
 	var ring_pts: Array = []
 	for r in range(rings + 1):
@@ -6471,12 +6500,13 @@ func _create_sculpted_hill_mound(parent: Node, hill_name: String, center: Vector
 		var row_cols: Array[Color] = []
 		for s in range(segs + 1):
 			var ang := (float(s) / float(segs)) * TAU
-			var radial_warp := 1.0 + 0.14 * sin(ang * 3.0 + center.x * 0.1) + 0.08 * cos(ang * 5.0)
+			var radial_warp := 1.0 + 0.16 * sin(ang * 3.0 + center.x * 0.1) + 0.10 * cos(ang * 5.0 - center.z * 0.07) + 0.05 * sin(ang * 7.0)
 			var wx := center.x + cos(ang) * rx * frac * radial_warp
 			var wz := center.z + sin(ang) * rz * frac * radial_warp
 			var wy := _eval_hill_y(wx, wz, center, rx * radial_warp, rz * radial_warp, top_y, base_y)
 			row_pts.append(Vector3(wx, wy, wz))
-			var c := col_base.lerp(col_mid, clampf(frac * 1.4, 0.0, 1.0)).lerp(col_top, clampf(1.0 - frac * 1.3, 0.0, 1.0))
+			var slope_rock := smoothstep(0.28, 0.78, frac)
+			var c := col_top.lerp(col_mid, slope_rock).lerp(col_base, smoothstep(0.68, 1.0, frac))
 			row_cols.append(c)
 		ring_pts.append({"pts": row_pts, "cols": row_cols})
 
@@ -6499,6 +6529,312 @@ func _create_sculpted_hill_mound(parent: Node, hill_name: String, center: Vector
 	inst.material_override = mat
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if ("BayBackCliff" in hill_name) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	parent.add_child(inst)
+
+static func _volcanic_fbm(x: float, z: float) -> float:
+	var a := sin(x * 0.047 + z * 0.031) * cos(z * 0.053 - x * 0.029)
+	var b := sin(x * 0.113 - z * 0.089 + 1.4) * cos(x * 0.071 + z * 0.127)
+	var c := sin(x * 0.241 + z * 0.193 - 0.8) * 0.5 + cos(x * 0.197 - z * 0.263) * 0.5
+	return a * 0.52 + b * 0.32 + c * 0.16
+
+static func _volcanic_terrace(h: float, step_m: float = 4.2, strength: float = 0.28) -> float:
+	if h <= 0.5:
+		return h
+	var q := floorf(h / step_m)
+	var f := (h - q * step_m) / step_m
+	var s := smoothstep(0.18, 0.82, f)
+	return lerpf(h, (q + s) * step_m, strength)
+
+func _eval_west_coast_y(wx: float, wz: float) -> float:
+	# Transición volcánica natural al oeste de la cala: espolón bajo tras el recodo pleamar-low (x=-26..-48)
+	# enlazando suavemente con las laderas del interior hacia -Z y descendiendo orgánicamente hacia el cabo oeste (x=-126).
+	var n := _volcanic_fbm(wx, wz)
+	var coast_z := 84.0 - smoothstep(-26.0, -56.0, wx) * 18.0 - smoothstep(-56.0, -118.0, wx) * 26.0 + n * 7.5
+	var inland_d := coast_z - wz
+	if inland_d <= -10.0:
+		return -5.2
+	# Margen este (hacia la playa existente x>-28): cae suavemente bajo tierra/playa para NO crear muro ni cortar la cala
+	var east_join := smoothstep(-16.0, -33.0, wx)
+	# Margen oeste extremo (cabo natural descendiendo al mar sin borde recto)
+	var west_taper := 1.0 - smoothstep(-94.0, -125.0, wx)
+	# Margen norte (enlaza con IslandHinterlandContinuity detrás de z=18)
+	var north_blend := 1.0 - smoothstep(10.0, -14.0, wz)
+	var shore_rise := smoothstep(-7.5, 9.5, inland_d)
+	var ridge_h := lerpf(7.8, 25.5, smoothstep(78.0, 22.0, wz))
+	# Espolón moderado que justifica el recodo del sendero pleamar-low sin tapar el cielo ni formar bola
+	var spur := exp(-pow((wx + 37.5) / 11.5, 2.0) - pow((wz - 74.5) / 9.5, 2.0)) * 7.6
+	var h := (ridge_h * shore_rise * east_join * west_taper * (0.45 + 0.55 * north_blend)) + spur * west_taper
+	h += n * 3.4 * shore_rise * east_join * west_taper
+	var terraced := _volcanic_terrace(h, 4.4, 0.34)
+	return clampf(lerpf(-5.2, terraced, smoothstep(-9.0, 2.5, inland_d) * maxf(east_join, spur / 7.6) * west_taper), -5.4, 29.5)
+
+func _eval_east_coast_y(wx: float, wz: float) -> float:
+	# Flanco oriental cosido detrás del cabrestante A2 y bosque del Observatorio (x=160..255),
+	# bajando en terrazas basálticas hacia la costa este sin corte vertical negro ni invadir A2/WinchSeaRocks.
+	var n := _volcanic_fbm(wx + 41.0, wz - 17.0)
+	var coast_z := 74.5 - smoothstep(172.0, 214.0, wx) * 14.0 - smoothstep(214.0, 254.0, wx) * 18.0 + n * 6.5
+	var inland_d := coast_z - wz
+	if inland_d <= -9.0:
+		return -5.2
+	# Protección estricta del volumen de A2 (x<168 y z>57): la malla retrocede detrás de A2 y se cose al talud real
+	var a2_clear := 1.0 - (1.0 - smoothstep(162.5, 173.5, wx)) * smoothstep(54.0, 64.5, wz)
+	var west_join := smoothstep(157.5, 169.0, wx)
+	var east_taper := 1.0 - smoothstep(218.0, 256.0, wx)
+	var shore_rise := smoothstep(-6.5, 10.5, inland_d)
+	# Altura real conectada con la cresta del Observatorio (~31m al norte, bajando progresivamente al este y sur)
+	var base_profile := lerpf(13.5, 31.5, smoothstep(70.0, 14.0, wz)) * lerpf(1.0, 0.30, smoothstep(172.0, 245.0, wx))
+	var h := base_profile * shore_rise * west_join * east_taper * a2_clear
+	h += n * 3.2 * shore_rise * west_join * east_taper
+	var terraced := _volcanic_terrace(h, 4.2, 0.36)
+	return clampf(lerpf(-5.2, terraced, smoothstep(-8.5, 2.0, inland_d) * west_join * east_taper * a2_clear), -5.4, 34.5)
+
+func _eval_hinterland_y(wx: float, wz: float) -> float:
+	# Fase 1.3: Cordillera volcánica interior continua de la Isla de las Tempestades detrás del Retiro (z=-225..+24).
+	# Eleva colinas y crestas asimétricas hacia el interior de la isla, desciende orgánicamente hacia los cabos oeste/este
+	# y nunca forma bordes rectangulares ni mesetas planas.
+	var n := _volcanic_fbm(wx * 0.62 - 19.0, wz * 0.62 + 11.0)
+	var n_fine := _volcanic_fbm(wx * 1.45, wz * 1.45)
+	# Envolvente longitudinal de la isla (extensa de oeste a este, con silueta natural asimétrica)
+	var island_w := smoothstep(-218.0, -128.0, wx) * (1.0 - smoothstep(235.0, 336.0, wx))
+	# Envolvente de profundidad: comienza suavemente detrás del claustro (z=+22 -> -10) y desciende hacia el mar lejano al norte (-225)
+	var south_edge := smoothstep(26.0, -10.0, wz)
+	var north_fade := smoothstep(-232.0, -145.0, wz)
+	var env := island_w * south_edge * north_fade
+	if env <= 0.002:
+		return -6.0
+	# Tres grandes macizos volcánicos de la Isla de las Tempestades:
+	# 1) Estribación oeste hacia las colinas de Pleamar
+	var peak_w := exp(-pow((wx + 68.0) / 76.0, 2.0) - pow((wz + 58.0) / 62.0, 2.0)) * 41.0
+	# 2) Cumbre central volcánica tras el Retiro (sosteniendo el bosque y dominando el fondo sin tapar el cielo)
+	var peak_c := exp(-pow((wx - 76.0) / 96.0, 2.0) - pow((wz + 92.0) / 76.0, 2.0)) * 58.0
+	# 3) Cordillera oriental hacia el Observatorio y el cabo sureste
+	var peak_e := exp(-pow((wx - 208.0) / 84.0, 2.0) - pow((wz + 64.0) / 68.0, 2.0)) * 46.0
+	# Cresta continua que enlaza los tres macizos para que jamás se lean como islotes separados
+	var spine := exp(-pow((wz + 64.0 + sin(wx * 0.015) * 18.0) / 58.0, 2.0)) * 28.0
+	var raw_h := (maxf(spine, maxf(peak_w, maxf(peak_c, peak_e))) + n * 9.5 + n_fine * 3.2) * env
+	# Rebase suave justo detrás del bosque norte del Retiro para coser la transición sin escalón brusco
+	var near_retiro := exp(-pow((wx - 82.0) / 88.0, 2.0) - pow((wz - 6.0) / 24.0, 2.0)) * 24.0 * smoothstep(24.0, 4.0, wz)
+	var h := _volcanic_terrace(maxf(raw_h, near_retiro), 6.2, 0.24)
+	return clampf(lerpf(-6.0, h, smoothstep(0.01, 0.16, env)), -6.0, 72.0)
+
+func _build_volcanic_terrain_grid(parent: Node, mesh_name: String, x0: float, x1: float, z0: float, z1: float, nx: int, nz: int, eval_fn: Callable, mat: Material, cast_sh: bool, far_desat: float = 0.0) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pts: Array = []
+	var cols: Array = []
+	var col_wet := Color("#606d70")
+	var col_cliff := Color("#9ea8aa")
+	var col_cliff_hi := Color("#c4ccc8")
+	var col_moss := Color("#749464")
+	var col_forest := Color("#5b7c4e")
+	var col_mist := Color("#9cb1be")
+	var dx := (x1 - x0) / float(nx)
+	var dz := (z1 - z0) / float(nz)
+
+	for iz in range(nz + 1):
+		var wz := lerpf(z0, z1, float(iz) / float(nz))
+		var row_p: Array[Vector3] = []
+		for ix in range(nx + 1):
+			var wx := lerpf(x0, x1, float(ix) / float(nx))
+			var wy: float = float(eval_fn.call(wx, wz))
+			row_p.append(Vector3(wx, wy, wz))
+		pts.append(row_p)
+
+	for iz in range(nz + 1):
+		var row_c: Array[Color] = []
+		for ix in range(nx + 1):
+			var p: Vector3 = pts[iz][ix]
+			var px0: Vector3 = pts[iz][maxi(0, ix - 1)]
+			var px1: Vector3 = pts[iz][mini(nx, ix + 1)]
+			var pz0: Vector3 = pts[maxi(0, iz - 1)][ix]
+			var pz1: Vector3 = pts[mini(nz, iz + 1)][ix]
+			var gx := (px1.y - px0.y) / maxf(0.1, float(mini(nx, ix + 1) - maxi(0, ix - 1)) * dx)
+			var gz := (pz1.y - pz0.y) / maxf(0.1, float(mini(nz, iz + 1) - maxi(0, iz - 1)) * dz)
+			var slope := sqrt(gx * gx + gz * gz)
+			var steep_rock := smoothstep(0.32, 0.88, slope)
+			var alt_forest := smoothstep(4.5, 16.5, p.y) * (1.0 - smoothstep(48.0, 68.0, p.y) * 0.55)
+			var mottle := 0.5 + 0.5 * _volcanic_fbm(p.x * 1.1, p.z * 1.1)
+			var c := col_cliff.lerp(col_cliff_hi, mottle * 0.65)
+			c = c.lerp(col_moss.lerp(col_forest, mottle), alt_forest * (1.0 - steep_rock * 0.85))
+			c = col_wet.lerp(c, smoothstep(-0.4, 3.2, p.y))
+			if far_desat > 0.01:
+				var dist_t := clampf((-p.z) / 210.0, 0.0, 1.0)
+				c = c.lerp(col_mist, far_desat * (0.28 + dist_t * 0.58))
+			row_c.append(c)
+		cols.append(row_c)
+
+	for iz in range(nz):
+		var ra: Array = pts[iz]
+		var rb: Array = pts[iz + 1]
+		var ca: Array = cols[iz]
+		var cb: Array = cols[iz + 1]
+		for ix in range(nx):
+			var p0: Vector3 = ra[ix]
+			var p1: Vector3 = ra[ix + 1]
+			var p2: Vector3 = rb[ix + 1]
+			var p3: Vector3 = rb[ix]
+			# Omitir quads completamente sumergidos bajo el lecho marino para ahorrar triángulos
+			if p0.y < -4.9 and p1.y < -4.9 and p2.y < -4.9 and p3.y < -4.9:
+				continue
+			_emit_quad_up_st(
+				st, p0, p1, p2, p3,
+				ca[ix], ca[ix + 1], cb[ix + 1], cb[ix],
+				Vector2(p0.x * 0.08, p0.z * 0.08),
+				Vector2(p1.x * 0.08, p1.z * 0.08),
+				Vector2(p2.x * 0.08, p2.z * 0.08),
+				Vector2(p3.x * 0.08, p3.z * 0.08)
+			)
+
+	st.generate_normals()
+	var inst := MeshInstance3D.new()
+	inst.name = mesh_name
+	inst.mesh = st.commit()
+	inst.material_override = mat
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_sh else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(inst)
+	return inst
+
+func _build_exp01_coast_continuity(parent: Node, rng: RandomNumberGenerator, rocks_xf: Array[Transform3D], rocks_col: Array[Color], bushes_xf: Array[Transform3D], bushes_col: Array[Color], trunks_xf: Array[Transform3D], pine_a_xf: Array[Transform3D], pine_a_col: Array[Color], pine_b_xf: Array[Transform3D], pine_b_col: Array[Color], pine_c_xf: Array[Transform3D], pine_c_col: Array[Color]) -> void:
+	# EXP01-R2 Fase 1: Reconstrucción geológica volcánica continua de los flancos oeste/este y del interior
+	# montañoso de la Isla de las Tempestades (sustituye cúpulas lisas y losas planas de Babylon sin alterar
+	# ninguna de las 1.170 casillas caminables, Z1/Z2, A1-A5 ni las salidas existentes).
+	var mat_cliff := TempleAndCliffs.create_unified_rock_vcol_material(self, 0.89, 0.72)
+	var mat_hinter := TempleAndCliffs.create_unified_rock_vcol_material(self, 0.94, 0.44)
+	mat_hinter.uv1_scale = Vector3(0.06, 0.06, 0.06)
+	var block_a := TempleAndCliffs.make_faceted_cliff_block_mesh(20261, 5)
+	var block_b := TempleAndCliffs.make_faceted_cliff_block_mesh(20262, 4)
+	var block_c := TempleAndCliffs.make_faceted_cliff_block_mesh(20263, 5)
+
+	var pine_tones := [Color("#253a28"), Color("#2f4430"), Color("#394f39")]
+	var far_pine_tones := [Color("#394b3e"), Color("#435548"), Color("#4c5e52")]
+	var rock_tones := [Color("#5d6261"), Color("#6b706e"), Color("#4f5456")]
+	var bush_tones := [Color("#33472e"), Color("#3f5437")]
+
+	# 1. FLANCO OESTE (WestCoastContinuity): relieve basáltico estratificado que justifica la curva de pleamar-low
+	#    y enlaza orgánicamente con el cabo occidental y el interior de la isla (cero bollos lisos ni muros arbitrarios).
+	var west_root := Node3D.new()
+	west_root.name = "WestCoastContinuity"
+	parent.add_child(west_root)
+	_build_volcanic_terrain_grid(west_root, "WestCoastVolcanicTerrain", -126.0, -14.0, -14.0, 90.0, 36, 28, Callable(self, "_eval_west_coast_y"), mat_cliff, true, 0.14)
+
+	var west_crags := [
+		# Contrafuertes prismáticos de basalto fundiendo el recodo del sendero pleamar-low y los escarpes costeros
+		[Vector3(-33.5, -2.2, 82.8), Vector3(6.2, 5.8, 5.4), Vector3(4.0, 26.0, -5.0), 0],
+		[Vector3(-40.5, -2.4, 76.4), Vector3(8.6, 9.2, 7.2), Vector3(-3.0, -18.0, 4.0), 1],
+		[Vector3(-49.5, -2.5, 70.2), Vector3(10.2, 11.4, 8.4), Vector3(5.0, 34.0, -6.0), 2],
+		[Vector3(-61.0, -2.5, 64.0), Vector3(11.6, 12.2, 9.0), Vector3(-4.0, -22.0, 5.0), 0],
+		[Vector3(-75.5, -2.5, 57.5), Vector3(11.4, 10.6, 8.8), Vector3(3.0, 18.0, -4.0), 1],
+		[Vector3(-91.0, -2.4, 51.0), Vector3(10.0, 8.0, 8.0), Vector3(-3.0, -32.0, 4.0), 2],
+		[Vector3(-106.5, -2.4, 46.5), Vector3(8.2, 5.2, 6.8), Vector3(2.0, 22.0, -3.0), 0],
+		# Escollos bajos marinos integrando el borde difuminado de PleamarCoveBeach con el mar
+		[Vector3(-31.2, -2.4, 90.8), Vector3(3.8, 2.8, 3.4), Vector3(2.0, 40.0, -3.0), 2],
+		[Vector3(-39.6, -2.5, 86.2), Vector3(4.6, 3.2, 3.8), Vector3(-2.0, -24.0, 3.0), 0],
+		[Vector3(-52.4, -2.5, 79.4), Vector3(4.4, 3.0, 3.6), Vector3(3.0, 17.0, -2.0), 1],
+	]
+	for ci in range(west_crags.size()):
+		var sp: Array = west_crags[ci]
+		var mi := MeshInstance3D.new()
+		mi.name = "WestCoastBasaltCrag_%d" % ci
+		var idx := int(sp[3])
+		mi.mesh = block_a if idx == 0 else (block_b if idx == 1 else block_c)
+		mi.material_override = mat_cliff
+		mi.position = sp[0]
+		mi.scale = sp[1]
+		mi.rotation_degrees = sp[2]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		west_root.add_child(mi)
+
+	# Vegetación occidental en rodales boscosos coherentes con LushMountainForest (altura y pendiente reales)
+	for _wi in range(92):
+		var px := rng.randf_range(-114.0, -14.0)
+		var pz := rng.randf_range(0.0, 72.0)
+		var py := _eval_west_coast_y(px, pz)
+		if py < 5.6:
+			continue
+		var gx := (_eval_west_coast_y(px + 2.0, pz) - _eval_west_coast_y(px - 2.0, pz)) * 0.25
+		var gz := (_eval_west_coast_y(px, pz + 2.0) - _eval_west_coast_y(px, pz - 2.0)) * 0.25
+		if sqrt(gx * gx + gz * gz) > 0.78:
+			continue
+		var tones_use := pine_tones if px > -58.0 else far_pine_tones
+		_append_scenic_pine(Vector3(px, py - 0.52, pz), rng.randf_range(0.90, 1.48), rng, tones_use, trunks_xf, pine_a_xf, pine_a_col, pine_b_xf, pine_b_col, pine_c_xf, pine_c_col)
+		if rng.randf() < 0.65:
+			var bb := Basis().scaled(Vector3(1.25, 0.84, 1.25))
+			bushes_xf.append(Transform3D(bb, Vector3(px + rng.randf_range(-1.4, 1.4), py - 0.08, pz + rng.randf_range(-1.4, 1.4))))
+			bushes_col.append(bush_tones[rng.randi() % bush_tones.size()])
+
+	# 2. FLANCO ESTE (EastCoastContinuity): talud basáltico estratificado cosido tras A2 y el bosque del Observatorio
+	var east_root := Node3D.new()
+	east_root.name = "EastCoastContinuity"
+	parent.add_child(east_root)
+	_build_volcanic_terrain_grid(east_root, "EastCoastVolcanicTerrain", 158.0, 258.0, -14.0, 82.0, 32, 26, Callable(self, "_eval_east_coast_y"), mat_cliff, true, 0.12)
+
+	var east_crags := [
+		# Contrafuertes escalonados que cosen la pared este detrás de A2 hacia el promontorio costero (dos niveles)
+		[Vector3(172.2, -2.4, 68.2), Vector3(9.4, 12.6, 8.6), Vector3(3.0, -22.0, 5.0), 0],
+		[Vector3(177.8, -2.4, 57.5), Vector3(12.0, 18.4, 10.2), Vector3(-4.0, 16.0, -4.0), 1],
+		[Vector3(183.5, -2.4, 71.5), Vector3(10.6, 11.4, 8.8), Vector3(4.0, 30.0, -5.0), 2],
+		[Vector3(193.0, -2.5, 68.0), Vector3(11.6, 10.4, 9.2), Vector3(-3.0, -26.0, 4.0), 0],
+		[Vector3(204.0, -2.5, 64.0), Vector3(12.2, 8.6, 9.2), Vector3(3.0, 14.0, -4.0), 1],
+		[Vector3(216.0, -2.5, 59.5), Vector3(11.4, 6.8, 8.4), Vector3(-2.0, -28.0, 3.0), 2],
+		[Vector3(229.0, -2.4, 54.5), Vector3(9.6, 4.8, 7.6), Vector3(2.0, 24.0, -3.0), 0],
+		# Estratos superiores facetados que rompen la ladera lisa sobre el acantilado oriental
+		[Vector3(186.5, 6.5, 55.0), Vector3(11.0, 9.2, 9.5), Vector3(5.0, -14.0, 4.0), 2],
+		[Vector3(199.0, 5.2, 52.0), Vector3(11.8, 8.4, 9.2), Vector3(-4.0, 28.0, -5.0), 0],
+		[Vector3(212.5, 3.6, 49.0), Vector3(11.2, 7.0, 8.8), Vector3(3.0, -34.0, 3.0), 1],
+		# Escollos costeros bajos en armonía con WinchSeaRocks
+		[Vector3(177.5, -2.4, 83.2), Vector3(4.6, 3.4, 3.8), Vector3(2.0, -18.0, 3.0), 1],
+		[Vector3(188.0, -2.5, 79.4), Vector3(5.0, 3.1, 4.0), Vector3(-3.0, 35.0, -2.0), 2],
+		[Vector3(200.5, -2.5, 75.0), Vector3(4.4, 2.7, 3.6), Vector3(2.0, -12.0, 3.0), 0],
+	]
+	for ei in range(east_crags.size()):
+		var esp: Array = east_crags[ei]
+		var emi := MeshInstance3D.new()
+		emi.name = "EastCoastBasaltCrag_%d" % ei
+		var eidx := int(esp[3])
+		emi.mesh = block_a if eidx == 0 else (block_b if eidx == 1 else block_c)
+		emi.material_override = mat_cliff
+		emi.position = esp[0]
+		emi.scale = esp[1]
+		emi.rotation_degrees = esp[2]
+		emi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		east_root.add_child(emi)
+
+	for _ei in range(88):
+		var px := rng.randf_range(169.5, 240.0)
+		var pz := rng.randf_range(0.0, 66.0)
+		var py := _eval_east_coast_y(px, pz)
+		if py < 4.8:
+			continue
+		var gx := (_eval_east_coast_y(px + 2.0, pz) - _eval_east_coast_y(px - 2.0, pz)) * 0.25
+		var gz := (_eval_east_coast_y(px, pz + 2.0) - _eval_east_coast_y(px, pz - 2.0)) * 0.25
+		if sqrt(gx * gx + gz * gz) > 0.78:
+			continue
+		var tones_e := pine_tones if px < 198.0 else far_pine_tones
+		_append_scenic_pine(Vector3(px, py - 0.50, pz), rng.randf_range(0.86, 1.42), rng, tones_e, trunks_xf, pine_a_xf, pine_a_col, pine_b_xf, pine_b_col, pine_c_xf, pine_c_col)
+		if rng.randf() < 0.55:
+			var rb := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)).scaled(Vector3(1.5, 0.95, 1.4))
+			rocks_xf.append(Transform3D(rb, Vector3(px + rng.randf_range(-1.2, 1.2), py - 0.08, pz + rng.randf_range(-1.2, 1.2))))
+			rocks_col.append(rock_tones[rng.randi() % rock_tones.size()])
+
+	# 3. CONTINUIDAD DEL INTERIOR DE LA ISLA (IslandHinterlandContinuity · Fase 1.3):
+	#    Cordillera y laderas boscosas volcánicas detrás del Retiro demostrando que es un enclave de la Isla de las Tempestades.
+	var hinter_root := Node3D.new()
+	hinter_root.name = "IslandHinterlandContinuity"
+	parent.add_child(hinter_root)
+	_build_volcanic_terrain_grid(hinter_root, "IslandHinterlandRidgeMesh", -220.0, 340.0, -235.0, 26.0, 52, 26, Callable(self, "_eval_hinterland_y"), mat_hinter, false, 0.36)
+
+	# Masas forestales densas en rodales sobre las laderas interiores visibles (asentadas sobre _eval_hinterland_y, bajo coste MultiMesh)
+	for _hi in range(280):
+		var px := rng.randf_range(-162.0, 275.0)
+		var pz := rng.randf_range(-138.0, -6.0)
+		var py := _eval_hinterland_y(px, pz)
+		if py < 10.5 or py > 58.0:
+			continue
+		var gx := (_eval_hinterland_y(px + 3.0, pz) - _eval_hinterland_y(px - 3.0, pz)) / 6.0
+		var gz := (_eval_hinterland_y(px, pz + 3.0) - _eval_hinterland_y(px, pz - 3.0)) / 6.0
+		if sqrt(gx * gx + gz * gz) > 0.72:
+			continue
+		var sc := rng.randf_range(1.15, 1.98)
+		_append_scenic_pine(Vector3(px, py - 0.72, pz), sc, rng, far_pine_tones, trunks_xf, pine_a_xf, pine_a_col, pine_b_xf, pine_b_col, pine_c_xf, pine_c_col)
 
 func _append_scenic_pine(pos: Vector3, sc: float, rng: RandomNumberGenerator, tones: Array, trunks_xf: Array[Transform3D], pine_a_xf: Array[Transform3D], pine_a_col: Array[Color], pine_b_xf: Array[Transform3D], pine_b_col: Array[Color], pine_c_xf: Array[Transform3D], pine_c_col: Array[Color]) -> void:
 	var h_stretch := rng.randf_range(0.84, 1.30)

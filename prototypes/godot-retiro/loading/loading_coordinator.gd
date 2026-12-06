@@ -263,13 +263,40 @@ func _recover_failed_map() -> void:
 	map_load_failed.emit(loading_path)
 
 func _attach_map() -> void:
-	attach_phase_text = "Preparando personajes… 36 %"
-	await get_tree().process_frame
+	attach_phase_text = "Liberando escenario anterior… 36 %"
+	var old_map = loaded_map
+	var target_proto := "retiro"
+	for prefix in ["pecio", "campamentos", "travel"]:
+		if loading_path.begins_with("res://%s/" % prefix):
+			target_proto = prefix
+			break
+	if is_instance_valid(old_map) and ProjectSettings.has_setting("autoload/StormwreckTable"):
+		# EXP01-R2 Fase 10: Free previous 3D map AND evict inactive prototype sprite GPU caches BEFORE instantiating
+		# next map so two heavy 3D worlds NEVER stack >2 GB in VRAM simultaneously on MX350!
+		get_tree().root.remove_child(old_map)
+		old_map.queue_free()
+		old_map = null
+		loaded_map = null
+		if target_proto in ["retiro", "pecio", "campamentos"]:
+			for other_proto in ["retiro", "pecio", "campamentos"]:
+				if other_proto == target_proto:
+					continue
+				if other_proto == "retiro":
+					CharacterSpriteCatalog.clear_gpu_cache()
+				else:
+					var cat_path := "res://%s/scripts/character_sprite_catalog.gd" % other_proto
+					if ResourceLoader.exists(cat_path):
+						var other_cat = load(cat_path)
+						if other_cat != null:
+							other_cat.call("clear_gpu_cache")
+		await get_tree().process_frame
+		await get_tree().process_frame
+	else:
+		await get_tree().process_frame
 	var packed = ResourceLoader.load_threaded_get(loading_path) as PackedScene
 	if packed == null:
 		_recover_failed_map()
 		return
-	var old_map = loaded_map
 	loaded_map = packed.instantiate()
 
 	var sprite_catalog = CharacterSpriteCatalog
@@ -281,12 +308,19 @@ func _attach_map() -> void:
 	if not local_character.is_empty():
 		extra_keys.append(sprite_catalog.resolve_character_key(local_character))
 	var req_keys: Array[String] = sprite_catalog.collect_required_keys(loaded_map, extra_keys)
+	var missing_keys: Array[String] = []
+	for rk in req_keys:
+		if not sprite_catalog._catalog_cache.has(rk):
+			missing_keys.append(rk)
 	var resident_ids: Array[String] = []
 	if sprite_catalog == CharacterSpriteCatalog and loaded_map != null and loaded_map.find_child("RetreatLayoutBuilder", true, false) != null:
+		var reg_cls = preload("res://characters/registry.gd")
 		for rid in preload("res://scripts/retreat_resident_directory.gd").RESIDENTS:
-			resident_ids.append("sw-" + str(rid))
-	if not req_keys.is_empty() or not resident_ids.is_empty():
-		var job: Dictionary = sprite_catalog.build_prewarm_job(req_keys) if resident_ids.is_empty() else sprite_catalog.build_prewarm_job(req_keys, resident_ids)
+			var full_rid := "sw-" + str(rid)
+			if not ("_resident_cache" in reg_cls and reg_cls._resident_cache.has(full_rid)):
+				resident_ids.append(full_rid)
+	if not missing_keys.is_empty() or not resident_ids.is_empty():
+		var job: Dictionary = sprite_catalog.build_prewarm_job(missing_keys) if resident_ids.is_empty() else sprite_catalog.build_prewarm_job(missing_keys, resident_ids)
 		var worker := Thread.new()
 		if worker.start(sprite_catalog.run_prewarm_job.bind(job)) == OK:
 			_prewarm_thread = worker
@@ -301,11 +335,13 @@ func _attach_map() -> void:
 			sprite_catalog.apply_prewarm_result(prewarm_res)
 		else:
 			sprite_catalog.apply_prewarm_result(sprite_catalog.run_prewarm_job(job))
-		for idx in range(req_keys.size()):
-			var pct := 70 + int(float(idx + 1) / float(req_keys.size()) * 8.0)
+		for idx in range(missing_keys.size()):
+			var pct := 70 + int(float(idx + 1) / float(maxi(1, missing_keys.size())) * 8.0)
 			attach_phase_text = "Cargando texturas de personajes… %d %%" % pct
-			sprite_catalog.get_character_clips(req_keys[idx])
+			sprite_catalog.get_character_clips(missing_keys[idx])
 			await get_tree().process_frame
+		if sprite_catalog.has_method("release_transient_caches"):
+			sprite_catalog.release_transient_caches()
 
 	var used_camp_async := false
 	if "defer_async_build" in loaded_map and loaded_map.has_method("build_camp_async"):
@@ -313,10 +349,6 @@ func _attach_map() -> void:
 		loaded_map.set("defer_async_build", true)
 
 	var retreat_builder = loaded_map.find_child("RetreatLayoutBuilder", true, false)
-	if is_instance_valid(old_map) and ProjectSettings.has_setting("autoload/StormwreckTable"):
-		get_tree().root.remove_child(old_map)
-		old_map.queue_free()
-		old_map = null
 	if used_camp_async:
 		attach_phase_text = "Construyendo campamento… 80 %"
 		await get_tree().process_frame

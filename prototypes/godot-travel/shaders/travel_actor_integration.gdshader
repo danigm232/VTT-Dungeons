@@ -117,10 +117,14 @@ void fragment() {
 
 	float alpha = tex.a * modulation.a * env_tint.a;
 	if (hull_water_contact) {
-		float depth = world_point.y - water_surface_world_y;
-		depth += sin(world_point.x * 0.072 + TIME * 1.2) * 0.8;
-		col *= mix(vec3(1.0), vec3(0.62, 0.76, 0.85), smoothstep(-4.0, 3.0, depth));
-		alpha *= 1.0 - smoothstep(-1.0, 5.2, depth);
+		float wave_lap = sin(world_point.x * 0.072 + TIME * 1.35) * 0.85 + cos(world_point.x * 0.14 - TIME * 0.9) * 0.35;
+		float depth = world_point.y - water_surface_world_y + wave_lap;
+		// Wet dark timber waterline band + soft marine meniscus edge so hull sits IN the ocean
+		col *= mix(vec3(1.0), vec3(0.48, 0.64, 0.74), smoothstep(-6.5, 2.2, depth));
+		// Delicate broken waterline foam catch right along the water contact meniscus
+		float foam_line = exp(-pow((depth + 0.6) / 1.4, 2.0)) * (0.55 + 0.45 * sin(world_point.x * 0.24 + TIME * 2.1));
+		col = mix(col, vec3(0.86, 0.94, 0.97) * mix(1.0, 0.46, darkness), foam_line * 0.34);
+		alpha *= 1.0 - smoothstep(-0.8, 4.6, depth);
 	}
 	COLOR = vec4(clamp(col, 0.0, 1.0), alpha);
 }

@@ -125,8 +125,8 @@ func _setup_pecio_travel_endpoints() -> void:
 		spawns_root.name = "SpawnPoints"
 		add_child(spawns_root)
 	for sp_def in [
-		{"id": "from_travel_c1", "pos": Vector3(2.2, 0.25, 4.8)},
-		{"id": "from_travel_c9", "pos": Vector3(-12.5, -3.2, 2.0)},
+		{"id": "from_travel_c1", "pos": Vector3(2.8, -2.20, 14.4)},
+		{"id": "from_travel_c9", "pos": Vector3(-33.0, -2.55, 0.0)},
 	]:
 		if spawns_root.get_node_or_null("Spawn_" + sp_def["id"]) == null:
 			var sp := Marker3D.new()
@@ -146,18 +146,77 @@ func _setup_pecio_travel_endpoints() -> void:
 			mex.target_spawn_id = "from_retreat_boat"
 			mex.entry_facing = "s"
 			mex.transition_mode = "boat"
-			mex.position = Vector3(14.5, 0.35, 11.2)
+			mex.position = Vector3(2.8, -2.10, 15.2)
+			mex.show_signpost_3d = false
+			mex.signpost_style = "none"
 			mex.sign_short_title = "Bote · Retiro"
-			mex.sign_subtitle = "Regresar remando"
+			mex.sign_subtitle = "Regresar remando al Retiro del Dragón (R1)"
 			add_child(mex)
 	var mt := get_node_or_null("/root/MapTransition")
-	if mt and mt.has_method("apply_pending_spawn") and not str(mt.get("pending_spawn_id")).is_empty():
+	var arrival_id := str(mt.get("pending_spawn_id")) if mt != null else ""
+	if mt and mt.has_method("apply_pending_spawn") and not arrival_id.is_empty():
 		var typed_party: Array[Node3D] = []
 		for p in party:
 			typed_party.append(p)
 		mt.call("apply_pending_spawn", self, typed_party, camera)
+		_apply_pecio_boat_arrival(arrival_id)
 		if vtt_ui and "world_state" in vtt_ui and vtt_ui.world_state and vtt_ui.world_state.harpy_state == "absent":
 			vtt_ui._apply_harpy_world_presence(false, false)
+
+func _apply_pecio_boat_arrival(arrival_id: String) -> void:
+	var boat := find_child("Rowboat", true, false) as Node3D
+	if not is_instance_valid(boat):
+		return
+	if arrival_id == "from_travel_c1":
+		# Arrive seated in the canonical moored rowboat alongside starboard shrouds (P01)
+		if boat.has_method("seat_party_immediately"):
+			var typed: Array[Node3D] = []
+			for p in party:
+				typed.append(p)
+			boat.call("seat_party_immediately", typed)
+		elif boat.has_method("board"):
+			for p in party:
+				if is_instance_valid(p) and not bool(p.get("in_boat")):
+					p.global_position = boat.global_position + Vector3(0.0, 0.25, 0.0)
+					boat.call("board", p)
+		var painter := find_child("MooringPainter", true, false) as Node3D
+		if painter:
+			painter.visible = true
+	elif arrival_id == "from_travel_c9":
+		# Active swimmer approaches submerged stern breach (P16 -> C9) while remaining party stays moored in the single boat
+		if not party.is_empty() and is_instance_valid(party[0]):
+			var swimmer := party[0]
+			swimmer.global_position = Vector3(-33.0, -2.55, 0.0)
+			swimmer.set("in_water", true)
+			swimmer.set("in_open_ocean", true)
+		var boat_crew: Array[Node3D] = []
+		for i in range(1, party.size()):
+			if is_instance_valid(party[i]):
+				boat_crew.append(party[i])
+		if not boat_crew.is_empty():
+			if boat.has_method("seat_party_immediately"):
+				boat.call("seat_party_immediately", boat_crew)
+			elif boat.has_method("board"):
+				for p in boat_crew:
+					p.global_position = boat.global_position + Vector3(0.0, 0.25, 0.0)
+					boat.call("board", p)
+
+func get_party_zone_summary() -> Dictionary:
+	var out: Dictionary = {}
+	for tok in party:
+		if not is_instance_valid(tok):
+			continue
+		var z := "c1_deck"
+		if bool(tok.get("in_boat")):
+			z = "boat"
+		elif tok.global_position.y < -4.5:
+			z = "c9_hold"
+		elif tok.global_position.y < -2.4 and tok.global_position.x > -30.5 and tok.global_position.x < 28.0 and absf(tok.global_position.z) < 9.5:
+			z = "c8_bilge"
+		elif bool(tok.get("in_water")) or bool(tok.get("in_open_ocean")):
+			z = "ocean"
+		out[str(tok.name)] = z
+	return out
 
 func _spawn_canonical_pecio_creatures() -> void:
 	if not ship_vessel:
@@ -234,6 +293,15 @@ func select_party_member(idx: int) -> void:
 			tok.set_active(i == active_party_index)
 	if camera is TacticalCamera and active_party_index < party.size():
 		camera.set_target_character(party[active_party_index])
+		var active_tok := party[active_party_index]
+		var cutout := find_child("RoofCutout", true, false)
+		if cutout and cutout.has_method("set_interior_mode"):
+			if active_tok.global_position.y < -4.5:
+				cutout.call("set_interior_mode", "lower_c9_hold", true)
+			elif active_tok.global_position.y < -2.5 and not bool(active_tok.get("in_boat")) and active_tok.global_position.x > -30.5 and absf(active_tok.global_position.z) < 9.5:
+				cutout.call("set_interior_mode", "lower_c8_bilge", true)
+			else:
+				cutout.call("set_interior_mode", "exterior", true)
 	if vtt_ui:
 		var role_ids := ["mia", "maria", "mike"]
 		if idx >= 0 and idx < role_ids.size() and vtt_ui.selected_actor_id != role_ids[idx]:
