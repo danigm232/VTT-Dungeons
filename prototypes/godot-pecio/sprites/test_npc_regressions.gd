@@ -33,7 +33,17 @@ func _run() -> void:
 	visuals._process(.5); check(harpy.current_anim=="attack_club","club follows completed claws")
 	visuals._process(1); check(not visuals.has_pending_visual("harpy"),"completed sequence releases actor")
 	check(visuals._audio_path({"id":"harpy-song"},"song").ends_with("harpy-song.ogg"),"song has its own cue")
-	check(visuals._audio_path({"id":"zombie-bite"},"attack_bite").ends_with("zombie-groan.wav"),"bite does not use sword sound")
+	for entry in [
+		["harpy-claws", "attack", "harpy-screech.ogg"],
+		["harpy-club", "attack_club", "weapon.ogg"],
+		["zombie-slam", "attack", "zombie-moaning.ogg"],
+		["zombie-bite", "attack_bite", "zombie-bite.ogg"],
+		["ghoul-claws", "claw", "ghoul-snarl.ogg"],
+		["ghoul-bite", "bite", "ghoul-snarl.ogg"],
+	]:
+		var audio_path: String = visuals._audio_path({"id": entry[0]}, entry[1])
+		check(audio_path.ends_with("/" + entry[2]), "cue for " + entry[0])
+		check(visuals._audio_stream(audio_path) != null, "decodes cue for " + entry[0])
 	check(visuals._audio_stream(visuals._audio_path({"id":"harpy-song"},"song"))!=null,"song stream loads")
 	check(visuals._audio_stream(visuals._audio_path({"id":"zombie-bite"},"attack_bite"))!=null,"zombie stream loads")
 	for yaw in [-30.0,0.0,30.0]:

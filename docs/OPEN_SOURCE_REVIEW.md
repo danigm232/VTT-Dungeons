@@ -1,5 +1,10 @@
 # Revisión open source y reutilización — actualizado 2026-09-22
 
+## Pecio · ambiente y voces de monstruos · 06/12/2026
+
+ADOPTAR siete derivados de fuentes CC0 individuales. ADAPTAR director de audio, biblioteca de la Mesa y selector de señales de combate. REUTILIZAR viento, madera, meteorología y canto. El bucle continuo de Rmutt se eligió frente a las tomas de Beach Ocean Waves por la duración y la presencia documentada de voces en la grabación de jasinski. [Selección y créditos](evidence/PECIO_AUDIO_20261206.md#fuentes-y-edición).
+
+
 ## Vuelo sostenido de Runara — 04/12/2026
 
 Usa el cálculo existente de rumbos de cámara y los sprites del reposo y el despegue como referencias. ImageGen produjo cinco láminas de ocho fases. Tres vistas reaprovechan recortes mediante simetría bilateral. [Procedencia](../campaigns/stormwreck-isle/public/art/characters/runara-flight-v1/provenance.json).

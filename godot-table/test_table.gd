@@ -210,3 +210,12 @@ func test_dm(table: Node) -> void:
 		var rest := await dm_request(table, "/api/dm/command", token, {"action":"camp","id":"short-rest","epoch":table.epoch})
 		check(rest[0] == 200, "short rest reaches camp")
 		check(table.ui.clock_seconds >= camp_clock + 3600, "camp clock advanced one hour")
+	if not await go(table, "pecio"): return
+	var audio: Node = table.audio_director
+	check(audio.get_state().layers.ocean.asset_id == "pecio-loop-breakers", "wreck starts with the deck surf")
+	check((await dm_request(table, "/api/dm/command", token, {"action":"audio_preset","id":"pecio_hold"}))[0] == 200, "DM selects the hold preset")
+	check(audio.get_state().layers.ocean.asset_id == "pecio-loop-hold", "hold replaces surf in the same layer")
+	check((await dm_request(table, "/api/dm/command", token, {"action":"audio_preset","id":"boat"}))[0] == 200, "DM can return to the deck mix")
+	for id in ["sfx-pecio-harpy-screech", "sfx-pecio-zombie-moaning", "sfx-pecio-zombie-bite", "sfx-pecio-ghoul-snarl", "sfx-pecio-wave-splash"]:
+		check(id in audio.get_state().recommended_sfx, "wreck recommendation: " + id)
+		check((await dm_request(table, "/api/dm/command", token, {"action":"sfx","id":id}))[0] == 200, "DM plays " + id)

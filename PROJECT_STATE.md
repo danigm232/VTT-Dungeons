@@ -41,6 +41,10 @@ Godot 4.7.2 pasó 1041 comprobaciones de escena, con 600 muestras de cámara y 2
 
 Los 146 fotogramas WebP conservan los píxeles de los recortes. Ocupan 12,77 MiB frente a 19,23 MiB en PNG equivalente. La reducción medida es del 33,6 %. Los originales conservados ocupan 28,93 MiB. El levantamiento y depósito comparten texturas. [Ficha y alcance](docs/evidence/RETIRO_RUTINAS_CARACTERISTICAS_20261125.md).
 
+## Audio del Pecio Rosa de los Vientos · 06/12/2026
+
+La entrada al Pecio activa el nuevo oleaje de cubierta. El mezclador del DM ofrece una bodega con goteo y cinco efectos de escena. El combate nativo incorpora señales distintas para arpías, zombis ahogados y gules. Candidata aislada en la rama codex/pecio-audio-20261206. [Integración, créditos y pruebas](docs/evidence/PECIO_AUDIO_20261206.md).
+
 ## Repertorio del gul y las dos arpías del Pecio — 2026-12-06
 
 El gul dispone de ocho direcciones dibujadas para reposo, marcha, carrera, acecho, giro, garras, mordisco, reacción al golpe, arrastre y caída. Las arpías de C10 y C2 comparten ocho direcciones de vuelo, canto, despegue, viraje y aterrizaje. El despegue reutiliza las poses de aterrizaje en orden inverso y enlaza con el vuelo al esprintar. Las dos arpías comparten el perfil y las texturas.

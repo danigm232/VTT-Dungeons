@@ -14,6 +14,8 @@ const MUSIC_LIBRARY := [
 ]
 
 const AMBIENCE_LIBRARY := [
+	{"id": "pecio-loop-breakers", "label": "Pecio · Oleaje de cubierta", "description": "Olas contra el casco y las rocas del arrecife.", "files": ["pecio/breakers.ogg"]},
+	{"id": "pecio-loop-hold", "label": "Pecio · Goteo en bodega", "description": "Gotas y aire grave bajo cubierta.", "files": ["pecio/hold.ogg"]},
 	{"id": "stormwreck-loop-ocean", "label": "Oleaje de la isla", "description": "Mar constante contra las rocas.", "files": ["sfx/ambient-ocean.wav", "ambient-ocean.wav"]},
 	{"id": "stormwreck-loop-wind", "label": "Viento costero", "description": "Viento de acantilado y mar abierto.", "files": ["sfx/ambient-wind.wav", "ambient-wind.wav"]},
 	{"id": "stormwreck-loop-wood", "label": "Madera del pecio", "description": "Casco, cubierta y jarcia que crujen.", "files": ["sfx/ambient-wood.wav", "ambient-wood.wav"]},
@@ -38,11 +40,17 @@ const AMBIENCE_PRESETS := [
 		"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.12, "playing": false},
 		"rain": {"asset_id": "stormwreck-loop-rain", "volume": 0.35, "playing": false},
 	}},
-	{"id": "boat", "icon": "⛵", "label": "Barco / Pecio", "music": {"playing": false, "volume": 0.25}, "layers": {
-		"ocean": {"asset_id": "stormwreck-loop-boat-waves", "volume": 0.42, "playing": true},
+	{"id": "boat", "icon": "⛵", "label": "Pecio · Cubierta", "music": {"playing": false, "volume": 0.25}, "layers": {
+		"ocean": {"asset_id": "pecio-loop-breakers", "volume": 0.39, "playing": true},
 		"wind": {"asset_id": "stormwreck-loop-wind", "volume": 0.26, "playing": true},
 		"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.28, "playing": true},
 		"rain": {"asset_id": "stormwreck-loop-storm", "volume": 0.30, "playing": false},
+	}},
+	{"id": "pecio_hold", "icon": "⚓", "label": "Pecio · Bodega", "music": {"playing": false}, "layers": {
+		"ocean": {"asset_id": "pecio-loop-hold", "volume": 0.44, "playing": true},
+		"wind": {"playing": false},
+		"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.18, "playing": true},
+		"rain": {"playing": false},
 	}},
 	{"id": "forest", "icon": "🌲", "label": "Bosque", "music": {"playing": false, "volume": 0.25}, "layers": {
 		"ocean": {"asset_id": "stormwreck-loop-forest-river-01", "volume": 0.32, "playing": true},
@@ -95,6 +103,10 @@ const SFX_LIBRARY := [
 	{"id": "sfx-magic-ritual", "label": "Ritual dracónico", "description": "Cicatriz o invocación.", "category": "magic", "loopable": false, "files": ["sfx/d8-night-sfx-magic-ritual.ogg"]},
 	{"id": "sfx-magic-teleport", "label": "Ruptura de energía", "description": "Estallido o aparición.", "category": "magic", "loopable": false, "files": ["sfx/d8-night-sfx-magic-teleport.ogg"]},
 	# Creatures
+	{"id": "sfx-pecio-harpy-screech", "label": "Arpía · Chillido", "description": "Grito áspero de ataque.", "category": "creature", "loopable": false, "files": ["pecio/harpy-screech.ogg"]},
+	{"id": "sfx-pecio-zombie-moaning", "label": "Zombi ahogado · Quejido", "description": "Gemido corto de ataque o forcejeo.", "category": "creature", "loopable": false, "files": ["pecio/zombie-moaning.ogg"]},
+	{"id": "sfx-pecio-zombie-bite", "label": "Zombi ahogado · Mordisco", "description": "Voz húmeda y más grave.", "category": "creature", "loopable": false, "files": ["pecio/zombie-bite.ogg"]},
+	{"id": "sfx-pecio-ghoul-snarl", "label": "Gul · Gruñido", "description": "Voz gutural de garras o mordisco.", "category": "creature", "loopable": false, "files": ["pecio/ghoul-snarl.ogg"]},
 	{"id": "sfx-zombie-groan", "label": "Zombi ahogado · gemido", "description": "Marinero ahogado en cubierta o playa.", "category": "creature", "loopable": false, "files": ["sfx/stormwreck-sfx-zombie-groan-01.wav", "sfx/sfx-zombie-groan.wav"]},
 	{"id": "sfx-zombie-groan-2", "label": "Zombi ahogado · gemido II", "description": "Variante de no muerto.", "category": "creature", "loopable": false, "files": ["sfx/stormwreck-sfx-zombie-groan-02.wav", "sfx/sfx-zombie-groan.wav"]},
 	{"id": "sfx-undead-cry", "label": "No muerto · alarido", "description": "Entrada o ataque de gul/zombi.", "category": "creature", "loopable": false, "files": ["sfx/stormwreck-sfx-undead-cry.wav"]},
@@ -115,6 +127,7 @@ const SFX_LIBRARY := [
 	{"id": "sfx-book", "label": "Diario o pergamino", "description": "Bitácora, pista o códice.", "category": "object", "loopable": false, "files": ["sfx/pixabay-page-turn.mp3"]},
 	{"id": "sfx-pack", "label": "Equipo y sigilo", "description": "Mochila o preparación.", "category": "object", "loopable": false, "files": ["sfx/d8-night-sfx-world-leather-pack.ogg"]},
 	# Scene / Atmospheric cues
+	{"id": "sfx-pecio-wave-splash", "label": "Pecio · Golpe de ola", "description": "Rompiente puntual contra la cubierta.", "category": "scene", "loopable": false, "files": ["pecio/wave-splash.ogg"]},
 	{"id": "sfx-thunder", "label": "Trueno y relámpago", "description": "Estallido atronador en escena.", "category": "scene", "loopable": false, "files": ["sfx/pixabay-thunder.mp3", "distant-thunder.wav"], "triggers_lightning": true},
 	{"id": "sfx-heavy-thunder", "label": "Trueno intenso", "description": "Descarga larga de tormenta.", "category": "scene", "loopable": false, "files": ["sfx/stormwreck-sfx-heavy-thunder.mp3", "distant-thunder.wav"], "triggers_lightning": true},
 	{"id": "sfx-water-drips", "label": "Goteras de cueva", "description": "Humedad en cuevas o sentina.", "category": "scene", "loopable": false, "files": ["sfx/sfx-water-drips.wav", "sheltered-drips.wav"]},
@@ -126,7 +139,7 @@ const SFX_LIBRARY := [
 const SCENE_RECOMMENDED_SFX := {
 	"retiro": ["sfx-temple-bell", "sfx-seagulls", "sfx-chain", "sfx-door-open", "sfx-zombie-groan", "sfx-thunder", "sfx-creature-roar", "sfx-dice-roll"],
 	"pleamar": ["sfx-water-drips", "sfx-stone-impact", "sfx-heavy-thunder", "sfx-creature-growl", "sfx-magic-reveal", "sfx-dice-roll"],
-	"pecio": ["sfx-magic-ominous", "sfx-boat-creak", "sfx-chain", "sfx-wood-impact", "sfx-zombie-groan", "sfx-undead-cry", "sfx-door-open", "sfx-thunder"],
+	"pecio": ["sfx-magic-ominous", "sfx-boat-creak", "sfx-chain", "sfx-wood-impact", "sfx-zombie-groan", "sfx-undead-cry", "sfx-door-open", "sfx-thunder", "sfx-pecio-harpy-screech", "sfx-pecio-zombie-moaning", "sfx-pecio-zombie-bite", "sfx-pecio-ghoul-snarl", "sfx-pecio-wave-splash"],
 	"camp-a1": ["sfx-door-open", "sfx-book", "sfx-magic-heal", "sfx-pack", "sfx-dice-roll"],
 	"camp-bosque": ["sfx-step-gravel", "sfx-creature-growl", "sfx-magic-spark", "sfx-thunder", "sfx-dice-roll"],
 	"camp-playa": ["sfx-seagulls", "sfx-boat-creak", "sfx-zombie-groan", "sfx-thunder", "sfx-dice-roll"],
@@ -148,7 +161,7 @@ const SCENE_DEFAULT_PROFILES := {
 	"pecio": {
 		"music": {"asset_id": "stormwreck-music-rosa-vientos", "volume": 0.35, "playing": false},
 		"layers": {
-			"ocean": {"asset_id": "stormwreck-loop-boat-waves", "volume": 0.48, "playing": true},
+			"ocean": {"asset_id": "pecio-loop-breakers", "volume": 0.39, "playing": true},
 			"wind": {"asset_id": "stormwreck-loop-wind", "volume": 0.36, "playing": true},
 			"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.32, "playing": true},
 			"rain": {"asset_id": "stormwreck-loop-storm", "volume": 0.50, "playing": false},
