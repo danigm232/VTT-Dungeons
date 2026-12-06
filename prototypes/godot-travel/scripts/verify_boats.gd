@@ -3,7 +3,9 @@ extends SceneTree
 ## P3 (Retiro <-> Pleamar boat 7.5km/200min) & R1 (Retiro <-> Pecio boat 4.0km/100min + 8 narrative states).
 
 var _fails: Array[String] = []
+var _checks := 0
 func _chk(c: bool, m: String) -> void:
+	_checks += 1
 	if not c:
 		_fails.append(m)
 		push_error("BOAT_FAIL: " + m)
@@ -39,6 +41,28 @@ func _run() -> void:
 	_chk(is_equal_approx(ctrl.get("route").base_minutes, 200.0), "P3 base_minutes = 200")
 	_chk(not ctrl.get("party_node").visible and ctrl.get("vehicle_node").visible, "Boat route hides walk TravelParty and activates TravelVehicle")
 	_chk(pers.rowboat_state["location_id"] == "in_transit", "Singleton boat marks in_transit during P3")
+	var vehicle := ctrl.get("vehicle_node") as TravelVehicle
+	for entry in vehicle.seated_nodes:
+		var frames: SpriteFrames = entry["sprite_frames"]
+		for bearing in ["e", "w"]:
+			var animation := "row_" + str(bearing)
+			_chk(frames.has_animation(animation) and frames.get_frame_count(animation) == 8,
+				"%s has a full clip in %s" % [entry["id"], bearing])
+	var rower: AnimatedSprite2D
+	for entry in vehicle.seated_nodes:
+		if entry["is_rower"]:
+			rower = entry["sprite"]
+	vehicle.row_phase = PI
+	vehicle.row_strength = 1.0
+	vehicle.update_vessel(Vector2.ZERO, TravelTypes.Direction.OUTBOUND, ctrl.weather, ctrl.clock, ctrl.tide, true, 0.0)
+	_chk(rower != null and rower.animation == "row_w" and rower.frame == 4, "outbound rower faces the stern and follows the phase")
+	for entry in vehicle.seated_nodes:
+		if not entry["is_rower"]:
+			_chk(entry["sprite"].animation == "seat_e", "passenger stays seated")
+	vehicle.update_vessel(Vector2.ZERO, TravelTypes.Direction.RETURN, ctrl.weather, ctrl.clock, ctrl.tide, true, 0.0)
+	_chk(rower != null and rower.animation == "row_e" and rower.frame == 4, "return selects the opposite clip without resetting phase")
+	vehicle.update_vessel(Vector2.ZERO, TravelTypes.Direction.OUTBOUND, ctrl.weather, ctrl.clock, ctrl.tide, false, 0.3)
+	_chk(rower != null and rower.animation == "seat_w" and is_equal_approx(vehicle.row_phase, PI), "pause freezes the oars and returns the rower to the bench")
 
 	prog.call("jump_to_outbound_km", 0.35)
 	for _f in range(12): ctrl._process(0.05); await process_frame
@@ -115,7 +139,7 @@ func _run() -> void:
 	_chk(wreck_missing == null and bool(pers.pecio_state["brastos_tomb_hook_unlocked"]), "Curse vanished forever removes wreck visual & keeps Brastos tomb hook")
 
 	if _fails.is_empty():
-		print("FASE5_7_BOATS_PASS checks=8/8")
+		print("FASE5_7_BOATS_PASS checks=%d/%d" % [_checks, _checks])
 		quit(0)
 	else:
 		printerr("FASE5_7_BOATS_FAIL count=%d" % _fails.size())

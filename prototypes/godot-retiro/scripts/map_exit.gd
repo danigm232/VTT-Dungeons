@@ -38,6 +38,9 @@ signal proximity_changed(exit_node: MapExit, is_nearby: bool)
 @export var primary_button_text: String = ""
 
 var trigger_area: Area3D
+var boarding_boat: Node3D
+var boarding_port := ""
+var arrival_port := ""
 var is_player_nearby: bool = false
 var nearby_player: Node3D = null
 var _indicator_root: Node3D
@@ -57,9 +60,19 @@ static var _shared_contact_shadow_mat: StandardMaterial3D
 
 func _ready() -> void:
 	add_to_group("map_exits")
+	if is_instance_valid(boarding_boat):
+		var available := is_rowboat_available()
+		boarding_boat.visible = available
+		if not available and boarding_boat.has_meta("mooring_collider"):
+			var collider := boarding_boat.get_meta("mooring_collider") as StaticBody3D
+			collider.collision_layer = 0
+			collider.collision_mask = 0
+			boarding_boat.get_parent().hide()
+			boarding_boat.get_meta("mooring_lines").hide()
 	_build_trigger_area()
 	_build_discreet_indicator()
-	_build_signpost_prop()
+	if is_rowboat_available():
+		_build_signpost_prop()
 	_update_indicator_visibility()
 
 func _process(delta: float) -> void:
@@ -78,7 +91,7 @@ func _process(delta: float) -> void:
 func _build_trigger_area() -> void:
 	trigger_area = Area3D.new()
 	trigger_area.name = "ExitTriggerArea"
-	trigger_area.monitoring = true
+	trigger_area.monitoring = is_rowboat_available()
 	trigger_area.monitorable = false
 
 	var col := CollisionShape3D.new()
@@ -89,9 +102,23 @@ func _build_trigger_area() -> void:
 	col.position = Vector3(0.0, trigger_height * 0.35, 0.0)
 	trigger_area.add_child(col)
 
+	if is_instance_valid(boarding_boat):
+		var water_access := CollisionShape3D.new()
+		water_access.name = "BoardingFromWater"
+		var radius := CylinderShape3D.new()
+		radius.radius = 2.65
+		radius.height = 3.2
+		water_access.shape = radius
+		water_access.position = to_local(boarding_boat.global_position) - Vector3.UP * 0.65
+		trigger_area.add_child(water_access)
+
 	trigger_area.body_entered.connect(_on_body_entered)
 	trigger_area.body_exited.connect(_on_body_exited)
 	add_child(trigger_area)
+
+func is_rowboat_available() -> bool:
+	var manager := get_node_or_null("/root/MapTransition")
+	return boarding_port.is_empty() or not manager or manager.get_rowboat_location() == boarding_port
 
 func _build_discreet_indicator() -> void:
 	_indicator_root = Node3D.new()

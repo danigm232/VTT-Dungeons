@@ -7,6 +7,8 @@ extends Node
 
 const MapExitScript = preload("res://scripts/map_exit.gd")
 const ThemeKit = preload("res://scripts/vtt_ui_theme.gd")
+const RowboatModel = preload("res://scripts/rowboat_model.gd")
+const RowboatMotion = preload("res://scripts/rowboat_motion.gd")
 
 signal transition_started(from_scene: String, to_scene: String, spawn_id: String)
 signal transition_completed(scene_path: String, spawn_id: String)
@@ -22,6 +24,7 @@ var pending_role: String = ""
 var is_transitioning: bool = false
 var locked_exit_ids: Dictionary = {}
 var tide_state: String = "low"
+var _rowboat_port := "retiro_pier"
 
 var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
@@ -240,11 +243,19 @@ func get_tide_label() -> String:
 func is_low_tide_blocked() -> bool:
 	return tide_state == "high"
 
+func get_rowboat_location() -> String:
+	var table := get_node_or_null("/root/StormwreckTable")
+	if table and table.has_method("get_rowboat_location") and not bool(table.get("bypass_travel_2d")):
+		return str(table.call("get_rowboat_location"))
+	return _rowboat_port
+
 func begin_extra_transition(exit_node: Node, route_cfg: Dictionary, actor: Node = null) -> bool:
 	hide_exit_sign()
 	if is_transitioning:
 		return false
 	if not is_instance_valid(exit_node):
+		return false
+	if not exit_node.is_rowboat_available():
 		return false
 	if bool(exit_node.get("dm_locked")) or is_exit_locked(str(exit_node.get("exit_id"))):
 		notify_blocked(exit_node)
@@ -252,12 +263,9 @@ func begin_extra_transition(exit_node: Node, route_cfg: Dictionary, actor: Node 
 	if bool(route_cfg.get("requires_low_tide", false)) and is_low_tide_blocked():
 		notify_tide_blocked(exit_node)
 		return false
-	var tbl := get_node_or_null("/root/StormwreckTable")
-	if tbl != null and not bool(tbl.get("bypass_travel_2d")) and tbl.has_method("start_travel_route"):
-		var ext_eid := str(exit_node.get("exit_id"))
-		var route_id := "P3" if (ext_eid == "boat-pecio" or str(route_cfg.get("spawn_id", "")) == "from_pleamar_sea") else ""
-		if not route_id.is_empty():
-			return bool(tbl.call("start_travel_route", route_id, "outbound", {"exit_id": ext_eid, "spawn_id": str(route_cfg.get("spawn_id", "")), "actor": actor}))
+	var table := _travel_table()
+	if table and str(route_cfg.get("spawn_id", "")) == "from_pleamar_sea":
+		return _request_sea_travel(table, exit_node, actor, "P3", "outbound")
 	var target_path := str(route_cfg.get("scene_path", ""))
 	if target_path.is_empty() or not ResourceLoader.exists(target_path):
 		push_warning("MapTransition: destino alternativo no encontrado: " + target_path)
@@ -284,7 +292,7 @@ func begin_extra_transition(exit_node: Node, route_cfg: Dictionary, actor: Node 
 	var extra_mode := str(route_cfg.get("mode", exit_node.get("transition_mode")))
 
 	transition_started.emit(from_scene, target_path, pending_spawn_id)
-	_perform_scene_swap(target_path, pending_destination_label, extra_mode)
+	_board_and_swap(exit_node, actor, target_path, pending_destination_label, extra_mode, str(route_cfg.get("arrival_port", "")))
 	return true
 
 func begin_transition(exit_node: Node, actor: Node = null) -> bool:
@@ -293,26 +301,30 @@ func begin_transition(exit_node: Node, actor: Node = null) -> bool:
 		return false
 	if not is_instance_valid(exit_node):
 		return false
+	if not exit_node.is_rowboat_available():
+		return false
 	if exit_node.dm_locked or is_exit_locked(exit_node.exit_id):
 		notify_blocked(exit_node)
 		return false
 	if str(exit_node.get("exit_id")) == "pleamar-low" and is_low_tide_blocked():
 		notify_tide_blocked(exit_node)
 		return false
-	var tbl_main := get_node_or_null("/root/StormwreckTable")
-	if tbl_main != null and not bool(tbl_main.get("bypass_travel_2d")) and tbl_main.has_method("start_travel_route"):
-		var eid := str(exit_node.get("exit_id"))
-		var map_routes := {
+	var table := _travel_table()
+	if table:
+		const ROUTES := {
 			"pleamar-high": ["P1", "outbound"],
 			"back-pleamar-high": ["P1", "return"],
 			"pleamar-low": ["P2", "outbound"],
 			"back-pleamar-low": ["P2", "return"],
 			"back-pleamar-sea": ["P3", "return"],
 			"boat-pecio": ["R1", "outbound"],
+			"back-retreat-boat": ["R1", "return"],
 		}
-		if map_routes.has(eid):
-			var spec: Array = map_routes[eid]
-			return bool(tbl_main.call("start_travel_route", spec[0], spec[1], {"exit_id": eid, "spawn_id": exit_node.target_spawn_id, "actor": actor}))
+		var route: Array = ROUTES.get(exit_node.exit_id, [])
+		if not route.is_empty():
+			if route[0] in ["P3", "R1"]:
+				return _request_sea_travel(table, exit_node, actor, route[0], route[1])
+			return bool(table.call("start_travel_route", route[0], route[1], {"exit_id": exit_node.exit_id, "spawn_id": exit_node.target_spawn_id}))
 	if exit_node.target_scene_path.is_empty():
 		return false
 	if not ResourceLoader.exists(exit_node.target_scene_path):
@@ -339,8 +351,94 @@ func begin_transition(exit_node: Node, actor: Node = null) -> bool:
 	pending_destination_label = exit_node.destination_label
 
 	transition_started.emit(from_scene, exit_node.target_scene_path, pending_spawn_id)
-	_perform_scene_swap(exit_node.target_scene_path, exit_node.destination_label, exit_node.transition_mode)
+	_board_and_swap(exit_node, actor, exit_node.target_scene_path, exit_node.destination_label, exit_node.transition_mode, exit_node.arrival_port)
 	return true
+
+func _travel_table() -> Node:
+	var table := get_node_or_null("/root/StormwreckTable")
+	return table if table and table.has_method("start_travel_route") and not bool(table.get("bypass_travel_2d")) else null
+
+func _request_sea_travel(table: Node, exit_node: Node, actor: Node, route: String, direction: String) -> bool:
+	var boat := exit_node.get("boarding_boat") as Node3D
+	var options := {"exit_id": str(exit_node.get("exit_id"))}
+	if not is_instance_valid(boat) or not actor is CharacterBody3D:
+		return bool(table.call("start_travel_route", route, direction, options))
+	_board_and_start_travel(table, boat, actor, route, direction, options)
+	return true
+
+func _board_and_start_travel(table: Node, boat: Node3D, actor: Node3D, route: String, direction: String, options: Dictionary) -> void:
+	is_transitioning = true
+	var boarded := await _animate_embarkation(boat, actor)
+	var started := is_instance_valid(table) and bool(table.call("start_travel_route", route, direction, options))
+	_release_embarkation(boarded, not started)
+	is_transitioning = false
+
+func _board_and_swap(exit_node: Node, actor: Node, scene_path: String, dest_label: String, mode: String, arrival_port: String) -> void:
+	var boat := exit_node.get("boarding_boat") as Node3D
+	var boarded: Array[Node3D] = []
+	if mode == "boat" and is_instance_valid(boat) and actor is CharacterBody3D:
+		boarded = await _animate_embarkation(boat, actor)
+	if mode == "boat" and not arrival_port.is_empty():
+		_rowboat_port = arrival_port
+	await _perform_scene_swap(scene_path, dest_label, mode)
+	_release_embarkation(boarded)
+
+func _release_embarkation(crew: Array[Node3D], restore_position := false) -> void:
+	for passenger in crew:
+		if not is_instance_valid(passenger):
+			continue
+		passenger.remove_meta(RowboatMotion.POSE_META)
+		if restore_position:
+			passenger.global_position = passenger.get_meta("rowboat_boarding_origin")
+		passenger.remove_meta("rowboat_boarding_origin")
+		passenger.set("is_transitioning", false)
+		var collider := passenger.get("collision") as CollisionShape3D
+		if collider:
+			collider.set_deferred("disabled", false)
+
+func _animate_embarkation(boat: Node3D, actor: Node3D) -> Array[Node3D]:
+	var crew: Array[Node3D] = [actor]
+	# Only actors within reach of the boat use the boarding path. The rest of the
+	# party follows the existing party transition and destination spawn.
+	if actor.global_position.distance_to(boat.global_position) > 4.5:
+		return []
+	for member in get_tree().get_nodes_in_group("party_tokens"):
+		if crew.size() >= RowboatModel.SEATS.size():
+			break
+		if member is CharacterBody3D and member != actor and not member.get("is_defeated") and member.global_position.distance_to(boat.global_position) <= 3.6:
+			crew.append(member)
+	var plans: Array[Dictionary] = []
+	var duration := 0.0
+	for i in range(crew.size()):
+		var passenger := crew[i]
+		passenger.set("is_transitioning", true)
+		passenger.set("velocity", Vector3.ZERO)
+		passenger.set_meta("rowboat_boarding_origin", passenger.global_position)
+		var collider := passenger.get("collision") as CollisionShape3D
+		if collider:
+			collider.set_deferred("disabled", true)
+		var water := bool(passenger.get("in_water")) or passenger.global_position.y < boat.global_position.y - 0.15
+		var plan := RowboatMotion.make_boarding(boat, passenger, RowboatModel.SEATS[i], water)
+		plans.append(plan)
+		duration = maxf(duration, float(plan.duration) + i * 0.10)
+	var tick := func(elapsed: float) -> void:
+		if not is_instance_valid(boat):
+			return
+		for i in range(crew.size()):
+			var passenger := crew[i]
+			if not is_instance_valid(passenger):
+				continue
+			var plan := plans[i]
+			var fraction := clampf((elapsed - i * 0.10) / float(plan.duration), 0.0, 1.0)
+			var pose := RowboatMotion.boarding_pose(boat, plan, fraction)
+			passenger.global_position = pose.position
+			passenger.set_meta(RowboatMotion.POSE_META, pose)
+	tick.call(0.0)
+	var embarkation := create_tween()
+	embarkation.tween_method(tick, 0.0, duration, duration)
+	embarkation.tween_interval(0.18)
+	await embarkation.finished
+	return crew
 
 func _perform_scene_swap(scene_path: String, dest_label: String, mode: String) -> void:
 	var loading := get_node_or_null("/root/SkillLoading")

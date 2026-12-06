@@ -84,7 +84,11 @@ function prepareImport(data, sourceData, file, prefix, base) {
 
 for (const [map, prefix] of maps) {
   const base = `prototypes/godot-${map}/`;
-  const files = git('ls-files', '-z', '--', base).map(file => file.slice(base.length));
+  const rowboatScripts = map === 'retiro' || map === 'pecio' ? ['rowboat_model.gd', 'rowboat_motion.gd'] : [];
+  const rowingArt = map === 'retiro' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    `:(glob)${base}characters/imported/sw-*-row-*/*.webp`,
+    `:(glob)${base}characters/definitions/animations/sw-*-row-*.json`) : [];
+  const files = [...new Set([...git('ls-files', '-z', '--', base), ...rowingArt].map(file => file.slice(base.length)).concat(rowboatScripts.map(name => 'scripts/' + name)))];
   const classes = new Map();
   if (prefix) {
     for (const file of files.filter(name => name.endsWith('.gd'))) {

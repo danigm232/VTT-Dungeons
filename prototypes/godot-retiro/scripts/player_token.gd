@@ -9,6 +9,7 @@ const Structure = preload("res://scripts/retreat_structure.gd")
 const Catalog = preload("res://scripts/character_sprite_catalog.gd")
 const Registry = preload("res://characters/registry.gd")
 const SeatSurface = preload("res://scripts/seated_character_surface.gd")
+const RowboatMotion = preload("res://scripts/rowboat_motion.gd")
 const RestSurface = preload("res://scripts/resting_character_surface.gd")
 const AquaticState = preload("res://scripts/aquatic_state.gd")
 const AquaticEffects = preload("res://scripts/aquatic_vfx.gd")
@@ -608,6 +609,9 @@ func _move_character_body(_delta: float) -> void:
 	move_and_slide()
 
 func _physics_process(delta: float) -> void:
+	if has_meta(RowboatMotion.POSE_META):
+		RowboatMotion.present(self, delta)
+		return
 	var sheet_open := bool(get_meta("character_sheet_open", false))
 	var talking := bool(get_meta("retreat_dialogue_open", false))
 	if (sheet_open or talking or bool(get_meta("inventory_modal_open", false)) or bool(get_meta("player_settings_modal", false))):
@@ -1428,7 +1432,7 @@ func _update_rest_surface(state: String) -> void:
 
 func _update_seat_surface(state: String) -> void:
 	var view := camera if camera else (get_viewport().get_camera_3d() if get_viewport() else null)
-	if state != "sit_on_prop" or not view or active_clip_frames.is_empty():
+	if state != "sit_on_prop" or has_meta(RowboatMotion.POSE_META) or not view or active_clip_frames.is_empty():
 		_clear_seat_surface()
 		return
 	var frame: Dictionary = active_clip_frames[clampi(anim_frame_idx, 0, active_clip_frames.size() - 1)]

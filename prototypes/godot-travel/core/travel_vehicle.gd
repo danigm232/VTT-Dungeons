@@ -261,21 +261,35 @@ func _apply_facing() -> void:
 		oar_splash_particles.direction = Vector2(-0.65 * sign_dir, -1.0)
 	for entry in seated_nodes:
 		var spr: AnimatedSprite2D = entry["sprite"]
-		var sf: SpriteFrames = entry["sprite_frames"]
 		var heading := "w" if is_ret != bool(entry["is_rower"]) else "e"
-		var seat_anim := "seat_" + heading
 		spr.position = Vector2(float(entry["bench_x"]) * sign_dir, 2.0)
-		if not sf.has_animation(seat_anim) or sf.get_frame_count(seat_anim) == 0:
-			spr.hide()
-			continue
-		spr.show()
-		spr.play(seat_anim)
-		var tex := sf.get_frame_texture(seat_anim, 0)
+		entry["heading"] = heading
+		_present_crew_pose(entry, row_strength >= 0.15)
+
+func _present_crew_pose(entry: Dictionary, rowing: bool) -> bool:
+	var spr: AnimatedSprite2D = entry["sprite"]
+	var sf: SpriteFrames = entry["sprite_frames"]
+	var heading: String = entry["heading"]
+	var seat_anim := "seat_" + heading
+	var row_anim := "row_" + heading
+	if not sf.has_animation(seat_anim) or sf.get_frame_count(seat_anim) == 0:
+		spr.hide()
+		return false
+	var drawn := rowing and bool(entry["is_rower"]) and sf.has_animation(row_anim) and sf.get_frame_count(row_anim) >= 6
+	var animation := row_anim if drawn else seat_anim
+	if spr.animation != animation or not spr.visible:
 		var height := SEATED_TARGET_HEIGHT_PX * TravelSpriteAdapter.get_target_visual_height_px(entry["id"]) / 132.0
-		var sc := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, seat_anim, height)
-		spr.scale = Vector2(sc, sc)
-		var hip := TravelSpriteAdapter.seat_pivot(entry["id"], heading)
-		spr.offset = (Vector2.ONE * 0.5 - hip) * tex.get_size()
+		var scale_factor := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, seat_anim, height)
+		var seat := TravelSpriteAdapter.pose_registration(entry["id"], "seat", heading)
+		var pose := TravelSpriteAdapter.pose_registration(entry["id"], "row", heading) if drawn else seat
+		scale_factor *= float(seat.reference) / float(pose.reference)
+		spr.animation = animation
+		spr.scale = Vector2.ONE * scale_factor
+		spr.offset = (Vector2.ONE * 0.5 - Vector2(pose.pivot)) * sf.get_frame_texture(animation, 0).get_size()
+		spr.show()
+	var count := sf.get_frame_count(animation)
+	spr.frame = int(fposmod(row_phase, TAU) / TAU * count) if drawn else 0
+	return drawn
 
 func update_vessel(anchor: Vector2, p_facing: int, weather: TravelWeather, clock: TravelClock, tide: TravelTide, is_rowing: bool, dt: float = 0.016, vis_env: Dictionary = {}, dock_calm_factor: float = 0.0) -> void:
 	if not active:
@@ -311,7 +325,8 @@ func update_vessel(anchor: Vector2, p_facing: int, weather: TravelWeather, clock
 		oar.rotation = sign_dir * ((-1.04 if i == 0 else 0.74) - blade_lift * 0.29)
 	for entry in seated_nodes:
 		var spr: AnimatedSprite2D = entry["sprite"]
-		spr.rotation = sign_dir * sweep * 0.22 if entry["is_rower"] else 0.0
+		var drawn := _present_crew_pose(entry, row_strength >= 0.15)
+		spr.rotation = sign_dir * sweep * 0.22 if entry["is_rower"] and not drawn else 0.0
 
 	if wake_sprite:
 		wake_sprite.visible = is_rowing

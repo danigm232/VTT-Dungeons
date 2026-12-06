@@ -32,6 +32,7 @@ var ui: Node
 var active_map: Node
 var scene_id := ""
 var last_arrival_spawn_id := ""
+var _travel_arrival_map := ""
 var party := {}
 var scene_states := {}
 var clock := 43200
@@ -195,13 +196,15 @@ func complete_travel_arrival(target_info: Dictionary, snapshot: Dictionary = {})
 		var entry_choice := String(travel_world_state.get("pecio_state", {}).get("entry_choice", "c1_shrouds"))
 		spawn_id = "from_travel_c9" if entry_choice == "c9_hull_breach" else "from_travel_c1"
 	last_arrival_spawn_id = spawn_id
+	_travel_arrival_map = target_map
 	var mt := get_node_or_null("/root/MapTransition")
 	if mt:
 		mt.set("pending_spawn_id", spawn_id)
 		var tide_tbl := String(snapshot.get("tide", {}).get("table_state", "low"))
 		if mt.has_method("set_tide_state"):
 			mt.call("set_tide_state", tide_tbl)
-	switch_map(target_map)
+	if not switch_map(target_map):
+		_travel_arrival_map = ""
 
 func get_travel_lan_snapshot() -> Dictionary:
 	if scene_id == "travel" and is_instance_valid(active_map) and active_map.has_method("export_snapshot"):
@@ -293,6 +296,8 @@ func _entered_map(scene_path: String) -> void:
 			scene_id = id
 			picker.select(MAPS.keys().find(id))
 			break
+	var use_travel_spawn := scene_id == _travel_arrival_map
+	_travel_arrival_map = ""
 	if scene_id == "travel" or (is_instance_valid(active_map) and active_map.has_method("setup_session")):
 		ui = null
 		scene_id = "travel"
@@ -342,7 +347,7 @@ func _entered_map(scene_path: String) -> void:
 			var store: Dictionary = ui.inventory_bridge.items_for_actor(id)
 			store.clear()
 			store.merge(data.items.duplicate(true))
-		if is_instance_valid(token) and state.get("positions", {}).has(id):
+		if not use_travel_spawn and is_instance_valid(token) and state.get("positions", {}).has(id):
 			token.global_transform = state.positions[id]
 			token.velocity = Vector3.ZERO
 	for node_path in state.get("doors", {}):
@@ -362,6 +367,7 @@ func _entered_map(scene_path: String) -> void:
 	if is_instance_valid(projector_status): projector_status.hide()
 
 func _load_failed(_path: String) -> void:
+	_travel_arrival_map = ""
 	var transition := get_node_or_null("/root/MapTransition")
 	if transition and "is_transitioning" in transition: transition.is_transitioning = false
 	active_map = loader.loaded_map

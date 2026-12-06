@@ -94,6 +94,7 @@ const AquaticState = preload("res://scripts/aquatic_state.gd")
 const AquaticEffects = preload("res://scripts/aquatic_vfx.gd")
 const WetFootprints = preload("res://scripts/wet_footprints.gd")
 const CharacterRegistry = preload("res://characters/registry.gd")
+const RowboatMotion = preload("res://scripts/rowboat_motion.gd")
 var aquatic := AquaticState.new()
 var aquatic_effects: Node3D
 var wet_footprints: WetFootprints
@@ -241,7 +242,7 @@ func set_area_lighting(room: int, color: Color, energy: float) -> void:
 func set_active(active: bool) -> void:
 	is_active_player = active
 	if selection_ring:
-		selection_ring.visible = is_active_player and not is_npc
+		selection_ring.visible = is_active_player and not is_npc and not in_boat
 	if carried_light:
 		carried_light.visible = is_torch_lit
 		carried_light.light_energy = (2.6 if is_active_player else 1.4) if is_torch_lit else 0.0
@@ -481,11 +482,8 @@ func _physics_process(delta: float) -> void:
 		in_water = false
 		in_shallow_water = false
 		in_open_ocean = false
-		is_sitting = true
-		if current_anim != "sit":
-			_resolve_and_apply_clip("sit", facing_dir, true)
-		process_frame_animation(delta)
-		_apply_procedural_motion(delta, Vector2.ZERO, "sit")
+		if has_meta(RowboatMotion.POSE_META):
+			RowboatMotion.present(self, delta)
 		_update_carried_torch_flicker(delta)
 		return
 
@@ -733,23 +731,32 @@ func _needs_direction_refresh(state: String) -> bool:
 func enter_boat(boat: Node3D) -> void:
 	in_boat = true
 	current_boat = boat
+	if selection_ring:
+		selection_ring.hide()
 	in_water = false
 	in_shallow_water = false
 	in_open_ocean = false
 	is_sitting = true
 	is_prone = false
 	is_stealth = false
+	is_jumping = false
+	if has_meta("_jump_plan"):
+		remove_meta("_jump_plan")
+	input_override = Vector2.ZERO
 	velocity = Vector3.ZERO
 	if collision:
-		collision.disabled = true
-	_resolve_and_apply_clip("sit", facing_dir, true)
+		collision.set_deferred("disabled", true)
 
 func exit_boat(world_pos: Vector3) -> void:
 	in_boat = false
 	current_boat = null
+	if selection_ring:
+		selection_ring.visible = is_active_player and not is_npc
 	is_sitting = false
+	if has_meta(RowboatMotion.POSE_META):
+		remove_meta(RowboatMotion.POSE_META)
 	if collision:
-		collision.disabled = false
+		collision.set_deferred("disabled", false)
 	global_position = world_pos
 	velocity = Vector3.ZERO
 	_resolve_and_apply_clip("idle", facing_dir, true)

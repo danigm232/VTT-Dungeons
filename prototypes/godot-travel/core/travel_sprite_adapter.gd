@@ -9,7 +9,7 @@ static var _frames_manifest: Dictionary = {}
 static var _atlas_textures: Dictionary = {}
 static var _sprite_frames_cache: Dictionary = {}
 static var _foot_offset_cache: Dictionary = {}
-static var _seat_pivot_cache: Dictionary = {}
+static var _pose_registration_cache: Dictionary = {}
 static var _character_heights: Dictionary = {
 	"cleric": 132.0,
 	"wizard": 142.0,
@@ -80,7 +80,7 @@ static func _append_imported_folder(sf: SpriteFrames, anim_name: String, folder_
 		return false
 	var files := PackedStringArray()
 	for fn in DirAccess.get_files_at(dir_path):
-		if fn.to_lower().ends_with(".png"):
+		if fn.get_extension().to_lower() in ["png", "webp"]:
 			files.append(fn)
 	files.sort()
 	if files.is_empty():
@@ -149,6 +149,10 @@ static func build_hero_sprite_frames(actor_id: String) -> SpriteFrames:
 	# Seated poses in rowboat (East & West)
 	_append_imported_folder(sf, "seat_e", "sw-%s-seat-e" % imp, 1.0, false)
 	_append_imported_folder(sf, "seat_w", "sw-%s-seat-w" % imp, 1.0, false)
+	if TravelResourceResolver.resolve_character_dir("sw-%s-row-e" % imp) != "":
+		_append_imported_folder(sf, "row_e", "sw-%s-row-e" % imp, 8.0, false)
+	if TravelResourceResolver.resolve_character_dir("sw-%s-row-w" % imp) != "":
+		_append_imported_folder(sf, "row_w", "sw-%s-row-w" % imp, 8.0, false)
 	if not sf.has_animation("seat_e") or sf.get_frame_count("seat_e") == 0:
 		_append_imported_folder(sf, "seat_e", "sw-%s-idle8" % imp, 2.0, true)
 	if not sf.has_animation("seat_w") or sf.get_frame_count("seat_w") == 0:
@@ -185,17 +189,21 @@ static func get_target_visual_height_px(actor_id: String) -> float:
 		return float(_character_heights[actor_id])
 	return float(_character_heights.get(hero, 124.0))
 
-static func seat_pivot(actor_id: String, facing: String) -> Vector2:
-	var folder := "sw-%s-seat-%s" % [_imported_name_for_hero(canonical_hero_key(actor_id)), facing]
-	if not _seat_pivot_cache.has(folder):
+static func pose_registration(actor_id: String, action: String, facing: String) -> Dictionary:
+	var folder := "sw-%s-%s-%s" % [_imported_name_for_hero(canonical_hero_key(actor_id)), action, facing]
+	if not _pose_registration_cache.has(folder):
 		var dir_path := TravelResourceResolver.resolve_character_dir(folder)
-		var pivot := Vector2(0.5, 0.74)
+		var registration := {"pivot": Vector2(0.5, 0.74), "reference": 1.0}
 		if not dir_path.is_empty():
 			var data = JSON.parse_string(FileAccess.get_file_as_string(dir_path.path_join("../../definitions/animations/" + folder + ".json").simplify_path()))
 			if data is Dictionary and data.get("pivot", []).size() == 2:
-				pivot = Vector2(data.pivot[0], data.pivot[1])
-		_seat_pivot_cache[folder] = pivot
-	return _seat_pivot_cache[folder]
+				registration.pivot = Vector2(data.pivot[0], data.pivot[1])
+				registration.reference = maxf(1.0, float(data.get("referenceHeight", 1.0)))
+		_pose_registration_cache[folder] = registration
+	return _pose_registration_cache[folder]
+
+static func seat_pivot(actor_id: String, facing: String) -> Vector2:
+	return pose_registration(actor_id, "seat", facing).pivot
 
 static func compute_uniform_scale_for_sprite(sf: SpriteFrames, anim_name: String, desired_height_px: float) -> float:
 	if sf == null or not sf.has_animation(anim_name) or sf.get_frame_count(anim_name) == 0:
