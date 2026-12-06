@@ -5,10 +5,10 @@
 - **Rama y entorno** `codex/retiro-marcha-diagonal` · worktree separado. Pruebas iniciales en copia aislada de la escena local.
 - **Objetivo** Completar las cuatro diagonales de marcha de los 12 habitantes y revisar las vistas realmente necesarias en sus rutinas.
 - **Archivos y sistemas afectados** `prototypes/godot-shared/characters/`, `prototypes/godot-retiro/scripts/retreat_resident.gd` y arte de campaña bajo `characters/motion-detail-v1`.
-- **Estado** EN CURSO · los doce habitantes tienen marcha en ocho direcciones. Carga de Frub y Zark validada desde delante y el perfil opuesto.
+- **Estado** LISTA PARA REVISIÓN · marcha en ocho direcciones para los doce habitantes, carga de Frub y Zark y agarre de pesca de Tarak y Blepp verificados en la candidata aislada.
 - **Dependencias** Importador `scripts/import-stormwreck-motion-detail.py`, registro de personajes y pruebas del Retiro.
-- **Bloqueos** Las vistas de cada lote requieren revisión de apoyos y lateralidad antes de integrar.
+- **Bloqueos** Ninguno para la candidata. Quedan la aceptación artística, el ensayo en la mesa física y el perfil sostenido de GPU.
 - **Último commit de marcha** `0decbbf5`.
 - **Fecha de actualización** 2026-12-06
-- **Siguiente paso** Completar el agarre de la caña en la parte del barrido de cámara que actualmente selecciona las poses genéricas de Tarak y Blepp.
+- **Nivel A** Cuatro bloques revisados. Comprobados los cambios por archivo, identificadores y vistas duplicadas, huellas de los originales, ahorro de WebP y regresión de las 24 rutinas. La prueba en mesa y el mantenimiento general de Nivel B siguen en la planificación maestra.
 - **Evidencia** [Inventario, prueba de extracción y rutinas](../../evidence/RETIRO_MARCHA_DIAGONAL_20261205.md).

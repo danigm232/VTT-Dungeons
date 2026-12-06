@@ -144,6 +144,8 @@ func _trial(actor: Resident, task: Array, start: Vector3) -> void:
 		expect(not stool.try_attach_seat(hero), "The player cannot occupy Runara's stool at the same time")
 	if code in ["TAR_02", "BLE_01"]:
 		await _fishing_art(actor, code, spot)
+		if "--fish-angle-probe" in OS.get_cmdline_user_args():
+			await _fish_angles(actor, code, spot)
 	if code == "KIL_01":
 		var held: Dictionary = actor._pick_clip_from_profile("rest_on_prop", actor.facing_dir)
 		expect(held.get("modular_definition", "") == "sw-kilnip-rest-awake", "Kilnip uses the specific awake pose")
@@ -364,6 +366,51 @@ func _fishing_art(actor: Resident, code: String, spot: Vector3) -> void:
 	state.retrieval = -1.0
 	state.elapsed = 2.2
 	tools.tick(0.0)
+	village.set_process(true)
+
+func _fish_angles(actor: Resident, code: String, spot: Vector3) -> void:
+	var tools = village.routine_props.tools
+	var state: Dictionary = tools._active[actor.resident_id]
+	var holding: Vector3 = actor.world_heading_for_pose(actor.facing_dir)
+	var previous: float = state.elapsed
+	var diagonal := "sw" if code == "TAR_02" else "se"
+	village.set_process(false)
+	actor.set_physics_process(false)
+	for stage: String in ["prepare", "cast", "wait", "retrieve"]:
+		state.elapsed = {"prepare":0.18, "cast":0.64, "wait":2.10, "retrieve":2.58}[stage]
+		state.retrieval = 2.1 if stage == "retrieve" else -1.0
+		var observed := {}
+		for yaw: float in [-30, -15, 0, 15, 30]:
+			_view(spot, yaw, 18)
+			tools.tick(0.0)
+			var id: String = actor.active_clip_definition
+			observed[id] = true
+			expect(id.begins_with("sw-%s-fishing-%s-" % [actor.resident_id, stage]), code + " uses exact fishing phase through the camera arc")
+			expect(actor.fishing_hand_contact().is_finite(), code + " grip is registered")
+			var handle: Vector3 = state.tool.global_position + state.tool.global_basis.y * 0.09
+			expect(handle.distance_to(tools._fishing_grip(actor)) < 0.01, code + " rod handle stays at the grip")
+		expect(observed.size() == 2 and observed.keys().any(func(id: String) -> bool: return id.ends_with("-" + diagonal)), code + " has both authored views for " + stage)
+	expect(actor.world_heading_for_pose(actor.facing_dir).is_equal_approx(holding), code + " camera keeps heading")
+	state.elapsed = previous
+	state.retrieval = -1.0
+	if capture:
+		state.elapsed = 2.10
+		_view(spot, -30.0 if code == "TAR_02" else 15.0, 18.0)
+		var phase: Dictionary = actor.char_profile.dir_states.retreat_fish_wait
+		var candidate: Dictionary = phase[diagonal]
+		phase.erase(diagonal)
+		actor._held_camera_pose = {}
+		tools.tick(0.0)
+		await RenderingServer.frame_post_draw
+		_save(code + "-caña-antes")
+		phase[diagonal] = candidate
+		actor._held_camera_pose = {}
+		tools.tick(0.0)
+		await RenderingServer.frame_post_draw
+		_save(code + "-caña-despues")
+	state.elapsed = previous
+	tools.tick(0.0)
+	actor.set_physics_process(true)
 	village.set_process(true)
 
 func _test_dm_and_weather() -> void:

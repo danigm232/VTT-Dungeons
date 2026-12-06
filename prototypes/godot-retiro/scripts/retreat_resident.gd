@@ -218,6 +218,7 @@ func show_fishing_stage(stage: String, fallback: String) -> void:
 		return
 	_fishing_stage = stage
 	_fishing_fallback = fallback
+	_held_camera_pose = {}
 	if not stage.is_empty():
 		_process_pose_visuals(0.0, Vector2.ZERO, "retreat_fishing")
 
@@ -457,11 +458,11 @@ func _pick_clip_from_profile(state: String, direction: String) -> Dictionary:
 	if state == "retreat_fishing":
 		const Facing = preload("res://sprites/sprite_facing.gd")
 		var phase: Dictionary = states.get("retreat_fish_" + _fishing_stage, {})
-		var close_profile := phase.get("w" if resident_id == "tarak" else "e", {}) as Dictionary
-		if not close_profile.is_empty():
+		var pose := _nearest_activity_view(phase)
+		if pose.has("view_bearing"):
 			var bearing := Facing.view_bearing(self, facing_dir)
-			if absf(angle_difference(bearing, float(close_profile.view_bearing))) <= deg_to_rad(38.0):
-				return close_profile
+			if absf(angle_difference(bearing, float(pose.view_bearing))) <= deg_to_rad(38.0):
+				return pose
 		return _pick_clip_from_profile(_fishing_fallback if not _fishing_fallback.is_empty() else "idle", direction)
 	if state == "rest_on_prop" and bool(get_meta("awake_rest", false)) and states.get("rest_awake", {}).has("s"):
 		return states.rest_awake.s

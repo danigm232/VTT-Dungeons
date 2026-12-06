@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-blepp-fishing-cast-se",
+  "character": "sw-blepp",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "retreat_fish_cast",
+  "direction": "se",
+  "fps": 1,
+  "loop": false,
+  "dependencies": [
+    "sw-blepp"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "directional held pose with planted feet"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-fishing/6a2b6fb3767c/cast-se.webp"
+  ],
+  "referenceHeight": 584,
+  "pivot": [
+    0.3283582089552239,
+    0.9931740614334471
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/blepp.png",
+    "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-fishing-0137a01a5e34.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-fishing-se-6a2b6fb3767c.png",
+    "originalSha256": "6a2b6fb3767c14e55091452a9d5dde32cacbcda5480c60e9a72d056d2608c2da",
+    "method": "ImageGen with the original identity and existing fishing gesture, native lossless extraction",
+    "grid": [
+      2,
+      2
+    ],
+    "alphaThreshold": 100,
+    "gripSourcePixels": [
+      443,
+      216
+    ]
+  },
+  "review": {
+    "technical": "Held pose with lossless alpha, measured grip and phase continuity.",
+    "visual": "Forward+ comparison at the previously uncovered camera angles.",
+    "userAcceptance": "pending"
+  },
+  "poseKind": "hold",
+  "toolGrip": [
+    0.9079601990049752,
+    0.3412969283276451
+  ],
+  "viewAngleDegrees": 45
+}

@@ -7,6 +7,10 @@
       "sw-agga-retreat-walk-nw",
       "sw-agga-retreat-walk-se",
       "sw-agga-retreat-walk-sw",
+      "sw-blepp-fishing-cast-se",
+      "sw-blepp-fishing-prepare-se",
+      "sw-blepp-fishing-retrieve-se",
+      "sw-blepp-fishing-wait-se",
       "sw-blepp-retreat-walk-ne",
       "sw-blepp-retreat-walk-nw",
       "sw-blepp-retreat-walk-se",
@@ -39,6 +43,10 @@
       "sw-runara-retreat-walk-nw",
       "sw-runara-retreat-walk-se",
       "sw-runara-retreat-walk-sw",
+      "sw-tarak-fishing-cast-sw",
+      "sw-tarak-fishing-prepare-sw",
+      "sw-tarak-fishing-retrieve-sw",
+      "sw-tarak-fishing-wait-sw",
       "sw-tarak-retreat-walk-ne",
       "sw-tarak-retreat-walk-nw",
       "sw-tarak-retreat-walk-se",
@@ -55,7 +63,7 @@
       "sw-zark-retreat-walk-sw"
     ]
   },
-  "revision": "e97d90015cfd70220657994500d2911cc533f4efb48eece4e59e1b16c975667d",
+  "revision": "04d5eb13e1e863509a8533c6ed910b639625a1663edd692e3c8624690b329b07",
   "animations": {
     "sw-kilnip-retreat-walk-ne": {
       "version": 1,
@@ -8438,6 +8446,526 @@
           "pivot": [
             0.35947712418300654,
             0.9863325740318907
+          ]
+        }
+      ]
+    },
+    "sw-tarak-fishing-prepare-sw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-tarak-fishing-prepare-sw",
+      "character": "sw-tarak",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "retreat_fish_prepare",
+      "direction": "sw",
+      "fps": 1,
+      "loop": false,
+      "dependencies": [
+        "sw-tarak"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha",
+        "placement": "directional held pose with planted feet"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-fishing/8eac39480f52/prepare-sw.webp"
+      ],
+      "referenceHeight": 593,
+      "pivot": [
+        0.6912878787878788,
+        0.993322203672788
+      ],
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/tarak.png",
+        "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-tarak-fishing-26af174047ae.png",
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-tarak-fishing-sw-8eac39480f52.png",
+        "originalSha256": "8eac39480f52bb235c985479a9af17796514096628c92b936c7cc273b69295fd",
+        "method": "ImageGen with the original identity and existing fishing gesture, native lossless extraction",
+        "grid": [
+          2,
+          2
+        ],
+        "alphaThreshold": 100,
+        "gripSourcePixels": [
+          379,
+          101
+        ]
+      },
+      "review": {
+        "technical": "Lossless alpha and registered dominant hand verified",
+        "visual": "native review pending",
+        "userAcceptance": "pending"
+      },
+      "poseKind": "hold",
+      "toolGrip": [
+        0.6287878787878788,
+        0.15859766277128548
+      ],
+      "viewAngleDegrees": 135,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-tarak-fishing-prepare-sw/prepare-sw.webp",
+          "pivot": [
+            0.6912878787878788,
+            0.993322203672788
+          ]
+        }
+      ]
+    },
+    "sw-tarak-fishing-cast-sw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-tarak-fishing-cast-sw",
+      "character": "sw-tarak",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "retreat_fish_cast",
+      "direction": "sw",
+      "fps": 1,
+      "loop": false,
+      "dependencies": [
+        "sw-tarak"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha",
+        "placement": "directional held pose with planted feet"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-fishing/8eac39480f52/cast-sw.webp"
+      ],
+      "referenceHeight": 593,
+      "pivot": [
+        0.8095238095238095,
+        0.993322203672788
+      ],
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/tarak.png",
+        "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-tarak-fishing-26af174047ae.png",
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-tarak-fishing-sw-8eac39480f52.png",
+        "originalSha256": "8eac39480f52bb235c985479a9af17796514096628c92b936c7cc273b69295fd",
+        "method": "ImageGen with the original identity and existing fishing gesture, native lossless extraction",
+        "grid": [
+          2,
+          2
+        ],
+        "alphaThreshold": 100,
+        "gripSourcePixels": [
+          137,
+          184
+        ]
+      },
+      "review": {
+        "technical": "Lossless alpha and registered dominant hand verified",
+        "visual": "native review pending",
+        "userAcceptance": "pending"
+      },
+      "poseKind": "hold",
+      "toolGrip": [
+        0.08403361344537816,
+        0.29716193656093487
+      ],
+      "viewAngleDegrees": 135,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-tarak-fishing-cast-sw/cast-sw.webp",
+          "pivot": [
+            0.8095238095238095,
+            0.993322203672788
+          ]
+        }
+      ]
+    },
+    "sw-tarak-fishing-wait-sw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-tarak-fishing-wait-sw",
+      "character": "sw-tarak",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "retreat_fish_wait",
+      "direction": "sw",
+      "fps": 1,
+      "loop": false,
+      "dependencies": [
+        "sw-tarak"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha",
+        "placement": "directional held pose with planted feet"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-fishing/8eac39480f52/wait-sw.webp"
+      ],
+      "referenceHeight": 593,
+      "pivot": [
+        0.815359477124183,
+        0.993431855500821
+      ],
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/tarak.png",
+        "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-tarak-fishing-26af174047ae.png",
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-tarak-fishing-sw-8eac39480f52.png",
+        "originalSha256": "8eac39480f52bb235c985479a9af17796514096628c92b936c7cc273b69295fd",
+        "method": "ImageGen with the original identity and existing fishing gesture, native lossless extraction",
+        "grid": [
+          2,
+          2
+        ],
+        "alphaThreshold": 100,
+        "gripSourcePixels": [
+          177,
+          240
+        ]
+      },
+      "review": {
+        "technical": "Lossless alpha and registered dominant hand verified",
+        "visual": "native review pending",
+        "userAcceptance": "pending"
+      },
+      "poseKind": "hold",
+      "toolGrip": [
+        0.08823529411764706,
+        0.3891625615763547
+      ],
+      "viewAngleDegrees": 135,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-tarak-fishing-wait-sw/wait-sw.webp",
+          "pivot": [
+            0.815359477124183,
+            0.993431855500821
+          ]
+        }
+      ]
+    },
+    "sw-tarak-fishing-retrieve-sw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-tarak-fishing-retrieve-sw",
+      "character": "sw-tarak",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "retreat_fish_retrieve",
+      "direction": "sw",
+      "fps": 1,
+      "loop": false,
+      "dependencies": [
+        "sw-tarak"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha",
+        "placement": "directional held pose with planted feet"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-fishing/8eac39480f52/retrieve-sw.webp"
+      ],
+      "referenceHeight": 593,
+      "pivot": [
+        0.7925373134328358,
+        0.9933665008291874
+      ],
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/tarak.png",
+        "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-tarak-fishing-26af174047ae.png",
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-tarak-fishing-sw-8eac39480f52.png",
+        "originalSha256": "8eac39480f52bb235c985479a9af17796514096628c92b936c7cc273b69295fd",
+        "method": "ImageGen with the original identity and existing fishing gesture, native lossless extraction",
+        "grid": [
+          2,
+          2
+        ],
+        "alphaThreshold": 100,
+        "gripSourcePixels": [
+          161,
+          232
+        ]
+      },
+      "review": {
+        "technical": "Lossless alpha and registered dominant hand verified",
+        "visual": "native review pending",
+        "userAcceptance": "pending"
+      },
+      "poseKind": "hold",
+      "toolGrip": [
+        0.08059701492537313,
+        0.36981757877280264
+      ],
+      "viewAngleDegrees": 135,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-tarak-fishing-retrieve-sw/retrieve-sw.webp",
+          "pivot": [
+            0.7925373134328358,
+            0.9933665008291874
+          ]
+        }
+      ]
+    },
+    "sw-blepp-fishing-prepare-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-blepp-fishing-prepare-se",
+      "character": "sw-blepp",
+      "campaign": "stormwreck-isle",
+      "anatomy": "reptilian-small",
+      "action": "retreat_fish_prepare",
+      "direction": "se",
+      "fps": 1,
+      "loop": false,
+      "dependencies": [
+        "sw-blepp"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha",
+        "placement": "directional held pose with planted feet"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-fishing/6a2b6fb3767c/prepare-se.webp"
+      ],
+      "referenceHeight": 584,
+      "pivot": [
+        0.4140127388535032,
+        0.9931740614334471
+      ],
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/blepp.png",
+        "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-fishing-0137a01a5e34.png",
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-fishing-se-6a2b6fb3767c.png",
+        "originalSha256": "6a2b6fb3767c14e55091452a9d5dde32cacbcda5480c60e9a72d056d2608c2da",
+        "method": "ImageGen with the original identity and existing fishing gesture, native lossless extraction",
+        "grid": [
+          2,
+          2
+        ],
+        "alphaThreshold": 100,
+        "gripSourcePixels": [
+          252,
+          140
+        ]
+      },
+      "review": {
+        "technical": "Lossless alpha and registered dominant hand verified",
+        "visual": "native review pending",
+        "userAcceptance": "pending"
+      },
+      "poseKind": "hold",
+      "toolGrip": [
+        0.3375796178343949,
+        0.21160409556313994
+      ],
+      "viewAngleDegrees": 45,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-blepp-fishing-prepare-se/prepare-se.webp",
+          "pivot": [
+            0.4140127388535032,
+            0.9931740614334471
+          ]
+        }
+      ]
+    },
+    "sw-blepp-fishing-cast-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-blepp-fishing-cast-se",
+      "character": "sw-blepp",
+      "campaign": "stormwreck-isle",
+      "anatomy": "reptilian-small",
+      "action": "retreat_fish_cast",
+      "direction": "se",
+      "fps": 1,
+      "loop": false,
+      "dependencies": [
+        "sw-blepp"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha",
+        "placement": "directional held pose with planted feet"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-fishing/6a2b6fb3767c/cast-se.webp"
+      ],
+      "referenceHeight": 584,
+      "pivot": [
+        0.3283582089552239,
+        0.9931740614334471
+      ],
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/blepp.png",
+        "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-fishing-0137a01a5e34.png",
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-fishing-se-6a2b6fb3767c.png",
+        "originalSha256": "6a2b6fb3767c14e55091452a9d5dde32cacbcda5480c60e9a72d056d2608c2da",
+        "method": "ImageGen with the original identity and existing fishing gesture, native lossless extraction",
+        "grid": [
+          2,
+          2
+        ],
+        "alphaThreshold": 100,
+        "gripSourcePixels": [
+          443,
+          216
+        ]
+      },
+      "review": {
+        "technical": "Lossless alpha and registered dominant hand verified",
+        "visual": "native review pending",
+        "userAcceptance": "pending"
+      },
+      "poseKind": "hold",
+      "toolGrip": [
+        0.9079601990049752,
+        0.3412969283276451
+      ],
+      "viewAngleDegrees": 45,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-blepp-fishing-cast-se/cast-se.webp",
+          "pivot": [
+            0.3283582089552239,
+            0.9931740614334471
+          ]
+        }
+      ]
+    },
+    "sw-blepp-fishing-wait-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-blepp-fishing-wait-se",
+      "character": "sw-blepp",
+      "campaign": "stormwreck-isle",
+      "anatomy": "reptilian-small",
+      "action": "retreat_fish_wait",
+      "direction": "se",
+      "fps": 1,
+      "loop": false,
+      "dependencies": [
+        "sw-blepp"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha",
+        "placement": "directional held pose with planted feet"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-fishing/6a2b6fb3767c/wait-se.webp"
+      ],
+      "referenceHeight": 584,
+      "pivot": [
+        0.41352201257861637,
+        0.993322203672788
+      ],
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/blepp.png",
+        "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-fishing-0137a01a5e34.png",
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-fishing-se-6a2b6fb3767c.png",
+        "originalSha256": "6a2b6fb3767c14e55091452a9d5dde32cacbcda5480c60e9a72d056d2608c2da",
+        "method": "ImageGen with the original identity and existing fishing gesture, native lossless extraction",
+        "grid": [
+          2,
+          2
+        ],
+        "alphaThreshold": 100,
+        "gripSourcePixels": [
+          413,
+          276
+        ]
+      },
+      "review": {
+        "technical": "Lossless alpha and registered dominant hand verified",
+        "visual": "native review pending",
+        "userAcceptance": "pending"
+      },
+      "poseKind": "hold",
+      "toolGrip": [
+        0.8427672955974843,
+        0.44741235392320533
+      ],
+      "viewAngleDegrees": 45,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-blepp-fishing-wait-se/wait-se.webp",
+          "pivot": [
+            0.41352201257861637,
+            0.993322203672788
+          ]
+        }
+      ]
+    },
+    "sw-blepp-fishing-retrieve-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-blepp-fishing-retrieve-se",
+      "character": "sw-blepp",
+      "campaign": "stormwreck-isle",
+      "anatomy": "reptilian-small",
+      "action": "retreat_fish_retrieve",
+      "direction": "se",
+      "fps": 1,
+      "loop": false,
+      "dependencies": [
+        "sw-blepp"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha",
+        "placement": "directional held pose with planted feet"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-fishing/6a2b6fb3767c/retrieve-se.webp"
+      ],
+      "referenceHeight": 584,
+      "pivot": [
+        0.34025974025974026,
+        0.993322203672788
+      ],
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/blepp.png",
+        "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-fishing-0137a01a5e34.png",
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-fishing-se-6a2b6fb3767c.png",
+        "originalSha256": "6a2b6fb3767c14e55091452a9d5dde32cacbcda5480c60e9a72d056d2608c2da",
+        "method": "ImageGen with the original identity and existing fishing gesture, native lossless extraction",
+        "grid": [
+          2,
+          2
+        ],
+        "alphaThreshold": 100,
+        "gripSourcePixels": [
+          264,
+          279
+        ]
+      },
+      "review": {
+        "technical": "Lossless alpha and registered dominant hand verified",
+        "visual": "native review pending",
+        "userAcceptance": "pending"
+      },
+      "poseKind": "hold",
+      "toolGrip": [
+        0.4779220779220779,
+        0.4524207011686144
+      ],
+      "viewAngleDegrees": 45,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-blepp-fishing-retrieve-se/retrieve-se.webp",
+          "pivot": [
+            0.34025974025974026,
+            0.993322203672788
           ]
         }
       ]

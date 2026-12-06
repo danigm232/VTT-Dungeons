@@ -1,5 +1,15 @@
 # Marcha diagonal de los habitantes del Retiro
 
+## Pesca de Tarak y Blepp · 06/12/2026
+
+En el muelle, Tarak reutilizaba una pose genérica en los giros −30° y −15°. La cámara veía el cuerpo entre 120° y 135° respecto a su rumbo. Blepp tenía el mismo hueco a +15° y +30°, entre 46° y 61°. Se dibujaron cuatro poses de pesca al SO para Tarak y cuatro al SE para Blepp. La preparación, el lanzamiento, la espera y la recogida tienen, cada una, un punto propio de agarre. Godot elige el dibujo más cercano al giro, con histéresis y reinicio del selector al pasar de fase. El rumbo de la caña, el sedal y el flotador siguen en el sistema 3D del muelle.
+
+La prueba Forward+ pasó 213 comprobaciones. En las 50 muestras del muelle se seleccionaron las dos vistas específicas de cada pescador. La prueba de las cuatro fases conserva el agarre de la caña en los cinco giros. Se repitió la captura de Blepp dentro del arco probado y pasó 113 comprobaciones. La regresión final pasó 265 comprobaciones sin ventana y volvió a registrar los contactos de las 24 rutinas.
+
+El catálogo final pasó 70 definiciones con cero errores. Entre marcha, carga y pesca se produjeron 408 dibujos. Los WebP sin pérdida suman 26.746.116 bytes frente a 39.164.115 de los PNG equivalentes. El ahorro de 12.417.999 bytes (31,7 %) se mide sobre los derivados.
+
+[Comparativas de marcha, carga y pesca](../../output/retreat-diagonal-walk/index.html) · [Prueba Forward+ de pesca](../../output/retreat-diagonal-walk/pesca-final/native.json) · [Regresión final](../../output/retreat-diagonal-walk/rutinas-final/headless.json)
+
 ## Marcha de los doce habitantes en la candidata
 
 Runara, Tarak, Varnoth, Agga, Blepp, Frub, Kilnip, Laylee, Mumpo, Myla, Rix y Zark tienen ocho rumbos de marcha de ocho fases. Las 48 diagonales nuevas usan 46 ciclos dibujados y dos reflejos de Kilnip. Las vistas cardinales conservan sus recursos existentes. Las láminas agrupadas se separan a tamaño nativo y se conservan una sola vez. Se corrigieron los pasos altos de las vistas traseras de Tarak, Laylee, Mumpo y Zark. En Blepp NE se sustituyeron las fases 7 y 8 por dibujos del mismo ángulo con la escala ajustada al resto del ciclo.
