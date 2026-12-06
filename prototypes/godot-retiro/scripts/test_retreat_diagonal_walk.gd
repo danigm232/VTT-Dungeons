@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Facing = preload("res://sprites/sprite_facing.gd")
+const Work = preload("res://scripts/retreat_work_contacts.gd")
 const CLIP := "sw-varnoth-retreat-walk-ne"
 var failures: Array[String] = []
 var checks := 0
@@ -124,6 +125,7 @@ func _run() -> void:
 				var filename := "%s-ne-%d.png" % [resident, phase]
 				_expect(root.get_texture().get_image().save_png(destination.path_join(filename)) == OK, "saved " + filename)
 			other.hide()
+	await _check_carry(village, view, actor.global_position, destination)
 	print("GUIDED_RETREAT ", JSON.stringify({"passed": failures.is_empty(), "checks": checks, "failures": failures}))
 	quit(0 if failures.is_empty() else 1)
 
@@ -162,3 +164,40 @@ func _check_profiles(village: Node3D, view: Camera3D) -> void:
 		_expect(source.frames.size() == reflected.frames.size(), "kilnip same number of phases")
 		for index in range(source.frames.size()):
 			_expect(is_same(reflected.frames[index].tex, source.frames[(index + 4) % 8].tex), "kilnip reused texture and half-cycle at %d" % index)
+
+func _check_carry(village: Node3D, view: Camera3D, floor_position: Vector3, destination: String) -> void:
+	var tools: RefCounted = village.routine_props.tools
+	for resident: String in ["frub", "zark"]:
+		var worker: CharacterBody3D = village.residents[resident]
+		worker.global_position = floor_position
+		worker.face_world_direction(Vector3.BACK)
+		worker.action_lock_timer = 0.0
+		worker.show()
+		var verb := "carry_box" if resident == "frub" else "carry_sack"
+		_expect(tools.start(worker, verb, Vector3.INF), resident + " carries the existing scene prop")
+		var state: Dictionary = tools._active[resident]
+		for direction: String in ["s", "e" if resident == "frub" else "w"]:
+			var yaw := 0.0 if direction == "s" else (-90.0 if direction == "e" else 90.0)
+			var focus: Vector3 = floor_position + Vector3.UP * 0.43
+			_orbit(view, focus, yaw, 18.0)
+			view.size = 2.4
+			worker._resolve_and_apply_clip("walk", worker.facing_dir, false)
+			var id := "sw-%s-retreat-carry-%s" % [resident, direction]
+			_expect(worker.active_clip_definition == id, id + " exact grip view selected")
+			_expect(worker.active_clip_frames.size() == 8 and worker.active_clip_fps == 6.0, id + " retains carry timing")
+			for phase: int in range(8):
+				worker.anim_frame_idx = phase
+				worker.update_sprite_frame()
+				tools._update(state)
+				var hands: Array[Vector3] = Work.hands(worker)
+				var middle := (hands[0] + hands[1]) * 0.5
+				var world: Vector3 = state.tool.global_position
+				_expect(world.is_finite() and absf(world.y - middle.y) < .10, id + " prop at hand height")
+				_expect(hands[0].distance_to(hands[1]) >= .025, id + " two separate grip points")
+				if not destination.is_empty() and DisplayServer.get_name() != "headless" and phase in [0, 4]:
+					await RenderingServer.frame_post_draw
+					var filename := "%s-carry-%s-%d.png" % [resident, direction, phase]
+					_expect(root.get_texture().get_image().save_png(destination.path_join(filename)) == OK, "saved " + filename)
+		tools.release(resident)
+		_expect(not tools.has_actor(resident), resident + " releases the real prop")
+		worker.hide()

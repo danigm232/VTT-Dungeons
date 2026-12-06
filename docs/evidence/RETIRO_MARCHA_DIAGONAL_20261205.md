@@ -10,6 +10,16 @@ Los 368 fotogramas WebP suman 22.030.498 bytes. Los PNG equivalentes ocuparían 
 
 [Manifiesto y huellas de los 46 ciclos](../../output/retreat-diagonal-walk/full-walk-manifest.json) · [Prueba Forward+ de los doce](../../output/retreat-diagonal-walk/todos-native/verificacion-forward-plus.log)
 
+## Carga de Frub y Zark · 06/12/2026
+
+Frub tiene marcha con caja de frente y de perfil E. Zark tiene marcha con saco de frente y de perfil O. Son cuatro secuencias de ocho dibujos a 6 FPS. Cada secuencia registra el agarre de ambas manos y reutiliza el objeto 3D de su rutina. El saco se sitúa 6 cm más cerca del cuerpo y el ajuste nominal de altura es de 4,5 cm antes del límite de apoyo. El levantamiento y la entrega siguen a cargo del sistema existente.
+
+La candidata supera 600 comprobaciones con render Forward+, incluidas vista, cadencia, posición de los agarres y liberación de la caja y el saco. La regresión sin ventana pasó 261 comprobaciones y registró los contactos de las 24 rutinas. Una revisión adicional de cinco giros por cinco inclinaciones pasó 127 comprobaciones con 175 muestras de pesca, cantería, engranaje, carpintería, barrido y limpieza. Godot notificó una instancia de CanvasItem y dos de ObjectDB al cerrar esa sesión.
+
+Los 32 WebP de carga ahorran 1.581.350 bytes frente al PNG sin pérdida equivalente. Marcha y carga suman 400 dibujos y un ahorro de 11.832.246 bytes (31,8 %) en derivados. Se conservaron las fuentes por huella y se comprobó el alcance del diff. La validación no mide rendimiento sostenido ni sustituye una prueba física en proyector.
+
+[Comparativa del ajuste del saco](../../output/retreat-diagonal-walk/carga-ajustada/index.html) · [Prueba de marcha y carga](../../output/retreat-diagonal-walk/carga-ajustada/godot.log) · [Regresión de rutinas](../../output/retreat-diagonal-walk/regresion-final-rutinas/headless.json) · [Matriz de cámara](../../output/retreat-diagonal-walk/matriz-rutinas/headless.json)
+
 ## Corrección y cierre del piloto en copia aislada
 
 Las guías por fotograma distinguen el pie derecho del izquierdo. Varnoth NE combina seis fotogramas de la nueva lámina con dos poses de otra lámina del mismo ángulo para reducir la elevación final de la rodilla. Las demás vistas del piloto se dibujaron como ciclos completos. En Kilnip, NO y SO reutilizan las mismas texturas que NE y SE. El desfase de cuatro fotogramas conserva el pie de apoyo cuando la cámara cambia a una vista reflejada.

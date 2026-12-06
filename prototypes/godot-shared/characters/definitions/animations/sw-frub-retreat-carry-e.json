@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-frub",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "retreat_carry_walk",
+  "fps": 6,
+  "loop": true,
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "propsSeparate": true,
+    "preservesAppearance": true
+  },
+  "id": "sw-frub-retreat-carry-e",
+  "direction": "e",
+  "dependencies": [
+    "sw-frub"
+  ],
+  "production": {
+    "method": "ImageGen with the original character and its installed carrying motion as references",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/frub.png",
+    "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-frub-retreat-carry-w-4f24721ea1c6.png",
+    "minimumVisibleStandingPixels": 260,
+    "tightCanvas": true,
+    "silhouetteAlpha": 120,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-frub-retreat-carry-e-7fb6aee67e47.png",
+    "originalSha256": "7fb6aee67e4726e57d1a94427a8b68219e4b9f327a62c00a019920c6f2d06a97",
+    "importReport": "output/stormwreck-motion-detail/sw-frub-retreat-carry-e-7fb6aee67e47.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Eight registered lossless frames, six FPS and two grip points with the scene object.",
+    "visual": "Forward+ checks at the front and opposite profile with the original 3D load.",
+    "userAcceptance": "pending"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/01.webp",
+      "pivot": [
+        0.5131964809384164,
+        0.986013986013986
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/02.webp",
+      "pivot": [
+        0.5566343042071198,
+        0.986013986013986
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/03.webp",
+      "pivot": [
+        0.5487012987012987,
+        0.9859154929577465
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/04.webp",
+      "pivot": [
+        0.5504885993485342,
+        0.9859484777517564
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/05.webp",
+      "pivot": [
+        0.5089820359281437,
+        0.9861431870669746
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/06.webp",
+      "pivot": [
+        0.5566343042071198,
+        0.9858823529411764
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/07.webp",
+      "pivot": [
+        0.5530546623794212,
+        0.9859154929577465
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/08.webp",
+      "pivot": [
+        0.5530546623794212,
+        0.9861111111111112
+      ]
+    }
+  ],
+  "referenceHeight": 416,
+  "pivot": [
+    0.5,
+    0.9460043196544277
+  ]
+}

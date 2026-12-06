@@ -202,8 +202,11 @@ func _update(state: Dictionary) -> void:
 			var floor_grip: Vector3 = state.pickup
 			var hands := Work.hands(actor)
 			var palm := (hands[0] + hands[1]) * 0.5
-			var carry_grip := Vector3(p.x, clampf(palm.y - 0.035, p.y + h * 0.42, p.y + h * 0.62), p.z)
-			carry_grip += fwd * (h * 0.36 + 0.09)
+			var sack: bool = state.verb == "carry_sack"
+			var height_offset := 0.01 if sack else -0.035
+			var depth_offset := 0.03 if sack else 0.09
+			var carry_grip := Vector3(p.x, clampf(palm.y + height_offset, p.y + h * 0.42, p.y + h * 0.62), p.z)
+			carry_grip += fwd * (h * 0.36 + depth_offset)
 			tool.global_position = floor_grip.lerp(carry_grip, lifted)
 
 func _update_hammer(state: Dictionary, hands: Array[Vector3], forward: Vector3) -> void:

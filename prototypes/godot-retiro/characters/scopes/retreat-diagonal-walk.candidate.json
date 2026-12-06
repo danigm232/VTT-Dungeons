@@ -11,6 +11,8 @@
       "sw-blepp-retreat-walk-nw",
       "sw-blepp-retreat-walk-se",
       "sw-blepp-retreat-walk-sw",
+      "sw-frub-retreat-carry-e",
+      "sw-frub-retreat-carry-s",
       "sw-frub-retreat-walk-ne",
       "sw-frub-retreat-walk-nw",
       "sw-frub-retreat-walk-se",
@@ -45,13 +47,15 @@
       "sw-varnoth-retreat-walk-nw",
       "sw-varnoth-retreat-walk-se",
       "sw-varnoth-retreat-walk-sw",
+      "sw-zark-retreat-carry-s",
+      "sw-zark-retreat-carry-w",
       "sw-zark-retreat-walk-ne",
       "sw-zark-retreat-walk-nw",
       "sw-zark-retreat-walk-se",
       "sw-zark-retreat-walk-sw"
     ]
   },
-  "revision": "64c33fb62b9d353115eb6d842a43d882533a672115617a4063aeb0ea6f4da60c",
+  "revision": "e97d90015cfd70220657994500d2911cc533f4efb48eece4e59e1b16c975667d",
   "animations": {
     "sw-kilnip-retreat-walk-ne": {
       "version": 1,
@@ -7798,6 +7802,642 @@
           "pivot": [
             0.48792270531400966,
             0.9829059829059829
+          ]
+        }
+      ]
+    },
+    "sw-frub-retreat-carry-s": {
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-frub",
+      "campaign": "stormwreck-isle",
+      "anatomy": "reptilian-small",
+      "action": "retreat_carry_walk",
+      "fps": 6,
+      "loop": true,
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "propsSeparate": true,
+        "preservesAppearance": true
+      },
+      "id": "sw-frub-retreat-carry-s",
+      "direction": "s",
+      "dependencies": [
+        "sw-frub"
+      ],
+      "production": {
+        "method": "ImageGen with the original character and its installed carrying motion as references",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/frub.png",
+        "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-frub-retreat-carry-w-4f24721ea1c6.png",
+        "minimumVisibleStandingPixels": 260,
+        "tightCanvas": true,
+        "silhouetteAlpha": 120,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-frub-retreat-carry-s-dbebf2db3776.png",
+        "originalSha256": "dbebf2db37762a92d8db868ff2226094380f6ba7baedeed4d1ee2728a8a0a76b",
+        "importReport": "output/stormwreck-motion-detail/sw-frub-retreat-carry-s-dbebf2db3776.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "contact sheet under review",
+        "userAcceptance": "pending"
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-s/dbebf2db3776/01.webp",
+          "pivot": [
+            0.5825688073394495,
+            0.9866071428571429
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-s/dbebf2db3776/02.webp",
+          "pivot": [
+            0.5767441860465117,
+            0.9865771812080537
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-s/dbebf2db3776/03.webp",
+          "pivot": [
+            0.5533980582524272,
+            0.9863945578231292
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-s/dbebf2db3776/04.webp",
+          "pivot": [
+            0.5639810426540285,
+            0.9864559819413092
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-s/dbebf2db3776/05.webp",
+          "pivot": [
+            0.5720930232558139,
+            0.9865470852017937
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-s/dbebf2db3776/06.webp",
+          "pivot": [
+            0.5767441860465117,
+            0.9887892376681614
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-s/dbebf2db3776/07.webp",
+          "pivot": [
+            0.5571428571428572,
+            0.9863945578231292
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-s/dbebf2db3776/08.webp",
+          "pivot": [
+            0.5720930232558139,
+            0.9862700228832952
+          ]
+        }
+      ],
+      "referenceHeight": 432,
+      "pivot": [
+        0.5,
+        0.9612903225806452
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-s/01.webp",
+          "pivot": [
+            0.5825688073394495,
+            0.9866071428571429
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-s/02.webp",
+          "pivot": [
+            0.5767441860465117,
+            0.9865771812080537
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-s/03.webp",
+          "pivot": [
+            0.5533980582524272,
+            0.9863945578231292
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-s/04.webp",
+          "pivot": [
+            0.5639810426540285,
+            0.9864559819413092
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-s/05.webp",
+          "pivot": [
+            0.5720930232558139,
+            0.9865470852017937
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-s/06.webp",
+          "pivot": [
+            0.5767441860465117,
+            0.9887892376681614
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-s/07.webp",
+          "pivot": [
+            0.5571428571428572,
+            0.9863945578231292
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-s/08.webp",
+          "pivot": [
+            0.5720930232558139,
+            0.9862700228832952
+          ]
+        }
+      ]
+    },
+    "sw-frub-retreat-carry-e": {
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-frub",
+      "campaign": "stormwreck-isle",
+      "anatomy": "reptilian-small",
+      "action": "retreat_carry_walk",
+      "fps": 6,
+      "loop": true,
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "propsSeparate": true,
+        "preservesAppearance": true
+      },
+      "id": "sw-frub-retreat-carry-e",
+      "direction": "e",
+      "dependencies": [
+        "sw-frub"
+      ],
+      "production": {
+        "method": "ImageGen with the original character and its installed carrying motion as references",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/frub.png",
+        "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-frub-retreat-carry-w-4f24721ea1c6.png",
+        "minimumVisibleStandingPixels": 260,
+        "tightCanvas": true,
+        "silhouetteAlpha": 120,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-frub-retreat-carry-e-7fb6aee67e47.png",
+        "originalSha256": "7fb6aee67e4726e57d1a94427a8b68219e4b9f327a62c00a019920c6f2d06a97",
+        "importReport": "output/stormwreck-motion-detail/sw-frub-retreat-carry-e-7fb6aee67e47.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "contact sheet under review",
+        "userAcceptance": "pending"
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/01.webp",
+          "pivot": [
+            0.5131964809384164,
+            0.986013986013986
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/02.webp",
+          "pivot": [
+            0.5566343042071198,
+            0.986013986013986
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/03.webp",
+          "pivot": [
+            0.5487012987012987,
+            0.9859154929577465
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/04.webp",
+          "pivot": [
+            0.5504885993485342,
+            0.9859484777517564
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/05.webp",
+          "pivot": [
+            0.5089820359281437,
+            0.9861431870669746
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/06.webp",
+          "pivot": [
+            0.5566343042071198,
+            0.9858823529411764
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/07.webp",
+          "pivot": [
+            0.5530546623794212,
+            0.9859154929577465
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-carry-e/7fb6aee67e47/08.webp",
+          "pivot": [
+            0.5530546623794212,
+            0.9861111111111112
+          ]
+        }
+      ],
+      "referenceHeight": 416,
+      "pivot": [
+        0.5,
+        0.9460043196544277
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-e/01.webp",
+          "pivot": [
+            0.5131964809384164,
+            0.986013986013986
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-e/02.webp",
+          "pivot": [
+            0.5566343042071198,
+            0.986013986013986
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-e/03.webp",
+          "pivot": [
+            0.5487012987012987,
+            0.9859154929577465
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-e/04.webp",
+          "pivot": [
+            0.5504885993485342,
+            0.9859484777517564
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-e/05.webp",
+          "pivot": [
+            0.5089820359281437,
+            0.9861431870669746
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-e/06.webp",
+          "pivot": [
+            0.5566343042071198,
+            0.9858823529411764
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-e/07.webp",
+          "pivot": [
+            0.5530546623794212,
+            0.9859154929577465
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-frub-retreat-carry-e/08.webp",
+          "pivot": [
+            0.5530546623794212,
+            0.9861111111111112
+          ]
+        }
+      ]
+    },
+    "sw-zark-retreat-carry-s": {
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-zark",
+      "campaign": "stormwreck-isle",
+      "anatomy": "reptilian-small",
+      "action": "retreat_carry_walk",
+      "fps": 6,
+      "loop": true,
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "propsSeparate": true,
+        "preservesAppearance": true
+      },
+      "id": "sw-zark-retreat-carry-s",
+      "direction": "s",
+      "dependencies": [
+        "sw-zark"
+      ],
+      "production": {
+        "method": "ImageGen with the original character and its installed carrying motion as references",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/zark.png",
+        "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-zark-retreat-carry-e-5aa72a7b7aad.png",
+        "minimumVisibleStandingPixels": 260,
+        "tightCanvas": true,
+        "silhouetteAlpha": 120,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-zark-retreat-carry-s-39f736fa8a15.png",
+        "originalSha256": "39f736fa8a15f251827754e18302aaf1794bdd1e272dbe49e6959741d7c94317",
+        "importReport": "output/stormwreck-motion-detail/sw-zark-retreat-carry-s-39f736fa8a15.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "contact sheet under review",
+        "userAcceptance": "pending"
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-s/39f736fa8a15/01.webp",
+          "pivot": [
+            0.5846153846153846,
+            0.9865168539325843
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-s/39f736fa8a15/02.webp",
+          "pivot": [
+            0.5877862595419847,
+            0.9865168539325843
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-s/39f736fa8a15/03.webp",
+          "pivot": [
+            0.583969465648855,
+            0.9861751152073732
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-s/39f736fa8a15/04.webp",
+          "pivot": [
+            0.5791505791505791,
+            0.9863945578231292
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-s/39f736fa8a15/05.webp",
+          "pivot": [
+            0.5764705882352941,
+            0.9864864864864865
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-s/39f736fa8a15/06.webp",
+          "pivot": [
+            0.5877862595419847,
+            0.9864864864864865
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-s/39f736fa8a15/07.webp",
+          "pivot": [
+            0.583969465648855,
+            0.9862385321100917
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-s/39f736fa8a15/08.webp",
+          "pivot": [
+            0.5807692307692308,
+            0.9885057471264368
+          ]
+        }
+      ],
+      "referenceHeight": 430,
+      "pivot": [
+        0.5,
+        0.9550321199143469
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-s/01.webp",
+          "pivot": [
+            0.5846153846153846,
+            0.9865168539325843
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-s/02.webp",
+          "pivot": [
+            0.5877862595419847,
+            0.9865168539325843
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-s/03.webp",
+          "pivot": [
+            0.583969465648855,
+            0.9861751152073732
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-s/04.webp",
+          "pivot": [
+            0.5791505791505791,
+            0.9863945578231292
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-s/05.webp",
+          "pivot": [
+            0.5764705882352941,
+            0.9864864864864865
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-s/06.webp",
+          "pivot": [
+            0.5877862595419847,
+            0.9864864864864865
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-s/07.webp",
+          "pivot": [
+            0.583969465648855,
+            0.9862385321100917
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-s/08.webp",
+          "pivot": [
+            0.5807692307692308,
+            0.9885057471264368
+          ]
+        }
+      ]
+    },
+    "sw-zark-retreat-carry-w": {
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-zark",
+      "campaign": "stormwreck-isle",
+      "anatomy": "reptilian-small",
+      "action": "retreat_carry_walk",
+      "fps": 6,
+      "loop": true,
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "propsSeparate": true,
+        "preservesAppearance": true
+      },
+      "id": "sw-zark-retreat-carry-w",
+      "direction": "w",
+      "dependencies": [
+        "sw-zark"
+      ],
+      "production": {
+        "method": "ImageGen with the original character and its installed carrying motion as references",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/zark.png",
+        "motionReference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-zark-retreat-carry-e-5aa72a7b7aad.png",
+        "minimumVisibleStandingPixels": 260,
+        "tightCanvas": true,
+        "silhouetteAlpha": 120,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-zark-retreat-carry-w-777da2e8efd9.png",
+        "originalSha256": "777da2e8efd93528167295f26683eb9ab306ba47d226543fea47de35044af63a",
+        "importReport": "output/stormwreck-motion-detail/sw-zark-retreat-carry-w-777da2e8efd9.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "contact sheet under review",
+        "userAcceptance": "pending"
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-w/777da2e8efd9/01.webp",
+          "pivot": [
+            0.45989304812834225,
+            0.9863325740318907
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-w/777da2e8efd9/02.webp",
+          "pivot": [
+            0.36156351791530944,
+            0.9861751152073732
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-w/777da2e8efd9/03.webp",
+          "pivot": [
+            0.35737704918032787,
+            0.988399071925754
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-w/777da2e8efd9/04.webp",
+          "pivot": [
+            0.3609271523178808,
+            0.9863013698630136
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-w/777da2e8efd9/05.webp",
+          "pivot": [
+            0.4490358126721763,
+            0.9863325740318907
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-w/777da2e8efd9/06.webp",
+          "pivot": [
+            0.3557692307692308,
+            0.9863325740318907
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-w/777da2e8efd9/07.webp",
+          "pivot": [
+            0.3559870550161812,
+            0.9863013698630136
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-carry-w/777da2e8efd9/08.webp",
+          "pivot": [
+            0.35947712418300654,
+            0.9863325740318907
+          ]
+        }
+      ],
+      "referenceHeight": 426,
+      "pivot": [
+        0.5,
+        0.9418103448275862
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-w/01.webp",
+          "pivot": [
+            0.45989304812834225,
+            0.9863325740318907
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-w/02.webp",
+          "pivot": [
+            0.36156351791530944,
+            0.9861751152073732
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-w/03.webp",
+          "pivot": [
+            0.35737704918032787,
+            0.988399071925754
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-w/04.webp",
+          "pivot": [
+            0.3609271523178808,
+            0.9863013698630136
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-w/05.webp",
+          "pivot": [
+            0.4490358126721763,
+            0.9863325740318907
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-w/06.webp",
+          "pivot": [
+            0.3557692307692308,
+            0.9863325740318907
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-w/07.webp",
+          "pivot": [
+            0.3559870550161812,
+            0.9863013698630136
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-zark-retreat-carry-w/08.webp",
+          "pivot": [
+            0.35947712418300654,
+            0.9863325740318907
           ]
         }
       ]

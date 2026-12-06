@@ -52,6 +52,12 @@ const SWEEP_SUPPORT := [
 	Vector2(.06, .44), Vector2(.06, .44), Vector2(.06, .46),
 	Vector2(.92, .45), Vector2(.91, .45), Vector2(.77, .47),
 ]
+const CARRY_GRIPS := {
+	"sw-frub-retreat-carry-s": [Vector2(.34, .46), Vector2(.83, .46)],
+	"sw-frub-retreat-carry-e": [Vector2(.73, .42), Vector2(.65, .49)],
+	"sw-zark-retreat-carry-s": [Vector2(.35, .49), Vector2(.79, .49)],
+	"sw-zark-retreat-carry-w": [Vector2(.24, .45), Vector2(.33, .53)],
+}
 const SIDE_PRIMARY := {
 	"varnoth": Vector2(.94, .45),
 	"myla": Vector2(.92, .43),
@@ -66,7 +72,11 @@ static func hands(actor: Node3D) -> Array[Vector3]:
 	var measured: Array = PRIMARY_BY_CLIP.get(definition, [])
 	var primary := Vector2(.72, .46)
 	var support := Vector2(.38, .54)
-	if not measured.is_empty():
+	if CARRY_GRIPS.has(definition):
+		var grip: Array = CARRY_GRIPS[definition]
+		primary = grip[0]
+		support = grip[1]
+	elif not measured.is_empty():
 		var index: int = actor.anim_frame_idx
 		if actor._work_prop == "unload" and "-retreat-lift-" in definition:
 			index = measured.size() - 1 - index
