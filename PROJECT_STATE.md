@@ -1,5 +1,13 @@
 # Estado del proyecto
 
+## Cierre de las rutinas direccionales del Retiro — 07/12/2026
+
+El Retiro verifica los doce habitantes y sus 24 rutinas en el mapa. Los 19 ciclos nuevos cubren los giros de cantería de Varnoth, el engranaje y el alambique de Myla, el banco de Laylee, el barrido de Rix, la limpieza de Zark, el levantamiento de la caja de Frub y el saco de Zark, la daga de Blepp, la moneda de Mumpo, la infusión de Kilnip y el riego de Tarak. Los gestos restantes reutilizan los ciclos y los puestos existentes.
+
+Godot 4.7.2 pasó 1041 comprobaciones de escena, con 600 muestras de cámara y 24 contactos registrados. El taller pasó 165 y Forward+ pasó 922 comprobaciones. La mesa unificada pasó 950, la suite de marcha 588 y el pipeline 27. Hay 18 pares de antes y después con cámara y fase coincidentes. Dos tomas usan un recorte de cámara para examinar poses que tapa la roca. Quedan la aceptación artística y la prueba en la mesa física.
+
+Los 146 fotogramas WebP conservan los píxeles de los recortes. Ocupan 12,77 MiB frente a 19,23 MiB en PNG equivalente. La reducción medida es del 33,6 %. Los originales conservados ocupan 28,93 MiB. El levantamiento y depósito comparten texturas. [Ficha y alcance](docs/evidence/RETIRO_RUTINAS_CARACTERISTICAS_20261125.md).
+
 ## Repertorio del gul y las dos arpías del Pecio — 2026-12-06
 
 El gul dispone de ocho direcciones dibujadas para reposo, marcha, carrera, acecho, giro, garras, mordisco, reacción al golpe, arrastre y caída. Las arpías de C10 y C2 comparten ocho direcciones de vuelo, canto, despegue, viraje y aterrizaje. El despegue reutiliza las poses de aterrizaje en orden inverso y enlaza con el vuelo al esprintar. Las dos arpías comparten el perfil y las texturas.

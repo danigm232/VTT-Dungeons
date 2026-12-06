@@ -5,6 +5,21 @@ const Agenda = preload("res://scripts/retreat_routine_directory.gd")
 const Resident = preload("res://scripts/retreat_resident.gd")
 const Facing = preload("res://sprites/sprite_facing.gd")
 const Registry = preload("res://characters/registry.gd")
+const Work = preload("res://scripts/retreat_work_contacts.gd")
+const ROUTINE_VIEWS := {
+	"BLE_02":{"action":"retreat_dagger","yaws":{-30:"sw",0:"w"}},
+	"MUM_01":{"action":"retreat_coin","yaws":{-30:"ne",30:"e"}},
+	"KIL_02":{"action":"retreat_tea","yaws":{0:"e"}},
+	"MYL_01":{"action":"retreat_alchemy","yaws":{30:"ne"}},
+	"TAR_01":{"action":"retreat_water","yaws":{-30:"nw"}},
+	"VAR_01":{"action":"retreat_stonework","yaws":{-30:"n",30:"ne"}},
+	"MYL_02":{"action":"retreat_metalwork","yaws":{-30:"nw",30:"ne"}},
+	"LAY_01":{"action":"retreat_woodwork","yaws":{-30:"nw"}},
+	"FRU_02":{"action":"retreat_carry_lift","yaws":{-30:"sw",30:"nw"}},
+	"RIX_02":{"action":"retreat_sweep","yaws":{-30:"nw"}},
+	"ZAR_01":{"action":"retreat_carry_lift","yaws":{-30:"ne",30:"se"}},
+	"ZAR_02":{"action":"retreat_wipe","yaws":{-30:"ne",30:"se"}},
+}
 const COMPARED := ["AGG_01", "KIL_01", "RUN_01", "RUN_02", "TAR_01", "TAR_02", "VAR_01", "ZAR_02"]
 const WORK_ROUTINES := ["VAR_01", "MYL_02", "LAY_01", "FRU_02", "ZAR_01", "RIX_02", "ZAR_02"]
 
@@ -25,6 +40,8 @@ var selected_ids := PackedStringArray()
 var legacy_reading := false
 var stool_check := false
 var work_review := false
+var routine_views: Dictionary = {}
+var check_routine_views := false
 
 func _initialize() -> void:
 	for argument: String in OS.get_cmdline_user_args():
@@ -37,6 +54,7 @@ func _initialize() -> void:
 		legacy_reading = legacy_reading or argument == "--legacy-reading"
 		stool_check = stool_check or argument == "--stool-check"
 		work_review = work_review or argument == "--work-review"
+		check_routine_views = check_routine_views or argument == "--routine-views"
 		if argument.begins_with("--routines="):
 			selected_ids = argument.trim_prefix("--routines=").split(",", false)
 	root.size = Vector2i(1440, 810) if capture else Vector2i(960, 540)
@@ -49,6 +67,10 @@ func expect(pass_check: bool, text: String) -> void:
 		printerr("FAIL ", text)
 
 func _run() -> void:
+	if "--inspect-routine-candidate" in OS.get_cmdline_user_args():
+		Registry.inspect_candidate()
+	if check_routine_views:
+		expect(not str(Registry.data().get("retreat_routine_revision", "")).is_empty(), "the routine catalogue is loaded")
 	scene = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	current_scene = scene
@@ -88,7 +110,8 @@ func _run() -> void:
 	if journeys or journeys_only:
 		await _test_fishing_journey()
 	var report := {"checks":checks, "failures":failures, "contacts":contacts,
-		"props":prop_checks, "matrices":tables, "capture":capture, "matrix":matrix,
+		"props":prop_checks, "matrices":tables, "routine_views":routine_views, "capture":capture, "matrix":matrix,
+		"routine_revision":Registry.data().get("retreat_routine_revision", ""),
 		"revision":Registry.data().get("revision", "")}
 	print("FEATURED_ROUTINES ", JSON.stringify(report))
 	if not output.is_empty():
@@ -159,6 +182,8 @@ func _trial(actor: Resident, task: Array, start: Vector3) -> void:
 		_save(code + "-despues")
 	if work_review and code in WORK_ROUTINES:
 		await _capture_work(actor, code, spot)
+	if check_routine_views and contacts.has(code) and ROUTINE_VIEWS.has(code):
+		await _check_routine_angles(actor, code, spot)
 	if matrix and contacts.has(code):
 		await _matrix(actor, code, spot)
 	if code == "RUN_02" and actor.has_seated_study():
@@ -206,6 +231,97 @@ func _trial(actor: Resident, task: Array, start: Vector3) -> void:
 			expect(is_zero_approx(actor._seat_drape_radius), "Leaving the stool also clears the drape support")
 	expect(not village.routine_props.tools.has_actor(actor.resident_id), code + " releases carried tools on cancellation")
 	expect(not village._spot_reservations.values().has(actor.resident_id), code + " releases reserved work area")
+
+func _check_routine_angles(actor: Resident, code: String, spot: Vector3) -> void:
+	var tools = village.routine_props.tools
+	var tool_state: Dictionary = tools._active.get(actor.resident_id, {})
+	expect(code == "TAR_01" or not tool_state.is_empty(), code + " uses its actual tool")
+	if tool_state.is_empty() and code != "TAR_01":
+		return
+	var current: String = actor.current_anim
+	var previous_phase: float = actor.action_lock_timer
+	var heading := actor.world_heading_for_pose(actor.facing_dir)
+	var where := actor.global_position
+	var expected_views: Dictionary = ROUTINE_VIEWS[code]
+	var clip_action: String = expected_views.action
+	var installed: Dictionary = actor.char_profile.dir_states.get(clip_action, {})
+	var changed: Array = []
+	actor.set_physics_process(false)
+	village.set_process(false)
+	for yaw: int in expected_views.yaws:
+		var direction: String = expected_views.yaws[yaw]
+		var clip: Dictionary = installed.get(direction, {})
+		var definition: String = clip.get("modular_definition", "")
+		var record: Dictionary = Registry.data().animations.get(definition, {})
+		if record.get("workGrips", []).is_empty():
+			continue
+		_view(spot, float(yaw), 20.0)
+		var frames: Array = record.workGrips
+		if clip_action == "retreat_carry_lift":
+			var lower: Dictionary = actor._lowering_poses[direction]
+			var reversible := true
+			for i in range(frames.size()):
+				reversible = reversible and clip.frames[i].tex == lower.frames[frames.size() - i - 1].tex
+			expect(reversible, code + " lowers with the same registered poses reversed")
+		var phases := {}
+		for index in range(frames.size()):
+			var pose_phase := (float(index) + .25) / frames.size()
+			_set_work_phase(actor, current, pose_phase)
+			expect(actor.active_clip_definition == definition, code + " uses " + direction + " at " + str(yaw))
+			expect(actor.anim_frame_idx == index and actor.sprite.texture != null and not actor.sprite.flip_h, code + " angle preserves the frame")
+			phases[actor.sprite.texture.get_instance_id()] = true
+			tools.tick(0.0)
+			var hands: Array[Vector3] = Work.hands(actor)
+			expect(hands[0].is_finite() and hands[1].is_finite(), code + " both hands remain registered")
+			expect(actor.global_position.is_equal_approx(where) and actor.world_heading_for_pose(actor.facing_dir).is_equal_approx(heading),
+				code + " camera leaves ground and heading fixed")
+			if tool_state.get("verb") in ["stonework", "woodwork", "metalwork", "dagger", "coin", "tea", "alchemy"]:
+				var handle: Node3D = tool_state.tool
+				expect(camera.unproject_position(handle.global_position).distance_to(camera.unproject_position(hands[0])) < 0.1,
+					code + " tool shares the hand's screen position")
+			if tool_state.get("verb") == "stonework":
+				var chisel: Node3D = tool_state.chisel
+				var one_end := chisel.global_position - chisel.global_basis.y * .5
+				var other_end := chisel.global_position + chisel.global_basis.y * .5
+				var on_shaft := Geometry2D.get_closest_point_to_segment(camera.unproject_position(hands[1]),
+					camera.unproject_position(one_end), camera.unproject_position(other_end))
+				expect(on_shaft.distance_to(camera.unproject_position(hands[1])) < 0.15,
+					code + " support hand lies on the chisel")
+		expect(phases.size() == frames.size(), code + " dedicated frames are distinct")
+		changed.append({"view":direction, "id":definition, "frames":frames.size(), "yaw":yaw})
+		if capture and not (code == "VAR_01" and direction == "n"):
+			await _work_comparison(actor, code + "-" + direction, current, installed, direction, clip)
+	actor.action_lock_timer = previous_phase
+	actor._process_pose_visuals(0.0, Vector2.ZERO, current)
+	tools.tick(0.0)
+	routine_views[code] = changed
+	village.set_process(true)
+	actor.set_physics_process(true)
+
+func _set_work_phase(actor: Resident, state: String, phase: float) -> void:
+	actor.action_lock_timer = actor._gesture_duration * (1.0 - phase)
+	actor._resolve_and_apply_clip(state, actor.facing_dir, false)
+	actor._process_frame_animation(0.0)
+	actor._apply_procedural_motion(0.0, Vector2.ZERO, state)
+
+func _work_comparison(actor: Resident, code: String, state: String, installed: Dictionary, direction: String, clip: Dictionary) -> void:
+	var tools = village.routine_props.tools
+	var normal_near := camera.near
+	if code in ["BLE_02-sw", "ZAR_01-ne"]:
+		# A foreground column can hide the pose entirely at these two angles.
+		var camera_depth := (camera.global_position - actor.sprite.global_position).dot(camera.global_basis.z)
+		camera.near = maxf(normal_near, camera_depth - 0.28)
+	_set_work_phase(actor, state, .42)
+	tools.tick(0.0)
+	await RenderingServer.frame_post_draw
+	_save(code + "-nuevo")
+	installed.erase(direction)
+	_set_work_phase(actor, state, .42)
+	tools.tick(0.0)
+	await RenderingServer.frame_post_draw
+	_save(code + "-previo")
+	installed[direction] = clip
+	camera.near = normal_near
 
 func _at_station(actor: Resident, key: String, spot: Vector3) -> Resident:
 	village._place(actor, key, spot)
@@ -511,6 +627,9 @@ func _matrix(actor: Resident, code: String, spot: Vector3) -> void:
 				tool_drift = maxf(tool_drift, fixed_tool_point.distance_to(tool_point))
 			var pose: Dictionary = actor._pick_clip_from_profile(actor.current_anim, dir)
 			views[pose.get("modular_definition", dir)] = true
+			if not capture:
+				sample += 1
+				continue
 			await RenderingServer.frame_post_draw
 			var image := root.get_texture().get_image()
 			image.convert(Image.FORMAT_RGB8)
@@ -523,7 +642,8 @@ func _matrix(actor: Resident, code: String, spot: Vector3) -> void:
 		expect(tool_drift < 0.002, code + " horizontal camera keeps the scene contact fixed")
 	if code == "RUN_01" or (code.begins_with("RUN_02") and actor.has_seated_study()):
 		expect(views.size() == 5, code + " reaches all five seated views")
-	expect(atlas.save_png(output.path_join(code + "-matriz.png")) == OK, code + " matrix saved")
+	if capture:
+		expect(atlas.save_png(output.path_join(code + "-matriz.png")) == OK, code + " matrix saved")
 	tables.append({"id":code, "views":views.keys(), "samples":sample})
 	actor.set_physics_process(true)
 	village.set_process(true)
@@ -535,5 +655,5 @@ func _save(name: String) -> void:
 func _frames(total: int) -> void:
 	for tick: int in total:
 		await physics_frame
-	if capture or matrix:
+	if capture:
 		await RenderingServer.frame_post_draw

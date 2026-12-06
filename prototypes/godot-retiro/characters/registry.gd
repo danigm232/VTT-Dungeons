@@ -141,12 +141,14 @@ static func data() -> Dictionary:
 		_add_rowing_scope()
 		_add_retreat_sprite_scope()
 		_add_retreat_diagonal_walk_scope()
+		_add_retreat_routine_scope()
 	return _data
 static func inspect_candidate() -> void:
 	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json")); _profiles.clear()
 	_add_rowing_scope()
 	_add_retreat_sprite_scope()
 	_add_retreat_diagonal_walk_scope()
+	_add_retreat_routine_scope(false)
 	_rowing_clips.clear()
 	const RUNARA_SCOPE := "res://characters/scopes/runara-marcha.candidate.json"
 	if FileAccess.file_exists(RUNARA_SCOPE):
@@ -169,6 +171,16 @@ static func _add_retreat_diagonal_walk_scope() -> void:
 	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 	_data.animations.merge(scope.animations, true)
 	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+static func _add_retreat_routine_scope(prefer_reviewed := true) -> void:
+	const SCOPE := "res://characters/scopes/retreat-routine-views"
+	var path := SCOPE + ".json" if prefer_reviewed else SCOPE + ".candidate.json"
+	if not FileAccess.file_exists(path):
+		return
+	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	_data.animations.merge(scope.animations, true)
+	_data["retreat_routine_revision"] = scope.revision
+	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+
 static func _add_retreat_sprite_scope() -> void:
 	const PATH := "res://characters/scopes/retreat-sprite-detail.candidate.json"
 	if not FileAccess.file_exists(PATH):

@@ -318,22 +318,35 @@ func work_gesture_progress() -> float:
 	return clampf(1.0 - action_lock_timer / maxf(_gesture_duration, 0.01), 0.0, 1.0)
 
 func _work_clip(state: String, direction: String, states: Dictionary, authored: Dictionary) -> Dictionary:
+	var held_object := state == "retreat_work" and _work_prop in ["dagger", "coin", "tea"]
+	if held_object or (state == "retreat_tinker" and _work_prop == "alchemy"):
+		var poses: Dictionary = states.get("retreat_" + _work_prop, {})
+		if _work_prop == "tea" and direction in ["ne", "se"]:
+			return poses.get(direction, poses.get("e", {}))
+		return poses.get(direction, {})
 	if state in ["retreat_fetch", "retreat_tidy"] and _work_prop in ["carry_box", "carry_sack", "unload"]:
 		var profile_side := "w" if resident_id == "frub" else "e"
 		var close_views := ["w", "sw", "nw"] if profile_side == "w" else ["e", "se", "ne"]
+		var lift: Dictionary = _lowering_poses if _work_prop == "unload" else states.get("retreat_carry_lift", {})
+		if lift.has(direction):
+			return lift[direction]
 		if direction in close_views:
-			var lift: Dictionary = _lowering_poses if _work_prop == "unload" else states.get("retreat_carry_lift", {})
 			return lift.get(profile_side, {})
 	if state == "walk" and _work_prop in ["carry_box", "carry_sack"]:
 		var carry: Dictionary = states.get("retreat_carry_walk", {})
 		return _in_view(carry, direction)
-	if state == "retreat_work" and _work_prop == "sweep" and direction in ["n", "ne", "nw"]:
-		return states.get("retreat_sweep", {}).get("n", {})
-	if state == "retreat_tidy" and _work_prop == "wipe" and direction in ["e", "se", "ne"]:
-		return states.get("retreat_wipe", {}).get("e", {})
+	if state == "retreat_work" and _work_prop == "sweep":
+		var sweeping: Dictionary = states.get("retreat_sweep", {})
+		return _in_view(sweeping, direction)
+	if state == "retreat_tidy" and _work_prop == "wipe":
+		var wiping: Dictionary = states.get("retreat_wipe", {})
+		return wiping.get(direction, wiping.get("e", {}) if direction in ["se", "ne"] else {})
 	if state in ["retreat_masonry", "retreat_tinker", "retreat_sort"] and _work_prop in ["stonework", "metalwork", "woodwork"]:
+		var dedicated: Dictionary = states.get("retreat_" + _work_prop, {})
+		if dedicated.has(direction):
+			return dedicated[direction]
 		if direction in ["n", "ne", "nw"] and authored.has("n"):
-			return states.get("retreat_" + _work_prop, {}).get("n", authored.n)
+			return dedicated.get("n", authored.n)
 		return _in_view(states.get("retreat_work", {}), direction)
 	return {}
 

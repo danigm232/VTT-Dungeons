@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-myla-retreat-metalwork-nw",
+  "character": "sw-myla",
+  "anatomy": "reptilian-winged-small",
+  "campaign": "stormwreck-isle",
+  "action": "retreat_metalwork",
+  "direction": "nw",
+  "fps": 6,
+  "loop": true,
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-nw/cfc699ae22e1/01.webp",
+      "pivot": [
+        0.4084507042253521,
+        0.9885844748858448
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-nw/cfc699ae22e1/02.webp",
+      "pivot": [
+        0.4084507042253521,
+        0.9863325740318907
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-nw/cfc699ae22e1/03.webp",
+      "pivot": [
+        0.4084507042253521,
+        0.9885844748858448
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-nw/cfc699ae22e1/04.webp",
+      "pivot": [
+        0.4084507042253521,
+        0.9885844748858448
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-nw/cfc699ae22e1/05.webp",
+      "pivot": [
+        0.4084507042253521,
+        0.9885844748858448
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-nw/cfc699ae22e1/06.webp",
+      "pivot": [
+        0.4084507042253521,
+        0.9863325740318907
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-nw/cfc699ae22e1/07.webp",
+      "pivot": [
+        0.4084507042253521,
+        0.9863325740318907
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-nw/cfc699ae22e1/08.webp",
+      "pivot": [
+        0.4084507042253521,
+        0.9885844748858448
+      ]
+    }
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "propsSeparate": true
+  },
+  "production": {
+    "method": "Built-in ImageGen using the original resident and direction, registered native WebP extraction",
+    "columns": 4,
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-walk-nw/10d30855e30a/01.webp",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-walk-nw/10d30855e30a/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-myla-retreat-metalwork-n-74ac3f25d4db.png"
+    ],
+    "prompt": "In-game painted sprite for the SAME existing character. The first image locks the exact back three-quarter angle and character identity; the second image locks the existing upright artisanal gesture and pacing. Myla is the original copper-red kobold mechanic. Preserve the shapes and damage of each of her wings independently, her original muzzle, horns, tail, pale blouse, apron, belts and worn bands. CRITICAL LIMB CHOREOGRAPHY: in this back-left viewing angle, the NEAR camera-side ARM is her anatomical LEFT arm. The near left elbow remains DOWN and left palm LOW, horizontal in front of her at waist height throughout. The far RIGHT arm, farther from camera behind the shoulder, is the one that rises and comes above the right shoulder, with its little fist visibly raised in the third and fourth frames. The far arm swings independently. Match the chart of the original motion in image 2 with the camera turned to the left. Do NOT raise the near left elbow. Both hands visibly distinct and never merge. Camera sees the back and the screen-left silhouette profile of the head, facing away diagonally toward screen left. Exact same angle in all eight cells. No transformation and no mirror. Keep head and planted feet on the same marks. Weight balanced on both feet. Progression: 1 brace at waist height, 2 wind-up at chest, 3 right grip reaches shoulder height, 4 descends, 5 both hands align near the work point, 6 release, 7 lower and 8 return to brace. Small believable movement. Hands visibly defined. Existing 3D tools will be attached separately. Draw no props, no table, no mallet, no chisel, no chips, no lettering. Exactly eight equally scaled full human or kobold bodies in a four-column by two-row sheet. Put each drawing strictly inside its cell with generous empty space around head, hands, wings, tail and feet. Match the texture, shading and muted colors of the supplied sprite. A fully transparent RGBA canvas, alpha zero at borders and between cells. No white contour, halo, sticker edge or shadow. Slightly elevated orthographic game camera.",
+    "minimumVisibleStandingPixels": 235,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-myla-retreat-metalwork-nw-cfc699ae22e1.png",
+    "originalSha256": "cfc699ae22e10a2dbd5eb1701a1ad515290c4e159a1bcbe709d87b2ff1172cda",
+    "importReport": "output/stormwreck-motion-detail/sw-myla-retreat-metalwork-nw-cfc699ae22e1.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 428,
+  "pivot": [
+    0.5,
+    0.8625954198473282
+  ]
+}
