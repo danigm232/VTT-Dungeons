@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "id": "sw-runara-transform-dragon",
+  "kind": "animation",
+  "name": "Runara · humana a dragón",
+  "campaign": "stormwreck-isle",
+  "character": "sw-runara",
+  "anatomy": "humanoid-tall",
+  "direction": "se",
+  "action": "transform_dragon",
+  "dependencies": [
+    "sw-runara",
+    "sw-runara-dragon"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-01.png",
+      "pivot": [
+        0.5,
+        0.9794238683127572
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-transformation/ida-01.png",
+      "pivot": [
+        0.5,
+        0.98624754
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-transformation/ida-02.png",
+      "pivot": [
+        0.43431718,
+        0.98624754
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-transformation/ida-03.png",
+      "pivot": [
+        0.44312268,
+        0.98624754
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-transformation/ida-04.png",
+      "pivot": [
+        0.53860697,
+        0.97117517
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-transformation/ida-05.png",
+      "pivot": [
+        0.55808656,
+        0.97117517
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-transformation/ida-06.png",
+      "pivot": [
+        0.56802817,
+        0.98447894
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-transformation/ida-07.png",
+      "pivot": [
+        0.57751663,
+        0.98321343
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-transformation/ida-08.png",
+      "pivot": [
+        0.55815789,
+        0.98081535
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-transformation/ida-09.png",
+      "pivot": [
+        0.55820128,
+        0.97601918
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-transformation/ida-10.png",
+      "pivot": [
+        0.55828221,
+        0.98390805
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-transformation/ida-11.png",
+      "pivot": [
+        0.53881857,
+        0.9816092
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/sw-runara-transformation/ida-12.png",
+      "pivot": [
+        0.5388755,
+        0.97931034
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara-dragon/idle-01.png",
+      "pivot": [
+        0.5,
+        0.9719887955182073
+      ]
+    }
+  ],
+  "fps": 6.48,
+  "loop": false,
+  "referenceHeight": 463,
+  "pivot": [
+    0.5,
+    0.98
+  ],
+  "preserveNativeResolution": true,
+  "minimumDistinctFrames": 14,
+  "compatibility": {
+    "anatomies": [
+      "humanoid-tall"
+    ],
+    "equipment": false,
+    "overlays": false
+  },
+  "production": {
+    "method": "ImageGen with existing Runara art; each displayed pose extracted at native resolution",
+    "runtimeSequence": "prototypes/godot-retiro/characters/scopes/runara-transformation.json",
+    "sources": "campaigns/stormwreck-isle/public/art/characters/runara-transformation-v1/provenance.json"
+  }
+}

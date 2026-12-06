@@ -22,6 +22,7 @@ var drawer_tab: String = "climate" # "layout", "climate", "audio", "settings"
 var rail_buttons: Dictionary = {}
 var drawer_body: VBoxContainer
 var drawer_title: Label
+var drawer_icon: TextureRect
 
 # Climate controls synced
 var clock_readout_lbl: Label
@@ -181,7 +182,7 @@ func _build_side_rail_and_drawer() -> void:
 	rail.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	rail.offset_top = 54
 	rail.offset_bottom = 0
-	rail.offset_right = 76
+	rail.offset_right = 86
 	root.add_child(rail)
 
 	var rvb := VBoxContainer.new()
@@ -198,7 +199,7 @@ func _build_side_rail_and_drawer() -> void:
 	for t in tabs:
 		var tb := Button.new()
 		tb.text = t[1]
-		tb.custom_minimum_size = Vector2(62, 54)
+		tb.custom_minimum_size = Vector2(70, 58)
 		ThemeKit.style_button(tb, "ghost", 10, 4, 6)
 		appearance.rail_button(tb, {"layout":"Mesa", "climate":"Clima", "audio":"Sonido", "connection":"Conexión", "settings":"Ajustes"}[t[0]], {"layout":"layout", "climate":"sun", "audio":"sound", "connection":"party", "settings":"settings"}[t[0]])
 		tb.pressed.connect(func():
@@ -226,12 +227,17 @@ func _build_side_rail_and_drawer() -> void:
 	drawer_content.add_theme_constant_override("separation", 10)
 	drawer_panel.add_child(drawer_content)
 	var drawer_header := HBoxContainer.new()
+	drawer_header.add_theme_constant_override("separation", 8)
 	drawer_content.add_child(drawer_header)
-	drawer_title = ThemeKit.make_label("Panel DM", 19, ThemeKit.COL_HEADING)
+	drawer_icon = appearance.glyph("layout", 20)
+	drawer_header.add_child(drawer_icon)
+	drawer_title = ThemeKit.make_label("Panel DM", 18, ThemeKit.COL_HEADING)
+	drawer_title.set_meta("dm_heading", true)
 	drawer_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	drawer_header.add_child(drawer_title)
 	var close_drawer := Button.new()
 	close_drawer.text = "✕"
+	close_drawer.set_meta("dm_ghost", true)
 	close_drawer.pressed.connect(func(): drawer_open = false; _rebuild_drawer())
 	drawer_header.add_child(close_drawer)
 	drawer_content.add_child(HSeparator.new())
@@ -281,13 +287,19 @@ func _build_map_tools() -> void:
 
 	var pscroll := ScrollContainer.new()
 	pscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	pscroll.custom_minimum_size = Vector2(390, 400)
+	pscroll.custom_minimum_size = Vector2(390, 140)
 	map_tools_pop.add_child(pscroll)
 
 	map_tools_pop_body = VBoxContainer.new()
 	map_tools_pop_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	map_tools_pop_body.add_theme_constant_override("separation", 6)
+	map_tools_pop_body.add_theme_constant_override("separation", 8)
 	pscroll.add_child(map_tools_pop_body)
+	map_tools_pop_body.minimum_size_changed.connect(func():
+		if is_instance_valid(pscroll) and is_instance_valid(map_tools_pop_body):
+			var vp_h := root.get_viewport_rect().size.y if is_instance_valid(root) else 900.0
+			var cap_h := clampf(vp_h - 210.0, 220.0, 470.0)
+			pscroll.custom_minimum_size.y = clampf(map_tools_pop_body.get_combined_minimum_size().y + 10.0, 110.0, cap_h)
+	)
 
 func _build_workspace_windows() -> void:
 	# Columna Izquierda: Exploración + Solicitudes (con scroll limpio)
@@ -427,10 +439,22 @@ func _build_workspace_windows() -> void:
 
 	win_encounter = _create_window("PNJ y Amenazas de Escena", "encounter", right_col)
 	var enc_vb := win_encounter.find_child("WindowBody", true, false) as VBoxContainer
-	enemy_tabs_row = HFlowContainer.new()
-	enemy_tabs_row.add_theme_constant_override("h_separation", 6)
-	enemy_tabs_row.add_theme_constant_override("v_separation", 6)
-	enc_vb.add_child(enemy_tabs_row)
+	var etabs_scroll := ScrollContainer.new()
+	etabs_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	etabs_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	etabs_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	etabs_scroll.custom_minimum_size = Vector2(0, 34)
+	enc_vb.add_child(etabs_scroll)
+	var etabs := HFlowContainer.new()
+	etabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	etabs.add_theme_constant_override("h_separation", 5)
+	etabs.add_theme_constant_override("v_separation", 5)
+	enemy_tabs_row = etabs
+	etabs_scroll.add_child(enemy_tabs_row)
+	etabs.minimum_size_changed.connect(func():
+		if is_instance_valid(etabs_scroll) and is_instance_valid(etabs):
+			etabs_scroll.custom_minimum_size.y = clampf(etabs.get_combined_minimum_size().y + 4.0, 32.0, 74.0)
+	)
 	enemy_body_box = VBoxContainer.new()
 	enemy_body_box.add_theme_constant_override("separation", 6)
 	enc_vb.add_child(enemy_body_box)
@@ -443,9 +467,9 @@ func _get_window_max_body_height(win_key: String) -> float:
 			vp_h = rect.size.y
 	match win_key:
 		"players":
-			return clampf(vp_h * 0.44, 240.0, 560.0)
+			return clampf(vp_h * 0.52, 280.0, 580.0)
 		"encounter":
-			return clampf(vp_h * 0.34, 190.0, 440.0)
+			return clampf(vp_h * 0.38, 220.0, 460.0)
 		"combat":
 			return clampf(vp_h * 0.30, 160.0, 380.0)
 		"requests":
@@ -688,6 +712,7 @@ func _rebuild_drawer() -> void:
 	drawer_panel.visible = drawer_open
 	if drawer_open: root.move_child(drawer_panel, root.get_child_count() - 1)
 	drawer_title.text = {"layout":"Organiza tu mesa", "climate":"Clima y reloj", "audio":"Paisaje sonoro", "connection":"Conexión y proyector", "settings":"Estilo y ajustes"}.get(drawer_tab, "Panel DM")
+	if is_instance_valid(drawer_icon): drawer_icon.texture = appearance.icon({"layout":"layout", "climate":"sun", "audio":"sound", "connection":"party", "settings":"settings"}.get(drawer_tab, "book"))
 	for k in rail_buttons.keys():
 		ThemeKit.style_button(rail_buttons[k], "primary" if (drawer_open and drawer_tab == k) else "ghost", 10, 4, 6)
 		rail_buttons[k].set_meta("dm_active", drawer_open and drawer_tab == k)
@@ -698,18 +723,21 @@ func _rebuild_drawer() -> void:
 		c.queue_free()
 
 	if drawer_tab == "climate":
-		drawer_body.add_child(ThemeKit.make_eyebrow("ATMÓSFERA Y HORA DEL DÍA"))
+		var atm_card: VBoxContainer = appearance.make_section_card(drawer_body, "ATMÓSFERA Y HORA DEL DÍA")
 		var cur_t: String = ui.get_env_time()
 		var cur_w: String = ui.get_env_weather()
-		drawer_body.add_child(ThemeKit.make_label("%s · %s" % [CampaignData.get_time_label_es(cur_t), CampaignData.get_weather_label_es(cur_w)], 16, ThemeKit.COL_HEADING))
+		atm_card.add_child(ThemeKit.make_label("%s · %s" % [CampaignData.get_time_label_es(cur_t), CampaignData.get_weather_label_es(cur_w)], 16, ThemeKit.COL_HEADING))
 
-		var t_row := HBoxContainer.new()
-		t_row.add_theme_constant_override("separation", 6)
-		drawer_body.add_child(t_row)
+		var t_row := GridContainer.new()
+		t_row.columns = 2
+		t_row.add_theme_constant_override("h_separation", 6)
+		t_row.add_theme_constant_override("v_separation", 6)
+		atm_card.add_child(t_row)
 		for t in [["day", "☀ Día"], ["dusk", "🌇 Tarde"], ["night", "☾ Noche"], ["dawn", "🌅 Alba"]]:
 			var tb := Button.new()
 			tb.text = t[1]
 			tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tb.set_meta("dm_active", cur_t == t[0])
 			ThemeKit.style_button(tb, "primary" if cur_t == t[0] else "secondary", 8, 6, 6)
 			tb.pressed.connect(func():
 				ui.set_env_time(t[0])
@@ -717,16 +745,17 @@ func _rebuild_drawer() -> void:
 			)
 			t_row.add_child(tb)
 
-		drawer_body.add_child(ThemeKit.make_eyebrow("METEOROLOGÍA"))
+		atm_card.add_child(ThemeKit.make_eyebrow("METEOROLOGÍA"))
 		var w_row := GridContainer.new()
 		w_row.columns = 2
 		w_row.add_theme_constant_override("h_separation", 6)
 		w_row.add_theme_constant_override("v_separation", 6)
-		drawer_body.add_child(w_row)
+		atm_card.add_child(w_row)
 		for w in [["clear", "Despejado"], ["rain", "Lluvia"], ["storm", "Tormenta"], ["fog", "Bruma"], ["snow", "❄ Nieve"]]:
 			var wb := Button.new()
 			wb.text = w[1]
 			wb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			wb.set_meta("dm_active", cur_w == w[0])
 			ThemeKit.style_button(wb, "primary" if cur_w == w[0] else "secondary", 8, 8, 6)
 			wb.pressed.connect(func():
 				ui.set_env_weather(w[0])
@@ -738,22 +767,23 @@ func _rebuild_drawer() -> void:
 		gentle.text = "Efectos ambientales suaves"
 		gentle.button_pressed = ui.get_env_reduced_effects()
 		gentle.toggled.connect(func(v): ui.set_env_reduced_effects(v))
-		drawer_body.add_child(gentle)
+		atm_card.add_child(gentle)
 
-		drawer_body.add_child(HSeparator.new())
-		drawer_body.add_child(ThemeKit.make_eyebrow("RELOJ DE CAMPAÑA"))
+		var clk_card: VBoxContainer = appearance.make_section_card(drawer_body, "RELOJ DE CAMPAÑA")
 		clock_readout_lbl = ThemeKit.make_label(CampaignData.format_clock_day_time(ui.clock_seconds)["day_label"], 18, ThemeKit.COL_HEADING)
-		drawer_body.add_child(clock_readout_lbl)
+		clk_card.add_child(clock_readout_lbl)
 
 		var c_grid := GridContainer.new()
 		c_grid.columns = 2
 		c_grid.add_theme_constant_override("h_separation", 6)
 		c_grid.add_theme_constant_override("v_separation", 6)
-		drawer_body.add_child(c_grid)
+		clk_card.add_child(c_grid)
 
 		clock_pause_btn = Button.new()
 		clock_pause_btn.text = "⏸ Pausar" if ui.clock_running else "▶ Reanudar"
-		ThemeKit.style_button(clock_pause_btn, "secondary", 8, 8, 6)
+		clock_pause_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		clock_pause_btn.set_meta("dm_active", not ui.clock_running)
+		ThemeKit.style_button(clock_pause_btn, "primary" if not ui.clock_running else "secondary", 8, 8, 6)
 		clock_pause_btn.pressed.connect(func():
 			ui.clock_running = not ui.clock_running
 			_rebuild_drawer()
@@ -764,52 +794,46 @@ func _rebuild_drawer() -> void:
 		for adv in [["+10 min", 600], ["+1 h", 3600], ["+8 h", 28800]]:
 			var ab := Button.new()
 			ab.text = adv[0]
+			ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ab.tooltip_text = "Avanzar el reloj de campaña: " + adv[0]
 			ThemeKit.style_button(ab, "secondary", 8, 8, 6)
 			ab.pressed.connect(func(): ui.advance_clock_seconds(adv[1]))
 			c_grid.add_child(ab)
 
 	elif drawer_tab == "layout":
-		drawer_body.add_child(ThemeKit.make_eyebrow("DISTRIBUCIÓN DE VENTANAS"))
+		var preset_card: VBoxContainer = appearance.make_section_card(drawer_body, "DISTRIBUCIÓN DE VENTANAS")
 		for p in [["balanced", "Mapa y relato (recomendada)"], ["story", "Lectura cómoda"], ["combat", "Control táctico"], ["overview", "Mapa despejado"]]:
 			var pb := Button.new()
 			pb.text = p[1]
-			ThemeKit.style_button(pb, "secondary", 8, 10, 6)
-			pb.pressed.connect(func(): apply_layout_preset(p[0]))
-			drawer_body.add_child(pb)
+			var is_cur_preset: bool = active_preset == str(p[0])
+			pb.set_meta("dm_active", is_cur_preset)
+			ThemeKit.style_button(pb, "primary" if is_cur_preset else "secondary", 8, 10, 6)
+			pb.pressed.connect(func():
+				apply_layout_preset(p[0])
+				_rebuild_drawer()
+			)
+			preset_card.add_child(pb)
 
-		drawer_body.add_child(HSeparator.new())
-		drawer_body.add_child(ThemeKit.make_eyebrow("PANELES VISIBLES"))
+		var vis_card: VBoxContainer = appearance.make_section_card(drawer_body, "PANELES VISIBLES")
 		for wkey in [["exploration", "Exploración y relato"], ["players", "Jugadores"], ["encounter", "PNJ de escena"], ["combat", "Combate e iniciativa"], ["requests", "Solicitudes"]]:
 			var chk := CheckButton.new()
 			chk.text = wkey[1]
 			chk.button_pressed = bool(win_visibility.get(wkey[0], false))
 			chk.toggled.connect(func(v): set_window_visible(wkey[0], v))
-			drawer_body.add_child(chk)
+			vis_card.add_child(chk)
 
 	elif drawer_tab == "audio":
-		drawer_body.add_child(ThemeKit.make_eyebrow("MEZCLA DE ESCENA"))
-		for ch in ["Música principal", "Oleaje y casco", "Viento en jarcia", "Lluvia y tormenta"]:
-			drawer_body.add_child(ThemeKit.make_label(ch, 12, ThemeKit.COL_INK))
-			var s := HSlider.new()
-			s.min_value = 0.0
-			s.max_value = 100.0
-			s.value = 70.0
-			drawer_body.add_child(s)
-		drawer_body.add_child(ThemeKit.make_eyebrow("DISPARAR EFECTOS PUNTUALES"))
-		for sfx in ["Canto de arpía", "Crujido de madera", "Trueno lejano", "Choque de aceros", "Tirada de dados"]:
-			var sb := Button.new()
-			sb.text = "♪ " + sfx
-			ThemeKit.style_button(sb, "secondary", 8, 10, 5)
-			sb.pressed.connect(func(): ui.notify_mesa("♪ Efecto sonoro en mesa: " + sfx))
-			drawer_body.add_child(sb)
+		if appearance.build_unified_audio(drawer_body):
+			appearance.schedule_refresh()
+			return
+		drawer_body.add_child(ThemeKit.make_label("La mezcla está disponible en Jugar Mesa Godot.", 13, ThemeKit.COL_MUTED))
 
 	elif drawer_tab == "connection":
 		appearance.build_connection_drawer(drawer_body, _rebuild_drawer)
 
 	elif drawer_tab == "settings":
 		appearance.add_style_picker(drawer_body)
-		drawer_body.add_child(ThemeKit.make_eyebrow("MESA Y ACCESOS DIRECTOS"))
+		var desk_card: VBoxContainer = appearance.make_section_card(drawer_body, "MESA Y ACCESOS DIRECTOS")
 		var rec_b := Button.new()
 		rec_b.text = "Recuperar todas las ventanas"
 		ThemeKit.style_button(rec_b, "primary", 8, 10, 6)
@@ -817,13 +841,13 @@ func _rebuild_drawer() -> void:
 			win_visibility = {"map_tools": true, "exploration": true, "combat": true, "requests": true, "players": true, "encounter": true}
 			_sync_windows()
 		)
-		drawer_body.add_child(rec_b)
+		desk_card.add_child(rec_b)
 		var reset_b := Button.new()
 		reset_b.text = "↺ Inicio mesa recomendada"
 		ThemeKit.style_button(reset_b, "secondary", 8, 10, 6)
 		reset_b.pressed.connect(func(): apply_layout_preset("balanced"))
-		drawer_body.add_child(reset_b)
-		drawer_body.add_child(ThemeKit.make_label("Atajos: F1 Jugador · F2 DM · F3 Proyector", 11, ThemeKit.COL_MUTED))
+		desk_card.add_child(reset_b)
+		desk_card.add_child(ThemeKit.make_label("Atajos: F1 Jugador · F2 DM · F3 Proyector · H Ocultar", 12, ThemeKit.COL_MUTED))
 
 func _rebuild_map_pop() -> void:
 	map_tools_pop.visible = _active_map_tab != ""
@@ -849,6 +873,34 @@ func _rebuild_map_pop() -> void:
 				_rebuild_map_pop()
 			)
 			map_tools_pop_body.add_child(mb)
+
+		map_tools_pop_body.add_child(ThemeKit.make_eyebrow("VIAJES 2D · ENVIAR GRUPO A RUTA"))
+		var tree: SceneTree = ui.get_tree() if ui else null
+		var root_tbl: Node = tree.root.get_node_or_null("StormwreckTable") if tree else null
+		if root_tbl != null and root_tbl.has_method("has_travel_resume_point") and bool(root_tbl.call("has_travel_resume_point")):
+			var rsb := Button.new()
+			rsb.name = "DmResumeTravelBtn"
+			rsb.text = "▶ Reanudar viaje 2D pausado"
+			rsb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			ThemeKit.style_button(rsb, "primary", 8, 10, 5)
+			rsb.pressed.connect(func():
+				root_tbl.call("resume_travel_from_camp")
+				_rebuild_map_pop()
+			)
+			map_tools_pop_body.add_child(rsb)
+		if ui.has_method("get_campaign_travel_routes"):
+			for tr in ui.call("get_campaign_travel_routes"):
+				var tr_id := str(tr.get("id", ""))
+				var tb := Button.new()
+				tb.name = "DmTravelBtn_" + tr_id
+				tb.text = "🧭 " + str(tr.get("label", tr_id))
+				tb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				ThemeKit.style_button(tb, "secondary", 8, 10, 5)
+				tb.pressed.connect(func():
+					ui.call("dm_start_travel_route", str(tr.get("route_id", "P1")), str(tr.get("direction", "outbound")))
+					_rebuild_map_pop()
+				)
+				map_tools_pop_body.add_child(tb)
 
 		map_tools_pop_body.add_child(ThemeKit.make_eyebrow("ZONAS Y PUNTOS · MOVER CÁMARA O GRUPO"))
 		for z in ui.get_zones_list():
@@ -879,19 +931,26 @@ func _rebuild_map_pop() -> void:
 			zrow.add_child(ztp)
 
 	elif _active_map_tab == "camera":
-		map_tools_pop_body.add_child(ThemeKit.make_eyebrow("CÁMARA Y CUADRÍCULA"))
+		var grid_card: VBoxContainer = appearance.make_section_card(map_tools_pop_body, "CÁMARA Y CUADRÍCULA")
 		var gchk := CheckButton.new()
 		gchk.text = "Cuadrícula táctica"
 		gchk.button_pressed = ui.grid_enabled
 		gchk.toggled.connect(func(v): ui.set_grid_enabled(v))
-		map_tools_pop_body.add_child(gchk)
+		grid_card.add_child(gchk)
 
+		var share := CheckButton.new()
+		share.text = "Compartir cámara con la mesa"
+		appearance.bind_camera_sharing(share)
+		grid_card.add_child(share)
+
+		var ctrl_card: VBoxContainer = appearance.make_section_card(map_tools_pop_body, "ÓRBITA, INCLINACIÓN Y ENCUADRE")
 		var cam_row := HBoxContainer.new()
 		cam_row.add_theme_constant_override("separation", 6)
-		map_tools_pop_body.add_child(cam_row)
+		ctrl_card.add_child(cam_row)
 		for cmd in [["↶ Q", func(): ui.cam_orbit(-1)], ["↷ E", func(): ui.cam_orbit(1)], ["↓ F", func(): ui.cam_tilt(-1)], ["↑ R", func(): ui.cam_tilt(1)]]:
 			var cb := Button.new()
 			cb.text = cmd[0]
+			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ThemeKit.style_button(cb, "secondary", 8, 8, 5)
 			cb.pressed.connect(cmd[1])
 			cam_row.add_child(cb)
@@ -902,27 +961,34 @@ func _rebuild_map_pop() -> void:
 				var direction: int = -1 if child.text.begins_with("↓") else 1
 				child.button_down.connect(func(): ui.camera._begin_tilt_hold(direction))
 				child.button_up.connect(func(): ui.camera._end_tilt_hold())
-		var share := CheckButton.new()
-		share.text = "Compartir cámara con la mesa"
-		share.button_pressed = bool(ui.camera.get("share_camera"))
-		share.toggled.connect(func(enabled): ui.camera.set("share_camera",enabled))
-		map_tools_pop_body.add_child(share)
-		var movement := HBoxContainer.new()
-		map_tools_pop_body.add_child(movement)
-		for item in [["Fija","fixed"],["Por zonas","semiFixed"],["Seguir","follow"]]:
-			var button := Button.new()
-			button.text = item[0]
-			button.pressed.connect(func(): ui.camera.set_follow_mode(item[1]))
-			movement.add_child(button)
+
 		var mode_row := HBoxContainer.new()
 		mode_row.add_theme_constant_override("separation", 6)
-		map_tools_pop_body.add_child(mode_row)
+		ctrl_card.add_child(mode_row)
 		for cmd in [["▧ Conjunto", func(): ui.cam_overview_toggle()], ["◎ Detalle", func(): ui.cam_detail()], ["↺ Inicio", func(): ui.cam_reset()]]:
 			var cb := Button.new()
 			cb.text = cmd[0]
+			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ThemeKit.style_button(cb, "secondary", 8, 8, 5)
 			cb.pressed.connect(cmd[1])
 			mode_row.add_child(cb)
+
+		var follow_card: VBoxContainer = appearance.make_section_card(map_tools_pop_body, "SEGUIMIENTO")
+		var movement := HBoxContainer.new()
+		movement.add_theme_constant_override("separation", 6)
+		follow_card.add_child(movement)
+		var cur_fm: String = str(ui.camera.get("follow_mode")) if ui.camera else "follow"
+		for item in [["Fija", "fixed"], ["Por zonas", "semiFixed"], ["Seguir", "follow"]]:
+			var button := Button.new()
+			button.text = item[0]
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button.set_meta("dm_active", cur_fm == item[1])
+			ThemeKit.style_button(button, "primary" if cur_fm == item[1] else "secondary", 8, 8, 5)
+			button.pressed.connect(func():
+				ui.camera.set_follow_mode(item[1])
+				_rebuild_map_pop()
+			)
+			movement.add_child(button)
 
 	elif _active_map_tab == "objects":
 		var is_outdoor_camp := false
@@ -1019,10 +1085,12 @@ func _rebuild_players_list() -> void:
 	for actor in ui.actors:
 		var aid: String = actor.id
 		var selected: bool = aid == ui.selected_actor_id
-		var card := ThemeKit.make_window_panel(ThemeKit.COL_GOLD if selected else ThemeKit.COL_BORDER_SOFT, 4)
+		var card := ThemeKit.make_window_panel(ThemeKit.COL_GOLD if selected else ThemeKit.COL_BORDER_SOFT, 6)
 		card.name = "DmActorCard_" + aid
+		card.set_meta("dm_card", true)
+		card.set_meta("dm_selected_card", selected)
 		players_list_box.add_child(card)
-		var content := VBoxContainer.new(); content.add_theme_constant_override("separation", 5); card.add_child(content)
+		var content := VBoxContainer.new(); content.add_theme_constant_override("separation", 4); card.add_child(content)
 		var top := HBoxContainer.new(); top.add_theme_constant_override("separation", 8); content.add_child(top)
 		top.add_child(appearance.portrait(actor, 42))
 		var info := VBoxContainer.new(); info.size_flags_horizontal = Control.SIZE_EXPAND_FILL; info.add_theme_constant_override("separation", 2); top.add_child(info)
@@ -1076,7 +1144,9 @@ func _rebuild_encounter_card() -> bool:
 		var b := Button.new()
 		b.text = e["name"]
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		ThemeKit.style_button(b, "primary" if eid == ui.selected_enemy_id else "secondary", 8, 8, 4)
+		b.set_meta("dm_font_size", 12)
+		b.set_meta("dm_active", eid == ui.selected_enemy_id)
+		ThemeKit.style_button(b, "primary" if eid == ui.selected_enemy_id else "secondary", 6, 7, 3)
 		b.pressed.connect(func():
 			ui.selected_enemy_id = eid
 			_rebuild_encounter_card()
@@ -1098,7 +1168,18 @@ func _rebuild_encounter_card() -> bool:
 	var z := ThemeKit.make_label(str(en["zone"]), 11, ThemeKit.COL_MUTED)
 	z.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	enemy_info.add_child(z)
-	enemy_info.add_child(ThemeKit.make_label("PG %d/%d · CA %d" % [en["hp"], en["hp_max"], en["ac"]], 12, ThemeKit.COL_INK))
+	var en_hp_row := HBoxContainer.new()
+	en_hp_row.add_theme_constant_override("separation", 6)
+	enemy_info.add_child(en_hp_row)
+	var en_bar := ProgressBar.new()
+	en_bar.min_value = 0; en_bar.max_value = 100
+	en_bar.value = 100.0 * float(en["hp"]) / maxf(1.0, float(en["hp_max"]))
+	en_bar.show_percentage = false
+	en_bar.custom_minimum_size = Vector2(0, 11)
+	en_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	en_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	en_hp_row.add_child(en_bar)
+	en_hp_row.add_child(ThemeKit.make_label("%d/%d PG · CA %d" % [en["hp"], en["hp_max"], en["ac"]], 12, ThemeKit.COL_INK))
 
 	var vis_btn := Button.new()
 	vis_btn.text = "Visible" if en["revealed"] else "Oculta"
@@ -1217,9 +1298,9 @@ func refresh() -> void:
 	exp_note_lbl.text = z.get("note", "")
 
 	var req_count: int = ui.dm_requests.size()
-	hdr_req_chip.text = "Sin solicitudes" if req_count == 0 else ("%d solicitud(es)" % req_count)
+	hdr_req_chip.text = "Sin solic." if req_count == 0 else ("%d solic." % req_count)
 	hdr_mode_chip.text = "Combate · R%d" % ui.combat_round if ui.combat_active else "Exploración"
-	hdr_proj_chip.text = "● Proyector en vivo [F3]" if ui.projector_ready else "○ Proyector en espera [F3]"
+	hdr_proj_chip.text = "● Proyector [F3]" if ui.projector_ready else "○ Proyector [F3]"
 
 	if clock_readout_lbl and is_instance_valid(clock_readout_lbl):
 		clock_readout_lbl.text = CampaignData.format_clock_day_time(ui.clock_seconds)["day_label"]

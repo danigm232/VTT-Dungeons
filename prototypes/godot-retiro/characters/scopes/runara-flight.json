@@ -1,0 +1,332 @@
+{
+  "se": [
+    {
+      "file": "res://characters/imported/sw-runara-flight/se/01.png",
+      "anchor": [
+        0.675604938271605,
+        0.6448730593607306
+      ],
+      "height": 4.202373887240356
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/se/02.png",
+      "anchor": [
+        0.6786872852233675,
+        0.6578337899543378
+      ],
+      "height": 4.202373887240356
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/se/03.png",
+      "anchor": [
+        0.6447321428571426,
+        0.6513534246575343
+      ],
+      "height": 4.202373887240356
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/se/04.png",
+      "anchor": [
+        0.6810088353413657,
+        0.638392694063927
+      ],
+      "height": 4.202373887240356
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/se/05.png",
+      "anchor": [
+        0.645913043478261,
+        0.5332173913043479
+      ],
+      "height": 3.707299703264095
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/se/06.png",
+      "anchor": [
+        0.6544012638230647,
+        0.5626004140786749
+      ],
+      "height": 3.707299703264095
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/se/07.png",
+      "anchor": [
+        0.6605472411186697,
+        0.5626004140786749
+      ],
+      "height": 3.707299703264095
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/se/08.png",
+      "anchor": [
+        0.7340744588744591,
+        0.5405631469979296
+      ],
+      "height": 3.707299703264095
+    }
+  ],
+  "e": [
+    {
+      "file": "res://characters/imported/sw-runara-flight/e/01.png",
+      "anchor": [
+        0.6505940594059405,
+        0.6462102425876012
+      ],
+      "height": 4.271454005934718
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/e/02.png",
+      "anchor": [
+        0.682,
+        0.652585804132974
+      ],
+      "height": 4.271454005934718
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/e/03.png",
+      "anchor": [
+        0.6655629984051037,
+        0.652585804132974
+      ],
+      "height": 4.271454005934718
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/e/04.png",
+      "anchor": [
+        0.6914852118305356,
+        0.6398346810422282
+      ],
+      "height": 4.271454005934718
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/e/05.png",
+      "anchor": [
+        0.6298397435897436,
+        0.5412735760971054
+      ],
+      "height": 4.1102670623145405
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/e/06.png",
+      "anchor": [
+        0.6607062549485352,
+        0.5677759103641458
+      ],
+      "height": 4.1102670623145405
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/e/07.png",
+      "anchor": [
+        0.6622966507177032,
+        0.5412735760971054
+      ],
+      "height": 4.1102670623145405
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/e/08.png",
+      "anchor": [
+        0.679371794871795,
+        0.5412735760971054
+      ],
+      "height": 4.1102670623145405
+    }
+  ],
+  "s": [
+    {
+      "file": "res://characters/imported/sw-runara-flight/s/01.png",
+      "anchor": [
+        0.4940611764705882,
+        0.6248453410182516
+      ],
+      "height": 3.99513353115727
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/s/02.png",
+      "anchor": [
+        0.5003614274867123,
+        0.6248453410182516
+      ],
+      "height": 3.99513353115727
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/s/03.png",
+      "anchor": [
+        0.5007585185185184,
+        0.6316618635926994
+      ],
+      "height": 3.99513353115727
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/s/04.png",
+      "anchor": [
+        0.49918341307815,
+        0.6316618635926994
+      ],
+      "height": 3.99513353115727
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/s/05.png",
+      "anchor": [
+        0.5012693333333333,
+        0.47377777777777785
+      ],
+      "height": 3.730326409495549
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/s/06.png",
+      "anchor": [
+        0.5003614274867123,
+        0.47377777777777785
+      ],
+      "height": 3.730326409495549
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/s/07.png",
+      "anchor": [
+        0.49550222222222245,
+        0.47377777777777785
+      ],
+      "height": 3.730326409495549
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/s/08.png",
+      "anchor": [
+        0.4959172209903918,
+        0.47377777777777785
+      ],
+      "height": 3.730326409495549
+    }
+  ],
+  "n": [
+    {
+      "file": "res://characters/imported/sw-runara-flight/n/01.png",
+      "anchor": [
+        0.494990099009901,
+        0.5189209621993127
+      ],
+      "height": 4.467181008902077
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/n/02.png",
+      "anchor": [
+        0.4910897435897435,
+        0.5189209621993127
+      ],
+      "height": 4.467181008902077
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/n/03.png",
+      "anchor": [
+        0.4953148148148151,
+        0.5189209621993127
+      ],
+      "height": 4.467181008902077
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/n/04.png",
+      "anchor": [
+        0.4958080000000003,
+        0.5189209621993127
+      ],
+      "height": 4.467181008902077
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/n/05.png",
+      "anchor": [
+        0.5043032069970845,
+        0.4286459627329193
+      ],
+      "height": 3.707299703264095
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/n/06.png",
+      "anchor": [
+        0.4922356739305891,
+        0.4286459627329193
+      ],
+      "height": 3.707299703264095
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/n/07.png",
+      "anchor": [
+        0.4964803695150118,
+        0.4286459627329193
+      ],
+      "height": 3.707299703264095
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/n/08.png",
+      "anchor": [
+        0.49355555555555547,
+        0.4286459627329193
+      ],
+      "height": 3.707299703264095
+    }
+  ],
+  "nw": [
+    {
+      "file": "res://characters/imported/sw-runara-flight/nw/01.png",
+      "anchor": [
+        0.380129270544783,
+        0.4975180520570949
+      ],
+      "height": 4.57080118694362
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/nw/02.png",
+      "anchor": [
+        0.45761285140562236,
+        0.4975180520570949
+      ],
+      "height": 4.57080118694362
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/nw/03.png",
+      "anchor": [
+        0.427125382262997,
+        0.49156003358522254
+      ],
+      "height": 4.57080118694362
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/nw/04.png",
+      "anchor": [
+        0.4564364876385337,
+        0.4975180520570949
+      ],
+      "height": 4.57080118694362
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/nw/05.png",
+      "anchor": [
+        0.3660129270544783,
+        0.43752636282394985
+      ],
+      "height": 4.294480712166172
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/nw/06.png",
+      "anchor": [
+        0.43886731391585776,
+        0.42484361036639867
+      ],
+      "height": 4.294480712166172
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/nw/07.png",
+      "anchor": [
+        0.430478048780488,
+        0.43752636282394985
+      ],
+      "height": 4.294480712166172
+    },
+    {
+      "file": "res://characters/imported/sw-runara-flight/nw/08.png",
+      "anchor": [
+        0.39134256694367503,
+        0.42484361036639867
+      ],
+      "height": 4.294480712166172
+    }
+  ]
+}

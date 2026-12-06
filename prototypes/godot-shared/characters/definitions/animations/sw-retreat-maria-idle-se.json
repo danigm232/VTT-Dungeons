@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-retreat-maria-idle-se",
+  "character": "maria",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-small",
+  "action": "idle",
+  "direction": "se",
+  "fps": 2.5,
+  "loop": true,
+  "referenceHeight": 620,
+  "pivot": [
+    0.509868,
+    0.990415
+  ],
+  "frames": [
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/maria-se/01.png",
+      "pivot": [
+        0.509868,
+        0.990415
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/maria-se/02.png",
+      "pivot": [
+        0.523333,
+        0.990431
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/maria-se/03.png",
+      "pivot": [
+        0.538941,
+        0.990506
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/maria-se/04.png",
+      "pivot": [
+        0.511706,
+        0.990521
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/maria-se/05.png",
+      "pivot": [
+        0.511785,
+        0.990521
+      ]
+    },
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/maria-se/06.png",
+      "pivot": [
+        0.519031,
+        0.990521
+      ]
+    }
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlays": true,
+    "equipment": false
+  },
+  "production": {
+    "method": "original project character reference; native extraction, alpha cleanup and ground registration",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/maria/idle-01.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/retreat-detail-v1/originals/maria-se-18a461e08c85.png",
+    "originalSha256": "18a461e08c8591eb3b2073949cec984a013372a02896c776c9ced1b8674565fb",
+    "preserveNativeResolution": true,
+    "visualAudit": [
+      "VA-01",
+      "VA-03",
+      "VA-07",
+      "VA-17"
+    ]
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "evidence": "output/retiro-sprites-20261204/index.html"
+  },
+  "minimumDistinctFrames": 6
+}

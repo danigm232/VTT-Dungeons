@@ -293,6 +293,40 @@ body.solo-mando .stance-row button { min-height: 44px; font-size: 13px; }
         <button type="button" class="chip primary" id="btn-show-map">👁 Mostrar mapa</button>
       </div>
 
+      <!-- TRAVEL 2D CONTEXTUAL PLAYER CARD (shown ONLY during 2D Travel; uses same Player UI & joystick!) -->
+      <div class="card" id="travel-context-card" hidden style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;">
+        <div class="between">
+          <div>
+            <p class="eyebrow" style="margin:0;" id="tr-route-lbl">VIAJE 2D</p>
+            <div class="muted" id="tr-seg-lbl" style="font-size:12px;">—</div>
+          </div>
+          <span class="pill gold" id="tr-slot-pill">Formación</span>
+        </div>
+        <div class="pill warn" id="tr-warn-pill" hidden style="white-space:normal;"></div>
+        <div class="row" style="gap:6px;">
+          <button type="button" class="chip" id="tr-auto-btn">Marcha auto: OFF</button>
+          <button type="button" class="chip" id="tr-stop-btn">Detenerse</button>
+          <button type="button" class="chip" id="tr-regroup-btn">Reagruparse</button>
+          <button type="button" class="chip" id="tr-interact-btn">Interactuar</button>
+          <button type="button" class="chip" id="tr-form-toggle">Formación</button>
+        </div>
+        <div class="row" id="tr-boat-row" hidden style="gap:6px;">
+          <span class="muted" style="font-size:12px;">Asiento bote:</span>
+          <button type="button" class="chip" data-boat-seat="helm">Timonel</button>
+          <button type="button" class="chip" data-boat-seat="rower_port">Remo babor</button>
+          <button type="button" class="chip" data-boat-seat="rower_stbd">Remo estribor</button>
+          <button type="button" class="chip" data-boat-seat="lookout">Vigía</button>
+        </div>
+        <div id="tr-formation-box" hidden style="border-top:1px solid var(--border);padding-top:6px;">
+          <div class="between" style="margin-bottom:4px;">
+            <span class="eyebrow" style="margin:0;" id="tr-form-title">ORDEN DE MARCHA</span>
+            <button type="button" class="gold chip" id="tr-form-ready">Confirmar listo</button>
+          </div>
+          <div class="list-stack" id="tr-form-list"></div>
+        </div>
+        <div class="muted" id="tr-notice-lbl" style="font-size:12px;"></div>
+      </div>
+
       <!-- PERSONAL LIVE POV (with floating controls + Solo Mando toggle) -->
       <div class="card" id="pov-card">
         <div class="pov-wrap" id="pov-wrap">
@@ -671,6 +705,65 @@ function render(next) {
   const dlg = next.dialogue || {};
   byId('nav-dlg-dot').hidden = !dlg.open;
 
+  // Travel 2D contextual player view inside existing Player UI (zero DM controls!)
+  const tr = next.travel || null;
+  const trCard = byId('travel-context-card');
+  const povCard = byId('pov-card');
+  if (tr && tr.active) {
+    trCard.hidden = false;
+    povCard.hidden = true;
+    byId('tr-route-lbl').textContent = `${tr.route_name || 'Viaje 2D'} · ${tr.direction === 'return' ? 'Vuelta ←' : 'Ida →'}`;
+    byId('tr-seg-lbl').textContent = `${tr.segment_name || ''} · ${Number(tr.traveled_km || 0).toFixed(2)}/${Number(tr.total_km || 1).toFixed(2)} km · ${tr.weather_es || ''}`;
+    const mySt = tr.my_state || {};
+    const isBoat = tr.transport === 'boat';
+    byId('tr-slot-pill').textContent = mySt.slot_label || 'Grupo';
+    const warnTxt = tr.split_exit_warning || tr.separation?.warning || '';
+    byId('tr-warn-pill').hidden = !warnTxt;
+    byId('tr-warn-pill').textContent = warnTxt;
+    const autoOn = isBoat ? !!tr.boat_auto_sail : !!mySt.auto_march;
+    const autoBtn = byId('tr-auto-btn');
+    autoBtn.textContent = (isBoat ? 'Navegación auto: ' : 'Marcha auto: ') + (autoOn ? 'ON' : 'OFF');
+    autoBtn.classList.toggle('active', autoOn);
+    byId('tr-regroup-btn').hidden = isBoat;
+    byId('tr-boat-row').hidden = !isBoat;
+    document.querySelectorAll('[data-boat-seat]').forEach(b => b.classList.toggle('active', b.dataset.boatSeat === mySt.boat_seat));
+    byId('tr-notice-lbl').textContent = tr.last_interaction_notice || '';
+    const form = tr.formation || {};
+    const formOpen = !!form.prep_active || window._trFormOpen;
+    byId('tr-formation-box').hidden = !formOpen;
+    byId('tr-form-ready').hidden = !form.prep_active;
+    if (formOpen && sigChanged('tr_form', form)) {
+      byId('tr-form-title').textContent = form.prep_active
+        ? `PREPARACIÓN (${form.ready_players || 0}/${form.total_players || 0} listos)`
+        : `FORMACIÓN (${form.active_count || 0})`;
+      const parts = (form.participants || []).filter(x => x.active_in_travel !== false);
+      byId('tr-form-list').replaceChildren(...parts.map(x => {
+        const row = document.createElement('div');
+        row.className = 'between';
+        const lbl = document.createElement('span');
+        lbl.style.fontSize = '12.5px';
+        lbl.textContent = `[${x.slot_label}] ${x.name}${x.ready ? ' ✓' : ''}`;
+        row.appendChild(lbl);
+        if (x.id === tr.canonical_id || x.table_actor_id === state.actor) {
+          const btns = document.createElement('div');
+          btns.className = 'row';
+          const up = document.createElement('button');
+          up.type = 'button'; up.className = 'chip'; up.textContent = '↑';
+          up.onclick = () => cmd('travel_action', { kind: 'step_formation', delta: -1 });
+          const dn = document.createElement('button');
+          dn.type = 'button'; dn.className = 'chip'; dn.textContent = '↓';
+          dn.onclick = () => cmd('travel_action', { kind: 'step_formation', delta: 1 });
+          btns.append(up, dn);
+          row.appendChild(btns);
+        }
+        return row;
+      }));
+    }
+  } else {
+    trCard.hidden = true;
+    povCard.hidden = false;
+  }
+
   if (activeTab === 'hoja') renderSheet(false);
   if (activeTab === 'mochila') renderBag(false);
   if (activeTab === 'charla') renderDialogue(false);
@@ -735,8 +828,9 @@ function renderBag(force) {
   const inv = state.inventory;
   const q = byId('bag-search').value.trim().toLowerCase();
   if (!force && !sigChanged('bag', { inv, bagCat, q })) return;
+  const capLabel = s => { const t = String(s || '').trim(); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
   byId('bag-gold-pill').textContent = `${inv.gold} po`;
-  byId('bag-held-lbl').textContent = inv.held_name ? `En mano: ${inv.held_name}` : 'En mano: nada equipado';
+  byId('bag-held-lbl').textContent = inv.held_name ? `En mano: ${capLabel(inv.held_name)}` : 'En mano: nada equipado';
   byId('bag-torch-btn').classList.toggle('gold', !!state.vision?.torch_lit);
   const items = (inv.items || []).filter(it => (bagCat === 'all' || it.category === bagCat) && (!q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q)));
   const box = byId('bag-list');
@@ -749,7 +843,7 @@ function renderBag(force) {
     row.className = 'item-row' + (it.held ? ' held' : '');
     const img = safeIcon(document.createElement('img'), it.icon);
     const info = document.createElement('div');
-    info.innerHTML = `<strong>${it.name}</strong> <span class="muted">×${it.count}${it.held ? ' · EN MANO' : ''}</span><div class="muted" style="font-size:12px;">${it.desc}</div>`;
+    info.innerHTML = `<strong>${capLabel(it.name)}</strong> <span class="muted">×${it.count}${it.held ? ' · EN MANO' : ''}</span><div class="muted" style="font-size:12px;">${it.desc}</div>`;
     const btn = document.createElement('button');
     if (it.healing_range && it.healing_range.length === 2) {
       btn.className = 'gold chip';
@@ -1187,6 +1281,23 @@ for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEv
 addEventListener('blur', stopPad);
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopPad(); else schedulePov(30); });
 setInterval(() => { if (pointer !== null) sendMove(); }, 90);
+
+/* TRAVEL 2D CONTEXTUAL PLAYER ACTIONS (uses same authorized LAN session, zero DM controls) */
+window._trFormOpen = false;
+byId('tr-auto-btn').onclick = () => {
+  const tr = state?.travel || {};
+  const isBoat = tr.transport === 'boat';
+  const cur = isBoat ? !!tr.boat_auto_sail : !!(tr.my_state?.auto_march);
+  void cmd('travel_action', { kind: 'set_auto_march', enabled: !cur }, !cur ? 'Marcha automática activada.' : 'Marcha automática desactivada.');
+};
+byId('tr-stop-btn').onclick = () => { stopPad(); void cmd('travel_action', { kind: 'stop' }, 'Personaje detenido.'); };
+byId('tr-regroup-btn').onclick = () => void cmd('travel_action', { kind: 'request_regroup' }, 'Reagrupándose con el grupo…');
+byId('tr-interact-btn').onclick = () => void cmd('travel_action', { kind: 'interact' }, 'Interacción enviada.');
+byId('tr-form-toggle').onclick = () => { window._trFormOpen = !window._trFormOpen; if (state) render(state); };
+byId('tr-form-ready').onclick = () => void cmd('travel_action', { kind: 'confirm_formation', ready: true }, 'Posición confirmada.');
+document.querySelectorAll('[data-boat-seat]').forEach(btn => {
+  btn.onclick = () => void cmd('travel_action', { kind: 'select_boat_seat', seat: btn.dataset.boatSeat }, 'Asiento del bote actualizado.');
+});
 
 /* DICE & LEAVE */
 byId('sides').onchange = () => { byId('value').max = byId('sides').value.slice(1); };

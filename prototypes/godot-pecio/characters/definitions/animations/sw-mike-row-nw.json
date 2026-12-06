@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-mike-row-nw",
+  "campaign": "stormwreck-isle",
+  "character": "mike",
+  "anatomy": "humanoid-tall",
+  "action": "row",
+  "direction": "nw",
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/08.webp"
+  ],
+  "fps": 8,
+  "loop": true,
+  "referenceHeight": 318,
+  "pivot": [
+    0.5,
+    0.5875
+  ],
+  "soleContact": [
+    0.2865384615384615,
+    0.85375
+  ],
+  "compatibility": {
+    "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+    "embeddedSlotsRetained": true,
+    "oars": "propiedad de la escena"
+  },
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-nw.png",
+    "original": "output/rowboat-sprites-20261202/derived-sheets/mike-nw.png",
+    "originalSHA256": "95398a3f483bea16c62281c17d40b77f880dd166e6d2f21518fb6866465ba798",
+    "provenance": "Corrección ImageGen con Mike sentado NW y lámina NE. Original NW recibido: https://drive.google.com/file/d/1N7xEViOBIzqO2KHCtRBRDXwZxVrCipyv/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "candidate"
+  }
+}

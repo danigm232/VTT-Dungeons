@@ -90,7 +90,11 @@ func _run() -> void:
 	if ui.inv_mgr == null:
 		var stock: Dictionary = ui.inventory_bridge.items_for_actor("maria")
 		check(stock.get("dagas", {}).get("count", 0) == 2 and stock.get("flechas", {}).get("count", 0) == 20, "Retiro keeps canonical quantities from character sheet")
+		check(stock.get("dagas", {}).get("name", "") == "Dagas" and stock.get("flechas", {}).get("name", "") == "Flechas", "Retiro capitalizes visible item names from character sheet")
 		check(not stock.has("gold") and not stock.has("potion"), "Retiro adds no unearned treasure or potions")
+		ui.inventory_bridge.add_item("cuerda_prueba", 1, "cuerda de cáñamo")
+		check(ui.inventory_bridge.items().get("cuerda_prueba", {}).get("name", "") == "Cuerda de cáñamo", "Added items normalize initial uppercase")
+		ui.inventory_bridge.items().erase("cuerda_prueba")
 	await process_frame
 	print("BACKPACK ", passed, " PASS / ", failures.size(), " FAIL")
 	main.queue_free()

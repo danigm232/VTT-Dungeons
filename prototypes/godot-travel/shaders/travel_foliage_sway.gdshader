@@ -1,0 +1,86 @@
+shader_type canvas_item;
+// Travel System 2D V3.1 — Physically Grounded Foliage Wind Shader
+// - ZERO vertex shear / ZERO accordion quad distortion (sprite quad stays strictly rigid).
+// - Per-pixel UV sway with strict root/base anchoring:
+//     foliage_kind = 0 (trees/pines): roots & lower trunk (UV.y >= 0.62) 100% locked;
+//                      upper trunk minimal flex; outer branches & canopy sway naturally.
+//     foliage_kind = 1 (ferns/grass/shrubs): base (UV.y >= 0.80) 100% locked;
+//                      upper fronds sway more flexibly, with anti-rock chroma protection.
+// - Coherent predominant wind direction + per-instance phase variation (no synchronized metronome).
+
+uniform float wind_strength : hint_range(0.0, 2.0) = 0.25;
+uniform float gust_strength : hint_range(0.0, 1.5) = 0.0;
+uniform float wind_dir : hint_range(-1.0, 1.0) = 1.0;
+uniform int foliage_kind : hint_range(0, 1) = 0; // 0 = tree/pine, 1 = shrub/fern/grass
+instance uniform float phase_offset = 0.0;
+uniform vec4 env_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform vec4 rim_color : source_color = vec4(1.0, 0.84, 0.58, 1.0);
+uniform float rim_strength : hint_range(0.0, 1.0) = 0.0;
+uniform float light_dir_x : hint_range(-1.0, 1.0) = 0.0;
+uniform float darkness : hint_range(0.0, 1.0) = 0.0;
+uniform float storm_flash : hint_range(0.0, 1.0) = 0.0;
+
+void fragment() {
+	// Effective wind clamped so even storm gusts never turn foliage into jelly
+	float eff_wind = clamp(wind_strength + gust_strength * 0.65, 0.0, 1.65);
+	float calm_gate = smoothstep(0.03, 0.14, eff_wind);
+	float h = clamp(1.0 - UV.y, 0.0, 1.0); // 0 = bottom (roots), 1 = top (crown tip)
+
+	float flex_mask = 0.0;
+	float max_uv_amp = 0.018;
+	float freq = 1.55;
+	if (foliage_kind == 0) {
+		// Tree/pine: roots & lower trunk (h < 0.38 -> UV.y > 0.62) completely anchored!
+		float trunk_guard = smoothstep(0.38, 0.64, h);
+		float crown_zone = smoothstep(0.50, 0.94, h);
+		// Outer branches sway more than central trunk spine
+		float branch_reach = clamp(abs(UV.x - 0.5) * 1.9, 0.22, 1.0);
+		flex_mask = trunk_guard * (0.28 + 0.72 * crown_zone) * (0.45 + 0.55 * branch_reach);
+		max_uv_amp = 0.019;
+		freq = 1.45;
+	} else {
+		// Grass/fern/heather: base (h < 0.20 -> UV.y > 0.80) anchored; upper blades more flexible
+		float base_guard = smoothstep(0.20, 0.88, h);
+		flex_mask = base_guard * base_guard;
+		max_uv_amp = 0.026;
+		freq = 2.25;
+	}
+
+	float local_phase = phase_offset + UV.y * 2.1 + UV.x * 1.3;
+	float wave_primary = sin(TIME * (freq + eff_wind * 0.85) + local_phase);
+	float wave_detail = sin(TIME * (freq * 2.15 + eff_wind * 1.1) + local_phase * 1.63);
+	float directional_lean = wind_dir * (max(0.0, eff_wind - 0.30) * 0.38 + gust_strength * 0.28);
+	float uv_dx = ((wave_primary * 0.70 + wave_detail * 0.30) * (0.45 + eff_wind * 0.55) + directional_lean) * max_uv_amp * flex_mask * calm_gate;
+	float uv_dy = abs(uv_dx) * 0.14; // subtle natural arc dip when branches bend
+
+	// Sample base color first to protect any embedded grey basalt stone pixels at base of flora sprites
+	vec4 base_sample = texture(TEXTURE, UV);
+	float cmax = max(base_sample.r, max(base_sample.g, base_sample.b));
+	float cmin = min(base_sample.r, min(base_sample.g, base_sample.b));
+	float sat = (cmax > 0.001) ? ((cmax - cmin) / cmax) : 0.0;
+	float stone_guard = 1.0 - (1.0 - smoothstep(0.08, 0.19, sat)) * smoothstep(0.45, 0.78, UV.y);
+	uv_dx *= stone_guard;
+	uv_dy *= stone_guard;
+
+	vec2 sample_uv = clamp(UV - vec2(uv_dx, uv_dy), vec2(0.001), vec2(0.999));
+	vec4 tex = texture(TEXTURE, sample_uv);
+	// Prevent edge smearing at sprite borders
+	if (sample_uv.x <= 0.002 || sample_uv.x >= 0.998 || sample_uv.y <= 0.002 || sample_uv.y >= 0.998) {
+		tex.a = 0.0;
+	}
+
+	vec3 col = tex.rgb * COLOR.rgb * env_tint.rgb;
+	// Nocturnal silhouette deepening on pines & coastal shrubs
+	col = mix(col, col * vec3(0.32, 0.38, 0.56), darkness * 0.58);
+	// Localized grazing dawn/sunset/moon crown highlight on foliage facing the light source
+	if (rim_strength > 0.02) {
+		float crown = (1.0 - smoothstep(0.08, 0.62, UV.y));
+		float side = clamp(0.5 + (UV.x - 0.5) * light_dir_x * 1.6, 0.0, 1.0);
+		float luma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+		col += rim_color.rgb * crown * side * smoothstep(0.18, 0.62, luma) * rim_strength * 0.38;
+	}
+	if (storm_flash > 0.02) {
+		col += vec3(0.55, 0.68, 0.92) * storm_flash * (1.0 - UV.y) * 0.25;
+	}
+	COLOR = vec4(clamp(col, 0.0, 1.0), tex.a * COLOR.a * env_tint.a);
+}

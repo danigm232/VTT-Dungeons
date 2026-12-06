@@ -3,7 +3,7 @@ extends RefCounted
 static var _data: Dictionary={}
 static var _profiles: Dictionary={}
 static var _water_clips: Dictionary={}
-const STREAMED_WATER_ACTIONS := ["swim", "dive", "open_door", "open_chest", "dive_chest", "stow_item"]
+const STREAMED_WATER_ACTIONS := ["swim", "dive", "open_door", "open_chest", "dive_chest", "stow_item", "row"]
 const WATER_CLIP_CACHE_LIMIT := 12
 static func data() -> Dictionary:
 	if _data.is_empty():
@@ -15,11 +15,13 @@ static func data() -> Dictionary:
 			if candidate.get("revision","")!=_data.get("revision",""): _data=candidate
 		_add_scoped_candidate("stormwreck-beasts", "beast_revision")
 		_add_scoped_candidate("stormwreck-aquatic", "aquatic_revision")
+		_add_scoped_candidate("rowboat-sprites", "rowing_revision")
 	return _data
 static func inspect_candidate() -> void:
 	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
 	_add_scoped_candidate("stormwreck-beasts", "beast_revision")
 	_add_scoped_candidate("stormwreck-aquatic", "aquatic_revision")
+	_add_scoped_candidate("rowboat-sprites", "rowing_revision")
 	_profiles.clear()
 	_water_clips.clear()
 

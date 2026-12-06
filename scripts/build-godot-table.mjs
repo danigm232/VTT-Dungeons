@@ -6,11 +6,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const destination = path.join(root, 'runtime', 'godot-table');
+const reviewFolder = process.argv.includes('--retreat-review') ? 'godot-table-retreat-review' :
+  process.argv.includes('--dm-review') ? 'godot-table-dm-review' : 'godot-table';
+const destination = path.join(root, 'runtime', reviewFolder);
 const manifest = path.join(destination, '.table-build.json');
 const previous = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : {};
 const legacyFiles = new Set(Array.isArray(previous) ? previous : []);
-const maps = [['retiro', ''], ['pecio', 'pecio/'], ['campamentos', 'campamentos/']];
+const maps = [['retiro', ''], ['pecio', 'pecio/'], ['campamentos', 'campamentos/'], ['travel', 'travel/']];
 const scriptsOnly = process.argv.includes('--scripts-only');
 if (scriptsOnly && !fs.existsSync(manifest)) throw new Error('Prepara primero el proyecto completo');
 const md5 = data => createHash('md5').update(data).digest('hex');
@@ -84,7 +86,37 @@ function prepareImport(data, sourceData, file, prefix, base) {
 
 for (const [map, prefix] of maps) {
   const base = `prototypes/godot-${map}/`;
-  const files = git('ls-files', '-z', '--', base).map(file => file.slice(base.length));
+  // The local UI can reference new resources before they are added to Git.
+  // Only admit these known runtime paths from the untracked working tree.
+  const localUi = git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'player/player_ui_style.gd', `:(glob)${base}dm_style/icons/*.svg`);
+  const hasRowboat = ['retiro', 'pecio'].includes(map);
+  const rowboatScripts = hasRowboat ? ['rowboat_model.gd', 'rowboat_motion.gd'].map(name => base + 'scripts/' + name) : [];
+  const rowingArt = !hasRowboat ? [] : git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'characters/scopes/rowboat-sprites.candidate.json',
+    `:(glob)${base}characters/imported/sw-*-row-*/*.webp`,
+    `:(glob)${base}characters/definitions/animations/sw-*-row-*.json`);
+  const runaraTransformation = map !== 'retiro' ? [] : git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'scripts/runara_transformation.gd', base + 'scripts/runara_transformation.gd.uid',
+    base + 'characters/scopes/runara-transformation.json', base + 'characters/scopes/runara-takeoff.json',
+    base + 'characters/scopes/runara-flight.json',
+    base + 'scripts/runara_takeoff.gd', base + 'scripts/runara_takeoff.gd.uid',
+    base + 'scripts/takeoff_ground_effect.gd', base + 'scripts/takeoff_ground_effect.gd.uid',
+    `:(glob)${base}characters/imported/sw-runara-takeoff/*.png`,
+    `:(glob)${base}characters/imported/sw-runara-takeoff/*.png.import`,
+    `:(glob)${base}characters/imported/sw-runara-flight/**/*.png`,
+    `:(glob)${base}characters/imported/sw-runara-flight/**/*.png.import`,
+    `:(glob)${base}characters/imported/sw-runara-transformation/*.png`,
+    `:(glob)${base}characters/imported/sw-runara-transformation/*.png.import`);
+  const retreatSpriteDetail = map === 'retiro' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'scripts/retreat_kobold_contour.gd', base + 'scripts/retreat_kobold_contour.gd.uid',
+    base + 'characters/scopes/retreat-sprite-detail.candidate.json',
+    `:(glob)${base}characters/imported/retreat-sprite-detail/**/*.png`,
+    `:(glob)${base}characters/imported/retreat-sprite-detail/**/*.png.import`) : [];
+  const localTravel = map === 'travel' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    ...['assets/', 'campaigns/', 'core/', 'scenes/', 'shaders/'].map(directory => base + directory)) : [];
+  const files = [...new Set([...git('ls-files', '-z', '--', base), ...localUi, ...rowboatScripts, ...rowingArt, ...runaraTransformation, ...retreatSpriteDetail, ...localTravel])]
+    .map(file => file.slice(base.length));
   const classes = new Map();
   if (prefix) {
     for (const file of files.filter(name => name.endsWith('.gd'))) {
@@ -115,7 +147,7 @@ for (const [map, prefix] of maps) {
     if (prefix && /\.(?:tscn|tres)$/.test(file)) data = data.replace(/ uid="uid:\/\/[^"]+"/g, '');
     emit(prefix + file, data);
   }
-  if (map !== 'pecio' && !scriptsOnly) {
+  if (['retiro', 'campamentos'].includes(map) && !scriptsOnly) {
     const shared = 'prototypes/godot-shared/retreat_a1/';
     for (const file of git('ls-files', '-z', '--', shared)) {
       const source = fs.readFileSync(path.join(root, file));

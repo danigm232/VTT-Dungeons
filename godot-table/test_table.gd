@@ -49,6 +49,11 @@ func resume_seat(table: Node, token: String) -> Array:
 func run() -> void:
 	var table := root.get_node_or_null("StormwreckTable")
 	check(table != null, "single persistent table")
+	if "--table-dm-smoke" in OS.get_cmdline_user_args() or "--table-dm-integration" in OS.get_cmdline_user_args():
+		if table: await test_dm(table)
+		print("TABLE CHECKS=", checks, " FAILURES=", failures)
+		quit(int(failures > 0))
+		return
 	if "--table-lan-smoke" in OS.get_cmdline_user_args():
 		if table: await smoke_lan(table)
 		print("TABLE CHECKS=", checks, " FAILURES=", failures)
@@ -61,6 +66,12 @@ func run() -> void:
 	table.ui.clock_seconds = 44802
 	table.ui.apply_hp_delta("mia", -3)
 	table.ui.inventory_bridge.items_for_actor("mia")["test-coin"] = {"name": "Moneda de prueba", "count": 2}
+	var maria_stock: Dictionary = table.ui.inventory_bridge.items_for_actor("maria")
+	check(maria_stock.get("dagas", {}).get("name", "") == "Dagas" and maria_stock.get("flechas", {}).get("name", "") == "Flechas", "Trinity inventory keeps capitalized display names")
+	table.ui.inventory_bridge.held["maria"] = "dagas"
+	var maria_payload: Dictionary = table.mobile._inventory_payload(table.ui, "maria")
+	check(maria_payload.get("held_name", "") == "Dagas" and maria_payload.get("items", []).any(func(it): return it.get("key") == "dagas" and it.get("name") == "Dagas"), "mobile bridge serves capitalized item and held names")
+	table.ui.inventory_bridge.held.erase("maria")
 	var first_door: Node = null
 	for door in table.active_map.find_children("*", "Node3D", true, false):
 		if door.has_method("set_open") and "is_open" in door:
@@ -139,3 +150,63 @@ func smoke_lan(table: Node) -> void:
 	check(stale[0] == 409, "movement waits for a loaded map")
 	var released := await send_test(table, {"event": "leave", "token": token})
 	check(released[0] == 200, "seat released explicitly")
+
+func dm_request(table: Node, route: String, token: String, data: Dictionary = {}) -> Array:
+	var client := HTTPRequest.new()
+	client.timeout = 12
+	root.add_child(client)
+	var headers := PackedStringArray(["Content-Type: application/json"])
+	if not token.is_empty(): headers.append("Authorization: Bearer " + token)
+	var post := route == "/api/dm/command"
+	var base := str(table.lan.url()) if "--table-dm-relay" in OS.get_cmdline_user_args() else "http://127.0.0.1:%d" % table.lan.port
+	client.request(base + route, headers,
+		HTTPClient.METHOD_POST if post else HTTPClient.METHOD_GET, JSON.stringify(data) if post else "")
+	var result: Array = await client.request_completed
+	client.queue_free()
+	return [result[1], result[3].get_string_from_utf8()]
+
+func test_dm(table: Node) -> void:
+	check(table.qr_texture != null and table.dm_qr_texture != null, "two live QR textures")
+	var token: String = table.lan.dm_token
+	for route in ["/api/dm/state", "/api/dm/command"]:
+		check((await dm_request(table, route, ""))[0] == 401, route + " denies absent token")
+		check((await dm_request(table, route, "invalid"))[0] == 403, route + " denies invalid token")
+	for route in ["/", "/dm-mobile", "/dm", "/dm-manifest.json", "/health", "/api/travel/state"]:
+		var response: Array = await dm_request(table, route, "")
+		check(response[0] == 200 and not token in response[1], route + " has no DM token")
+	table.regenerate_dm_token()
+	check((await dm_request(table, "/api/dm/state", token))[0] == 403, "old QR revoked")
+	token = table.lan.dm_token
+	var allowed: Array = await dm_request(table, "/api/dm/state", token)
+	check(allowed[0] == 200 and not token in allowed[1], "authenticated DM state without echoed key")
+	check((await dm_request(table, "/api/travel/not-allowed", token))[0] == 404, "unknown travel endpoint rejected")
+	for command in [{"action":"audio_channel","id":"music","value":{"playing":true,"volume":0.21}},
+			{"action":"audio_channel","id":"ocean","value":{"playing":true,"volume":0.16,"loop":false,"repeats":2,"rate":0.9}},
+			{"action":"sfx","id":"sfx-temple-bell"}]:
+		check((await dm_request(table, "/api/dm/command", token, command))[0] == 200, str(command.action) + " reaches director")
+	check(is_equal_approx(table.audio_director.layer_states.ocean.volume, 0.16), "ambient mix updates canonical volume")
+	if "--table-dm-smoke" in OS.get_cmdline_user_args() or not await go(table, "retiro"): return
+	table.add_roll("mike", 20, 13)
+	var clock_before: int = table.ui.clock_seconds
+	check((await dm_request(table, "/api/dm/command", token, {"action":"clock_add","value":600,"epoch":table.epoch - 1}))[0] == 409, "stale scene command rejected")
+	for command in [{"action":"weather","id":"rain"}, {"action":"clock_add","value":600}, {"action":"lightning"},
+			{"action":"camera","id":"share","value":false},
+			{"action":"roll","id":table.get_pending_roll().id,"value":true},
+			{"action":"combat","id":"start"}, {"action":"combat","id":"end"}]:
+		command["epoch"] = table.epoch
+		var response := await dm_request(table, "/api/dm/command", token, command)
+		check(response[0] == 200, "%s reaches native UI (%s)" % [str(command.action), response[0]])
+	check(table.ui.get_env_weather() == "rain", "native weather changed")
+	check(table.ui.clock_seconds >= clock_before + 600, "native clock advanced ten minutes")
+	check(not table.projector_camera_shared, "remote camera sharing suspended")
+	check(table.get_pending_roll().is_empty(), "remote request resolved")
+	check((await dm_request(table, "/api/dm/command", token, {"action":"map", "id":"camp-a1"}))[0] == 200, "remote map change accepted")
+	var deadline := Time.get_ticks_msec() + 180000
+	while table.scene_id != "camp-a1" and Time.get_ticks_msec() < deadline:
+		await process_frame
+	check(table.scene_id == "camp-a1" and is_instance_valid(table.ui), "remote map change loaded")
+	if table.scene_id == "camp-a1" and is_instance_valid(table.ui):
+		var camp_clock: int = table.ui.clock_seconds
+		var rest := await dm_request(table, "/api/dm/command", token, {"action":"camp","id":"short-rest","epoch":table.epoch})
+		check(rest[0] == 200, "short rest reaches camp")
+		check(table.ui.clock_seconds >= camp_clock + 3600, "camp clock advanced one hour")

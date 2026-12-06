@@ -1,0 +1,15 @@
+# Tarea: Auditoría y mejora visual de Interfaz DM y Configuración del Jugador (Godot)
+- **Identificador de tarea:** UI-20261201-DM-PLAYER-AUDIT
+- **Agente responsable:** Antigravity
+- **Rama y worktree:** `feat/godot-camps-redesign` · raíz (cambios locales sin commit ni push)
+- **Objetivo:** Auditar y mejorar visualmente todas las ventanas, pestañas, cajones, popovers y diálogos de la interfaz del DM y de la configuración y modales de control del Jugador en Godot 4.7.2 Forward+ en los tres prototipos (`godot-pecio`, `godot-retiro`, `godot-campamentos`), manteniendo intactas las diferencias de campaña y sin tocar mapas, sprites ni `combat/`.
+- **Archivos y sistemas afectados:**
+  - Compartidos: `prototypes/godot-shared/dm_style/{palette.gd,appearance.gd}`, `prototypes/godot-shared/player/{player_ui_style.gd,player_preferences.gd}`, `scripts/build-godot-dm-style.mjs`
+  - Sincronizados por prototipo (`godot-pecio`, `godot-retiro`, `godot-campamentos`): `dm_style/*` (51 SVG + scripts), `player/{player_ui_style.gd,player_preferences.gd}`, `scripts/{vtt_dm_hud.gd,vtt_player_hud.gd}`, `characters/state_picker.gd`
+  - Scripts/evidencia: `scripts/capture-dm-player-ui-audit.gd`, `scripts/build-dm-player-ui-report-20261201.mjs`, `output/dm-player-ui-audit-20261201/index.html`, `ROADMAP_V1.md`, `PROJECT_STATE.md`, `docs/evidence/{GODOT_DM_APPEARANCE_20261115.md,GODOT_PLAYER_AUDIT_20261115.md}`
+- **Estado:** LISTA PARA REVISIÓN (aceptación artística del usuario y pruebas táctiles/físicas pendientes)
+- **Dependencias:** `scripts/lib/visual-comparison.mjs`, `character_sheet/fonts/CrimsonPro.ttf`, `character_sheet/art/foundation/vellum.jpg`
+- **Bloqueos:** ninguno (el 04/12/2026 se actualizaron `test_player_integration.gd` y `test_combat_integration.gd` para comprobar las 5 categorías reales de la rosa con `Exploración` y el desplazamiento circular, más la capitalización de ítems en `inventory_bridge.gd`, `mobile_bridge.gd` y `mobile.html`; `godot-pecio/combat/combat_controller.gd` conserva su gancho específico de respiración acuática sin sobrescribirlo).
+- **Último commit:** pendiente (cambios locales sin commit; sin autorización de `git push`/`merge`)
+- **Fecha de actualización:** 2026-12-01
+- **Siguiente paso:** Revisión estética del usuario sobre `output/dm-player-ui-audit-20261201/index.html` y validación en pantalla/táctil real.

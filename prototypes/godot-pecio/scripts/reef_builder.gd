@@ -271,167 +271,25 @@ func create_faceted_rock(size: Vector3) -> ArrayMesh:
 	st.generate_tangents()
 	return st.commit()
 
-func _collect_glb_meshes(node: Node, acc_pos: Vector3, out: Array[Dictionary]) -> void:
-	var here := acc_pos + (node as Node3D).position if node is Node3D else acc_pos
-	if node is MeshInstance3D:
-		out.append({"node": node, "pos": here})
-	for child in node.get_children():
-		_collect_glb_meshes(child, here, out)
-
 func build_rowboat() -> void:
-	# Bote de remos canónico compartido con El Retiro del Dragón (espacio para 3-4 jugadores y 2 remos funcionales)
-	var boat_node = RowboatController.new()
+	var boat_node := RowboatController.new()
 	boat_node.name = "Rowboat"
-	boat_node.position = Vector3(2.5, -2.85, 15.6)
+	boat_node.position = Vector3(2.5, -2.96, 15.6)
 	boat_node.rotation.y = 0.05
-	boat_node.base_y = -2.85
-	add_child(boat_node)
-
-	var mat_bench := PbrMaterialKit.create_wood_planks_pbr("#a07c54", 0.22)
-	var mat_oar := PbrMaterialKit.create_wood_planks_pbr("#cca26c", 0.16)
-	var mat_iron := PbrMaterialKit.create_iron_pbr("#343c3a")
+	boat_node.base_y = boat_node.position.y
 
 	var hull_visual := Node3D.new()
 	hull_visual.name = "RetiroRowboatHull"
-	hull_visual.rotation_degrees = Vector3(0.0, -90.0, 0.0) # Proa (-Z Retiro) apuntando hacia +X local
-	hull_visual.scale = Vector3(1.52, 1.28, 1.48) # ~2.40m manga x 5.18m eslora para 3-4 jugadores
 	boat_node.add_child(hull_visual)
-
-	var bytes := FileAccess.get_file_as_bytes("res://assets/models/retreat_refinement_p2_runtime.glb")
-	var loaded_meshes: Array[Dictionary] = []
-	var scene_root: Node = null
-	if not bytes.is_empty():
-		var doc := GLTFDocument.new()
-		var state := GLTFState.new()
-		if doc.append_from_buffer(bytes, "", state) == OK:
-			scene_root = doc.generate_scene(state)
-			if scene_root:
-				_collect_glb_meshes(scene_root, Vector3.ZERO, loaded_meshes)
-
-	var anchor_pos := Vector3(20.25, -0.16, -117.0)
-	for entry in loaded_meshes:
-		var m := entry["node"] as MeshInstance3D
-		if m and m.name == "P2_CANON_Rowing_Boat_Hull":
-			anchor_pos = entry["pos"]
-			break
-
-	var oar_parts := {
-		0: {"shaft": null, "blade": null},
-		1: {"shaft": null, "blade": null},
-	}
-	for entry in loaded_meshes:
-		var m := entry["node"] as MeshInstance3D
-		if not m:
-			continue
-		var m_name := String(m.name)
-		var is_hull_part := m_name.begins_with("P2_CANON_Rowing_")
-		var is_oar_0 := m_name in ["P2_VTT_Oar_Shaft_0", "P2_VTT_Oar_Blade_0"]
-		var is_oar_1 := m_name in ["P2_VTT_Oar_Shaft_1", "P2_VTT_Oar_Blade_1"]
-		if not (is_hull_part or is_oar_0 or is_oar_1):
-			continue
-		if m.get_parent():
-			m.get_parent().remove_child(m)
-		m.owner = null
-		m.rotation = Vector3.ZERO
-		m.scale = Vector3.ONE
-		if is_hull_part:
-			m.position = entry["pos"] - anchor_pos
-			m.material_override = mat_boat if m_name.contains("Hull") else mat_bench
-			hull_visual.add_child(m)
-		elif is_oar_0:
-			oar_parts[0]["shaft" if m_name.contains("Shaft") else "blade"] = m
-		elif is_oar_1:
-			oar_parts[1]["shaft" if m_name.contains("Shaft") else "blade"] = m
-
-	if scene_root:
-		scene_root.queue_free()
-
-	# Banco central adicional para alojar cómodamente a 3-4 aventureros
-	var center_thwart := MeshInstance3D.new()
-	center_thwart.name = "CenterRowingThwart"
-	var thwart_box := BoxMesh.new()
-	thwart_box.size = Vector3(1.18, 0.09, 0.26)
-	center_thwart.mesh = thwart_box
-	center_thwart.material_override = mat_bench
-	center_thwart.position = Vector3(0.0, 0.45, 0.0)
-	hull_visual.add_child(center_thwart)
-
-	# Enjaretado de piso interior (duckboards) y pequeño farol de proa para nivel visual Triple-A del bote
-	for dz in [-0.30, -0.10, 0.10, 0.30]:
-		var slat := MeshInstance3D.new()
-		var sl_box := BoxMesh.new()
-		sl_box.size = Vector3(0.11, 0.03, 2.35)
-		slat.mesh = sl_box
-		slat.material_override = mat_bench
-		slat.position = Vector3(dz, 0.16, 0.0)
-		hull_visual.add_child(slat)
-
-	var bow_lan_cap := MeshInstance3D.new()
-	var blc_cyl := CylinderMesh.new()
-	blc_cyl.top_radius = 0.05; blc_cyl.bottom_radius = 0.09; blc_cyl.height = 0.16; blc_cyl.radial_segments = 6
-	bow_lan_cap.mesh = blc_cyl
-	bow_lan_cap.material_override = mat_iron
-	bow_lan_cap.position = Vector3(0.0, 0.72, -1.62)
-	hull_visual.add_child(bow_lan_cap)
-
-	var bow_lan_glass := MeshInstance3D.new()
-	var blg_cyl := CylinderMesh.new()
-	blg_cyl.top_radius = 0.055; blg_cyl.bottom_radius = 0.05; blg_cyl.height = 0.12; blg_cyl.radial_segments = 6
-	bow_lan_glass.mesh = blg_cyl
-	var mat_blg := StandardMaterial3D.new()
-	mat_blg.albedo_color = Color("#ffcf80")
-	mat_blg.emission_enabled = true
-	mat_blg.emission = Color("#ff9c38")
-	mat_blg.emission_energy_multiplier = 0.85
-	bow_lan_glass.material_override = mat_blg
-	bow_lan_glass.position = Vector3(0.0, 0.62, -1.62)
-	hull_visual.add_child(bow_lan_glass)
-
-	# Únicamente 2 remos funcionales apoyados sobre chumaceras de hierro en las bordas (-Z babor / +Z estribor)
-	var oar_specs := [
-		{"name": "OarPivot_Port", "side": -1.0, "rot": Vector3(10.0, 188.0, 0.0), "idx": 0},
-		{"name": "OarPivot_Stbd", "side": 1.0, "rot": Vector3(10.0, -8.0, 0.0), "idx": 1},
-	]
-	for spec in oar_specs:
-		var z_side: float = spec["side"] * 1.12
-		var lock := MeshInstance3D.new()
-		lock.name = "Rowlock_" + ("Port" if spec["side"] < 0.0 else "Stbd")
-		var lock_t := TorusMesh.new()
-		lock_t.inner_radius = 0.05
-		lock_t.outer_radius = 0.09
-		lock.mesh = lock_t
-		lock.material_override = mat_iron
-		lock.position = Vector3(0.08, 0.94, z_side)
-		lock.rotation_degrees = Vector3(0.0, 0.0, 90.0)
-		boat_node.add_child(lock)
-
-		var pivot := Node3D.new()
-		pivot.name = spec["name"]
-		pivot.position = Vector3(0.08, 0.94, z_side)
-		pivot.rotation_degrees = spec["rot"]
-		boat_node.add_child(pivot)
-
-		var parts: Dictionary = oar_parts[spec["idx"]]
-		var shaft := parts["shaft"] as MeshInstance3D
-		if shaft:
-			shaft.position = Vector3(0.0, -0.025, 0.44)
-			shaft.scale = Vector3(1.35, 1.35, 1.35)
-			shaft.material_override = mat_oar
-			pivot.add_child(shaft)
-		var blade := parts["blade"] as MeshInstance3D
-		if blade:
-			blade.position = Vector3(0.0, -0.02, 1.80)
-			blade.scale = Vector3(1.45, 1.35, 1.45)
-			blade.material_override = mat_oar
-			pivot.add_child(blade)
-
-		if spec["side"] < 0.0:
-			boat_node.oar_port = pivot
-		else:
-			boat_node.oar_stbd = pivot
+	var mat_bench := PbrMaterialKit.create_wood_planks_pbr("#a07c54", 0.22)
+	var mat_oar := PbrMaterialKit.create_wood_planks_pbr("#9b784d", 0.16)
+	var mat_iron := PbrMaterialKit.create_iron_pbr("#343c3a")
+	var oars := preload("res://scripts/rowboat_model.gd").populate(hull_visual, mat_boat, mat_bench, mat_oar, mat_iron)
+	boat_node.oar_port = oars[0]
+	boat_node.oar_stbd = oars[1]
 
 	# Cubierta pisable ampliada dentro del casco para 3-4 personajes
-	var boat_sb := PbrMaterialKit.add_box_collider(boat_node, "Col_RowboatDeck", Vector3(4.2, 0.35, 1.85), Vector3(0.0, 0.22, 0.0))
+	var boat_sb := PbrMaterialKit.add_box_collider(boat_node, "Col_RowboatDeck", Vector3(3.75, 0.18, 1.32), Vector3(0.0, -0.08, 0.0))
 	if boat_sb.get_child_count() > 0:
 		boat_node.deck_collider = boat_sb.get_child(0) as CollisionShape3D
 
@@ -448,11 +306,11 @@ func build_rowboat() -> void:
 
 	# Sombra de contacto suave en el agua
 	var shadow = PbrMaterialKit.create_blob_shadow(4.6, 2.2, 0.6)
-	shadow.position = Vector3(0, 0.02, 0)
+	shadow.position = Vector3(0, -0.08, 0)
 	boat_node.add_child(shadow)
 
 	# Cabo de amarre con catenaria pronunciada desde la proa del bote hacia la cornamusa de estribor del pecio
-	var rope_start := Vector3(5.02, -2.06, 15.65)
+	var rope_start := boat_node.transform * Vector3(2.12, 0.66, 0.0)
 	var rope_end := Vector3(3.5, -1.15, 10.5)
 	var cat_pts: Array[Vector3] = []
 	var segs := 18
@@ -475,3 +333,4 @@ func build_rowboat() -> void:
 	var rope_inst := ShipGeometry.commit(self, "MooringPainter", rope_st)
 	rope_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	boat_node.painter_rope = rope_inst
+	add_child(boat_node)

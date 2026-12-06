@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-retreat-zombie-defeated-s",
+  "character": "zombie",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "defeated",
+  "direction": "s",
+  "fps": 1,
+  "loop": true,
+  "referenceHeight": 457,
+  "pivot": [
+    0.373284,
+    0.961538
+  ],
+  "frames": [
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/zombie-fall/06.png",
+      "pivot": [
+        0.373284,
+        0.961538
+      ]
+    }
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlays": true,
+    "equipment": false
+  },
+  "production": {
+    "method": "original project character reference; native extraction, alpha cleanup and ground registration",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/zombie/idle-01.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/retreat-detail-v1/originals/zombie-fall-b99d3914b2a1.png",
+    "originalSha256": "b99d3914b2a1519bd2bb97c72f9a4e0c8e5c3f292e40481a7331fa7590e00180",
+    "preserveNativeResolution": true,
+    "visualAudit": [
+      "VA-01",
+      "VA-03",
+      "VA-07",
+      "VA-17"
+    ]
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "evidence": "output/retiro-sprites-20261204/index.html"
+  },
+  "poseKind": "hold",
+  "groundedPose": true,
+  "directionAliases": {
+    "se": false,
+    "e": false,
+    "ne": false,
+    "n": false,
+    "nw": true,
+    "w": true,
+    "sw": true
+  },
+  "presentationAliases": [
+    "condition_inconsciente"
+  ]
+}

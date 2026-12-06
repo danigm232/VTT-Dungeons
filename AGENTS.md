@@ -20,6 +20,8 @@ Orden de lectura al iniciar cualquier trabajo:
 4. **Estado Git y coordinación activa:** revisar rama actual, `git status`, `git worktree list`, commits recientes y [`docs/governance/COORDINATION_AND_MAINTENANCE.md`](docs/governance/COORDINATION_AND_MAINTENANCE.md) (+ `docs/governance/tasks/*.md`).
 5. **Documentación especializada (Nivel 3) y evidencias (Nivel 5)** pertinentes según la tabla inferior.
 
+**Expedición 01.** «Nuevo recorrido de la expedición 1» y «viaje hacia el Pecio» remiten al [encargo de Antigravity para el trayecto Retiro del Dragón → Pecio del Rosa de los Vientos](docs/governance/tasks/20261205-antigravity-expedicion-01.md). Consultar esa ficha para identificar el alcance, la auditoría, la secuencia de fases y sus pruebas. Iniciar la implementación cuando el usuario pida ejecutarla.
+
 ## 3. Reutilización, arquitectura y licencias
 
 - **No reinventar la rueda:** Antes de crear un sistema o recurso, buscar en el repositorio → recursos del usuario ([`docs/ASSET_SOURCES.md`](docs/ASSET_SOURCES.md)) → soluciones externas abiertas/CC0 compatibles (Kenney, Poly Haven, ambientCG, OpenGameArt, Freesound, Pixabay, itch.io, Godot Asset Library, GitHub) siguiendo el orden *reutilizar → adaptar → combinar → desarrollar desde cero solo si está justificado* (`docs/governance/DUNGEONS_INSTRUCTIONS.md` §IV).

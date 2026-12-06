@@ -131,21 +131,23 @@ func _process(delta: float) -> void:
 				_lightning_flash = 1.0
 				_lightning_timer = _audio_rng.randf_range(6.5, 13.0)
 				play_dm_sfx("trueno")
-			if _lightning_flash > 0.0:
-				_lightning_flash = maxf(0.0, _lightning_flash - delta * 4.2)
-				var flicker := 1.0 if (_lightning_flash > 0.72 or (_lightning_flash > 0.32 and _lightning_flash < 0.52)) else 0.25
-				_lightning_light.light_energy = _lightning_flash * flicker * 2.4
-				_lightning_light.visible = _lightning_flash > 0.02
-			else:
-				_lightning_light.visible = false
-				_lightning_light.light_energy = 0.0
+		if _lightning_flash > 0.0:
+			_lightning_flash = maxf(0.0, _lightning_flash - delta * 4.2)
+			var flicker := 1.0 if (_lightning_flash > 0.72 or (_lightning_flash > 0.32 and _lightning_flash < 0.52)) else 0.25
+			_lightning_light.light_energy = _lightning_flash * flicker * 2.4
+			_lightning_light.visible = _lightning_flash > 0.02
 		else:
-			_lightning_flash = 0.0
 			_lightning_light.visible = false
 			_lightning_light.light_energy = 0.0
 
 	# 4. Paisaje sonoro mezclado en vivo según clima y deslizadores DM
-	_pump_ambient_audio()
+	if not ProjectSettings.has_setting("autoload/StormwreckTable"):
+		_pump_ambient_audio()
+
+func trigger_lightning() -> bool:
+	if not is_instance_valid(_lightning_light): return false
+	_lightning_flash = 1.0
+	return true
 
 func apply_weather_state(immediate: bool = false) -> void:
 	if not is_instance_valid(_builder):
@@ -439,7 +441,7 @@ func _setup_audio_players() -> void:
 	_ambient_player.stream = gen
 	_ambient_player.volume_db = -14.0
 	add_child(_ambient_player)
-	if _ambient_player.is_inside_tree():
+	if _ambient_player.is_inside_tree() and not ProjectSettings.has_setting("autoload/StormwreckTable"):
 		_ambient_player.play()
 
 	_sfx_player = AudioStreamPlayer.new()

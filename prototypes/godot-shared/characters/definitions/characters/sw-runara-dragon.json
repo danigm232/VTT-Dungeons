@@ -30,6 +30,7 @@
     "minimumDistinctFrames": 8,
     "baseFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara-dragon.png",
     "preserveCanvas": true,
+    "preserveNativeResolution": true,
     "referenceHeightPixels": 337,
     "pivot": [
       0.5,

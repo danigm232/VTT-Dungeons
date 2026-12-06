@@ -10,6 +10,7 @@ const RoutineProps = preload("res://scripts/retreat_routine_props.gd")
 const Resident = preload("res://scripts/retreat_resident.gd")
 const TokenScene = preload("res://scenes/player_token.tscn")
 const Registry = preload("res://characters/registry.gd")
+const Facing := preload("res://sprites/sprite_facing.gd")
 const CLOCK_PHASES := ["day", "dusk", "night"]
 const HEARING_REACH := 7.0
 const EXCHANGE_REACH := 5.5
@@ -71,11 +72,14 @@ var _stew: GPUParticles3D
 var _main: Node3D
 var _session: Node
 var _welcomed := false
+var _runara_dragon_requested := false
+var _runara_camera_before_flight := {}
 
 func _ready() -> void:
 	_main = get_parent() as Node3D
 	_session = get_node_or_null("/root/MapTransition")
 	_welcomed = _session != null and bool(_session.get_meta("retreat_welcomed", false))
+	_runara_dragon_requested = _session != null and bool(_session.get_meta("retreat_runara_dragon", false))
 	if _session:
 		_party_lines = _session.get_meta("retreat_party_lines", [])
 		_attitudes = _session.get_meta("retreat_attitudes", {})
@@ -143,6 +147,8 @@ func _spawn_residents() -> void:
 		add_child(actor)
 		residents[id] = actor
 		_place(actor, key, spot)
+		if id == "runara" and _runara_dragon_requested:
+			actor.restore_runara_dragon()
 		if saved.has("heading") and spot.distance_to(saved.position) <= 1.1:
 			actor.face_world_direction(saved.heading)
 		_departures[id] = 3.5 + float(abs(id.hash()) % 11) * 0.54
@@ -155,7 +161,7 @@ func _spawn_residents() -> void:
 		var actor: Resident = residents.get(id)
 		var saved: Dictionary = checkpoint[id]
 		var task := Featured.get_row(id, str(saved.get("activity", "")))
-		if not is_instance_valid(actor) or task.is_empty() or not _can_reserve(id, task):
+		if not is_instance_valid(actor) or task.is_empty() or not _can_reserve(id, task) or _runara_form_holds_position(id):
 			continue
 		if saved.get("manual", false):
 			_manual_routines[id] = true
@@ -174,7 +180,7 @@ func table_in_combat() -> bool:
 
 func begin_conversation(actor: Resident, hero_override: CharacterBody3D = null) -> void:
 	var hero := hero_override if is_instance_valid(hero_override) else active_hero()
-	if not _can_open_dialogue(hero, is_instance_valid(hero_override)) or not actor.can_be_heard_by(hero, Resident.TALK_REACH):
+	if actor.is_runara_transforming() or actor.is_runara_airborne() or not _can_open_dialogue(hero, is_instance_valid(hero_override)) or not actor.can_be_heard_by(hero, Resident.TALK_REACH):
 		return
 	_lock_dialogue(hero)
 	for lead: String in _partner_holds.keys():
@@ -286,7 +292,7 @@ func set_dining_gathering_active(active: bool) -> bool:
 	}
 	for id: String in residents:
 		var actor: Resident = residents[id]
-		if not is_instance_valid(actor):
+		if not is_instance_valid(actor) or _runara_form_holds_position(id):
 			continue
 		actor.cancel_route()
 		if _dining_gathering and meal_spots.has(id):
@@ -459,6 +465,94 @@ func _physics_process(delta: float) -> void:
 	if not autonomy_paused:
 		_update_exchanges()
 
+func runara_form_status() -> String:
+	var actor: Resident = residents.get("runara")
+	if not is_instance_valid(actor):
+		return "unavailable"
+	if actor.is_runara_transforming():
+		return "changing"
+	return "dragon" if actor.is_runara_dragon() else "human"
+
+func can_command_runara_takeoff() -> bool:
+	if not is_instance_valid(_main.vtt_ui) or _main.vtt_ui.current_role != "dm":
+		return false
+	var actor: Resident = residents.get("runara")
+	return is_instance_valid(actor) and actor.is_runara_dragon() and not actor.is_runara_transforming() and not actor.is_talking()
+
+func is_runara_airborne() -> bool:
+	var actor: Resident = residents.get("runara")
+	return is_instance_valid(actor) and actor.is_runara_airborne()
+
+func can_frame_runara_flight() -> bool:
+	return can_command_runara_takeoff() and residents["runara"].is_runara_in_sustained_flight()
+
+func frame_runara_flight(direction: String) -> void:
+	if not can_frame_runara_flight():
+		return
+	if direction.is_empty():
+		_restore_runara_camera()
+		return
+	var index := Facing.DIRECTIONS.find(direction)
+	if index < 0:
+		return
+	var actor: Resident = residents["runara"]
+	var view = _main.camera
+	var camera_state: Dictionary = view.get_view_state()
+	if _runara_camera_before_flight.is_empty():
+		_runara_camera_before_flight = camera_state.duplicate()
+	var heading := actor.world_heading_for_pose(actor.facing_dir)
+	var world_yaw := atan2(heading.z, heading.x)
+	camera_state.merge({
+		"focus": actor.global_position + Vector3.UP * 3.2,
+		"distance": 14.0, "pitch": 25.0, "orbit": 0.0,
+		"front": wrapf(rad_to_deg(float(index) * TAU / 8.0 - world_yaw), -180.0, 180.0),
+		"following": false, "detail": false, "overview": false, "combat": false,
+	}, true)
+	view.apply_view_state(camera_state)
+
+func _restore_runara_camera() -> void:
+	if not _runara_camera_before_flight.is_empty():
+		_main.camera.apply_view_state(_runara_camera_before_flight)
+		_runara_camera_before_flight.clear()
+
+func toggle_runara_takeoff() -> bool:
+	if not can_command_runara_takeoff():
+		return false
+	var actor: Resident = residents["runara"]
+	if actor.is_runara_airborne():
+		actor.reset_runara_takeoff()
+		_restore_runara_camera()
+		return true
+	return actor.start_runara_takeoff(_main.vtt_ui.get_env_reduced_effects())
+
+func can_transform_runara() -> bool:
+	if not is_instance_valid(_main.vtt_ui) or _main.vtt_ui.current_role != "dm":
+		return false
+	var actor: Resident = residents.get("runara")
+	return is_instance_valid(actor) and actor.is_visible_in_tree() and not actor.is_runara_transforming() and not actor.is_talking() and not actor.in_water and not actor.is_runara_airborne()
+
+func toggle_runara_form() -> bool:
+	if not can_transform_runara():
+		return false
+	var actor: Resident = residents["runara"]
+	if not actor.load_runara_forms():
+		return false
+	if "runara" in _exchange.get("pair", []):
+		_end_exchange()
+	_cancel_order(actor)
+	actor.start_runara_transformation(_main.vtt_ui.get_env_reduced_effects())
+	_runara_dragon_requested = not actor.is_runara_dragon()
+	if _session:
+		_session.set_meta("retreat_runara_dragon", _runara_dragon_requested)
+	_departures.runara = _elapsed + _round_pause("runara")
+	return true
+
+func _runara_form_holds_position(id: String) -> bool:
+	if id != "runara":
+		return false
+	var runara: Resident = residents.get(id)
+	return is_instance_valid(runara) and (runara.is_runara_transforming() or runara.is_runara_dragon())
+
 func list_characteristic_routines(id: String) -> Array:
 	return Featured.ROWS.get(id, [])
 
@@ -474,6 +568,7 @@ func routine_status(id: String) -> Dictionary:
 		"paused": autonomy_paused or _paused_residents.has(id),
 		"individually_paused": _paused_residents.has(id),
 		"running": _running_routines.has(id),
+		"form_holds_position": _runara_form_holds_position(id),
 	}
 
 func set_autonomy_paused(value: bool) -> void:
@@ -499,7 +594,7 @@ func set_resident_paused(id: String, value: bool) -> void:
 func request_characteristic_routine(id: String, activity: String) -> bool:
 	var actor: Resident = residents.get(id)
 	var task := Featured.get_row(id, activity)
-	if task.is_empty() or not is_instance_valid(actor) or actor.is_talking() or table_in_combat() or _dining_gathering:
+	if task.is_empty() or not is_instance_valid(actor) or actor.is_talking() or table_in_combat() or _dining_gathering or _runara_form_holds_position(id):
 		return false
 	if not _conditions_allow(task) or not _can_reserve(id, task):
 		return false
@@ -513,7 +608,7 @@ func request_characteristic_routine(id: String, activity: String) -> bool:
 
 func move_resident(id: String, destination: Vector3) -> bool:
 	var actor: Resident = residents.get(id)
-	if not is_instance_valid(actor) or actor.is_talking():
+	if not is_instance_valid(actor) or actor.is_talking() or _runara_form_holds_position(id):
 		return false
 	var spot := _find_landing(destination, actor.target_height, actor)
 	if not spot.is_finite():
@@ -640,7 +735,7 @@ func _dispatch_routes() -> void:
 		var actor: Resident = residents[id]
 		if autonomy_paused and not _manual_routines.has(id):
 			continue
-		if _paused_residents.has(id) or actor.is_talking() or is_routine_running(actor) or not actor.route_goal.is_empty() or _elapsed < float(_departures[id]):
+		if _paused_residents.has(id) or _runara_form_holds_position(id) or actor.is_talking() or is_routine_running(actor) or not actor.route_goal.is_empty() or _elapsed < float(_departures[id]):
 			continue
 		var key := str(_travel_orders.get(id, ""))
 		if key.is_empty():
@@ -746,7 +841,7 @@ func holds_routine_pose(actor: Resident) -> bool:
 	return not current.is_empty() and current.task[6] == "fishing"
 
 func resident_autonomy_disabled(id: String) -> bool:
-	return autonomy_paused or _paused_residents.has(id)
+	return autonomy_paused or _paused_residents.has(id) or _runara_form_holds_position(id)
 
 func _invite_feature_partner(id: String, task: Array) -> void:
 	var pair: Array = Featured.PARTNERS.get(task[0], [])
@@ -1033,6 +1128,8 @@ func _update_exchanges() -> void:
 		var first: Resident = residents.get(candidate.pair[0])
 		var second: Resident = residents.get(candidate.pair[1])
 		if not is_instance_valid(first) or not is_instance_valid(second):
+			continue
+		if _runara_form_holds_position(first.resident_id) or _runara_form_holds_position(second.resident_id):
 			continue
 		if not first.route_goal.is_empty() or not second.route_goal.is_empty() or first.is_talking() or second.is_talking():
 			continue

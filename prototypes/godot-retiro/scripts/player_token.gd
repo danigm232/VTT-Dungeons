@@ -9,6 +9,7 @@ const Structure = preload("res://scripts/retreat_structure.gd")
 const Catalog = preload("res://scripts/character_sprite_catalog.gd")
 const Registry = preload("res://characters/registry.gd")
 const SeatSurface = preload("res://scripts/seated_character_surface.gd")
+const RowboatMotion = preload("res://scripts/rowboat_motion.gd")
 const RestSurface = preload("res://scripts/resting_character_surface.gd")
 const AquaticState = preload("res://scripts/aquatic_state.gd")
 const AquaticEffects = preload("res://scripts/aquatic_vfx.gd")
@@ -29,6 +30,7 @@ const AquaticEffects = preload("res://scripts/aquatic_vfx.gd")
 
 @onready var sprite: Sprite3D = get_node_or_null("Sprite3D") as Sprite3D
 @onready var collision: CollisionShape3D = get_node_or_null("CollisionShape3D") as CollisionShape3D
+@onready var _retreat_boundary := get_node_or_null("../TacticalGridOverlay") as TacticalGridOverlay
 
 signal zone_changed(new_zone: Dictionary)
 signal rest_released(bed_id: String)
@@ -72,6 +74,7 @@ var active_clip_fps: float = 4.0
 var active_clip_loop: bool = true
 var active_clip_flip_h: bool = false
 var active_clip_drawn_motion: bool = false
+var active_clip_grounded_pose: bool = false
 var anim_frame_idx: int = 0
 var anim_timer: float = 0.0
 var action_lock_timer: float = 0.0
@@ -605,9 +608,24 @@ func _set_movement_facing(input_dir: Vector2) -> void:
 	_pose_world_heading = Vector3.ZERO
 
 func _move_character_body(_delta: float) -> void:
+	var before := global_position
+	var walking := (not is_npc and is_instance_valid(_retreat_boundary) and not is_jumping
+		and Vector2(velocity.x, velocity.z).length_squared() > 0.0001)
+	# Record support before sliding. After a blocked step, Godot can report
+	# that the body is airborne until the next floor snap.
+	var was_supported: bool = walking and (is_on_floor() or _retreat_boundary.has_walk_support(before, get_rid(), 0.14))
 	move_and_slide()
+	if not was_supported or Vector2(before.x, before.z).distance_squared_to(Vector2(global_position.x, global_position.z)) < 0.000001:
+		return
+	if _retreat_boundary.has_walk_support(Vector3(global_position.x, before.y, global_position.z), get_rid(), floor_snap_length):
+		return
+	global_position = before
+	velocity = Vector3.ZERO
 
 func _physics_process(delta: float) -> void:
+	if has_meta(RowboatMotion.POSE_META):
+		RowboatMotion.present(self, delta)
+		return
 	var sheet_open := bool(get_meta("character_sheet_open", false))
 	var talking := bool(get_meta("retreat_dialogue_open", false))
 	if (sheet_open or talking or bool(get_meta("inventory_modal_open", false)) or bool(get_meta("player_settings_modal", false))):
@@ -930,6 +948,7 @@ func _resolve_and_apply_clip(state: String, dir: String, reset_idx: bool) -> voi
 	active_clip_loop = bool(clip.get("loop", true))
 	active_clip_flip_h = bool(clip.get("flip_h", false))
 	active_clip_drawn_motion = bool(clip.get("drawn_motion", false)) or (state in ["walk", "run"] and active_clip_frames.size() >= 8)
+	active_clip_grounded_pose = bool(clip.get("grounded_pose", false))
 
 	if (state == "attack_arrow" or state == "attack_throw") and view_dir in ["w", "nw", "sw"]:
 		active_clip_flip_h = true
@@ -951,6 +970,8 @@ func _pick_clip_from_profile(state: String, dir: String) -> Dictionary:
 	var modular_visual=get_node_or_null("CharacterVisual")
 	if modular_visual: state=modular_visual.animation_for(state)
 	var authored: Dictionary = char_profile.get("dir_states", {}).get(state, {})
+	if state == "row":
+		return Registry.load_rowing_clip(authored.get(dir, {}))
 	if authored.has(dir): return authored[dir]
 	if state == "dive":
 		return _pick_clip_from_profile("swim", dir)
@@ -1280,7 +1301,7 @@ func _apply_procedural_motion(delta: float, input_dir: Vector2, state: String) -
 	# Authored poses already contain limb movement and posture. Preserve their
 	# proportions instead of bending/flattening the entire drawing a second time,
 	# except for procedural rest states (prone/sit/crawl/defeated) that use idle frames.
-	if active_clip_drawn_motion and not (state in ["prone", "crawl", "defeated", "sit"]):
+	if active_clip_drawn_motion and (active_clip_grounded_pose or not (state in ["prone", "crawl", "defeated", "sit"])):
 		rot_z = 0.0
 		sx = 1.0
 		sy = 1.0
@@ -1428,7 +1449,7 @@ func _update_rest_surface(state: String) -> void:
 
 func _update_seat_surface(state: String) -> void:
 	var view := camera if camera else (get_viewport().get_camera_3d() if get_viewport() else null)
-	if state != "sit_on_prop" or not view or active_clip_frames.is_empty():
+	if state != "sit_on_prop" or has_meta(RowboatMotion.POSE_META) or not view or active_clip_frames.is_empty():
 		_clear_seat_surface()
 		return
 	var frame: Dictionary = active_clip_frames[clampi(anim_frame_idx, 0, active_clip_frames.size() - 1)]

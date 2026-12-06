@@ -1,0 +1,2210 @@
+[
+  {
+    "id": "sw-mike-row-sw",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-sw.png",
+    "original": "output/rowboat-sprites-20261202/originals/mike-row-sw.png",
+    "originalSHA256": "43bedb937ad779e754ddc2751ac0760ace1ba6867e2293eee8418f6d80fa9bb3",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1fIgVRw41UIXtddt1lCehTomk62hgyQJn/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        94,
+        32,
+        300,
+        290
+      ],
+      [
+        98,
+        32,
+        297,
+        291
+      ],
+      [
+        103,
+        31,
+        297,
+        291
+      ],
+      [
+        102,
+        31,
+        297,
+        291
+      ],
+      [
+        106,
+        32,
+        301,
+        290
+      ],
+      [
+        103,
+        32,
+        298,
+        290
+      ],
+      [
+        105,
+        32,
+        300,
+        290
+      ],
+      [
+        96,
+        32,
+        301,
+        290
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/01.webp",
+        "sha256": "68af5bd5335ccacb2c3698c22edabd45e39e645701102f74f4a665738f442199"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/02.webp",
+        "sha256": "b49559a27a6d75b9c0a0dbe2e6acd85601d01d0631191a42a81bcd019c993c67"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/03.webp",
+        "sha256": "f2cb6a308b6224dd25f30239bf63e73958e334f8d44f3ff9ff4539a8a9b34cd4"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/04.webp",
+        "sha256": "c166ab72d936e7a8d3d8306dba395e2174ccc7905d3c021bc8354b435138dd4b"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/05.webp",
+        "sha256": "0e4aa8eeaf94be77ef6fc7f3310463904315ff0547593a5890027581cadea4ea"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/06.webp",
+        "sha256": "d1894be688801494658fbb0b812105929b3ae56d0d3c139b0a7eb7f3fb0e6d28"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/07.webp",
+        "sha256": "3712bbbf3a1fae8671b978167a00b4b588690f716c63b6cd155ea8ce2d2444fe"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/08.webp",
+        "sha256": "9282517ce94665709e75cd236bcaf8a5ff25983ab0ae9ba4d05f950c8d625847"
+      }
+    ]
+  },
+  {
+    "id": "sw-mike-row-s",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-s.png",
+    "original": "output/rowboat-sprites-20261202/originals/mike-row-s.png",
+    "originalSHA256": "e7e0dc39e2f3edc0974800b354f3570a9a76f6a7c810d9afe4a4b041b6ee5806",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1TkldaNZJtUX9_8QtQhqWRBMeZzcIfKoI/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        128,
+        39,
+        287,
+        295
+      ],
+      [
+        129,
+        39,
+        288,
+        295
+      ],
+      [
+        129,
+        39,
+        287,
+        295
+      ],
+      [
+        129,
+        39,
+        288,
+        295
+      ],
+      [
+        129,
+        40,
+        287,
+        296
+      ],
+      [
+        129,
+        40,
+        288,
+        296
+      ],
+      [
+        128,
+        40,
+        287,
+        296
+      ],
+      [
+        129,
+        40,
+        288,
+        296
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/01.webp",
+        "sha256": "4ed45c44d77ab03e2e6a98d3300e31cf72b9ca4c0c3b7af4f4ecf296202f00c1"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/02.webp",
+        "sha256": "72785e005232b0fcb267b3c4b2fdf6d85ebd376fa044070b8f5f09e35dabd3c1"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/03.webp",
+        "sha256": "699036bcace7b6c667580dbdf6f2e1d1d742b0f1f285d2c56a6a39c7b0500f65"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/04.webp",
+        "sha256": "ae774bd9462c52cf21da163ca8db7320cb4481e26a961dbf6514e87472dd0659"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/05.webp",
+        "sha256": "31be47d9a0d67e156ac6771b5b51d9073fa7534b1e66b703d6496a9e4d836f1f"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/06.webp",
+        "sha256": "9b353d0d2ddb287585e534848b42357d4d865dbdc00ee48f7ab2db718c233052"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/07.webp",
+        "sha256": "7eb0ee28c8f0af9b9708185bd48a91f6074298927c0eff1277db74c79f5fa9ed"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/08.webp",
+        "sha256": "35d11a4cf5a56672e4d6ea4fd5d6254a3c9acf7d06e2a9fc207d5f3d1e8e0ea3"
+      }
+    ]
+  },
+  {
+    "id": "sw-mike-row-se",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-se.png",
+    "original": "output/rowboat-sprites-20261202/originals/mike-row-se.png",
+    "originalSHA256": "796c3d8207e6a2a477ae7fabfe8c724aa99da7f5ff20ebd305a948e5799bf26f",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/14VZAd3e-ZtTRqMT4bN7lRKNtYUXc4gVg/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        131,
+        39,
+        315,
+        295
+      ],
+      [
+        133,
+        39,
+        307,
+        295
+      ],
+      [
+        136,
+        39,
+        310,
+        295
+      ],
+      [
+        138,
+        39,
+        310,
+        295
+      ],
+      [
+        137,
+        39,
+        309,
+        294
+      ],
+      [
+        134,
+        39,
+        307,
+        294
+      ],
+      [
+        133,
+        39,
+        313,
+        294
+      ],
+      [
+        134,
+        39,
+        324,
+        294
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/01.webp",
+        "sha256": "3a0ecdaefe608545ceb815ab35af7fd297d6e1deb2e52f251a8c5068a44d5a52"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/02.webp",
+        "sha256": "c7b26d037cd0a1d7a1998ba995c0e7396232098fa5af723b6e70ede45b033bb8"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/03.webp",
+        "sha256": "fa71189f855ed9fde8fad671f50e56092eefc805d0ef4f96f0f78056eff2e273"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/04.webp",
+        "sha256": "f8dfb304de4d7e1f577d95cb2d1ba2f12bc10616e775295c5bd6cc001e0d88d2"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/05.webp",
+        "sha256": "985bc3c453bc8d9acfc376e565a1a55018bf8bc6a7a6ce002dc9d85bbaa8e27e"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/06.webp",
+        "sha256": "4d31f665d33b27d7fab279c0f4786df138db4333d9348c21e861c148fcd5bfd7"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/07.webp",
+        "sha256": "e9a130f9e7f1c254031c1015626b34decccb91859fc575c79f960ee2b546d0a1"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/08.webp",
+        "sha256": "f5049acc79b04942a7df9e898996106ac59d23a08985b24ceef8d1bbbfd5fd19"
+      }
+    ]
+  },
+  {
+    "id": "sw-mike-row-e",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-e.png",
+    "original": "output/rowboat-sprites-20261202/originals/mike-row-e.png",
+    "originalSHA256": "41e65a78a6c5555eb9b73d8918fe8c2ca53865049c0aaf67a2f4ef595c1132e8",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1Ac4y6toNE7MDZp3Masa13IyZ4_1hiENH/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        152,
+        31,
+        348,
+        282
+      ],
+      [
+        151,
+        31,
+        332,
+        281
+      ],
+      [
+        151,
+        31,
+        328,
+        282
+      ],
+      [
+        152,
+        31,
+        329,
+        281
+      ],
+      [
+        152,
+        31,
+        328,
+        281
+      ],
+      [
+        153,
+        31,
+        330,
+        282
+      ],
+      [
+        151,
+        31,
+        333,
+        281
+      ],
+      [
+        152,
+        31,
+        346,
+        282
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/01.webp",
+        "sha256": "8ad07902679d31a3f2081b0c889f6146cace007944c8828e36d597f1c7cbc577"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/02.webp",
+        "sha256": "cd002a6dad08915ba13550e47b122f7ab4facfeeab3bd0169103bd9458531df7"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/03.webp",
+        "sha256": "ad4602b2fe367f685532e3d25d318bf550d1a990324e480a0339d402e4c03d52"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/04.webp",
+        "sha256": "6d7f66e42baa80c0671a832be6d1c07cd06a697f684677768ac53ec22c218b90"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/05.webp",
+        "sha256": "20a1dded0b633686e130c47d3c2314c91b2f5d913c3d21742f6efdc115c1c1a7"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/06.webp",
+        "sha256": "727cbc58610835a304e932f241e56e80b419b356eadcb770058d842c57826799"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/07.webp",
+        "sha256": "bd803d88ade82239e16947d7e8736c122bb64bad4ed0ba95c9a906c1e8c9ea5f"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/08.webp",
+        "sha256": "e5573e4445f7c1ed3eb90a35d739b3b8a2b863bb881ab17bb44800886ddba5e5"
+      }
+    ]
+  },
+  {
+    "id": "sw-mike-row-ne",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-ne.png",
+    "original": "output/rowboat-sprites-20261202/originals/mike-row-ne.png",
+    "originalSHA256": "e231d07f089b1938dd7308dc837b6f44c5a6fe75eb09e419b8b72a05a2baed49",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1sbpoJrdSAm9q5x2w02xR5_w2hY3hGPxN/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        157,
+        30,
+        372,
+        280
+      ],
+      [
+        155,
+        30,
+        359,
+        280
+      ],
+      [
+        156,
+        30,
+        359,
+        280
+      ],
+      [
+        156,
+        30,
+        359,
+        280
+      ],
+      [
+        158,
+        30,
+        357,
+        280
+      ],
+      [
+        157,
+        30,
+        356,
+        280
+      ],
+      [
+        157,
+        30,
+        360,
+        280
+      ],
+      [
+        155,
+        30,
+        380,
+        280
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/01.webp",
+        "sha256": "f525136c9cc1a1d2e4f5951f5b3b9cd830f3da16819b953dbe9023d42622df8f"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/02.webp",
+        "sha256": "863cafc7fc3f008c8ddb8f816c4fd5898aa2a284ccd2e3557f6b06c96e083f53"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/03.webp",
+        "sha256": "c35f2db4786b26171b432d5a60aa36a1b2bd0f37596848ef44baae8852669d39"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/04.webp",
+        "sha256": "b949668552fd381e244b8f37954c08c8efeda47b5940a80f28165be10096febe"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/05.webp",
+        "sha256": "b2b8be5a5aa533e6af310f6a44030f4934a8cc8f0dd9f64a20ba30baad9354fe"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/06.webp",
+        "sha256": "6e8357cecd4061f0705f0b3a050f86c37c904245d3fed59a718f73892ad53e7f"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/07.webp",
+        "sha256": "f96082410871155854cb33e7b2857bdbb59307194888899a701608eec74e14fc"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/08.webp",
+        "sha256": "18b5ccb2211f2408fd284f830f15b51cb16fcfaea0283d3b18aa29e6babb6c84"
+      }
+    ]
+  },
+  {
+    "id": "sw-mike-row-n",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-n.png",
+    "original": "output/rowboat-sprites-20261202/originals/mike-row-n.png",
+    "originalSHA256": "5abfc74f5bb77112624977a302db2853a04cb55b306df0a258b4a6e7f4064bb1",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1hOZBuaoOJYg23y5FG1fjZnS_ex9hNzYe/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        128,
+        36,
+        292,
+        290
+      ],
+      [
+        129,
+        36,
+        291,
+        290
+      ],
+      [
+        130,
+        39,
+        292,
+        290
+      ],
+      [
+        129,
+        40,
+        291,
+        290
+      ],
+      [
+        130,
+        41,
+        292,
+        290
+      ],
+      [
+        129,
+        37,
+        291,
+        290
+      ],
+      [
+        129,
+        37,
+        291,
+        290
+      ],
+      [
+        127,
+        37,
+        292,
+        290
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/01.webp",
+        "sha256": "db52b34b28122c165b297665635e2be8ec9790ec5fb9f061fb6e31a6f6456f81"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/02.webp",
+        "sha256": "2c99a2681c44718c921a592a432b1a4838cf71a3388227fd17a7c57b134d376e"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/03.webp",
+        "sha256": "63873c85853431f0b24b93edeab6c48bc64d65690dba6114675f7dfa4c292468"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/04.webp",
+        "sha256": "a3fd72e679984f0cbe223e4831f0dc91a8c4fefbb059ef490e6d5f5b220da7ad"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/05.webp",
+        "sha256": "97c1ecb9273444bedcfa17c05fa5c9a05d033bc92170dc30878661bd126ef3ea"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/06.webp",
+        "sha256": "b7484977b16257d607ef6e65ed5e80b23fb3a5087ea82e04a16b44c7f444f129"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/07.webp",
+        "sha256": "df49873f83ef4ab15ecccddcbf7d57601d0743e9a1ef969d2cad9c7426c3a5c7"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/08.webp",
+        "sha256": "107c49105c2d52ac466f3ddaee5932ebae999abe8392395c435b087672f32c99"
+      }
+    ]
+  },
+  {
+    "id": "sw-mike-row-nw",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-nw.png",
+    "original": "output/rowboat-sprites-20261202/derived-sheets/mike-nw.png",
+    "originalSHA256": "95398a3f483bea16c62281c17d40b77f880dd166e6d2f21518fb6866465ba798",
+    "provenance": "Corrección ImageGen con Mike sentado NW y lámina NE. Original NW recibido: https://drive.google.com/file/d/1N7xEViOBIzqO2KHCtRBRDXwZxVrCipyv/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        49,
+        35,
+        250,
+        287
+      ],
+      [
+        48,
+        35,
+        249,
+        287
+      ],
+      [
+        49,
+        35,
+        251,
+        287
+      ],
+      [
+        48,
+        35,
+        249,
+        287
+      ],
+      [
+        49,
+        34,
+        250,
+        287
+      ],
+      [
+        48,
+        35,
+        249,
+        288
+      ],
+      [
+        49,
+        34,
+        250,
+        288
+      ],
+      [
+        44,
+        35,
+        249,
+        288
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/01.webp",
+        "sha256": "b63d4c764b9069ac5d761486794cbdf4d557fda6d7b7a9a7f710f221b6495977"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/02.webp",
+        "sha256": "f4a7dc33e1323fb8796b8801d839ecc8efd1e8186ea51c8bd4a3d1e964fc52c7"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/03.webp",
+        "sha256": "a5462c7c711de1c829ea0800f9593e97a44095db3089e550df0b71ad3d0fc4f2"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/04.webp",
+        "sha256": "d6461ea1653c9f7a84871ab4bfc5027b05c804bb5839d90ea9b2c71b333bc761"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/05.webp",
+        "sha256": "506bfe1ac49c5937667553a0d2a1f61649f1480149327c30d1319491c8f5796b"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/06.webp",
+        "sha256": "194ee1f5bb3fd7e71a25ad20408c59588f4bc3ea076a87d0dd85ff9f916bac66"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/07.webp",
+        "sha256": "a49cb889fc7598d1e5e6651a0aa334b92546a56246e53aaec7df5b0f2bcf70e6"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/08.webp",
+        "sha256": "b86ead7b1f417eb82186187bd0c6651c0377d8cf3a6128b7971f14f0260e7e3d"
+      }
+    ]
+  },
+  {
+    "id": "sw-mike-row-w",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-w.png",
+    "original": "output/rowboat-sprites-20261202/originals/mike-row-w.png",
+    "originalSHA256": "543934209b903c1551be938c1f27ea1ce4d12dcbb1d7b93ff4ef993b19c8bd54",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1EPYuKA5ZlRhzIJ1CDOzZcRosSzJZeVbI/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        56,
+        31,
+        261,
+        284
+      ],
+      [
+        63,
+        31,
+        262,
+        284
+      ],
+      [
+        81,
+        30,
+        259,
+        284
+      ],
+      [
+        83,
+        31,
+        257,
+        284
+      ],
+      [
+        84,
+        31,
+        256,
+        284
+      ],
+      [
+        80,
+        31,
+        260,
+        284
+      ],
+      [
+        65,
+        32,
+        260,
+        284
+      ],
+      [
+        58,
+        31,
+        263,
+        284
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/01.webp",
+        "sha256": "26c3faf8f9c457c6017c1694ae1daeb0dacf5985ba428f3f903876b53154f91d"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/02.webp",
+        "sha256": "888edeafd27151c6ed989c4ca9b1eae646272cff59fa11efc6f9523406655d3e"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/03.webp",
+        "sha256": "e85a6275c8b7b5b6e9dc1bdcc2ad504ae5c6db707281468c9fcdce544833619f"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/04.webp",
+        "sha256": "d7a05f90a41dacc5359384772d74ba073eac84202db3853c47528c6ebb883313"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/05.webp",
+        "sha256": "1f7ca085e3c06ce65cfa1f17a27021c6e2f4795a4e83ccaa884997c2261d3910"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/06.webp",
+        "sha256": "95dd66db681b12637095aed0b5a90346d25a06dd1c34c5a7a2f12403b1383681"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/07.webp",
+        "sha256": "946a7eaa3f4da3e7b15365ef430987c1da97721428396f2d5e40308e565cb8a0"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/08.webp",
+        "sha256": "5fdead228ce14763af8ee65b1e4fc903950ff8fd6405f59cc997c3a809aeeab3"
+      }
+    ]
+  },
+  {
+    "id": "sw-maria-row-w",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-w.png",
+    "original": "output/rowboat-sprites-20261202/originals/trinity-row-w.webp",
+    "originalSHA256": "aac75341d7f2480f99135e827201d3cb9e3739247945747f2efa31cf90c06a5e",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1ed8sGi6q5XAgKiIyE1VM95jSTKaR-dQ3/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        77,
+        16,
+        266,
+        263
+      ],
+      [
+        90,
+        16,
+        265,
+        262
+      ],
+      [
+        112,
+        16,
+        264,
+        262
+      ],
+      [
+        112,
+        16,
+        259,
+        262
+      ],
+      [
+        112,
+        15,
+        260,
+        262
+      ],
+      [
+        105,
+        14,
+        262,
+        262
+      ],
+      [
+        82,
+        16,
+        265,
+        262
+      ],
+      [
+        79,
+        17,
+        264,
+        262
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/01.webp",
+        "sha256": "23d6088dbcc6026c7955b78b060be2e1c6ba78463bcc9d6e5b0cc1f58e22c818"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/02.webp",
+        "sha256": "38a31124b7cc7b4f6a3a0b097f410ce3d86b5ca5b727d6d92d44a02079067254"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/03.webp",
+        "sha256": "ddd28c13947617745c24e8fdbee274b05f28d5f13b17fbdbe2b03e72fe28e98b"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/04.webp",
+        "sha256": "b0fe45477823ccf476d182ced1ad9bb0f0611be17944c53e397455f8e44b53af"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/05.webp",
+        "sha256": "7b21c432a00ce2a91c31a1f2ac05eedb68e016a310bcadb1cbdcd295ff2a7392"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/06.webp",
+        "sha256": "c161e874910d4a9aa918050adfd13514b6348c7fad0a3fbe63e58a1aa257a4e0"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/07.webp",
+        "sha256": "763b3e71b0acc15d94cd6b978fbdb3c607729fc4270d67d7263d452509ee432a"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/08.webp",
+        "sha256": "617a93347ae2fcdbc6c89990b68c22d82846db56979069dc7eab6723b25632ff"
+      }
+    ]
+  },
+  {
+    "id": "sw-maria-row-sw",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-sw.png",
+    "original": "output/rowboat-sprites-20261202/originals/trinity-row-sw.png",
+    "originalSHA256": "82f0a29a880d3be09cce211e404700d9efe7e7eaf62b873f70ba831d723a8884",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1_ryowBZ3bkiBgHrxur0e6zk6_iMPWeW-/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        112,
+        31,
+        301,
+        279
+      ],
+      [
+        123,
+        32,
+        300,
+        280
+      ],
+      [
+        146,
+        32,
+        295,
+        280
+      ],
+      [
+        148,
+        32,
+        294,
+        280
+      ],
+      [
+        147,
+        31,
+        295,
+        280
+      ],
+      [
+        143,
+        31,
+        302,
+        280
+      ],
+      [
+        115,
+        32,
+        303,
+        280
+      ],
+      [
+        110,
+        32,
+        304,
+        280
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/01.webp",
+        "sha256": "ba86bf589da31b23da594b52e8a81f5011eee46a3810ed74e51741f83d556027"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/02.webp",
+        "sha256": "111dde7ccfbe838a3e0b3787687b189b4e6c7019171669b6fb837ad09ba9c95c"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/03.webp",
+        "sha256": "93eba45ece8ff514673b84fd1032c45888050ed1adafad904daac5728935b433"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/04.webp",
+        "sha256": "267a842e978936d3d71719c831e390d18b34ea7e8bdf9d82c2209190fc537543"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/05.webp",
+        "sha256": "35766c317a14f5e2fff454981933b26ce5da9c3d40fc7cda51ce6c4202112f9f"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/06.webp",
+        "sha256": "4e4782d4b8c45e06078c8b1e25b26b28cf9c782908ebb9f095eb6816755c6906"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/07.webp",
+        "sha256": "c8f72f08ae7ce2ff798e5f805367d066a495b886ab9f4f624fadfc8d54abda76"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/08.webp",
+        "sha256": "20f6ec117fa11361dc134b45de0878e2d25dfeb2bf95fd419c7a7c11d23a3f6f"
+      }
+    ]
+  },
+  {
+    "id": "sw-maria-row-s",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-s.png",
+    "original": "output/rowboat-sprites-20261202/originals/trinity-row-s.png",
+    "originalSHA256": "31829431268664895e099e80717a5e729009838b9db3b54867038bbf6d396300",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1xtXChKJFcNTKFdZ1DUyW3Zs4rw1AU1sU/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        147,
+        37,
+        267,
+        284
+      ],
+      [
+        149,
+        38,
+        267,
+        284
+      ],
+      [
+        145,
+        39,
+        271,
+        284
+      ],
+      [
+        145,
+        40,
+        272,
+        284
+      ],
+      [
+        149,
+        39,
+        269,
+        284
+      ],
+      [
+        146,
+        39,
+        271,
+        284
+      ],
+      [
+        149,
+        39,
+        268,
+        284
+      ],
+      [
+        148,
+        38,
+        266,
+        284
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/01.webp",
+        "sha256": "392828fd9be0d35877e1b4c007eeaf4eec14e94f73180b25ed0ae80ca8561c9b"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/02.webp",
+        "sha256": "2bb8eccf3892a18839e2d0bf7b5b075f650104332d98555f7071215426088a21"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/03.webp",
+        "sha256": "4a89897fd10a76425a2340c5b6be89480a90c6015e4d22a0b96cdcd988454c61"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/04.webp",
+        "sha256": "a8787d07a266287022b5ae0174555095550d978ae88d84245a9aaf2175a5d3fb"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/05.webp",
+        "sha256": "363afe7bfcb824802580d4630dd2bfcba6b7717fa8e05cde54ccf76ad6a75697"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/06.webp",
+        "sha256": "f03623b9daed46536e04304f25c8ef6687b6100eeecf4a44c734bedbb61e4383"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/07.webp",
+        "sha256": "4ff329cd7a44058588fef0d286e6ada7e27d005341b1dad2c8d43479a66f93a7"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/08.webp",
+        "sha256": "f6f95b1aabd878e1984597e6fea2421d32021bce97a45f08c27a9b8c5adc89d3"
+      }
+    ]
+  },
+  {
+    "id": "sw-maria-row-se",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-sw.png",
+    "original": "output/rowboat-sprites-20261202/originals/trinity-row-se.png",
+    "originalSHA256": "b6f6ca4b023366f18fa0aaefa94a5f32037817e22f374487f39f1599496601e8",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1I2lefWZeUcpEcIYNZi2Uhb5pfiaQDttR/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        88,
+        31,
+        272,
+        280
+      ],
+      [
+        86,
+        31,
+        258,
+        280
+      ],
+      [
+        86,
+        31,
+        245,
+        280
+      ],
+      [
+        80,
+        31,
+        245,
+        280
+      ],
+      [
+        73,
+        31,
+        244,
+        280
+      ],
+      [
+        88,
+        31,
+        245,
+        280
+      ],
+      [
+        86,
+        32,
+        265,
+        280
+      ],
+      [
+        85,
+        32,
+        277,
+        280
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/01.webp",
+        "sha256": "707f086de40596153926dbe0463e050dfb7679a9cc57057fa42753da3f45a843"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/02.webp",
+        "sha256": "7901555ecf1e79de00a56c152fc7478753a845f01f10438f887b1cc0956ae598"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/03.webp",
+        "sha256": "4d6f7c7842ede84624d74ff1b84b44111ef19a4234823b8642f4b4b0c7cedbec"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/04.webp",
+        "sha256": "9389d9ada5d56fed1798c99447a188388805515a5a748ca49f8fcbdd541bbed3"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/05.webp",
+        "sha256": "cabfeeccab2a0e1b8f4e29dbe28cb7809898884f47730e0eed7c49fb4c4b719d"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/06.webp",
+        "sha256": "954f6c44ff64974ff763cea072c5d8db98ede9cb98361984ca11a2a55b07257f"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/07.webp",
+        "sha256": "423ad0a34bcaf3a13e7bd718f824ddc1e9e45fd8cded5a52445a67ce87e188d0"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/08.webp",
+        "sha256": "f49f17ada6de2969bc078db5dbda409addd7820247215bda03e4b34f6d1247f2"
+      }
+    ]
+  },
+  {
+    "id": "sw-maria-row-e",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-e.png",
+    "original": "output/rowboat-sprites-20261202/originals/trinity-row-e.png",
+    "originalSHA256": "9818ce6209cc56b3d5179e5739785090b1f3fd4f2b6ea46257007352216bb32f",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1T0BebQIpZbt_gTOiYOW7MseiBRlrvOXh/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        152,
+        14,
+        340,
+        260
+      ],
+      [
+        152,
+        14,
+        318,
+        260
+      ],
+      [
+        150,
+        15,
+        304,
+        260
+      ],
+      [
+        148,
+        15,
+        304,
+        260
+      ],
+      [
+        149,
+        15,
+        304,
+        259
+      ],
+      [
+        149,
+        15,
+        304,
+        259
+      ],
+      [
+        151,
+        15,
+        324,
+        259
+      ],
+      [
+        148,
+        16,
+        331,
+        260
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/01.webp",
+        "sha256": "e95bcfc73b40fec434b59dbff265ee5ced0cacdd7682ac95d3bed4c5c90da736"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/02.webp",
+        "sha256": "8ff9bf5f08c3d0617bdd1f55e88723cf375a6f11d3675ee75fc51c933801ace2"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/03.webp",
+        "sha256": "0f1da1ca42077ef724e0082f32bf59d74090cd503933af8b3d0ce2e187d20c97"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/04.webp",
+        "sha256": "328b678686ce3eb00958c2efc84f3a633517825f69739be496c66641c8cb619c"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/05.webp",
+        "sha256": "2abfb2e3d1dd473ad300cce63cfd0c3da1e552a209807f06688bf8152b205c4f"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/06.webp",
+        "sha256": "de2bae75920185ad115171828d0847de2b407434ea2f80378f61fc2a51afca52"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/07.webp",
+        "sha256": "0901f43fbfb81dcab8165c4368fd21730e1712472d61834de804cf19f1d758ef"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/08.webp",
+        "sha256": "32460b9f7f486a525a22ce0fd2b408a6d866aa7ca6652ae13d0666b545332fe1"
+      }
+    ]
+  },
+  {
+    "id": "sw-maria-row-ne",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-ne.png",
+    "original": "output/rowboat-sprites-20261202/originals/trinity-row-ne.png",
+    "originalSHA256": "3d6e19d6e468ddaa1a743450c43bc89a9212509d0ad104c6fffff17d83a341cf",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1y4QDJQU8bNKE26esRT_kJDjEg8BSrvob/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        145,
+        18,
+        338,
+        257
+      ],
+      [
+        145,
+        18,
+        327,
+        257
+      ],
+      [
+        147,
+        18,
+        314,
+        257
+      ],
+      [
+        151,
+        18,
+        309,
+        258
+      ],
+      [
+        152,
+        18,
+        308,
+        258
+      ],
+      [
+        150,
+        17,
+        309,
+        257
+      ],
+      [
+        146,
+        18,
+        324,
+        258
+      ],
+      [
+        144,
+        18,
+        332,
+        258
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/01.webp",
+        "sha256": "dac81523214e05c76bd826e00898a65de1015a9a67202fab32c178a5a0e2fc71"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/02.webp",
+        "sha256": "b271cbd9e5134652f24977f7a9368db7fe0bd37859ce5f80f1b923f56057a594"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/03.webp",
+        "sha256": "412be0f06447cf63f775d6f829abed805ddd892e6e6caa09c663a4fbc0c42058"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/04.webp",
+        "sha256": "62edec5f555e0672f2fe9fa836c0d2c47cd1cb4f8f2a9fe24b644268fef73f97"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/05.webp",
+        "sha256": "132f697f2bdf6ef679206f4acf19bfd2c3e3bd9eabdc44099fb9e906d64783e5"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/06.webp",
+        "sha256": "48f600f618bcbe3128186e42300d094c439b8f80cf8d50a98b78c571af6e6317"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/07.webp",
+        "sha256": "e29d3c1f3de72d88a7019dc417b4991ce9d6146888b9403ce83e8794ebff1bda"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/08.webp",
+        "sha256": "312baf3dbe0e50bb87d175024c17f3768fd4fe1d2f0464687ff7ef8b0452af4c"
+      }
+    ]
+  },
+  {
+    "id": "sw-maria-row-n",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-n.png",
+    "original": "output/rowboat-sprites-20261202/originals/trinity-row-n.png",
+    "originalSHA256": "eddbbd91383458751fc308914d020292da2b803936edb62c312d18b675aebb80",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1aIXJxBIgeXslQy2El2w4LPa2LoBgFYVA/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        140,
+        24,
+        275,
+        261
+      ],
+      [
+        141,
+        26,
+        277,
+        262
+      ],
+      [
+        144,
+        27,
+        275,
+        261
+      ],
+      [
+        143,
+        26,
+        275,
+        261
+      ],
+      [
+        150,
+        26,
+        268,
+        261
+      ],
+      [
+        145,
+        26,
+        276,
+        261
+      ],
+      [
+        144,
+        24,
+        277,
+        261
+      ],
+      [
+        144,
+        25,
+        275,
+        261
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/01.webp",
+        "sha256": "5294517c0c389f7eaa7748565575a7be33342ec355fb9d800d084a4d1bcd34ae"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/02.webp",
+        "sha256": "ccbdf844b7f684c03ecea6bc6fe01438a3381a9786d0e9d424055bf42acf42a9"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/03.webp",
+        "sha256": "4c748dc111ed8d92ce8f3c951361de3eff60db34d43108445f5b48f206b00dc1"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/04.webp",
+        "sha256": "60e55ef4342fef9a633edce7a49ea46c564325c57e70a604eaa8ca8639272bd8"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/05.webp",
+        "sha256": "d13e54fe025ef5364f5d008ddd322d3978db3900d447f41ed79c2ea816ca4fdf"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/06.webp",
+        "sha256": "832c6a2f54816ac639d1ade51d63b313415073638942a0c88651246fdd05ad2f"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/07.webp",
+        "sha256": "1fa6148c5d9332bc44142e558c455a9fa9b6c8ce6f02cd1b9df4c52090f42ce4"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/08.webp",
+        "sha256": "67d60fe89e446e69f953e5b03359f0b0d3983ad6d85b2ebb03256b35e1f55db6"
+      }
+    ]
+  },
+  {
+    "id": "sw-maria-row-nw",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-nw.png",
+    "original": "output/rowboat-sprites-20261202/originals/trinity-row-nw.png",
+    "originalSHA256": "fd7336c58f3d1db57e7322de5f03c939baab4b5ba9b3735e0585712c7ca9c266",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1yzVRJsSfVKZP0Q-kC_-gwhZWmvW2Ykbj/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        89,
+        18,
+        286,
+        258
+      ],
+      [
+        97,
+        18,
+        284,
+        258
+      ],
+      [
+        118,
+        18,
+        283,
+        258
+      ],
+      [
+        118,
+        18,
+        277,
+        258
+      ],
+      [
+        118,
+        19,
+        276,
+        258
+      ],
+      [
+        117,
+        19,
+        282,
+        258
+      ],
+      [
+        94,
+        19,
+        284,
+        258
+      ],
+      [
+        85,
+        19,
+        286,
+        258
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/01.webp",
+        "sha256": "75afc20791ac5f37bc1cdd206bd4b31ba4877f178e687e8b3d13ae560cc93898"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/02.webp",
+        "sha256": "f60d1a587aa50e85c51c573a8eb41bb2fb318fb2999df9b712e6439a070e3600"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/03.webp",
+        "sha256": "3b3972b19cba98c26a15b7d25e7b78769794d18887c5b9e15995b73c6a708847"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/04.webp",
+        "sha256": "de1439f156bbe1be31a15cce646c8b9155b9f96b133d4eba721bd19fcc5f4662"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/05.webp",
+        "sha256": "b79449f448464a888fb2c68cac7fc47c32c05465038afc225675b5c05bc50d18"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/06.webp",
+        "sha256": "6c23e43dd432a2e39bfe7d7b0b3c9a577479eca4d8c4d8eb8ce3c2e7c380efca"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/07.webp",
+        "sha256": "89daf7e99e4e218d5db291b1ffc369153d1fc6c4bedb7a065eba17c5f4ea0e82"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/08.webp",
+        "sha256": "c3c64813543941c9640014abe35e5fc7fe466b1d3bc73222e7ca4bf16994ac1f"
+      }
+    ]
+  },
+  {
+    "id": "sw-mia-row-w",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-w.png",
+    "original": "output/rowboat-sprites-20261202/derived-sheets/mia-w.png",
+    "originalSHA256": "14e8a26f9befe5fab5952bb2e2500100ac1e79cbb8567394f16f08fc9b5ea97a",
+    "provenance": "Lámina lateral adjunta por el usuario",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        49,
+        9,
+        246,
+        264
+      ],
+      [
+        65,
+        9,
+        246,
+        264
+      ],
+      [
+        74,
+        9,
+        247,
+        264
+      ],
+      [
+        75,
+        10,
+        258,
+        264
+      ],
+      [
+        74,
+        11,
+        260,
+        264
+      ],
+      [
+        75,
+        12,
+        255,
+        264
+      ],
+      [
+        54,
+        12,
+        252,
+        264
+      ],
+      [
+        41,
+        13,
+        249,
+        264
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/01.webp",
+        "sha256": "bb4c64e3b13cc207ba4c15eb2af8e8f7e23664e2b53d8b02499dda9e20c3e0bb"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/02.webp",
+        "sha256": "1d61174db96264b285c1acb4ddee5b326567734870477e31455a295e83aad03c"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/03.webp",
+        "sha256": "255bd67a6dff3c69e490076433c5c4c616644a374bb7ec318c1dbf3b3acffc67"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/04.webp",
+        "sha256": "a0049daafa19003aa876ee2c65fec6ec198e9ef1dac27cfca527875b30b3db88"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/05.webp",
+        "sha256": "ccd177b2fc80111a726bbfc78127cc8e3ed6dc0833ced332aca881925d8432b5"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/06.webp",
+        "sha256": "399692093fa367e1c37d55c0bd3ecb64dd6f56ab37130ee4317a985f55c112a3"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/07.webp",
+        "sha256": "3020813c2a9e06ca0783eae19517e452061eaefac1879e4f4ce82bbaa0c1c844"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/08.webp",
+        "sha256": "af3d01b367f6e67a0b4f26e03a42d8c276650260ca296bf06e136304bd22ba7b"
+      }
+    ]
+  },
+  {
+    "id": "sw-mia-row-nw",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-nw.png",
+    "original": "output/rowboat-sprites-20261202/derived-sheets/mia-nw.png",
+    "originalSHA256": "cac6a1061da84e86685c54e232daa1bc9425aea60f1ee4ed7cf25e4b08477b76",
+    "provenance": "ImageGen con la pose oficial y la lámina de remo aportada",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        48,
+        9,
+        244,
+        258
+      ],
+      [
+        65,
+        9,
+        245,
+        258
+      ],
+      [
+        71,
+        8,
+        244,
+        258
+      ],
+      [
+        72,
+        9,
+        248,
+        258
+      ],
+      [
+        72,
+        10,
+        244,
+        259
+      ],
+      [
+        62,
+        9,
+        242,
+        259
+      ],
+      [
+        51,
+        10,
+        242,
+        259
+      ],
+      [
+        49,
+        11,
+        243,
+        259
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/01.webp",
+        "sha256": "39499afbf5fb880348679efad3b857eb85001688b61f47fe6c130193d37c28c7"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/02.webp",
+        "sha256": "cfd6cecd252bf0c3cafd67bc3321707afa9a023ef134bf5c333c8af1ace4c375"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/03.webp",
+        "sha256": "0b3b78728f38e36a6cc7d8076ab3f1db448fc978445023c85b023f3b7e2feecd"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/04.webp",
+        "sha256": "a70213cf1e060ff99e3fd6c4ab7d29f44d6106edaa752f9acd98d941b99b6b10"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/05.webp",
+        "sha256": "b14d9f75cfb1477980b6f65874cef0549b1cd951a5c0084821f1eb3ed03f6316"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/06.webp",
+        "sha256": "2ad398340af5f82b991431f982fdc190d7e866e607ba7799698df3c674dbd9b6"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/07.webp",
+        "sha256": "eb8bb841e7b9046a4d30149f9ddb20fa02cef8d9bd7fa6b9146eff3d5202c634"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/08.webp",
+        "sha256": "105cdfbd4b2f270624abc673752378def68088959ce8959b379b310059d2ba40"
+      }
+    ]
+  },
+  {
+    "id": "sw-mia-row-n",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-n.png",
+    "original": "output/rowboat-sprites-20261202/derived-sheets/mia-n.png",
+    "originalSHA256": "458c5e807fd5f7960544f039e84e8c998a1d36d5f1af546d742a88bd9107a796",
+    "provenance": "ImageGen con la pose oficial y la lámina de remo aportada",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        130,
+        17,
+        285,
+        264
+      ],
+      [
+        130,
+        17,
+        286,
+        264
+      ],
+      [
+        124,
+        16,
+        291,
+        264
+      ],
+      [
+        127,
+        16,
+        289,
+        264
+      ],
+      [
+        126,
+        16,
+        290,
+        264
+      ],
+      [
+        124,
+        17,
+        292,
+        264
+      ],
+      [
+        130,
+        17,
+        285,
+        264
+      ],
+      [
+        131,
+        17,
+        286,
+        264
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/01.webp",
+        "sha256": "1924daf68823a2762f9b61ce8dc012d2e8da57e1b1f567803bbae60a311b35c7"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/02.webp",
+        "sha256": "b3d20d1fe7323a7a7376334266db553be3db626310c233628f5dc1d938c9e70b"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/03.webp",
+        "sha256": "9c39811ddb2ce3adcf72a3e42461cffde7fbaafe667468d405b0795c4e083f83"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/04.webp",
+        "sha256": "ca552f7f99bbd89ec98a994f8261f915b417b1907337c0edd8b357b487ddbe07"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/05.webp",
+        "sha256": "9b410975154680546796af6cb942c12f5078f08291033f85d1191a451b9cd4c1"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/06.webp",
+        "sha256": "1eb5f73c79f0116a09ca09548035f33c8fd80e3cfdec973b9e2533b685a94bdf"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/07.webp",
+        "sha256": "aff6dff04783f92d52e6eb5c73154551e5c9e227488692de25cc5c9e319be046"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/08.webp",
+        "sha256": "46d0ce22b2a47bbe5b56228e9287f87f97cd5f7c63ff99af9e62603f915da681"
+      }
+    ]
+  },
+  {
+    "id": "sw-mia-row-ne",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-ne.png",
+    "original": "output/rowboat-sprites-20261202/derived-sheets/mia-ne.png",
+    "originalSHA256": "7a82868036a7f3aaedc04021b52cb05adc7ca4c9953be4e2d5a4cdb0f5b7edb8",
+    "provenance": "ImageGen con la pose oficial y la lámina de remo aportada",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        167,
+        16,
+        371,
+        263
+      ],
+      [
+        169,
+        16,
+        356,
+        263
+      ],
+      [
+        170,
+        16,
+        335,
+        263
+      ],
+      [
+        160,
+        16,
+        335,
+        263
+      ],
+      [
+        167,
+        17,
+        335,
+        264
+      ],
+      [
+        167,
+        17,
+        345,
+        264
+      ],
+      [
+        165,
+        18,
+        352,
+        264
+      ],
+      [
+        160,
+        18,
+        360,
+        264
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/01.webp",
+        "sha256": "6436a41d14982770d6d5326baf8129a114011730e2c8ca1edf65a1a61cedb641"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/02.webp",
+        "sha256": "f7eb61a3b7d592ba0d6f5584deb3a7fd41d55c69df62c551300cb5b0e3613bc6"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/03.webp",
+        "sha256": "77364e04c69a6e12b59fec2f6fd78214fb4ef9fc14290ea6a5fc8d613445601b"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/04.webp",
+        "sha256": "112f0f820a2890f43735d6826e330a888bd1c6d4aae3595f71bdac29bc3810cc"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/05.webp",
+        "sha256": "1243032fa60757602ba0f0bfe7d8c60e5475e2054cbfd5302bd4686f1fe98560"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/06.webp",
+        "sha256": "dc3b10e30cbc0f76e329f107be24fdd39c539617d059471e8835221e043c2c68"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/07.webp",
+        "sha256": "4cc4680adaee20bde8f94813bd54d4967a0f9ccf93aca941a524846ac9ce216a"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/08.webp",
+        "sha256": "9b0d9fca08ed8e417cfa795c1b81c1e46da3e45f93eeff5b43ea479224313a2e"
+      }
+    ]
+  },
+  {
+    "id": "sw-mia-row-s",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-s.png",
+    "original": "output/rowboat-sprites-20261202/derived-sheets/mia-s.png",
+    "originalSHA256": "62b5dee2fa0d3d405c97401cd1b6f1a0e3300902fdedade16906489e6e47cf96",
+    "provenance": "ImageGen con la pose oficial y la lámina de remo aportada",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        129,
+        43,
+        286,
+        296
+      ],
+      [
+        126,
+        44,
+        292,
+        296
+      ],
+      [
+        120,
+        44,
+        294,
+        296
+      ],
+      [
+        122,
+        44,
+        295,
+        296
+      ],
+      [
+        123,
+        43,
+        293,
+        296
+      ],
+      [
+        123,
+        43,
+        293,
+        296
+      ],
+      [
+        124,
+        43,
+        291,
+        296
+      ],
+      [
+        124,
+        43,
+        292,
+        296
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/01.webp",
+        "sha256": "c80181e83d3a601b8f8809ead8ea97c2649dc55a5efcba4ab05e37193aaff357"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/02.webp",
+        "sha256": "2cf373f9ee4feef34eee23976f172fde28c7dcc60a81fdf3b21285d0fb7ec848"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/03.webp",
+        "sha256": "1411dc1c8dcc97847bf64a1ba955efc1597f891df2871a3ce74e2de7856bc72a"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/04.webp",
+        "sha256": "fbd5a78b966b4a9c7d11bdf238254c21a2734cc167528a37c8d95504ba3ba5bf"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/05.webp",
+        "sha256": "836c6f1bb26937ad0a36e5edfecbd0870f35a9a043c11455b355ff9e5278bcba"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/06.webp",
+        "sha256": "16072cc5720ad7dc7654d372f6f220cc27b4ccf354a91fc945726a8078a38e3f"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/07.webp",
+        "sha256": "18e0022197649ddb274592077638d0fa892156122ccfcf681e77b974ce2ce2da"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/08.webp",
+        "sha256": "16a68586137fbc228c94ef0c6d7af7626b6898a4074fc8fbed826ac768002f6c"
+      }
+    ]
+  },
+  {
+    "id": "sw-mia-row-sw",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-sw.png",
+    "original": "output/rowboat-sprites-20261202/derived-sheets/mia-sw.png",
+    "originalSHA256": "fe175aab563a2d52dc67baaab23259801985b0f1e8e777d3832c0de67bd0cf9c",
+    "provenance": "ImageGen con la pose oficial y la lámina de remo aportada",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        80,
+        24,
+        269,
+        280
+      ],
+      [
+        88,
+        26,
+        271,
+        280
+      ],
+      [
+        104,
+        26,
+        272,
+        280
+      ],
+      [
+        104,
+        24,
+        281,
+        280
+      ],
+      [
+        104,
+        25,
+        278,
+        279
+      ],
+      [
+        95,
+        26,
+        271,
+        279
+      ],
+      [
+        85,
+        27,
+        271,
+        279
+      ],
+      [
+        76,
+        30,
+        271,
+        279
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/01.webp",
+        "sha256": "703bc586b4dfcd2dbf42edbb76b806184fe0ceb4a2179d3c0bba5abe42a61c8c"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/02.webp",
+        "sha256": "6573d30fd2ff710f4efbb1112805f10f8c63b30805a6a81e243b526ff3a29c53"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/03.webp",
+        "sha256": "f6049b8e74215898fe496d9d392b1fe0284f04cf900faf8a000ab8ac196c0720"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/04.webp",
+        "sha256": "36e0235978d4eb437c712fc221c29a3c6837924185e0e037ac7de92aa849582a"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/05.webp",
+        "sha256": "4025256b54d05d4691206908b6e8d5adbbb9f43e5ce186f9724b1a24dc1c55e1"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/06.webp",
+        "sha256": "a950a91d3407dd60c26bf1d2176a58f9b0663e98fa3997eaee570e0c51392b2b"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/07.webp",
+        "sha256": "9aaf5d0acd9c85774c7be85d9cc8f2d48d8a0fbfb7a0257b3f9b98b68457a3f2"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/08.webp",
+        "sha256": "e41d24ab40f4c83d8ab32fe8e6e17fb5bbf95a88a2e0d1955e872486c43aa47c"
+      }
+    ]
+  },
+  {
+    "id": "sw-mia-row-e",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-e.png",
+    "original": "output/rowboat-sprites-20261202/derived-sheets/mia-e-cutout.png",
+    "originalSHA256": "39567b4489955de74ec50a4cce6aca432c8909e17b1b06fa1e6b0b850b0cf73d",
+    "provenance": "ImageGen con la pose oficial y lámina del usuario; segunda pasada de extracción de alfa",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        169,
+        15,
+        362,
+        269
+      ],
+      [
+        169,
+        15,
+        346,
+        269
+      ],
+      [
+        169,
+        15,
+        328,
+        269
+      ],
+      [
+        167,
+        16,
+        327,
+        269
+      ],
+      [
+        168,
+        15,
+        328,
+        268
+      ],
+      [
+        167,
+        15,
+        327,
+        268
+      ],
+      [
+        168,
+        16,
+        343,
+        268
+      ],
+      [
+        167,
+        16,
+        350,
+        268
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/01.webp",
+        "sha256": "db638b86cb42bb07e1fa18143c642e6ec4578594f0f9c01490b27f4b47eb2798"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/02.webp",
+        "sha256": "d135c41d612302f9498076505bedd4fcde30eaca2017d43962141ba53fbe31b9"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/03.webp",
+        "sha256": "951055794d0dcfa8e73eb00d493f8355bd76622e5279905e94d066906ac968bb"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/04.webp",
+        "sha256": "ac87be659e6bd3434a48ed82750ae819d2e7775ae69c23a0053df2be9e9f4ef3"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/05.webp",
+        "sha256": "3ce2d8102aa56708cc9aa404e30a6d1ed1463c95a0e513dc7db5d02691a15d33"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/06.webp",
+        "sha256": "5ef0e02140099fa16a7b9b5ea70aa172abd0c01b7528417a6cfeb18b85dac14d"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/07.webp",
+        "sha256": "c8b2fc1801987ee7d8826f5abffc915a5ace9cea877f29465e188577cf6294b0"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/08.webp",
+        "sha256": "167845c0ea8c55e93cec2d1194a33fb0f08cc298de18adcd586818242ba268f7"
+      }
+    ]
+  },
+  {
+    "id": "sw-mia-row-se",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-se.png",
+    "original": "output/rowboat-sprites-20261202/derived-sheets/mia-se-cutout.png",
+    "originalSHA256": "6fa648c0617a70b2a3c9a051cbae7c9492d768ba3585336fd6fb979c682897c5",
+    "provenance": "ImageGen con la pose oficial y lámina del usuario; segunda pasada de extracción de alfa",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida",
+    "visibleBounds": [
+      [
+        135,
+        31,
+        328,
+        285
+      ],
+      [
+        134,
+        31,
+        319,
+        285
+      ],
+      [
+        133,
+        31,
+        307,
+        285
+      ],
+      [
+        127,
+        32,
+        307,
+        285
+      ],
+      [
+        130,
+        32,
+        306,
+        285
+      ],
+      [
+        134,
+        32,
+        310,
+        285
+      ],
+      [
+        133,
+        34,
+        317,
+        285
+      ],
+      [
+        132,
+        35,
+        319,
+        285
+      ]
+    ],
+    "frames": [
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/01.webp",
+        "sha256": "4d9c1abedac158abfc1e80803ea6e87fb9976335495fb799a214fbeca123c28c"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/02.webp",
+        "sha256": "44310694c33409aec134a05d4092363bcf7ae66f4ee374bbe7dc92133f6ee1dd"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/03.webp",
+        "sha256": "b227abfb868ad992869551d44c30972cca57be2a4648923b6355728df5d05a08"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/04.webp",
+        "sha256": "ae14ced4190d0878c9c540073951d9a4c06a32f6f44d22a27c5456571c071ffb"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/05.webp",
+        "sha256": "c00f96425d0ddd403c5cfca160ba1d08e4d24763a3b646715d5343e07bd7c56a"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/06.webp",
+        "sha256": "4010eeff7d66aae602b4b7d5cfd3fed449aacebc2e018662322579dd478e12cb"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/07.webp",
+        "sha256": "6a2b2e57a6db3c44467262f280420a2081662b08cd5fe21fe98ba5f292b49be7"
+      },
+      {
+        "file": "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/08.webp",
+        "sha256": "ff3ed92b0b6858bf6533bd0c2f66f11810760ed24517a252c88691f195595fc2"
+      }
+    ]
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-maria-row-n",
+  "campaign": "stormwreck-isle",
+  "character": "maria",
+  "anatomy": "humanoid-small",
+  "action": "row",
+  "direction": "n",
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/08.webp"
+  ],
+  "fps": 8,
+  "loop": true,
+  "referenceHeight": 306,
+  "pivot": [
+    0.5,
+    0.5875
+  ],
+  "soleContact": [
+    0.5,
+    0.7975
+  ],
+  "compatibility": {
+    "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+    "embeddedSlotsRetained": true,
+    "oars": "propiedad de la escena"
+  },
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-n.png",
+    "original": "output/rowboat-sprites-20261202/originals/trinity-row-n.png",
+    "originalSHA256": "eddbbd91383458751fc308914d020292da2b803936edb62c312d18b675aebb80",
+    "provenance": "Original aportado por el usuario en Drive. https://drive.google.com/file/d/1aIXJxBIgeXslQy2El2w4LPa2LoBgFYVA/view?usp=drivesdk",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "candidate"
+  }
+}

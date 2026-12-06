@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-maria-row-w",
+  "campaign": "stormwreck-isle",
+  "character": "maria",
+  "anatomy": "humanoid-small",
+  "action": "row",
+  "direction": "w",
+  "plannedFrameCount": 8,
+  "loop": true,
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-w.png",
+    "method": "ImageGen con referencia original"
+  },
+  "compatibility": {
+    "anchor": "Pelvis en la bancada; manos sobre mangos posicionados por la escena.",
+    "embeddedSlotsRetained": true
+  },
+  "review": {
+    "technical": "pending",
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

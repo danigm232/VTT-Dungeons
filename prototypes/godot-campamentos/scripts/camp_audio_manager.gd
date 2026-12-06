@@ -167,7 +167,7 @@ func setup_spatial_ambience(scene_id: String, fire_pos: Vector3, river_pos: Vect
 		_fire_3d.global_position = fire_pos + Vector3(0.0, 0.35, 0.0)
 	if is_instance_valid(_river_3d):
 		_river_3d.global_position = river_pos + Vector3(0.0, 0.25, 0.0)
-	if DisplayServer.get_name() == "headless" or master_muted:
+	if DisplayServer.get_name() == "headless" or master_muted or ProjectSettings.has_setting("autoload/StormwreckTable"):
 		return
 	if scene_id == "camp-forest-pleamar" and is_instance_valid(_river_3d):
 		var rpath: String = TRACK_PATHS.get("stormwreck-loop-forest-river-01", "")
@@ -177,6 +177,7 @@ func setup_spatial_ambience(scene_id: String, fire_pos: Vector3, river_pos: Vect
 				_river_3d.play()
 
 func sync_phase_and_fire(scene_id: String, phase_id: String, fire_lit: bool) -> void:
+	if ProjectSettings.has_setting("autoload/StormwreckTable"): return
 	if not fire_lit:
 		current_fire_audio_gain = 0.0
 	elif current_fire_audio_gain <= 0.01:
@@ -210,7 +211,7 @@ func sync_phase_and_fire(scene_id: String, phase_id: String, fire_lit: bool) -> 
 			_fire_3d.stop()
 
 func apply_scene_profile(scene_def: Dictionary) -> void:
-	if DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" or ProjectSettings.has_setting("autoload/StormwreckTable"):
 		return
 	var prof: Dictionary = scene_def.get("audioProfile", {})
 	var layers: Dictionary = prof.get("layers", {})

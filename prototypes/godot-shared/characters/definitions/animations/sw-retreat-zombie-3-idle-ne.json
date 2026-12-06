@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-retreat-zombie-3-idle-ne",
+  "character": "zombie-3",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "idle",
+  "direction": "ne",
+  "fps": 1,
+  "loop": true,
+  "referenceHeight": 479,
+  "pivot": [
+    0.497845,
+    0.98778
+  ],
+  "frames": [
+    {
+      "file": "prototypes/godot-retiro/characters/imported/retreat-sprite-detail/zombie-3-idle/04.png",
+      "pivot": [
+        0.497845,
+        0.98778
+      ]
+    }
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlays": true,
+    "equipment": false
+  },
+  "production": {
+    "method": "original project character reference; native extraction, alpha cleanup and ground registration",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/zombie-3/idle-01.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/retreat-detail-v1/originals/zombie-3-idle-0eb4312f9a2f.png",
+    "originalSha256": "0eb4312f9a2f71ff20eb385d7bbbf7b432e07f3c006048e11f1d5c6aa462ce6e",
+    "preserveNativeResolution": true,
+    "visualAudit": [
+      "VA-01",
+      "VA-03",
+      "VA-07",
+      "VA-17"
+    ]
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "evidence": "output/retiro-sprites-20261204/index.html"
+  },
+  "poseKind": "hold",
+  "directionAliases": {
+    "n": false,
+    "nw": true
+  },
+  "presentationAliases": [
+    "combat_idle",
+    "condition_petrificada",
+    "condition_paralizada",
+    "condition_aturdida",
+    "condition_incapacitada"
+  ]
+}

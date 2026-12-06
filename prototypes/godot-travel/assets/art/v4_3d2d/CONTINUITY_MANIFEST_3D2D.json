@@ -1,0 +1,248 @@
+{
+  "generated_at": "2026-12-03T23:44:26.280Z",
+  "pipeline_version": "3D-to-2D-V1.1",
+  "runtime_3d_dependency": false,
+  "entries": [
+    {
+      "id": "retiro_land_west",
+      "source_scene": "prototypes/godot-retiro/scenes/main.tscn",
+      "source_scripts": [
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd",
+        "prototypes/godot-retiro/scripts/retreat_temple_and_cliffs.gd"
+      ],
+      "camera": "ORTHO pos=(26,29,196) look=(90,15,74) size=78",
+      "raw": "retiro_terrestrial_raw.png",
+      "derived": "v4_retiro_terrestrial.png",
+      "emissive": "v4_retiro_terrestrial_emissive.png",
+      "ref_3d": "retiro_3d_ref_terrestrial.png",
+      "source_scene_sha256": "b27c2cf9d4eb7d4685ef010b4055122eeca7194e99c97fed88c3d2a684022bfc",
+      "source_script_hashes": {
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "eda0b52ae7fc9a37386ef8bce6823ccb4da9d00e0309c1d0c9af8bd3b3213f4e",
+        "prototypes/godot-retiro/scripts/retreat_temple_and_cliffs.gd": "a8fc8777eb6fb8358309e69a467a9dbf67f569d42cda5863c659f94243cd5fc0"
+      },
+      "raw_sha256": "ccb502820a813b44be6f628049e848577dba5db556da9a53bbec49702738fe3a",
+      "derived_sha256": "5a6bc8b972152741b6e97e81f6828d11c8818b77d616a3809c9bde41ce017668",
+      "derived_bytes": 731459,
+      "emissive_sha256": "4f6412473ebb60ce02ac552989891e553a3f29fed91eaa840b88ee146d88f098",
+      "ghost_sha256": null
+    },
+    {
+      "id": "retiro_sea_south",
+      "source_scene": "prototypes/godot-retiro/scenes/main.tscn",
+      "source_scripts": [
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd",
+        "prototypes/godot-retiro/scripts/retreat_temple_and_cliffs.gd"
+      ],
+      "camera": "PERSPECTIVE fov=33.5 far=700 pos=(80,21.6,266) look=(80,14.2,74) (shared union 1560x483)",
+      "raw": "retiro_maritime_raw.png",
+      "derived": "v4_retiro_maritime.png",
+      "emissive": "v4_retiro_maritime_emissive.png",
+      "ref_3d": "retiro_3d_ref_maritime.png",
+      "source_scene_sha256": "b27c2cf9d4eb7d4685ef010b4055122eeca7194e99c97fed88c3d2a684022bfc",
+      "source_script_hashes": {
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "eda0b52ae7fc9a37386ef8bce6823ccb4da9d00e0309c1d0c9af8bd3b3213f4e",
+        "prototypes/godot-retiro/scripts/retreat_temple_and_cliffs.gd": "a8fc8777eb6fb8358309e69a467a9dbf67f569d42cda5863c659f94243cd5fc0"
+      },
+      "raw_sha256": "817e4c3d272bf626b08428df5e1a4772af2addfcc47820d8051eba694d70ff89",
+      "derived_sha256": "68a830b4f645fc3e5efb9d5b2124af2d4e44d5d4402b0a01f45c7d8567651390",
+      "derived_bytes": 935580,
+      "emissive_sha256": "f68990f3d356184027f2c262f882f1e3aaf29e501c5194bca49acd50347ededc",
+      "ghost_sha256": null,
+      "shore_foam": "v4_retiro_maritime_shore_foam.png",
+      "shore_foam_sha256": "1ac5382e3d5c8aa07208fcff00b675185375fe734b5d34645c53e85f66cbafde",
+      "shore_foam_bytes": 66128
+    },
+    {
+      "id": "retiro_pier_3d",
+      "source_scene": "prototypes/godot-retiro/scenes/main.tscn",
+      "source_scripts": [
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd"
+      ],
+      "camera": "PERSPECTIVE fov=33.5 far=700 pos=(80,21.6,266) look=(80,14.2,74) (shared union 1560x483, isolated pier pass)",
+      "raw": "retiro_pier_3d_raw.png",
+      "derived": "v4_retiro_pier_3d.png",
+      "emissive": null,
+      "ref_3d": "retiro_3d_ref_maritime.png",
+      "source_scene_sha256": "b27c2cf9d4eb7d4685ef010b4055122eeca7194e99c97fed88c3d2a684022bfc",
+      "source_script_hashes": {
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "eda0b52ae7fc9a37386ef8bce6823ccb4da9d00e0309c1d0c9af8bd3b3213f4e"
+      },
+      "raw_sha256": "5c8a6f9c64b0f1991f8c4be28df7116692dc201217726378eabe206ad1144d80",
+      "derived_sha256": "acda0640644594b37ecb37ac94c4769be6a23d9aead468cf223ac4e6451ea537",
+      "derived_bytes": 9372,
+      "emissive_sha256": null,
+      "ghost_sha256": null
+    },
+    {
+      "id": "pecio_ship_3d",
+      "source_scene": "prototypes/godot-pecio/scenes/main.tscn",
+      "source_scripts": [
+        "prototypes/godot-pecio/scripts/hull_builder.gd",
+        "prototypes/godot-pecio/scripts/rigging_builder.gd",
+        "prototypes/godot-pecio/scripts/crows_nest_builder.gd"
+      ],
+      "camera": "ORTHO pos=(-5,12,96) look=(-5,4.5,0) size=52 (shared union crop)",
+      "raw": "pecio_ship_raw.png",
+      "derived": "v4_pecio_ship.png",
+      "ghost_derived": "v4_pecio_ship_ghost.png",
+      "ref_3d": "pecio_3d_ref_full.png",
+      "source_scene_sha256": "014d5cc49cfb6a7ed66181f7e738da2c3c9f08129bc71d5c9fa344d91171d44d",
+      "source_script_hashes": {
+        "prototypes/godot-pecio/scripts/hull_builder.gd": "8254e81e0e544d44a0a51f1fa086e3233ab83535e170038fc638d9973cfce63e",
+        "prototypes/godot-pecio/scripts/rigging_builder.gd": "634b8f56d708ea1d1cc66ee19e402666d0cfce7eb05755a64adc8aeef372dfee",
+        "prototypes/godot-pecio/scripts/crows_nest_builder.gd": "8f07d72bceca4714b4ce177f7ba7b107f0956f00f89149f5126391b6f1e658a2"
+      },
+      "raw_sha256": "8b34a4b034857c0debbe8dd35ad16f97155f0444fbff32a09b66509cd59becf8",
+      "derived_sha256": "3860df6a466abb4240aae5e376ba2ec71baf5dfea445948c0e3917b038b56931",
+      "derived_bytes": 197457,
+      "emissive_sha256": null,
+      "ghost_sha256": "7d620c97542ee017552ab757e206f72bf8d54d28b90cc05efce9521baf92f8b3"
+    },
+    {
+      "id": "pecio_dragon_bones_3d",
+      "source_scene": "prototypes/godot-pecio/scenes/main.tscn",
+      "source_scripts": [
+        "prototypes/godot-pecio/scripts/dragon_bones_builder.gd"
+      ],
+      "camera": "ORTHO pos=(-5,12,96) look=(-5,4.5,0) size=52 (shared union crop)",
+      "raw": "pecio_bones_raw.png",
+      "derived": "v4_pecio_bones.png",
+      "ref_3d": "pecio_3d_ref_bones.png",
+      "source_scene_sha256": "014d5cc49cfb6a7ed66181f7e738da2c3c9f08129bc71d5c9fa344d91171d44d",
+      "source_script_hashes": {
+        "prototypes/godot-pecio/scripts/dragon_bones_builder.gd": "5f47312a7cbfc87134d779727485cd8d488031edb8604d6589cb259b52f53bf6"
+      },
+      "raw_sha256": "a3ab4da7c63faa99ad022d4b148ffbedaa2ade5e03ef808c8be951334c992305",
+      "derived_sha256": "cfa034062c20d3d72479f8d1b4fd376948f7e9c4b005a89cc62f1cdb06a5070f",
+      "derived_bytes": 124586,
+      "emissive_sha256": null,
+      "ghost_sha256": null
+    },
+    {
+      "id": "pecio_reefs_3d",
+      "source_scene": "prototypes/godot-pecio/scenes/main.tscn",
+      "source_scripts": [
+        "prototypes/godot-pecio/scripts/reef_builder.gd"
+      ],
+      "camera": "ORTHO pos=(-5,12,96) look=(-5,4.5,0) size=52 (shared union crop)",
+      "raw": "pecio_reefs_raw.png",
+      "derived": "v4_pecio_reefs.png",
+      "ref_3d": "pecio_3d_ref_full.png",
+      "source_scene_sha256": "014d5cc49cfb6a7ed66181f7e738da2c3c9f08129bc71d5c9fa344d91171d44d",
+      "source_script_hashes": {
+        "prototypes/godot-pecio/scripts/reef_builder.gd": "cb07c1b6c25d971c8008379ba1536c344332d83dd8b8461e24aea57ed0e08d99"
+      },
+      "raw_sha256": "34a8c04e51b20dba7a08a5dd6303d2a4ba2f2a1da761c24c3315bddde70b41d9",
+      "derived_sha256": "34b43c678bddc82e9557b538f9bb54c76675f8fbab2f9afc7180765b5dcbde8a",
+      "derived_bytes": 171909,
+      "emissive_sha256": null,
+      "ghost_sha256": null
+    },
+    {
+      "id": "pecio_approach_bones_3d",
+      "source_scene": "prototypes/godot-pecio/scenes/main.tscn",
+      "source_scripts": [
+        "prototypes/godot-pecio/scripts/dragon_bones_builder.gd"
+      ],
+      "camera": "ORTHO pos=(-34,8,74) look=(-34,0.5,8) size=34",
+      "raw": "pecio_approach_bones_raw.png",
+      "derived": "v4_pecio_approach_bones.png",
+      "ref_3d": "pecio_3d_ref_bones.png",
+      "source_scene_sha256": "014d5cc49cfb6a7ed66181f7e738da2c3c9f08129bc71d5c9fa344d91171d44d",
+      "source_script_hashes": {
+        "prototypes/godot-pecio/scripts/dragon_bones_builder.gd": "5f47312a7cbfc87134d779727485cd8d488031edb8604d6589cb259b52f53bf6"
+      },
+      "raw_sha256": "cb0b23829b7a902f0a45fc7275c2b94f0198e0832a82dbea5203e097d1b4a237",
+      "derived_sha256": "4a63389d24af8ba3b1578e9c6cf4d748240b3365b9b21d274db46b809102d730",
+      "derived_bytes": 139310,
+      "emissive_sha256": null,
+      "ghost_sha256": null
+    },
+    {
+      "id": "pleamar_b1_headland",
+      "source_scene": "docs/design/TRAVEL_3D_TO_2D_CONTINUITY_CONTRACT.md",
+      "source_scripts": [
+        "scripts/travel-3d-to-2d/extract_v4_landmarks.gd"
+      ],
+      "camera": "2D lateral headland exterior faithful to Cuevas de pleamar - Dia Grid.png",
+      "raw": null,
+      "derived": "v4_pleamar_b1_headland.png",
+      "emissive": "v4_pleamar_b1_emissive.png",
+      "ref_3d": null,
+      "source_scene_sha256": "96737fcc0001a6099490dca0873d796e014e9fb42b46a61be1da3d62ea9694cf",
+      "source_script_hashes": {
+        "scripts/travel-3d-to-2d/extract_v4_landmarks.gd": "6bd8bf84cc2c519cb598076202d07f84ae09af0705cbf21002fa1ffcf6795aca"
+      },
+      "raw_sha256": null,
+      "derived_sha256": "17c723a44bbacd1b0cb5c7ee694343dbc66a96569bfde50a86185eabead929bd",
+      "derived_bytes": 696398,
+      "emissive_sha256": "15d5e6594c142bd54a79208d820882b30bf83396d22d19dbdfa68c7bf1833739",
+      "ghost_sha256": null
+    },
+    {
+      "id": "pleamar_offshore_islet",
+      "source_scene": "docs/design/TRAVEL_3D_TO_2D_CONTINUITY_CONTRACT.md",
+      "source_scripts": [
+        "scripts/travel-3d-to-2d/extract_v4_landmarks.gd"
+      ],
+      "camera": "2D coastal sea islet faithful to Cuevas de pleamar - Dia Grid.png",
+      "raw": null,
+      "derived": "v4_pleamar_islet.png",
+      "emissive": null,
+      "ref_3d": null,
+      "source_scene_sha256": "96737fcc0001a6099490dca0873d796e014e9fb42b46a61be1da3d62ea9694cf",
+      "source_script_hashes": {
+        "scripts/travel-3d-to-2d/extract_v4_landmarks.gd": "6bd8bf84cc2c519cb598076202d07f84ae09af0705cbf21002fa1ffcf6795aca"
+      },
+      "raw_sha256": null,
+      "derived_sha256": "f5e4591326eac4e5b88b33cf44312dfbd10fbd5bec90fd85e9ed0b9f22517629",
+      "derived_bytes": 263811,
+      "emissive_sha256": null,
+      "ghost_sha256": null
+    },
+    {
+      "id": "pleamar_p2_tidal_walkway",
+      "source_scene": "docs/design/TRAVEL_3D_TO_2D_CONTINUITY_CONTRACT.md",
+      "source_scripts": [
+        "scripts/travel-3d-to-2d/extract_v4_landmarks.gd",
+        "prototypes/godot-travel/shaders/travel_tidal_walkway.gdshader"
+      ],
+      "camera": "2D navigable coastal basalt tidal causeway for P2.4",
+      "raw": null,
+      "derived": "v4_pleamar_tidal_walkway.png",
+      "emissive": null,
+      "ref_3d": null,
+      "source_scene_sha256": "96737fcc0001a6099490dca0873d796e014e9fb42b46a61be1da3d62ea9694cf",
+      "source_script_hashes": {
+        "scripts/travel-3d-to-2d/extract_v4_landmarks.gd": "6bd8bf84cc2c519cb598076202d07f84ae09af0705cbf21002fa1ffcf6795aca",
+        "prototypes/godot-travel/shaders/travel_tidal_walkway.gdshader": "53d2b89155c690a6d55e8846b036b0efdcf1322b2b43820d11a680adcce8ece8"
+      },
+      "raw_sha256": null,
+      "derived_sha256": "9b8ef90757a7d5fb1916a83e62c1611cb93702da3b43168bbcd9508418cddfbf",
+      "derived_bytes": 234271,
+      "emissive_sha256": null,
+      "ghost_sha256": null
+    },
+    {
+      "id": "hot_springs_crescent_cove",
+      "source_scene": "docs/design/TRAVEL_3D_TO_2D_CONTINUITY_CONTRACT.md",
+      "source_scripts": [
+        "scripts/travel-3d-to-2d/extract_v4_landmarks.gd"
+      ],
+      "camera": "2.5D lateral crescent cove open to ocean faithful to Agitacion aguas termales - Dia.jpg",
+      "raw": null,
+      "derived": "v4_hot_springs_cove.png",
+      "emissive": "v4_hot_springs_emissive.png",
+      "ref_3d": null,
+      "source_scene_sha256": "96737fcc0001a6099490dca0873d796e014e9fb42b46a61be1da3d62ea9694cf",
+      "source_script_hashes": {
+        "scripts/travel-3d-to-2d/extract_v4_landmarks.gd": "6bd8bf84cc2c519cb598076202d07f84ae09af0705cbf21002fa1ffcf6795aca"
+      },
+      "raw_sha256": null,
+      "derived_sha256": "674533597662ffbec755dc5942fdb24bb4bc4519de8d8408931eb35438525bee",
+      "derived_bytes": 955237,
+      "emissive_sha256": "6a1b1f997baa2047971c00a583aeaee8d9ed264e83746cd68b6f573be38555a3",
+      "ghost_sha256": null
+    }
+  ]
+}

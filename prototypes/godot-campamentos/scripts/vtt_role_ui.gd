@@ -209,6 +209,12 @@ func set_role(new_role: String) -> void:
 
 	_sync_grid_and_rings()
 	refresh_all()
+	var tbl := get_node_or_null("/root/StormwreckTable")
+	if tbl and tbl.has_method("sync_active_role"):
+		tbl.call("sync_active_role", current_role, projector_ready)
+	var ldr := get_node_or_null("/root/SkillLoading")
+	if ldr and "role" in ldr:
+		ldr.set("role", current_role)
 	emit_signal("role_changed", current_role)
 
 func _position_role_switcher() -> void:
@@ -671,6 +677,33 @@ func focus_zone(zone_id: String) -> void:
 # --- Control DM de Todos los Mapas y Traslado Libre de Jugadores ---
 func get_campaign_maps() -> Array[Dictionary]:
 	return CampaignData.get_campaign_maps()
+
+func get_campaign_travel_routes() -> Array[Dictionary]:
+	return CampaignData.get_campaign_travel_routes()
+
+func dm_start_travel_route(route_id: String, direction: String = "outbound", dry_run: bool = false) -> Dictionary:
+	var clean_dir := "return" if direction.to_lower() in ["return", "back", "vuelta"] else "outbound"
+	var tbl := get_node_or_null("/root/StormwreckTable")
+	if tbl != null and tbl.has_method("start_travel_route"):
+		notify_mesa("Enviando grupo al viaje 2D %s (%s)…" % [route_id, clean_dir])
+		if not dry_run:
+			var started := bool(tbl.call("start_travel_route", route_id, clean_dir, {"dm_override": true, "source": "dm_hud"}))
+			return {"ok": started, "mode": "table_travel", "route_id": route_id, "direction": clean_dir}
+		return {"ok": true, "mode": "table_travel_dry", "route_id": route_id, "direction": clean_dir}
+	var travel_dir := resolve_sibling_project_dir("godot-travel")
+	if not DirAccess.dir_exists_absolute(travel_dir):
+		notify_mesa("No se encontró el proyecto hermano: %s" % travel_dir)
+		return {"ok": false, "reason": "missing_project_dir", "project_dir": travel_dir}
+	var launch_args := ["--path", travel_dir, "--", "--travel-route=" + route_id, "--travel-dir=" + clean_dir, "--role=" + current_role]
+	notify_mesa("Abriendo viaje 2D %s (%s)…" % [route_id, clean_dir])
+	if not dry_run:
+		var exe := OS.get_executable_path()
+		var pid := OS.create_process(exe, PackedStringArray(launch_args))
+		if pid <= 0:
+			notify_mesa("No se pudo iniciar viaje 2D %s" % route_id)
+			return {"ok": false, "reason": "spawn_failed", "project_dir": travel_dir, "args": launch_args}
+		get_tree().create_timer(0.15).timeout.connect(func(): get_tree().quit(0))
+	return {"ok": true, "mode": "cross_project", "project_dir": travel_dir, "route_id": route_id, "direction": clean_dir, "args": launch_args}
 
 func get_current_project_key() -> String:
 	return "campamentos"

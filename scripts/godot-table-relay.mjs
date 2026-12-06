@@ -33,18 +33,19 @@ const server = createServer((req, res) => {
     return reply(res, 200, readFileSync(join(project, 'table/manifest.json')), 'application/manifest+json; charset=utf-8');
   }
   const isAssetGet = req.method === 'GET' && (
-    route === '/health' ||
+    ['/health', '/dm-mobile', '/dm', '/dm-manifest.json', '/api/dm/state', '/api/travel/state'].includes(route) ||
     route === '/view' ||
     /^\/assets\/portrait\/[a-z0-9_-]+\.png$/i.test(route) ||
     /^\/assets\/icon\/[a-z0-9_-]+\.svg$/i.test(route)
   );
-  if (!isAssetGet && !(req.method === 'POST' && route === '/control')) {
+  const isJsonPost = req.method === 'POST' && ['/control', '/api/dm/command', '/api/travel/dm'].includes(route);
+  if (!isAssetGet && !isJsonPost) {
     return reply(res, 404, '{"error":"Ruta desconocida"}');
   }
 
   const length = Number(req.headers['content-length'] ?? 0);
   if (!Number.isSafeInteger(length) || length < 0 || length > maxControlBytes ||
-      (route === '/control' && (!length || !req.headers['content-type']?.startsWith('application/json')))) {
+      (isJsonPost && (!length || !req.headers['content-type']?.startsWith('application/json')))) {
     return reply(res, 400, '{"error":"Solicitud no válida"}');
   }
 
@@ -54,6 +55,7 @@ const server = createServer((req, res) => {
       Host: hostHeader,
       'Content-Length': length,
       ...(req.headers.origin ? { Origin: req.headers.origin } : {}),
+      ...(req.headers.authorization && route.startsWith('/api/dm/') ? { Authorization: req.headers.authorization } : {}),
       ...(length ? { 'Content-Type': 'application/json' } : {}),
     },
   }, response => {

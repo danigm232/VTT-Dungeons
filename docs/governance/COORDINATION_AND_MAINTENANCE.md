@@ -1,0 +1,65 @@
+# Registro Ligero de Coordinación Multi-IA y Mantenimiento
+
+**Propósito:** evitar duplicaciones y colisiones entre Antigravity, Codex, ChatGPT y colaboradores humanos manteniendo trazabilidad ligera de tareas activas y auditorías de mantenimiento (Nivel A y Nivel B).
+
+**Regla clave anti-conflictos entre ramas:**
+- Un registro documental **no sustituye** a trabajar en ramas o `git worktree` separados cuando haya cambios concurrentes en código o escenas.
+- Cuando se inicie una tarea en paralelo o de varios bloques, crear/editar **un archivo propio** en `docs/governance/tasks/<YYYYMMDD>-<agente>-<slug>.md` en vez de modificar la misma tabla desde varias ramas.
+- Al integrar o cerrar un bloque en la rama principal del equipo, actualizar la instantánea consolidada y el contador de mantenimiento en este archivo.
+
+---
+
+## 1. Plantilla obligatoria por tarea (`docs/governance/tasks/<YYYYMMDD>-<agente>-<slug>.md`)
+
+```markdown
+# Tarea: <ID o título corto>
+- **Identificador de tarea:** <ej. GOV-20261201-UNIFICACION>
+- **Agente responsable:** <Antigravity / Codex / ChatGPT / Humano> (modelo si procede registrar)
+- **Rama y worktree:** <rama> · <ruta relativa de worktree o raíz>
+- **Objetivo:** <descripción breve del alcance autorizado>
+- **Archivos y sistemas afectados:** <rutas clave o módulos>
+- **Estado:** <PLANIFICADA | EN CURSO | BLOQUEADA | LISTA PARA REVISIÓN | CERRADA>
+- **Dependencias:** <tareas, contratos o ficheros requeridos>
+- **Bloqueos:** <ninguno | descripción P0/P1>
+- **Último commit:** <hash o "pendiente (cambios locales sin commit)">
+- **Fecha de actualización:** <YYYY-MM-DD>
+- **Siguiente paso:** <acción concreta o relevo recomendado según V5 §8>
+```
+
+---
+
+## 2. Instantánea de frentes activos auditados (01/12/2026)
+
+| ID | Responsable | Rama / Worktree | Objetivo | Archivos / Sistemas | Estado | Siguiente paso |
+| --- | --- | --- | --- | --- | --- | --- |
+| `RETIRO-WALK-20261205` | Codex | `feat/godot-camps-redesign` | Límites de paso y cuadrícula del Retiro. | Jugador, colisiones y cuadrícula del Retiro. | **LISTA PARA REVISIÓN** | Recorrido de los bordes en mesa. [Ficha](tasks/20261205-codex-retiro-walkable-grid.md) |
+| `DM-MOBILE-20261204-VFX-SFX` | Codex, relevo de Antigravity | `feat/godot-camps-redesign` (raíz) | Consola privada DM, audio y controles nativos compartidos. | `godot-table/`, relay y estilo compartido | **LISTA PARA REVISIÓN** en candidata aislada | Ensayo físico y promoción posterior de la candidata. [Ficha](tasks/20261204-antigravity-dm-mobile-qr-audio.md) |
+| `TABLE-LAN-20261128` | Sesión activa (Godot Mesa Unificada / LAN) | `feat/godot-camps-redesign` (raíz, **cambios locales sin commit**) | Integrar mando móvil LAN en Node.js (`mobile_bridge.gd`, `godot-table-relay.mjs`), reglas firewall/red Windows, mejoras compartidas de combate/ficha/cámara/cargas y documentación en `README.md` y `GODOT_UNIFIED_TABLE_20261128.md`. | `README.md`, `docs/evidence/GODOT_UNIFIED_TABLE_20261128.md`, `godot-table/*`, `prototypes/godot-{campamentos,pecio,retiro,shared}/*`, `scripts/build-godot-table.mjs`, `scripts/start-godot-table.ps1` | **EN CURSO (no tocar ni pisar)** | Concluir prueba en teléfono físico/proyector y revisar commit en su sesión. |
+| `SKILL-TRANSITION-WT` | Rama / worktree paralelo | `dev/skill-transition` (`tmp/skill-transition`, commit `45eafc1e`) | Worktree auxiliar de desarrollo/pruebas de ampliaciones de carga web/habilidades. | Worktree aislado `tmp/skill-transition` | **ACTIVO AISLADO** | Conservar sin interferir desde raíz. |
+| `GOV-20261201-V1` | Antigravity | `feat/godot-camps-redesign` (raíz, solo archivos de gobernanza y `.gitignore`) | Unificación documental Multi-IA V1 + preservación íntegra de V5 y normas existentes. | `AGENTS.md`, `docs/governance/*`, `ROADMAP_V1.md`, `PROJECT_STATE.md`, `.gitignore`, enlaces en `VISUAL_ART_DIRECTION.md` y `WORKSPACE_MAINTENANCE.md` | **EN CIERRE (pendiente revisión del usuario y prueba real en nueva sesión Codex/Antigravity)** | Validar carga real en un chat nuevo de Codex y otro de Antigravity. |
+| `D0 / F0 (Dani + Fer)` | Colaboradores Dani y Fer | Hitos históricos / backlog de coordinación (`main` en `d9ff5e17`) | Líneas específicas definidas en `ROADMAP_COMPARTIDO_DANI_FER.md`, `docs/CODEX_DANI_NEXT.md` y `docs/CODEX_FER_NEXT.md`. | `campaigns/`, `engine/` | **REFERENCIA CONSERVADA** | Consultar antes de cambios compartidos de plataforma/campaña. |
+
+---
+
+## 3. Contador y Registro de Mantenimiento Proactivo (Nivel A y Nivel B)
+
+> Política según [`DUNGEONS_INSTRUCTIONS.md`](DUNGEONS_INSTRUCTIONS.md) §VI (Instrucciones V5 §10): ejecutar **Nivel A** al cerrar cada bloque funcional y lanzar **Nivel B** (auditoría profunda de arquitectura, duplicados, huérfanos, tamaño, CPU/GPU/VRAM/FPS/carga) cada **3–5 bloques importantes** o antes de una nueva versión.
+
+- **Última auditoría profunda relevante (Nivel B / limpieza equivalente):**
+  - Espacio/dependencias/limpieza: `2026-11-15` ([`docs/evidence/WORKSPACE_CLEANUP_20261115.md`](../evidence/WORKSPACE_CLEANUP_20261115.md))
+  - Tamaño unificación Godot inventariado: `2026-11-28` ([`ROADMAP_V1.md`](../../ROADMAP_V1.md) §2: 2.278 grupos duplicados / ~1,86 GiB entre los 3 prototipos antes de consolidar distribución)
+- **Bloques importantes registrados desde la última auditoría Nivel B:** `8` *(Mesa unificada Godot 28/11 en curso, gobernanza 01/12, barca 02/12, marcha de Runara 03/12, consola DM 04/12, relleno de Tarak y Runara 05/12, contorno de los kobolds 05/12 y candidata de límites de paso y cuadrícula 05/12).* La vista previa del 04/12 se detuvo al recorrer una caché histórica. La auditoría profunda de distribución sigue pendiente en `ROADMAP_V1.md` §2.
+- **Umbral objetivo para próxima auditoría Nivel B:** al completar el bloque `3–5` de la mesa unificada Godot o antes de empaquetar distribución jugable (lo que ocurra antes).
+
+### Registro de revisiones Nivel A / Nivel B
+
+| Fecha | Nivel | Bloque evaluado | Comprobaciones realizadas | Ahorro / hallazgo / deuda registrada | Evidencia |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-05 | **Nivel A** | Navegación y cuadrícula del Retiro | Colisiones, desniveles, cuadrícula por zonas y vista general. | Deduplicación por casilla y altura. Recorrido físico y perfil de GPU pendientes. | [Evidencia](../evidence/RETIRO_WALKABLE_GRID_20261205.md) |
+| 2026-12-05 | **Nivel A** | Contorno de los nueve kobolds | 14 pares Forward+, 153 comprobaciones de marcha, control de oclusión, 152 pruebas de mapa y ensamblado separado. | Reutiliza el alfa de los fotogramas instalados. Ensayo físico y perfil de GPU pendientes. | [Evidencia](../evidence/RETIRO_KOBOLD_LEGIBILITY_20261205.md) |
+| 2026-12-05 | **Nivel A** | Relleno de Tarak y Runara | Revisión de alcance, seis pares Forward+, máscara de residentes y 152 comprobaciones de mapa. | Dos luces locales en la escena. La suite de residentes reproduce las ocho aserciones previas de altura. Ensayo físico y perfil de fotogramas pendientes. | [Evidencia](../evidence/RETIRO_RESIDENT_FILL_20261205.md) |
+| 2026-12-04 | **Nivel A** | Consola DM remota | Revisión de permisos, relay, carga de mapas y mezcla de audio. | Se reutilizaron controladores, recursos y estilos existentes. Ensayo físico pendiente. | [Evidencia](../evidence/GODOT_UNIFIED_TABLE_20261128.md#consola-dm-remota-y-mezcla-de-audio--2026-12-04) |
+| 2026-12-03 | **Nivel A** | Marcha de Runara | Recortes, poses, resolución nativa y giro en el Taller Forward+. Regresión del inspector. | 40 fotogramas fuente para ocho rumbos de ocho fases. | [Pruebas del Taller](../evidence/STORMWRECK_RUNARA_WALK_20261203.md#marcha-en-ocho-rumbos) |
+| 2026-12-02 | **Nivel A** | Barca de Stormwreck | Validación de personajes, prueba nativa de embarque y boga, regresiones de salida y comparativas 2D con encuadre fijo. | Casco 3D común, sprites existentes. La boga usa la pose sentada y un movimiento del torso sincronizado. | [Auditoría de la barca](../evidence/STORMWRECK_ROWBOAT_20261202.md) |
+| 2026-12-01 | **Nivel A (documental/gobernanza)** | `GOV-20261201-V1` (Unificación Multi-IA V1) | Verificación de rutas en `AGENTS.md` y `docs/`, revisión de `git status`/`worktree`, comprobación de `.codex/` y reglas de Antigravity, detección de PDF comerciales sin ignorar en `Campaña y Reglamento/`. | Añadida protección en `.gitignore` para `Campaña y Reglamento/` y `.codex-attachments/`; resueltas documentalmente 7 tensiones históricas sin pérdida de reglas previas; pendiente validación en sesión viva de Codex. | [`PROJECT_STATE.md`](../../PROJECT_STATE.md#unificación-de-instrucciones-y-coordinación-multi-ia-v1--2026-12-01) |
+| 2026-11-28 | **Referencia previa (pendiente Nivel B de unificación)** | `TABLE-LAN-20261128` (Mesa Stormwreck unificada) | Inventario de duplicación entre `godot-retiro`, `godot-pecio` y `godot-campamentos` (`2.278` grupos idénticos / `~1,86 GiB`) + pruebas `32/32` locales. | Queda pendiente en la fase 4 de unificación (Rendimiento y distribución) consolidar copias sin perder las fuentes ni `.uid` antes del lanzamiento. | [`ROADMAP_V1.md`](../../ROADMAP_V1.md), [`GODOT_UNIFIED_TABLE_20261128.md`](../evidence/GODOT_UNIFIED_TABLE_20261128.md) |

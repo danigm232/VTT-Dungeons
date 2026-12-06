@@ -1,0 +1,258 @@
+{
+  "outward": [
+    {
+      "file": "res://characters/imported/sw-runara/00-idle-01.png",
+      "seconds": 0.11,
+      "heightRatio": 1.04967603,
+      "anchor": [
+        0.5,
+        0.9794238683127572
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/ida-01.png",
+      "seconds": 0.16,
+      "heightRatio": 1.02828283,
+      "anchor": [
+        0.5,
+        0.98624754
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/ida-02.png",
+      "seconds": 0.15,
+      "heightRatio": 1.04571135,
+      "anchor": [
+        0.43431718,
+        0.98624754
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/ida-03.png",
+      "seconds": 0.15,
+      "heightRatio": 1.01698302,
+      "anchor": [
+        0.44312268,
+        0.98624754
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/ida-04.png",
+      "seconds": 0.15,
+      "heightRatio": 1.03746959,
+      "anchor": [
+        0.53860697,
+        0.97117517
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/ida-05.png",
+      "seconds": 0.14,
+      "heightRatio": 1.25306465,
+      "anchor": [
+        0.55808656,
+        0.97117517
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/ida-06.png",
+      "seconds": 0.14,
+      "heightRatio": 1.37604882,
+      "anchor": [
+        0.56802817,
+        0.98447894
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/ida-07.png",
+      "seconds": 0.14,
+      "heightRatio": 1.58200708,
+      "anchor": [
+        0.57751663,
+        0.98321343
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/ida-08.png",
+      "seconds": 0.14,
+      "heightRatio": 1.70244481,
+      "anchor": [
+        0.55815789,
+        0.98081535
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/ida-09.png",
+      "seconds": 0.15,
+      "heightRatio": 1.88913636,
+      "anchor": [
+        0.55820128,
+        0.97601918
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/ida-10.png",
+      "seconds": 0.17,
+      "heightRatio": 2.20427553,
+      "anchor": [
+        0.55828221,
+        0.98390805
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/ida-11.png",
+      "seconds": 0.17,
+      "heightRatio": 2.44107744,
+      "anchor": [
+        0.53881857,
+        0.9816092
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/ida-12.png",
+      "seconds": 0.17,
+      "heightRatio": 2.53823596,
+      "anchor": [
+        0.5388755,
+        0.97931034
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-dragon/00-idle-01.png",
+      "seconds": 0.22,
+      "heightRatio": 2.56811438,
+      "anchor": [
+        0.5,
+        0.9719887955182073
+      ]
+    }
+  ],
+  "inward": [
+    {
+      "file": "res://characters/imported/sw-runara-dragon/00-idle-01.png",
+      "seconds": 0.17,
+      "heightRatio": 2.56811438,
+      "anchor": [
+        0.5,
+        0.9719887955182073
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/vuelta-01.png",
+      "seconds": 0.18,
+      "heightRatio": 2.49802744,
+      "anchor": [
+        0.52916996,
+        0.98401826
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/vuelta-02.png",
+      "seconds": 0.15,
+      "heightRatio": 2.57934587,
+      "anchor": [
+        0.53886869,
+        0.97260274
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/vuelta-03.png",
+      "seconds": 0.14,
+      "heightRatio": 2.69777909,
+      "anchor": [
+        0.53878525,
+        0.97260274
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/vuelta-04.png",
+      "seconds": 0.14,
+      "heightRatio": 1.81918572,
+      "anchor": [
+        0.53872146,
+        0.95965418
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/vuelta-05.png",
+      "seconds": 0.14,
+      "heightRatio": 1.64640904,
+      "anchor": [
+        0.54834515,
+        0.96541787
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/vuelta-06.png",
+      "seconds": 0.15,
+      "heightRatio": 1.43621582,
+      "anchor": [
+        0.55810384,
+        0.97982709
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/vuelta-07.png",
+      "seconds": 0.15,
+      "heightRatio": 1.40143313,
+      "anchor": [
+        0.54831325,
+        0.98300971
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/vuelta-08.png",
+      "seconds": 0.16,
+      "heightRatio": 1.12192611,
+      "anchor": [
+        0.50964912,
+        0.97815534
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/vuelta-09.png",
+      "seconds": 0.16,
+      "heightRatio": 0.96329795,
+      "anchor": [
+        0.43272222,
+        0.97330097
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/vuelta-10.png",
+      "seconds": 0.16,
+      "heightRatio": 1.08993784,
+      "anchor": [
+        0.44281879,
+        0.97237569
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/vuelta-11.png",
+      "seconds": 0.18,
+      "heightRatio": 1.05944759,
+      "anchor": [
+        0.48104089,
+        0.97974217
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara-transformation/vuelta-12.png",
+      "seconds": 0.19,
+      "heightRatio": 1.02646503,
+      "anchor": [
+        0.5,
+        0.98710866
+      ]
+    },
+    {
+      "file": "res://characters/imported/sw-runara/00-idle-01.png",
+      "seconds": 0.19,
+      "heightRatio": 1.04967603,
+      "anchor": [
+        0.5,
+        0.9794238683127572
+      ]
+    }
+  ]
+}

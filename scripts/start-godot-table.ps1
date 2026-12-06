@@ -41,19 +41,38 @@ if ($UsePreparedProject) {
 if (-not $ImportOnly) {
     $network = Get-Content -LiteralPath (Join-Path $project 'table\network.json') -Raw | ConvertFrom-Json
     $relay = $null
+    $gameArgs = @('--path', $project)
     try {
         if ($network.address -ne '127.0.0.1') {
             $relayScript = Join-Path $PSScriptRoot 'godot-table-relay.mjs'
-            $relayLog = Join-Path $project '.godot\table-relay-error.log'
-            $relay = Start-Process -FilePath (Get-Command node -ErrorAction Stop).Source -ArgumentList @(
-                ('"' + $relayScript + '"'), ('"' + $project + '"')
-            ) -WindowStyle Hidden -PassThru -RedirectStandardError $relayLog
-            Start-Sleep -Milliseconds 450
-            if ($relay.HasExited) { throw (Get-Content -LiteralPath $relayLog -Raw) }
+            try {
+                $relayInfo = New-Object System.Diagnostics.ProcessStartInfo
+                $relayInfo.FileName = (Get-Command node -ErrorAction Stop).Source
+                $relayInfo.Arguments = '"{0}" "{1}"' -f $relayScript, $project
+                $relayInfo.UseShellExecute = $false
+                $relayInfo.CreateNoWindow = $true
+                $relayInfo.RedirectStandardOutput = $true
+                $relayInfo.RedirectStandardError = $true
+                $relay = [System.Diagnostics.Process]::Start($relayInfo)
+                $relayReady = $relay.StandardOutput.ReadLineAsync()
+                $relayErrors = $relay.StandardError.ReadToEndAsync()
+                if (-not $relayReady.Wait(5000)) { throw 'El mando no confirmo su arranque.' }
+                if ($relayReady.Result -notlike 'Mando Stormwreck: *' -or $relay.HasExited) {
+                    if ($relayErrors.Wait(1000) -and $relayErrors.Result) { throw $relayErrors.Result.Trim() }
+                    throw 'El mando se cerro durante el arranque.'
+                }
+            } catch {
+                Write-Warning "Se abrira la Mesa en modo local, sin mando movil. $($_.Exception.Message)"
+                $gameArgs += @('--', '--table-local-only')
+                if ($relay -and -not $relay.HasExited) { $relay.Kill() }
+            }
         }
-        & $godot --path $project
+        & $godot @gameArgs
         exit $LASTEXITCODE
     } finally {
-        if ($relay -and -not $relay.HasExited) { $relay.Kill() }
+        if ($relay) {
+            if (-not $relay.HasExited) { $relay.Kill() }
+            $relay.Dispose()
+        }
     }
 }

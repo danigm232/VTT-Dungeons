@@ -18,6 +18,10 @@ func _init(owner_ui) -> void:
 func items() -> Dictionary:
 	return items_for_actor(session.actor_id if session.is_open else ui.selected_actor_id)
 
+static func _display_name(raw: String) -> String:
+	var clean := raw.strip_edges()
+	return (clean.left(1).to_upper() + clean.substr(1)) if not clean.is_empty() else ""
+
 func items_for_actor(actor_id: String) -> Dictionary:
 	if ui.inv_mgr and "items" in ui.inv_mgr and not ui.has_meta("stormwreck_personal_inventory"):
 		return ui.inv_mgr.items
@@ -39,6 +43,8 @@ func items_for_actor(actor_id: String) -> Dictionary:
 			if parsed:
 				quantity = int(parsed.get_string(1)); label = parsed.get_string(2)
 			var key := Catalogue.normalized(label).replace(" ", "_")
+			# Sheet gear may read "2 dagas"; the key stays canonical, only the visible name is capitalized.
+			label = _display_name(label)
 			stock[key] = {"name": label, "count": quantity, "desc": "Equipo inicial de %s." % actor.get("name", "la ficha"), "equipped": false}
 		personal_items[id] = stock
 	return personal_items[id]
@@ -150,7 +156,8 @@ func portrait() -> Texture2D:
 	return token.get("token_texture") as Texture2D
 
 func add_item(id: String, quantity: int, label: String) -> void:
-	if quantity < 1 or label.strip_edges().is_empty():
+	label = _display_name(label)
+	if quantity < 1 or label.is_empty():
 		return
 	if ui.inv_mgr and ui.inv_mgr.has_method("add_item"):
 		ui.inv_mgr.add_item(id, quantity, label)

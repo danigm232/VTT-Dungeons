@@ -262,7 +262,10 @@ func _build_pleamar_coves(root: Node3D, mat_earth: Material, mat_rock: Material,
 	_add_spawn(root, "from_pleamar_low", Vector3(22.0, 0.66, 14.0), "w")
 	_add_spawn(root, "from_pleamar_sea", Vector3(-6.2, 0.66, 13.8), "nw")
 	_add_spawn(root, "from_pleamar_high", Vector3(18.0, 7.72, -14.2), "sw")
-	_spawn_sculpted_rowboat(root, "PleamarArrivalRowboat", Vector3(-9.4, 0.08, 17.6), 0.35, mat_wood)
+	var transitions := get_node_or_null("/root/MapTransition")
+	if transitions and transitions.get_rowboat_location() == "pleamar_b1":
+		var boat := _spawn_rowboat(root, "PleamarArrivalRowboat", Vector3(-9.4, 0.08, 17.6), 0.35, mat_wood)
+		_add_exit(root, "Exit_Return_Retreat_Sea", "back-pleamar-sea", "Bote de regreso al Retiro", "El Retiro · Embarcadero", "res://scenes/main.tscn", "from_retreat_boat", "n", "boat", Vector3(-6.2, 0.62, 15.0), 2.0, false, boat, "pleamar_b1")
 	_add_exit(root, "Exit_Back_Pleamar_Low", "back-pleamar-low", "Regresar al Sendero de Pleamar", "El Retiro — Costa Baja", "res://scenes/main.tscn", "from_pleamar_low", "ne", "trail", Vector3(27.5, 0.62, 16.8), 2.1, true)
 	_add_exit(root, "Exit_Back_Pleamar_High", "back-pleamar-high", "Subir al Sendero Alto del Retiro", "El Retiro — Senda Alta", "res://scenes/main.tscn", "from_pleamar_high", "se", "trail", Vector3(24.5, 8.52, -18.0), 2.1, true)
 
@@ -386,11 +389,11 @@ func _build_pecio_arrival(root: Node3D, mat_earth: Material, mat_rock: Material,
 			up_seg.rotation.x = -side_s * 0.44
 			rib_grp.add_child(up_seg)
 
-	_spawn_sculpted_rowboat(root, "MooredBoatHull", Vector3(-17.8, 0.08, 12.8), 0.45, mat_wood)
+	var boat := _spawn_rowboat(root, "MooredBoatHull", Vector3(-17.8, 0.08, 12.8), 0.45, mat_wood)
 	_add_mist(root, Vector3(6.5, 1.15, -7.2))
 
 	_add_spawn(root, "from_retreat_boat", Vector3(-11.5, 0.70, 9.8), "ne")
-	var boat_exit := _add_exit(root, "Exit_Return_Retreat_Boat", "back-retreat-boat", "Bote de Regreso al Retiro", "El Retiro — Embarcadero", "res://scenes/main.tscn", "from_retreat_boat", "n", "boat", Vector3(-15.6, 0.66, 11.4), 2.4, false)
+	var boat_exit := _add_exit(root, "Exit_Return_Retreat_Boat", "back-retreat-boat", "Bote de Regreso al Retiro", "El Retiro — Embarcadero", "res://scenes/main.tscn", "from_retreat_boat", "n", "boat", Vector3(-15.6, 0.66, 11.4), 2.4, false, boat, "pecio_south")
 	boat_exit.interaction_hint = "[T] Zarpar de vuelta al Retiro"
 
 	# Solo peñascos y pinos costeros sobre tierra firme (sin flotar en el mar)
@@ -469,88 +472,18 @@ func _sample_plateau_height(wx: float, wz: float, center: Vector3, rx: float, rz
 	var micro := 0.10 * sin(wx * 0.35) * cos(wz * 0.35) * (1.0 - slope_f * 0.6)
 	return lerpf(base_y, top_y, pow(slope_f, 0.8)) + micro
 
-func _spawn_sculpted_rowboat(root: Node3D, boat_name: String, pos: Vector3, yaw_rad: float, mat_wood: Material) -> void:
+func _spawn_rowboat(root: Node3D, boat_name: String, pos: Vector3, yaw_rad: float, mat_wood: Material) -> Node3D:
 	var boat := Node3D.new()
 	boat.name = boat_name
 	boat.position = pos
-	boat.rotation.y = yaw_rad
+	boat.rotation.y = yaw_rad + PI * 0.5
+	var mat_hull := _tex_mat("res://assets/textures/oak-v4.webp", Color("#a08060"), 0.86, 0.03, Vector3(0.45, 0.45, 0.45), "res://assets/textures/wood-normal-v1.png")
+	var mat_trim := _tex_mat("res://assets/textures/oak-v4.webp", Color("#937555"), 0.82, 0.04, Vector3(0.45, 0.45, 0.45), "res://assets/textures/wood-normal-v1.png")
+	var mat_iron := StandardMaterial3D.new()
+	mat_iron.albedo_color = Color("#343c3a")
+	preload("res://scripts/rowboat_model.gd").populate(boat, mat_hull, mat_wood, mat_trim, mat_iron)
 	root.add_child(boat)
-
-	var mat_hull_dark := _tex_mat("res://assets/textures/oak-v4.webp", Color("#6a4e35"), 0.86, 0.03, Vector3(0.45, 0.45, 0.45), "res://assets/textures/wood-normal-v1.png")
-	var mat_trim := _tex_mat("res://assets/textures/oak-v4.webp", Color("#b8956c"), 0.82, 0.04, Vector3(0.45, 0.45, 0.45), "res://assets/textures/wood-normal-v1.png")
-
-	var half_len := 1.95
-	var secs := 10
-	var prof := 7
-	var hull_rings: Array = []
-	for i in range(secs + 1):
-		var u := float(i) / float(secs)
-		var z := lerpf(-half_len, half_len, u)
-		# Tapered pointed bow (-Z) and slightly wider transom stern (+Z)
-		var beam_f := sin(pow(u, 0.78) * PI)
-		if u > 0.82:
-			beam_f = maxf(beam_f, 0.44 * (1.0 - (u - 0.82) * 1.4))
-		var half_w := maxf(0.04, 0.78 * beam_f)
-		var sheer_y := 0.48 + pow(absf(u - 0.5) * 2.0, 2.0) * 0.18
-		var keel_y := 0.04 + pow(absf(u - 0.5) * 2.0, 2.4) * 0.10
-		var rpts: Array[Vector3] = []
-		var rcols: Array[Color] = []
-		for j in range(prof):
-			var sv := float(j) / float(prof - 1) * 2.0 - 1.0 # -1 port .. +1 stbd
-			var abs_s := absf(sv)
-			var px := sv * half_w
-			var py := lerpf(keel_y, sheer_y, pow(abs_s, 1.35))
-			rpts.append(Vector3(px, py, z))
-			rcols.append(Color("#785c40").lerp(Color("#b28e67"), abs_s * 0.75))
-		hull_rings.append({"pts": rpts, "cols": rcols})
-
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in range(secs):
-		var a_p: Array = hull_rings[i]["pts"]
-		var b_p: Array = hull_rings[i + 1]["pts"]
-		var a_c: Array = hull_rings[i]["cols"]
-		var b_c: Array = hull_rings[i + 1]["cols"]
-		for j in range(prof - 1):
-			_emit_quad(st, a_p[j], a_p[j + 1], b_p[j + 1], b_p[j], a_c[j], a_c[j + 1], b_c[j + 1], b_c[j])
-			_emit_quad(st, a_p[j + 1], a_p[j], b_p[j], b_p[j + 1], a_c[j + 1].darkened(0.18), a_c[j].darkened(0.18), b_c[j].darkened(0.18), b_c[j + 1].darkened(0.18))
-	st.generate_normals()
-	var hull_mi := MeshInstance3D.new()
-	hull_mi.name = "SkiffHullMesh"
-	hull_mi.mesh = st.commit()
-	var hm := (mat_wood as BaseMaterial3D).duplicate() as BaseMaterial3D
-	hm.vertex_color_use_as_albedo = true
-	hm.vertex_color_is_srgb = true
-	hm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	hull_mi.material_override = hm
-	boat.add_child(hull_mi)
-
-	# Keel spine & 3 transverse thwarts (benches) + resting oars
-	var keel_b := MeshInstance3D.new()
-	var kbox := BoxMesh.new(); kbox.size = Vector3(0.10, 0.08, 3.55)
-	keel_b.mesh = kbox; keel_b.material_override = mat_hull_dark
-	keel_b.position = Vector3(0.0, 0.07, 0.0)
-	boat.add_child(keel_b)
-
-	for tspec in [[-0.78, 1.04], [0.08, 1.36], [0.96, 1.14]]:
-		var bench := MeshInstance3D.new()
-		var bbox := BoxMesh.new(); bbox.size = Vector3(float(tspec[1]), 0.05, 0.26)
-		bench.mesh = bbox; bench.material_override = mat_trim
-		bench.position = Vector3(0.0, 0.36, float(tspec[0]))
-		boat.add_child(bench)
-
-	for side_s in [-1.0, 1.0]:
-		var oar := MeshInstance3D.new()
-		var ocyl := CylinderMesh.new(); ocyl.top_radius = 0.026; ocyl.bottom_radius = 0.032; ocyl.height = 2.45; ocyl.radial_segments = 6
-		oar.mesh = ocyl; oar.material_override = mat_trim
-		oar.position = Vector3(side_s * 0.42, 0.43, 0.15)
-		oar.rotation = Vector3(PI * 0.5, side_s * 0.06, 0.0)
-		boat.add_child(oar)
-		var blade := MeshInstance3D.new()
-		var blm := BoxMesh.new(); blm.size = Vector3(0.14, 0.025, 0.52)
-		blade.mesh = blm; blade.material_override = mat_hull_dark
-		blade.position = Vector3(side_s * 0.48, 0.43, 1.25)
-		boat.add_child(blade)
+	return boat
 
 func _build_continuous_trail(root: Node3D, trail_name: String, raw_pts: Array, width: float, skirt_drop: float, tread_col: Color, edge_col: Color, base_mat: Material) -> void:
 	# Chaikin 1 pasada + ribbon continuo + colliders de rampa sin grietas
@@ -715,7 +648,7 @@ func _add_spawn(root: Node3D, spawn_id: String, pos: Vector3, facing: String) ->
 	root.add_child(sp)
 	return sp
 
-func _add_exit(root: Node3D, node_name: String, id: String, title: String, dest_label: String, scene_path: String, spawn_id: String, facing: String, mode: String, pos: Vector3, radius: float, _is_auto: bool) -> Node:
+func _add_exit(root: Node3D, node_name: String, id: String, title: String, dest_label: String, scene_path: String, spawn_id: String, facing: String, mode: String, pos: Vector3, radius: float, _is_auto: bool, boarding_boat: Node3D = null, boarding_port := "") -> Node:
 	var ex := MapExitScript.new()
 	ex.name = node_name
 	ex.exit_id = id
@@ -725,6 +658,10 @@ func _add_exit(root: Node3D, node_name: String, id: String, title: String, dest_
 	ex.target_spawn_id = spawn_id
 	ex.entry_facing = facing
 	ex.transition_mode = mode
+	ex.boarding_boat = boarding_boat
+	ex.boarding_port = boarding_port
+	if not boarding_port.is_empty():
+		ex.arrival_port = "retiro_pier"
 	ex.trigger_radius = radius
 	ex.trigger_height = 3.2
 	ex.auto_trigger = false

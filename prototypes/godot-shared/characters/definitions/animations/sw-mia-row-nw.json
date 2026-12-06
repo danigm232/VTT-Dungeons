@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-mia-row-nw",
+  "campaign": "stormwreck-isle",
+  "character": "mia",
+  "anatomy": "humanoid-dwarf",
+  "action": "row",
+  "direction": "nw",
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/08.webp"
+  ],
+  "fps": 8,
+  "loop": true,
+  "referenceHeight": 318,
+  "pivot": [
+    0.5,
+    0.6024096385542169
+  ],
+  "soleContact": [
+    0.3701923076923077,
+    0.7451807228915662
+  ],
+  "compatibility": {
+    "anchor": "pelvis sobre bancada; las suelas se registran contra el asiento oficial",
+    "embeddedSlotsRetained": true,
+    "oars": "propiedad de la escena"
+  },
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-nw.png",
+    "original": "output/rowboat-sprites-20261202/derived-sheets/mia-nw.png",
+    "originalSHA256": "cac6a1061da84e86685c54e232daa1bc9425aea60f1ee4ed7cf25e4b08477b76",
+    "provenance": "ImageGen con la pose oficial y la lámina de remo aportada",
+    "method": "recorte, limpieza de alfa, registro, WebP sin pérdida"
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "candidate"
+  }
+}

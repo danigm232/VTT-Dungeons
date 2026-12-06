@@ -11,11 +11,22 @@ static func data() -> Dictionary:
 			var candidate: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
 			if candidate.get("revision","")!=_data.get("revision",""): _data=candidate
 		_add_beast_candidate()
+		_add_rowing_scope()
 	return _data
 static func inspect_candidate() -> void:
 	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
 	_add_beast_candidate()
+	_add_rowing_scope()
 	_profiles.clear()
+
+static func _add_rowing_scope() -> void:
+	const PATH := "res://characters/scopes/rowboat-sprites.candidate.json"
+	if not FileAccess.file_exists(PATH):
+		return
+	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	_data.animations.merge(scope.animations, true)
+	_data["rowing_revision"] = scope.revision
+	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
 
 static func _add_beast_candidate() -> void:
 	const PATH := "res://characters/scopes/stormwreck-beasts.candidate.json"
