@@ -10,7 +10,7 @@ const destination = path.join(root, 'runtime', process.argv.includes('--retreat-
 const manifest = path.join(destination, '.table-build.json');
 const previous = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : {};
 const legacyFiles = new Set(Array.isArray(previous) ? previous : []);
-const maps = [['retiro', ''], ['pecio', 'pecio/'], ['campamentos', 'campamentos/']];
+const maps = [['retiro', ''], ['pecio', 'pecio/'], ['campamentos', 'campamentos/'], ['travel', 'travel/']];
 const scriptsOnly = process.argv.includes('--scripts-only');
 if (scriptsOnly && !fs.existsSync(manifest)) throw new Error('Prepara primero el proyecto completo');
 const md5 = data => createHash('md5').update(data).digest('hex');
@@ -115,7 +115,7 @@ for (const [map, prefix] of maps) {
     if (prefix && /\.(?:tscn|tres)$/.test(file)) data = data.replace(/ uid="uid:\/\/[^"]+"/g, '');
     emit(prefix + file, data);
   }
-  if (map !== 'pecio' && !scriptsOnly) {
+  if (map !== 'pecio' && map !== 'travel' && !scriptsOnly) {
     const shared = 'prototypes/godot-shared/retreat_a1/';
     for (const file of git('ls-files', '-z', '--', shared)) {
       const source = fs.readFileSync(path.join(root, file));

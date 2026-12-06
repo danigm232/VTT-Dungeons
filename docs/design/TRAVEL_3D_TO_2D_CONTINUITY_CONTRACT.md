@@ -1,0 +1,42 @@
+# Contrato de Continuidad Geográfica 3D ↔ 2D — Travel System 2D V3 (Bloque 4/4 V2)
+
+- **Fecha:** 2026-12-02
+- **Alcance:** Primera entrega (`P1`, `P2`, `P3`, `R1`) — Continuidad estricta entre los escenarios 3D construidos en Godot (`prototypes/godot-retiro/`, `prototypes/godot-pecio/`), el mapa oficial de *Los Dragones de la Isla de las Tempestades* y las referencias aportadas (`Cuevas de pleamar - Dia Grid.*`, `Agitación aguas termales - Dia.jpg`), manteniendo ejecución **100% 2D** en tiempo real (cero carga ni renderizado de escenas 3D durante el viaje).
+
+---
+
+## 1. Jerarquía oficial de referencias
+
+1. **Escenario 3D original de Godot** (`prototypes/godot-retiro/scenes/main.tscn`, `prototypes/godot-pecio/scenes/main.tscn`).
+2. **Adaptaciones previamente aprobadas** en el proyecto (V5 / `ROADMAP_V1.md`).
+3. **Mapa y descripción oficial de la aventura** (`Aventura Los Dragones de la Isla de las Tempestades.pdf`, caps. 1–3, pp. 6–27).
+4. **Referencias artísticas específicas aportadas por el responsable** (`Campaña y Reglamento/Mapas/Cuevas de pleamar - Dia Grid.png`, `Cuevas de pleamar - Noche.jpg`, `Agitación aguas termales - Dia.jpg`, `Agitación aguas termales - noche.jpg` — conservadas localmente en `Campaña y Reglamento/`, jamás redistribuidas en Git).
+5. **Propuestas propias coherentes con Bloques 2 y 3** únicamente donde no exista geometría 3D construida.
+
+*(Nota de auditoría Fase 0: el archivo suelto `image.webp` no figuraba físicamente en `Campaña y Reglamento/` en esta copia local; se han inspeccionado y empleado directamente `Cuevas de pleamar - Dia Grid.png`, `Cuevas de pleamar - Noche.jpg`, `Agitación aguas termales - Dia.jpg`, `Agitación aguas termales - noche.jpg`, `campaigns/stormwreck-isle/public/images/stormwreck/loc-cuevas-pleamar.jpg` y el canon topológico B1–B6 de la aventura oficial pp. 17–19.)*
+
+---
+
+## 2. Tabla de correspondencia de hitos 3D ↔ 2D (reutilizable para Entrega 2)
+
+| ID estable | Localización | Escena / Referencia de origen | Coordenadas / AABB 3D (metros) | Altura s.n.m. | Dirección cardinal y ángulo 2D | Elementos y accesos preservados | Estado narrativo | Recurso 2D derivado (`assets/art/v4_3d2d/`) | Máscara luz nocturna |
+| --- | --- | --- | --- | ---: | --- | --- | --- | --- | --- |
+| `retiro_land_west` | Retiro del Dragón (salida/regreso terrestre `P1.1`/`P2.1`) | `prototypes/godot-retiro/scenes/main.tscn` | `X: 18..167, Y: 0.25..37.4, Z: 49..115` | `0.25–37.4 m` | Vista desde sendero oeste/suroeste mirando al E-NE hacia el claustro | Templo A5 de Bahamut en risco oeste con puente de arcos, terrazas Z7, plaza A1 + 6 celdas excavadas + estatua Astalagan, A3/A4 excavados, casa cabrestante A2 | Persistente (día/atardecer/noche/tormenta) | `v4_retiro_terrestrial.png` | `v4_retiro_terrestrial_emissive.png` |
+| `retiro_sea_south` | Retiro del Dragón (vista marítima `P3.1`/`R1.1`) | `prototypes/godot-retiro/scenes/main.tscn` | `X: 18..167, Y: 0.25..37.4, Z: 49..115` | `0.25–37.4 m` | Vista ortográfica desde el mar al Sur (`+Z → -Z`) | Playa Z1, escalera Z2 de 3 tramos en basalto, plaza A1, jardines Z7, A3/A4, cabrestante A2 y Templo A5 coronando el farallón izquierdo | Persistente (compartido `P3.1`/`R1.1`) | `v4_retiro_maritime.png` | `v4_retiro_maritime_emissive.png` |
+| `retiro_pier_3d` | Embarcadero del Retiro (`Z1`) | `prototypes/godot-retiro/scenes/main.tscn` (`RicketyWoodenPier`) | `Z1_BEACH` (`X: 28..45, Y: 0.25..3.2, Z: 102..114`) | `0.25–3.2 m` | Vista marítima Sur (`+Z → -Z`, plano separado para paralaje) | Pilotes de roble, tablones, cabos de amarre, red de pesca y farol de muelle; conexión directa con `retiro_rowboat_01` | Persistente (`rowboat_state.location_id`) | `v4_retiro_pier_3d.png` | `PointLight2D` en poste |
+| `pecio_ship_3d` | Pecio del *Rosa de los Vientos* (`R1.4`) | `prototypes/godot-pecio/scenes/main.tscn` (`ShipVessel`) | `X: -35.3..+42.1, Y: -7.25..+24.1, Z: -10.9..+11.0` | `-7.25..+24.1 m` (`mar = -3.05 m`) | Aproximación marítima Sur/Estribor (`+Z → -Z`), popa izquierda (`-X`), proa derecha (`+X`), escora `0.86°` | Casco dañado, brecha de popa `C9` (`X=-30.75..-24`), obenques `C1`, palos, velas rasgadas, cofa `C10` (`Y=15 m`), escalas y cubierta | 8 estados canónicos (`undiscovered` → `curse_broken_mist` → `vanished_forever`) | `v4_pecio_ship.png` y derivado `v4_pecio_ship_ghost.png` (mismo casco) | Reflejo + bruma maldición |
+| `pecio_dragon_bones_3d` | Esqueleto de Clyssavar (`R1.4` acoplado al pecio) | `prototypes/godot-pecio/scenes/main.tscn` (`DragonBones`) | `X: -50.6..+37.3, Y: -5.9..+6.8, Z: -15.7..+20.5` | `-5.9..+6.8 m` | Misma cámara ortográfica exacta que `pecio_ship_3d` (alineación píxel-exacta) | Cráneo de Clyssavar en arrecife SO `(-23.2, 3.65, 15.1)`, columna vertebral hacia `-50.6`, 10 costillas titánicas acunando popa/estribor y costillas de proa | Persistente junto al arrecife (permanece aunque el barco desaparezca) | `v4_pecio_bones.png` | N/A |
+| `pecio_approach_bones_3d` | Espolones óseos exteriores y arrecifes (`R1.3`) | `prototypes/godot-pecio/scenes/main.tscn` (`VertebraeSpine`, `DistantSkeletalSpires`, `Reefs`) | `X: -55..+61, Y: -15..+7.6` | `-3.05..+7.6 m` | Aproximación marítima Sur (`+Z → -Z`, plano intermedio de revelación progresiva) | Primeras vértebras sumergidas, puntas óseas y bajíos rocosos previos a la silueta completa del barco | Persistente | `v4_pecio_approach_bones.png`, `v4_pecio_reefs.png` | N/A |
+| `pleamar_b1_exterior` | Cuevas de Pleamar — Entrada `B1` (`P1.4`/`P2.4`/`P3.4`) | Mapa oficial PDF pp. 17–19 + `Cuevas de pleamar - Dia Grid.png` / `Noche.jpg` | Localización compartida al pie del acantilado de 60 m | `0..60 m` | Vista lateral costera compartida y adaptada a llegada alta (`P1`), baja (`P2`) y marítima (`P3`) | Promontorio de basalto estratificado con vegetación húmeda, grieta marina natural `B1` entre dos cabos rocosos, agua turquesa, hongos/cristales tenues sin revelar `B2–B6`, islotes costeros | Persistente y único en las 3 rutas | `v4_pleamar_b1_headland.png`, `v4_pleamar_islet.png` | `v4_pleamar_b1_emissive.png` + `PointLight2D` |
+| `pleamar_tidal_walkway` | Pasarela costera sumergible hacia `B1` (`P2.4`) | Mapa oficial PDF p. 17 + `Cuevas de pleamar - Dia Grid.png` | Franja costera intermareal al pie del farallón oeste de `B1` | `0.0..1.4 m` | Mismo plano `L5_WalkPath` conectado a `B1` | Calzada rocosa natural emergida en bajamar (`water_height_norm < 0.35`) y sumergida bajo oleaje, espuma y reflejos en pleamar (`>= 0.65`) | Dinámico ligado a `TravelTide` (ciclo real 6 h) | `v4_pleamar_tidal_walkway.png` + `travel_tidal_walkway.gdshader` | Reflejos lunares/solares |
+| `hot_springs_cove` | Ensenada de las Aguas Termales (`loc_hot_springs`, `P2.3`/`P3.3`) | `Agitación aguas termales - Dia.jpg` / `noche.jpg` + PDF p. 14 | Localización única compartida entre calas (`P2.3`) y costa marítima (`P3.3`) | `0.25..14 m` | Adaptación lateral 2D desde la planta de referencia separando pared posterior, sendero, barrera en herradura y laguna | Pared volcánica posterior (`v3_cliff_stepped`/`v3_cliff_buttress`), sendero costero exterior, barrera rocosa irregular en herradura abierta al océano con flora verde-turquesa, laguna turquesa con 4 chorros espumosos, vapor y burbujas | Persistente único (`hot_springs_state`: dracos ocultos/avistados/resueltos, esporas, baño 1/día) | `v4_hot_springs_cove.png` | `v4_hot_springs_emissive.png` + `PointLight2D` |
+
+---
+
+## 3. Pipeline reproducible y regeneración sin 3D en ejecución
+
+- **Herramientas versionadas en el repositorio:**
+  - `scripts/travel-3d-to-2d/capture_3d_to_2d.gd` — captura ortográfica/direccional transparente + máscaras emisivas nocturnas + vistas 3D de referencia desde `godot-retiro` y `godot-pecio`.
+  - `scripts/travel-3d-to-2d/stylize_3d_to_2d.gd` — adaptación artística HD-2D (escala de trazo coherente con personajes/pinos V3, contornos tinta selectivos por profundidad/alfa, armonización cromática con iluminación neutra para relighting 24 h y variante espectral de maldición disipada del mismo barco).
+  - `scripts/convert-travel-3d-to-2d.mjs` — orquestador único que ejecuta ambos pasos, actualiza `prototypes/godot-travel/assets/art/v4_3d2d/CONTINUITY_MANIFEST_3D2D.json` con hashes SHA-256 de escenas fuente, capturas brutas y PNG finales, y no requiere 3D alguno al jugar.
+- **Regla de no-contradicción:** si se edita en el futuro el Retiro 3D o el Pecio 3D, basta ejecutar `node scripts/convert-travel-3d-to-2d.mjs` para regenerar los sprites 2D actualizados manteniendo posiciones, accesos y estado narrativo.

@@ -1,0 +1,13 @@
+# Tarea: DUNGEONS — Travel System 2D V2 (Primera entrega: P1, P2, P3, R1)
+- **Identificador de tarea:** `TRAVEL-2D-V2-20261201`
+- **Agente responsable:** Antigravity (Implementación + QA Forward+)
+- **Rama y worktree:** `feat/travel-2d-v2` · `tmp/travel-2d-v2` (desde `origin/feat/godot-camps-redesign` `be570738`)
+- **Objetivo:** Diseñar, implementar, probar (T01–T40), optimizar y documentar el sistema de viajes completamente 2D con las rutas bidireccionales P1, P2, P3 y R1, motor terrestre y marítimo reutilizable, continuidad geográfica 3D↔2D, mareas, clima, reloj, reglas D&D 5e 2014, encuentros oficiales y catálogo propio, audio, VFX, cinematografía y panel DM + LAN.
+- **Archivos y sistemas afectados:** `prototypes/godot-travel/*`, `.gitignore`, `scripts/build-godot-table.mjs`, `scripts/build-travel-2d-art.mjs`, `scripts/build-travel-qa-report.mjs`, `godot-table/{table.gd,lan.gd}`, `prototypes/godot-retiro/scripts/{map_transition_manager.gd,route_destination_controller.gd}`, `prototypes/godot-pecio/scripts/{map_transition_manager.gd,main_controller.gd}`, `prototypes/godot-campamentos/scripts/camp_scene_controller.gd`, `docs/evidence/TRAVEL_2D_V2_20261201.md`, `LICENSES_AND_CREDITS.md`, `PROJECT_STATE.md`, `ROADMAP_V1.md`.
+- **Estado:** `COMPLETADA (Verificada técnicamente; aceptación artística y prueba física pendientes)`
+- **Dependencias:** `docs/design/TRAVEL_2D_VISUAL_REFERENCES_20261201.md`, `prototypes/godot-shared/`, `prototypes/godot-retiro/`, `prototypes/godot-pecio/`, `prototypes/godot-campamentos/`, `godot-table/`.
+- **Bloqueos:** ninguno
+- **Último bloque cerrado:** Fases 0–10 integradas (commits `1d0e50bd..8404d788` + cierre QA, regresiones, mantenimiento Nivel A/B y evidencia).
+- **Mantenimiento Nivel A / B:** Ejecutado (cero archivos temporales `.tmp`/`.bak`, `.uid`/`.import` completos, `runtime/godot-table` reconstruida con `17830 archivos`, sin cambios cruzados en el worktree raíz). Nota: `docs/governance/COORDINATION_AND_MAINTENANCE.md` reside en `main` y no se duplicó en esta rama para evitar conflictos al fusionar.
+- **Fecha de actualización:** `2026-12-01`
+- **Traspaso:** Ver [`docs/evidence/TRAVEL_2D_V2_20261201.md`](../evidence/TRAVEL_2D_V2_20261201.md) para detalle de pruebas, métricas `Forward+` (`60.2 FPS` en MX350) y extensibilidad de Entrega 2 (`O1/O2/O3/G1`).

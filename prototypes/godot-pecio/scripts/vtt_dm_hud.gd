@@ -851,6 +851,34 @@ func _rebuild_map_pop() -> void:
 			)
 			map_tools_pop_body.add_child(mb)
 
+		map_tools_pop_body.add_child(ThemeKit.make_eyebrow("VIAJES 2D · ENVIAR GRUPO A RUTA"))
+		var tree: SceneTree = ui.get_tree() if ui else null
+		var root_tbl: Node = tree.root.get_node_or_null("StormwreckTable") if tree else null
+		if root_tbl != null and root_tbl.has_method("has_travel_resume_point") and bool(root_tbl.call("has_travel_resume_point")):
+			var rsb := Button.new()
+			rsb.name = "DmResumeTravelBtn"
+			rsb.text = "▶ Reanudar viaje 2D pausado"
+			rsb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			ThemeKit.style_button(rsb, "primary", 8, 10, 5)
+			rsb.pressed.connect(func():
+				root_tbl.call("resume_travel_from_camp")
+				_rebuild_map_pop()
+			)
+			map_tools_pop_body.add_child(rsb)
+		if ui.has_method("get_campaign_travel_routes"):
+			for tr in ui.call("get_campaign_travel_routes"):
+				var tr_id := str(tr.get("id", ""))
+				var tb := Button.new()
+				tb.name = "DmTravelBtn_" + tr_id
+				tb.text = "🧭 " + str(tr.get("label", tr_id))
+				tb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				ThemeKit.style_button(tb, "secondary", 8, 10, 5)
+				tb.pressed.connect(func():
+					ui.call("dm_start_travel_route", str(tr.get("route_id", "P1")), str(tr.get("direction", "outbound")))
+					_rebuild_map_pop()
+				)
+				map_tools_pop_body.add_child(tb)
+
 		map_tools_pop_body.add_child(ThemeKit.make_eyebrow("ZONAS Y CUBIERTAS · MOVER CÁMARA O GRUPO"))
 		for z in ui.get_zones_list():
 			var zrow := HBoxContainer.new()

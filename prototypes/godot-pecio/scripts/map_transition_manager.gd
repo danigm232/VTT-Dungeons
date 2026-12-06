@@ -212,6 +212,10 @@ func begin_transition(exit_node: Node, actor: Node = null) -> bool:
 	if exit_node.dm_locked or is_exit_locked(exit_node.exit_id):
 		notify_blocked(exit_node)
 		return false
+	var tbl := get_node_or_null("/root/StormwreckTable")
+	if tbl != null and not bool(tbl.get("bypass_travel_2d")) and tbl.has_method("start_travel_route"):
+		if str(exit_node.get("exit_id")) == "back-retreat-boat":
+			return bool(tbl.call("start_travel_route", "R1", "return", {"exit_id": "back-retreat-boat", "spawn_id": "from_retreat_boat", "actor": actor}))
 	if exit_node.target_scene_path.is_empty():
 		return false
 	if not ResourceLoader.exists(exit_node.target_scene_path):

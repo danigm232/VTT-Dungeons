@@ -263,8 +263,15 @@ func _build_pleamar_coves(root: Node3D, mat_earth: Material, mat_rock: Material,
 	_add_spawn(root, "from_pleamar_sea", Vector3(-6.2, 0.66, 13.8), "nw")
 	_add_spawn(root, "from_pleamar_high", Vector3(18.0, 7.72, -14.2), "sw")
 	_spawn_sculpted_rowboat(root, "PleamarArrivalRowboat", Vector3(-9.4, 0.08, 17.6), 0.35, mat_wood)
+	var boat_node := root.find_child("PleamarArrivalRowboat", true, false) as Node3D
+	var tree_root := root.get_tree().root if root.get_tree() else null
+	var tbl := tree_root.get_node_or_null("StormwreckTable") if tree_root else null
+	if boat_node and tbl and tbl.has_method("get_rowboat_location"):
+		boat_node.visible = String(tbl.call("get_rowboat_location")) == "pleamar_b1"
 	_add_exit(root, "Exit_Back_Pleamar_Low", "back-pleamar-low", "Regresar al Sendero de Pleamar", "El Retiro — Costa Baja", "res://scenes/main.tscn", "from_pleamar_low", "ne", "trail", Vector3(27.5, 0.62, 16.8), 2.1, true)
 	_add_exit(root, "Exit_Back_Pleamar_High", "back-pleamar-high", "Subir al Sendero Alto del Retiro", "El Retiro — Senda Alta", "res://scenes/main.tscn", "from_pleamar_high", "se", "trail", Vector3(24.5, 8.52, -18.0), 2.1, true)
+	if tbl != null:
+		_add_exit(root, "Exit_Back_Pleamar_Sea", "back-pleamar-sea", "Volver en Bote al Retiro", "El Retiro — Embarcadero", "res://scenes/main.tscn", "from_retreat_boat", "nw", "boat", Vector3(-6.8, 0.64, 15.6), 2.3, false)
 
 	_scatter_natural_foliage(root, rng, mat_rock, mat_wood, [
 		Vector3(14.5, 0.60, 4.5), Vector3(23.5, 0.60, 11.0), Vector3(29.5, 5.2, 7.5),

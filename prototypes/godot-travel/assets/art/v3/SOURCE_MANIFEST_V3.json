@@ -1,0 +1,414 @@
+{
+  "version": "travel-2d-v3-bloque2",
+  "generatedAt": "2026-12-02",
+  "artContract": "docs/design/TRAVEL_2D_V3_ART_CONTRACT.md",
+  "visualReference": "docs/design/TRAVEL_2D_VISUAL_REFERENCES_20261201.md",
+  "count": 45,
+  "assets": [
+    {
+      "file": "v3/v3_bahamut_cairn.png",
+      "width": 260,
+      "height": 290,
+      "bytes": 95798,
+      "sha256": "d540d519f9f42f9c49f536108af4763baad266c74b13b402750e4b6dfd94576a",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_camp_pleamar.png",
+      "width": 544,
+      "height": 360,
+      "bytes": 230879,
+      "sha256": "3747bb98fdb69001907b31201ba12f0a7c8f9ea2549cf6caa680a74b5d3f2283",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_cliff_arch.png",
+      "width": 486,
+      "height": 392,
+      "bytes": 183124,
+      "sha256": "68d13d03ad3c0f3add59ab36eb4ab2549692f182c2c87df28e25b7d5092ff311",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_cliff_buttress.png",
+      "width": 435,
+      "height": 448,
+      "bytes": 221590,
+      "sha256": "f12d1cabc5239dece173ee4f2fa84cf35186c077f8c5302c66cb975b9eee450e",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_cliff_seastack.png",
+      "width": 372,
+      "height": 441,
+      "bytes": 198776,
+      "sha256": "fbdca040935885c9e8adeea398cc61e4dfbf21f17c2ef07941384a1446dcbb58",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_cliff_stepped.png",
+      "width": 472,
+      "height": 418,
+      "bytes": 255177,
+      "sha256": "acb55e2a19bd3cccac8680ccde4e681940d87d0654cc5b5d0c82f147abdc59dc",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_cloud_cirrus_wisp.png",
+      "width": 359,
+      "height": 188,
+      "bytes": 31114,
+      "sha256": "24d65fccc7e4dca17ba7ab3bf8933f55b8df6041c3e3110cb9473792766ae6bf",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_cloud_cumulus_tall.png",
+      "width": 403,
+      "height": 284,
+      "bytes": 116527,
+      "sha256": "add0c511b525848d770652c5b92a0df022ec25c8aa9b65ea64997df04ac59485",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_cloud_cumulus_wide.png",
+      "width": 425,
+      "height": 260,
+      "bytes": 132398,
+      "sha256": "04f98acde2008d87b501a7d7b033ec01826347b5d0b3c7c2ad9e271262b6aa07",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_cloud_puff_low.png",
+      "width": 273,
+      "height": 172,
+      "bytes": 39161,
+      "sha256": "31f8ee1d3b57489d584a45b26753393a58b2a250ecf72095f9fb83e96e7a8d99",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_cloud_puff_small.png",
+      "width": 200,
+      "height": 97,
+      "bytes": 22473,
+      "sha256": "14b19f4bf4087d48b604d5ca189a7b81f688dd7006fd363b08a6c976ec349c39",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_cloud_puffs.png",
+      "width": 376,
+      "height": 236,
+      "bytes": 59473,
+      "sha256": "4e9024be0026ac6bbe43af935ec754dc96436608f729cc3ace718e5d181d5179",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_cloud_seamist.png",
+      "width": 363,
+      "height": 123,
+      "bytes": 47705,
+      "sha256": "54c140eeca8945ea3a2faa24bb561e2b8fd57cc2914a7b482a951d3cd6bab037",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_cloud_strato_long.png",
+      "width": 409,
+      "height": 153,
+      "bytes": 78290,
+      "sha256": "6864c23a1d99af2a4b030f10f3de5b3b0c6b848443edeefbe43161f0b607f0f7",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_compass_rose_ghost.png",
+      "width": 594,
+      "height": 393,
+      "bytes": 163680,
+      "sha256": "1dce9ae313ea441fea751d357b4947b30efacab21e9a0ba082e57aac60e0bbfb",
+      "origin": "Derivado espectral 2D de v3_compass_rose_wreck.png",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_compass_rose_wreck.png",
+      "width": 594,
+      "height": 393,
+      "bytes": 265724,
+      "sha256": "2efebe00f1505c5d19550d1c015a3ec9fd867336b95bf2352e3cfceae5933026",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_dragon_bones_reef.png",
+      "width": 640,
+      "height": 343,
+      "bytes": 341782,
+      "sha256": "6ae547ad138f610c3d68f05ff75619fda7b7b4fafb99a50832365e4aad1f37a6",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_fallen_log.png",
+      "width": 485,
+      "height": 369,
+      "bytes": 139930,
+      "sha256": "90f4dc2cc366c1b90fa946a4ee68b9f28115e302c255a508339a75c84b98260b",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_far_bluff.png",
+      "width": 960,
+      "height": 185,
+      "bytes": 149486,
+      "sha256": "9183175011a35cd92fb4a75925f893b623dd0c87f06f919d05c397f2d276d583",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_far_island_peak.png",
+      "width": 960,
+      "height": 145,
+      "bytes": 87137,
+      "sha256": "9e6fccd61a54d30e25161fb086873b89d8ab20c73fe4248c26a298c87c3b658e",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_far_seastacks.png",
+      "width": 960,
+      "height": 189,
+      "bytes": 88955,
+      "sha256": "89413af1f2b060717141483425d6b5beffbcf0f0547bc76f20f5a8c37e017774",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_flora_boulders.png",
+      "width": 360,
+      "height": 286,
+      "bytes": 140482,
+      "sha256": "577e2e11f16da456bc719818b16995b0848a38ef08ff795a5847178ecefd280b",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_flora_fern.png",
+      "width": 360,
+      "height": 330,
+      "bytes": 160877,
+      "sha256": "0018952dcab018774bdc256417015a47b06664a15e557a007d57b00b2c087b1d",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_flora_heather.png",
+      "width": 360,
+      "height": 295,
+      "bytes": 174969,
+      "sha256": "a77be94c8ab20d2111e5482cd2fa44159369a640bd7ef95fc9db9e018c64d757",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_flora_seagrass.png",
+      "width": 304,
+      "height": 360,
+      "bytes": 195455,
+      "sha256": "78576208d15a8f86b5853752c7d34a1fbf3616b5cf0a3a51d1c611c8d737bd76",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_flora_wildflowers.png",
+      "width": 360,
+      "height": 200,
+      "bytes": 139167,
+      "sha256": "d72e82ba19e713308b863cfa949bdd492937c10a609fb040d193804e47d9d532",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_hot_springs_pool.png",
+      "width": 620,
+      "height": 322,
+      "bytes": 482463,
+      "sha256": "4872338e37570285ace8c0eb4d7a31636b824ca71dec565b2f0a8189c97cc5d1",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_pine_ancient.png",
+      "width": 390,
+      "height": 485,
+      "bytes": 195911,
+      "sha256": "f717c374f27c0e170402b7a15e062b871a01940bdb28ebba3a48264d5e3e00a6",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_pine_cluster.png",
+      "width": 450,
+      "height": 492,
+      "bytes": 241465,
+      "sha256": "b4a410950c48af25d256a647f03b4dadcaa0446d34ba9357700a7aa63b1543bb",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_pine_double.png",
+      "width": 445,
+      "height": 463,
+      "bytes": 235295,
+      "sha256": "ef8589fe7971789e0146917e7dca8bf93f83d6c85c6e680ed0a30e5e981ab079",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_pine_sweeping.png",
+      "width": 491,
+      "height": 453,
+      "bytes": 229288,
+      "sha256": "5e56bf15e6a4ce49162e67052096c8d97b248b5a2573220e9fca430e23e41b86",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_pine_windbent.png",
+      "width": 463,
+      "height": 437,
+      "bytes": 217285,
+      "sha256": "f6ebd0050d615f613cd52ddaab4d93c741370ed39957da1dd3cd6d146ab40183",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_pine_young_snag.png",
+      "width": 384,
+      "height": 471,
+      "bytes": 156134,
+      "sha256": "5ee4408ba7b870ce0cc9cee50c002220a9225a071795c3ad8a06606a1c5d057e",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_pleamar_b1_cave.png",
+      "width": 660,
+      "height": 440,
+      "bytes": 313622,
+      "sha256": "0b3cf62cd9ceb652a342538848e2a6c08df4b771debb81e0bc8de80fdf5e3e60",
+      "origin": "Compuesto 2D propio a partir de recortes pictóricos V3 (v3_cliff_arch/buttress/stepped + v3_flora_boulders)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_rail_weathered.png",
+      "width": 440,
+      "height": 205,
+      "bytes": 95068,
+      "sha256": "4a53d8061788ed219e497bcbe5512b7712680e25a85f03c0dc63c0b82e25b34d",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_retiro_monastery.png",
+      "width": 639,
+      "height": 560,
+      "bytes": 634990,
+      "sha256": "40160d20105c88fcc65cb9b06e7ad1dcd45e474613be7041b34b67f7fdc8a2a5",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_retiro_pier.png",
+      "width": 520,
+      "height": 298,
+      "bytes": 145361,
+      "sha256": "6c1b8981c9b0c6de8e27a7f9033feb62c4a8636a35690ddde1eb838259ff19bb",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_rowboat_hull.png",
+      "width": 360,
+      "height": 114,
+      "bytes": 56191,
+      "sha256": "a339eb1f160b0fdc277f8192a4649908f55d4ab9d295c792a59e5b50b9d693fa",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_sign_dragon_plaque.png",
+      "width": 220,
+      "height": 110,
+      "bytes": 42504,
+      "sha256": "d57b2a0654824a8ce28bc9d45f9f462418d7dafa51c0e09a1ffe1debe434f6ce",
+      "origin": "Reutilizado del repositorio Dungeons (prototypes/godot-shared/ui/signs/)",
+      "license": "Proyecto Dungeons original"
+    },
+    {
+      "file": "v3/v3_sign_dragon_post.png",
+      "width": 220,
+      "height": 147,
+      "bytes": 46222,
+      "sha256": "40a460c34f861616bed95bae0a03c164a8a89dcda8a4e0e831e3bcbd6eb7103b",
+      "origin": "Reutilizado del repositorio Dungeons (prototypes/godot-shared/ui/signs/)",
+      "license": "Proyecto Dungeons original"
+    },
+    {
+      "file": "v3/v3_stone_wall.png",
+      "width": 355,
+      "height": 220,
+      "bytes": 105942,
+      "sha256": "13c5ed4b35591531480f9c0740141b89cd8ab6cb71a40c261439cdd261bf29f2",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_terrain_basalt.png",
+      "width": 1024,
+      "height": 665,
+      "bytes": 1041836,
+      "sha256": "49fa348be753300c4f50502b2cfa38296e52d839fd04b576987b2df398277266",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_terrain_cove.png",
+      "width": 1024,
+      "height": 665,
+      "bytes": 1222396,
+      "sha256": "ab2ec5675af24ca339155af85358572e079b5e4de0f75472069fb3e50229b952",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_terrain_forest.png",
+      "width": 1024,
+      "height": 665,
+      "bytes": 1013681,
+      "sha256": "8bdc8b4b08f047ea2c5715b87a24d8f254da1c80b25b064cbb843021e4f4881a",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    },
+    {
+      "file": "v3/v3_trail_lantern.png",
+      "width": 148,
+      "height": 320,
+      "bytes": 56307,
+      "sha256": "bd0c9ab594d3c544832c999f5c7b361e93d38851f6254bfdd949f1076a9f024a",
+      "origin": "Arte 2D pintado original generado para Travel V3 Bloque 2 (sheet con clave magenta limpia y despill)",
+      "license": "Proyecto Dungeons original (arte 2D V3)"
+    }
+  ]
+}
