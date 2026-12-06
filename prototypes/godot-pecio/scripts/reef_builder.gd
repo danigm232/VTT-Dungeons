@@ -272,6 +272,10 @@ func create_faceted_rock(size: Vector3) -> ArrayMesh:
 	return st.commit()
 
 func build_rowboat() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var table := tree.root.get_node_or_null("StormwreckTable") if tree else null
+	if table and table.has_method("get_rowboat_location") and not bool(table.get("bypass_travel_2d")) and table.call("get_rowboat_location") != "pecio_south":
+		return
 	var boat_node := RowboatController.new()
 	boat_node.name = "Rowboat"
 	boat_node.position = Vector3(2.5, -2.96, 15.6)

@@ -64,7 +64,9 @@ func _run() -> void:
 	# 5. Interfaz general del DM durante un viaje (Layer 25, cabecera continua + 7 áreas)
 	ctrl.ui_node.set_player_controls_visible(false)
 	ctrl.dm_panel.visible = true
-	ctrl.dm_panel.set_active_area("all")
+	ctrl.dm_panel.drawer_tab = "layout"
+	ctrl.dm_panel.drawer_open = true
+	ctrl.dm_panel._rebuild_drawer()
 	ctrl.emit_snapshot()
 	await _save_shot("v31_05_dm_general_interface.png", manifest, {"id": 5, "title": "5. Interfaz general del DM durante el viaje (7 áreas)"})
 

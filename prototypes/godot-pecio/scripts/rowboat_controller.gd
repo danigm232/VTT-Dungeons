@@ -36,9 +36,11 @@ var _boarding: Dictionary = {}
 var _row_strength := 0.0
 var _oar_port_rest := Vector3.ZERO
 var _oar_stbd_rest := Vector3.ZERO
+var _mooring_position := Vector3.ZERO
 
 func _ready() -> void:
 	super._ready()
+	_mooring_position = global_position
 	set_meta("rowboat_id", Model.ID)
 	if oar_port:
 		_oar_port_rest = oar_port.rotation
@@ -87,6 +89,8 @@ func _desired_prompt_text() -> String:
 	if active_rider and active_rider.get("is_active_player"):
 		if _boarding.has(_seat_riders.find(active_rider)):
 			return "Embarcando…"
+		if _can_depart():
+			return "[%s] Volver al Retiro · [%s] Bajar del bote" % [Prefs.key_label("alt_route"), Prefs.key_label("interact")]
 		return "[T] Bajar del Bote (%d/%d) · WASD remar" % [riders.size(), MAX_SEATS]
 	var candidate := _find_active_nearby_player()
 	if candidate and riders.size() < MAX_SEATS:
@@ -168,6 +172,10 @@ func _toggle_boarding() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed() and not event.is_echo() and not event.ctrl_pressed and not event.alt_pressed:
 		var kev := event as InputEventKey
+		if not kev.meta_pressed and not Prefs.is_capturing_key() and Prefs.matches_key("alt_route", kev.keycode) and _can_depart():
+			get_node("/root/StormwreckTable").call("start_travel_route", "R1", "return")
+			get_viewport().set_input_as_handled()
+			return
 		if not kev.meta_pressed and not Prefs.is_capturing_key() and Prefs.matches_key("interact", kev.keycode):
 			var active_rider := _find_active_rider()
 			if active_rider and active_rider.get("is_active_player"):
@@ -179,6 +187,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			if candidate and riders.size() < MAX_SEATS and not _has_closer_nearby_interactable(candidate):
 				board(candidate)
 				get_viewport().set_input_as_handled()
+
+func _can_depart() -> bool:
+	var table := get_node_or_null("/root/StormwreckTable")
+	var pilot := _find_active_rider()
+	return table != null and table.has_method("start_travel_route") and not bool(table.get("bypass_travel_2d")) and pilot != null and pilot.get("is_active_player") and _boarding.is_empty() and global_position.distance_to(_mooring_position) <= 5.0
 
 func board(tok: Node3D) -> void:
 	if not is_instance_valid(tok) or not tok.has_method("enter_boat") or tok.get("in_boat") or tok.get("is_defeated"):
