@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-harpy-fly-e",
+  "character": "harpy",
+  "campaign": "stormwreck-isle",
+  "anatomy": "winged",
+  "action": "fly",
+  "direction": "e",
+  "fps": 12,
+  "loop": true,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "current frame alpha; review anatomical anchors before enabling physical bindings"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-e/dba9cad49f64/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-e/dba9cad49f64/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-e/dba9cad49f64/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-e/dba9cad49f64/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-e/dba9cad49f64/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-e/dba9cad49f64/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-e/dba9cad49f64/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-e/dba9cad49f64/08.webp"
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and directional sources, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/harpy/harpia_base.png",
+    "prompt": "Draw one 8-frame game sprite sheet for the exact existing copper-winged harpy. Exact side profile pointing screen right. Match the first image's heading throughout, including which hand holds the bone club. The second image supplies design and the clean midair wingbeat. Same facial features, feathers, skin, body proportions, visible talons, blue cloth, original fine painted finish. The subject is in sustained flight, legs tucked and never planted, wings up in frames 1 and 8, midway stroked in 2 and 3, down in 4 and 5, sweeping up in 6 and 7. A single wingbeat with both wings, same direction, no rotation, pelvis registered in the same position in all frames. Full silhouette visibly inside every cell with 20 pixels clear around the wing tips. Four equal columns times two rows of eight equally scaled poses in chronological order. Slightly elevated orthographic game camera. True transparent RGBA in every corner and gutter. No text, targets, dust, floor or backdrop. The artwork floats over actual transparent alpha. No white contour, light outline, halo, sticker border, glow, grey background, environmental shading or smoke. Treat the edges as naturally painted feathers, feather tips dark. Keep eight full separate figures inside grid cells.",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-land-e-b8a77727fe7e.png",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-fly-detail-b6a3b8018133.png"
+    ],
+    "minimumVisibleStandingPixels": 210,
+    "silhouetteAlpha": 90,
+    "tightCanvas": false,
+    "groundSoleLine": false,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-fly-e-dba9cad49f64.png",
+    "originalSha256": "dba9cad49f64faa58c7b72fbd343abb093e64a5af588bcd772a2980dbd3f530d",
+    "importReport": "output/stormwreck-motion-detail/sw-harpy-fly-e-dba9cad49f64.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending native review",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 350,
+  "pivot": [
+    0.5,
+    0.8399122807017544
+  ]
+}

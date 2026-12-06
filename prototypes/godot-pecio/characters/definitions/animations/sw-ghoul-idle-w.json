@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-idle-w",
+  "character": "sw-ghoul",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "idle",
+  "direction": "w",
+  "fps": 2.5,
+  "loop": true,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "Current frame alpha; existing embedded wraps retained."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-idle-w/e207367586e5/01.webp",
+      "pivot": [
+        0.4444444444444444,
+        0.9846153846153847
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-idle-w/e207367586e5/02.webp",
+      "pivot": [
+        0.44947735191637633,
+        0.9872448979591837
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-idle-w/e207367586e5/03.webp",
+      "pivot": [
+        0.445993031358885,
+        0.9851116625310173
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-idle-w/e207367586e5/04.webp",
+      "pivot": [
+        0.4586206896551724,
+        0.9877450980392157
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-idle-w/e207367586e5/05.webp",
+      "pivot": [
+        0.4532871972318339,
+        0.9852941176470589
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-idle-w/e207367586e5/06.webp",
+      "pivot": [
+        0.44482758620689655,
+        0.9849624060150376
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-idle-w/e207367586e5/07.webp",
+      "pivot": [
+        0.4370629370629371,
+        0.9845758354755784
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-idle-w/e207367586e5/08.webp",
+      "pivot": [
+        0.43902439024390244,
+        0.984375
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and directional sources, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+    "prompt": "Generate one movement cycle for this exact existing game character. Reference 1 is the required camera angle in all eight frames, not the action. Reference 2 locks body, colors and clothing.  ANGLE: Exact side profile pointing screen left. Show left flank and point nose to the left. Keep the blue-gray skin, bald head, pointed ears, curling tongue, ragged tan hip cloth and forearm wraps. Left shin is wrapped; maintain this anatomical asymmetry. ACTION: Breathing while holding the same wary standing idle stance. Both feet firmly planted, crouched to match the first reference, shoulder/chest rise subtly and fall, curled tongue moves slightly, one small lean and recovery. No walk, no jump and no attack. Exactly eight equally scaled full creatures in four equal columns and two equal rows in time order top row then bottom row. At least 20 real transparent pixels around each individual silhouette, background strictly alpha zero. No white border or outline. Not a sticker. No graphic effects, color gradient, text, shadow, smoke, floor or scene. Keep the first reference's exact camera direction.",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-w-49a4ce2cc2c2.png",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-idle-nw-cee44d738abe.png"
+    ],
+    "minimumVisibleStandingPixels": 245,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-idle-w-e207367586e5.png",
+    "originalSha256": "e207367586e542d9e8adfed09d8fa2848bb7904f12530e0bc55339dd64ef4d7f",
+    "importReport": "output/stormwreck-motion-detail/sw-ghoul-idle-w-e207367586e5.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Eight distinct frames, margins and transparent alpha validated",
+    "visual": "Directional contact sheet reviewed",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 384,
+  "pivot": [
+    0.5,
+    0.9276315789473685
+  ]
+}

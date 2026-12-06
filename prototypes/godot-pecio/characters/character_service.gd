@@ -26,7 +26,8 @@ func actor(id: String) -> Node3D:
 	visual.actor_id=id
 	if not visual.has_meta("registered_animations_loaded"):
 		var definition: Dictionary=visual.definition
-		if definition.get("campaign","")=="stormwreck-isle" and definition.get("source",{}).get("kind","")=="individual-frames":
+		var individual: bool = definition.get("campaign", "") == "stormwreck-isle" and definition.get("source", {}).get("kind", "") == "individual-frames"
+		if individual or definition.get("id") == "harpy":
 			var profile:=Registry.profile(str(definition.id))
 			if not profile.is_empty(): body.char_profile=profile; body.char_key=str(definition.id)
 		elif not Registry.data().get("animations",{}).is_empty():

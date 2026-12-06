@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-bite-s",
+  "character": "sw-ghoul",
+  "anatomy": "humanoid-tall",
+  "campaign": "stormwreck-isle",
+  "action": "bite",
+  "direction": "s",
+  "fps": 10,
+  "loop": false,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "Current frame alpha; physical attachments remain unverified."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-bite-s/fdb49f5948bb/01.webp",
+      "pivot": [
+        0.5179856115107914,
+        0.9878934624697336
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-bite-s/fdb49f5948bb/02.webp",
+      "pivot": [
+        0.5268817204301075,
+        0.9881235154394299
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-bite-s/fdb49f5948bb/03.webp",
+      "pivot": [
+        0.5070921985815603,
+        0.9881235154394299
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-bite-s/fdb49f5948bb/04.webp",
+      "pivot": [
+        0.495114006514658,
+        0.9866666666666667
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-bite-s/fdb49f5948bb/05.webp",
+      "pivot": [
+        0.5154639175257731,
+        0.9863013698630136
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-bite-s/fdb49f5948bb/06.webp",
+      "pivot": [
+        0.519434628975265,
+        0.9875621890547264
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-bite-s/fdb49f5948bb/07.webp",
+      "pivot": [
+        0.5107142857142857,
+        0.9877450980392157
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-bite-s/fdb49f5948bb/08.webp",
+      "pivot": [
+        0.5181159420289855,
+        0.9877450980392157
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and directional sources, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+    "prompt": "Generate one movement cycle for this exact existing game character. Reference 1 is the required camera angle in all eight frames, not the action. Reference 2 locks body, colors and clothing. Reference 3 gives the motion.  ANGLE: Straight toward the viewer, front of chest symmetrical and both eyes visible. Face center aligned, not a three-quarter view. Keep the blue-gray skin, bald head, pointed ears, curling tongue, ragged tan hip cloth and forearm wraps. Left shin is wrapped; maintain this anatomical asymmetry. ACTION: A single jaw snap and recovery. 1 ready stance, 2 draw the neck back, 3 open the jaw, 4 step into a short low head lunge, 5 snap with the mouth closing, 6 recoil, 7 recover, 8 return to guard. Arms balance low; do not make a claw attack. No target. One full creature per cell. Exactly four columns x two rows, eight drawings in time order top row then bottom row. Consistent body scale and in-place pelvis registration. Fit full limbs, head and toes with generous clear margins; no contact with adjacent cells. Slightly elevated orthographic game camera. Actual transparent RGBA (alpha 0 in all gutters and corners). No backdrop, shadow, checkerboard, ground, target, type, weapon effects, gore or labels. Match the precise illustrated finish of the existing sprite, not pixel art.",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-s-40a79ceb0b7b.png",
+      "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-bite-se-c143bbbc8b13.png"
+    ],
+    "minimumVisibleStandingPixels": 245,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-bite-s-fdb49f5948bb.png",
+    "originalSha256": "fdb49f5948bba22a4afdd57f1398d019d5e504c497626e57c140bd363d1c573d",
+    "importReport": "output/stormwreck-motion-detail/sw-ghoul-bite-s-fdb49f5948bb.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending native review",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 398,
+  "pivot": [
+    0.5,
+    0.9431072210065645
+  ]
+}

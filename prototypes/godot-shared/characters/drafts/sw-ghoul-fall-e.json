@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-fall-e",
+  "character": "sw-ghoul",
+  "anatomy": "humanoid-tall",
+  "campaign": "stormwreck-isle",
+  "action": "fall",
+  "direction": "e",
+  "fps": 10,
+  "loop": false,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "Current frame alpha; physical attachments remain unverified."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-fall-e/6b888c7a1631/01.webp",
+      "pivot": [
+        0.5708154506437768,
+        0.9848484848484849
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-fall-e/6b888c7a1631/02.webp",
+      "pivot": [
+        0.5296610169491526,
+        0.9841269841269841
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-fall-e/6b888c7a1631/03.webp",
+      "pivot": [
+        0.5234375,
+        0.982089552238806
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-fall-e/6b888c7a1631/04.webp",
+      "pivot": [
+        0.5253623188405797,
+        0.9790940766550522
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-fall-e/6b888c7a1631/05.webp",
+      "pivot": [
+        0.5266903914590747,
+        0.9776119402985075
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-fall-e/6b888c7a1631/06.webp",
+      "pivot": [
+        0.5529801324503312,
+        0.9746835443037974
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-fall-e/6b888c7a1631/07.webp",
+      "pivot": [
+        0.5704697986577181,
+        0.9649122807017544
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-fall-e/6b888c7a1631/08.webp",
+      "pivot": [
+        0.5555555555555556,
+        0.9534883720930233
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and directional sources, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+    "prompt": "Generate one movement cycle for this exact existing game character. Reference 1 is the required camera angle in all eight frames, not the action. Reference 2 locks body, colors and clothing.  ANGLE: Exact side profile pointing screen right. Keep front and back foreshortened. Keep the blue-gray skin, bald head, pointed ears, curling tongue, ragged tan hip cloth and forearm wraps. Left shin is wrapped; maintain this anatomical asymmetry. ACTION: fall to the ground in a single non-looping motion. Begins in standing guard, then loses balance, knees buckle, hips lower, makes soft contact, and finally rests lying low. Feet and hands visible, stable in-place root. No stumble sideways. No impact effects. Reference 2 shows the pacing, reference 1 is the exact heading. One full creature per fixed cell. Exactly four equal columns and two equal rows, eight drawings in time order top row then bottom row. Consistent body size and registered pelvis. 20 transparent pixels minimum all around each drawing. Slightly elevated orthographic game camera. Actual transparent RGBA in all gutters and corners. No floor, shadow, writing, target, effects or blood. Match the precise illustrated finish of both references. The final figure has knees folded and elbows slightly bent, curled on the floor, no extended outstretched limbs. Scale all figures down just enough to keep the longest prone pose entirely inside its square with spare transparent room. Avoid contact with any neighboring cell. No white border or sticker. Transparent blank alpha-zero backgrounds.",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-e-d3bd7c38c400.png",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-fall-se-e77abf4066d5.png"
+    ],
+    "minimumVisibleStandingPixels": 105,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-fall-e-6b888c7a1631.png",
+    "originalSha256": "6b888c7a1631a9121f843d7e9a4a10f73d954ddb6839200ae65a37790e21a4af",
+    "importReport": "output/stormwreck-motion-detail/sw-ghoul-fall-e-6b888c7a1631.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending native review",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 390,
+  "pivot": [
+    0.5,
+    0.8828451882845189
+  ]
+}

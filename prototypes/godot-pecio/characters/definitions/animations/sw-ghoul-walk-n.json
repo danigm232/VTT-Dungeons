@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-walk-n",
+  "character": "sw-ghoul",
+  "anatomy": "humanoid-tall",
+  "campaign": "stormwreck-isle",
+  "action": "walk",
+  "direction": "n",
+  "fps": 10,
+  "loop": true,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "Current frame alpha; physical attachments remain unverified."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/01.webp",
+      "pivot": [
+        0.5092250922509225,
+        0.9853300733496333
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/02.webp",
+      "pivot": [
+        0.5092936802973977,
+        0.9853658536585366
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/03.webp",
+      "pivot": [
+        0.4944237918215613,
+        0.9853300733496333
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/04.webp",
+      "pivot": [
+        0.4908424908424908,
+        0.9850746268656716
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/05.webp",
+      "pivot": [
+        0.49818181818181817,
+        0.9851116625310173
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/06.webp",
+      "pivot": [
+        0.4870848708487085,
+        0.9852579852579852
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/07.webp",
+      "pivot": [
+        0.4927007299270073,
+        0.9854368932038835
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/08.webp",
+      "pivot": [
+        0.5128205128205128,
+        0.9856115107913669
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+    "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established gaunt blue-gray ghoul, bald skull, pointed ears, long curled tongue, tan forearm and left shin wraps, ragged tan hip cloth and dark claws. NORTH, directly away from the viewer, centered back and back of skull. No face or tongue visible. Keep the asymmetric shin wraps on the left leg. No weapons, no additional straps. Eight phases of one complete grounded alternating walk cycle, two clearly alternating planted feet with forearm counter-swing. Feet stay on in-place registration, with bob arising from the motion. One direction for every frame. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte. At phase 1 left foot contacting, 2 left foot planted, 3 right foot swings, 4 right foot about to contact. At phase 5 right foot contacting, 6 right planted, 7 left swings, 8 left about to contact. TOP ROW and BOTTOM ROW therefore alternate support feet. Deliver a clean RGBA sprite atlas: the corners of all eight cells MUST be completely transparent alpha zero, with NO white, light gray, colored texture, opaque backing, background glow, or checkerboard drawn into the image.",
+    "minimumVisibleStandingPixels": 245,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-n-bd28dac3d3bd.png",
+    "originalSha256": "bd28dac3d3bd0d63ac4be19e8e4366f8b828d25ddef724c887037a117e7b707d",
+    "importReport": "output/stormwreck-motion-detail/sw-ghoul-walk-n-bd28dac3d3bd.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending native review",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 397,
+  "pivot": [
+    0.5,
+    0.9197396963123644
+  ]
+}

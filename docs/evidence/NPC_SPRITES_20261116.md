@@ -1,5 +1,25 @@
 # Zombis y las dos arpías — cierre visual del 16/11/2026
 
+## Repertorio del gul y las dos arpías del Pecio — 2026-12-06
+
+El gul dispone de ocho direcciones dibujadas para reposo, marcha, carrera, acecho, giro, garras, mordisco, reacción al golpe, arrastre y caída. Las arpías de C10 y C2 comparten ocho direcciones de vuelo, canto, despegue, viraje y aterrizaje. El despegue reutiliza las poses de aterrizaje en orden inverso y enlaza con el vuelo al esprintar. Las dos arpías comparten el perfil y las texturas.
+
+Godot 4.7.2 pasó 612 comprobaciones del taller, 559 de la mesa unificada y 756 en Forward+ con MX350. Las regresiones de direcciones, gul y aterrizaje pasaron 148, 149 y 61 comprobaciones. Se revisaron 98 pares de 1280 × 720 con cámara coincidente. La extracción registró 68 láminas y 544 fotogramas WebP sin pérdida. Ocupan 52,32 MiB frente a 75,74 MiB en PNG equivalente. Quedan la aceptación artística y la prueba en mesa física.
+
+La producción conserva los originales por ID, referencias y huellas SHA-256 en las definiciones. Las colisiones y las posiciones lógicas conservan su autoridad. C2 conserva su aparición a nivel 2. Algunas cámaras tienen oclusiones propias del escenario. La porra conserva su dibujo en todas las variantes.
+
+[Comparativa Forward+](../../output/stormwreck-pecio-repertorio-20261206/index.html) · [Registro de originales](../../output/stormwreck-pecio-repertorio-20261206/registro.json) · [Ficha de entrega](../governance/tasks/20261206-codex-pecio-monstruos.md).
+
+## Marcha del gul y aterrizajes de las arpías del Pecio — 2026-12-06
+
+El gul de C8 tiene ocho direcciones dibujadas de marcha, tras añadir norte, noreste, este, sur, suroeste y oeste. Las arpías de C10 y C2 comparten ocho direcciones de aterrizaje, tras añadir las cuatro diagonales. Son diez ciclos nuevos de ocho fotogramas WebP sin pérdida, con escala registrada y sin reflejar las nuevas poses.
+
+La órbita conserva el rumbo y la fase del gul. Las transiciones de reposo y marcha preservan la orientación de cada fotograma. Correr y Esconderse vuelven a seleccionar sus ciclos originales durante el turno. Las dos arpías mantienen el viraje existente y registran un solo contacto en la sexta fase sin desplazar al actor.
+
+Godot 4.7.2 pasó 148 comprobaciones de las nuevas direcciones, más 149 de regresión del gul, 61 de virajes y aterrizaje y 90 del taller nativo. En Forward+ con MX350 pasaron 177 comprobaciones y se capturaron 14 pares de 1280 × 720 con cámara coincidente. Aceptación artística y prueba en mesa física pendientes. La barandilla de C10 y el mástil roto de C2 ocluyen parte del personaje desde algunos ángulos. La porra sigue pintada en el sprite y no tiene un anclaje modular independiente.
+
+[Comparativa Forward+](../../output/stormwreck-pecio-monstruos-20261206/index.html) · [Ficha de entrega](../governance/tasks/20261206-codex-pecio-monstruos.md).
+
 ## Virajes y aterrizajes de las arpías · 26/11/2026
 
 Las dos arpías del Pecio usan ocho virajes dibujados sin reflejar la porra. Cada uno tiene ocho fases. El aterrizaje tiene cuatro vistas dibujadas de ocho fases y las diagonales eligen el perfil más próximo. El giro de cámara conserva el rumbo y la fase. El descenso visual pone las garras en contacto en la sexta fase y la cofa emite un solo sonido de contacto. Se conserva la posición lógica de ambos actores. C2 mantiene su condición de nivel 2.

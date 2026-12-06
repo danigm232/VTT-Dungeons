@@ -48,13 +48,15 @@
 - **Última auditoría profunda relevante (Nivel B / limpieza equivalente):**
   - Espacio/dependencias/limpieza: `2026-11-15` ([`docs/evidence/WORKSPACE_CLEANUP_20261115.md`](../evidence/WORKSPACE_CLEANUP_20261115.md))
   - Tamaño unificación Godot inventariado: `2026-11-28` ([`ROADMAP_V1.md`](../../ROADMAP_V1.md) §2: 2.278 grupos duplicados / ~1,86 GiB entre los 3 prototipos antes de consolidar distribución)
-- **Bloques importantes registrados desde la última auditoría Nivel B:** `8` *(Mesa unificada Godot 28/11 en curso, gobernanza 01/12, barca 02/12, marcha de Runara 03/12, consola DM 04/12, relleno de Tarak y Runara 05/12, contorno de los kobolds 05/12 y candidata de límites de paso y cuadrícula 05/12).* La vista previa del 04/12 se detuvo al recorrer una caché histórica. La auditoría profunda de distribución sigue pendiente en `ROADMAP_V1.md` §2.
+- **Bloques importantes registrados desde la última auditoría Nivel B:** `11` *(Direcciones y repertorio del Pecio 06/12, integración de publicación 06/12, Mesa unificada Godot 28/11 en curso, gobernanza 01/12, barca 02/12, marcha de Runara 03/12, consola DM 04/12, relleno de Tarak y Runara 05/12, contorno de los kobolds 05/12 y candidata de límites de paso y cuadrícula 05/12).* La vista previa del 04/12 se detuvo al recorrer una caché histórica. La auditoría profunda de distribución sigue pendiente en `ROADMAP_V1.md` §2.
 - **Umbral objetivo para próxima auditoría Nivel B:** al completar el bloque `3–5` de la mesa unificada Godot o antes de empaquetar distribución jugable (lo que ocurra antes).
 
 ### Registro de revisiones Nivel A / Nivel B
 
 | Fecha | Nivel | Bloque evaluado | Comprobaciones realizadas | Ahorro / hallazgo / deuda registrada | Evidencia |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 | **Nivel A** | Repertorio del gul y las dos arpías | Taller nativo, mesa ensamblada, Forward+ y regresiones. | 68 ciclos nuevos, 544 fotogramas con 30,9 % de ahorro frente a PNG. | [Ficha](tasks/20261206-codex-pecio-monstruos.md) |
+| 2026-12-06 | **Nivel A** | Direcciones del gul y de las arpías del Pecio | Catálogo, extracción sin pérdida, contacto, fase y regresión de combate. | 10 secuencias nuevas, 14 pares Forward+ y recuperación de carrera y acecho. | [Ficha](tasks/20261206-codex-pecio-monstruos.md) |
 | 2026-12-06 | **Nivel A** | Integración y verificación para publicación | Importación limpia, pruebas de mesa, consola DM, viajes y marcha en Forward+. | Corregido el contenedor huérfano de mochila. Pendientes las pruebas físicas y la auditoría profunda de distribución. | [Ficha](tasks/20261206-codex-integracion-worktrees.md) |
 | 2026-12-05 | **Nivel A** | Navegación y cuadrícula del Retiro | Colisiones, desniveles, cuadrícula por zonas y vista general. | Deduplicación por casilla y altura. Recorrido físico y perfil de GPU pendientes. | [Evidencia](../evidence/RETIRO_WALKABLE_GRID_20261205.md) |
 | 2026-12-05 | **Nivel A** | Contorno de los nueve kobolds | 14 pares Forward+, 153 comprobaciones de marcha, control de oclusión, 152 pruebas de mapa y ensamblado separado. | Reutiliza el alfa de los fotogramas instalados. Ensayo físico y perfil de GPU pendientes. | [Evidencia](../evidence/RETIRO_KOBOLD_LEGIBILITY_20261205.md) |

@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-harpy-land-sw",
+  "character": "harpy",
+  "campaign": "stormwreck-isle",
+  "anatomy": "winged",
+  "action": "land",
+  "direction": "sw",
+  "fps": 12,
+  "loop": false,
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "Current frame alpha; physical attachments remain unverified."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/01.webp",
+      "pivot": [
+        0.4151624548736462,
+        0.9836512261580381
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/02.webp",
+      "pivot": [
+        0.4006734006734007,
+        0.982089552238806
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/03.webp",
+      "pivot": [
+        0.4393063583815029,
+        0.9836065573770492
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/04.webp",
+      "pivot": [
+        0.49736842105263157,
+        0.9807692307692307
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/05.webp",
+      "pivot": [
+        0.5037593984962406,
+        0.9838187702265372
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/06.webp",
+      "pivot": [
+        0.49570200573065903,
+        0.9808306709265175
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/07.webp",
+      "pivot": [
+        0.48788927335640137,
+        0.9843260188087775
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/08.webp",
+      "pivot": [
+        0.50390625,
+        0.9814814814814815
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/harpy/harpia_base.png",
+    "prompt": "Create a new 4-column × 2-row RGBA sprite atlas from these two exact game-art references. Reference 1 is the approved WEST-facing landing cycle. Keep the nose pointed TOWARD SCREEN LEFT in EVERY cell as in reference 1. Rotate the viewed torso a little toward the viewer (30–40 degrees from the side), so we see the blue chest wrap and both chest and left shoulder; she still faces firmly toward the lower-left and her nose lies visibly to the left of her skull in all eight sprites. Reference 2 is the identity sheet for hair, golden talons, copper feathers and the shape of the bone club; do not copy the direction in reference 2. Keep the single bone club in her left hand, on the screen-right side close to the visible left thigh. Same scale, tall swept auburn hairstyle, feathered legs, and blue leather/cloth. Eight frames correspond exactly to reference 1: braking in air, legs lower, both talons settle in phase 6, wings fold and she steadies in phases 7–8. Leave wide empty gutters around the full silhouettes and tips, one figure per equal cell in a 2:1 atlas. All corners must have genuine zero alpha, no white or grey backdrop, no shadows, lettering, floor or markers.",
+    "minimumVisibleStandingPixels": 195,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "directionalArrival": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-land-sw-314a2a954f1b.png",
+    "originalSha256": "314a2a954f1b699b634c3d9391045209d9d503c1ee39f54e24394b24ccdce655",
+    "importReport": "output/stormwreck-motion-detail/sw-harpy-land-sw-314a2a954f1b.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending native review",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 304,
+  "pivot": [
+    0.5,
+    0.8416833667334669
+  ]
+}
