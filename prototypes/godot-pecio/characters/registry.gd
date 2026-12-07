@@ -18,6 +18,7 @@ static func data() -> Dictionary:
 		_add_scoped_candidate("pecio-monstruos-repertorio", "pecio_monster_repertoire_revision", true)
 		_add_scoped_candidate("stormwreck-aquatic", "aquatic_revision")
 		_add_scoped_candidate("rowboat-sprites", "rowing_revision")
+		_add_winged_kobold_scope(false)
 	return _data
 static func inspect_candidate() -> void:
 	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
@@ -26,6 +27,7 @@ static func inspect_candidate() -> void:
 	_add_scoped_candidate("pecio-monstruos-repertorio", "pecio_monster_repertoire_revision")
 	_add_scoped_candidate("stormwreck-aquatic", "aquatic_revision")
 	_add_scoped_candidate("rowboat-sprites", "rowing_revision")
+	_add_winged_kobold_scope(true)
 	_profiles.clear()
 	_water_clips.clear()
 
@@ -42,6 +44,17 @@ static func _add_scoped_candidate(scope_name: String, revision_key: String, pref
 		_data[bucket].merge(candidate[bucket], true)
 	_data[revision_key] = candidate.revision
 	_data.revision = (str(_data.revision) + ":" + str(candidate.revision)).sha256_text()
+static func _add_winged_kobold_scope(inspect: bool) -> void:
+	const PATH := "res://characters/scopes/winged-kobolds.json"
+	const CANDIDATE := "res://characters/scopes/winged-kobolds.candidate.json"
+	var path := CANDIDATE if inspect and FileAccess.file_exists(CANDIDATE) else PATH
+	if not FileAccess.file_exists(path):
+		return
+	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for bucket in ["characters", "animations"]:
+		_data[bucket].merge(scope[bucket], true)
+	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+
 static func character(id: String) -> Dictionary:
 	for key in data().get("characters",{}):
 		var d: Dictionary=data().characters[key]
@@ -85,6 +98,8 @@ static func profile(id: String) -> Dictionary:
 	_profiles[d.id] = with_animations(result,d)
 	if d.id == "sw-ghoul":
 		_configure_ghoul(_profiles[d.id])
+	if d.get("wingedKoboldMotion", false):
+		_configure_winged_kobold(_profiles[d.id])
 	return _profiles[d.id]
 
 static func _configure_harpy(profile: Dictionary) -> void:
@@ -112,6 +127,27 @@ static func _configure_harpy(profile: Dictionary) -> void:
 		profile.dir_run = states.fly
 		if states.fly.has("s"):
 			profile.clips.run = states.fly.s
+
+static func _configure_winged_kobold(profile: Dictionary) -> void:
+	var states: Dictionary = profile.dir_states
+	var idle: Dictionary = states.get("idle", {})
+	idle.merge(profile.dir_idle)
+	for views in [idle, states.get("walk", {}), states.get("fly", {})]:
+		for pair in [["se", "sw"], ["e", "w"], ["ne", "nw"]]:
+			if views.has(pair[0]) and not views.has(pair[1]):
+				views[pair[1]] = _mirrored(views[pair[0]])
+	profile.dir_idle = idle
+	states.idle = idle
+	states["combat_idle"] = idle
+	for action in ["walk", "fly"]:
+		var views: Dictionary = states.get(action, {})
+		# Use the nearest moving view for the cardinals without a drawn cycle.
+		var cardinals := {"s": "se", "e": "se", "w": "sw", "n": "ne"}
+		for direction in cardinals:
+			var source: String = cardinals[direction]
+			if not views.has(direction) and views.has(source):
+				views[direction] = views[source]
+		profile.clips.erase(action)
 
 static func _configure_ghoul(profile: Dictionary) -> void:
 	profile["npc_species"] = "ghoul"

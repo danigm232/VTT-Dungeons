@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## Mek, Minn y el kobold alado · 2026-12-06
+
+Candidata local con 96 dibujos nuevos. Incluye reposos por rumbo, marcha y vuelo sostenido, con ciclos propios SE y NE y cobertura de ocho rumbos en Godot. Revisión visual nativa completada. Aceptación artística del usuario y ensayo en proyector pendientes. [Evidencia](docs/evidence/STORMWRECK_WINGED_KOBOLDS_20261206.md)
+
 ## Cierre de las rutinas direccionales del Retiro — 07/12/2026
 
 El Retiro verifica los doce habitantes y sus 24 rutinas en el mapa. Los 19 ciclos nuevos cubren los giros de cantería de Varnoth, el engranaje y el alambique de Myla, el banco de Laylee, el barrido de Rix, la limpieza de Zark, el levantamiento de la caja de Frub y el saco de Zark, la daga de Blepp, la moneda de Mumpo, la infusión de Kilnip y el riego de Tarak. Los gestos restantes reutilizan los ciclos y los puestos existentes.

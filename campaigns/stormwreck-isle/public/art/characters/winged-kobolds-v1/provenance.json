@@ -1,0 +1,895 @@
+{
+  "version": 1,
+  "scope": "winged-kobolds",
+  "criteria": [
+    "VA-03",
+    "VA-07",
+    "VA-10",
+    "VA-14",
+    "REF-01"
+  ],
+  "records": [
+    {
+      "id": "mek-views",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/mek-views.png",
+      "originalSha256": "1e2d26bcc556b21c3e3e0aa97de5c1a66b0e8a6a9219bd1147fd24e07551680e",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned source art, use its exact character design as identity reference. Match the warm hand-painted inked fantasy sprite style, colors, line weight, anatomy and 2.5D VTT camera pitch. No redesign, no gear added, no lettering, no floor, no shadow patch, clean real alpha. All sprites isolated with wide clear gutters and 10% margin including wingtips and tail. Every cell contains exactly one full figure. Layout on perfectly regular cells, top left origin. Stockier build, broad ivory horns, blue muzzle, sleeveless rough beige tunic, bronze chest buckle on crossed leather straps, brown trousers, unwrapped lower legs. Create an exact 2 columns by 2 rows sprite pose sheet of FOUR visibly different standing angles in neutral stance wings folded. Top left straight frontal facing camera, top right right-facing full profile, bottom left directly away from viewer showing the entire back of the head and the shoulder blades, bottom right three-quarter back facing away and screen right (NE). Whole bodies and tails isolated in each cell. This is a turnaround, maintain the same torso, clothing and proportions in each view. True back views are mandatory. Same character scale and ground baseline. Square canvas.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png"
+      ],
+      "nativeBounds": [
+        [
+          171,
+          17,
+          325,
+          577
+        ],
+        [
+          769,
+          14,
+          275,
+          580
+        ],
+        [
+          181,
+          648,
+          297,
+          575
+        ],
+        [
+          787,
+          651,
+          283,
+          572
+        ]
+      ]
+    },
+    {
+      "id": "mek-walk",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/mek-walk.png",
+      "originalSha256": "05e59384daaa8336b272de3794c9951485c106182a7729cc99a052738b8568d5",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned source art, use its exact character design as identity reference. Match the warm hand-painted inked fantasy sprite style, colors, line weight, anatomy and 2.5D VTT camera pitch. No redesign, no gear added, no lettering, no floor, no shadow patch, clean real alpha. All sprites isolated with wide clear gutters and 10% margin including wingtips and tail. Every cell contains exactly one full figure. Layout on perfectly regular cells, top left origin. Stockier build, broad ivory horns, blue muzzle, sleeveless rough beige tunic, bronze chest buckle on crossed leather straps, brown trousers, unwrapped lower legs. Create a 4 columns by 2 rows sheet, exactly eight sequential animation frames of a single walking stride in place, row-major. Use the same three-quarter view facing screen right and slightly toward camera as the original. Keep wings folded, no wing flapping. The right and left foot physically alternate extended contact, compression, passing and recovery; frame 1 right contact, frame 5 left contact, frame 8 leads directly back to frame 1. Subtle opposition of arms and natural tail counterbalance. Fixed character scale and ground baseline in every cell. Wide landscape canvas.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png",
+        "05.png",
+        "06.png",
+        "07.png",
+        "08.png"
+      ],
+      "nativeBounds": [
+        [
+          98,
+          13,
+          241,
+          407
+        ],
+        [
+          545,
+          21,
+          241,
+          398
+        ],
+        [
+          988,
+          15,
+          226,
+          404
+        ],
+        [
+          1439,
+          14,
+          248,
+          400
+        ],
+        [
+          100,
+          461,
+          257,
+          402
+        ],
+        [
+          538,
+          466,
+          227,
+          392
+        ],
+        [
+          985,
+          460,
+          229,
+          400
+        ],
+        [
+          1430,
+          459,
+          240,
+          402
+        ]
+      ]
+    },
+    {
+      "id": "mek-fly-ne",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/mek-fly-ne.png",
+      "originalSha256": "06642aec8010a641c72adbb937baff6df6cb6860b079104b76da97880c4f5d31",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned original art, match the exact character design, palette, materials and hand-painted inked VTT style of reference. Draw exactly six isolated full-body sequential frames on a strict 3 columns × 2 rows grid with wide transparent alleys and no overlap, landscape canvas. Show a true back three-quarter (NE on screen), moving diagonally away to screen right, with shoulder blades, back of clothes and back of skull dominant in every frame. Fixed orthographic 2.5D camera and scale. No labels, props, floor, shadows, crop or cuts of tail/wing tips. Stockier build, broad ivory horns, blue muzzle, sleeveless rough beige tunic, bronze chest buckle on crossed leather straps, brown trousers, unwrapped lower legs. Six phases of one complete bat wingbeat during forward flight, highest raised V, middle downstroke, down, lowest, up/recover, mid-raised. Tucked legs and a quiet stable torso facing away. Keep clean wing coverage held clear of cell borders, connected wing roots at shoulder blades, coherent wing membrane shape and fixed core scale.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png",
+        "05.png",
+        "06.png"
+      ],
+      "nativeBounds": [
+        [
+          55,
+          10,
+          439,
+          450
+        ],
+        [
+          549,
+          54,
+          465,
+          406
+        ],
+        [
+          1037,
+          54,
+          490,
+          406
+        ],
+        [
+          69,
+          566,
+          354,
+          406
+        ],
+        [
+          557,
+          566,
+          422,
+          406
+        ],
+        [
+          1048,
+          567,
+          479,
+          405
+        ]
+      ]
+    },
+    {
+      "id": "mek-walk-ne",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/mek-walk-ne.png",
+      "originalSha256": "3796c8c93eb615877f0c3d45641fa8aecb41026f7ae1bbf4c1450c6d08a64d08",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned original art, match the exact character design, palette, materials and hand-painted inked VTT style of reference. Draw exactly six isolated full-body sequential frames on a strict 3 columns × 2 rows grid with wide transparent alleys and no overlap, landscape canvas. Show a true back three-quarter (NE on screen), moving diagonally away to screen right, with shoulder blades, back of clothes and back of skull dominant in every frame. Fixed orthographic 2.5D camera and scale. No labels, props, floor, shadows, crop or cuts of tail/wing tips. Stockier build, broad ivory horns, blue muzzle, sleeveless rough beige tunic, bronze chest buckle on crossed leather straps, brown trousers, unwrapped lower legs. Six phases of an unhurried walking stride with folded leathery wings, physically clear opposed legs, switching which foot is forward halfway. Use frames 1 and 4 for opposite foot contact, 2 and 5 for passing poses, 3 and 6 for recovery. Keep waist horizontally registered; feet share a stable baseline, smooth wrap.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png",
+        "05.png",
+        "06.png"
+      ],
+      "nativeBounds": [
+        [
+          120,
+          5,
+          303,
+          481
+        ],
+        [
+          619,
+          8,
+          300,
+          475
+        ],
+        [
+          1123,
+          6,
+          292,
+          480
+        ],
+        [
+          144,
+          520,
+          297,
+          477
+        ],
+        [
+          618,
+          520,
+          299,
+          470
+        ],
+        [
+          1109,
+          520,
+          314,
+          474
+        ]
+      ]
+    },
+    {
+      "id": "mek-fly",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/mek-fly.png",
+      "originalSha256": "c53593df13b6c7e50c8251f5796aeef7390f05ebe4ef6099a36fa16e682c8125",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Generate a bitmap game sprite sheet from this exact project character Mek, preserving his stocky build, ivory horns, blue snout paint, crossed chest straps and buckle, beige sleeveless tunic and brown short trousers. Exact 4 columns by 2 rows, exactly eight full isolated sprites, in reading order. Same southeast three-quarter view as reference. Eight successive poses in one forward flight wingbeat: high wings, descending, level descending, low, lowest, level recovering, rising, almost high. Two leathery wings on shoulder blades; tucked legs; registered chest position and scale. Give precise transparent gutters with wings and tail entirely inside every cell. Output truly transparent background across every single cell, especially in the holes between limbs. No white background, no white matte, no solid surface, no shadows, no labels.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png",
+        "05.png",
+        "06.png",
+        "07.png",
+        "08.png"
+      ],
+      "nativeBounds": [
+        [
+          19,
+          12,
+          399,
+          379
+        ],
+        [
+          461,
+          12,
+          408,
+          378
+        ],
+        [
+          897,
+          12,
+          424,
+          378
+        ],
+        [
+          1362,
+          12,
+          382,
+          378
+        ],
+        [
+          62,
+          459,
+          332,
+          375
+        ],
+        [
+          460,
+          459,
+          408,
+          375
+        ],
+        [
+          901,
+          459,
+          416,
+          375
+        ],
+        [
+          1353,
+          459,
+          400,
+          374
+        ]
+      ]
+    },
+    {
+      "id": "minn-walk",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/minn-walk.png",
+      "originalSha256": "4ec9816cb66ecb82f85c98945422de4ba6f73026cebe42d1ff6d7914006b3ee1",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned source art, use its exact character design as identity reference. Match the warm hand-painted inked fantasy sprite style, colors, line weight, anatomy and 2.5D VTT camera pitch. No redesign, no gear added, no lettering, no floor, no shadow patch, clean real alpha. All sprites isolated with wide clear gutters and 10% margin including wingtips and tail. Every cell contains exactly one full figure. Layout on perfectly regular cells, top left origin. Slim build, blue muzzle and matching horns, ivory scarf, rolled sleeves, asymmetric cream flap, tied tan sash, wrapped shins. Create a 4 columns by 2 rows sheet, exactly eight sequential animation frames of a single walking stride in place, row-major. Use the same three-quarter view facing screen right and slightly toward camera as the original. Keep wings folded, no wing flapping. The right and left foot physically alternate extended contact, compression, passing and recovery; frame 1 right contact, frame 5 left contact, frame 8 leads directly back to frame 1. Subtle opposition of arms and natural tail counterbalance. Fixed character scale and ground baseline in every cell. Wide landscape canvas.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png",
+        "05.png",
+        "06.png",
+        "07.png",
+        "08.png"
+      ],
+      "nativeBounds": [
+        [
+          89,
+          12,
+          245,
+          420
+        ],
+        [
+          521,
+          20,
+          258,
+          411
+        ],
+        [
+          960,
+          12,
+          257,
+          410
+        ],
+        [
+          1403,
+          12,
+          270,
+          415
+        ],
+        [
+          72,
+          457,
+          257,
+          417
+        ],
+        [
+          528,
+          462,
+          235,
+          408
+        ],
+        [
+          975,
+          460,
+          241,
+          413
+        ],
+        [
+          1418,
+          458,
+          240,
+          410
+        ]
+      ]
+    },
+    {
+      "id": "minn-walk-ne",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/minn-walk-ne.png",
+      "originalSha256": "fe93a55b86faedac629087fec559d7f394c6ecda59c552ce8920fa52aaa24231",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned original art, match the exact character design, palette, materials and hand-painted inked VTT style of reference. Draw exactly six isolated full-body sequential frames on a strict 3 columns × 2 rows grid with wide transparent alleys and no overlap, landscape canvas. Show a true back three-quarter (NE on screen), moving diagonally away to screen right, with shoulder blades, back of clothes and back of skull dominant in every frame. Fixed orthographic 2.5D camera and scale. No labels, props, floor, shadows, crop or cuts of tail/wing tips. Slim build, blue muzzle and matching horns, ivory scarf, rolled sleeves, asymmetric cream flap, tied tan sash, wrapped shins. Six phases of an unhurried walking stride with folded leathery wings, physically clear opposed legs, switching which foot is forward halfway. Use frames 1 and 4 for opposite foot contact, 2 and 5 for passing poses, 3 and 6 for recovery. Keep waist horizontally registered; feet share a stable baseline, smooth wrap.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png",
+        "05.png",
+        "06.png"
+      ],
+      "nativeBounds": [
+        [
+          145,
+          8,
+          271,
+          464
+        ],
+        [
+          635,
+          10,
+          240,
+          461
+        ],
+        [
+          1129,
+          10,
+          256,
+          462
+        ],
+        [
+          147,
+          523,
+          245,
+          462
+        ],
+        [
+          643,
+          523,
+          233,
+          458
+        ],
+        [
+          1139,
+          523,
+          265,
+          462
+        ]
+      ]
+    },
+    {
+      "id": "minn-fly",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/minn-fly.png",
+      "originalSha256": "265a5015fb35833975a3d27eab1511be51be6b30c6f335c20cfc0fe68b592767",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned source art, use its exact character design as identity reference. Match the warm hand-painted inked fantasy sprite style, colors, line weight, anatomy and 2.5D VTT camera pitch. No redesign, no gear added, no lettering, no floor, no shadow patch, clean real alpha. All sprites isolated with wide clear gutters and 10% margin including wingtips and tail. Every cell contains exactly one full figure. Layout on perfectly regular cells, top left origin. Slim build, blue muzzle and matching horns, ivory scarf, rolled sleeves, asymmetric cream flap, tied tan sash, wrapped shins. Create a 4 columns by 2 rows sprite sheet, exactly eight sequential frames (row-major) of one continuous forward flight wingbeat cycle in place, same three-quarter view facing screen right and slightly toward camera as the original. Legs tucked off the ground in a forward flight pose. Distinct progression from high raised bat-like wings (1), downstroke (2–4), lowest (5), recovery to raised (6–8). Keep wing roots connected to the shoulder blades, keep a smooth beat. Fixed head/body size and torso center in all cells. Space for wide wings in every cell. Wide landscape canvas.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png",
+        "05.png",
+        "06.png",
+        "07.png",
+        "08.png"
+      ],
+      "nativeBounds": [
+        [
+          21,
+          22,
+          370,
+          377
+        ],
+        [
+          458,
+          55,
+          406,
+          340
+        ],
+        [
+          898,
+          55,
+          420,
+          335
+        ],
+        [
+          1356,
+          55,
+          382,
+          328
+        ],
+        [
+          27,
+          498,
+          391,
+          336
+        ],
+        [
+          461,
+          499,
+          405,
+          331
+        ],
+        [
+          905,
+          498,
+          406,
+          334
+        ],
+        [
+          1352,
+          468,
+          391,
+          366
+        ]
+      ]
+    },
+    {
+      "id": "minn-views",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/minn-views.png",
+      "originalSha256": "bb2c5868820993ceb2943d80a92087e08edad357519c6e67a40df5584271dd3b",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned source art, use its exact character design as identity reference. Match the warm hand-painted inked fantasy sprite style, colors, line weight, anatomy and 2.5D VTT camera pitch. No redesign, no gear added, no lettering, no floor, no shadow patch, clean real alpha. All sprites isolated with wide clear gutters and 10% margin including wingtips and tail. Every cell contains exactly one full figure. Layout on perfectly regular cells, top left origin. Slim build, blue muzzle and matching horns, ivory scarf, rolled sleeves, asymmetric cream flap, tied tan sash, wrapped shins. Create an exact 2 columns by 2 rows sprite pose sheet of FOUR visibly different standing angles in neutral stance wings folded. Top left straight frontal facing camera, top right right-facing full profile, bottom left directly away from viewer showing the entire back of the head and the shoulder blades, bottom right three-quarter back facing away and screen right (NE). Whole bodies and tails isolated in each cell. This is a turnaround, maintain the same torso, clothing and proportions in each view. True back views are mandatory. Same character scale and ground baseline. Square canvas.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png"
+      ],
+      "nativeBounds": [
+        [
+          192,
+          24,
+          236,
+          550
+        ],
+        [
+          812,
+          27,
+          229,
+          547
+        ],
+        [
+          204,
+          650,
+          216,
+          547
+        ],
+        [
+          831,
+          657,
+          201,
+          541
+        ]
+      ]
+    },
+    {
+      "id": "minn-fly-ne",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/minn-fly-ne.png",
+      "originalSha256": "fe4badb2d239954973d82c0fbd3905dc5b621d9f3b85794249c503cab5250300",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned original art, match the exact character design, palette, materials and hand-painted inked VTT style of reference. Draw exactly six isolated full-body sequential frames on a strict 3 columns × 2 rows grid with wide transparent alleys and no overlap, landscape canvas. Show a true back three-quarter (NE on screen), moving diagonally away to screen right, with shoulder blades, back of clothes and back of skull dominant in every frame. Fixed orthographic 2.5D camera and scale. No labels, props, floor, shadows, crop or cuts of tail/wing tips. Slim build, blue muzzle and matching horns, ivory scarf, rolled sleeves, asymmetric cream flap, tied tan sash, wrapped shins. Six phases of one complete bat wingbeat during forward flight, highest raised V, middle downstroke, down, lowest, up/recover, mid-raised. Tucked legs and a quiet stable torso facing away. Keep clean wing coverage held clear of cell borders, connected wing roots at shoulder blades, coherent wing membrane shape and fixed core scale.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png",
+        "05.png",
+        "06.png"
+      ],
+      "nativeBounds": [
+        [
+          53,
+          12,
+          454,
+          435
+        ],
+        [
+          537,
+          44,
+          475,
+          403
+        ],
+        [
+          1047,
+          44,
+          477,
+          403
+        ],
+        [
+          54,
+          556,
+          421,
+          403
+        ],
+        [
+          536,
+          556,
+          470,
+          403
+        ],
+        [
+          1048,
+          556,
+          471,
+          403
+        ]
+      ]
+    },
+    {
+      "id": "winged-kobold-walk",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/winged-kobold-walk.png",
+      "originalSha256": "9320a72590b381b7411d9060dc95085197923d1c2215ab303f66b1a846ca2880",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned source art, use its exact character design as identity reference. Match the warm hand-painted inked fantasy sprite style, colors, line weight, anatomy and 2.5D VTT camera pitch. No redesign, no gear added, no lettering, no floor, no shadow patch, clean real alpha. All sprites isolated with wide clear gutters and 10% margin including wingtips and tail. Every cell contains exactly one full figure. Layout on perfectly regular cells, top left origin. Unpainted red snout, tan cowl, ragged tan tunic, wrapped wrists, bare scaled shins. Keep this identity distinct from his blue-muzzled peers. Create a 4 columns by 2 rows sheet, exactly eight sequential animation frames of a single walking stride in place, row-major. Use the same three-quarter view facing screen right and slightly toward camera as the original. Keep wings folded, no wing flapping. The right and left foot physically alternate extended contact, compression, passing and recovery; frame 1 right contact, frame 5 left contact, frame 8 leads directly back to frame 1. Subtle opposition of arms and natural tail counterbalance. Fixed character scale and ground baseline in every cell. Wide landscape canvas.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png",
+        "05.png",
+        "06.png",
+        "07.png",
+        "08.png"
+      ],
+      "nativeBounds": [
+        [
+          65,
+          13,
+          255,
+          408
+        ],
+        [
+          508,
+          14,
+          257,
+          407
+        ],
+        [
+          951,
+          12,
+          264,
+          402
+        ],
+        [
+          1391,
+          9,
+          282,
+          409
+        ],
+        [
+          57,
+          454,
+          280,
+          413
+        ],
+        [
+          508,
+          458,
+          245,
+          408
+        ],
+        [
+          955,
+          457,
+          249,
+          409
+        ],
+        [
+          1399,
+          457,
+          243,
+          399
+        ]
+      ]
+    },
+    {
+      "id": "winged-kobold-views",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/winged-kobold-views.png",
+      "originalSha256": "572fa70954da5d0f32c5594c42d93685c0c84a602523bfaa34e6dcceb60b3d40",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned source art, use its exact character design as identity reference. Match the warm hand-painted inked fantasy sprite style, colors, line weight, anatomy and 2.5D VTT camera pitch. No redesign, no gear added, no lettering, no floor, no shadow patch, clean real alpha. All sprites isolated with wide clear gutters and 10% margin including wingtips and tail. Every cell contains exactly one full figure. Layout on perfectly regular cells, top left origin. Unpainted red snout, tan cowl, ragged tan tunic, wrapped wrists, bare scaled shins. Keep this identity distinct from his blue-muzzled peers. Create an exact 2 columns by 2 rows sprite pose sheet of FOUR visibly different standing angles in neutral stance wings folded. Top left straight frontal facing camera, top right right-facing full profile, bottom left directly away from viewer showing the entire back of the head and the shoulder blades, bottom right three-quarter back facing away and screen right (NE). Whole bodies and tails isolated in each cell. This is a turnaround, maintain the same torso, clothing and proportions in each view. True back views are mandatory. Same character scale and ground baseline. Square canvas.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png"
+      ],
+      "nativeBounds": [
+        [
+          156,
+          16,
+          288,
+          560
+        ],
+        [
+          739,
+          16,
+          317,
+          558
+        ],
+        [
+          191,
+          642,
+          273,
+          569
+        ],
+        [
+          758,
+          644,
+          293,
+          569
+        ]
+      ]
+    },
+    {
+      "id": "winged-kobold-walk-ne",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/winged-kobold-walk-ne.png",
+      "originalSha256": "51150f5af88f3f1f61bff525666afe5add2a3c2cda8440e5286b9970d5a5ec6b",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned original art, match the exact character design, palette, materials and hand-painted inked VTT style of reference. Draw exactly six isolated full-body sequential frames on a strict 3 columns × 2 rows grid with wide transparent alleys and no overlap, landscape canvas. Show a true back three-quarter (NE on screen), moving diagonally away to screen right, with shoulder blades, back of clothes and back of skull dominant in every frame. Fixed orthographic 2.5D camera and scale. No labels, props, floor, shadows, crop or cuts of tail/wing tips. Unpainted red snout, tan cowl, ragged tan tunic, wrapped wrists, bare scaled shins. Keep this identity distinct from his blue-muzzled peers. Six phases of an unhurried walking stride with folded leathery wings, physically clear opposed legs, switching which foot is forward halfway. Use frames 1 and 4 for opposite foot contact, 2 and 5 for passing poses, 3 and 6 for recovery. Keep waist horizontally registered; feet share a stable baseline, smooth wrap.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png",
+        "05.png",
+        "06.png"
+      ],
+      "nativeBounds": [
+        [
+          113,
+          15,
+          308,
+          466
+        ],
+        [
+          596,
+          15,
+          312,
+          463
+        ],
+        [
+          1106,
+          13,
+          316,
+          465
+        ],
+        [
+          108,
+          526,
+          324,
+          469
+        ],
+        [
+          596,
+          526,
+          304,
+          471
+        ],
+        [
+          1103,
+          527,
+          316,
+          470
+        ]
+      ]
+    },
+    {
+      "id": "winged-kobold-fly",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/winged-kobold-fly.png",
+      "originalSha256": "688d0eb1eddc2cd418bf2a34fe6aa109a69aeb2952a8062c8587d6588883e0ad",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned source art, use its exact character design as identity reference. Match the warm hand-painted inked fantasy sprite style, colors, line weight, anatomy and 2.5D VTT camera pitch. No redesign, no gear added, no lettering, no floor, no shadow patch, clean real alpha. All sprites isolated with wide clear gutters and 10% margin including wingtips and tail. Every cell contains exactly one full figure. Layout on perfectly regular cells, top left origin. Unpainted red snout, tan cowl, ragged tan tunic, wrapped wrists, bare scaled shins. Keep this identity distinct from his blue-muzzled peers. Create a 4 columns by 2 rows sprite sheet, exactly eight sequential frames (row-major) of one continuous forward flight wingbeat cycle in place, same three-quarter view facing screen right and slightly toward camera as the original. Legs tucked off the ground in a forward flight pose. Distinct progression from high raised bat-like wings (1), downstroke (2–4), lowest (5), recovery to raised (6–8). Keep wing roots connected to the shoulder blades, keep a smooth beat. Fixed head/body size and torso center in all cells. Space for wide wings in every cell. Wide landscape canvas.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png",
+        "05.png",
+        "06.png",
+        "07.png",
+        "08.png"
+      ],
+      "nativeBounds": [
+        [
+          33,
+          26,
+          389,
+          364
+        ],
+        [
+          466,
+          27,
+          395,
+          361
+        ],
+        [
+          905,
+          26,
+          415,
+          361
+        ],
+        [
+          1362,
+          27,
+          357,
+          360
+        ],
+        [
+          58,
+          471,
+          304,
+          369
+        ],
+        [
+          476,
+          471,
+          371,
+          359
+        ],
+        [
+          909,
+          472,
+          400,
+          357
+        ],
+        [
+          1355,
+          471,
+          395,
+          357
+        ]
+      ]
+    },
+    {
+      "id": "winged-kobold-fly-ne",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/winged-kobold-fly-ne.png",
+      "originalSha256": "248ad806dd62a2db3292fa94af85d5fc2a5805ab332b092943b37308c4722736",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "method": "ImageGen desde el original del mismo personaje y recorte a escala nativa",
+      "prompt": "Project-owned original art, match the exact character design, palette, materials and hand-painted inked VTT style of reference. Draw exactly six isolated full-body sequential frames on a strict 3 columns × 2 rows grid with wide transparent alleys and no overlap, landscape canvas. Show a true back three-quarter (NE on screen), moving diagonally away to screen right, with shoulder blades, back of clothes and back of skull dominant in every frame. Fixed orthographic 2.5D camera and scale. No labels, props, floor, shadows, crop or cuts of tail/wing tips. Unpainted red snout, tan cowl, ragged tan tunic, wrapped wrists, bare scaled shins. Keep this identity distinct from his blue-muzzled peers. Six phases of one complete bat wingbeat during forward flight, highest raised V, middle downstroke, down, lowest, up/recover, mid-raised. Tucked legs and a quiet stable torso facing away. Keep clean wing coverage held clear of cell borders, connected wing roots at shoulder blades, coherent wing membrane shape and fixed core scale.",
+      "used": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png",
+        "05.png",
+        "06.png"
+      ],
+      "nativeBounds": [
+        [
+          47,
+          16,
+          416,
+          409
+        ],
+        [
+          535,
+          49,
+          469,
+          376
+        ],
+        [
+          1042,
+          49,
+          475,
+          376
+        ],
+        [
+          54,
+          562,
+          388,
+          375
+        ],
+        [
+          539,
+          562,
+          446,
+          375
+        ],
+        [
+          1048,
+          562,
+          469,
+          375
+        ]
+      ]
+    }
+  ]
+}

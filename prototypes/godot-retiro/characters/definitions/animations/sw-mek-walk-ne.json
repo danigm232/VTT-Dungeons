@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-mek-walk-ne",
+  "name": "Mek · marcha NE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-mek",
+  "anatomy": "reptilian-winged-small",
+  "action": "walk",
+  "direction": "ne",
+  "fps": 6,
+  "loop": true,
+  "referenceHeight": 477,
+  "pivot": [
+    0.35599,
+    0.99384
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-mek"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk-ne/01.png",
+      "pivot": [
+        0.35599,
+        0.99384
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk-ne/02.png",
+      "pivot": [
+        0.3268,
+        0.99376
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk-ne/03.png",
+      "pivot": [
+        0.37081,
+        0.99383
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk-ne/04.png",
+      "pivot": [
+        0.27723,
+        0.99379
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk-ne/05.png",
+      "pivot": [
+        0.46393,
+        0.9937
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk-ne/06.png",
+      "pivot": [
+        0.32344,
+        0.99375
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/mek-walk-ne.png",
+    "originalSha256": "3796c8c93eb615877f0c3d45641fa8aecb41026f7ae1bbf4c1450c6d08a64d08",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+    "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/provenance.json"
+  }
+}

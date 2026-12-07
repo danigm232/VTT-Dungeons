@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-mek-walk-se",
+  "name": "Mek · marcha SE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-mek",
+  "anatomy": "reptilian-winged-small",
+  "action": "walk",
+  "direction": "se",
+  "fps": 8,
+  "loop": true,
+  "referenceHeight": 402,
+  "pivot": [
+    0.58097,
+    0.99274
+  ],
+  "minimumDistinctFrames": 8,
+  "dependencies": [
+    "sw-mek"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk/01.png",
+      "pivot": [
+        0.58097,
+        0.99274
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk/02.png",
+      "pivot": [
+        0.57287,
+        0.99257
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk/03.png",
+      "pivot": [
+        0.6681,
+        0.99268
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk/04.png",
+      "pivot": [
+        0.54724,
+        0.99261
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk/05.png",
+      "pivot": [
+        0.55133,
+        0.99265
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk/06.png",
+      "pivot": [
+        0.62661,
+        0.99246
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk/07.png",
+      "pivot": [
+        0.40426,
+        0.99261
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-walk/08.png",
+      "pivot": [
+        0.60163,
+        0.99265
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/mek-walk.png",
+    "originalSha256": "05e59384daaa8336b272de3794c9951485c106182a7729cc99a052738b8568d5",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+    "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/provenance.json"
+  }
+}

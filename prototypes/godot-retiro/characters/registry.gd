@@ -142,9 +142,12 @@ static func data() -> Dictionary:
 		_add_retreat_sprite_scope()
 		_add_retreat_diagonal_walk_scope()
 		_add_retreat_routine_scope()
+		_add_winged_kobold_scope(false)
 	return _data
 static func inspect_candidate() -> void:
-	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json")); _profiles.clear()
+	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
+	_add_winged_kobold_scope(true)
+	_profiles.clear()
 	_add_rowing_scope()
 	_add_retreat_sprite_scope()
 	_add_retreat_diagonal_walk_scope()
@@ -188,6 +191,17 @@ static func _add_retreat_sprite_scope() -> void:
 	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 	_data.animations.merge(scope.animations, true)
 	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+static func _add_winged_kobold_scope(inspect: bool) -> void:
+	const PATH := "res://characters/scopes/winged-kobolds.json"
+	const CANDIDATE := "res://characters/scopes/winged-kobolds.candidate.json"
+	var path := CANDIDATE if inspect and FileAccess.file_exists(CANDIDATE) else PATH
+	if not FileAccess.file_exists(path):
+		return
+	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for bucket in ["characters", "animations"]:
+		_data[bucket].merge(scope[bucket], true)
+	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+
 static func character(id: String) -> Dictionary:
 	for key in data().get("characters",{}):
 		var d: Dictionary=data().characters[key]
@@ -237,6 +251,8 @@ static func profile(id: String) -> Dictionary:
 					if not res_p.dir_states.has("combat_idle"): res_p.dir_states.combat_idle = {}
 					res_p.dir_states.combat_idle[direc] = a_clip
 			_profiles[d.id] = res_p
+			if d.get("wingedKoboldMotion", false):
+				_configure_winged_kobold(_profiles[d.id])
 			return _profiles[d.id]
 	var base_max_height := 0 if bool(d.source.get("preserveNativeResolution", false)) else 224
 	var frames: Array=[]
@@ -261,7 +277,35 @@ static func profile(id: String) -> Dictionary:
 	var directions: Dictionary={}
 	for dir in d.source.get("directions",["n","ne","e","se","s","sw","w","nw"]): directions[dir]=clip
 	var result: Dictionary={"clips":{"idle":clip,"combat_idle":clip},"dir_idle":directions,"dir_walk":{},"dir_run":{},"dir_attack":{},"dir_states":{},"anatomy":d.anatomy,"individual_source":true}
-	_profiles[d.id]=with_animations(result,d); return _profiles[d.id]
+	_profiles[d.id] = with_animations(result, d)
+	if d.get("wingedKoboldMotion", false):
+		_configure_winged_kobold(_profiles[d.id])
+	return _profiles[d.id]
+
+static func _configure_winged_kobold(profile: Dictionary) -> void:
+	var states: Dictionary = profile.dir_states
+	var idle: Dictionary = states.get("idle", {})
+	idle.merge(profile.dir_idle)
+	for views in [idle, states.get("walk", {}), states.get("fly", {})]:
+		for pair in [["se", "sw"], ["e", "w"], ["ne", "nw"]]:
+			if views.has(pair[0]) and not views.has(pair[1]):
+				var reflected: Dictionary = views[pair[0]].duplicate()
+				reflected.flip_h = true
+				views[pair[1]] = reflected
+	profile.dir_idle = idle
+	states.idle = idle
+	states["combat_idle"] = idle
+	for action in ["walk", "fly"]:
+		var views: Dictionary = states.get(action, {})
+		# Use the nearest moving view for the cardinals without a drawn cycle.
+		var cardinals := {"s": "se", "e": "se", "w": "sw", "n": "ne"}
+		for direction in cardinals:
+			var source: String = cardinals[direction]
+			if not views.has(direction) and views.has(source):
+				views[direction] = views[source]
+		profile.clips.erase(action)
+
+
 static func with_animations(profile: Dictionary,definition: Dictionary) -> Dictionary:
 	if not profile.has("clips"): profile["clips"] = {}
 	for animation in data().get("animations",{}).values():

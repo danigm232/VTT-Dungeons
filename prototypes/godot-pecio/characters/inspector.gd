@@ -48,7 +48,7 @@ func _ready() -> void:
 	var available: Array=StormwreckRoster.ids() if campaign_filter=="stormwreck-isle" else Registry.data().characters.keys()
 	for id in available: actor_menu.add_item(Registry.data().characters[id].name); actor_menu.set_item_metadata(actor_menu.item_count-1,id)
 	actor_menu.item_selected.connect(func(index): select_actor(str(actor_menu.get_item_metadata(index))))
-	animation_menu=_menu("Animación"); animation_menu.item_selected.connect(func(index): animation=animation_menu.get_item_text(index); frame_index=0; pose())
+	animation_menu=_menu("Animación"); animation_menu.item_selected.connect(func(index): animation=animation_menu.get_item_text(index); frame_index=0; _refresh_directions(); pose())
 	direction_menu=_menu("Dirección en el mapa")
 	for dir in ["n","ne","e","se","s","sw","w","nw"]: direction_menu.add_item(dir.to_upper())
 	direction_menu.select(4); direction_menu.item_selected.connect(func(index): direction=direction_menu.get_item_text(index).to_lower(); pose())
@@ -114,14 +114,25 @@ func select_actor(id: String) -> void:
 		for item_id in Registry.data().equipment:
 			if Registry.data().equipment[item_id].slot==slot and Registry.compatible(id,item_id).ok: menu.add_item(Registry.data().equipment[item_id].name); menu.set_item_metadata(menu.item_count-1,item_id)
 		menu.item_selected.connect(func(index): var result: Dictionary=visual.equip(slot,str(menu.get_item_metadata(index))); note.text="" if result.ok else result.reason)
-	var single_view: bool=visual.definition.get("source",{}).get("kind","")=="individual-frames"
-	if single_view or campaign_filter=="stormwreck-isle": direction=StormwreckRoster.idle_direction(id)
-	for index in range(direction_menu.item_count):
-		var item_dir: String=direction_menu.get_item_text(index).to_lower()
-		direction_menu.set_item_disabled(index,single_view and item_dir!=direction)
-		if item_dir==direction: direction_menu.select(index)
-	note.text="Ocho fases de reposo en una vista base. Las demás direcciones aún no están dibujadas." if single_view else "Se conservan las direcciones y acciones existentes. El reposo nuevo se indica por su vista y número de fotogramas."
+	if visual.definition.source.kind == "individual-frames" or campaign_filter == "stormwreck-isle":
+		direction = StormwreckRoster.idle_direction(id)
+	_refresh_directions()
 	pose()
+
+func _refresh_directions() -> void:
+	var individual: bool = visual.definition.source.kind == "individual-frames"
+	var views: Dictionary = body.char_profile.get("dir_states", {}).get(animation, {})
+	if individual and views.is_empty():
+		views = body.char_profile.get("dir_idle", {})
+	if individual and not views.is_empty() and not views.has(direction):
+		direction = str(views.keys()[0])
+	for index in range(direction_menu.item_count):
+		var item_dir := direction_menu.get_item_text(index).to_lower()
+		direction_menu.set_item_disabled(index, individual and not views.has(item_dir))
+		if item_dir == direction:
+			direction_menu.select(index)
+	note.text = ""
+
 func pose() -> void:
 	if not body: return
 	Stage.pose(body,animation,direction,frame_index)
