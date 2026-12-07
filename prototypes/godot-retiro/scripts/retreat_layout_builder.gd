@@ -21,6 +21,7 @@ const WinchAndStairs = preload("res://scripts/retreat_winch_and_stairs.gd")
 const TempleAndCliffs = preload("res://scripts/retreat_temple_and_cliffs.gd")
 const WeatherAndAudioScript = preload("res://scripts/retreat_weather_and_audio.gd")
 const AquaticBuilder = preload("res://scripts/retreat_aquatic_builder.gd")
+const CoveHydrology = preload("res://scripts/retreat_cove_hydrology.gd")
 
 static var _a1_canon_cache: GDScript = null
 static var _a1_geo_cache: GDScript = null
@@ -576,12 +577,21 @@ uniform float storm_factor = 0.0;
 varying vec3 world_pos;
 varying float wave_crest;
 
+float eval_lagoon_mask(vec2 xz) {
+	vec2 d_n = (xz - vec2(19.6, 68.5)) / vec2(12.2, 12.0);
+	vec2 d_m = (xz - vec2(21.8, 83.2)) / vec2(10.6, 12.6);
+	vec2 d_s = (xz - vec2(24.4, 96.4)) / vec2(10.2, 9.8);
+	float ln = 1.0 - smoothstep(0.40, 1.08, dot(d_n, d_n));
+	float lm = 1.0 - smoothstep(0.38, 1.08, dot(d_m, d_m));
+	float ls = 1.0 - smoothstep(0.40, 1.08, dot(d_s, d_s));
+	return clamp(max(ln, max(lm, ls)), 0.0, 1.0);
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wave_crest = 0.0;
 	if (wave_amp > 0.001) {
-		vec2 d_lag = (world_pos.xz - vec2(24.5, 98.4)) / vec2(10.0, 9.2);
-		float lag_calm = smoothstep(0.42, 1.08, dot(d_lag, d_lag));
+		float lag_calm = 1.0 - eval_lagoon_mask(world_pos.xz);
 		float spd = mix(1.0, 1.75, storm_factor);
 		// Todas las ondas viajan hacia la orilla (-Z) con ligera oblicuidad orgánica
 		float w1 = sin(world_pos.x * 0.14 + world_pos.z * 0.26 + TIME * 1.25 * spd);
@@ -606,9 +616,8 @@ void fragment() {
 		water_depth = water_depth_range;
 	}
 
-	// Enclave protegido de laguna interior junto a Z2: agua serena esmeralda-jade translúcida para nadar y bucear
-	vec2 d_lag = (world_pos.xz - vec2(25.0, 99.0)) / vec2(10.8, 9.4);
-	float lagoon_w = 1.0 - smoothstep(0.40, 1.08, dot(d_lag, d_lag));
+	// EXP01-R3: Laguna costero-interior unificada desde la cascada (z=60) hasta la ensenada Z2 (z=104)
+	float lagoon_w = eval_lagoon_mask(world_pos.xz);
 	float spd_f = mix(1.0, 0.24, lagoon_w);
 
 	// Desplazamiento de normales hacia la costa (-Z)
@@ -649,8 +658,8 @@ void fragment() {
 	float t_deep = smoothstep(1.80, water_depth_range, water_depth);
 	vec3 water_tint = mix(shallow_color.rgb, mid_color.rgb, t_mid);
 	water_tint = mix(water_tint, deep_color.rgb, t_deep);
-	vec3 lag_tint = mix(vec3(0.14, 0.52, 0.45), vec3(0.05, 0.32, 0.30), smoothstep(0.08, 1.25, water_depth));
-	lag_tint = mix(lag_tint, vec3(0.028, 0.165, 0.185), smoothstep(1.25, 3.2, water_depth));
+	vec3 lag_tint = mix(vec3(0.15, 0.58, 0.52), vec3(0.045, 0.34, 0.34), smoothstep(0.08, 1.35, water_depth));
+	lag_tint = mix(lag_tint, vec3(0.014, 0.105, 0.165), smoothstep(1.45, 3.85, water_depth));
 	water_tint = mix(water_tint, lag_tint, lagoon_w);
 	water_tint = mix(water_tint, water_tint * vec3(0.56, 0.64, 0.72), storm_factor * 0.75);
 
@@ -667,7 +676,7 @@ void fragment() {
 	ALBEDO = mix(water_col, foam_color.rgb, foam_mask * 0.82);
 	float base_alpha = mix(shallow_color.a, mid_color.a, smoothstep(0.10, 1.65, water_depth));
 	base_alpha = mix(base_alpha, deep_color.a, smoothstep(1.85, water_depth_range, water_depth));
-	float lag_alpha = mix(0.24, 0.64, smoothstep(0.08, 2.40, water_depth));
+	float lag_alpha = mix(0.24, 0.80, smoothstep(0.08, 3.40, water_depth));
 	base_alpha = mix(base_alpha, lag_alpha, lagoon_w);
 	ALPHA = clamp(base_alpha + foam_mask * 0.42, 0.14, 0.92) * alpha_scale;
 	ROUGHNESS = mix(0.32, 0.78, foam_mask);
@@ -2385,6 +2394,11 @@ func _should_drop_custom_glb_tri(v0: Vector3, v1: Vector3, v2: Vector3, low: Str
 		for v in [v0, v1, v2]:
 			if v.y > 40.2 and v.z < 14.0:
 				return true
+	# EXP01-R3: Retirar losa plana sumergida de SAL1 dentro de la laguna abierta (z=62.5..82.0) que producía un escalón recto bajo el agua
+	if low == "sal1__a1_coastal-cliff-v10":
+		var vc := (v0 + v1 + v2) / 3.0
+		if vc.x >= 11.2 and vc.x <= 26.8 and vc.z >= 62.0 and vc.z <= 82.0 and vc.y <= 0.65:
+			return true
 	# Limpiar flores planas heredadas que flotaban sobre la roca desnuda encima de los portales A1
 	if low in ["r3land__r3_flower_cream", "r3land__r3_lavender"]:
 		for v in [v0, v1, v2]:
@@ -3200,6 +3214,9 @@ func _build_lush_mountain_forest(terrain_data: Dictionary) -> void:
 				blocks_pleamar_high = true
 				break
 		if blocks_pleamar_high:
+			continue
+		var rv_chk := CoveHydrology.eval_river_channel_factor(pos.x, pos.z)
+		if float(rv_chk["weight"]) > 0.08 or (pos.z > 49.0 and pos.z < 64.5 and pos.x > 13.0 and pos.x < 26.0):
 			continue
 		var sc := float(pt.get("s", 1.0))
 		var kind := str(pt.get("k", "pine"))
@@ -4681,29 +4698,27 @@ func get_sea_level_y() -> float:
 	return _ocean_plane_node.position.y if is_instance_valid(_ocean_plane_node) else Structure.ELEV_SEA
 
 func is_in_interior_lagoon(wx: float, wz: float) -> bool:
-	var dx := (wx - 25.0) / 7.2
-	var dz := (wz - 99.0) / 6.0
-	return (dx * dx + dz * dz) <= 1.0
+	return float(CoveHydrology.eval_unified_lagoon(wx, wz)["raw_bowl"]) > 0.22
 
 func sample_aquatic_floor_height(wx: float, wz: float) -> float:
-	if wx >= -32.0 and wx <= 56.0 and wz >= 74.0 and wz <= 152.0:
+	if wx >= -34.0 and wx <= 146.0 and wz >= 52.0 and wz <= 164.0:
 		return float(_eval_cove_beach_sample(wx, wz)["wy"])
 	return -6.8
 
 func sample_sea_current_push(world_pos: Vector3) -> Vector3:
-	# Opción 3: Corriente visible de resaca en el canal exterior del bote y fosa abisal más allá del arco arrecifal
+	# EXP01-R3: Corriente visible en el canal exterior ampliado del bote y contención en la corona arrecifal verde
 	if is_in_interior_lagoon(world_pos.x, world_pos.z):
 		return Vector3.ZERO
 	var push := Vector3.ZERO
-	# Canal profundo de salida del bote (x=18..28.5, z >= 134.5)
-	if world_pos.z >= 134.5 and world_pos.x >= 16.5 and world_pos.x <= 30.0:
-		var t_ch := clampf((world_pos.z - 134.5) / 5.5, 0.0, 1.0)
-		push += Vector3(0.0, 0.0, -lerpf(1.6, 7.2, t_ch * t_ch))
-	# Contención hidrodinámica suave alrededor de la corona arrecifal exterior
-	var c_center := Vector2(18.5, 114.0)
-	var rel := Vector2((world_pos.x - c_center.x) / 29.0, (world_pos.z - c_center.y) / 27.0)
+	# Canal profundo de salida del bote (resaca progresiva desde z>=135.5 intensificándose entre los farallones guardianes en z=148..152)
+	if world_pos.z >= 135.5 and world_pos.x >= 17.5 and world_pos.x <= 30.5:
+		var t_ch := clampf((world_pos.z - 135.5) / 14.5, 0.0, 1.0)
+		push += Vector3(0.0, 0.0, -lerpf(1.45, 7.8, pow(t_ch, 0.85)))
+	# Contención hidrodinámica suave alrededor del arco arrecifal ampliado (x=-24..140, z<=154)
+	var c_center := Vector2(48.0, 108.0)
+	var rel := Vector2((world_pos.x - c_center.x) / 88.0, (world_pos.z - c_center.y) / 44.0)
 	var r := rel.length()
-	if world_pos.z > 114.0 and r > 0.94:
+	if world_pos.z > 112.0 and r > 0.94:
 		var t_ring := clampf((r - 0.94) / 0.16, 0.0, 1.0)
 		var inward := (c_center - Vector2(world_pos.x, world_pos.z)).normalized()
 		var mag := lerpf(1.4, 7.8, t_ring * t_ring)
@@ -4712,35 +4727,41 @@ func sample_sea_current_push(world_pos: Vector3) -> Vector3:
 
 func _eval_cove_beach_sample(wx: float, wz: float) -> Dictionary:
 	var shore_noise := 0.55 * sin(wx * 0.42 + 0.6) + 0.28 * cos(wx * 0.89 - 0.3) + 0.16 * sin(wx * 1.45)
-	# Playa ampliada ~3m hacia el mar junto al muelle y el bote (manteniendo aguas abiertas tras el bote en z=117)
-	var beach_spit_w := smoothstep(4.5, 11.5, wx) * (1.0 - smoothstep(17.5, 20.8, wx)) * 2.95
-	var beach_spit_e := smoothstep(24.6, 26.2, wx) * (1.0 - smoothstep(28.0, 29.8, wx)) * 1.45
+	# EXP01-R3: Playa ampliada de forma orgánica dentro del nuevo arco arrecifal verde, protegiendo aguas profundas tras el bote en (22, 117) y la franja de vadeo/buceo
+	var beach_spit_w := smoothstep(-8.0, 5.5, wx) * (1.0 - smoothstep(11.5, 15.5, wx)) * 2.15
+	var beach_spit_e := smoothstep(24.8, 27.0, wx) * (1.0 - smoothstep(32.0, 38.0, wx)) * 2.45
 	var south_shore := 111.35 + beach_spit_w + beach_spit_e
 	if wx <= 1.0:
 		var w_dist := 1.0 - wx
-		south_shore = 99.2 - w_dist * 0.48 + shore_noise * 0.65
+		south_shore = 101.6 - w_dist * 0.44 + shore_noise * 0.65
 	elif wx <= 21.5:
 		var t_cov := clampf((wx - 1.0) / 20.5, 0.0, 1.0)
-		south_shore = lerpf(99.2, 111.35, pow(sin(t_cov * PI * 0.5), 0.90)) + shore_noise * (1.0 - 0.65 * smoothstep(14.5, 21.5, wx)) + beach_spit_w
-	elif wx <= 28.8:
-		south_shore = 111.35 + beach_spit_e + 0.25 * sin(wx * 0.58)
+		south_shore = lerpf(101.6, 111.35, pow(sin(t_cov * PI * 0.5), 0.88)) + shore_noise * (1.0 - 0.65 * smoothstep(14.5, 21.5, wx)) + beach_spit_w
+	elif wx <= 31.5:
+		south_shore = 111.35 + beach_spit_e + 0.28 * sin(wx * 0.52)
+	elif wx <= 42.0:
+		south_shore = lerpf(113.8, 108.5, smoothstep(31.5, 42.0, wx)) + 0.36 * sin(wx * 0.62)
 	else:
-		south_shore = lerpf(111.35, 110.1, smoothstep(28.8, 34.0, wx)) + 0.36 * sin(wx * 0.65)
+		# Al este de Z2 (x>42) el terreno costero pasa a bajío marino protegido dentro del arco verde hasta x=140
+		south_shore = lerpf(108.5, 95.0, smoothstep(42.0, 62.0, wx)) + 0.45 * sin(wx * 0.32)
 
 	var north_shore := 82.0
 	if wx < -1.0:
 		north_shore = 81.2 + 0.42 * (wx + 1.0) + 0.35 * cos(wx * 0.55)
-	elif wx <= 16.0:
+	elif wx <= 14.0:
 		north_shore = 85.4 + 0.40 * sin(wx * 0.38)
 	else:
-		var t_bay := smoothstep(16.0, 34.5, wx)
-		north_shore = lerpf(85.4, 106.8, pow(t_bay, 0.86)) + 0.35 * sin(wx * 0.46)
+		var t_bay := smoothstep(14.0, 34.5, wx)
+		north_shore = lerpf(85.4, 105.6, pow(t_bay, 0.88)) + 0.35 * sin(wx * 0.46)
 
-	var west_fade := smoothstep(-28.0, -25.2, wx)
+	var west_fade := smoothstep(-29.5, -25.6, wx)
 	var d_south := south_shore - wz
 	var d_north := wz - north_shore
 	var d_land := minf(d_south, d_north)
-	if d_land > -2.5 and wx < -25.2:
+	if wx > 42.0:
+		# Garantizar que al este de Z2 la malla quede bajo el nivel del mar (bajío turquesa), sin tapar acantilados de A1/Z2
+		d_land = minf(d_land, -0.35 - smoothstep(42.0, 56.0, wx) * 1.45 - maxf(0.0, wz - 106.0) * 0.14)
+	if d_land > -2.5 and wx < -25.6:
 		d_land = lerpf(-2.8, d_land, west_fade)
 
 	var trail_t := clampf((wx + 25.8) / 46.3, 0.0, 1.0)
@@ -4755,10 +4776,10 @@ func _eval_cove_beach_sample(wx: float, wz: float) -> Dictionary:
 	var trail_blend := clampf(maxf(trail_band * trail_fade, maxf(z2_branch, pier_branch * 0.85)) * (0.85 + 0.15 * pebble_mottle), 0.0, 1.0)
 
 	var under_pier := smoothstep(17.8, 19.2, wx) * (1.0 - smoothstep(23.6, 25.4, wx)) * smoothstep(108.8, 110.2, wz)
-	# Laguna interior ampliada y buceable junto a Z2 (entrada suave caminable por el sur-oeste, fondo progresivo hasta -2.75m)
-	var lag_d := Vector2((wx - 25.0) / 6.8, (wz - 99.0) / 5.6).length()
-	var lagoon_bowl := 1.0 - smoothstep(0.45, 1.12, lag_d)
-	var lagoon_core := 1.0 - smoothstep(0.0, 0.78, lag_d)
+	# EXP01-R3: Laguna interior unificada (poza cascada + canal central abierto + ensenada sur con zonas profundas hasta -4.35m)
+	var ulag := CoveHydrology.eval_unified_lagoon(wx, wz)
+	var lagoon_bowl: float = float(ulag["bowl"])
+	var lagoon_core: float = float(ulag["deep_core"])
 	var wy := 0.50
 	if d_land >= 1.9:
 		var dune := 0.024 * sin(wx * 0.31) * cos(wz * 0.34) + 0.020 * smoothstep(2.0, 8.5, d_land)
@@ -4771,35 +4792,44 @@ func _eval_cove_beach_sample(wx: float, wz: float) -> Dictionary:
 		var base_target := 0.495 + (smoothstep(4.5, -25.8, wx) * 0.46 if wx < 4.5 else 0.0)
 		wy = lerpf(0.05, base_target, wt)
 	else:
-		# Orilla caminable más amplia (~5.5m con agua por tobillos/rodillas: +0.04m -> -0.46m) antes del desnivel progresivo de buceo
-		var wade_t := smoothstep(0.0, -5.8, d_land)
-		var shelf_t := smoothstep(-5.2, -14.5, d_land)
-		var deep_t := smoothstep(-13.5, -26.5, d_land)
-		var abyss_t := smoothstep(-25.5, -34.0, d_land)
-		var shoal_bank := smoothstep(4.5, 13.0, wx) * (1.0 - smoothstep(28.5, 36.0, wx)) * smoothstep(109.5, 114.5, wz) * (1.0 - smoothstep(118.5, 122.5, wz))
-		var west_shoal := smoothstep(-14.0, -1.0, wx) * (1.0 - smoothstep(8.0, 16.0, wx)) * (1.0 - smoothstep(-0.2, -5.8, d_land))
-		var reef_undul := 0.24 * sin(wx * 0.26 + wz * 0.19) * cos(wx * 0.17 - wz * 0.23) * shelf_t
-		var wy_wade := lerpf(0.04, -0.46 + shoal_bank * 0.10 + west_shoal * 0.08, wade_t)
-		var wy_shelf := lerpf(wy_wade, -2.25 + reef_undul, shelf_t)
-		var wy_deep := lerpf(wy_shelf, -4.95 + reef_undul * 1.15, deep_t)
+		# Orilla caminable amplia (~6-7m con agua en piernas) + bajío turquesa progresivo y fosa de buceo (-4.9m) dentro del arco verde
+		var wade_t := smoothstep(0.0, -6.8, d_land)
+		var shelf_t := smoothstep(-5.8, -14.8, d_land)
+		var deep_t := smoothstep(-13.8, -26.5, d_land)
+		var abyss_t := smoothstep(-25.5, -39.0, d_land)
+		var shoal_bank := smoothstep(0.0, 12.0, wx) * (1.0 - smoothstep(34.0, 46.0, wx)) * smoothstep(110.0, 115.5, wz) * (1.0 - smoothstep(124.0, 130.0, wz))
+		var west_shoal := smoothstep(-18.0, -2.0, wx) * (1.0 - smoothstep(8.0, 18.0, wx)) * (1.0 - smoothstep(-0.2, -7.0, d_land))
+		var east_bay_shoal := smoothstep(38.0, 56.0, wx) * (1.0 - smoothstep(118.0, 140.0, wx)) * smoothstep(104.0, 114.0, wz) * (1.0 - smoothstep(138.0, 152.0, wz))
+		var reef_undul := 0.24 * sin(wx * 0.24 + wz * 0.18) * cos(wx * 0.16 - wz * 0.22) * shelf_t
+		var wy_wade := lerpf(0.04, -0.52 + shoal_bank * 0.10 + west_shoal * 0.08 + east_bay_shoal * 0.30, wade_t)
+		var wy_shelf := lerpf(wy_wade, -2.35 + reef_undul + east_bay_shoal * 0.45, shelf_t)
+		var wy_deep := lerpf(wy_shelf, -5.05 + reef_undul * 1.10, deep_t)
 		wy = lerpf(wy_deep, -6.60, abyss_t)
+		# Proteger fosa de navegación limpia tras el bote amarrado (x=18..26, z>=115.5)
+		var boat_ch := smoothstep(17.5, 19.5, wx) * (1.0 - smoothstep(25.0, 27.0, wx)) * smoothstep(114.8, 116.6, wz)
+		if boat_ch > 0.001:
+			wy = minf(wy, lerpf(-0.15, -1.65, boat_ch))
 
-	# Esculpir suavemente la cubeta de la laguna interior (sobreescribiendo el borde norte/orilla seca con acceso gradual caminable)
+	# Esculpir cubeta completa de la laguna unificada (orillas someras caminables -> fosa profunda -4.35m)
 	if lagoon_bowl > 0.001:
-		var lag_target := lerpf(-0.26, -2.78, lagoon_core)
-		# Proteger el paso seco del camino a Z2 (wz >= 105.6)
-		var path_guard := 1.0 - smoothstep(104.2, 106.4, wz)
-		wy = lerpf(wy, minf(wy, lag_target), lagoon_bowl * path_guard)
+		var lag_target := lerpf(-0.34, -4.35, pow(lagoon_core, 0.85))
+		wy = lerpf(wy, minf(wy, lag_target), lagoon_bowl)
 
-	var east_feather := smoothstep(23.2, 29.0, wx) * smoothstep(-0.6, 1.2, d_land)
-	wy -= east_feather * 0.23
-	var z2_bank := smoothstep(32.5, 38.5, wx) * smoothstep(108.0, 114.5, wz)
+	var east_feather := smoothstep(23.2, 29.0, wx) * smoothstep(-0.6, 1.2, d_land) * (1.0 - smoothstep(34.0, 42.0, wx))
+	wy -= east_feather * 0.20
+	var z2_bank := smoothstep(35.0, 42.0, wx) * smoothstep(108.0, 115.0, wz)
 	if z2_bank > 0.001:
-		wy = lerpf(wy, minf(wy, -1.95), z2_bank)
-	# EXP01-R2 Fase 1.2: fundir suavemente el extremo oeste de la playa bajo el agua/escollos (elimina borde rectangular x=-32 sin tocar zona caminable x>=-24)
-	var west_feather := smoothstep(-23.8, -31.2, wx)
+		wy = lerpf(wy, minf(wy, -1.75), z2_bank)
+	# Fundir suavemente los extremos oeste/este/sur de la malla bajo el lecho marino (-6.6m) para evitar cualquier arista en vista cenital
+	var west_feather := smoothstep(-23.5, -33.2, wx)
 	if west_feather > 0.001:
-		wy = lerpf(wy, minf(wy, -2.85), west_feather)
+		wy = lerpf(wy, minf(wy, -6.55), west_feather)
+	var far_east_feather := smoothstep(130.0, 145.0, wx)
+	if far_east_feather > 0.001:
+		wy = lerpf(wy, minf(wy, -6.55), far_east_feather)
+	var south_feather := smoothstep(150.0, 163.0, wz)
+	if south_feather > 0.001:
+		wy = lerpf(wy, minf(wy, -6.65), south_feather)
 	return {
 		"wy": wy,
 		"d_land": d_land,
@@ -4827,12 +4857,12 @@ func _build_pleamar_low_coastal_cove(parent: Node, rng: RandomNumberGenerator, r
 
 	var st_beach := SurfaceTool.new()
 	st_beach.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var nx := 92
-	var nz := 70
-	var x_min := -32.0
-	var x_max := 56.0
-	var z_min := 74.0
-	var z_max := 152.0
+	var nx := 126
+	var nz := 84
+	var x_min := -34.0
+	var x_max := 146.0
+	var z_min := 52.0
+	var z_max := 164.0
 	var col_dry_sand := Color("#ede0c2")
 	var col_coarse_gravel := Color("#a99d88")
 	var col_trail_tread := Color("#785e46")
@@ -4921,8 +4951,8 @@ func _build_pleamar_low_coastal_cove(parent: Node, rng: RandomNumberGenerator, r
 		var cx := (v0.x + v1.x + v2.x) / 3.0
 		var cz := (v0.z + v1.z + v2.z) / 3.0
 		var cy_avg := (v0.y + v1.y + v2.y) / 3.0
-		# Incluir la playa, orilla ampliada, cubeta completa de la laguna interior y plataforma progresiva de buceo sin huecos
-		if cx >= -24.0 and cx <= 52.0 and cz >= 86.0 and cz <= 150.0:
+		# Incluir la playa ampliada, orilla, cubeta completa de la laguna unificada (z>=54) y bahía hasta el arco verde
+		if cx >= -24.0 and cx <= 140.0 and cz >= 54.0 and cz <= 160.0:
 			beach_faces.append(v0)
 			beach_faces.append(v1)
 			beach_faces.append(v2)
@@ -4936,41 +4966,38 @@ func _build_pleamar_low_coastal_cove(parent: Node, rng: RandomNumberGenerator, r
 		beach_sb.add_child(beach_cs)
 		beach_inst.add_child(beach_sb)
 
-	# 2. Promontorio costero volcánico esculpido en basalto fracturado y acantilado de fondo cerrando la bahía hacia Z2
+	# 2. Promontorio costero volcánico esculpido (EXP01-R3: tapón rocoso central eliminado para abrir y unificar la laguna interior)
 	var basalt_slate_mat := _make_glb_mat(Color("#b6bec6"), 0.86, 0.02, tex_basalt_cove if tex_basalt_cove else tex_cliff_cove, 0.22, norm_rock_cove, true, 0.88)
 	var basalt_dark_mat := _make_glb_mat(Color("#767e86"), 0.82, 0.03, tex_basalt_cove if tex_basalt_cove else tex_cliff_cove, 0.20, norm_rock_cove, true, 0.88)
 	var bluff_mat := _make_textured_mat(Color("#cad0d4"), 0.90, 0.03, tex_basalt_cove if tex_basalt_cove else tex_cliff_cove, 0.20, true, norm_rock_cove, 0.85)
 	bluff_mat.vertex_color_use_as_albedo = true
 	bluff_mat.vertex_color_is_srgb = true
-	bluff_mat.vertex_color_use_as_albedo = true
-	bluff_mat.vertex_color_is_srgb = true
 	bluff_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_create_volcanic_headland_mound(cove_node, "PleamarFarWestSpurCliff", Vector3(-18.8, 0.0, 77.6), 9.2, 7.6, 3.8, -3.8, bluff_mat, 2.3)
 	_create_volcanic_headland_mound(cove_node, "PleamarWestSpurCliff", Vector3(-7.2, 0.0, 81.2), 11.8, 9.2, 4.7, -3.8, bluff_mat, 0.6)
-	_create_volcanic_headland_mound(cove_node, "PleamarNorthCliffBluff", Vector3(5.8, 0.0, 86.2), 10.6, 7.6, 5.0, -3.8, bluff_mat, 1.9)
-	_create_volcanic_headland_mound(cove_node, "PleamarEastCliffShoulder", Vector3(14.8, 0.0, 87.2), 9.6, 7.0, 4.3, -3.8, bluff_mat, 3.2)
-	_create_volcanic_headland_mound(cove_node, "PleamarInletCliffWall", Vector3(22.2, 0.0, 82.0), 9.2, 8.2, 5.8, -3.8, bluff_mat, 4.4)
-	_create_volcanic_headland_mound(cove_node, "PleamarBayBackCliff_A", Vector3(26.5, 0.0, 74.2), 11.5, 9.5, 7.2, -3.8, bluff_mat, 2.7)
-	_create_volcanic_headland_mound(cove_node, "PleamarBayBackCliff_B", Vector3(36.8, 0.0, 79.2), 11.8, 10.2, 8.2, -3.8, bluff_mat, 5.1)
-	_create_volcanic_headland_mound(cove_node, "PleamarBayBackCliff_C", Vector3(44.8, 0.0, 85.8), 11.2, 10.5, 7.4, -3.8, bluff_mat, 1.4)
+	_create_volcanic_headland_mound(cove_node, "PleamarNorthCliffBluff", Vector3(1.5, 0.0, 85.2), 9.4, 7.4, 4.9, -3.8, bluff_mat, 1.9)
+	_create_volcanic_headland_mound(cove_node, "PleamarBayBackCliff_B", Vector3(39.4, 0.0, 80.2), 10.2, 9.2, 8.2, -3.8, bluff_mat, 5.1)
+	_create_volcanic_headland_mound(cove_node, "PleamarBayBackCliff_C", Vector3(46.2, 0.0, 86.2), 11.2, 10.5, 7.4, -3.8, bluff_mat, 1.4)
 	_build_volcanic_cliff_sculpt_and_cleft(cove_node, rng, basalt_slate_mat, basalt_dark_mat, tex_basalt_cove if tex_basalt_cove else tex_cliff_cove, norm_rock_cove)
 
-	# Contrafuertes de basalto erosionado integrando laderas, pie del promontorio y fondo de cala (familia basáltica coherente)
+	# Contrafuertes de basalto erosionado enmarcando el promontorio oeste y las nuevas orillas abiertas de la laguna (cero tapón central)
 	var buttress_mesh := SceneEnhancer.make_basalt_outcrop_mesh(193)
 	var headland_buttresses := [
 		{"pos": Vector3(-11.2, -0.45, 86.8), "sc": Vector3(3.4, 2.9, 2.8), "rot": Vector3(4.0, 22.0, -5.0)},
 		{"pos": Vector3(-5.2, -0.40, 89.2), "sc": Vector3(3.1, 2.8, 2.6), "rot": Vector3(-3.0, -18.0, 4.0)},
 		{"pos": Vector3(0.4, -0.40, 91.6), "sc": Vector3(3.2, 3.0, 2.7), "rot": Vector3(5.0, 38.0, -4.0)},
-		{"pos": Vector3(6.2, -0.35, 92.0), "sc": Vector3(3.5, 2.7, 2.8), "rot": Vector3(-4.0, 14.0, 5.0)},
-		{"pos": Vector3(11.4, -0.35, 91.6), "sc": Vector3(2.9, 2.5, 2.5), "rot": Vector3(6.0, -28.0, -4.0)},
-		{"pos": Vector3(16.8, -0.35, 92.8), "sc": Vector3(3.2, 2.8, 2.6), "rot": Vector3(-5.0, 46.0, 3.0)},
-		{"pos": Vector3(20.4, -0.50, 91.6), "sc": Vector3(3.2, 2.8, 2.8), "rot": Vector3(3.0, -34.0, -6.0)},
-		{"pos": Vector3(26.6, -0.75, 91.8), "sc": Vector3(3.4, 3.0, 2.9), "rot": Vector3(-6.0, 24.0, 4.0)},
-		{"pos": Vector3(4.8, 1.80, 89.2), "sc": Vector3(3.6, 2.6, 2.9), "rot": Vector3(8.0, -18.0, -6.0)},
-		{"pos": Vector3(10.6, 1.40, 88.8), "sc": Vector3(3.4, 2.5, 2.8), "rot": Vector3(-6.0, 32.0, 5.0)},
-		{"pos": Vector3(29.8, -0.40, 86.2), "sc": Vector3(4.4, 4.2, 3.8), "rot": Vector3(4.0, 18.0, -4.0)},
-		{"pos": Vector3(34.5, 0.20, 90.8), "sc": Vector3(4.2, 4.0, 3.6), "rot": Vector3(-5.0, -26.0, 6.0)},
-		{"pos": Vector3(25.4, -0.35, 86.8), "sc": Vector3(3.6, 3.2, 3.2), "rot": Vector3(3.0, -14.0, 5.0)},
+		{"pos": Vector3(6.2, -0.35, 91.8), "sc": Vector3(3.3, 2.7, 2.7), "rot": Vector3(-4.0, 14.0, 5.0)},
+		{"pos": Vector3(10.6, -0.38, 89.2), "sc": Vector3(2.8, 2.5, 2.4), "rot": Vector3(6.0, -28.0, -4.0)},
+		# Orilla basáltica occidental de la laguna abierta (z=70..84, x~10..11.8)
+		{"pos": Vector3(10.4, -0.45, 80.5), "sc": Vector3(2.9, 3.0, 2.8), "rot": Vector3(-5.0, 32.0, 4.0)},
+		{"pos": Vector3(11.4, -0.45, 71.8), "sc": Vector3(3.0, 3.2, 2.8), "rot": Vector3(4.0, -24.0, -5.0)},
+		# Escalón superior del promontorio oeste (se mantiene despejado al este para abrir el lago)
+		{"pos": Vector3(3.6, 1.65, 88.2), "sc": Vector3(3.4, 2.5, 2.7), "rot": Vector3(8.0, -18.0, -6.0)},
+		{"pos": Vector3(8.2, 1.25, 86.4), "sc": Vector3(3.1, 2.4, 2.6), "rot": Vector3(-6.0, 32.0, 5.0)},
+		# Pared basáltica oriental de la laguna al pie del Templo A5 (x>=32.5, dejando abierto el canal profundo)
+		{"pos": Vector3(33.2, -0.35, 80.8), "sc": Vector3(4.2, 4.4, 3.6), "rot": Vector3(4.0, 18.0, -4.0)},
+		{"pos": Vector3(34.4, 0.15, 89.8), "sc": Vector3(4.0, 4.0, 3.5), "rot": Vector3(-5.0, -26.0, 6.0)},
+		{"pos": Vector3(35.6, -0.20, 95.8), "sc": Vector3(3.4, 3.0, 3.0), "rot": Vector3(3.0, -14.0, 5.0)},
 	]
 	for hbi in range(headland_buttresses.size()):
 		var hb: Dictionary = headland_buttresses[hbi]
@@ -5043,32 +5070,28 @@ func _build_pleamar_low_coastal_cove(parent: Node, rng: RandomNumberGenerator, r
 	var bush_tones := [Color("#2e4422"), Color("#3b522a"), Color("#485d32")]
 	var rock_tones := [Color("#b8c0c8"), Color("#ced5dc"), Color("#9da5ae")]
 	var cliff_bush_xz := [
-		Vector2(3.4, 90.6), Vector2(0.2, 89.8), Vector2(3.2, 89.0),
-		Vector2(7.4, 88.8), Vector2(-2.6, 86.4), Vector2(14.8, 89.2),
-		Vector2(-8.6, 85.8), Vector2(-14.2, 84.4), Vector2(21.4, 92.4)
+		Vector2(3.4, 89.2), Vector2(0.2, 88.8), Vector2(3.2, 87.6),
+		Vector2(7.4, 87.4), Vector2(-2.6, 86.4), Vector2(9.2, 86.8),
+		Vector2(-8.6, 85.8), Vector2(-14.2, 84.4)
 	]
 	for cb in cliff_bush_xz:
-		var cy := maxf(
-			maxf(
-				_eval_volcanic_cliff_y(cb.x, cb.y, Vector3(5.8, 0.0, 86.2), 10.6, 7.6, 5.0, -3.8, 1.9),
-				_eval_volcanic_cliff_y(cb.x, cb.y, Vector3(-7.2, 0.0, 81.2), 11.8, 9.2, 4.7, -3.8, 0.6)
-			),
-			_eval_volcanic_cliff_y(cb.x, cb.y, Vector3(14.8, 0.0, 87.2), 9.6, 7.0, 4.3, -3.8, 3.2)
-		)
+		var cy := _eval_cove_headland_height(cb.x, cb.y)
+		if cy < 0.35:
+			continue
 		var cb_sc := rng.randf_range(0.78, 1.26)
 		var cbb := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)).scaled(Vector3(cb_sc * 1.18, cb_sc * 0.90, cb_sc * 1.18))
 		bushes_xf.append(Transform3D(cbb, Vector3(cb.x, cy - 0.14, cb.y)))
 		bushes_col.append(bush_tones[rng.randi() % bush_tones.size()])
-	# Arbustos costeros únicamente en las lindes rocosas del pie de risco, dejando despejada la playa central para combate
+	# Arbustos costeros únicamente en las lindes rocosas del pie de risco y orilla oeste seca (laguna abierta 100% despejada)
 	for b_pt in [
-		Vector3(18.6, 1.4, 92.6), Vector3(19.8, 0.45, 96.2), Vector3(23.2, 0.44, 100.8),
+		Vector3(11.6, 0.56, 92.2), Vector3(13.2, 0.50, 96.8), Vector3(16.2, 0.44, 102.6),
 		Vector3(-4.6, 0.54, 88.4), Vector3(-11.4, 0.60, 87.0)
 	]:
 		var bsc := rng.randf_range(0.75, 1.18)
 		var bb := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)).scaled(Vector3(bsc * 1.15, bsc * 0.90, bsc * 1.15))
 		bushes_xf.append(Transform3D(bb, b_pt))
 		bushes_col.append(bush_tones[rng.randi() % bush_tones.size()])
-	# Grupos asimétricos de rocas basálticas en la orilla, arrecifes bajo Z2, cala y costa oeste
+	# Grupos asimétricos de rocas basálticas en la orilla, arrecifes bajo Z2, nueva orilla de laguna y playa ampliada
 	var shore_rock_specs := [
 		[Vector3(17.4, 0.14, 111.0), Vector3(1.65, 0.68, 1.45)],
 		[Vector3(16.3, 0.10, 111.3), Vector3(0.95, 0.44, 0.90)],
@@ -5079,25 +5102,27 @@ func _build_pleamar_low_coastal_cove(parent: Node, rng: RandomNumberGenerator, r
 		[Vector3(-4.8, 0.08, 99.8), Vector3(2.10, 0.92, 1.75)],
 		[Vector3(-9.6, 0.06, 97.6), Vector3(2.35, 1.10, 1.85)],
 		[Vector3(-13.8, 0.04, 95.4), Vector3(2.20, 0.95, 1.80)],
-		[Vector3(19.6, 0.24, 93.4), Vector3(1.80, 0.88, 1.55)],
-		[Vector3(22.4, 0.16, 93.0), Vector3(1.45, 0.65, 1.35)],
-		[Vector3(27.8, 0.14, 93.6), Vector3(1.30, 0.56, 1.25)],
-		# Escolleras y afloramientos basálticos que enlazan la arena con el pie de la escalera Z2 sin cortes cuadrados
+		# Orilla occidental y oriental de la laguna abierta (dejando el canal central x=15..29 completamente despejado)
+		[Vector3(13.8, 0.16, 92.6), Vector3(1.60, 0.72, 1.40)],
+		[Vector3(14.4, 0.10, 96.4), Vector3(1.35, 0.56, 1.25)],
+		[Vector3(31.2, 0.12, 94.8), Vector3(1.50, 0.68, 1.35)],
+		# Escolleras y afloramientos basálticos que enlazan la arena ampliada con el pie de Z2 y el nuevo arco verde
 		[Vector3(27.8, -0.25, 113.0), Vector3(2.40, 1.15, 2.00)],
 		[Vector3(30.4, -0.35, 112.6), Vector3(2.70, 1.30, 2.15)],
 		[Vector3(33.2, -0.45, 111.8), Vector3(2.90, 1.45, 2.25)],
 		[Vector3(35.8, -0.30, 112.4), Vector3(2.50, 1.25, 2.10)],
 		[Vector3(38.6, -0.45, 113.2), Vector3(2.80, 1.40, 2.20)],
+		[Vector3(44.2, -0.30, 112.8), Vector3(2.40, 1.15, 2.05)],
+		[Vector3(52.5, -0.35, 111.5), Vector3(2.60, 1.20, 2.15)],
+		[Vector3(63.0, -0.40, 109.2), Vector3(2.50, 1.18, 2.10)],
 		[Vector3(29.2, 0.16, 106.4), Vector3(1.65, 0.68, 1.45)],
 		[Vector3(31.0, 0.22, 105.6), Vector3(1.45, 0.62, 1.30)],
-		# Ripio y lascas basálticas al pie de los contrafuertes del promontorio (detalles costeros sin invadir la playa abierta)
+		# Ripio y lascas basálticas al pie de los contrafuertes del promontorio (sin invadir la playa abierta ni el lago)
 		[Vector3(1.8, 0.36, 92.2), Vector3(0.85, 0.34, 0.78)],
 		[Vector3(3.6, 0.34, 92.8), Vector3(0.68, 0.28, 0.62)],
 		[Vector3(6.4, 0.34, 93.4), Vector3(0.92, 0.36, 0.80)],
 		[Vector3(9.4, 0.35, 93.2), Vector3(0.75, 0.30, 0.70)],
 		[Vector3(12.2, 0.36, 93.0), Vector3(0.88, 0.34, 0.76)],
-		[Vector3(15.6, 0.36, 93.8), Vector3(0.72, 0.28, 0.65)],
-		[Vector3(18.8, 0.34, 94.8), Vector3(0.82, 0.32, 0.72)],
 		[Vector3(14.2, 0.20, 110.2), Vector3(0.78, 0.28, 0.68)],
 		[Vector3(9.4, 0.18, 108.4), Vector3(0.70, 0.24, 0.62)],
 		[Vector3(3.2, 0.16, 103.6), Vector3(0.74, 0.26, 0.66)],
@@ -5149,6 +5174,8 @@ func _build_pleamar_low_coastal_cove(parent: Node, rng: RandomNumberGenerator, r
 	_build_coastal_sunbeams(cove_node)
 	_build_coastal_vegetation_and_detail(cove_node, rng)
 	_build_step6_vegetation_transitions(cove_node, rng)
+	# EXP01-R3 (Anotación azul): Río de montaña descendiendo desde la cordillera NO y cascada multi-chorro hacia la laguna abierta
+	CoveHydrology.build_river_and_waterfall(self, cove_node, rng)
 
 func _build_step8_pleamar_wayfinding(cove_node: Node3D, arch_node: Node3D, rng: RandomNumberGenerator) -> void:
 	# 8.1-8.3 Paso 8: Lectura exterior de salida a Pleamar, bifurcación costa vs senda alta y señal marítima en muelle
@@ -5368,13 +5395,13 @@ func _build_step6_vegetation_transitions(cove_node: Node3D, rng: RandomNumberGen
 				if c_mm.use_colors:
 					c_mm.set_instance_color(ci, col_orig.lerp(pine_tones[rng.randi() % pine_tones.size()], 0.65))
 
-	# 6.2 Transiciones naturales roca <-> hierba <-> matorral en huecos protegidos (sin obstruir la playa táctica)
+	# 6.2 Transiciones naturales roca <-> hierba <-> matorral en huecos protegidos (sin obstruir la playa ni flotar sobre la laguna abierta)
 	var rock_grass_anchors := [
 		Vector2(-10.2, 87.2), Vector2(-7.8, 88.8), Vector2(-4.4, 90.0), Vector2(-0.8, 91.6),
-		Vector2(2.6, 92.2), Vector2(5.4, 92.0), Vector2(8.8, 92.4), Vector2(12.2, 92.6),
-		Vector2(15.2, 93.4), Vector2(18.2, 94.0), Vector2(20.6, 96.4), Vector2(22.8, 99.6),
-		Vector2(24.6, 102.8), Vector2(1.4, 98.4), Vector2(-3.2, 95.8), Vector2(-7.4, 93.6),
-		Vector2(4.2, 88.0), Vector2(-5.4, 83.8), Vector2(10.8, 88.6), Vector2(15.2, 88.8),
+		Vector2(2.6, 92.2), Vector2(5.4, 92.0), Vector2(8.8, 92.4), Vector2(11.8, 92.8),
+		Vector2(13.2, 95.6), Vector2(15.2, 100.6), Vector2(17.8, 103.4),
+		Vector2(1.4, 98.4), Vector2(-3.2, 95.8), Vector2(-7.4, 93.6),
+		Vector2(4.2, 88.0), Vector2(-5.4, 83.8), Vector2(8.8, 87.6),
 		Vector2(26.8, 105.6), Vector2(29.8, 104.2)
 	]
 	var tuft_xf: Array[Transform3D] = []
@@ -5454,21 +5481,22 @@ func _build_volcanic_cliff_sculpt_and_cleft(cove_node: Node3D, rng: RandomNumber
 	var rib_tones: Array[Color] = [
 		Color("#aeb6be"), Color("#9da39a"), Color("#b8b2a4"), Color("#7c848a"), Color("#7d8968")
 	]
-	# Costillas verticales y espolones angulosos rompiendo las masas cónicas de los acantilados
+	# Costillas verticales y espolones angulosos en los promontorios reales (despejando el canal abierto de la laguna x=13..31)
 	var cliff_anchors := [
 		Vector2(-15.5, 81.2), Vector2(-11.8, 84.0), Vector2(-6.5, 84.8), Vector2(-1.8, 86.4),
-		Vector2(2.6, 88.2), Vector2(6.8, 89.0), Vector2(11.6, 89.2), Vector2(15.6, 88.8),
-		Vector2(20.2, 85.4), Vector2(24.6, 80.2), Vector2(28.4, 78.8), Vector2(33.2, 82.0),
-		Vector2(38.6, 84.2), Vector2(43.2, 87.6)
+		Vector2(2.6, 87.6), Vector2(6.4, 87.8), Vector2(9.2, 86.2),
+		Vector2(34.6, 82.8), Vector2(39.4, 84.4), Vector2(44.2, 87.6)
 	]
 	for cai in range(cliff_anchors.size()):
 		var ca: Vector2 = cliff_anchors[cai]
 		for sub in range(4):
-			var px: float = ca.x + rng.randf_range(-2.6, 2.6)
-			var pz: float = ca.y + rng.randf_range(-1.8, 2.1)
+			var px: float = ca.x + rng.randf_range(-2.4, 2.4)
+			var pz: float = ca.y + rng.randf_range(-1.6, 1.8)
+			if px > 12.2 and px < 32.0 and pz > 62.0 and pz < 98.0:
+				continue
 			var base_y: float = _eval_cove_headland_height(px, pz)
-			if base_y < -0.8:
-				base_y = 0.05
+			if base_y < -0.2:
+				continue
 			var sc := Vector3(rng.randf_range(2.25, 3.65), rng.randf_range(1.65, 2.85), rng.randf_range(1.85, 2.95))
 			var tilt_x := rng.randf_range(-0.14, 0.16)
 			var tilt_z := rng.randf_range(-0.16, 0.16)
@@ -5481,9 +5509,9 @@ func _build_volcanic_cliff_sculpt_and_cleft(cove_node: Node3D, rng: RandomNumber
 				col = col.lerp(Color("#697954"), 0.35)
 			rib_col.append(col)
 
-	# Escarpe húmedo oscuro en zonas de salpicadura y juntas bajas de piedra
+	# Escarpe húmedo oscuro en zonas de salpicadura y orillas reales de la laguna abierta
 	var wet_skirt_pts := [
-		Vector3(18.6, -0.35, 93.8), Vector3(22.2, -0.35, 97.6), Vector3(24.8, -0.35, 102.2),
+		Vector3(12.2, -0.35, 86.4), Vector3(13.4, -0.35, 92.8), Vector3(31.8, -0.35, 89.2),
 		Vector3(-9.2, -0.25, 96.4), Vector3(-4.6, -0.25, 98.4), Vector3(1.2, -0.25, 100.4),
 		Vector3(28.4, -0.40, 111.8), Vector3(31.8, -0.45, 111.2), Vector3(35.6, -0.40, 111.6)
 	]
@@ -5504,13 +5532,14 @@ func _build_volcanic_cliff_sculpt_and_cleft(cove_node: Node3D, rng: RandomNumber
 	var fern_col: Array[Color] = []
 	var fern_tones: Array[Color] = [Color("#365026"), Color("#486230"), Color("#567039"), Color("#2a3f1d")]
 	var cleft_spots := [
-		Vector2(-9.6, 86.2), Vector2(-6.2, 87.2), Vector2(-1.4, 88.2), Vector2(3.2, 89.2),
-		Vector2(6.8, 89.8), Vector2(10.4, 89.4), Vector2(14.8, 89.6), Vector2(18.6, 88.8),
-		Vector2(21.4, 86.2), Vector2(25.2, 82.4), Vector2(30.4, 85.4), Vector2(34.8, 88.2)
+		Vector2(-9.6, 86.2), Vector2(-6.2, 87.2), Vector2(-1.4, 88.2), Vector2(3.2, 88.4),
+		Vector2(6.8, 88.2), Vector2(9.2, 86.6), Vector2(34.6, 85.4), Vector2(37.8, 88.2)
 	]
 	for cs_v in cleft_spots:
 		var cs: Vector2 = cs_v
-		var cy: float = maxf(1.25, _eval_cove_headland_height(cs.x, cs.y))
+		var cy: float = _eval_cove_headland_height(cs.x, cs.y)
+		if cy < 0.85:
+			continue
 		for iv in range(2):
 			var isc := rng.randf_range(0.85, 1.45)
 			var ib := Basis.from_euler(Vector3(0.08, rng.randf_range(-0.6, 0.6), rng.randf_range(-0.12, 0.12))).scaled(Vector3(isc, isc * 1.25, isc))
@@ -5853,32 +5882,28 @@ void fragment() {
 		[Vector3(11.6, 0.32, 109.6), Vector2(2.4, 2.1)],
 		[Vector3(6.8, 0.28, 106.8), Vector2(2.0, 1.8)],
 		[Vector3(0.8, 0.28, 101.2), Vector2(2.3, 2.0)],
-		[Vector3(19.8, 0.50, 94.2), Vector2(2.4, 2.1)],
-		[Vector3(21.6, 0.46, 98.2), Vector2(2.1, 1.9)],
-		[Vector3(24.4, 0.42, 103.2), Vector2(1.9, 1.7)],
+		[Vector3(13.8, 0.38, 92.6), Vector2(2.0, 1.8)],
 		[Vector3(29.5, 0.27, 109.5), Vector2(2.2, 3.2)],
 		[Vector3(5.2, 0.55, 99.6), Vector2(0.65, 0.65)],
 		[Vector3(2.0, 0.55, 97.8), Vector2(0.65, 0.65)],
 		[Vector3(-1.8, 0.58, 95.6), Vector2(0.65, 0.65)],
-		[Vector3(18.6, 0.53, 92.6), Vector2(1.6, 1.6)],
-		[Vector3(23.2, 0.47, 100.8), Vector2(1.5, 1.5)]
+		[Vector3(16.2, 0.46, 102.6), Vector2(1.5, 1.5)]
 	]
 	for ai in range(ao_contacts.size()):
 		var ac: Array = ao_contacts[ai]
 		var ap: Vector3 = ac[0]
 		var gy: float = float(_eval_cove_beach_sample(ap.x, ap.z)["wy"])
+		if gy < 0.08:
+			continue
 		_add_ground_contact_shadow(beams, "CoastalContactAO_%d" % ai, Vector3(ap.x, maxf(ap.y - 0.14, gy + 0.015), ap.z), ac[1], 0.46)
 
 func _eval_cove_headland_height(px: float, pz: float) -> float:
 	var h := -3.8
 	h = maxf(h, _eval_volcanic_cliff_y(px, pz, Vector3(-18.8, 0.0, 77.6), 9.2, 7.6, 3.8, -3.8, 2.3))
 	h = maxf(h, _eval_volcanic_cliff_y(px, pz, Vector3(-7.2, 0.0, 81.2), 11.8, 9.2, 4.7, -3.8, 0.6))
-	h = maxf(h, _eval_volcanic_cliff_y(px, pz, Vector3(5.8, 0.0, 86.2), 10.6, 7.6, 5.0, -3.8, 1.9))
-	h = maxf(h, _eval_volcanic_cliff_y(px, pz, Vector3(14.8, 0.0, 87.2), 9.6, 7.0, 4.3, -3.8, 3.2))
-	h = maxf(h, _eval_volcanic_cliff_y(px, pz, Vector3(22.2, 0.0, 82.0), 9.2, 8.2, 5.8, -3.8, 4.4))
-	h = maxf(h, _eval_volcanic_cliff_y(px, pz, Vector3(26.5, 0.0, 74.2), 11.5, 9.5, 7.2, -3.8, 2.7))
-	h = maxf(h, _eval_volcanic_cliff_y(px, pz, Vector3(36.8, 0.0, 79.2), 11.8, 10.2, 8.2, -3.8, 5.1))
-	h = maxf(h, _eval_volcanic_cliff_y(px, pz, Vector3(44.8, 0.0, 85.8), 11.2, 10.5, 7.4, -3.8, 1.4))
+	h = maxf(h, _eval_volcanic_cliff_y(px, pz, Vector3(1.5, 0.0, 85.2), 9.4, 7.4, 4.9, -3.8, 1.9))
+	h = maxf(h, _eval_volcanic_cliff_y(px, pz, Vector3(39.4, 0.0, 80.2), 10.2, 9.2, 8.2, -3.8, 5.1))
+	h = maxf(h, _eval_volcanic_cliff_y(px, pz, Vector3(46.2, 0.0, 86.2), 11.2, 10.5, 7.4, -3.8, 1.4))
 	return h
 
 func _make_coastal_pine_bough_mesh() -> ArrayMesh:
@@ -5919,16 +5944,12 @@ func _build_coastal_vegetation_and_detail(cove_node: Node3D, rng: RandomNumberGe
 		{"xz": Vector2(-9.8, 80.4), "sc": 0.78, "lean": Vector2(0.09, -0.06), "tiers": 3},
 		{"xz": Vector2(-6.2, 80.2), "sc": 1.12, "lean": Vector2(0.06, -0.04), "tiers": 4},
 		{"xz": Vector2(-3.2, 81.8), "sc": 0.92, "lean": Vector2(-0.04, 0.07), "tiers": 3},
-		{"xz": Vector2(1.4, 87.2), "sc": 1.05, "lean": Vector2(0.07, 0.03), "tiers": 3},
-		{"xz": Vector2(3.8, 85.4), "sc": 1.38, "lean": Vector2(0.05, -0.05), "tiers": 4},
-		{"xz": Vector2(6.6, 86.0), "sc": 1.24, "lean": Vector2(-0.06, 0.04), "tiers": 4},
-		{"xz": Vector2(9.2, 87.4), "sc": 0.84, "lean": Vector2(0.08, 0.05), "tiers": 3},
-		{"xz": Vector2(13.8, 86.2), "sc": 0.72, "lean": Vector2(0.11, -0.04), "tiers": 3},
-		{"xz": Vector2(16.4, 87.4), "sc": 0.96, "lean": Vector2(0.04, 0.06), "tiers": 3},
-		{"xz": Vector2(21.2, 81.6), "sc": 1.28, "lean": Vector2(-0.05, -0.04), "tiers": 4},
-		{"xz": Vector2(25.6, 75.2), "sc": 1.36, "lean": Vector2(0.06, 0.02), "tiers": 4},
-		{"xz": Vector2(35.5, 79.4), "sc": 1.18, "lean": Vector2(-0.04, 0.06), "tiers": 3},
-		{"xz": Vector2(41.8, 84.6), "sc": 0.94, "lean": Vector2(0.05, -0.07), "tiers": 3}
+		{"xz": Vector2(0.8, 85.6), "sc": 1.05, "lean": Vector2(0.07, 0.03), "tiers": 3},
+		{"xz": Vector2(3.6, 84.8), "sc": 1.32, "lean": Vector2(0.05, -0.05), "tiers": 4},
+		{"xz": Vector2(6.4, 85.2), "sc": 1.16, "lean": Vector2(-0.06, 0.04), "tiers": 4},
+		{"xz": Vector2(8.2, 86.2), "sc": 0.82, "lean": Vector2(0.08, 0.05), "tiers": 3},
+		{"xz": Vector2(37.6, 80.6), "sc": 1.18, "lean": Vector2(-0.04, 0.06), "tiers": 3},
+		{"xz": Vector2(42.4, 84.8), "sc": 0.94, "lean": Vector2(0.05, -0.07), "tiers": 3}
 	]
 	var pine_tones: Array[Color] = [Color("#243b1e"), Color("#304b24"), Color("#3e582a"), Color("#2c4221")]
 	for ps in pine_specs:
@@ -5980,18 +6001,18 @@ func _build_coastal_vegetation_and_detail(cove_node: Node3D, rng: RandomNumberGe
 	var grass_col: Array[Color] = []
 	var grass_tones: Array[Color] = [Color("#54622e"), Color("#677038"), Color("#445526"), Color("#757640")]
 	var grass_anchors := [
-		Vector3(3.4, 1.1, 91.6), Vector3(5.8, 1.3, 91.8), Vector3(8.8, 1.1, 91.8), Vector3(11.6, 0.9, 91.8),
-		Vector3(14.5, 0.9, 92.4), Vector3(17.4, 0.8, 93.4), Vector3(-1.4, 1.2, 90.2), Vector3(-5.8, 1.1, 88.2),
+		Vector3(3.4, 1.1, 91.2), Vector3(5.8, 1.2, 91.2), Vector3(8.8, 0.95, 91.2), Vector3(11.4, 0.72, 92.0),
+		Vector3(-1.4, 1.2, 90.2), Vector3(-5.8, 1.1, 88.2),
 		Vector3(-10.8, 1.0, 86.2), Vector3(-15.5, 0.9, 83.6), Vector3(-20.4, 1.0, 81.8),
 		Vector3(2.2, 0.56, 97.6), Vector3(-1.2, 0.58, 95.8), Vector3(-5.0, 0.62, 93.8), Vector3(-9.2, 0.68, 91.6),
 		Vector3(-13.4, 0.74, 89.4), Vector3(-17.8, 0.82, 86.8), Vector3(26.5, 0.42, 107.6), Vector3(28.2, 0.48, 106.2),
-		Vector3(24.6, 0.46, 102.6), Vector3(22.4, 0.52, 99.0), Vector3(20.6, 0.54, 96.4)
+		Vector3(16.6, 0.48, 102.6), Vector3(14.0, 0.52, 98.4), Vector3(12.2, 0.54, 95.4)
 	]
 	for ga in grass_anchors:
 		var g_pos: Vector3 = ga
-		var gy := maxf(g_pos.y, _eval_cove_headland_height(g_pos.x, g_pos.z) - 0.08)
-		if g_pos.z > 92.2 and g_pos.x > 0.0 and g_pos.x < 19.0:
-			gy = g_pos.y
+		var gy := maxf(float(_eval_cove_beach_sample(g_pos.x, g_pos.z)["wy"]), _eval_cove_headland_height(g_pos.x, g_pos.z) - 0.08)
+		if gy < 0.25:
+			continue
 		for k in range(4):
 			var off := Vector3(rng.randf_range(-0.95, 0.95), -0.02, rng.randf_range(-0.85, 0.85))
 			var gs := rng.randf_range(0.80, 1.38)
@@ -6004,13 +6025,14 @@ func _build_coastal_vegetation_and_detail(cove_node: Node3D, rng: RandomNumberGe
 	var heather_col: Array[Color] = []
 	var heather_tones: Array[Color] = [Color("#7a5588"), Color("#8e699a"), Color("#6d4c78"), Color("#998438")]
 	var heather_spots := [
-		Vector2(2.6, 90.8), Vector2(4.6, 90.2), Vector2(7.8, 90.4), Vector2(11.0, 90.6), Vector2(14.8, 90.2),
+		Vector2(2.6, 89.8), Vector2(4.6, 89.2), Vector2(7.8, 88.8), Vector2(9.6, 87.6),
 		Vector2(-1.8, 89.2), Vector2(-6.2, 87.6), Vector2(-11.2, 85.8), Vector2(-15.6, 84.0),
-		Vector2(5.4, 87.8), Vector2(8.4, 87.6), Vector2(17.8, 93.2), Vector2(20.4, 95.4), Vector2(29.8, 93.8),
-		Vector2(30.4, 105.2), Vector2(33.2, 104.2)
+		Vector2(5.4, 87.0), Vector2(12.6, 94.2), Vector2(30.4, 105.2), Vector2(33.2, 104.2)
 	]
 	for hs in heather_spots:
-		var hy := maxf(0.58, _eval_cove_headland_height(hs.x, hs.y) + 0.08)
+		var hy := maxf(float(_eval_cove_beach_sample(hs.x, hs.y)["wy"]) + 0.04, _eval_cove_headland_height(hs.x, hs.y) + 0.08)
+		if hy < 0.35:
+			continue
 		for k in range(3):
 			var off := Vector3(rng.randf_range(-0.75, 0.75), rng.randf_range(0.02, 0.14), rng.randf_range(-0.65, 0.65))
 			var hsc := rng.randf_range(1.45, 2.25)
@@ -6024,8 +6046,10 @@ func _build_coastal_vegetation_and_detail(cove_node: Node3D, rng: RandomNumberGe
 	var fern_xf: Array[Transform3D] = []
 	var fern_col: Array[Color] = []
 	var fern_tones: Array[Color] = [Color("#2b421f"), Color("#375028"), Color("#435d31")]
-	for fs in [Vector2(3.8, 87.8), Vector2(6.4, 87.2), Vector2(-3.2, 84.2), Vector2(-7.8, 83.4), Vector2(14.0, 88.2), Vector2(21.2, 84.8), Vector2(27.8, 81.2)]:
-		var fy := maxf(0.65, _eval_cove_headland_height(fs.x, fs.y) - 0.05)
+	for fs in [Vector2(3.8, 87.2), Vector2(6.4, 86.6), Vector2(-3.2, 84.2), Vector2(-7.8, 83.4), Vector2(36.2, 82.8)]:
+		var fy := _eval_cove_headland_height(fs.x, fs.y) - 0.05
+		if fy < 0.45:
+			continue
 		for k in range(3):
 			var off := Vector3(rng.randf_range(-0.9, 0.9), 0.0, rng.randf_range(-0.9, 0.9))
 			var fsc := rng.randf_range(0.85, 1.35)
@@ -6036,14 +6060,16 @@ func _build_coastal_vegetation_and_detail(cove_node: Node3D, rng: RandomNumberGe
 	var root_xf: Array[Transform3D] = []
 	var root_mat := _make_textured_mat(Color("#705740"), 0.90, 0.0, _load_tex("oak-v4.webp"), 0.55, true)
 	root_mat.vertex_color_use_as_albedo = true
-	for r_xz in [Vector2(4.0, 88.6), Vector2(6.8, 88.2), Vector2(1.4, 89.2), Vector2(-3.6, 84.6), Vector2(-6.4, 83.2), Vector2(13.8, 88.8), Vector2(8.8, 90.0), Vector2(3.2, 91.0)]:
+	for r_xz in [Vector2(4.0, 87.8), Vector2(6.6, 87.4), Vector2(1.4, 88.2), Vector2(-3.6, 84.6), Vector2(-6.4, 83.2), Vector2(3.2, 89.8)]:
 		var ry := _eval_cove_headland_height(r_xz.x, r_xz.y) + 0.06
+		if ry < 0.45:
+			continue
 		var rsc := rng.randf_range(1.10, 1.65)
 		var rb := Basis.from_euler(Vector3(rng.randf_range(0.10, 0.28), rng.randf_range(0.0, TAU), rng.randf_range(-0.18, 0.18))).scaled(Vector3(rsc, rsc * 0.90, rsc))
 		root_xf.append(Transform3D(rb, Vector3(r_xz.x, ry, r_xz.y)))
 	cove_node.add_child(_make_multimesh_batch("MM_ExposedPineRoots", _make_gnarled_root_mesh(), root_mat, root_xf, []))
 
-	# Pequeñas parcelas cultivadas modestas en el resguardo norte junto al sendero inferior (sin invadir playa ni ruta)
+	# Pequeñas parcelas cultivadas modestas en la orilla seca occidental junto al sendero (despejando el nuevo lago abierto)
 	var plots_node := Node3D.new()
 	plots_node.name = "CoastalHerbPlots"
 	cove_node.add_child(plots_node)
@@ -6053,8 +6079,8 @@ func _build_coastal_vegetation_and_detail(cove_node: Node3D, rng: RandomNumberGe
 	var herb_bloom_mat := _make_mat(Color("#8c689c"), 0.88, 0.0)
 	var curb_mesh := SceneEnhancer.make_basalt_outcrop_mesh(39)
 	var plot_specs := [
-		{"pos": Vector3(16.6, 0.53, 94.8), "yaw": 0.28, "sz": Vector2(1.85, 1.15)},
-		{"pos": Vector3(19.6, 0.52, 96.4), "yaw": -0.22, "sz": Vector2(1.65, 1.10)}
+		{"pos": Vector3(11.4, float(_eval_cove_beach_sample(11.4, 95.8)["wy"]), 95.8), "yaw": 0.28, "sz": Vector2(1.75, 1.10)},
+		{"pos": Vector3(13.6, float(_eval_cove_beach_sample(13.6, 98.4)["wy"]), 98.4), "yaw": -0.22, "sz": Vector2(1.60, 1.05)}
 	]
 	for pi in range(plot_specs.size()):
 		var pc: Dictionary = plot_specs[pi]
@@ -6092,18 +6118,19 @@ func _build_coastal_vegetation_and_detail(cove_node: Node3D, rng: RandomNumberGe
 		bl.scale = Vector3(0.95, 0.95, 0.95)
 		bl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		pl.add_child(bl)
-	var herb_crate := _create_box_prop(plots_node, "HermitHerbCrate", Vector3(18.0, 0.64, 95.3), Vector3(0.42, 0.28, 0.34), mat_wood_dark)
+	var hc_ground: float = float(_eval_cove_beach_sample(12.5, 97.0)["wy"])
+	var herb_crate := _create_box_prop(plots_node, "HermitHerbCrate", Vector3(12.5, hc_ground + 0.14, 97.0), Vector3(0.42, 0.28, 0.34), mat_wood_dark)
 	herb_crate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	_add_ground_contact_shadow(plots_node, "HermitHerbCrateShadow", Vector3(18.0, 0.515, 95.3), Vector2(0.76, 0.66), 0.42)
+	_add_ground_contact_shadow(plots_node, "HermitHerbCrateShadow", Vector3(12.5, hc_ground + 0.015, 97.0), Vector2(0.76, 0.66), 0.42)
 
-	# 5.3 Guijarros en la línea de marea, maderas erosionadas y detalles marítimos sutiles (sin invadir zona de combate)
+	# 5.3 Guijarros en la línea de marea, maderas erosionadas y detalles marítimos sutiles (asentados en terreno real)
 	var pebble_xf: Array[Transform3D] = []
 	var pebble_col: Array[Color] = []
 	var pebble_tones: Array[Color] = [Color("#535960"), Color("#40454a"), Color("#6d6255"), Color("#61676d")]
 	var pebble_bands := [
 		Vector2(17.8, 110.2), Vector2(15.2, 109.6), Vector2(12.2, 108.8), Vector2(9.2, 107.2),
 		Vector2(6.2, 104.8), Vector2(3.2, 102.2), Vector2(-0.5, 99.6), Vector2(-4.4, 97.6),
-		Vector2(25.4, 110.6), Vector2(27.2, 110.2), Vector2(19.6, 97.4), Vector2(22.6, 101.6),
+		Vector2(25.4, 110.6), Vector2(27.2, 110.2), Vector2(14.4, 98.4), Vector2(16.8, 102.4),
 		Vector2(11.4, 96.4), Vector2(8.2, 95.6), Vector2(-9.6, 92.2), Vector2(-14.6, 89.6)
 	]
 	for pb in pebble_bands:
@@ -6111,12 +6138,12 @@ func _build_coastal_vegetation_and_detail(cove_node: Node3D, rng: RandomNumberGe
 			var off := Vector2(rng.randf_range(-1.35, 1.35), rng.randf_range(-0.95, 0.95))
 			var px: float = pb.x + off.x
 			var pz: float = pb.y + off.y
+			var py: float = float(_eval_cove_beach_sample(px, pz)["wy"])
+			if py < 0.08:
+				continue
 			var sc := rng.randf_range(0.11, 0.28)
-			var py := 0.46 if pz < 107.0 else 0.34
-			if pz > 109.5 and px > 15.0 and px < 26.0:
-				py = 0.28
 			var pbas := Basis.from_euler(Vector3(rng.randf_range(-0.1, 0.1), rng.randf_range(0.0, TAU), rng.randf_range(-0.1, 0.1))).scaled(Vector3(sc * rng.randf_range(1.0, 1.5), sc * 0.42, sc))
-			pebble_xf.append(Transform3D(pbas, Vector3(px, py, pz)))
+			pebble_xf.append(Transform3D(pbas, Vector3(px, py + 0.015, pz)))
 			pebble_col.append(pebble_tones[rng.randi() % pebble_tones.size()])
 	var peb_mat := _make_textured_mat(Color.WHITE, 0.84, 0.02, _load_tex("basalt-coastal-albedo-v1.webp"), 0.4, true)
 	peb_mat.vertex_color_use_as_albedo = true
@@ -6545,27 +6572,48 @@ static func _volcanic_terrace(h: float, step_m: float = 4.2, strength: float = 0
 	return lerpf(h, (q + s) * step_m, strength)
 
 func _eval_west_coast_y(wx: float, wz: float) -> float:
-	# Transición volcánica natural al oeste de la cala: espolón bajo tras el recodo pleamar-low (x=-26..-48)
-	# enlazando suavemente con las laderas del interior hacia -Z y descendiendo orgánicamente hacia el cabo oeste (x=-126).
+	# EXP01-R3 (Anotación roja): Transición volcánica natural al oeste de la cala CON cornisa de senda costera
+	# tallada en la cara marítima conectando el final de la playa (-21, 84.2) alrededor del cabo oeste (-112, 49).
 	var n := _volcanic_fbm(wx, wz)
-	var coast_z := 84.0 - smoothstep(-26.0, -56.0, wx) * 18.0 - smoothstep(-56.0, -118.0, wx) * 26.0 + n * 7.5
+	var tr := CoveHydrology.eval_west_coastal_trail(wx)
+	var tr_z: float = float(tr["z"])
+	var tr_y: float = float(tr["y"])
+	var tr_hw: float = float(tr["half_w"])
+	var coast_z := maxf(tr_z + tr_hw + 3.2, 84.0 - smoothstep(-26.0, -56.0, wx) * 18.0 - smoothstep(-56.0, -118.0, wx) * 26.0 + n * 5.8)
 	var inland_d := coast_z - wz
 	if inland_d <= -10.0:
 		return -5.2
 	# Margen este (hacia la playa existente x>-28): cae suavemente bajo tierra/playa para NO crear muro ni cortar la cala
-	var east_join := smoothstep(-16.0, -33.0, wx)
-	# Margen oeste extremo (cabo natural descendiendo al mar sin borde recto)
-	var west_taper := 1.0 - smoothstep(-94.0, -125.0, wx)
+	var east_join := smoothstep(-16.0, -31.0, wx)
+	# Margen oeste extremo (cabo natural descendiendo suavemente al mar sin corte vertical en x=-126)
+	var west_taper := 1.0 - smoothstep(-84.0, -124.5, wx)
 	# Margen norte (enlaza con IslandHinterlandContinuity detrás de z=18)
 	var north_blend := 1.0 - smoothstep(10.0, -14.0, wz)
-	var shore_rise := smoothstep(-7.5, 9.5, inland_d)
-	var ridge_h := lerpf(7.8, 25.5, smoothstep(78.0, 22.0, wz))
-	# Espolón moderado que justifica el recodo del sendero pleamar-low sin tapar el cielo ni formar bola
-	var spur := exp(-pow((wx + 37.5) / 11.5, 2.0) - pow((wz - 74.5) / 9.5, 2.0)) * 7.6
+	var shore_rise := smoothstep(-6.8, 8.8, inland_d)
+	var ridge_h := lerpf(8.2, 25.5, smoothstep(78.0, 22.0, wz))
+	# Espolón moderado detrás del recodo de la senda costera (sin tapar el sendero tallado en +Z)
+	var spur := exp(-pow((wx + 37.5) / 11.5, 2.0) - pow((wz - 68.5) / 9.5, 2.0)) * 7.2
 	var h := (ridge_h * shore_rise * east_join * west_taper * (0.45 + 0.55 * north_blend)) + spur * west_taper
-	h += n * 3.4 * shore_rise * east_join * west_taper
+	h += n * 3.1 * shore_rise * east_join * west_taper
 	var terraced := _volcanic_terrace(h, 4.4, 0.34)
-	return clampf(lerpf(-5.2, terraced, smoothstep(-9.0, 2.5, inland_d) * maxf(east_join, spur / 7.6) * west_taper), -5.4, 29.5)
+	var base_y := clampf(lerpf(-5.2, terraced, smoothstep(-8.8, 2.2, inland_d) * maxf(east_join, spur / 7.2) * west_taper), -5.4, 29.5)
+
+	# Tallado físico de la cornisa / senda costera roja en la ladera marítima (-112 <= wx <= -20)
+	var trail_span := smoothstep(-18.5, -25.0, wx) * (1.0 - smoothstep(-104.0, -114.5, wx))
+	if trail_span > 0.005:
+		var dz_t := wz - tr_z
+		var shelf_w := 1.0 - smoothstep(tr_hw * 0.85, tr_hw * 2.15, absf(dz_t))
+		var carved_y := lerpf(base_y, tr_y, shelf_w * trail_span * 0.96)
+		# Talud marítimo escarpado bajo el borde exterior (+Z) de la cornisa para que la senda se lea como balcón sobre el mar
+		if dz_t > tr_hw * 0.95:
+			var sea_drop := smoothstep(tr_hw * 0.95, tr_hw + 5.8, dz_t)
+			carved_y = lerpf(carved_y, minf(carved_y, lerpf(tr_y - 0.6, -4.4, sea_drop)), trail_span * 0.92)
+		# Corte natural de roca tierra adentro (-Z) que asciende limpiamente hacia el lomo verde
+		elif dz_t < -tr_hw * 0.95:
+			var cut_w := smoothstep(-tr_hw * 0.95, -tr_hw - 4.6, dz_t)
+			carved_y = lerpf(tr_y + 0.15, maxf(base_y, tr_y + 3.2), cut_w)
+		return clampf(carved_y, -5.4, 29.5)
+	return base_y
 
 func _eval_east_coast_y(wx: float, wz: float) -> float:
 	# Flanco oriental cosido detrás del cabrestante A2 y bosque del Observatorio (x=160..255),
@@ -6614,7 +6662,14 @@ func _eval_hinterland_y(wx: float, wz: float) -> float:
 	# Rebase suave justo detrás del bosque norte del Retiro para coser la transición sin escalón brusco
 	var near_retiro := exp(-pow((wx - 82.0) / 88.0, 2.0) - pow((wz - 6.0) / 24.0, 2.0)) * 24.0 * smoothstep(24.0, 4.0, wz)
 	var h := _volcanic_terrace(maxf(raw_h, near_retiro), 6.2, 0.24)
-	return clampf(lerpf(-6.0, h, smoothstep(0.01, 0.16, env)), -6.0, 72.0)
+	var out_y := clampf(lerpf(-6.0, h, smoothstep(0.01, 0.16, env)), -6.0, 72.0)
+	# EXP01-R3 (Anotación azul): Esculpir vaguada natural del río descendiendo desde la cordillera NO hacia la cascada
+	var rv := CoveHydrology.eval_river_channel_factor(wx, wz)
+	var rw: float = float(rv["weight"])
+	var rb: float = float(rv["bank"])
+	if rb > 0.005 and out_y > 16.0:
+		out_y -= rb * 2.4 + rw * 2.6
+	return clampf(out_y, -6.0, 72.0)
 
 func _build_volcanic_terrain_grid(parent: Node, mesh_name: String, x0: float, x1: float, z0: float, z1: float, nx: int, nz: int, eval_fn: Callable, mat: Material, cast_sh: bool, far_desat: float = 0.0) -> MeshInstance3D:
 	var st := SurfaceTool.new()
@@ -6656,6 +6711,16 @@ func _build_volcanic_terrain_grid(parent: Node, mesh_name: String, x0: float, x1
 			var c := col_cliff.lerp(col_cliff_hi, mottle * 0.65)
 			c = c.lerp(col_moss.lerp(col_forest, mottle), alt_forest * (1.0 - steep_rock * 0.85))
 			c = col_wet.lerp(c, smoothstep(-0.4, 3.2, p.y))
+			if mesh_name == "WestCoastVolcanicTerrain" and p.x <= -19.5 and p.x >= -113.0:
+				var tr := CoveHydrology.eval_west_coastal_trail(p.x)
+				var dz_t := absf(p.z - float(tr["z"]))
+				var tread_w := 1.0 - smoothstep(float(tr["half_w"]) * 0.65, float(tr["half_w"]) * 1.45, dz_t)
+				c = c.lerp(Color("#b59c78"), tread_w * 0.78)
+			elif mesh_name == "IslandHinterlandRidgeMesh":
+				var rv := CoveHydrology.eval_river_channel_factor(p.x, p.z)
+				var rb := float(rv["bank"])
+				if rb > 0.05:
+					c = c.lerp(Color("#384a45"), rb * 0.62)
 			if far_desat > 0.01:
 				var dist_t := clampf((-p.z) / 210.0, 0.0, 1.0)
 				c = c.lerp(col_mist, far_desat * (0.28 + dist_t * 0.58))
@@ -6709,27 +6774,29 @@ func _build_exp01_coast_continuity(parent: Node, rng: RandomNumberGenerator, roc
 	var rock_tones := [Color("#5d6261"), Color("#6b706e"), Color("#4f5456")]
 	var bush_tones := [Color("#33472e"), Color("#3f5437")]
 
-	# 1. FLANCO OESTE (WestCoastContinuity): relieve basáltico estratificado que justifica la curva de pleamar-low
-	#    y enlaza orgánicamente con el cabo occidental y el interior de la isla (cero bollos lisos ni muros arbitrarios).
+	# 1. FLANCO OESTE (WestCoastContinuity): relieve basáltico estratificado con cornisa de senda costera roja
 	var west_root := Node3D.new()
 	west_root.name = "WestCoastContinuity"
 	parent.add_child(west_root)
-	_build_volcanic_terrain_grid(west_root, "WestCoastVolcanicTerrain", -126.0, -14.0, -14.0, 90.0, 36, 28, Callable(self, "_eval_west_coast_y"), mat_cliff, true, 0.14)
+	_build_volcanic_terrain_grid(west_root, "WestCoastVolcanicTerrain", -126.0, -14.0, -14.0, 92.0, 64, 44, Callable(self, "_eval_west_coast_y"), mat_cliff, true, 0.14)
 
-	var west_crags := [
-		# Contrafuertes prismáticos de basalto fundiendo el recodo del sendero pleamar-low y los escarpes costeros
-		[Vector3(-33.5, -2.2, 82.8), Vector3(6.2, 5.8, 5.4), Vector3(4.0, 26.0, -5.0), 0],
-		[Vector3(-40.5, -2.4, 76.4), Vector3(8.6, 9.2, 7.2), Vector3(-3.0, -18.0, 4.0), 1],
-		[Vector3(-49.5, -2.5, 70.2), Vector3(10.2, 11.4, 8.4), Vector3(5.0, 34.0, -6.0), 2],
-		[Vector3(-61.0, -2.5, 64.0), Vector3(11.6, 12.2, 9.0), Vector3(-4.0, -22.0, 5.0), 0],
-		[Vector3(-75.5, -2.5, 57.5), Vector3(11.4, 10.6, 8.8), Vector3(3.0, 18.0, -4.0), 1],
-		[Vector3(-91.0, -2.4, 51.0), Vector3(10.0, 8.0, 8.0), Vector3(-3.0, -32.0, 4.0), 2],
-		[Vector3(-106.5, -2.4, 46.5), Vector3(8.2, 5.2, 6.8), Vector3(2.0, 22.0, -3.0), 0],
-		# Escollos bajos marinos integrando el borde difuminado de PleamarCoveBeach con el mar
-		[Vector3(-31.2, -2.4, 90.8), Vector3(3.8, 2.8, 3.4), Vector3(2.0, 40.0, -3.0), 2],
-		[Vector3(-39.6, -2.5, 86.2), Vector3(4.6, 3.2, 3.8), Vector3(-2.0, -24.0, 3.0), 0],
-		[Vector3(-52.4, -2.5, 79.4), Vector3(4.4, 3.0, 3.6), Vector3(3.0, 17.0, -2.0), 1],
-	]
+	# Contrafuertes basálticos orgánicos incrustados bajo la cornisa de la senda (pared erosionada continua, sin bloques separados tipo escalón)
+	var west_crag_xs := [-31.0, -39.0, -47.5, -56.5, -66.5, -78.0, -90.5, -102.0]
+	var west_crags: Array = []
+	for wci in range(west_crag_xs.size()):
+		var cx := float(west_crag_xs[wci])
+		var tr := CoveHydrology.eval_west_coastal_trail(cx)
+		var cz := float(tr["z"]) + float(tr["half_w"]) + 1.05 + sin(float(wci) * 1.7) * 0.45
+		var sy := clampf(float(tr["y"]) + 1.65, 2.8, 5.6) * (0.90 + 0.16 * sin(float(wci) * 2.3))
+		var sx := lerpf(7.2, 10.4, sin(float(wci) * 0.85 + 0.4) * 0.5 + 0.5)
+		var sz := sx * 0.64
+		west_crags.append([Vector3(cx, float(tr["y"]) - sy * 0.72 - 0.55, cz), Vector3(sx, sy, sz), Vector3(8.0 + float(wci % 3) * 3.0, 18.0 - float(wci) * 27.0, -6.0 if wci % 2 == 0 else 5.0), wci % 3])
+	# Escollos bajos marinos integrando el borde difuminado de PleamarCoveBeach con el mar y el arranque oeste del arco verde
+	west_crags.append_array([
+		[Vector3(-31.2, -2.4, 92.4), Vector3(3.8, 2.8, 3.4), Vector3(2.0, 40.0, -3.0), 2],
+		[Vector3(-41.2, -2.5, 86.8), Vector3(4.6, 3.2, 3.8), Vector3(-2.0, -24.0, 3.0), 0],
+		[Vector3(-54.8, -2.5, 79.8), Vector3(4.4, 3.0, 3.6), Vector3(3.0, 17.0, -2.0), 1],
+	])
 	for ci in range(west_crags.size()):
 		var sp: Array = west_crags[ci]
 		var mi := MeshInstance3D.new()
@@ -6743,12 +6810,18 @@ func _build_exp01_coast_continuity(parent: Node, rng: RandomNumberGenerator, roc
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		west_root.add_child(mi)
 
-	# Vegetación occidental en rodales boscosos coherentes con LushMountainForest (altura y pendiente reales)
-	for _wi in range(92):
+	# EXP01-R3 (Anotación roja): Lajas, cinta de tierra, bordillos y barandilla náutica de la senda de la costa oeste
+	CoveHydrology.build_west_coastal_trail_details(self, west_root, rng)
+
+	# Vegetación occidental en rodales boscosos coherentes con LushMountainForest (despejando la traza de la senda costera)
+	for _wi in range(96):
 		var px := rng.randf_range(-114.0, -14.0)
-		var pz := rng.randf_range(0.0, 72.0)
+		var pz := rng.randf_range(0.0, 74.0)
+		var tr_chk := CoveHydrology.eval_west_coastal_trail(px)
+		if absf(pz - float(tr_chk["z"])) < float(tr_chk["half_w"]) + 3.4:
+			continue
 		var py := _eval_west_coast_y(px, pz)
-		if py < 5.6:
+		if py < 5.8:
 			continue
 		var gx := (_eval_west_coast_y(px + 2.0, pz) - _eval_west_coast_y(px - 2.0, pz)) * 0.25
 		var gz := (_eval_west_coast_y(px, pz + 2.0) - _eval_west_coast_y(px, pz - 2.0)) * 0.25
@@ -6820,12 +6893,15 @@ func _build_exp01_coast_continuity(parent: Node, rng: RandomNumberGenerator, roc
 	var hinter_root := Node3D.new()
 	hinter_root.name = "IslandHinterlandContinuity"
 	parent.add_child(hinter_root)
-	_build_volcanic_terrain_grid(hinter_root, "IslandHinterlandRidgeMesh", -220.0, 340.0, -235.0, 26.0, 52, 26, Callable(self, "_eval_hinterland_y"), mat_hinter, false, 0.36)
+	_build_volcanic_terrain_grid(hinter_root, "IslandHinterlandRidgeMesh", -220.0, 340.0, -235.0, 26.0, 68, 40, Callable(self, "_eval_hinterland_y"), mat_hinter, false, 0.36)
 
-	# Masas forestales densas en rodales sobre las laderas interiores visibles (asentadas sobre _eval_hinterland_y, bajo coste MultiMesh)
+	# Masas forestales densas en rodales sobre las laderas interiores visibles (despejando el cauce del río de montaña)
 	for _hi in range(280):
 		var px := rng.randf_range(-162.0, 275.0)
 		var pz := rng.randf_range(-138.0, -6.0)
+		var rv_h := CoveHydrology.eval_river_channel_factor(px, pz)
+		if float(rv_h["bank"]) > 0.22:
+			continue
 		var py := _eval_hinterland_y(px, pz)
 		if py < 10.5 or py > 58.0:
 			continue

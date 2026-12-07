@@ -354,9 +354,10 @@ func _generate_coastal_shore_contact(cliff_img: Image, pier_img: Image) -> Image
 			continue
 		var s := 0.0
 		var cnt := 0.0
+		var bc0 := bot_cliff[x]
 		for dx in range(-4, 5):
 			var nx := clampi(x + dx, 0, w - 1)
-			if bot_cliff[nx] >= int(h * 0.52):
+			if bot_cliff[nx] >= int(h * 0.52) and absi(bot_cliff[nx] - bc0) <= 10:
 				s += float(bot_cliff[nx])
 				cnt += 1.0
 		smooth_bot[x] = s / maxf(1.0, cnt)

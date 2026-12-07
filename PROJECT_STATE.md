@@ -1,5 +1,11 @@
 # Estado del proyecto
 
+## Expedición 01 (`EXP01-R3`: senda costera oeste, río/cascada, laguna unificada y arrecife verde ampliado) — 2026-12-07
+
+Resueltas las 4 anotaciones geográficas del usuario en el Retiro del Dragón 3D y propagadas al Retiro marítimo 2D (`feat/exp01-r1` integrada en `feat/godot-camps-redesign` y `runtime/godot-table`, modelo **Gemini 4 Neon**):
+- **Retiro 3D (`retreat_cove_hydrology.gd`, `retreat_layout_builder.gd`, `retreat_aquatic_builder.gd`):** cornisa tallada con lajas, bordillos, barandilla e hito de la **senda costera oeste** (`x = -21 → -112`); **río de montaña continuo** desde la cordillera NO con lecho rocoso y **cascada 3D de 3 chorros** con poza de espuma a cota real (`-0.305 m`); **laguna costera unificada** sin el tapón rocoso central ni la losa sumergida `SAL1` (`-0.34 m` somera → `-4.34 m` profunda); **arco rompeolas verde ampliado** en racimos volcánicos orgánicos hasta bajo `A1/A2` conservando canal de bote, vadeo y buceo.
+- **Continuidad 3D→2D y validación:** actualizados `capture_3d_to_2d.gd` (cascada/río visibles y sin boyas en el sprite lejano) y `stylize_3d_to_2d.gd` (espuma sin saltos verticales entre escollos), regenerados los sprites `v4_retiro_maritime*.png` y `CONTINUITY_MANIFEST_3D2D.json` (`14` SHA-256). **409/409 PASS (`0 FAIL`)** en 7 suites (`test_retreat_layout` `152/152`, `test_map_exits` `128/128`, `test_camera_contract` `49/49`, `test_retreat_aquatic` `36/36`, `test_retreat_walkable` `21/21`, `test_travel_bloque4_continuity` `14/14`, `test_travel_core` `9/9`) e inspección visual de las 7 vistas obligatorias. Aceptación final del usuario y ensayo físico en mesa pendientes. [Evidencia R3](docs/evidence/EXPEDICION_01_R3_20261207.md).
+
 ## Expedición 01 (`EXP01-R2`: auditoría geográfica, salto artístico HD-2D y optimización) · candidata aislada — 2026-12-06
 
 Completadas las **Fases 0–12** de `EXP01-R2` sobre la candidata aislada `feat/exp01-r1` (`tmp/exp01-r1`, base `f80afb8e`, Mesa aislada `19.132` archivos en `127.0.0.1:47941`, modelo **Gemini 4 Neon · High**, preservando `100 %` de `EXP01-R1` y copia base en `output/exp01-r2/baseline-r1/`):

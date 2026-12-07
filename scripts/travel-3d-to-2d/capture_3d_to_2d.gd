@@ -393,7 +393,7 @@ func _set_retiro_maritime_visibility(main: Node3D, visuals: Array[Node3D], mode:
 	var pier_kw := ["RicketyWoodenPier", "PierMooring", "PierDrapedNet", "PierLantern", "JettyLantern", "PierAccess", "PierShore", "PierAged", "PierWear"]
 	var boat_kw := ["RowboatModel", "RowboatRoot", "RowboatHull", "BoatHull", "BoatSeat", "Oar", "TacticalRowboat", "DockedRowboat", "CoastalRowboat", "BoatBobPivot", "BoatWaterContactAO"]
 	var excl_kw := [
-		"Ocean", "Water", "Seabed", "Foam", "CurrentStreaks", "Sky",
+		"Ocean", "Water", "Seabed", "Foam", "CurrentStreaks", "CloisterHarborBuoys", "Sky",
 		"Token", "Zombie", "RetreatResidents", "TacticalGrid", "Rain", "Cloud",
 		"Gull", "Canary", "Butterfly", "Bird", "Flock", "Fish", "Coral", "Kelp",
 		"PleamarCove", "PleamarSeaArch", "ExitMarker", "MapExit", "PierWestSleeper",
@@ -406,6 +406,7 @@ func _set_retiro_maritime_visibility(main: Node3D, visuals: Array[Node3D], mode:
 	for v in visuals:
 		var chain := _node_chain(v, main)
 		var is_hinter := chain.contains("IslandHinterlandContinuity")
+		var is_hydro := chain.contains("RetiroRiverAndWaterfall") and not chain.contains("Mist") and not chain.contains("Spray")
 		if mode == "hinterland_only":
 			v.visible = is_hinter
 			continue
@@ -422,6 +423,9 @@ func _set_retiro_maritime_visibility(main: Node3D, visuals: Array[Node3D], mode:
 				is_pier = true; break
 		if mode == "pier_only":
 			v.visible = is_pier and not chain.contains("Sign") and not chain.contains("Label")
+			continue
+		if is_hydro:
+			v.visible = (mode != "pier_only")
 			continue
 		var excl := false
 		for kw in excl_kw:

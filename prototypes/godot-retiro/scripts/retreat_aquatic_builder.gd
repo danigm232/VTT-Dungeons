@@ -32,8 +32,8 @@ static func build_aquatic_limits_and_marine_life(builder: Node3D, parent: Node3D
 	var tex_oak: Texture2D = builder.call("_load_tex", "oak-v4.webp")
 	var norm_rock: Texture2D = builder.call("_load_tex", "rock-normal-v1.png")
 
-	var mat_reef_rock: Material = builder.call("_make_textured_mat", Color("#9aa3a6"), 0.88, 0.02, tex_basalt, 0.22, true, norm_rock, 0.72)
-	var mat_wet_rock: Material = builder.call("_make_textured_mat", Color("#5c6b6e"), 0.66, 0.04, tex_basalt, 0.26, true, norm_rock, 0.65)
+	var mat_reef_rock: Material = builder.call("_make_textured_mat", Color("#5e666a"), 0.91, 0.02, tex_basalt, 0.22, true, norm_rock, 0.78)
+	var mat_wet_rock: Material = builder.call("_make_textured_mat", Color("#3a4448"), 0.62, 0.03, tex_basalt, 0.26, true, norm_rock, 0.70)
 	var mat_piling: Material = builder.call("_make_textured_mat", Color("#6a523b"), 0.86, 0.0, tex_oak, 0.32, true)
 	var mat_buoy_wood: Material = builder.call("_make_textured_mat", Color("#8a4f34"), 0.76, 0.04, tex_oak, 0.45, true)
 	var mat_rope: Material = builder.call("_make_mat", Color("#a9916d"), 0.92, 0.0)
@@ -58,28 +58,33 @@ static func build_aquatic_limits_and_marine_life(builder: Node3D, parent: Node3D
 	var rock_mesh_b := SceneEnhancer.make_basalt_outcrop_mesh(347)
 
 	# [pos_xz, scale_xyz, emergent_top_y, yaw_deg]
+	# EXP01-R3 (Anotación verde): Cadena volcánica orgánica de farallones y escollos bajos (siluetas y agrupaciones irregulares,
+	# sin collar uniforme) delimitando la playa ampliada desde el cabo oeste (-25, 96) hasta bajo A1/A2 (141, 103).
 	var reef_arc_specs := [
-		# Arco Oeste (variación orgánica de siluetas entre escollos bajos y farallones)
-		[Vector2(-12.6, 105.5), Vector3(3.8, 3.0, 3.4), 0.95, 18.0],
-		[Vector2(-11.4, 112.4), Vector3(4.5, 3.8, 3.9), 1.65, -34.0],
-		[Vector2(-9.2, 119.5), Vector3(4.2, 3.2, 3.6), 0.70, 42.0],
-		[Vector2(-6.0, 126.4), Vector3(5.2, 4.6, 4.4), 2.15, -18.0],
-		[Vector2(-1.4, 132.4), Vector3(4.8, 3.9, 4.2), 1.20, 29.0],
-		[Vector2(4.4, 137.0), Vector3(5.4, 4.8, 4.5), 2.25, -48.0],
-		[Vector2(10.8, 140.0), Vector3(4.4, 3.6, 4.0), 0.95, 14.0],
-		[Vector2(16.6, 141.4), Vector3(4.9, 4.4, 4.1), 1.85, -22.0],
+		# Rama Oeste (arranca junto al espolón de la senda costera y abre una cala holgada)
+		[Vector2(-25.2, 96.6), Vector3(4.6, 3.0, 3.6), 1.05, 22.0],
+		[Vector2(-23.8, 108.8), Vector3(5.4, 4.1, 4.2), 1.95, -28.0],
+		[Vector2(-20.2, 119.6), Vector3(3.8, 2.5, 3.4), 0.45, 44.0],
+		[Vector2(-13.6, 131.8), Vector3(6.2, 5.1, 4.8), 2.35, -16.0],
+		[Vector2(-4.4, 141.6), Vector3(4.2, 2.8, 3.6), 0.55, 31.0],
+		[Vector2(6.2, 148.6), Vector3(6.4, 5.2, 4.9), 2.45, -46.0],
+		[Vector2(15.0, 152.2), Vector3(4.6, 3.6, 3.9), 1.25, 16.0],
 		# Pináculo guardián occidental del canal de salida (escollo bajo con rompeolas natural)
-		[Vector2(18.0, 137.8), Vector3(2.8, 3.2, 2.5), 0.85, 55.0],
-		# --- Canal de salida del bote abierto en x=19.2..27.2 (gestionado por resaca visible Opción 3) ---
+		[Vector2(18.0, 148.0), Vector3(3.0, 3.0, 2.6), 0.75, 52.0],
+		# --- Canal de salida del bote abierto en x=19.2..28.0 (gestionado por resaca visible Opción 3) ---
 		# Pináculo guardián oriental del canal de salida
-		[Vector2(28.4, 138.0), Vector3(3.0, 3.4, 2.7), 1.05, -42.0],
-		# Arco Sur-Este y Este (conecta de vuelta con los acantilados bajo Z2)
-		[Vector2(30.4, 141.2), Vector3(5.1, 4.6, 4.3), 2.05, 31.0],
-		[Vector2(36.4, 138.8), Vector3(4.3, 3.5, 3.9), 0.85, -16.0],
-		[Vector2(41.6, 134.2), Vector3(5.3, 4.7, 4.4), 2.10, 48.0],
-		[Vector2(45.2, 127.8), Vector3(4.6, 3.9, 4.1), 1.35, -28.0],
-		[Vector2(46.2, 120.8), Vector3(4.9, 4.2, 4.2), 1.75, 22.0],
-		[Vector2(43.8, 114.6), Vector3(4.1, 3.1, 3.7), 0.90, -35.0],
+		[Vector2(29.2, 148.2), Vector3(3.1, 3.1, 2.7), 0.85, -40.0],
+		# Rama Sur-Este y Este amplia rodeando toda la bahía ampliada hasta enlazar bajo A1/A2
+		[Vector2(33.0, 152.2), Vector3(6.0, 4.9, 4.7), 2.25, 29.0],
+		[Vector2(45.6, 150.6), Vector3(4.0, 2.7, 3.5), 0.48, -18.0],
+		[Vector2(58.8, 147.4), Vector3(6.6, 5.2, 5.1), 2.40, 46.0],
+		[Vector2(72.6, 142.4), Vector3(4.2, 2.8, 3.7), 0.58, -26.0],
+		[Vector2(86.4, 136.2), Vector3(6.0, 4.8, 4.6), 2.15, 21.0],
+		[Vector2(100.2, 128.8), Vector3(4.4, 3.0, 3.8), 0.72, -34.0],
+		[Vector2(113.0, 121.2), Vector3(5.8, 4.6, 4.6), 1.98, 38.0],
+		[Vector2(124.8, 114.0), Vector3(4.1, 2.8, 3.5), 0.62, -22.0],
+		[Vector2(134.8, 107.8), Vector3(5.4, 4.2, 4.4), 1.75, 15.0],
+		[Vector2(141.6, 103.4), Vector3(4.6, 3.3, 3.9), 0.95, -38.0],
 	]
 
 	for ri in range(reef_arc_specs.size()):
@@ -97,19 +102,29 @@ static func build_aquatic_limits_and_marine_life(builder: Node3D, parent: Node3D
 		rock.mesh = rock_mesh_a if (ri % 2 == 0) else rock_mesh_b
 		rock.material_override = mat_reef_rock
 		rock.position = Vector3(xz.x, base_y, xz.y)
-		rock.rotation = Vector3(rng.randf_range(-0.14, 0.14), yaw, rng.randf_range(-0.14, 0.14))
-		rock.scale = Vector3(sc.x * 0.92, h_total * 0.44, sc.z * 0.88)
+		rock.rotation = Vector3(rng.randf_range(-0.22, 0.22), yaw, rng.randf_range(-0.22, 0.22))
+		rock.scale = Vector3(sc.x * 0.94, h_total * 0.44, sc.z * 0.84)
 		reef_root.add_child(rock)
 
-		# Peñasco secundario inclinado al costado para romper la silueta uniforme y dejar que el ocean_shader dibuje su propia espuma orgánica
+		# Peñasco secundario asimétrico al costado + escollo satélite bajo en racimo orgánico
 		var shoulder := MeshInstance3D.new()
 		shoulder.name = "ReefBase_%d" % ri
 		shoulder.mesh = rock_mesh_b if (ri % 2 == 0) else rock_mesh_a
 		shoulder.material_override = mat_wet_rock
-		shoulder.position = Vector3(xz.x + cos(yaw) * (sc.x * 0.52), floor_y + h_total * 0.22, xz.y + sin(yaw) * (sc.z * 0.52))
-		shoulder.rotation = Vector3(0.16, yaw + 1.45, -0.14)
-		shoulder.scale = Vector3(sc.x * 0.82, h_total * 0.32, sc.z * 0.78)
+		shoulder.position = Vector3(xz.x + cos(yaw) * (sc.x * 0.58), floor_y + h_total * 0.24, xz.y + sin(yaw) * (sc.z * 0.58))
+		shoulder.rotation = Vector3(0.24, yaw + 1.35, -0.20)
+		shoulder.scale = Vector3(sc.x * 0.68, h_total * 0.32, sc.z * 0.62)
 		reef_root.add_child(shoulder)
+
+		if top_y > 1.2:
+			var sat := MeshInstance3D.new()
+			sat.name = "ReefSatellite_%d" % ri
+			sat.mesh = rock_mesh_a
+			sat.material_override = mat_wet_rock
+			sat.position = Vector3(xz.x - cos(yaw) * (sc.x * 0.62), floor_y + h_total * 0.18, xz.y - sin(yaw) * (sc.z * 0.54))
+			sat.rotation = Vector3(-0.18, yaw - 1.15, 0.16)
+			sat.scale = Vector3(sc.x * 0.52, h_total * 0.24, sc.z * 0.48)
+			reef_root.add_child(sat)
 
 		# Colisionador cilíndrico vertical continuo (bloquea nado en superficie Y buceo profundo)
 		var col := CollisionShape3D.new()
@@ -121,8 +136,8 @@ static func build_aquatic_limits_and_marine_life(builder: Node3D, parent: Node3D
 		col.position = Vector3(xz.x, -1.8, xz.y)
 		reef_body.add_child(col)
 
-	# Escollos intermedios sumergidos cerrando los huecos entre farallones principales (excepto canal del bote)
-	var gap_pairs := [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[10,11],[11,12],[12,13],[13,14],[14,15]]
+	# Escollos intermedios bajos sumergidos cerrando colisión bajo el mar sin formar tubos cian brillantes
+	var gap_pairs := [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,18]]
 	for gp in gap_pairs:
 		var p_a: Vector2 = reef_arc_specs[gp[0]][0]
 		var p_b: Vector2 = reef_arc_specs[gp[1]][0]
@@ -131,9 +146,9 @@ static func build_aquatic_limits_and_marine_life(builder: Node3D, parent: Node3D
 		var ridge := MeshInstance3D.new()
 		ridge.mesh = rock_mesh_b
 		ridge.material_override = mat_wet_rock
-		ridge.position = Vector3(mid.x, fy + 1.45, mid.y)
-		ridge.rotation = Vector3(0.04, atan2(p_b.x - p_a.x, p_b.y - p_a.y), -0.04)
-		ridge.scale = Vector3(3.1, 3.0, p_a.distance_to(p_b) * 0.56)
+		ridge.position = Vector3(mid.x, fy + 0.52, mid.y)
+		ridge.rotation = Vector3(0.08, atan2(p_b.x - p_a.x, p_b.y - p_a.y), -0.06)
+		ridge.scale = Vector3(2.4, 1.45, p_a.distance_to(p_b) * 0.42)
 		reef_root.add_child(ridge)
 		var seg_col := CollisionShape3D.new()
 		var seg_box := BoxShape3D.new()
@@ -152,10 +167,10 @@ static func build_aquatic_limits_and_marine_life(builder: Node3D, parent: Node3D
 	root.add_child(buoys_root)
 
 	var west_line := [
-		Vector2(2.6, 118.4), Vector2(6.8, 123.0), Vector2(12.2, 126.4), Vector2(17.8, 128.4)
+		Vector2(-1.8, 123.5), Vector2(4.2, 128.4), Vector2(11.0, 132.2), Vector2(17.8, 134.4)
 	]
 	var east_line := [
-		Vector2(28.4, 128.0), Vector2(33.4, 125.6), Vector2(37.8, 121.6), Vector2(40.2, 116.8)
+		Vector2(29.0, 134.2), Vector2(36.2, 131.6), Vector2(43.4, 127.4), Vector2(49.2, 121.8)
 	]
 	for line_idx in range(2):
 		var pts: Array = west_line if line_idx == 0 else east_line
@@ -267,8 +282,8 @@ static func build_aquatic_limits_and_marine_life(builder: Node3D, parent: Node3D
 	current_root.name = "OpenSeaCurrentStreaks"
 	root.add_child(current_root)
 	for ci in range(5):
-		var cx := lerpf(20.0, 26.4, float(ci) / 4.0) + rng.randf_range(-0.4, 0.4)
-		var cz := 137.4 + sin(float(ci) * 2.1) * 1.4
+		var cx := lerpf(20.0, 27.2, float(ci) / 4.0) + rng.randf_range(-0.4, 0.4)
+		var cz := 148.2 + sin(float(ci) * 2.1) * 1.4
 		var streak := MeshInstance3D.new()
 		streak.name = "CurrentStreak_%d" % ci
 		var pm := PlaneMesh.new()
@@ -320,24 +335,32 @@ static func build_aquatic_limits_and_marine_life(builder: Node3D, parent: Node3D
 		plinth.add_child(coping)
 		SceneEnhancer.add_box_collider(lagoon_root, qp + Vector3(0.0, 0.35, 0.0), qsz * Vector3(0.95, 1.5, 0.95))
 
-	# Tambores de columna cilíndrica caídos sobre el fondo esmeralda (punto de interés al bucear)
-	for ci in range(2):
+	# Tambores de columna cilíndrica caídos sobre los fondos profundos de la laguna unificada (puntos de interés al bucear)
+	var sunken_cols := [
+		[Vector3(26.8, -2.95, 97.6), 1.95, Vector3(PI * 0.47, 0.62, 0.08)],
+		[Vector3(23.6, -3.15, 95.8), 1.45, Vector3(PI * 0.47, -0.48, 0.08)],
+		[Vector3(22.0, -3.75, 83.2), 2.15, Vector3(PI * 0.46, 0.34, -0.06)],
+		[Vector3(19.6, -3.95, 70.6), 1.75, Vector3(PI * 0.48, -0.82, 0.05)],
+	]
+	for ci in range(sunken_cols.size()):
+		var sc_def: Array = sunken_cols[ci]
 		var col_drum := MeshInstance3D.new()
 		col_drum.name = "LagoonSunkenColumn_%d" % ci
 		var cc := CylinderMesh.new()
-		cc.top_radius = 0.28; cc.bottom_radius = 0.31; cc.height = 1.95 if ci == 0 else 1.45; cc.radial_segments = 10
+		cc.top_radius = 0.28; cc.bottom_radius = 0.31; cc.height = float(sc_def[1]); cc.radial_segments = 10
 		col_drum.mesh = cc
 		col_drum.material_override = mat_moss_stone
-		col_drum.position = Vector3(26.8, -2.18, 97.9) if ci == 0 else Vector3(24.0, -2.26, 96.6)
-		col_drum.rotation = Vector3(PI * 0.47, 0.62 if ci == 0 else -0.48, 0.08)
+		col_drum.position = sc_def[0]
+		col_drum.rotation = sc_def[2]
 		lagoon_root.add_child(col_drum)
 
-	# Borde natural de cantos basálticos suavizando el contorno de la laguna (norte y este)
+	# Borde natural de cantos basálticos en las nuevas riberas OESTE y ESTE de la laguna abierta (canal central z=64..98 100% abierto)
 	var lagoon_rim_rocks := [
-		[Vector3(20.2, 0.08, 93.6), Vector3(2.0, 1.10, 1.7)],
-		[Vector3(23.2, 0.02, 93.0), Vector3(2.3, 1.20, 1.8)],
-		[Vector3(26.6, 0.06, 93.2), Vector3(2.4, 1.25, 1.9)],
-		[Vector3(29.2, 0.10, 94.2), Vector3(2.1, 1.15, 1.7)],
+		[Vector3(12.8, 0.02, 86.2), Vector3(2.1, 1.15, 1.8)],
+		[Vector3(12.4, -0.04, 77.6), Vector3(2.3, 1.25, 1.9)],
+		[Vector3(13.0, -0.02, 69.4), Vector3(2.2, 1.20, 1.8)],
+		[Vector3(31.2, 0.06, 84.8), Vector3(2.2, 1.20, 1.8)],
+		[Vector3(30.8, 0.02, 92.4), Vector3(1.9, 0.95, 1.65)],
 		[Vector3(29.4, -0.05, 102.6), Vector3(1.75, 0.72, 1.55)],
 		[Vector3(28.0, -0.08, 104.2), Vector3(1.55, 0.62, 1.40)],
 	]
@@ -351,8 +374,8 @@ static func build_aquatic_limits_and_marine_life(builder: Node3D, parent: Node3D
 		rnode.scale = lr[1]
 		rnode.rotation.y = rng.randf_range(0.0, TAU)
 		lagoon_root.add_child(rnode)
-		if lri < 4:
-			SceneEnhancer.add_cyl_collider(lagoon_root, lr[0] + Vector3(0.0, 0.3, 0.0), (lr[1] as Vector3).x * 0.55, 3.2)
+		if lri < 5:
+			SceneEnhancer.add_cyl_collider(lagoon_root, lr[0] + Vector3(0.0, 0.3, 0.0), (lr[1] as Vector3).x * 0.52, 3.2)
 
 	# --------------------------------------------------------------------------
 	# 5. FLORA SUBMARINA: CORALES RAMIFICADOS, CORALES CEREBRO, GORGONIAS,
@@ -433,44 +456,47 @@ static func _build_corals_and_benthic_flora(builder: Node3D, parent: Node3D, rng
 				fan_xf.append(Transform3D(fb, Vector3(wx + rng.randf_range(-0.6, 0.6), sy + 0.04, wz + rng.randf_range(-0.6, 0.6))))
 				fan_col.append(fan_pal[rng.randi() % fan_pal.size()])
 
-	# B) Flora de aguas calmas en la laguna interior (lagoon_bowl: x=20..30, z=94.5..103.5)
-	for _li in range(28):
-		var lx := rng.randf_range(20.4, 30.2)
-		var lz := rng.randf_range(94.6, 103.2)
+	# B) Flora de aguas calmas en toda la laguna interior unificada (estrictamente sumergida bajo -1.0m, cero hojas asomando)
+	for _li in range(44):
+		var lx := rng.randf_range(14.5, 30.2)
+		var lz := rng.randf_range(65.0, 102.8)
 		var lsy: float = float(builder.call("sample_aquatic_floor_height", lx, lz))
-		if lsy > -0.55 or lsy < -3.2:
+		if lsy > -1.20 or lsy < -4.5:
 			continue
-		var ksc := rng.randf_range(0.45, 0.88)
-		var kb := Basis.from_euler(Vector3(rng.randf_range(-0.08, 0.08), rng.randf_range(0.0, TAU), rng.randf_range(-0.08, 0.08))).scaled(Vector3(ksc, rng.randf_range(0.55, 1.05), ksc))
+		var max_h := maxf(0.18, (-0.34 - lsy) - 0.72)
+		var ksc := rng.randf_range(0.38, 0.72)
+		var kh := minf(max_h, rng.randf_range(0.35, 0.85))
+		var kb := Basis.from_euler(Vector3(rng.randf_range(-0.08, 0.08), rng.randf_range(0.0, TAU), rng.randf_range(-0.08, 0.08))).scaled(Vector3(ksc, kh, ksc))
 		kelp_xf.append(Transform3D(kb, Vector3(lx, lsy + 0.02, lz)))
-		kelp_col.append(Color("#2a684a") if rng.randf() < 0.55 else Color("#357a54"))
+		kelp_col.append(Color("#153425") if rng.randf() < 0.55 else Color("#1c3f2b"))
 		if rng.randf() < 0.35:
-			var s_sc := rng.randf_range(0.28, 0.55)
-			var sb := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)).scaled(Vector3(s_sc, s_sc * 0.65, s_sc))
+			var s_sc := rng.randf_range(0.28, 0.52)
+			var sb := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)).scaled(Vector3(s_sc, s_sc * 0.62, s_sc))
 			brain_xf.append(Transform3D(sb, Vector3(lx + 0.35, lsy + 0.02, lz - 0.25)))
-			brain_col.append(Color("#6ea87e") if rng.randf() < 0.5 else Color("#a6b562"))
+			brain_col.append(Color("#4c7558") if rng.randf() < 0.5 else Color("#727e44"))
 
-	# C) Bosque de kelp profundo y praderas marinas en mar abierto (-1.2m a -5.2m)
-	for _ki in range(110):
-		var kx := rng.randf_range(-8.0, 42.0)
-		var kz := rng.randf_range(117.5, 141.0)
+	# C) Bosque de kelp profundo y praderas marinas en la bahía ampliada (siempre >=0.75m bajo la superficie para no activar espuma)
+	for _ki in range(135):
+		var kx := rng.randf_range(-16.0, 112.0)
+		var kz := rng.randf_range(114.5, 149.0)
 		var ksy: float = float(builder.call("sample_aquatic_floor_height", kx, kz))
-		if ksy > -0.85 or ksy < -5.4:
+		if ksy > -1.35 or ksy < -5.5:
 			continue
-		var depth_f := clampf((-ksy - 0.8) / 3.8, 0.0, 1.0)
-		var kh := lerpf(0.65, 2.35, depth_f) * rng.randf_range(0.75, 1.25)
-		var kw := rng.randf_range(0.55, 1.10)
+		var max_h := maxf(0.22, (-0.34 - ksy) - 0.82)
+		var depth_f := clampf((-ksy - 1.2) / 3.8, 0.0, 1.0)
+		var kh := minf(max_h, lerpf(0.38, 1.45, depth_f) * rng.randf_range(0.75, 1.15))
+		var kw := rng.randf_range(0.48, 0.92)
 		var kb := Basis.from_euler(Vector3(rng.randf_range(-0.10, 0.10), rng.randf_range(0.0, TAU), rng.randf_range(-0.10, 0.10))).scaled(Vector3(kw, kh, kw))
 		kelp_xf.append(Transform3D(kb, Vector3(kx, ksy + 0.02, kz)))
 		kelp_col.append(kelp_pal[rng.randi() % kelp_pal.size()])
 
-	# D) Estrellas de mar en bancos de arena someros y lecho de laguna/arrecife
-	for _si in range(36):
-		var in_lag := rng.randf() < 0.28
-		var sx := rng.randf_range(21.0, 29.2) if in_lag else rng.randf_range(3.0, 36.0)
-		var sz := rng.randf_range(95.2, 103.5) if in_lag else rng.randf_range(113.0, 134.0)
+	# D) Estrellas de mar en bancos de arena someros y lecho de la laguna unificada/arrecife
+	for _si in range(44):
+		var in_lag := rng.randf() < 0.34
+		var sx := rng.randf_range(16.0, 29.2) if in_lag else rng.randf_range(-6.0, 76.0)
+		var sz := rng.randf_range(68.0, 102.5) if in_lag else rng.randf_range(113.0, 144.0)
 		var ssy: float = float(builder.call("sample_aquatic_floor_height", sx, sz))
-		if ssy > -0.22 or ssy < -4.2:
+		if ssy > -0.22 or ssy < -4.4:
 			continue
 		var st_sc := rng.randf_range(0.18, 0.34)
 		var stb := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)).scaled(Vector3(st_sc, 0.06, st_sc))
@@ -549,20 +575,20 @@ static func _build_marine_and_lagoon_fauna(builder: Node3D, parent: Node3D, rng:
 			})
 			fi_idx += 1
 
-	# 10 peces tranquilos propios de la laguna interior (verde-bronce esmeralda)
+	# 16 peces tranquilos propios de la laguna interior unificada (de la poza de la cascada a la ensenada sur)
 	var mat_lag_body: Material = builder.call("_make_mat", Color("#769e6a"), 0.26, 0.28)
 	var mat_lag_fin: Material = builder.call("_make_mat", Color("#b8c982"), 0.36, 0.14)
-	for li in range(10):
-		var lpos := Vector3(rng.randf_range(22.2, 28.4), rng.randf_range(-1.85, -0.68), rng.randf_range(96.0, 102.2))
-		var lnode: Node3D = builder.call("_create_coastal_fish_node", "LagoonFish_%d" % li, lpos, rng.randf_range(0.78, 1.05), mat_lag_body, mat_lag_fin, mat_eye)
+	for li in range(16):
+		var lpos := Vector3(rng.randf_range(17.4, 27.6), rng.randf_range(-2.35, -0.72), rng.randf_range(67.5, 101.2))
+		var lnode: Node3D = builder.call("_create_coastal_fish_node", "LagoonFish_%d" % li, lpos, rng.randf_range(0.78, 1.08), mat_lag_body, mat_lag_fin, mat_eye)
 		fauna_root.add_child(lnode)
 		anim_state["lagoon_fish"].append({
 			"node": lnode,
 			"tail": lnode.get_node_or_null("TailPivot"),
 			"center": lpos,
-			"rx": rng.randf_range(1.15, 2.25),
-			"rz": rng.randf_range(0.95, 1.85),
-			"speed": rng.randf_range(0.24, 0.42),
+			"rx": rng.randf_range(1.4, 2.8),
+			"rz": rng.randf_range(1.4, 3.2),
+			"speed": rng.randf_range(0.22, 0.40),
 			"phase": float(li) * 1.12
 		})
 
@@ -866,8 +892,8 @@ void vertex() {
 	VERTEX.z += cos(TIME * sway_spd * 0.82 + wp.z * 0.42) * sway_amp * 0.72 * h;
 }
 void fragment() {
-	ALBEDO = vcol.rgb;
-	ROUGHNESS = 0.84;
+	ALBEDO = mix(vcol.rgb * 0.72, vec3(0.04, 0.15, 0.14), 0.32);
+	ROUGHNESS = 0.88;
 	METALLIC = 0.0;
 }
 """ % [sway_amp, sway_spd]

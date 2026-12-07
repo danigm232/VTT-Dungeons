@@ -132,9 +132,11 @@ const entries = [
     source_scripts: [
       'prototypes/godot-retiro/scripts/retreat_layout_builder.gd',
       'prototypes/godot-retiro/scripts/retreat_temple_and_cliffs.gd',
+      'prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd',
+      'prototypes/godot-retiro/scripts/retreat_aquatic_builder.gd',
     ],
     camera: 'PERSPECTIVE fov=38 far=960 pos=(84,21.5,298) look=(84,15.5,68) sea_holdout=-0.30m',
-    orientation: 'South(+Z)->North(-Z) looking onto Retiro cliffs, WestCoastContinuity, EastCoastContinuity & IslandHinterlandContinuity',
+    orientation: 'South(+Z)->North(-Z) looking onto Retiro cliffs, WestCoastContinuity (coastal trail), River/Waterfall, Unified Lagoon, Expanded Breakwater, EastCoastContinuity & IslandHinterlandContinuity',
     raw: 'retiro_maritime_raw.png',
     derived: 'v4_retiro_maritime.png',
     emissive: 'v4_retiro_maritime_emissive.png',
