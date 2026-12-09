@@ -223,7 +223,7 @@ func trigger_collapse(tok: PlayerToken) -> void:
 	var dest := Vector3(clampf(trap_x, -24.0, 22.0), -3.22, clampf(trap_z, -4.5, 4.5))
 	tok.is_transitioning = true
 	if tok.collision:
-		tok.collision.disabled = true
+		tok.collision.set_deferred("disabled", true)
 	if tok.has_method("play_action_animation"):
 		tok.play_action_animation("hit", 0.55)
 
@@ -231,11 +231,13 @@ func trigger_collapse(tok: PlayerToken) -> void:
 		tok.position = dest
 		tok.velocity = Vector3.ZERO
 		if tok.collision:
-			tok.collision.disabled = false
+			tok.collision.set_deferred("disabled", false)
 		tok.is_transitioning = false
 		var cutout_h := get_tree().root.find_child("RoofCutout", true, false)
-		if cutout_h and cutout_h.has_method("check_exit_to_exterior"):
-			cutout_h.check_exit_to_exterior()
+		if cutout_h:
+			cutout_h.set("lock_override_mode", false)
+			if cutout_h.has_method("check_exit_to_exterior"):
+				cutout_h.check_exit_to_exterior()
 		return
 
 	var tw := create_tween()
@@ -245,7 +247,7 @@ func trigger_collapse(tok: PlayerToken) -> void:
 			tok.position = dest
 			tok.velocity = Vector3.ZERO
 			if tok.collision:
-				tok.collision.disabled = false
+				tok.collision.set_deferred("disabled", false)
 			tok.is_transitioning = false
 			if tok.has_method("trigger_bilge_splash"):
 				tok.trigger_bilge_splash(true)
@@ -253,8 +255,10 @@ func trigger_collapse(tok: PlayerToken) -> void:
 			_sfx_player.stream = SfxKit.make_water_splash(true)
 			_sfx_player.play()
 		var cutout := get_tree().root.find_child("RoofCutout", true, false)
-		if cutout and cutout.has_method("check_exit_to_exterior"):
-			cutout.check_exit_to_exterior()
+		if cutout:
+			cutout.set("lock_override_mode", false)
+			if cutout.has_method("check_exit_to_exterior"):
+				cutout.check_exit_to_exterior()
 		var cam := get_tree().root.find_child("TacticalCamera", true, false)
 		if cam and cam.target == tok and cam.has_method("detect_wreck_zone"):
 			var z: String = cam.detect_wreck_zone(tok.global_position)

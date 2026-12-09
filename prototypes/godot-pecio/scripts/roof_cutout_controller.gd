@@ -437,7 +437,7 @@ func check_exit_to_exterior() -> void:
 			set_interior_mode("lower_c9_hold")
 			_sync_entity_visibility(current_interior_state)
 			return
-		elif pos.y < -1.10:
+		elif pos.y < -0.65:
 			set_interior_mode("lower_c8_bilge")
 			_sync_entity_visibility(current_interior_state)
 			return

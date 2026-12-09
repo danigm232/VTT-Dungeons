@@ -260,13 +260,14 @@ func execute_transition() -> void:
 			cam.set_interior_cutout(cam.is_interior_zone(zone), 10.0, zone)
 			cam.target_focus = cam.calculate_zone_follow_target(target_player.global_position, zone)
 
-		# Actualización de mamparos / recorte de techos
+		# Actualización de mamparos / recorte de techos (sin bloquear el seguimiento automático posterior)
 		var cutout = get_tree().root.find_child("RoofCutout", true, false)
 		if cutout:
+			cutout.set("lock_override_mode", false)
 			if destination.y < -4.5 and cutout.has_method("set_interior_mode"):
-				cutout.call("set_interior_mode", "lower_c9_hold", true)
+				cutout.call("set_interior_mode", "lower_c9_hold", false)
 			elif destination.x < -30.5 and cutout.has_method("set_interior_mode"):
-				cutout.call("set_interior_mode", "exterior", true)
+				cutout.call("set_interior_mode", "exterior", false)
 			elif cutout.has_method("check_exit_to_exterior"):
 				cutout.check_exit_to_exterior()
 

@@ -293,15 +293,11 @@ func select_party_member(idx: int) -> void:
 			tok.set_active(i == active_party_index)
 	if camera is TacticalCamera and active_party_index < party.size():
 		camera.set_target_character(party[active_party_index])
-		var active_tok := party[active_party_index]
 		var cutout := find_child("RoofCutout", true, false)
-		if cutout and cutout.has_method("set_interior_mode"):
-			if active_tok.global_position.y < -4.5:
-				cutout.call("set_interior_mode", "lower_c9_hold", true)
-			elif active_tok.global_position.y < -2.5 and not bool(active_tok.get("in_boat")) and active_tok.global_position.x > -30.5 and absf(active_tok.global_position.z) < 9.5:
-				cutout.call("set_interior_mode", "lower_c8_bilge", true)
-			else:
-				cutout.call("set_interior_mode", "exterior", true)
+		if cutout:
+			cutout.set("lock_override_mode", false)
+			if cutout.has_method("check_exit_to_exterior"):
+				cutout.call("check_exit_to_exterior")
 	if vtt_ui:
 		var role_ids := ["mia", "maria", "mike"]
 		if idx >= 0 and idx < role_ids.size() and vtt_ui.selected_actor_id != role_ids[idx]:
