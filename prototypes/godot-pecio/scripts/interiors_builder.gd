@@ -8,6 +8,7 @@ const InteractiveTransition = preload("res://scripts/interactive_transition.gd")
 const HullBuilder = preload("res://scripts/hull_builder.gd")
 const ShipGeometry = preload("res://scripts/ship_geometry.gd")
 const DragonBonesBuilder = preload("res://scripts/dragon_bones_builder.gd")
+const PecioLowerDecksAAA = preload("res://scripts/pecio_lower_decks_aaa.gd")
 
 # Generador de Interiores Canónicos C4-C7, Cubierta Inferior C8 y Bodega Sumergida C9
 # Conforme a engine/client/wreck-interior.ts, wreck-runtime-v6.ts y PECIO_SPATIAL_PLAN.md
@@ -1883,9 +1884,10 @@ func build_lower_deck_c8() -> void:
 	c8_node.name = "LowerDeck_C8"
 	add_child(c8_node)
 
+	var mat_c8_wet_floor := PbrMaterialKit.create_wet_wreck_wood_pbr("#866d53", 0.34, 0.44, 0.40)
 	var st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_material(mat_floor_cabin)
+	st.set_material(mat_c8_wet_floor)
 
 	var cuts: Array[float] = []
 	var cur := -29.0
@@ -1969,24 +1971,26 @@ func build_lower_deck_c8() -> void:
 	# Brazola rota del pozo vertical P13/P14 también en cubierta C8 + puntales y vigas maestras
 	build_hole_rim(c8_node, WreckStructure.get_world_pos(-17.5, -3.35, -3.2), 0.82)
 	c8_node.get_child(c8_node.get_child_count() - 1).name = "BreachP13Coaming_C8"
-	_build_stanchions_and_beams(c8_node, "HullLowerStanchions_C8", [-11.5, -5.5, 1.5, 8.5], [-2.8, 2.6], -3.45, -0.15)
+	var mat_c8_stanchion := PbrMaterialKit.create_oak_furniture_pbr("#6f563e", 0.46)
+	_build_stanchions_and_beams(c8_node, "HullLowerStanchions_C8", [-11.5, -5.5, 1.5, 8.5], [-2.8, 2.6], -3.45, -0.15, mat_c8_stanchion)
 
 	# Lámina de agua inundada canónica al nivel del mar (-3.05m -> 45cm babor / 15cm estribor) sin grietas en bordes
 	_build_contoured_water_plane(c8_node, "C8_FloodWater", WreckStructure.C8_FLOOD_START, WreckStructure.C8_FLOOD_END, WreckStructure.SEA_HEIGHT, WreckStructure.C8_FLOOD_BEAM, mat_flood_water)
 
-	# Iluminación de sentina en penumbra interior real (legible pero claramente bajo cubierta, realzada por haces cenitales y faroles)
+	# Iluminación de sentina en penumbra interior real (legible de día con haces cenitales, tenebrosa de noche)
 	var c8_light = OmniLight3D.new()
 	c8_light.name = "C8_WaterGlimmer"
-	c8_light.position = Vector3(-1.5, -1.65, 1.5)
-	c8_light.light_color = Color("#4d8684")
-	c8_light.light_energy = 1.05
-	c8_light.omni_range = 22.0
-	c8_light.omni_attenuation = 1.12
+	c8_light.position = Vector3(-1.5, -1.25, 0.8)
+	c8_light.light_color = Color("#84b8b2")
+	c8_light.light_energy = 2.65
+	c8_light.omni_range = 28.0
+	c8_light.omni_attenuation = 1.04
 	c8_node.add_child(c8_light)
 
 	for fill_cfg in [
-		{"name": "C8_AftFill",  "pos": Vector3(-18.5, -1.25, -0.4), "col": "#44726e", "energy": 0.78, "range": 17.5},
-		{"name": "C8_ForeFill", "pos": Vector3(15.0, -1.25, 0.2),   "col": "#467570", "energy": 0.72, "range": 17.0},
+		{"name": "C8_AftFill",  "pos": Vector3(-18.5, -1.10, -0.4), "col": "#7ca89e", "energy": 2.45, "range": 25.0},
+		{"name": "C8_ForeFill", "pos": Vector3(15.5, -1.10, 0.2),   "col": "#82b0a5", "energy": 2.50, "range": 25.0},
+		{"name": "C8_BowFill",  "pos": Vector3(22.5, -1.25, -0.4),  "col": "#86b2a6", "energy": 1.95, "range": 18.0},
 	]:
 		var fill := OmniLight3D.new()
 		fill.name = fill_cfg["name"]
@@ -2166,6 +2170,7 @@ func build_lower_deck_c8() -> void:
 	c8_node.add_child(prop_bilge)
 
 	_build_c8_piercing_dragon_bones(c8_node)
+	PecioLowerDecksAAA.build_c8_aaa_dressing(self, c8_node)
 
 # ==============================================================================
 # ZONA 9: BODEGA SUMERGIDA (C9, -6.4m)
@@ -2175,9 +2180,10 @@ func build_hold_c9() -> void:
 	c9_node.name = "SubmergedHold_C9"
 	add_child(c9_node)
 
+	var mat_c9_sub_floor := PbrMaterialKit.create_wet_wreck_wood_pbr("#4e6462", 0.32, 0.50, 0.36)
 	var st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_material(mat_bulkhead)
+	st.set_material(mat_c9_sub_floor)
 
 	var step_x = 1.5
 	var x = WreckStructure.STERN_X
@@ -2307,7 +2313,7 @@ func build_hold_c9() -> void:
 	_build_hull_interior_lining(c9_node, "HullInner_C9_Port", WreckStructure.STERN_X, 27.5, -6.45, -3.35, -1.0, 0.72, 0.88)
 	_build_hull_interior_lining(c9_node, "HullInner_C9_Front", WreckStructure.STERN_X, 27.5, -6.45, -3.35, 1.0, 0.72, 0.88)
 	_build_contoured_water_plane(c9_node, "C9_WaterSurface", WreckStructure.STERN_X, 27.5, WreckStructure.SEA_HEIGHT, 0.84, mat_hold_water)
-	_build_contoured_water_plane(c9_node, "C9_CausticsOverlay", WreckStructure.STERN_X, 27.5, -6.34, 0.70, mat_caustics)
+	_build_contoured_water_plane(c9_node, "C9_CausticsOverlay", WreckStructure.STERN_X, 27.5, -6.34, 0.81, mat_caustics)
 
 	# Tonel hundido con aros y ánforas de terracota junto al lastre de C9 (sin invadir pasillo central)
 	var c9_barrel_res = load("res://assets/models/barrel.glb")
@@ -2326,13 +2332,13 @@ func build_hold_c9() -> void:
 	# Haces volumétricos subacuáticos AAA (shader Fresnel suave + cáusticas animadas; sin conos plásticos rígidos)
 	var mat_shaft := ShaderMaterial.new()
 	mat_shaft.shader = preload("res://shaders/underwater_light_shaft.gdshader")
-	mat_shaft.set_shader_parameter("shaft_color", Color(0.28, 0.80, 0.90, 1.0))
-	mat_shaft.set_shader_parameter("intensity", 0.26)
-	mat_shaft.set_shader_parameter("speed", 0.65)
+	mat_shaft.set_shader_parameter("shaft_color", Color(0.32, 0.86, 0.96, 1.0))
+	mat_shaft.set_shader_parameter("intensity", 0.32)
+	mat_shaft.set_shader_parameter("speed", 0.55)
 	for sh_cfg in [
-		{"pos": Vector3(-25.8, -4.65, 0.0),  "rot": Vector3(0.0, 0.0, 32.0),  "r_top": 0.52, "r_bot": 1.85, "h": 4.2},
-		{"pos": Vector3(-17.4, -4.70, -3.1), "rot": Vector3(8.0, 0.0, -14.0), "r_top": 0.46, "r_bot": 1.55, "h": 3.6},
-		{"pos": Vector3(12.2, -4.75, 2.2),   "rot": Vector3(0.0, 0.0, -18.0), "r_top": 0.50, "r_bot": 1.65, "h": 3.8},
+		{"pos": Vector3(-25.8, -4.65, 0.0),  "rot": Vector3(0.0, 0.0, 34.0),  "r_top": 0.56, "r_bot": 2.15, "h": 4.6},
+		{"pos": Vector3(-17.4, -4.70, -3.1), "rot": Vector3(8.0, 0.0, -14.0), "r_top": 0.50, "r_bot": 1.75, "h": 3.9},
+		{"pos": Vector3(12.2, -4.75, 2.2),   "rot": Vector3(0.0, 0.0, -18.0), "r_top": 0.54, "r_bot": 1.85, "h": 4.1},
 	]:
 		var shaft := MeshInstance3D.new()
 		shaft.name = "UnderwaterLightShaft"
@@ -2370,34 +2376,35 @@ func build_hold_c9() -> void:
 	# Escalera inferior física en C9 para subir de vuelta a C8 sin teletransporte
 	# Escalera visual idéntica en capa C9 sin collider duplicado (la rampa física única vive en Stairs_C8_C9)
 	HullBuilder.build_physical_stair_flight(c9_node, "Stairs_C9_ExitRamp", 12.75, 18.75, -3.28, -6.40, 2.25, 0.72, 16, mat_floor_cabin, mat_furniture, false)
-	_build_stanchions_and_beams(c9_node, "HullHoldStanchions_C9", [-23.0, -13.0, -5.5, 3.0, 9.5], [-2.0, 1.8], -6.42, -3.42)
+	var mat_c9_stanchion := PbrMaterialKit.create_waterlogged_wood_pbr("#4e635c")
+	_build_stanchions_and_beams(c9_node, "HullHoldStanchions_C9", [-23.0, -13.0, -5.5, 3.0, 9.5], [-2.0, 1.8], -6.42, -3.42, mat_c9_stanchion)
 
 	var breach_glow = OmniLight3D.new()
 	breach_glow.name = "C9_SternBreachGlow"
 	breach_glow.position = Vector3(-28.0, -4.6, 0.5)
-	breach_glow.light_color = Color("#6ce0f2")
-	breach_glow.light_energy = 3.0
-	breach_glow.omni_range = 28.0
-	breach_glow.omni_attenuation = 1.0
+	breach_glow.light_color = Color("#6ee4f8")
+	breach_glow.light_energy = 4.5
+	breach_glow.omni_range = 31.0
+	breach_glow.omni_attenuation = 0.96
 	c9_node.add_child(breach_glow)
 
 	# Filtración natural legible de luz marina a través del boquete y de la escotilla de C8 (sin neón artificial)
 	var mid_breach_spill = OmniLight3D.new()
 	mid_breach_spill.name = "HoldBreachWater_Glow"
 	mid_breach_spill.position = Vector3(-8.0, -4.25, 1.2)
-	mid_breach_spill.light_color = Color("#58c6da")
-	mid_breach_spill.light_energy = 2.85
-	mid_breach_spill.omni_range = 29.0
-	mid_breach_spill.omni_attenuation = 1.02
+	mid_breach_spill.light_color = Color("#62d4e8")
+	mid_breach_spill.light_energy = 3.95
+	mid_breach_spill.omni_range = 32.0
+	mid_breach_spill.omni_attenuation = 0.98
 	c9_node.add_child(mid_breach_spill)
 
 	var stair_spill = OmniLight3D.new()
 	stair_spill.name = "HoldStairHatch_Glow"
 	stair_spill.position = Vector3(11.5, -4.05, -0.5)
-	stair_spill.light_color = Color("#5ec4d6")
-	stair_spill.light_energy = 2.45
-	stair_spill.omni_range = 24.0
-	stair_spill.omni_attenuation = 1.04
+	stair_spill.light_color = Color("#68d4e8")
+	stair_spill.light_energy = 3.60
+	stair_spill.omni_range = 28.0
+	stair_spill.omni_attenuation = 1.00
 	c9_node.add_child(stair_spill)
 
 	# 3. Luz de profundidad submarina (Depth Glimmer)
@@ -2429,25 +2436,26 @@ func build_hold_c9() -> void:
 	c9_node.add_child(prop_dragon_ribs)
 
 	_build_c9_submerged_dragon_bones(c9_node)
+	PecioLowerDecksAAA.build_c9_aaa_dressing(self, c9_node)
 
 func _build_c8_overhead_light_shafts(c8_node: Node3D) -> void:
 	var beam_sh := load("res://shaders/underwater_light_shaft.gdshader") as Shader
 	var mat_c8_shaft := ShaderMaterial.new()
 	if beam_sh:
 		mat_c8_shaft.shader = beam_sh
-		mat_c8_shaft.set_shader_parameter("shaft_color", Color(0.76, 0.90, 0.92, 1.0))
-		mat_c8_shaft.set_shader_parameter("intensity", 0.16)
-		mat_c8_shaft.set_shader_parameter("speed", 0.24)
+		mat_c8_shaft.set_shader_parameter("shaft_color", Color(0.84, 0.94, 0.92, 1.0))
+		mat_c8_shaft.set_shader_parameter("intensity", 0.24)
+		mat_c8_shaft.set_shader_parameter("speed", 0.22)
 
 	var permanent_shafts := [
-		{"name": "C8LightShaft_P11Stair", "pos": Vector3(1.5, -1.48, 5.15),   "r_top": 0.65, "r_bot": 1.65, "h": 2.95, "rot": Vector3(6.0, 0.0, -8.0),  "energy": 1.05, "visible": true},
-		{"name": "C8LightShaft_P12Hatch", "pos": Vector3(-4.5, -1.48, -5.65), "r_top": 0.55, "r_bot": 1.35, "h": 2.95, "rot": Vector3(-8.0, 0.0, 7.0),  "energy": 0.85, "visible": true},
-		{"name": "C8LightShaft_P13Hole",  "pos": Vector3(-17.5, -1.48, -3.2), "r_top": 0.52, "r_bot": 1.45, "h": 2.95, "rot": Vector3(5.0, 0.0, 11.0),  "energy": 1.00, "visible": true},
+		{"name": "C8LightShaft_P11Stair", "pos": Vector3(1.5, -1.68, 5.15),   "r_top": 0.72, "r_bot": 1.95, "h": 3.55, "rot": Vector3(6.0, 0.0, -8.0),  "energy": 2.45, "visible": true},
+		{"name": "C8LightShaft_P12Hatch", "pos": Vector3(-4.5, -1.68, -5.65), "r_top": 0.62, "r_bot": 1.65, "h": 3.55, "rot": Vector3(-8.0, 0.0, 7.0),  "energy": 2.10, "visible": true},
+		{"name": "C8LightShaft_P13Hole",  "pos": Vector3(-17.5, -1.68, -3.2), "r_top": 0.60, "r_bot": 1.75, "h": 3.55, "rot": Vector3(5.0, 0.0, 11.0),  "energy": 2.35, "visible": true},
 		# 4 haces ocultos que se revelan automáticamente cuando el jugador rompe las trampas de tablones en C1
-		{"name": "C8TrapLightShaft_c1_weak_plank_1", "pos": Vector3(-4.2, -1.48, -1.6), "r_top": 0.44, "r_bot": 1.25, "h": 2.95, "rot": Vector3(4.0, 0.0, -6.0), "energy": 0.90, "visible": false},
-		{"name": "C8TrapLightShaft_c1_weak_plank_2", "pos": Vector3(5.2, -1.48, 1.0),   "r_top": 0.44, "r_bot": 1.25, "h": 2.95, "rot": Vector3(4.0, 0.0, -6.0), "energy": 0.90, "visible": false},
-		{"name": "C8TrapLightShaft_c1_weak_plank_3", "pos": Vector3(-3.8, -1.48, 3.4),  "r_top": 0.44, "r_bot": 1.25, "h": 2.95, "rot": Vector3(4.0, 0.0, -6.0), "energy": 0.90, "visible": false},
-		{"name": "C8TrapLightShaft_c1_weak_plank_4", "pos": Vector3(5.8, -1.48, -2.6),  "r_top": 0.44, "r_bot": 1.25, "h": 2.95, "rot": Vector3(4.0, 0.0, -6.0), "energy": 0.90, "visible": false},
+		{"name": "C8TrapLightShaft_c1_weak_plank_1", "pos": Vector3(-4.2, -1.68, -1.6), "r_top": 0.48, "r_bot": 1.40, "h": 3.55, "rot": Vector3(4.0, 0.0, -6.0), "energy": 1.15, "visible": false},
+		{"name": "C8TrapLightShaft_c1_weak_plank_2", "pos": Vector3(5.2, -1.68, 1.0),   "r_top": 0.48, "r_bot": 1.40, "h": 3.55, "rot": Vector3(4.0, 0.0, -6.0), "energy": 1.15, "visible": false},
+		{"name": "C8TrapLightShaft_c1_weak_plank_3", "pos": Vector3(-3.8, -1.68, 3.4),  "r_top": 0.48, "r_bot": 1.40, "h": 3.55, "rot": Vector3(4.0, 0.0, -6.0), "energy": 1.15, "visible": false},
+		{"name": "C8TrapLightShaft_c1_weak_plank_4", "pos": Vector3(5.8, -1.68, -2.6),  "r_top": 0.48, "r_bot": 1.40, "h": 3.55, "rot": Vector3(4.0, 0.0, -6.0), "energy": 1.15, "visible": false},
 	]
 	for sh in permanent_shafts:
 		var holder := Node3D.new()
@@ -2545,12 +2553,6 @@ func _build_c8_piercing_dragon_bones(c8_node: Node3D) -> void:
 	var st_oak := ShipGeometry.begin(mat_c8_splint)
 	var st_dark_wood := ShipGeometry.begin(mat_c8_fracture)
 
-	var mat_water_collar := StandardMaterial3D.new()
-	mat_water_collar.albedo_color = Color(0.54, 0.68, 0.66, 0.34)
-	mat_water_collar.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat_water_collar.roughness = 0.45
-	mat_water_collar.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-
 	# 1. Costillas titánicas perforando el costado estribor de popa hacia C8 con brecha desgarrada real
 	var aft_stbd_xs := [-26.5, -22.5, -18.5, -14.5, -10.5]
 	for idx in range(aft_stbd_xs.size()):
@@ -2588,21 +2590,6 @@ func _build_c8_piercing_dragon_bones(c8_node: Node3D) -> void:
 		var b_wall := WreckStructure.get_beam_at(r0.x) * 0.92
 		var wall_hit := Vector3(r0.x + 0.15, -2.42, side * (b_wall - 0.06))
 		_append_c8_torn_breach(st_oak, st_dark_wood, wall_hit, Vector3(0.0, 0.0, -side), float(sr["r"]), int(sr["seed"]))
-
-		# Anillo de contacto húmedo donde la costilla rompe la lámina de agua de sentina
-		var ring := MeshInstance3D.new()
-		ring.name = "C8RibWaterRing_%d" % int(sr["seed"])
-		var r_tor := TorusMesh.new()
-		r_tor.inner_radius = float(sr["r"]) * 0.82
-		r_tor.outer_radius = float(sr["r"]) * 1.48
-		r_tor.rings = 14
-		r_tor.ring_segments = 6
-		ring.mesh = r_tor
-		ring.material_override = mat_water_collar
-		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		ring.position = Vector3(lerpf(r0.x, r1.x, 0.25), -3.035, lerpf(r0.z, r1.z, 0.25))
-		ring.scale = Vector3(1.0, 0.14, 1.18)
-		bones_c8.add_child(ring)
 
 	ShipGeometry.commit(bones_c8, "C8BoneBreachSplinters", st_oak)
 	ShipGeometry.commit(bones_c8, "C8BoneBreachFracture", st_dark_wood)
@@ -3313,9 +3300,10 @@ func _update_c9_fish(delta: float) -> void:
 # HELPERS CONSTRUCTIVOS
 # ==============================================================================
 func _build_contoured_cabin_floor(parent: Node3D, floor_name: String, x_start: float, x_end: float, has_p13_hole: bool = false) -> void:
+	var mat_c8_wet_floor := PbrMaterialKit.create_wet_wreck_wood_pbr("#866d53", 0.34, 0.44, 0.40)
 	var st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_material(mat_floor_cabin)
+	st.set_material(mat_c8_wet_floor)
 
 	var cuts: Array[float] = []
 	var cur = x_start
@@ -3552,11 +3540,12 @@ func _build_contoured_water_plane(parent: Node3D, node_name: String, x_start: fl
 	parent.add_child(mi)
 	return mi
 
-func _build_stanchions_and_beams(parent: Node3D, node_name: String, x_list: Array, z_list: Array, y_bot: float, y_top: float) -> void:
+func _build_stanchions_and_beams(parent: Node3D, node_name: String, x_list: Array, z_list: Array, y_bot: float, y_top: float, beam_mat: Material = null) -> void:
 	# Puntales estructurales de roble y baos transversales bajo cubierta
 	var root := Node3D.new()
 	root.name = node_name
 	parent.add_child(root)
+	var use_mat: Material = beam_mat if beam_mat != null else mat_furniture
 	var h := absf(y_top - y_bot)
 	var mid_y := (y_bot + y_top) * 0.5
 	for px_val in x_list:
@@ -3566,7 +3555,7 @@ func _build_stanchions_and_beams(parent: Node3D, node_name: String, x_list: Arra
 		var bbx := BoxMesh.new()
 		bbx.size = Vector3(0.26, 0.24, beam_span)
 		beam.mesh = bbx
-		beam.material_override = mat_furniture
+		beam.material_override = use_mat
 		beam.position = WreckStructure.get_world_pos(px, y_top - 0.12, 0.0)
 		root.add_child(beam)
 
@@ -3576,11 +3565,11 @@ func _build_stanchions_and_beams(parent: Node3D, node_name: String, x_list: Arra
 			var pbx := BoxMesh.new()
 			pbx.size = Vector3(0.28, h, 0.28)
 			pillar.mesh = pbx
-			pillar.material_override = mat_furniture
+			pillar.material_override = use_mat
 			pillar.position = WreckStructure.get_world_pos(px, mid_y, pz)
 			root.add_child(pillar)
 			PbrMaterialKit.add_box_collider(root, "Col_Pillar_%d_%d" % [int(px), int(pz)], Vector3(0.32, h, 0.32), pillar.position)
-			var knees := ShipGeometry.begin(mat_furniture)
+			var knees := ShipGeometry.begin(use_mat)
 			for side in [-1.0, 1.0]:
 				ShipGeometry.beam(knees, WreckStructure.get_world_pos(px, y_top - 0.65, pz), WreckStructure.get_world_pos(px, y_top - 0.18, pz + side * 0.48), 0.14)
 			ShipGeometry.commit(root, "PillarKnees_%d_%d" % [int(px), int(pz)], knees)

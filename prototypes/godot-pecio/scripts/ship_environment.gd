@@ -35,6 +35,10 @@ var _shadow_blockers_node: Node3D = null
 var _c9_caustic_mat: ShaderMaterial = null
 var _last_zone_sig: String = ""
 var _actor_light_tick: int = 0
+var _ext_fog_color := Color("#a6bec8")
+var _ext_fog_aerial := 0.56
+var _ext_ambient_color := Color("#93b0bd")
+var _ext_ambient_energy := 0.56
 
 func _ready() -> void:
 	initialize.call_deferred()
@@ -61,14 +65,23 @@ func initialize() -> void:
 	_build_shadow_blockers(main)
 	sun.light_cull_mask = 1 # Skylight cannot illuminate a cutaway cabin through its missing roof.
 	var primary_exterior_shadows := ["SternAdmiralLantern", "Lantern_C1_Mid"]
-	var primary_interior_shadows := ["Lantern_C4_Captain", "Lantern_C5_Galley", "Lantern_C6_Crew_A", "Lantern_C7_Mess", "Lantern_C8_Aft"]
+	var primary_interior_shadows := ["Lantern_C4_Captain", "Lantern_C5_Galley", "Lantern_C6_Crew_A", "Lantern_C7_Mess", "Lantern_C8_Aft", "Lantern_C8_StairPost", "Lantern_C8_Bow", "C9_SternBreachGlow"]
 	for light: OmniLight3D in main.find_children("*", "OmniLight3D", true, false):
+		var lid := str(main.get_path_to(light))
 		var room_mask := mask_at(vessel.to_local(light.global_position))
+		if "SubmergedHold_C9" in lid:
+			room_mask = 64
+		elif "LowerDeck_C8" in lid:
+			room_mask = 32
 		light.light_cull_mask = room_mask | 128
 		if light.get_parent() is CharacterBody3D:
 			continue
 		var is_ext_shadow := light.name in primary_exterior_shadows
 		var is_int_shadow := light.name in primary_interior_shadows
+		if is_int_shadow:
+			light.shadow_bias = 0.028
+			light.shadow_normal_bias = 0.95
+			light.shadow_blur = 1.35
 		local_lights.append({
 			"node": light,
 			"room": room_mask,
@@ -146,7 +159,7 @@ func _optimize_scene_geometry(main: Node3D) -> void:
 			var aabb := mesh_inst.get_aabb()
 			var max_dim := aabb.size.length() * mesh_inst.scale.length() * 0.577
 			var parent_nm := String(mesh_inst.get_parent().name) if mesh_inst.get_parent() else ""
-			var protected := ("Door" in parent_nm or "Bulkhead" in nm or "Hull" in nm or "Frame" in nm or "Mast" in nm or "Beam" in nm or "Stanchion" in nm or "Rail" in nm or "Blocker" in parent_nm)
+			var protected := ("Door" in parent_nm or "Bulkhead" in nm or "Hull" in nm or "Frame" in nm or "Mast" in nm or "Beam" in nm or "Stanchion" in nm or "Rail" in nm or "Blocker" in parent_nm or "Rib" in nm or "Dragon" in parent_nm or "Chest" in nm or "Anchor" in nm)
 			if max_dim < 0.72 and not protected:
 				mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
@@ -185,7 +198,12 @@ func _catalogue_surfaces(main: Node3D) -> void:
 		var interior := "AftCabins_C4_C5" in id or "ForeCabins_C6_C7" in id or "LowerDeck_C8" in id or "SubmergedHold_C9" in id
 		if interior:
 			var center := vessel.to_local(mesh.to_global(mesh.get_aabb().get_center()))
-			mesh.layers = mask_at(center)
+			if "SubmergedHold_C9" in id:
+				mesh.layers = 64
+			elif "LowerDeck_C8" in id:
+				mesh.layers = 32
+			else:
+				mesh.layers = mask_at(center)
 			if "Floor_Aft" in id or "Spine_Aft" in id: mesh.layers = 2 | 4
 			if "Floor_Fore" in id or "Spine_Fore" in id: mesh.layers = 8 | 16
 			# Los mamparos frontales exteriores dan al combés/cubierta principal abierta C1; deben recibir sol directo (capa 1)
@@ -254,7 +272,7 @@ func _process(delta: float) -> void:
 	if not is_equal_approx(next_wetness, wetness):
 		wetness = next_wetness
 		_apply_wetness()
-	sync_zone_lighting()
+	sync_zone_lighting(true)
 	_sync_swimmer_visibility()
 
 func _sync_swimmer_visibility() -> void:
@@ -305,8 +323,10 @@ func apply_state(_immediate: bool = true) -> void:
 	sun.light_energy = (0.48 if night else (1.02 if dusk else 1.35)) * overcast_mul
 	sun.light_color = Color("#9ec2eb") if night else (Color("#ffc98c") if dusk else Color("#fff4e6"))
 	sun.rotation_degrees = Vector3(-22 if dusk else (-44 if night else -48), -34 if night else -42, 0)
-	environment.ambient_light_color = Color("#5b7da6") if night else (Color("#8f9cb0") if dusk else Color("#93b0bd"))
-	environment.ambient_light_energy = 0.38 if night else (0.46 if dusk else 0.56)
+	_ext_ambient_color = Color("#5b7da6") if night else (Color("#8f9cb0") if dusk else Color("#93b0bd"))
+	_ext_ambient_energy = 0.38 if night else (0.46 if dusk else 0.56)
+	environment.ambient_light_color = _ext_ambient_color
+	environment.ambient_light_energy = _ext_ambient_energy
 	environment.ssao_intensity = 0.92
 	environment.ssao_power = 1.15
 	environment.ssao_radius = 0.85
@@ -317,8 +337,10 @@ func apply_state(_immediate: bool = true) -> void:
 	environment.volumetric_fog_enabled = false
 	environment.fog_enabled = true
 	environment.fog_density = exterior_fog_density * (1.28 if weather == "fog" else 0.85)
-	environment.fog_light_color = Color("#4d6988") if night else (Color("#b89586") if dusk else Color("#a6bec8"))
-	environment.fog_aerial_perspective = 0.68 if weather == "fog" else 0.56
+	_ext_fog_color = Color("#4d6988") if night else (Color("#b89586") if dusk else Color("#a6bec8"))
+	_ext_fog_aerial = 0.68 if weather == "fog" else 0.56
+	environment.fog_light_color = _ext_fog_color
+	environment.fog_aerial_perspective = _ext_fog_aerial
 	environment.volumetric_fog_density = exterior_fog_density
 	environment.volumetric_fog_albedo = Color("#4d6988") if night else (Color("#b08d7e") if dusk else Color("#9cb4bd"))
 	environment.volumetric_fog_emission_energy = 0.0
@@ -348,7 +370,7 @@ func apply_state(_immediate: bool = true) -> void:
 	water.set_shader_parameter("fresnel_strength", fresnel_str)
 	water.set_shader_parameter("wave_amplitude", 0.42 if weather == "storm" else 0.30)
 	var breach_light := vessel.find_child("C9_SternBreachGlow", true, false) as OmniLight3D
-	if breach_light: breach_light.light_energy = 0.42 if night else (0.95 if dusk else 1.65)
+	if breach_light: breach_light.light_energy = 1.45 if night else (2.75 if dusk else 4.40)
 	Waves.current_amplitude = 0.42 if weather == "storm" else 0.30
 	var boat := get_parent().find_child("Rowboat", true, false)
 	if boat: boat.wave_amplitude = Waves.current_amplitude
@@ -356,13 +378,13 @@ func apply_state(_immediate: bool = true) -> void:
 		vfx.call("set_time_lighting", time_of_day, weather)
 	_apply_wetness()
 	_last_zone_sig = ""
-	sync_zone_lighting()
+	sync_zone_lighting(true)
 
-func sync_zone_lighting() -> void:
+func sync_zone_lighting(from_process: bool = false) -> void:
 	var zone_sig := "%s|%s|%s|%d" % [roof.current_interior_state, time_of_day, weather, int(reduced_effects)]
 	var zone_changed := (zone_sig != _last_zone_sig)
 	_actor_light_tick += 1
-	if not zone_changed and (_actor_light_tick % 4 != 0):
+	if from_process and not zone_changed and (_actor_light_tick % 4 != 0):
 		return
 	var active_mask := 1
 	match roof.current_interior_state:
@@ -381,7 +403,8 @@ func sync_zone_lighting() -> void:
 		var exterior_dark := time_of_day != "day"
 		if is_instance_valid(_shadow_blockers_node):
 			_shadow_blockers_node.visible = interior
-		var shaft_mul := 0.24 if time_of_day == "night" else (0.58 if time_of_day == "dusk" else 1.0)
+		var shaft_mul := 0.22 if time_of_day == "night" else (0.60 if time_of_day == "dusk" else 1.0)
+		var lower_fill_mul := 0.24 if time_of_day == "night" else (0.66 if time_of_day == "dusk" else 1.0)
 		for entry in local_lights:
 			var lnode: OmniLight3D = entry["node"]
 			var active_room: bool = (entry["room"] & active_mask) != 0
@@ -395,21 +418,31 @@ func sync_zone_lighting() -> void:
 				lnode.shadow_enabled = false
 			if lnode.has_meta("c8_shaft_base_energy"):
 				lnode.light_energy = float(lnode.get_meta("c8_shaft_base_energy")) * shaft_mul
+			elif lnode.name in ["C8_WaterGlimmer", "C8_AftFill", "C8_ForeFill", "C8_BowFill", "HoldBreachWater_Glow", "HoldStairHatch_Glow", "HoldBowSpill_Glow", "C9_SternPortalBacklight"]:
+				lnode.light_energy = float(entry["base_energy"]) * lower_fill_mul
 		var in_lower_bilge: bool = roof.current_interior_state in ["lower_c8_bilge", "lower_c9_hold", "lower_c8_c9"]
 		if in_lower_bilge:
-			# Sentina C8 y Bodega C9 en penumbra cerrada (sin cielo azul soleado de fondo)
+			# Sentina C8 y Bodega C9 en penumbra cerrada AAA (fondo abisal limpio sin velo de cielo)
+			var is_c9: bool = roof.current_interior_state == "lower_c9_hold"
 			environment.background_mode = Environment.BG_COLOR
-			environment.background_color = Color("#040b10") if roof.current_interior_state == "lower_c9_hold" else Color("#081318")
-			environment.ambient_light_energy = 0.12 if roof.current_interior_state == "lower_c9_hold" else 0.30
+			environment.background_color = Color("#020a10") if is_c9 else Color("#060e14")
+			environment.fog_light_color = Color("#04141e") if is_c9 else Color("#08161f")
+			environment.fog_aerial_perspective = 0.0
+			environment.fog_sun_scatter = 0.0
+			environment.ambient_light_color = (Color("#16465a") if time_of_day == "night" else Color("#2f7d94")) if is_c9 else (Color("#1a2f3a") if time_of_day == "night" else Color("#5e7b7e"))
+			environment.ambient_light_energy = (0.28 if time_of_day == "night" else (0.40 if time_of_day == "dusk" else 0.50)) if is_c9 else (0.16 if time_of_day == "night" else (0.25 if time_of_day == "dusk" else 0.33))
 		else:
 			environment.background_mode = Environment.BG_SKY
-			environment.ambient_light_energy = 0.38 if time_of_day == "night" else (0.46 if time_of_day == "dusk" else 0.56)
-		var eff_fog := (0.0032 if roof.current_interior_state == "lower_c9_hold" else (0.0022 if in_lower_bilge else 0.0006)) if interior else exterior_fog_density
+			environment.fog_light_color = _ext_fog_color
+			environment.fog_aerial_perspective = _ext_fog_aerial
+			environment.ambient_light_color = _ext_ambient_color
+			environment.ambient_light_energy = _ext_ambient_energy
+		var eff_fog := (0.0028 if roof.current_interior_state == "lower_c9_hold" else (0.0018 if in_lower_bilge else 0.0006)) if interior else exterior_fog_density
 		environment.volumetric_fog_density = eff_fog
 		environment.fog_density = eff_fog * (1.28 if weather == "fog" and not interior else 0.85)
 		vfx.set_environment(weather, interior, reduced_effects)
 		if _c9_caustic_mat:
-			_c9_caustic_mat.set_shader_parameter("light_energy", 0.12 if time_of_day == "night" else 0.24)
+			_c9_caustic_mat.set_shader_parameter("light_energy", 0.20 if time_of_day == "night" else (0.32 if time_of_day == "dusk" else 0.44))
 	var fill_tint := Color("#d0dded") if time_of_day == "night" else (Color("#ffe5c9") if time_of_day == "dusk" else Color("#f2f4f0"))
 	var fill_energy := 0.29 if time_of_day == "day" else (0.24 if time_of_day == "dusk" else 0.20)
 	if weather != "clear":

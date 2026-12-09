@@ -80,6 +80,7 @@ var chainwales_front: Node3D
 var chainwale_aft_front: Node3D
 var chainwale_fore_front: Node3D
 var boarding_ladder: Node3D
+var soaring_gulls: Node3D
 
 var current_interior_state: String = "exterior"
 
@@ -149,6 +150,7 @@ func initialize_references() -> void:
 	chainwale_aft_front = chainwales_front.get_node_or_null("Chainwale_Aft") if chainwales_front else null
 	chainwale_fore_front = chainwales_front.get_node_or_null("Chainwale_Fore") if chainwales_front else null
 	boarding_ladder = root.find_child("SideBoardingLadder", true, false)
+	soaring_gulls = root.find_child("SoaringSeagullFlock", true, false)
 
 	ocean_water = root.find_child("OceanWater", true, false)
 	rowboat_node = root.find_child("Rowboat", true, false)
@@ -255,6 +257,7 @@ func set_interior_mode(new_mode: String, lock_mode: bool = false) -> void:
 	_set_vis(chainwales_port, true); _set_vis(chainwales_front, true)
 	_set_vis(chainwale_aft_front, true); _set_vis(chainwale_fore_front, true)
 	_set_vis(boarding_ladder, true)
+	_set_vis(soaring_gulls, true)
 	_set_vis(ocean_water, true); _set_vis(grid_overlay, true)
 	_set_vis(rowboat_node, true); _set_vis(mooring_painter_node, true)
 	_set_vis(reefs_root, true); _set_vis(stern_reef_node, true); _set_vis(bow_reef_node, true); _set_vis(seabed_terrain_node, true)
@@ -341,6 +344,7 @@ func set_interior_mode(new_mode: String, lock_mode: bool = false) -> void:
 			_set_vis(rigging, false); _set_vis(aft_cabins, false); _set_vis(fore_cabins, false)
 			_set_vis(dragon_bones, false)
 			_set_vis(chainwales_port, false); _set_vis(chainwales_front, false); _set_vis(boarding_ladder, false)
+			_set_vis(soaring_gulls, false)
 			_set_vis(ocean_water, false)
 			_set_vis(rowboat_node, false); _set_vis(mooring_painter_node, false)
 			_set_vis(reefs_root, false); _set_vis(stern_reef_node, false); _set_vis(bow_reef_node, false); _set_vis(seabed_terrain_node, false)
