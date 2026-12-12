@@ -172,3 +172,7 @@ Antes de instalar, Sol fijará versiones exactas compatibles y guardará lockfil
 ### Kobolds alados · 12/12/2026
 
 Se adaptaron las referencias propias y se reutilizaron el registro de rumbos, el catálogo modular y el Taller de Godot. Las 31 láminas de ImageGen se recortaron y registraron en el marco original de cada dibujo. [Procedencia](../campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/provenance.json).
+
+### Despegue y aterrizaje de los alados de espaldas · 12/12/2026
+
+Se reutilizaron el registro de rumbos y las variantes de marcha y vuelo de espaldas. ImageGen integrada produjo los seis ciclos. [Procedencia](../campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/provenance.json).

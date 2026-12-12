@@ -42,7 +42,7 @@ static func _add_beast_candidate() -> void:
 	_data["beast_revision"] = candidate.revision
 	_data.revision = (str(_data.revision) + ":" + str(candidate.revision)).sha256_text()
 static func _add_kobold_scopes(inspect: bool) -> void:
-	for scope_name in ["winged-kobolds", "kobold-combat-motion", "kobold-actions-v2"]:
+	for scope_name in ["winged-kobolds", "kobold-combat-motion", "kobold-actions-v2", "kobolds-rear-transitions"]:
 		var path := "res://characters/scopes/%s.json" % scope_name
 		var candidate := "res://characters/scopes/%s.candidate.json" % scope_name
 		if inspect and FileAccess.file_exists(candidate):

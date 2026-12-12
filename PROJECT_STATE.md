@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## Kobolds alados · despegue y aterrizaje de espaldas · 2026-12-12
+
+Mek, Minn y el alado genérico tienen 36 dibujos nuevos en seis secuencias norte. [Evidencia](docs/evidence/STORMWRECK_KOBOLDS_REAR_TRANSITIONS_20261212.md)
+
 ## Kobolds alados · ataques y aterrizajes propios · 2026-12-12
 
 Mek y Minn tienen daga y caída de roca propias. Los tres alados añaden aterrizaje dibujado y vistas nuevas de marcha y vuelo. [Evidencia y cobertura](docs/evidence/STORMWRECK_KOBOLDS_ACTIONS_V2_20261212.md)

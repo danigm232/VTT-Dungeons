@@ -162,3 +162,7 @@ La pasada focalizada de cabecera y vida añade `character_sheet/art/v7/royal-con
 ### Kobolds alados · acciones y vistas del 12/12/2026
 
 Las 31 láminas se generaron con ImageGen integrada a partir de los diseños existentes de Mek, Minn y el kobold alado. Se conservaron los originales y se registraron los recortes y pivotes. La procedencia se documenta como arte derivado para el proyecto, sin atribución CC0. [Manifiesto](campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/provenance.json).
+
+### Kobolds alados de espaldas · 12/12/2026
+
+Seis láminas nuevas ilustradas con ImageGen integrada sobre los diseños existentes. Se conservaron los originales y sus hashes. [Procedencia](campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/provenance.json).

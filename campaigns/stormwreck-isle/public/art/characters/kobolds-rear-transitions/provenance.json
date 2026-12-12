@@ -1,0 +1,593 @@
+{
+  "version": 1,
+  "sourcePages": [
+    14,
+    15,
+    31
+  ],
+  "criteria": [
+    "VA-03",
+    "VA-07",
+    "VA-10",
+    "VA-14",
+    "REF-01"
+  ],
+  "records": [
+    {
+      "id": "sw-mek-takeoff-n",
+      "behavior": "takeoff",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/originals/mek-takeoff-n.png",
+      "originalSha256": "a8deeedfb3b662056ffc7e553b0512f83ea50680fd9bdde1c1606bfe3b6ce519",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-walk-n/01.png",
+      "referenceSha256": "01aa3d4d1ce2c26a7ff6cbe08ef47d3f8b1155edb0fc1ce0def94523fe720378",
+      "prompt": "Draw a 1536 by 1024 landscape sprite sheet for the exact same Mek character from references 1 and 2. Maintain his beige tunic, leather X straps across back, copper wings and russet scales, paired ivory horns and broad silhouette, shorts and center tail. Reference 3 is only for body mechanics. NORTH camera direction, strictly straight REAR view on all six drawings. Show the back of the head, back of both legs, rear-facing straps, absolutely no eyes, face or nose. Six separate figures, 3 equal columns by 2 equal rows, chronological row-major order. Each complete drawing separate, centered in its 512px square, max 454px in both dimensions, clean generous margins. True alpha outside the contour, no white matte, no outlines beyond dark line art, no shadows, floor, typography or grid. Keep the same character size and grounded feet level across the sheet. No ground effects. Pose changes clearly readable. Six phases of takeoff. 1 both feet down, folded wings. 2 crouch compressing knees and beginning to open wings. 3 push on toes with wings spread and horns raised. 4 feet leaving ground, strong downstroke. 5 rise with knees tucked and tail relaxed, wings midstroke. 6 airborne with raised wings and both feet relaxed under the waist, matches flying rear identity.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 163,
+          "top": 150,
+          "bounds": [
+            173,
+            32,
+            208,
+            415
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 88,
+          "top": 200,
+          "bounds": [
+            585,
+            83,
+            358,
+            365
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 14,
+          "top": 143,
+          "bounds": [
+            1000,
+            35,
+            505,
+            413
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 39,
+          "top": 120,
+          "bounds": [
+            36,
+            525,
+            455,
+            407
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 15,
+          "top": 94,
+          "bounds": [
+            506,
+            536,
+            515,
+            385
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 57,
+          "top": 2,
+          "bounds": [
+            1030,
+            509,
+            461,
+            434
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.991274
+      ],
+      "referenceHeight": 415,
+      "liftPixels": [
+        0,
+        0,
+        9,
+        38,
+        86,
+        129
+      ],
+      "size": [
+        538,
+        573
+      ],
+      "result": "Seis fases propias con vista norte."
+    },
+    {
+      "id": "sw-mek-land-n",
+      "behavior": "land",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/originals/mek-land-n.png",
+      "originalSha256": "179d10863b1d5d12b844922120e0e91033713a08c0c265fbe178a96c060762cd",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-walk-n/01.png",
+      "referenceSha256": "01aa3d4d1ce2c26a7ff6cbe08ef47d3f8b1155edb0fc1ce0def94523fe720378",
+      "prompt": "Draw a 1536 by 1024 landscape sprite sheet for the exact same Mek character from references 1 and 2. Maintain his beige tunic, leather X straps across back, copper wings and russet scales, paired ivory horns and broad silhouette, shorts and center tail. Reference 3 is only for body mechanics. NORTH camera direction, strictly straight REAR view on all six drawings. Show the back of the head, back of both legs, rear-facing straps, absolutely no eyes, face or nose. Six separate figures, 3 equal columns by 2 equal rows, chronological row-major order. Each complete drawing separate, centered in its 512px square, max 454px in both dimensions, clean generous margins. True alpha outside the contour, no white matte, no outlines beyond dark line art, no shadows, floor, typography or grid. Keep the same character size and grounded feet level across the sheet. No ground effects. Pose changes clearly readable. Six phases of landing. 1 airborne rear view with wings spread and both legs tucked beneath waist. 2 flare wings and unfold both legs downward. 3 feet reach with toes out and wings out for braking. 4 both feet down, deep landing crouch, wings wide for balance. 5 recover with bent knees and fold wings. 6 standing rear view, both feet flat and wings folded exactly as reference 1.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 21,
+          "top": 2,
+          "bounds": [
+            43,
+            51,
+            465,
+            363
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 18,
+          "top": 8,
+          "bounds": [
+            533,
+            55,
+            470,
+            397
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 13,
+          "top": 59,
+          "bounds": [
+            1024,
+            62,
+            488,
+            392
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 3,
+          "top": 140,
+          "bounds": [
+            25,
+            598,
+            503,
+            353
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 74,
+          "top": 109,
+          "bounds": [
+            590,
+            568,
+            353,
+            377
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 149,
+          "top": 83,
+          "bounds": [
+            1159,
+            542,
+            214,
+            396
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9620758
+      ],
+      "referenceHeight": 396,
+      "liftPixels": [
+        114,
+        73,
+        28,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        514,
+        501
+      ],
+      "result": "Seis fases propias con vista norte."
+    },
+    {
+      "id": "sw-minn-takeoff-n",
+      "behavior": "takeoff",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/originals/minn-takeoff-n.png",
+      "originalSha256": "7c563231e147632c24621fb3a508186a41fe78e30c8a8119ea7fc7f3bd6d3ef9",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-walk-n/01.png",
+      "referenceSha256": "b64f68dd2028f1e6e07230fff607e832803845da197e163874674962febdb7f7",
+      "prompt": "Draw a 1536 by 1024 landscape sprite sheet for the exact same Minn character from references 1 and 2. Maintain slim proportions, cream cowl and sleeves and split pale fabric panels, brown fitted jerkin, gold sash and gold ankle wraps, the upward-curving two horns and side-curved scaled tail, reddish wings. Reference 3 is only for body mechanics. NORTH camera direction, strictly straight REAR view on all six drawings. Show the back of the head and rear of both legs, no eyes, face or nose. Six separate figures, 3 equal columns by 2 equal rows, chronological row-major order. Each complete drawing separate, centered in its 512px square, max 448px in both dimensions, clean generous margins (at least 25px clear all around including wing tips and tail). True alpha outside the contour, no white matte, no outlines beyond dark line art, no shadows, floor, typography or grid. Keep the same character size and grounded feet level across the sheet. No ground effects. Pose changes clearly readable. Six phases of takeoff. 1 both feet down, folded wings. 2 deep crouch compressing knees and beginning to open wings. 3 push on toes with wings spread and horns raised. 4 feet leaving ground, strong downstroke. 5 rise with knees tucked and tail relaxed, wings midstroke. 6 airborne with raised wings and both feet relaxed under the waist, matches flying rear identity.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 167,
+          "top": 90,
+          "bounds": [
+            180,
+            37,
+            171,
+            428
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 65,
+          "top": 154,
+          "bounds": [
+            571,
+            101,
+            377,
+            364
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 45,
+          "top": 99,
+          "bounds": [
+            1058,
+            55,
+            431,
+            410
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 19,
+          "top": 70,
+          "bounds": [
+            32,
+            556,
+            465,
+            410
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 2,
+          "top": 84,
+          "bounds": [
+            539,
+            545,
+            449,
+            348
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 29,
+          "top": 2,
+          "bounds": [
+            1050,
+            532,
+            449,
+            387
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9904943
+      ],
+      "referenceHeight": 428,
+      "liftPixels": [
+        0,
+        0,
+        9,
+        38,
+        86,
+        129
+      ],
+      "size": [
+        510,
+        526
+      ],
+      "result": "Seis fases propias con vista norte."
+    },
+    {
+      "id": "sw-minn-land-n",
+      "behavior": "land",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/originals/minn-land-n.png",
+      "originalSha256": "d196fbc47a32f1ed118c3286a6dcf52594be4e79ccb465a382062b371a3c0541",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-walk-n/01.png",
+      "referenceSha256": "b64f68dd2028f1e6e07230fff607e832803845da197e163874674962febdb7f7",
+      "prompt": "Draw a 1536 by 1024 landscape sprite sheet for the exact same Minn character from references 1 and 2. Maintain slim proportions, cream cowl and sleeves and split pale fabric panels, brown fitted jerkin, gold sash and gold ankle wraps, the upward-curving two horns and side-curved scaled tail, reddish wings. Reference 3 is only for body mechanics. NORTH camera direction, strictly straight REAR view on all six drawings. Show the back of the head and rear of both legs, no eyes, face or nose. Six separate figures, 3 equal columns by 2 equal rows, chronological row-major order. Each complete drawing separate, centered in its 512px square, max 448px in both dimensions, clean generous margins (at least 25px clear all around including wing tips and tail). True alpha outside the contour, no white matte, no outlines beyond dark line art, no shadows, floor, typography or grid. Keep the same character size and grounded feet level across the sheet. No ground effects. Pose changes clearly readable. Six phases of landing. 1 airborne rear view with wings spread and both legs tucked beneath waist. 2 flare wings and unfold both legs downward. 3 feet reach with toes out and wings out for braking. 4 both feet down, deep landing crouch, wings wide for balance. 5 recover with bent knees and fold wings. 6 standing rear view, both feet flat and wings folded exactly as reference 1.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 2,
+          "top": 34,
+          "bounds": [
+            35,
+            46,
+            455,
+            344
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 28,
+          "top": 2,
+          "bounds": [
+            533,
+            31,
+            469,
+            417
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 25,
+          "top": 50,
+          "bounds": [
+            1039,
+            43,
+            475,
+            414
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 20,
+          "top": 143,
+          "bounds": [
+            26,
+            607,
+            486,
+            349
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 54,
+          "top": 98,
+          "bounds": [
+            560,
+            563,
+            416,
+            394
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 165,
+          "top": 68,
+          "bounds": [
+            1175,
+            533,
+            195,
+            424
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "referenceHeight": 424,
+      "liftPixels": [
+        114,
+        73,
+        28,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        528,
+        500
+      ],
+      "result": "Seis fases propias con vista norte."
+    },
+    {
+      "id": "sw-winged-kobold-takeoff-n",
+      "behavior": "takeoff",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/originals/winged-kobold-takeoff-n.png",
+      "originalSha256": "7fe2537504c94b59f1d1232aace1f887340970d172b63e6619778fd4f227088c",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/winged-kobold-walk-n/01.png",
+      "referenceSha256": "b149eac8196a65a7246d8e7f79af67637b7933272f2023ce30efa12fc33bfcdc",
+      "prompt": "Draw a 1536 by 1024 landscape sprite sheet for the exact same generic winged kobold from references 1 and 2. Maintain the rough sleeveless ragged tan tunic, ragged layering at the hips, simple brown rope belt, cream cowl, dark simple wrist wraps, bare orange scaled lower legs, right curling thick scaled tail, horns curving inward and copper wings. Reference 3 is only for body mechanics. NORTH direction, strictly straight REAR view on all six drawings. Show the back of head and both legs, no eyes, face or nose. Six separate figures, 3 equal columns by 2 rows, chronological row-major order. Each complete drawing separate, centered in its 512px square, max 448px in both dimensions, generous margins of 25px clear all around including wing tips and tail. True alpha outside the contour, no white matte, no outlines beyond dark line art, no shadows, floor, typography or grid. Consistent character size and ground level. Six phases of takeoff. 1 both feet down and folded wings. 2 deep distinct crouch compressing knees and beginning to open wings. 3 push on toes with wings spread and horns raised. 4 feet leaving ground, strong downstroke. 5 rise with knees tucked and tail relaxed, wings midstroke. 6 airborne with raised wings and both feet relaxed under the waist, matches flying rear identity.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 144,
+          "top": 75,
+          "bounds": [
+            161,
+            24,
+            209,
+            439
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 66,
+          "top": 129,
+          "bounds": [
+            586,
+            78,
+            356,
+            385
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 20,
+          "top": 82,
+          "bounds": [
+            1041,
+            39,
+            456,
+            423
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 63,
+          "top": 52,
+          "bounds": [
+            81,
+            552,
+            367,
+            424
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 22,
+          "top": 66,
+          "bounds": [
+            537,
+            546,
+            459,
+            362
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 14,
+          "top": 2,
+          "bounds": [
+            1045,
+            528,
+            468,
+            383
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9904215
+      ],
+      "referenceHeight": 439,
+      "liftPixels": [
+        0,
+        0,
+        9,
+        38,
+        86,
+        129
+      ],
+      "size": [
+        490,
+        522
+      ],
+      "result": "Seis fases propias con vista norte."
+    },
+    {
+      "id": "sw-winged-kobold-land-n",
+      "behavior": "land",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/originals/winged-kobold-land-n.png",
+      "originalSha256": "f6d2830794ac8c807b016e032b448f293ece558e64258e6d65763a178db5e080",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/winged-kobold-walk-n/01.png",
+      "referenceSha256": "b149eac8196a65a7246d8e7f79af67637b7933272f2023ce30efa12fc33bfcdc",
+      "prompt": "Draw a 1536 by 1024 landscape sprite sheet for the exact same generic winged kobold from references 1 and 2. Maintain the rough sleeveless ragged tan tunic, ragged layering at the hips, simple brown rope belt, cream cowl, dark simple wrist wraps, bare orange scaled lower legs, right curling thick scaled tail, horns curving inward and copper wings. Reference 3 is only for body mechanics. NORTH direction, strictly straight REAR view on all six drawings. Show the back of head and both legs, no eyes, face or nose. Six separate figures, 3 equal columns by 2 rows, chronological row-major order. Each complete drawing separate, centered in its 512px square, max 448px in both dimensions, generous margins of 25px clear all around including wing tips and tail. True alpha outside the contour, no white matte, no outlines beyond dark line art, no shadows, floor, typography or grid. Consistent character size and ground level. Six phases of landing. 1 airborne rear view with wings spread and both legs tucked beneath waist. 2 flare wings and unfold both legs downward. 3 feet reach with toes out and wings out for braking. 4 both feet down, deep landing crouch, wings wide for balance. 5 recover with bent knees and fold wings. 6 standing rear view, both feet flat and wings folded exactly as reference 1.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 24,
+          "top": 31,
+          "bounds": [
+            20,
+            53,
+            483,
+            353
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 28,
+          "top": 2,
+          "bounds": [
+            521,
+            33,
+            491,
+            423
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 44,
+          "top": 32,
+          "bounds": [
+            1027,
+            41,
+            502,
+            438
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 16,
+          "top": 128,
+          "bounds": [
+            8,
+            602,
+            518,
+            370
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 91,
+          "top": 96,
+          "bounds": [
+            578,
+            574,
+            375,
+            402
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 161,
+          "top": 60,
+          "bounds": [
+            1162,
+            543,
+            240,
+            438
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9901186
+      ],
+      "referenceHeight": 438,
+      "liftPixels": [
+        114,
+        73,
+        28,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        554,
+        506
+      ],
+      "result": "Seis fases propias con vista norte."
+    }
+  ]
+}
