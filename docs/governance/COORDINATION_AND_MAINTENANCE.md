@@ -31,7 +31,8 @@
 ## 2. Instantánea de frentes activos auditados (01/12/2026)
 
 | ID | Responsable | Rama / Worktree | Objetivo | Archivos / Sistemas | Estado | Siguiente paso |
-| --- | --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-12 | **Nivel A** | Integración de sprites y guardia de los kobolds | Pruebas Godot de Retiro, Pecio, Taller y emboscada | 12 secuencias, 72 dibujos y referencias del catálogo comprobadas | [Ficha](tasks/20261212-codex-stormwreck-sprites-integracion.md) | --- |
 | 2026-12-07 | **Nivel A** | Contactos y rutinas de los habitantes del Retiro | Inventario de 24 rutinas, matrices Godot, inspector y ahorro WebP. | 19 ciclos y 146 fotogramas. 33,6 % de ahorro sobre PNG equivalente. | [Ficha](tasks/20261206-codex-retiro-pnj-rutinas.md) |
 | 2026-12-06 | **Nivel A** | Repertorio del gul y las dos arpías | Taller nativo, mesa ensamblada, Forward+ y regresiones. | 68 ciclos nuevos, 544 fotogramas con 30,9 % de ahorro frente a PNG. | [Ficha](tasks/20261206-codex-pecio-monstruos.md) |
 | 2026-12-06 | **Nivel A** | Direcciones del gul y de las arpías del Pecio | Catálogo, extracción sin pérdida, contacto, fase y regresión de combate. | 10 secuencias nuevas, 14 pares Forward+ y recuperación de carrera y acecho. | [Ficha](tasks/20261206-codex-pecio-monstruos.md) |
@@ -52,7 +53,7 @@
 - **Última auditoría profunda relevante (Nivel B / limpieza equivalente):**
   - Espacio/dependencias/limpieza: `2026-11-15` ([`docs/evidence/WORKSPACE_CLEANUP_20261115.md`](../evidence/WORKSPACE_CLEANUP_20261115.md))
   - Tamaño unificación Godot inventariado: `2026-11-28` ([`ROADMAP_V1.md`](../../ROADMAP_V1.md) §2: 2.278 grupos duplicados / ~1,86 GiB entre los 3 prototipos antes de consolidar distribución)
-- **Bloques importantes registrados desde la última auditoría Nivel B:** `12` *(Contactos y rutinas de los habitantes del Retiro 06–07/12, Repertorio del gul y las dos arpías 06–07/12, Mesa unificada Godot 28/11 en curso, gobernanza 01/12, barca 02/12, marcha de Runara 03/12, consola DM 04/12, relleno de Tarak y Runara 05/12, contorno de los kobolds 05/12, candidata de límites de paso y cuadrícula 05/12, Expedición 01 `EXP01-R1` 06/12 y Expedición 01 `EXP01-R2` 06/12).* La vista previa del 04/12 se detuvo al recorrer una caché histórica. La auditoría profunda de distribución (deduplicación de activos compartidos para bajar Pecio <2 GB VRAM en MX350) sigue pendiente en `ROADMAP_V1.md` §2.
+- **Bloques importantes registrados desde la última auditoría Nivel B:** `14` *(integración y guardia de kobolds 12/12, Contactos y rutinas de los habitantes del Retiro 06–07/12, Repertorio del gul y las dos arpías 06–07/12, Mesa unificada Godot 28/11 en curso, gobernanza 01/12, barca 02/12, marcha de Runara 03/12, consola DM 04/12, relleno de Tarak y Runara 05/12, contorno de los kobolds 05/12, candidata de límites de paso y cuadrícula 05/12, Expedición 01 `EXP01-R1` 06/12 y Expedición 01 `EXP01-R2` 06/12).* La vista previa del 04/12 se detuvo al recorrer una caché histórica. La auditoría profunda de distribución (deduplicación de activos compartidos para bajar Pecio <2 GB VRAM en MX350) sigue pendiente en `ROADMAP_V1.md` §2.
 - **Umbral objetivo para próxima auditoría Nivel B:** al completar el bloque `3–5` de la mesa unificada Godot o antes de empaquetar distribución jugable (lo que ocurra antes).
 
 ### Registro de revisiones Nivel A / Nivel B

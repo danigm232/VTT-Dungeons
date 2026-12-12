@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-minn-takeoff-se",
+  "name": "Minn · despegue SE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-minn",
+  "anatomy": "reptilian-winged-small",
+  "action": "takeoff",
+  "direction": "se",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 472,
+  "pivot": [
+    0.5,
+    0.9892704
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-minn"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/01.png",
+      "pivot": [
+        0.5,
+        0.9892704
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/02.png",
+      "pivot": [
+        0.5,
+        0.9892704
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/03.png",
+      "pivot": [
+        0.5,
+        0.9892704
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/04.png",
+      "pivot": [
+        0.5,
+        0.9892704
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/05.png",
+      "pivot": [
+        0.5,
+        0.9892704
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/06.png",
+      "pivot": [
+        0.5,
+        0.9892704
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/minn-takeoff.png",
+    "originalSha256": "67637c668c947d63e169179599e336f88ff4a3bd4e27ef6615cb5079ebffe3a9",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+    "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+    "method": "ImageGen reference and native crop registered without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+  }
+}

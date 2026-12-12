@@ -36,8 +36,8 @@ static func get_all_definitions() -> Dictionary:
 			"player_prompt": "Siluetas escamosas con hondas y alas coriáceas os observan desde detrás de los peñascos, nerviosas y hambrientas.",
 			"dm_notes": "PDF p.14-15: Sigilo grupal kobold d20+2 vs Percepción pasiva (sorpresa). Escala por nivel: Nv1 (4 kobolds + 1 alado), Nv2 (6+2), Nv3 (8+3). Pueden sobornarse con comida o monedas.",
 			"creatures": [
-				{"sprite_id": "sw-kobold", "name": "Kobold", "count": 4},
-				{"sprite_id": "sw-winged-kobold", "name": "Kobold alado", "count": 1},
+				{"sprite_id": "sw-kobold", "name": "Kobold", "count": 4, "hostile_pose": true},
+				{"sprite_id": "sw-winged-kobold", "name": "Kobold alado", "count": 1, "hostile_pose": true},
 			],
 			"routes": ["P1", "P2"],
 			"actions": [

@@ -43,7 +43,11 @@
   "safeAnimations": [
     "idle",
     "walk",
-    "fly"
+    "fly",
+    "combat_idle",
+    "takeoff",
+    "land",
+    "flight_turn"
   ],
   "frameOverrides": {},
   "states": [

@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## Integración de sprites y guardia de los kobolds · 2026-12-12
+
+Candidata local con el repertorio direccional de Pecio, las 24 rutinas del Retiro y el primer repertorio de Mek, Minn y el kobold alado. La ampliación instala nuevas guardias y animaciones aéreas de los alados. Viajes 2D usa la expresión de combate en la emboscada. [Evidencia y alcance](docs/evidence/STORMWRECK_SPRITES_INTEGRACION_20261212.md)
+
 ## Mek, Minn y el kobold alado · 2026-12-06
 
 Candidata local con 96 dibujos nuevos. Incluye reposos por rumbo, marcha y vuelo sostenido, con ciclos propios SE y NE y cobertura de ocho rumbos en Godot. Revisión visual nativa completada. Aceptación artística del usuario y ensayo en proyector pendientes. [Evidencia](docs/evidence/STORMWRECK_WINGED_KOBOLDS_20261206.md)

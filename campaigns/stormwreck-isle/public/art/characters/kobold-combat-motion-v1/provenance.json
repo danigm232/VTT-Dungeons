@@ -1,0 +1,1160 @@
+{
+  "version": 1,
+  "sourcePages": [
+    14,
+    15,
+    31
+  ],
+  "criteria": [
+    "VA-03",
+    "VA-07",
+    "VA-10",
+    "VA-14",
+    "REF-01"
+  ],
+  "records": [
+    {
+      "id": "sw-mek-combat-idle-se",
+      "behavior": "combat_idle",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/mek-combat_idle.png",
+      "originalSha256": "873d48373495b4f8f5bb13fd530f3e93902867f6887b5c57c6fecd22a4a018f0",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Game sprite sheet based on the exact project-owned identity shown in the reference image. Hand-painted inked fantasy 2.5D VTT art, fixed scale, markings, proportions, line weight, silhouette and outfit. Exactly six large, full-body sprites in a strict 3 columns × 2 rows even grid, reading order; generous transparent margins around all six figures and tail/wings; transparent alpha, no background, floor, shadow, objects outside the figure, labels or guide lines. Stockier build, broad ivory horns, blue muzzle, sleeveless rough beige tunic, bronze chest buckle on crossed leather straps, brown trousers, unwrapped lower legs. Fixed southeast three-quarter view: face screen right and slightly toward camera, matching the original, with the original overhead camera pitch. Ready-to-fight posture, feet planted and weight slightly forward. Depict a subtle six-frame breathing readiness cycle with small shifts in brow, shoulders and tail, a small forward body lean and no step. Keep exact foot support and same design. No weapon in hand. The mouth line has a hard scowl, brow lowered and eyes narrowed in focus, one or two small teeth visible. The expression reads menacing and wary at small scale, without changing the anatomy.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 8,
+          "top": 2,
+          "bounds": [
+            135,
+            14,
+            261,
+            469
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 7,
+          "top": 4,
+          "bounds": [
+            621,
+            15,
+            263,
+            467
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 2,
+          "top": 4,
+          "bounds": [
+            1102,
+            16,
+            270,
+            467
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 9,
+          "top": 4,
+          "bounds": [
+            136,
+            529,
+            264,
+            467
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 2,
+          "top": 6,
+          "bounds": [
+            616,
+            530,
+            269,
+            465
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 2,
+          "top": 6,
+          "bounds": [
+            1102,
+            531,
+            267,
+            465
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9895616
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        322,
+        479
+      ]
+    },
+    {
+      "id": "sw-mek-takeoff-se",
+      "behavior": "takeoff",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/mek-takeoff.png",
+      "originalSha256": "3dc0d16ce272ab26fec2a8e2ed647c101f190701ee0e09b5524d0672ba678afa",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Game sprite sheet based on the exact project-owned identity shown in the reference image. Hand-painted inked fantasy 2.5D VTT art, fixed scale, markings, proportions, line weight, silhouette and outfit. Exactly six large, full-body sprites in a strict 3 columns × 2 rows even grid, reading order; generous transparent margins around all six figures and tail/wings; transparent alpha, no background, floor, shadow, objects outside the figure, labels or guide lines. Stockier build, broad ivory horns, blue muzzle, sleeveless rough beige tunic, bronze chest buckle on crossed leather straps, brown trousers, unwrapped lower legs. Fixed southeast three-quarter view: face screen right and slightly toward camera, matching the original, with the original overhead camera pitch. A single six-phase takeoff animation, with the head inclined in concentration, original identity kept. 1 bent knees with folded wings and both feet planted, 2 crouching lower and wings opening, 3 rising with raised wings and heels lifted, 4 push-off and wings spread for downstroke, 5 feet clearly tucked as the wings pull down, 6 in stable flight posture, wings wide and legs tucked. Maintain body size and chest alignment consistently. Wide transparent gutters between sprites so every wing remains wholly within its own cell.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 90,
+          "top": 52,
+          "bounds": [
+            91,
+            81,
+            316,
+            398
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 74,
+          "top": 69,
+          "bounds": [
+            570,
+            95,
+            374,
+            381
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 63,
+          "top": 16,
+          "bounds": [
+            1057,
+            51,
+            419,
+            425
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 14,
+          "top": 17,
+          "bounds": [
+            16,
+            558,
+            477,
+            395
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 33,
+          "top": 10,
+          "bounds": [
+            535,
+            558,
+            435,
+            380
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 3,
+          "top": 2,
+          "bounds": [
+            999,
+            567,
+            525,
+            320
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.989083
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        9,
+        38,
+        86,
+        129
+      ],
+      "size": [
+        536,
+        458
+      ],
+      "result": "La llegada reutiliza los seis dibujos en orden inverso."
+    },
+    {
+      "id": "sw-mek-flight-turn-se",
+      "behavior": "flight_turn",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/mek-flight_turn.png",
+      "originalSha256": "738535ee8e34e05d40df66155782cfc139908d05f9e269d45b1155ee3061e492",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Game sprite sheet based on the exact project-owned identity shown in the reference image. Hand-painted inked fantasy 2.5D VTT art, fixed scale, markings, proportions, line weight, silhouette and outfit. Exactly six large, full-body sprites in a strict 3 columns × 2 rows even grid, reading order; generous transparent margins around all six figures and tail/wings; transparent alpha, no background, floor, shadow, objects outside the figure, labels or guide lines. Stockier build, broad ivory horns, blue muzzle, sleeveless rough beige tunic, bronze chest buckle on crossed leather straps, brown trousers, unwrapped lower legs. A single six-phase bank in flight from southeast to northeast. Every figure is airborne with tucked legs. 1 recognizable southeast front three-quarter flight, 2 the chest rotates toward screen-right side profile, 3 clear full side bank toward screen right, 4 the shoulder blades gradually become more visible, 5 near rear three-quarter, 6 northeast rear three-quarter. A subtle banking wing stroke and counter-balancing tail, no roll upside down, the body always points generally to screen right. Fixed camera, stable body scale and pelvis alignment.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 54,
+          "top": 7,
+          "bounds": [
+            47,
+            23,
+            391,
+            420
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 40,
+          "top": 7,
+          "bounds": [
+            520,
+            27,
+            385,
+            421
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 49,
+          "top": 7,
+          "bounds": [
+            1006,
+            27,
+            419,
+            428
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 41,
+          "top": 2,
+          "bounds": [
+            30,
+            537,
+            411,
+            431
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 22,
+          "top": 2,
+          "bounds": [
+            504,
+            538,
+            442,
+            430
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 2,
+          "top": 4,
+          "bounds": [
+            986,
+            540,
+            521,
+            428
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5349887
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        570,
+        443
+      ]
+    },
+    {
+      "id": "sw-minn-combat-idle-se",
+      "behavior": "combat_idle",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/minn-combat_idle.png",
+      "originalSha256": "993afcc5090308710b4a4875985ce80fb6a818dce99614747dec56adcec01c69",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Game sprite sheet based on the exact project-owned identity shown in the reference image. Hand-painted inked fantasy 2.5D VTT art, fixed scale, markings, proportions, line weight, silhouette and outfit. Exactly six large, full-body sprites in a strict 3 columns × 2 rows even grid, reading order; generous transparent margins around all six figures and tail/wings; transparent alpha, no background, floor, shadow, objects outside the figure, labels or guide lines. Slim build, blue muzzle and ivory horns, ivory scarf, rolled sleeves, asymmetric cream flap, tied tan sash, wrapped shins. Fixed southeast three-quarter view: face screen right and slightly toward camera, matching the original, with the original overhead camera pitch. Ready-to-fight posture, feet planted and weight slightly forward. Depict a subtle six-frame breathing readiness cycle with small shifts in brow, shoulders and tail, a small forward body lean and no step. Keep exact foot support and same design. No weapon in hand. The mouth line has a hard scowl, brow lowered and eyes narrowed in focus, one or two small teeth visible. The expression reads menacing and wary at small scale, without changing the anatomy.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 15,
+          "top": 7,
+          "bounds": [
+            171,
+            9,
+            223,
+            472
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 10,
+          "top": 7,
+          "bounds": [
+            631,
+            8,
+            229,
+            472
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 2,
+          "top": 2,
+          "bounds": [
+            1088,
+            3,
+            236,
+            477
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 7,
+          "top": 8,
+          "bounds": [
+            164,
+            522,
+            231,
+            471
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 12,
+          "top": 9,
+          "bounds": [
+            633,
+            523,
+            227,
+            470
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 16,
+          "top": 9,
+          "bounds": [
+            1103,
+            523,
+            222,
+            470
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9897331
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        294,
+        487
+      ]
+    },
+    {
+      "id": "sw-minn-takeoff-se",
+      "behavior": "takeoff",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/minn-takeoff.png",
+      "originalSha256": "67637c668c947d63e169179599e336f88ff4a3bd4e27ef6615cb5079ebffe3a9",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Game sprite sheet based on the exact project-owned identity shown in the reference image. Hand-painted inked fantasy 2.5D VTT art, fixed scale, markings, proportions, line weight, silhouette and outfit. Exactly six large, full-body sprites in a strict 3 columns × 2 rows even grid, reading order; generous transparent margins around all six figures and tail/wings; transparent alpha, no background, floor, shadow, objects outside the figure, labels or guide lines. Slim build, blue muzzle and ivory horns, ivory scarf, rolled sleeves, asymmetric cream flap, tied tan sash, wrapped shins. Fixed southeast three-quarter view: face screen right and slightly toward camera, matching the original, with the original overhead camera pitch. A single six-phase takeoff animation, with the head inclined in concentration, original identity kept. 1 bent knees with folded wings and both feet planted, 2 crouching lower and wings opening, 3 rising with raised wings and heels lifted, 4 push-off and wings spread for downstroke, 5 feet clearly tucked as the wings pull down, 6 in stable flight posture, wings wide and legs tucked. Maintain body size and chest alignment consistently. Wide transparent gutters between sprites so every wing remains wholly within its own cell.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 115,
+          "top": 62,
+          "bounds": [
+            97,
+            76,
+            249,
+            396
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 78,
+          "top": 88,
+          "bounds": [
+            577,
+            102,
+            350,
+            370
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 74,
+          "top": 40,
+          "bounds": [
+            1074,
+            63,
+            410,
+            409
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 4,
+          "top": 34,
+          "bounds": [
+            10,
+            568,
+            474,
+            387
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 22,
+          "top": 36,
+          "bounds": [
+            538,
+            566,
+            427,
+            343
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 2,
+          "top": 2,
+          "bounds": [
+            1026,
+            566,
+            503,
+            329
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9892704
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        9,
+        38,
+        86,
+        129
+      ],
+      "size": [
+        518,
+        466
+      ],
+      "result": "La llegada reutiliza los seis dibujos en orden inverso."
+    },
+    {
+      "id": "sw-minn-flight-turn-se",
+      "behavior": "flight_turn",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/minn-flight_turn.png",
+      "originalSha256": "33384f8221cb36dee247dc9dcc829eb3af3bfac511b8fa92c6f9add01994a401",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Game sprite sheet based on the exact project-owned identity shown in the reference image. Hand-painted inked fantasy 2.5D VTT art, fixed scale, markings, proportions, line weight, silhouette and outfit. Exactly six large, full-body sprites in a strict 3 columns × 2 rows even grid, reading order; generous transparent margins around all six figures and tail/wings; transparent alpha, no background, floor, shadow, objects outside the figure, labels or guide lines. Slim build, blue muzzle and ivory horns, ivory scarf, rolled sleeves, asymmetric cream flap, tied tan sash, wrapped shins. A single six-phase bank in flight from southeast to northeast. Every figure is airborne with tucked legs. 1 recognizable southeast front three-quarter flight, 2 the chest rotates toward screen-right side profile, 3 clear full side bank toward screen right, 4 the shoulder blades gradually become more visible, 5 near rear three-quarter, 6 northeast rear three-quarter. A subtle banking wing stroke and counter-balancing tail, no roll upside down, the body always points generally to screen right. Fixed camera, stable body scale and pelvis alignment.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 16,
+          "top": 5,
+          "bounds": [
+            28,
+            13,
+            431,
+            446
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 6,
+          "top": 15,
+          "bounds": [
+            516,
+            20,
+            417,
+            427
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 8,
+          "top": 25,
+          "bounds": [
+            1014,
+            27,
+            453,
+            416
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 18,
+          "top": 8,
+          "bounds": [
+            42,
+            526,
+            409,
+            418
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 2,
+          "top": 9,
+          "bounds": [
+            528,
+            529,
+            440,
+            419
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 2,
+          "top": 2,
+          "bounds": [
+            1038,
+            524,
+            484,
+            427
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5533769
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        514,
+        459
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-combat-idle-se",
+      "behavior": "combat_idle",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/winged-kobold-combat_idle.png",
+      "originalSha256": "c175e6bbb2531126d4f982e8e27fc3a7f803ccf741f9fbbd29922dee5f403549",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Game sprite sheet based on the exact project-owned identity shown in the reference image. Hand-painted inked fantasy 2.5D VTT art, fixed scale, markings, proportions, line weight, silhouette and outfit. Exactly six large, full-body sprites in a strict 3 columns × 2 rows even grid, reading order; generous transparent margins around all six figures and tail/wings; transparent alpha, no background, floor, shadow, objects outside the figure, labels or guide lines. Rust red scales, unpainted red snout, tan cowl, ragged tan tunic, wrapped wrists, bare scaled shins and two bat-like wings. Fixed southeast three-quarter view: face screen right and slightly toward camera, matching the original, with the original overhead camera pitch. Ready-to-fight posture, feet planted and weight slightly forward. Depict a subtle six-frame breathing readiness cycle with small shifts in brow, shoulders and tail, a small forward body lean and no step. Keep exact foot support and same design. No weapon in hand. The mouth line has a hard scowl, brow lowered and eyes narrowed in focus, one or two small teeth visible. The expression reads menacing and wary at small scale, without changing the anatomy.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 2,
+          "top": 2,
+          "bounds": [
+            131,
+            12,
+            265,
+            463
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 5,
+          "top": 2,
+          "bounds": [
+            614,
+            12,
+            267,
+            463
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 12,
+          "top": 2,
+          "bounds": [
+            1102,
+            12,
+            262,
+            463
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 6,
+          "top": 2,
+          "bounds": [
+            136,
+            525,
+            267,
+            463
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 3,
+          "top": 3,
+          "bounds": [
+            613,
+            525,
+            264,
+            462
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 3,
+          "top": 3,
+          "bounds": [
+            1093,
+            525,
+            264,
+            462
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9894292
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        328,
+        473
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-takeoff-se",
+      "behavior": "takeoff",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/winged-kobold-takeoff.png",
+      "originalSha256": "2dab16a25ff002226c95ac094763361bc39751e09ebaaaf8752e19ff77a03ba6",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Game sprite sheet based on the exact project-owned identity shown in the reference image. Hand-painted inked fantasy 2.5D VTT art, fixed scale, markings, proportions, line weight, silhouette and outfit. Exactly six large, full-body sprites in a strict 3 columns × 2 rows even grid, reading order; generous transparent margins around all six figures and tail/wings; transparent alpha, no background, floor, shadow, objects outside the figure, labels or guide lines. Rust red scales, unpainted red snout, tan cowl, ragged tan tunic, wrapped wrists, bare scaled shins and two bat-like wings. Fixed southeast three-quarter view: face screen right and slightly toward camera, matching the original, with the original overhead camera pitch. A single six-phase takeoff animation, with the head inclined in concentration, original identity kept. 1 bent knees with folded wings and both feet planted, 2 crouching lower and wings opening, 3 rising with raised wings and heels lifted, 4 push-off and wings spread for downstroke, 5 feet clearly tucked as the wings pull down, 6 in stable flight posture, wings wide and legs tucked. Maintain body size and chest alignment consistently. Wide transparent gutters between sprites so every wing remains wholly within its own cell.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 116,
+          "top": 85,
+          "bounds": [
+            114,
+            109,
+            288,
+            350
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 94,
+          "top": 99,
+          "bounds": [
+            560,
+            124,
+            360,
+            336
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 96,
+          "top": 17,
+          "bounds": [
+            1044,
+            51,
+            417,
+            409
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 33,
+          "top": 2,
+          "bounds": [
+            17,
+            575,
+            483,
+            395
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 68,
+          "top": 29,
+          "bounds": [
+            545,
+            573,
+            389,
+            363
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 2,
+          "top": 7,
+          "bounds": [
+            974,
+            568,
+            548,
+            299
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9887133
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        9,
+        38,
+        86,
+        129
+      ],
+      "size": [
+        578,
+        443
+      ],
+      "result": "La llegada reutiliza los seis dibujos en orden inverso."
+    },
+    {
+      "id": "sw-winged-kobold-flight-turn-se",
+      "behavior": "flight_turn",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/winged-kobold-flight_turn.png",
+      "originalSha256": "5a310b166ca0be5983ebf1d839e609ba801dc0e3b73d8fbcbedcbc008c6590a8",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Game sprite sheet based on the exact project-owned identity shown in the reference image. Hand-painted inked fantasy 2.5D VTT art, fixed scale, markings, proportions, line weight, silhouette and outfit. Exactly six large, full-body sprites in a strict 3 columns × 2 rows even grid, reading order; generous transparent margins around all six figures and tail/wings; transparent alpha, no background, floor, shadow, objects outside the figure, labels or guide lines. Rust red scales, unpainted red snout, tan cowl, ragged tan tunic, wrapped wrists, bare scaled shins and two bat-like wings. A single six-phase bank in flight from southeast to northeast. Every figure is airborne with tucked legs. 1 recognizable southeast front three-quarter flight, 2 the chest rotates toward screen-right side profile, 3 clear full side bank toward screen right, 4 the shoulder blades gradually become more visible, 5 near rear three-quarter, 6 northeast rear three-quarter. A subtle banking wing stroke and counter-balancing tail, no roll upside down, the body always points generally to screen right. Fixed camera, stable body scale and pelvis alignment.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 31,
+          "top": 14,
+          "bounds": [
+            19,
+            26,
+            426,
+            442
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 2,
+          "top": 16,
+          "bounds": [
+            488,
+            34,
+            444,
+            434
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 9,
+          "top": 21,
+          "bounds": [
+            1002,
+            44,
+            458,
+            426
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 33,
+          "top": 16,
+          "bounds": [
+            29,
+            548,
+            437,
+            424
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 14,
+          "top": 2,
+          "bounds": [
+            527,
+            537,
+            506,
+            434
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 33,
+          "top": 7,
+          "bounds": [
+            1051,
+            536,
+            467,
+            433
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5560345
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        540,
+        464
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-attack-dagger-se",
+      "behavior": "attack_dagger",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/winged-kobold-attack_dagger.png",
+      "originalSha256": "be11487b44b532d53113dc9768c88c692a65c68c60de4b56f4adf96f4335f32c",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Game sprite sheet based on the exact project-owned identity shown in the reference image. Hand-painted inked fantasy 2.5D VTT art, fixed scale, markings, proportions, line weight, silhouette and outfit. Exactly six large, full-body sprites in a strict 3 columns × 2 rows even grid, reading order; generous transparent margins around all six figures and tail/wings; transparent alpha, no background, floor, shadow, objects outside the figure, labels or guide lines. Rust red scales, unpainted red snout, tan cowl, ragged tan tunic, wrapped wrists, bare scaled shins and two bat-like wings. Fixed southeast three-quarter view: face screen right and slightly toward camera, matching the original, with the original overhead camera pitch. Six frames of a short fantasy dagger attack animation with folded wings. One ordinary small dagger consistently in the same hand, clear silhouettes: crouch, wind-up, advance, attack silhouette, follow-through, and back to guarded posture. Nothing is struck and there is no blood or magic. The mouth line has a hard scowl, brow lowered and eyes narrowed in focus, one or two small teeth visible. The expression reads menacing and wary at small scale, without changing the anatomy.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 129,
+          "top": 36,
+          "bounds": [
+            81,
+            54,
+            358,
+            441
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 142,
+          "top": 8,
+          "bounds": [
+            578,
+            25,
+            342,
+            469
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 130,
+          "top": 6,
+          "bounds": [
+            1063,
+            21,
+            372,
+            471
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 139,
+          "top": 2,
+          "bounds": [
+            55,
+            535,
+            473,
+            475
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 148,
+          "top": 17,
+          "bounds": [
+            559,
+            550,
+            376,
+            460
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 127,
+          "top": 5,
+          "bounds": [
+            1060,
+            538,
+            366,
+            472
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9896907
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        620,
+        485
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-drop-rock-se",
+      "behavior": "drop_rock",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/winged-kobold-drop_rock.png",
+      "originalSha256": "77d378c3c02cc723dd0e23669bed8ed00fc62b9fe0b4001cabaf56a2b651d39c",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Game sprite sheet based on the exact project-owned identity shown in the reference image. Hand-painted inked fantasy 2.5D VTT art, fixed scale, markings, proportions, line weight, silhouette and outfit. Exactly six large, full-body sprites in a strict 3 columns × 2 rows even grid, reading order; generous transparent margins around all six figures and tail/wings; transparent alpha, no background, floor, shadow, objects outside the figure, labels or guide lines. Rust red scales, unpainted red snout, tan cowl, ragged tan tunic, wrapped wrists, bare scaled shins and two bat-like wings. Fixed southeast three-quarter view: face screen right and slightly toward camera, matching the original, with the original overhead camera pitch. Six frames of the generic alado's fantasy airborne dropping-stone action, contained in the grid. It starts flying holding a hand-sized dull grey rock, glances down, releases it from its claw while flying, and recovers with an empty hand in continued flight. Only the single rock may appear separated below the releasing hand, within the full cell. No opponent, contact, blood, text or effects. The mouth line has a hard scowl, brow lowered and eyes narrowed in focus, one or two small teeth visible. The expression reads menacing and wary at small scale, without changing the anatomy.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 30,
+          "top": 2,
+          "bounds": [
+            72,
+            12,
+            431,
+            456
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 2,
+          "top": 4,
+          "bounds": [
+            534,
+            18,
+            427,
+            433
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 8,
+          "top": 9,
+          "bounds": [
+            1036,
+            16,
+            436,
+            405
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 6,
+          "top": 5,
+          "bounds": [
+            46,
+            529,
+            447,
+            459
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 6,
+          "top": 7,
+          "bounds": [
+            544,
+            532,
+            443,
+            429
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 15,
+          "top": 2,
+          "bounds": [
+            1054,
+            526,
+            428,
+            443
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5508475
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        492,
+        472
+      ]
+    },
+    {
+      "id": "sw-kobold-combat-idle-se",
+      "behavior": "combat_idle",
+      "character": "sw-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/kobold-combat_idle.png",
+      "originalSha256": "943bec61a02939598d5e8702a052829050f23b9c896b2b11959e93312d317542",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold.png",
+      "referenceSha256": "e2300e3a1689f02e3e5b37d1b5af2a1ce543ca755cf0f194775b34987cf2b81a",
+      "prompt": "Game sprite sheet based on the exact project-owned identity shown in the reference image. Hand-painted inked fantasy 2.5D VTT art, fixed scale, markings, proportions, line weight, silhouette and outfit. Exactly six large, full-body sprites in a strict 3 columns × 2 rows even grid, reading order; generous transparent margins around all six figures and tail/wings; transparent alpha, no background, floor, shadow, objects outside the figure, labels or guide lines. Wingless reptile with rusty red scales, hooked ivory horns, tan ragged cloak and shawl, wraps on wrists and shins, red sash and original dagger sheath at hip. Fixed southeast three-quarter view: face screen right and slightly toward camera, matching the original, with the original overhead camera pitch. Ready-to-fight posture, feet planted and weight slightly forward. Depict a subtle six-frame breathing readiness cycle with small shifts in brow, shoulders and tail, a small forward body lean and no step. Keep exact foot support and same design. No weapon in hand. The mouth line has a hard scowl, brow lowered and eyes narrowed in focus, one or two small teeth visible. The expression reads menacing and wary at small scale, without changing the anatomy.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 2,
+          "top": 6,
+          "bounds": [
+            148,
+            11,
+            275,
+            474
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 4,
+          "top": 5,
+          "bounds": [
+            598,
+            10,
+            274,
+            475
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 5,
+          "top": 2,
+          "bounds": [
+            1048,
+            7,
+            275,
+            478
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 5,
+          "top": 7,
+          "bounds": [
+            151,
+            524,
+            273,
+            473
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 5,
+          "top": 8,
+          "bounds": [
+            599,
+            525,
+            272,
+            472
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 3,
+          "top": 10,
+          "bounds": [
+            1045,
+            527,
+            275,
+            470
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9897541
+      ],
+      "referenceHeight": 474,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        330,
+        488
+      ]
+    }
+  ]
+}
