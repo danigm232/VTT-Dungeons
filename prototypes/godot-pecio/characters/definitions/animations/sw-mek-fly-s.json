@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-mek-fly-s",
+  "name": "Mek · vuelo S",
+  "campaign": "stormwreck-isle",
+  "character": "sw-mek",
+  "anatomy": "reptilian-winged-small",
+  "action": "fly",
+  "direction": "s",
+  "fps": 6.75,
+  "loop": true,
+  "referenceHeight": 467,
+  "pivot": [
+    0.5,
+    0.5676329
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-mek"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-fly-s/01.png",
+      "pivot": [
+        0.5,
+        0.5676329
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-fly-s/02.png",
+      "pivot": [
+        0.5,
+        0.5676329
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-fly-s/03.png",
+      "pivot": [
+        0.5,
+        0.5676329
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-fly-s/04.png",
+      "pivot": [
+        0.5,
+        0.5676329
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-fly-s/05.png",
+      "pivot": [
+        0.5,
+        0.5676329
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-fly-s/06.png",
+      "pivot": [
+        0.5,
+        0.5676329
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-fly-s.png",
+    "originalSha256": "016cf942590ff037800a4bf057925aa8e6cc6d1c9197ddf50791eb1fd793a267",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+    "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+    "method": "ImageGen reference and native crop registered without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/provenance.json"
+  }
+}

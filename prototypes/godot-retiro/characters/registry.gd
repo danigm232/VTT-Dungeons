@@ -194,7 +194,7 @@ static func _add_retreat_sprite_scope() -> void:
 	_data.animations.merge(scope.animations, true)
 	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
 static func _add_kobold_scopes(inspect: bool) -> void:
-	for scope_name in ["winged-kobolds", "kobold-combat-motion"]:
+	for scope_name in ["winged-kobolds", "kobold-combat-motion", "kobold-actions-v2"]:
 		var path := "res://characters/scopes/%s.json" % scope_name
 		var candidate := "res://characters/scopes/%s.candidate.json" % scope_name
 		if inspect and FileAccess.file_exists(candidate):

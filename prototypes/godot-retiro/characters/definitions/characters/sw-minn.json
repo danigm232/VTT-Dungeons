@@ -47,7 +47,9 @@
     "combat_idle",
     "takeoff",
     "land",
-    "flight_turn"
+    "flight_turn",
+    "attack_dagger",
+    "drop_rock"
   ],
   "frameOverrides": {},
   "states": [

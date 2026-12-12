@@ -168,3 +168,7 @@ Fuentes técnicas adicionales: [sincronización Colyseus](https://docs.colyseus.
 Inventario de reutilización: mapas y colocación mediante datos propios; movimiento/collision solver mínimo acotado; red Socket.IO; joystick NippleJS; cámara/personajes/animación/luz/partículas Three; audio Howler. Inventario D&D básico propio (lista de datos), reglas y niebla de guerra avanzada aplazadas. Niebla atmosférica visual no equivale a ocultación segura.
 
 Antes de instalar, Sol fijará versiones exactas compatibles y guardará lockfile y licencias. No interpretar fechas de actividad como prueba de compatibilidad. No queda justificado gastar otro bloque de Astra en comparar más motores.
+
+### Kobolds alados · 12/12/2026
+
+Se adaptaron las referencias propias y se reutilizaron el registro de rumbos, el catálogo modular y el Taller de Godot. Las 31 láminas de ImageGen se recortaron y registraron en el marco original de cada dibujo. [Procedencia](../campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/provenance.json).

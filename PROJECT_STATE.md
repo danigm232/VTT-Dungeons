@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## Kobolds alados · ataques y aterrizajes propios · 2026-12-12
+
+Mek y Minn tienen daga y caída de roca propias. Los tres alados añaden aterrizaje dibujado y vistas nuevas de marcha y vuelo. [Evidencia y cobertura](docs/evidence/STORMWRECK_KOBOLDS_ACTIONS_V2_20261212.md)
+
 ## Integración de sprites y guardia de los kobolds · 2026-12-12
 
 Candidata local con el repertorio direccional de Pecio, las 24 rutinas del Retiro y el primer repertorio de Mek, Minn y el kobold alado. La ampliación instala nuevas guardias y animaciones aéreas de los alados. Viajes 2D usa la expresión de combate en la emboscada. [Evidencia y alcance](docs/evidence/STORMWRECK_SPRITES_INTEGRACION_20261212.md)

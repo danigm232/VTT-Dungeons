@@ -19,7 +19,7 @@ static func inspect_candidate() -> void:
 	_add_kobold_scopes(true)
 	_profiles.clear()
 static func _add_kobold_scopes(inspect: bool) -> void:
-	for scope_name in ["winged-kobolds", "kobold-combat-motion"]:
+	for scope_name in ["winged-kobolds", "kobold-combat-motion", "kobold-actions-v2"]:
 		var path := "res://characters/scopes/%s.json" % scope_name
 		var candidate := "res://characters/scopes/%s.candidate.json" % scope_name
 		if inspect and FileAccess.file_exists(candidate):

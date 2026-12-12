@@ -38,6 +38,7 @@ static func apply(profile: Dictionary, winged: bool) -> void:
 	if departures.is_empty():
 		return
 	var arrivals: Dictionary = states.get("land", {})
+	_fill_movement_views(arrivals)
 	for direction in departures:
 		if not arrivals.has(direction):
 			arrivals[direction] = _reversed(departures[direction])
