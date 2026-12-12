@@ -1,0 +1,16 @@
+config_version=5
+
+[application]
+config/name="Dungeons Sprite Studio"
+run/main_scene="res://studio.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+window/size/viewport_width=1320
+window/size/viewport_height=850
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.055, 0.067, 0.078, 1)
