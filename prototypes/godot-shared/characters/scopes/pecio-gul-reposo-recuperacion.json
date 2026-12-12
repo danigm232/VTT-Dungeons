@@ -1,0 +1,1774 @@
+{
+  "version": 1,
+  "status": "reviewed-candidate",
+  "revision": "bf67675301af147dff5f6aaf749686bcb2119781244b7c8e1ed08bd7cd0e5625",
+  "characters": {
+    "sw-ghoul": {
+      "version": 1,
+      "kind": "character",
+      "id": "sw-ghoul",
+      "name": "Gul",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "dependencies": [],
+      "review": {
+        "technical": "alpha fringe cleaned; targeted native verification pending",
+        "visual": "internally reviewed: complete isolated phases, stable identity and anatomy; live-loop and user acceptance tracked separately",
+        "userAcceptance": "pending",
+        "evidence": [
+          "output/stormwreck-characters-20261117/imports/ghoul.json",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/ghoul-idle8-079f05fe45.png"
+        ]
+      },
+      "production": {
+        "stage": "generated-and-technically-extracted",
+        "brief": "Preserve the exact existing blue-grey emaciated ghoul, bald long pointed ears, open fanged mouth and long hanging pink tongue, elongated clawed hands, bone-white cloudy eyes, frayed beige wraps at forearms and calves, ragged loincloth, bare clawed feet. Same gaunt anatomy and painted texture, not a goblin or zombie sailor. Idle menacing slow chest movement and slight tongue/finger settling, no attack.",
+        "originalIdentity": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+        "method": "built-in ImageGen; preserve existing identity; no new equipment",
+        "promptFile": "output/stormwreck-characters-20261117/ghoul-gutters.prompt.txt",
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/ghoul-idle8-079f05fe45.png",
+        "originalSha256": "079f05fe4519e9cc324ea845794d932a7347df142c1a820d12ae3db22a9b49e4",
+        "importReport": "output/stormwreck-characters-20261117/imports/ghoul.json",
+        "alphaMatteReport": "output/stormwreck-characters-20261117/ghoul-alpha-matte.json",
+        "motionFinish": {
+          "brief": "Directional idle, independent running and stalking, rear low gestures and reuse of authored phases for transitions.",
+          "source": "stormwreck-isle motion contract"
+        }
+      },
+      "limitations": [
+        "Ground actions use southeast and northwest source views. The other camera octants reuse or reflect the nearest authored view.",
+        "Starting and stopping reuse idle and walking phases. Standing reverses the directional fall.",
+        "Clothing/equipment production deferred by user."
+      ],
+      "heightMeters": 1.75,
+      "heightBasis": "staging estimate for Medium ghoul; not a canonical individual height",
+      "aliases": [
+        "ghoul",
+        "ghoul_c8",
+        "c8-ghoul",
+        "gul",
+        "Gul"
+      ],
+      "source": {
+        "kind": "individual-frames",
+        "files": [
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-01.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-02.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-03.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-04.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-05.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-06.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-07.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-08.png"
+        ],
+        "fps": 2.5,
+        "animation": "idle",
+        "directions": [
+          "se"
+        ],
+        "minimumDistinctFrames": 8,
+        "preserveCanvas": true,
+        "referenceHeightPixels": 332,
+        "pivot": [
+          0.5,
+          0.9726027397260274
+        ],
+        "frames": [
+          "res://characters/imported/sw-ghoul/00-idle-01.png",
+          "res://characters/imported/sw-ghoul/01-idle-02.png",
+          "res://characters/imported/sw-ghoul/02-idle-03.png",
+          "res://characters/imported/sw-ghoul/03-idle-04.png",
+          "res://characters/imported/sw-ghoul/04-idle-05.png",
+          "res://characters/imported/sw-ghoul/05-idle-06.png",
+          "res://characters/imported/sw-ghoul/06-idle-07.png",
+          "res://characters/imported/sw-ghoul/07-idle-08.png"
+        ]
+      },
+      "embeddedSlots": [
+        "clothing"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "combat_idle",
+        "turn",
+        "start",
+        "stop",
+        "walk",
+        "run",
+        "stealth",
+        "crawl",
+        "claw",
+        "bite",
+        "hit",
+        "fall",
+        "prone",
+        "stand",
+        "defeated"
+      ],
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "frameOverrides": {},
+      "visualStyle": "preserve existing painted ghoul identity",
+      "orientation": "Eight idle phases in one authored base view (se); no other views or locomotion claimed",
+      "scale": "fixed anatomy; common registration",
+      "pivot": "ground support",
+      "mechanicalReference": {
+        "pdf": "OneDrive_1_12-9-2026/Aventura Los Dragones de la Isla de las Tempestades.pdf",
+        "pages": [
+          42
+        ]
+      }
+    }
+  },
+  "variants": {},
+  "equipment": {},
+  "animations": {
+    "sw-ghoul-idle-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-ghoul-idle-se",
+      "character": "sw-ghoul",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "idle",
+      "direction": "se",
+      "fps": 4,
+      "loop": true,
+      "referenceHeight": 479,
+      "pivot": [
+        0.5,
+        0.9900596421471173
+      ],
+      "minimumDistinctFrames": 8,
+      "dependencies": [
+        "sw-ghoul"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/01.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/02.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/03.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/04.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/05.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/06.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/07.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/08.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        }
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul.png",
+        "referenceSha256": "0e64ef1b739a6db69e09e18bf9ee6979831eeebf24d8e04cb86c4e7d1da42e9d",
+        "original": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/originals/ghoul-idle.png",
+        "originalSha256": "b5417f90ba7dde86658becd64897f775e3bca28c1e9cfeec20249a53a1fcb47b",
+        "method": "ImageGen reference, native crop without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-ghoul-idle-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-idle-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-idle-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-idle-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-idle-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-idle-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-idle-se/06-07.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-idle-se/07-08.png",
+          "pivot": [
+            0.5,
+            0.9900596421471173
+          ]
+        }
+      ]
+    },
+    "sw-ghoul-stand-n": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-ghoul-stand-n",
+      "character": "sw-ghoul",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "stand",
+      "direction": "n",
+      "fps": 9,
+      "loop": false,
+      "referenceHeight": 448,
+      "pivot": [
+        0.5,
+        0.9890829694323144
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-ghoul"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-n/01.png",
+          "pivot": [
+            0.5,
+            0.9890829694323144
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-n/02.png",
+          "pivot": [
+            0.5,
+            0.9890829694323144
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-n/03.png",
+          "pivot": [
+            0.5,
+            0.9890829694323144
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-n/04.png",
+          "pivot": [
+            0.5,
+            0.9890829694323144
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-n/05.png",
+          "pivot": [
+            0.5,
+            0.9890829694323144
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-n/06.png",
+          "pivot": [
+            0.5,
+            0.9890829694323144
+          ]
+        }
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-fall-n-2569f7be2aad.png",
+        "referenceSha256": "2569f7be2aad2fda928155728fa80d8d1a805a28d67ab099b0dc270e34a22c99",
+        "original": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/originals/ghoul-stand.png",
+        "originalSha256": "735e1a63e1bccfced5deb20a3876944c090346c1ba483e320ad96724e54d9251",
+        "method": "ImageGen reference, native crop without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-ghoul-stand-n/00-01.png",
+          "pivot": [
+            0.5,
+            0.9890829694323144
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-stand-n/01-02.png",
+          "pivot": [
+            0.5,
+            0.9890829694323144
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-stand-n/02-03.png",
+          "pivot": [
+            0.5,
+            0.9890829694323144
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-stand-n/03-04.png",
+          "pivot": [
+            0.5,
+            0.9890829694323144
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-stand-n/04-05.png",
+          "pivot": [
+            0.5,
+            0.9890829694323144
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-stand-n/05-06.png",
+          "pivot": [
+            0.5,
+            0.9890829694323144
+          ]
+        }
+      ]
+    }
+  },
+  "overlays": {},
+  "bindings": {},
+  "anatomies": {
+    "cephalopod": {
+      "version": 1,
+      "id": "cephalopod",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.23
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "mantle": [
+          0.5,
+          0.28
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "arm_1": [
+          0.12,
+          0.64
+        ],
+        "arm_2": [
+          0.2,
+          0.82
+        ],
+        "arm_3": [
+          0.35,
+          0.94
+        ],
+        "arm_4": [
+          0.48,
+          0.98
+        ],
+        "arm_5": [
+          0.62,
+          0.94
+        ],
+        "arm_6": [
+          0.77,
+          0.82
+        ],
+        "arm_7": [
+          0.88,
+          0.64
+        ],
+        "arm_8": [
+          0.82,
+          0.44
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "mantle",
+        "root",
+        "arm_1",
+        "arm_2",
+        "arm_3",
+        "arm_4",
+        "arm_5",
+        "arm_6",
+        "arm_7",
+        "arm_8"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "dragon-quadruped": {
+      "version": 1,
+      "id": "dragon-quadruped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.35,
+          0.35
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ],
+        "jaw": [
+          0.22,
+          0.35
+        ],
+        "wing_left": [
+          0.22,
+          0.2
+        ],
+        "wing_right": [
+          0.78,
+          0.2
+        ],
+        "tail_root": [
+          0.72,
+          0.55
+        ],
+        "tail_tip": [
+          0.96,
+          0.84
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "fungal-biped": {
+      "version": 1,
+      "id": "fungal-biped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "crown": [
+          0.5,
+          0.15
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "humanoid-dwarf": {
+      "id": "humanoid-dwarf",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-small": {
+      "id": "humanoid-small",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-tall": {
+      "id": "humanoid-tall",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "limbless-winged": {
+      "version": 1,
+      "id": "limbless-winged",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "wing_left": [
+          0.13,
+          0.29
+        ],
+        "wing_right": [
+          0.86,
+          0.29
+        ],
+        "tail_root": [
+          0.63,
+          0.66
+        ],
+        "tail_tip": [
+          0.83,
+          0.88
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "plant": {
+      "id": "plant",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "crown": [
+          0.5,
+          0.18
+        ],
+        "stem": [
+          0.5,
+          0.5
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "branch_left": [
+          0.2,
+          0.45
+        ],
+        "branch_right": [
+          0.8,
+          0.45
+        ]
+      },
+      "requiredAnchors": [
+        "crown",
+        "stem",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "quadruped": {
+      "id": "quadruped",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.7,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [
+        "back",
+        "waist"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "reptilian-small": {
+      "version": 1,
+      "id": "reptilian-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "reptilian-winged-small": {
+      "version": 1,
+      "id": "reptilian-winged-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ],
+        "wing_left": [
+          0.16,
+          0.35
+        ],
+        "wing_right": [
+          0.84,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "serpentine": {
+      "version": 1,
+      "id": "serpentine",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.18
+        ],
+        "neck": [
+          0.45,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.56
+        ],
+        "tail_root": [
+          0.61,
+          0.7
+        ],
+        "tail_tip": [
+          0.86,
+          0.9
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "neck",
+        "torso",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged-insect": {
+      "version": 1,
+      "id": "winged-insect",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.26
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "proboscis": [
+          0.5,
+          0.76
+        ],
+        "wing_left": [
+          0.15,
+          0.34
+        ],
+        "wing_right": [
+          0.85,
+          0.34
+        ],
+        "leg_1": [
+          0.28,
+          0.6
+        ],
+        "leg_2": [
+          0.3,
+          0.73
+        ],
+        "leg_3": [
+          0.36,
+          0.87
+        ],
+        "leg_4": [
+          0.72,
+          0.6
+        ],
+        "leg_5": [
+          0.7,
+          0.73
+        ],
+        "leg_6": [
+          0.64,
+          0.87
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "proboscis",
+        "wing_left",
+        "wing_right",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4",
+        "leg_5",
+        "leg_6",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged": {
+      "id": "winged",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "wing_left": [
+          0.15,
+          0.35
+        ],
+        "wing_right": [
+          0.85,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    }
+  },
+  "provenance": [
+    {
+      "id": "sw-ghoul-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-idle-se/00-01.png",
+      "sha256": "a5afdeee367851dd152b5b1549a5e81364a38f57f2760790a2e3ea04d1024867",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-idle-se/01-02.png",
+      "sha256": "441ea645c7b2b25a2bc08132ce1e70254599674faf27ae13061a4d0a0c8bd3eb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-idle-se/02-03.png",
+      "sha256": "6498fe2582694a2b7a0dd243c314424b5afc4a6663400322eddb933ef42071a8",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-idle-se/03-04.png",
+      "sha256": "c4e1b618c7e652c5c218db1ef76a636a060d22c48c28b1c8bc48dfb520edcc72",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-idle-se/04-05.png",
+      "sha256": "7e6ea26d060151f3ac3a0e296c38e12b85a4fbbdad20b03e9e62a9fa6f8129fe",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-idle-se/05-06.png",
+      "sha256": "667e91c0272adb6e2d4a5904cd8405121fb8b5a2777e8e8f66a48e7a446851de",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-idle-se/06-07.png",
+      "sha256": "6dbef8f001dcc1c0367d9bab4e38b82c274623f9e3779a57ee76f95d65e22942",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-idle-se/07-08.png",
+      "sha256": "b527173fbb0d632fc1a22e9d566386f41cb9e1e091ef5f21ae5d2b1c0430c940",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-idle-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-ghoul-idle-se.json",
+      "sha256": "72691f1e20ff82ac5afd83d290abef1273d4e0cc5b80df792991cbf543ab42e6"
+    },
+    {
+      "id": "sw-ghoul-stand-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-n/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-stand-n/00-01.png",
+      "sha256": "72cbafe549ea6ca909221fc9bbdd05dad4ca15c230ebe3458da8db68fc228081",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-stand-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-n/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-stand-n/01-02.png",
+      "sha256": "6451c8bb422c368d3e7665134bab37b0c90d03253da0c8da4d476251032eba88",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-stand-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-n/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-stand-n/02-03.png",
+      "sha256": "ae3574084e4b148cf46cc67ac34c1d1557d9c05fdc02cbeabbc74d09b1270ff9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-stand-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-n/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-stand-n/03-04.png",
+      "sha256": "3ce60e610e4bd4c6df26c44f908a7bd7453989a68358637e492f63167ec40364",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-stand-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-n/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-stand-n/04-05.png",
+      "sha256": "6a9a9ddd3c03169b25f5d85d132edfee8ab08e0968ec3ca8c80753356bf837c2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-stand-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-n/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-stand-n/05-06.png",
+      "sha256": "857cd44bb2838f1ba1c35ec9c52733eb5699b9493198d7d7e3793c1b7e6592b4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-stand-n",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-ghoul-stand-n.json",
+      "sha256": "66ebeae528257eb647f48db3e68a1bcc6d944e7f81bf7dfbdea8d41cc73a5a42"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/00-idle-01.png",
+      "sha256": "7b7b1a7a5d64b813c5035c46547a6441e8c5253c275c59b2a5c9a52f2490c3a1",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/01-idle-02.png",
+      "sha256": "037fe2b4b8f4664fe58e7e9e624f5142ef4f73d519e94f5f5dae3a1066ee8821",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/02-idle-03.png",
+      "sha256": "03a508e05f8a6a300f35eabf8778b129b5b4ee8311adfae5ac94d18740b8794e",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/03-idle-04.png",
+      "sha256": "f9ca1c0a3d84d9350e92426218de5f46c15373855e87fb7db7de0f3a65bfb67c",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/04-idle-05.png",
+      "sha256": "857123e61e110a91ce4a8ff47cfa1fb6ae48e25362a0fcfc3af014e15b33919c",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/05-idle-06.png",
+      "sha256": "33a0330ca1600f8853071ed7a6cae5d25ad4205573400ebc821f7f1621d3bbe3",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/06-idle-07.png",
+      "sha256": "0c69fa1b25530c8ce923e38574f99819e65b11e91351a495c68e53fbf6068f6d",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/07-idle-08.png",
+      "sha256": "49f5ea9dce358dff6d7fbe77de0c571b18e966a68f0b381c6cca160a2c0a6995",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/sw-ghoul.json",
+      "sha256": "1eac1f0868f0ebca4215ba380f3576827b156ccd7ff6439e03cc6e0477e30608"
+    }
+  ],
+  "review": {
+    "revision": "bf67675301af147dff5f6aaf749686bcb2119781244b7c8e1ed08bd7cd0e5625",
+    "visual": "reviewed",
+    "scope": "pecio-gul-reposo-recuperacion",
+    "technical": "passed",
+    "evidence": [
+      "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/provenance.json"
+    ],
+    "nativeReport": "output/runara-gul/pecio-gul-reposo-recuperacion.json"
+  },
+  "scope": {
+    "name": "pecio-gul-reposo-recuperacion",
+    "ids": [
+      "sw-ghoul",
+      "sw-ghoul-stand-n",
+      "sw-ghoul-idle-se"
+    ]
+  }
+}

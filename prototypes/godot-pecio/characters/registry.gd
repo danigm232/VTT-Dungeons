@@ -20,6 +20,7 @@ static func data() -> Dictionary:
 		_add_scoped_candidate("pecio-monstruos-repertorio", "pecio_monster_repertoire_revision", true)
 		_add_scoped_candidate("stormwreck-aquatic", "aquatic_revision")
 		_add_scoped_candidate("rowboat-sprites", "rowing_revision")
+		_add_scoped_candidate("pecio-gul-reposo-recuperacion", "ghoul_recovery_revision", true)
 		_add_kobold_scopes(false)
 	return _data
 static func inspect_candidate() -> void:
@@ -29,6 +30,8 @@ static func inspect_candidate() -> void:
 	_add_scoped_candidate("pecio-monstruos-repertorio", "pecio_monster_repertoire_revision")
 	_add_scoped_candidate("stormwreck-aquatic", "aquatic_revision")
 	_add_scoped_candidate("rowboat-sprites", "rowing_revision")
+	var ghoul_candidate := "res://characters/scopes/pecio-gul-reposo-recuperacion.candidate.json"
+	_add_scoped_candidate("pecio-gul-reposo-recuperacion", "ghoul_recovery_revision", not FileAccess.file_exists(ghoul_candidate))
 	_add_kobold_scopes(true)
 	_profiles.clear()
 	_water_clips.clear()
@@ -137,7 +140,8 @@ static func _configure_ghoul(profile: Dictionary) -> void:
 	var states: Dictionary = profile.dir_states
 	if not states.has("idle"):
 		states["idle"] = {}
-	states.idle["se"] = profile.dir_idle.se
+	if not states.idle.has("se"):
+		states.idle["se"] = profile.dir_idle.se
 	# Fill uncovered octants from the established three-quarter views.
 	for action in ["idle", "walk", "run", "stealth", "turn", "claw", "bite", "crawl", "fall", "hit"]:
 		var clips: Dictionary = states.get(action, {})
@@ -198,6 +202,7 @@ static func _configure_ghoul(profile: Dictionary) -> void:
 		for action in ["prone", "defeated", "condition_derribada", "condition_inconsciente"]:
 			states[action] = prone
 			profile.clips[action] = prone.se
+		stand.merge(states.get("stand", {}), true)
 		states["stand"] = stand
 		profile.clips["stand"] = stand.se
 

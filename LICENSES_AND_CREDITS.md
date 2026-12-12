@@ -166,3 +166,7 @@ Las 31 láminas se generaron con ImageGen integrada a partir de los diseños exi
 ### Kobolds alados de espaldas · 12/12/2026
 
 Seis láminas nuevas ilustradas con ImageGen integrada sobre los diseños existentes. Se conservaron los originales y sus hashes. [Procedencia](campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/provenance.json).
+
+### Runara humana y gul · 12/12/2026
+
+Tres láminas derivadas con ImageGen integrada a partir de los diseños existentes de Runara y el gul. [Procedencia por personaje](docs/evidence/STORMWRECK_RUNARA_GUL_20261212.md).

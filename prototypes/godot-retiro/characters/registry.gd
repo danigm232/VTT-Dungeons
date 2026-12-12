@@ -177,6 +177,13 @@ static func _add_retreat_diagonal_walk_scope() -> void:
 	_data.animations.merge(scope.animations, true)
 	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
 static func _add_retreat_routine_scope(prefer_reviewed := true) -> void:
+	var meditation := "res://characters/scopes/runara-meditacion-dorsal"
+	var meditation_candidate := meditation + ".candidate.json"
+	var meditation_path := meditation_candidate if not prefer_reviewed and FileAccess.file_exists(meditation_candidate) else meditation + ".json"
+	if FileAccess.file_exists(meditation_path):
+		var extra: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(meditation_path))
+		_data.animations.merge(extra.animations, true)
+		_data.revision = (str(_data.revision) + ":" + str(extra.revision)).sha256_text()
 	const SCOPE := "res://characters/scopes/retreat-routine-views"
 	var path := SCOPE + ".json" if prefer_reviewed else SCOPE + ".candidate.json"
 	if not FileAccess.file_exists(path):

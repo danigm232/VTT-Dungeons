@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "scope": "pecio-gul-reposo-recuperacion",
+  "criteria": [
+    "VA-03",
+    "VA-07",
+    "VA-10",
+    "VA-14",
+    "REF-01"
+  ],
+  "records": [
+    {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-ghoul-stand-n",
+      "character": "sw-ghoul",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "stand",
+      "direction": "n",
+      "fps": 9,
+      "loop": false,
+      "referenceHeight": 448,
+      "pivot": [
+        0.5,
+        0.9890829694323144
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-ghoul"
+      ],
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 61,
+          "top": 245,
+          "bounds": [
+            44,
+            233,
+            422,
+            205
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 27,
+          "top": 178,
+          "bounds": [
+            556,
+            167,
+            425,
+            272
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 2,
+          "top": 139,
+          "bounds": [
+            1108,
+            125,
+            389,
+            311
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 15,
+          "top": 78,
+          "bounds": [
+            104,
+            592,
+            346,
+            372
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 59,
+          "top": 80,
+          "bounds": [
+            585,
+            579,
+            364,
+            370
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 99,
+          "top": 2,
+          "bounds": [
+            1137,
+            518,
+            301,
+            448
+          ]
+        }
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-fall-n-2569f7be2aad.png",
+        "referenceSha256": "2569f7be2aad2fda928155728fa80d8d1a805a28d67ab099b0dc270e34a22c99",
+        "original": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/originals/ghoul-stand.png",
+        "originalSha256": "735e1a63e1bccfced5deb20a3876944c090346c1ba483e320ad96724e54d9251",
+        "method": "ImageGen reference, native crop without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/provenance.json"
+      },
+      "prompt": "Six phases of a prone fantasy ghoul getting to its feet, viewed strictly NORTH from behind, back of head and back of outfit visible in every frame, no face. Match the exact grey-blue ghoul, bald head, ragged tan cloth, wrapped wrists and left shin. Source 2 establishes the rear character from its earlier fall, including the low starting silhouette. New independent motion uses an asymmetric push up. Phase 1 low on ground, 2 braces one hand and raises shoulder, 3 tucks one knee under body, 4 kneels on one knee with other foot planted, 5 pushes up into crouch, 6 upright hunched idle. Color and same body size across frames. No gore. 1536 by 1024, six separate sprites in exactly three equal columns and two equal rows, generous transparent margins in each square. No labels, grid, props, panels, ground shadow, white sticker rims or colored backdrop. Preserve painterly game style and genuine transparency. Match the references."
+    },
+    {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-ghoul-idle-se",
+      "character": "sw-ghoul",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "idle",
+      "direction": "se",
+      "fps": 4,
+      "loop": true,
+      "referenceHeight": 479,
+      "pivot": [
+        0.5,
+        0.9900596421471173
+      ],
+      "minimumDistinctFrames": 8,
+      "dependencies": [
+        "sw-ghoul"
+      ],
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 11,
+          "top": 12,
+          "bounds": [
+            44,
+            15,
+            315,
+            483
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 10,
+          "top": 9,
+          "bounds": [
+            404,
+            13,
+            314,
+            486
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 6,
+          "top": 4,
+          "bounds": [
+            784,
+            9,
+            325,
+            491
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 7,
+          "top": 2,
+          "bounds": [
+            1170,
+            6,
+            322,
+            493
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 10,
+          "top": 3,
+          "bounds": [
+            43,
+            518,
+            323,
+            492
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 9,
+          "top": 10,
+          "bounds": [
+            403,
+            525,
+            320,
+            485
+          ]
+        },
+        {
+          "file": "07.png",
+          "left": 8,
+          "top": 15,
+          "bounds": [
+            782,
+            530,
+            320,
+            480
+          ]
+        },
+        {
+          "file": "08.png",
+          "left": 2,
+          "top": 16,
+          "bounds": [
+            1163,
+            532,
+            321,
+            479
+          ]
+        }
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha"
+      },
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul.png",
+        "referenceSha256": "0e64ef1b739a6db69e09e18bf9ee6979831eeebf24d8e04cb86c4e7d1da42e9d",
+        "original": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/originals/ghoul-idle.png",
+        "originalSha256": "b5417f90ba7dde86658becd64897f775e3bca28c1e9cfeec20249a53a1fcb47b",
+        "method": "ImageGen reference, native crop without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/provenance.json"
+      },
+      "prompt": "Re-render the exact eight front-right ghoul breathing sprite poses of reference 1 in a 4 columns by 2 rows sheet. Use the TRUE transparent isolated cutout quality of reference 2 as the only background treatment. Reference 1 is only for poses and identity, disregard all white areas, shadows and gradients. Keep the same eight complete bodies distinctly spaced in their grid cells. Pixel-transparent empty negative spaces around all hands, arms, legs, claws and fabric. No cast shadows, glow, white outlines, background or checkerboard drawn into the image. Keep consistent height and grounded foot registration. 1536 by 1024. Precisely retain grey-blue gaunt ghoul, tan wraps, bald ears and long tongue."
+    }
+  ]
+}

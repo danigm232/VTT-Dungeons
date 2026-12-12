@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## Runara humana y gul · vistas nuevas · 2026-12-12
+
+Runara añade tres vistas de meditación en Retiro. El gul añade reposo SE e incorporación N en Pecio. [Evidencia](docs/evidence/STORMWRECK_RUNARA_GUL_20261212.md)
+
 ## Kobolds alados · despegue y aterrizaje de espaldas · 2026-12-12
 
 Mek, Minn y el alado genérico tienen 36 dibujos nuevos en seis secuencias norte. [Evidencia](docs/evidence/STORMWRECK_KOBOLDS_REAR_TRANSITIONS_20261212.md)

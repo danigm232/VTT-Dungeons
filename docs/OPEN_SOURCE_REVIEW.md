@@ -176,3 +176,7 @@ Se adaptaron las referencias propias y se reutilizaron el registro de rumbos, el
 ### Despegue y aterrizaje de los alados de espaldas · 12/12/2026
 
 Se reutilizaron el registro de rumbos y las variantes de marcha y vuelo de espaldas. ImageGen integrada produjo los seis ciclos. [Procedencia](../campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/provenance.json).
+
+### Runara humana y gul del Pecio · 12/12/2026
+
+Reutiliza los diseños propios, el registro de rumbos y el adaptador de recuperación. [Fuentes y derivados](evidence/STORMWRECK_RUNARA_GUL_20261212.md).
