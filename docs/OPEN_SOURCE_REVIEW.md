@@ -180,3 +180,7 @@ Se reutilizaron el registro de rumbos y las variantes de marcha y vuelo de espal
 ### Runara humana y gul del Pecio · 12/12/2026
 
 Reutiliza los diseños propios, el registro de rumbos y el adaptador de recuperación. [Fuentes y derivados](evidence/STORMWRECK_RUNARA_GUL_20261212.md).
+
+### Incorporación del gul · ocho rumbos · 12/12/2026
+
+Se reutilizaron el registro de rumbos y el adaptador de recuperación. Los recortes de las siete láminas se conservaron a escala nativa. [Evidencia y fuentes](evidence/STORMWRECK_GUL_INCORPORACION_20261212.md).

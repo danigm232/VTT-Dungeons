@@ -170,3 +170,7 @@ Seis láminas nuevas ilustradas con ImageGen integrada sobre los diseños existe
 ### Runara humana y gul · 12/12/2026
 
 Tres láminas derivadas con ImageGen integrada a partir de los diseños existentes de Runara y el gul. [Procedencia por personaje](docs/evidence/STORMWRECK_RUNARA_GUL_20261212.md).
+
+### Incorporación del gul · 12/12/2026
+
+Siete láminas de ImageGen integrada, derivadas de la caída en cada rumbo y de la incorporación N del mismo personaje. [Procedencia](campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/provenance.json).

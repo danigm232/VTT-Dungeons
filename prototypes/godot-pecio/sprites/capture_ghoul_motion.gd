@@ -37,7 +37,11 @@ func _run() -> void:
 		return
 	for direction in Facing.DIRECTIONS:
 		for state in ["idle", "combat_idle", "walk", "run", "stealth", "turn", "start", "stop", "claw", "bite", "hit", "crawl", "fall", "stand"]:
-			check(_distinct(actor._pick_clip_from_profile(state, direction)) == 8, "%s %s has eight decoded poses" % [state, direction])
+			var clip: Dictionary = actor._pick_clip_from_profile(state, direction)
+			var phases := 6 if state == "stand" else 8
+			check(_distinct(clip) == phases, "%s %s has %s decoded poses" % [state, direction, phases])
+			if state == "stand":
+				check(clip.get("modular_definition", "") == "sw-ghoul-stand-" + direction, "recovery uses artwork for " + direction)
 		check(_distinct(actor._pick_clip_from_profile("defeated", direction)) == 1, "held fallen pose " + direction)
 		check(_distinct(actor._pick_clip_from_profile("condition_paralizada", direction)) == 1, "held immobilized pose " + direction)
 	for direction in ["se", "nw"]:

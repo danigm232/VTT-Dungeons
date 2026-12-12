@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## Gul · incorporación en ocho rumbos · 2026-12-12
+
+El gul de C8 dispone de siete secuencias de incorporación nuevas. [Evidencia](docs/evidence/STORMWRECK_GUL_INCORPORACION_20261212.md)
+
 ## Runara humana y gul · vistas nuevas · 2026-12-12
 
 Runara añade tres vistas de meditación en Retiro. El gul añade reposo SE e incorporación N en Pecio. [Evidencia](docs/evidence/STORMWRECK_RUNARA_GUL_20261212.md)
