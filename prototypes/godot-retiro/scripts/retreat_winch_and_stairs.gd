@@ -1437,45 +1437,32 @@ static func build_all_precipice_perimeter_ropes(builder: Node3D, stairs_parent: 
 	]
 	_build_perimeter_rope_run(ropes_root, "A1LandingNWPrecipiceRail", a1_z2_nw, mat_wood_dark, mat_iron, mat_rope, 0.080, 1.04, 0.58, 0.07, false)
 
-	# 3. Paseo Superior extremos oeste y este sin barandilla hasta escaleras A5 / A2
+	# 3. Paseo Superior extremos oeste y este estrictamente en bordes abiertos (sin duplicar la valla existente ni cruzar el paso a A2)
 	var upper_west_rim: Array[Vector3] = [
 		Vector3(73.60, 18.00, 69.00),
 		Vector3(73.60, 18.00, 72.55),
 		Vector3(77.45, 18.00, 72.55),
 	]
 	var upper_east_rim: Array[Vector3] = [
-		Vector3(134.80, 18.00, 72.55),
-		Vector3(139.90, 18.00, 72.55),
-		Vector3(145.15, 18.00, 72.55),
-		Vector3(145.15, 18.00, 69.52),
+		Vector3(139.85, 18.00, 72.55),
+		Vector3(144.95, 18.00, 72.55),
 	]
 	_build_perimeter_rope_run(ropes_root, "UpperWestPrecipiceRail", upper_west_rim, mat_wood_dark, mat_iron, mat_rope, 0.078, 1.02, 0.56, 0.07, false)
-	_build_perimeter_rope_run(ropes_root, "UpperEastPrecipiceRail", upper_east_rim, mat_wood_dark, mat_iron, mat_rope, 0.078, 1.02, 0.56, 0.07, true)
+	_build_perimeter_rope_run(ropes_root, "UpperEastPrecipiceRail", upper_east_rim, mat_wood_dark, mat_iron, mat_rope, 0.078, 1.02, 0.56, 0.06, false)
 
-	# 4. A2 bordes abiertos de porche norte y sureste junto al precipicio marino
+	# 4. A2 bordes abiertos de porche norte y sureste junto al precipicio marino (alineados al borde real sin invadir puerta)
 	var a2_nw_rim: Array[Vector3] = [
-		Vector3(153.55, 15.00, 65.58),
-		Vector3(154.05, 15.00, 62.85),
-		Vector3(156.05, 15.00, 62.85),
+		Vector3(153.25, 15.00, 65.45),
+		Vector3(153.85, 15.00, 62.95),
+		Vector3(155.85, 15.00, 62.95),
 	]
 	var a2_se_rim: Array[Vector3] = [
 		Vector3(156.10, 15.00, 70.65),
 		Vector3(156.45, 15.00, 72.10),
 	]
-	_build_perimeter_rope_run(ropes_root, "A2PorchNWPrecipiceRail", a2_nw_rim, mat_wood_dark, mat_iron, mat_rope, 0.078, 1.02, 0.56, 0.06, false)
-	_build_perimeter_rope_run(ropes_root, "A2PorchSEPrecipiceRail", a2_se_rim, mat_wood_dark, mat_iron, mat_rope, 0.078, 1.02, 0.56, 0.05, false)
-
-	# 5. Descansillo giro Observatorio y curva A5 Montaña
-	var obs_turn_rail_n: Array[Vector3] = [
-		Vector3(138.90, 23.02, 42.65),
-		Vector3(144.20, 23.05, 42.65),
-	]
-	var a5_corner_rail: Array[Vector3] = [
-		Vector3(53.40, 34.72, 46.80),
-		Vector3(50.80, 34.72, 42.80),
-	]
-	_build_perimeter_rope_run(ropes_root, "ObsTurnNorthRail", obs_turn_rail_n, mat_wood_dark, mat_iron, mat_rope, 0.072, 0.94, 0.50, 0.06, false)
-	_build_perimeter_rope_run(ropes_root, "A5MountCornerOuterRail", a5_corner_rail, mat_wood_dark, mat_iron, mat_rope, 0.072, 0.94, 0.50, 0.06, false)
+	_build_perimeter_rope_run(ropes_root, "A2PorchNWPrecipiceRail", a2_nw_rim, mat_wood_dark, mat_iron, mat_rope, 0.076, 1.00, 0.54, 0.055, false)
+	_build_perimeter_rope_run(ropes_root, "A2PorchSEPrecipiceRail", a2_se_rim, mat_wood_dark, mat_iron, mat_rope, 0.076, 1.00, 0.54, 0.05, false)
+	# Nota Fase 2: eliminadas ObsTurnNorthRail y A5MountCornerOuterRail porque duplicaban las barandillas propias de RusticStair_ObsTurn y A5North/A5RidgeW.
 
 static func _build_perimeter_rope_run(
 	parent: Node3D,
@@ -1750,21 +1737,45 @@ static func build_upgraded_rustic_stone_flight(
 	_emit_box_mm(fl, "MM_StepsB", xfs_tb, mat_tread_b, true)
 
 	# Barandillas de postes de roble y doble cuerda en catenaria en los bordes exteriores de los tramos de montaña
+	# Fase 2: respetar siempre las embocaduras de giro (ObsTurn lado norte abierto hacia ObsNorth y oeste hacia ObsBase; A5 cruces despejados)
 	if mat_wood_dark != null and mat_iron != null and flat_len >= 3.2:
 		var post_count := clampi(int(round(flat_len / 3.8)), 2, 10)
 		var rail_off := width * 0.5 + 0.18
 		for s_side in [-1.0, 1.0]:
 			var sgn := float(s_side)
+			# En RusticStair_ObsTurn (a=(140.25,44.2) -> b=(145.5,44.2)), dir_xz=(+1,0), side_dir=(0,0,-1) => sgn>0 es Norte (donde arranca ObsNorth) y sgn<0 es Sur (precipicio abierto)
+			if "ObsTurn" in flight_name:
+				var pts_obs_turn: Array[Vector3] = []
+				if sgn > 0.0:
+					# Borde norte SOLO hasta x=143.6 para dejar 100% libre el giro hacia RusticStair_ObsNorth (x=144.0..147.0)
+					pts_obs_turn = [
+						a + side_dir * (sgn * rail_off) + Vector3(-0.9, 0.26, 0.0),
+						a.lerp(b, 0.62) + side_dir * (sgn * rail_off) + Vector3(0.0, 0.26, 0.0),
+					]
+				else:
+					# Borde sur SOLO desde x=141.9 hasta x=146.4 para dejar 100% libre la llegada de ObsBase (x=139.0..141.5)
+					pts_obs_turn = [
+						a.lerp(b, 0.34) + side_dir * (sgn * rail_off) + Vector3(0.0, 0.26, 0.0),
+						b + side_dir * (sgn * rail_off) + Vector3(0.95, 0.26, 0.0),
+					]
+				_build_perimeter_rope_run(fl, "%s_Rail_%s" % [flight_name, "L" if sgn < 0.0 else "R"], pts_obs_turn, mat_wood_dark, mat_iron, mat_rope, 0.072, 0.94, 0.50, 0.055, false)
+				SceneEnhancer.add_segment_barrier(fl, pts_obs_turn.front(), pts_obs_turn.back(), 0.20, 1.65)
+				continue
 			var pts_rail: Array[Vector3] = []
+			var t_start := 0.06
+			var t_end := 0.94
+			if "A5North" in flight_name and sgn < 0.0:
+				t_end = 0.86
+			elif "A5RidgeW" in flight_name:
+				t_start = 0.08
+			elif "ObsNorth" in flight_name:
+				t_start = 0.08
 			for pi in range(post_count + 1):
 				var pf := float(pi) / float(post_count)
-				# Dejar libres los 1.2m iniciales/finales en cruces para nunca atravesar embocaduras
-				var eff_t := lerpf(0.06, 0.94, pf)
+				var eff_t := lerpf(t_start, t_end, pf)
 				var rp := a.lerp(b, eff_t) + side_dir * (sgn * rail_off) + Vector3(0.0, 0.26, 0.0)
 				pts_rail.append(rp)
 			_build_perimeter_rope_run(fl, "%s_Rail_%s" % [flight_name, "L" if sgn < 0.0 else "R"], pts_rail, mat_wood_dark, mat_iron, mat_rope, 0.072, 0.94, 0.50, 0.07, false)
-			# Keep the landing gaps from the rope layout. Block the span
-			# between the first and last post rather than only the posts.
 			SceneEnhancer.add_segment_barrier(fl, pts_rail.front(), pts_rail.back(), 0.20, 1.65)
 
 	# Faroles cálidos en pilares de piedra para orientar las escaleras de montaña al anochecer/noche

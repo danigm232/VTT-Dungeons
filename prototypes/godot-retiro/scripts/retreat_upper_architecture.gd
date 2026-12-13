@@ -9,6 +9,7 @@ extends RefCounted
 # roca exterior, fachadas, techo cutaway, mobiliario, iluminación e interactivos.
 
 const InteractiveDoorScript = preload("res://scripts/interactive_door.gd")
+const SceneEnhancer = preload("res://scripts/retreat_scene_enhancer.gd")
 
 # ------------------------------------------------------------------------------
 # FASE 0: SEPARACIÓN ESTRUCTURAL POR GRUPOS RECONOCIBLES EN A2, A3 Y A4
@@ -1086,12 +1087,15 @@ static func build_flank_walls_and_east_stairs(
 	for side_x in [-1.45, 1.45]:
 		var curb_w := _box(obs_stair_root, Vector3(140.25 + float(side_x), y_up + 0.24, 58.6), Vector3(0.48, 0.52, 11.8), mat_stone_b)
 		curb_w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		# Fase 2: colisión alta sobre muretes laterales de aproximación a ObsBase (evita subirse encima del pasamanos)
+		SceneEnhancer.add_box_collider(obs_stair_root, Vector3(140.25 + float(side_x), y_up + 0.82, 58.6), Vector3(0.56, 1.55, 11.8))
 		for cap_i in range(9):
 			var cz := lerpf(64.1, 53.3, float(cap_i) / 8.0)
 			var cap := _box(obs_stair_root, Vector3(140.25 + float(side_x), y_up + 0.54, cz), Vector3(0.56, 0.14, 1.26), mat_ashlar)
 			cap.rotation.y = rng.randf_range(-0.025, 0.025)
 		var newel := _box(obs_stair_root, Vector3(140.25 + float(side_x) * 1.04, y_up + 0.62, 52.2), Vector3(0.64, 1.28, 0.64), mat_ashlar)
 		newel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		SceneEnhancer.add_box_collider(obs_stair_root, Vector3(140.25 + float(side_x) * 1.04, y_up + 0.72, 52.2), Vector3(0.72, 1.45, 0.72))
 		_box(obs_stair_root, Vector3(140.25 + float(side_x) * 1.04, y_up + 1.32, 52.2), Vector3(0.76, 0.16, 0.76), mat_stone_b)
 
 	_build_stone_stair_lantern(builder, obs_stair_root, "ObsStairBaseLantern", Vector3(138.74, y_up + 1.40, 52.2), mat_iron, mat_flame, 1.65, 10.5)
@@ -1217,6 +1221,11 @@ static func _build_masonry_stone_stair_flight(
 	var step_run := flat_len / float(maxi(1, step_count))
 	var min_y := minf(a.y, b.y) - 1.45
 
+	var xfs_riser: Array[Transform3D] = []
+	var xfs_ta: Array[Transform3D] = []
+	var xfs_tb: Array[Transform3D] = []
+	var xfs_wall: Array[Transform3D] = []
+
 	for i in range(step_count + 1):
 		var t := float(i) / float(maxi(1, step_count))
 		var p := a.lerp(b, t)
@@ -1226,14 +1235,13 @@ static func _build_masonry_stone_stair_flight(
 		var tread_h := 0.14
 
 		var body_h := maxf(0.45, (p.y - tread_h * 0.5) - min_y)
-		var riser := _box(fl, Vector3(p.x, min_y + body_h * 0.5, p.z), Vector3(width - 0.04, body_h, tread_d * 0.96), mat_riser)
-		riser.rotation.y = yaw
-		riser.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		xfs_riser.append(_xf_box(Vector3(p.x, min_y + body_h * 0.5, p.z), Vector3(width - 0.04, body_h, tread_d * 0.96), yaw))
 
-		# Tonos suaves y orgánicos en peldaños (sin rayas cebra)
-		var tread := _box(fl, Vector3(p.x, p.y - tread_h * 0.5 + 0.015, p.z), Vector3(tread_w, tread_h, tread_d), mat_tread_a if (i % 3 != 1) else mat_tread_b)
-		tread.rotation.y = yaw + rng.randf_range(-0.016, 0.016)
-		tread.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		var t_xf := _xf_box(Vector3(p.x, p.y - tread_h * 0.5 + 0.015, p.z), Vector3(tread_w, tread_h, tread_d), yaw + rng.randf_range(-0.016, 0.016))
+		if i % 3 != 1:
+			xfs_ta.append(t_xf)
+		else:
+			xfs_tb.append(t_xf)
 
 		for s_side in [-1.0, 1.0]:
 			var side_off := right_xz * (float(s_side) * (width * 0.5 + 0.22))
@@ -1241,14 +1249,44 @@ static func _build_masonry_stone_stair_flight(
 				continue
 			var wall_top_y := p.y + 0.52 + (0.04 if is_landing else 0.0)
 			var wall_h := maxf(0.75, wall_top_y - min_y)
-			var wblk := _box(fl, Vector3(p.x + side_off.x, min_y + wall_h * 0.5, p.z + side_off.z), Vector3(0.46, wall_h, step_run + 0.16), mat_wall)
-			wblk.rotation.y = yaw
-			wblk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			xfs_wall.append(_xf_box(Vector3(p.x + side_off.x, min_y + wall_h * 0.5, p.z + side_off.z), Vector3(0.46, wall_h, step_run + 0.16), yaw))
 			if i % 2 == 0 or is_landing or i == step_count:
 				var c_len := (step_run * 2.08) if not is_landing else (step_run * 2.20)
-				var cope := _box(fl, Vector3(p.x + side_off.x, wall_top_y + 0.07, p.z + side_off.z), Vector3(0.56, 0.15, c_len), mat_tread_a)
-				cope.rotation.y = yaw + rng.randf_range(-0.022, 0.022)
-				cope.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				xfs_ta.append(_xf_box(Vector3(p.x + side_off.x, wall_top_y + 0.07, p.z + side_off.z), Vector3(0.56, 0.15, c_len), yaw + rng.randf_range(-0.022, 0.022)))
+
+	_emit_arch_box_mm(fl, "MM_Risers", xfs_riser, mat_riser, true)
+	_emit_arch_box_mm(fl, "MM_TreadsA", xfs_ta, mat_tread_a, true)
+	_emit_arch_box_mm(fl, "MM_TreadsB", xfs_tb, mat_tread_b, true)
+	_emit_arch_box_mm(fl, "MM_SideWalls", xfs_wall, mat_wall, true)
+
+	# Fase 2: Colisiones sólidas en ambos muretes laterales de la escalera (evita subirse al murete o atravesar lateralmente Paseo->A2 / ObsBase)
+	for s_side in [-1.0, 1.0]:
+		var side_off := right_xz * (float(s_side) * (width * 0.5 + 0.22))
+		var end_pt := b
+		if open_south_end_for_east_stairs and side_off.z > 0.0:
+			end_pt = a.lerp(b, 0.80)
+		SceneEnhancer.add_segment_barrier(fl, a + side_off, end_pt + side_off, 0.52, 1.65)
+
+static func _xf_box(pos: Vector3, sz: Vector3, yaw: float) -> Transform3D:
+	return Transform3D(Basis.from_euler(Vector3(0.0, yaw, 0.0)) * Basis.from_scale(sz), pos)
+
+static func _emit_arch_box_mm(parent: Node3D, mm_name: String, xfs: Array[Transform3D], mat: Material, shadows: bool) -> void:
+	if xfs.is_empty():
+		return
+	var bm := BoxMesh.new()
+	bm.size = Vector3.ONE
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = bm
+	mm.instance_count = xfs.size()
+	for i in range(xfs.size()):
+		mm.set_instance_transform(i, xfs[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = mm_name
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mmi)
 
 static func _build_stone_stair_lantern(
 	builder: Node3D,
