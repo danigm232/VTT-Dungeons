@@ -366,27 +366,37 @@ func _build_signpost_prop() -> void:
 				_add_sign_ground_anchor(_signpost_root, "SignpostAnchor_" + tag, Vector3(sx, 0.0, -0.028), Vector2(0.75, 0.68))
 				var brace := _add_sign_box(_signpost_root, "SignpostBrace_" + tag, Vector3(sx * 0.78, 1.18, -0.028), Vector3(0.28, 0.065, 0.065), _shared_oak_mat, true)
 				brace.rotation.z = -0.76 * signf(sx)
-			_add_sign_box(_signpost_root, "SignpostCrossbeam", Vector3(0.0, 1.31, -0.028), Vector3(1.48, 0.10, 0.085), _shared_oak_mat, true)
-			_add_sign_box(_signpost_root, "SignpostBoardBack", Vector3(0.0, 0.87, 0.0), Vector3(0.98, 0.48, 0.050), _shared_oak_mat, true)
+			_add_sign_box(_signpost_root, "SignpostCrossbeam", Vector3(0.0, 1.31, -0.028), Vector3(1.48, 0.11, 0.095), _shared_oak_mat, true)
+			_add_sign_box(_signpost_root, "SignpostBoardBack", Vector3(0.0, 0.87, 0.0), Vector3(1.02, 0.50, 0.068), _shared_oak_mat, true)
+			# Fase 9: moldura perimetral y remaches de hierro artesanales
+			_add_sign_box(_signpost_root, "SignpostBoardTrimTop", Vector3(0.0, 1.12, 0.0), Vector3(1.06, 0.048, 0.076), _shared_iron_mat, true)
+			_add_sign_box(_signpost_root, "SignpostBoardTrimBot", Vector3(0.0, 0.62, 0.0), Vector3(1.06, 0.048, 0.076), _shared_iron_mat, true)
+			for rv_x in [-0.45, 0.45]:
+				for rv_y in [0.68, 1.06]:
+					_add_sign_box(_signpost_root, "SignpostRivet", Vector3(float(rv_x), float(rv_y), 0.0), Vector3(0.036, 0.036, 0.082), _shared_iron_mat, false)
 		"dragon_plaque":
 			# Poste lateral con brazo en horca clavado a -0.55m para sostener la placa colgante
-			_add_sign_cylinder(_signpost_root, "SignpostGallowsPost", Vector3(-0.68, 0.49, -0.028), 0.066, 0.084, 2.08, 8, _shared_oak_mat, true)
+			_add_sign_cylinder(_signpost_root, "SignpostGallowsPost", Vector3(-0.68, 0.49, -0.028), 0.068, 0.088, 2.08, 8, _shared_oak_mat, true)
 			_add_sign_cylinder(_signpost_root, "SignpostFinial", Vector3(-0.68, 1.56, -0.028), 0.016, 0.070, 0.09, 4, _shared_oak_mat, true)
-			_add_sign_box(_signpost_root, "SignpostCrossbeam", Vector3(-0.02, 1.44, -0.028), Vector3(1.38, 0.095, 0.085), _shared_oak_mat, true)
-			var g_brace := _add_sign_box(_signpost_root, "SignpostBrace", Vector3(-0.50, 1.30, -0.028), Vector3(0.34, 0.065, 0.065), _shared_oak_mat, true)
+			_add_sign_box(_signpost_root, "SignpostCrossbeam", Vector3(-0.02, 1.44, -0.028), Vector3(1.38, 0.105, 0.092), _shared_oak_mat, true)
+			var g_brace := _add_sign_box(_signpost_root, "SignpostBrace", Vector3(-0.50, 1.30, -0.028), Vector3(0.34, 0.072, 0.072), _shared_oak_mat, true)
 			g_brace.rotation.z = 0.78
-			_add_sign_cylinder(_signpost_root, "SignpostIronCollar", Vector3(-0.68, 0.08, -0.028), 0.088, 0.090, 0.07, 8, _shared_iron_mat, true)
-			_add_sign_ground_anchor(_signpost_root, "SignpostAnchor", Vector3(-0.68, 0.0, -0.028), Vector2(0.85, 0.75))
-			_add_sign_box(_signpost_root, "SignpostBoardBack", Vector3(0.0, 0.96, 0.0), Vector3(1.22, 0.44, 0.050), _shared_oak_mat, true)
+			_add_sign_cylinder(_signpost_root, "SignpostIronCollar", Vector3(-0.68, 0.08, -0.028), 0.092, 0.094, 0.08, 8, _shared_iron_mat, true)
+			_add_sign_ground_anchor(_signpost_root, "SignpostAnchor", Vector3(-0.68, 0.0, -0.028), Vector2(0.88, 0.78))
+			_add_sign_box(_signpost_root, "SignpostBoardBack", Vector3(0.0, 0.96, 0.0), Vector3(1.24, 0.46, 0.068), _shared_oak_mat, true)
+			_add_sign_box(_signpost_root, "SignpostBoardTrimTop", Vector3(0.0, 1.19, 0.0), Vector3(1.28, 0.045, 0.074), _shared_iron_mat, true)
+			_add_sign_box(_signpost_root, "SignpostBoardTrimBot", Vector3(0.0, 0.73, 0.0), Vector3(1.28, 0.045, 0.074), _shared_iron_mat, true)
 		_:
-			# dragon_post: estaca central gruesa empalada desde y = -0.55m hasta base de tabla + respaldo macizo
-			_add_sign_cylinder(_signpost_root, "SignpostMainPost", Vector3(0.0, 0.16, 0.0), 0.072, 0.092, 1.42, 8, _shared_oak_mat, true)
-			_add_sign_cylinder(_signpost_root, "SignpostFinial", Vector3(0.0, 1.36, 0.0), 0.015, 0.070, 0.12, 4, _shared_oak_mat, true)
-			_add_sign_cylinder(_signpost_root, "SignpostIronCollar", Vector3(0.0, 0.48, 0.0), 0.086, 0.090, 0.08, 8, _shared_iron_mat, true)
-			_add_sign_ground_anchor(_signpost_root, "SignpostAnchor", Vector3.ZERO, Vector2(0.95, 0.85))
-			_add_sign_box(_signpost_root, "SignpostBoardBack", Vector3(0.0, 1.07, 0.0), Vector3(1.06, 0.30, 0.048), _shared_oak_mat, true)
-			for strap_x in [-0.24, 0.24]:
-				_add_sign_box(_signpost_root, "SignpostStrap", Vector3(float(strap_x), 1.07, 0.0), Vector3(0.052, 0.31, 0.052), _shared_iron_mat, true)
+			# dragon_post: estaca central gruesa empalada desde y = -0.55m hasta base de tabla + respaldo macizo biselado
+			_add_sign_cylinder(_signpost_root, "SignpostMainPost", Vector3(0.0, 0.16, 0.0), 0.076, 0.096, 1.42, 8, _shared_oak_mat, true)
+			_add_sign_cylinder(_signpost_root, "SignpostFinial", Vector3(0.0, 1.36, 0.0), 0.015, 0.072, 0.12, 4, _shared_oak_mat, true)
+			_add_sign_cylinder(_signpost_root, "SignpostIronCollar", Vector3(0.0, 0.48, 0.0), 0.090, 0.094, 0.085, 8, _shared_iron_mat, true)
+			_add_sign_ground_anchor(_signpost_root, "SignpostAnchor", Vector3.ZERO, Vector2(0.98, 0.88))
+			_add_sign_box(_signpost_root, "SignpostBoardBack", Vector3(0.0, 1.07, 0.0), Vector3(1.10, 0.34, 0.066), _shared_oak_mat, true)
+			for strap_x in [-0.28, 0.28]:
+				_add_sign_box(_signpost_root, "SignpostStrap", Vector3(float(strap_x), 1.07, 0.0), Vector3(0.056, 0.35, 0.074), _shared_iron_mat, true)
+			for rv_x in [-0.48, 0.48]:
+				_add_sign_box(_signpost_root, "SignpostRivet", Vector3(float(rv_x), 1.07, 0.0), Vector3(0.036, 0.036, 0.076), _shared_iron_mat, false)
 
 	var spr := Sprite3D.new()
 	spr.name = "SignpostSprite"

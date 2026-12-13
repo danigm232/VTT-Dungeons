@@ -1829,30 +1829,137 @@ static func _build_plaza_hearth_and_benches(
 	parent.add_child(h)
 
 	var ring_xfs: Array[Transform3D] = []
-	for i in range(12):
-		var ang := (float(i) / 12.0) * TAU
-		ring_xfs.append(_xf_trs(Vector3(cos(ang) * 1.18, 0.20, sin(ang) * 1.18), Vector3(0.0, -ang + PI * 0.5, 0.0), Vector3(0.62, 0.40, 0.42)))
+	for i in range(14):
+		var ang := (float(i) / 14.0) * TAU
+		var r_var := 1.16 + sin(float(i) * 2.3) * 0.05
+		var h_var := 0.36 + cos(float(i) * 1.9) * 0.05
+		ring_xfs.append(_xf_trs(Vector3(cos(ang) * r_var, h_var * 0.5, sin(ang) * r_var), Vector3(0.0, -ang + PI * 0.5 + sin(float(i) * 3.1) * 0.08, 0.0), Vector3(0.56, h_var, 0.40)))
 	var ring_box := BoxMesh.new()
 	ring_box.size = Vector3.ONE
 	_add_static_mm(h, "MM_HearthStones", ring_box, mat_stone, ring_xfs, false)
-	_cyl(h, Vector3(0.0, 0.06, 0.0), 0.92, 0.10, mat_iron)
-	_cyl(h, Vector3(0.0, 0.12, 0.0), 0.64, 0.06, mat_flame)
 
-	for i in range(4):
-		var lang := float(i) * PI * 0.25
-		var lg := _cyl(h, Vector3(0.0, 0.22, 0.0), 0.12, 1.45, mat_dark_oak)
-		lg.rotation = Vector3(PI * 0.5, lang, 0.15)
-	_build_flame_cluster(h, Vector3(0.0, 0.26, 0.0), 1.0, mat_flame)
+	var mat_ash := StandardMaterial3D.new()
+	mat_ash.albedo_color = Color("#2d2a27")
+	mat_ash.roughness = 0.96
+	var mat_char := StandardMaterial3D.new()
+	mat_char.albedo_color = Color("#211a16")
+	mat_char.roughness = 0.94
+	var mat_ember := StandardMaterial3D.new()
+	mat_ember.albedo_color = Color("#ff5b18")
+	mat_ember.emission_enabled = true
+	mat_ember.emission = Color("#ff4d12")
+	mat_ember.emission_energy_multiplier = 2.4
+	mat_ember.roughness = 0.72
+	_cyl(h, Vector3(0.0, 0.055, 0.0), 0.94, 0.11, mat_ash)
+	var embers_node := Node3D.new()
+	embers_node.name = "HearthEmbers"
+	h.add_child(embers_node)
+	for ei in range(8):
+		var ea := (float(ei) / 8.0) * TAU + 0.25
+		var er := 0.22 + float(ei % 3) * 0.18
+		_box(embers_node, Vector3(cos(ea) * er, 0.125, sin(ea) * er), Vector3(0.16, 0.06, 0.14), mat_ember)
 
+	for i in range(6):
+		var lang := (float(i) / 6.0) * TAU + 0.15
+		var lg := _cyl(h, Vector3(cos(lang) * 0.22, 0.22, sin(lang) * 0.22), 0.095, 1.18, mat_char if i % 2 == 0 else mat_dark_oak)
+		lg.rotation = Vector3(PI * 0.40, lang, 0.12)
+	var flames_root := Node3D.new()
+	flames_root.name = "HearthFlames"
+	h.add_child(flames_root)
+	_build_flame_cluster(flames_root, Vector3(0.0, 0.24, 0.0), 1.05, mat_flame)
+
+	# Fase 7: Trípode de hierro forjado CONVERGENTE en vértice superior (y=1.82) con aro, cadena y caldero
+	var apex := Vector3(0.0, 1.82, 0.0)
 	for i in range(3):
-		var tang := (float(i) / 3.0) * TAU + 0.3
-		var leg := _cyl(h, Vector3(cos(tang) * 0.62, 0.92, sin(tang) * 0.62), 0.04, 1.95, mat_iron)
-		leg.rotation = Vector3(sin(tang) * 0.34, 0.0, -cos(tang) * 0.34)
-	_cyl(h, Vector3(0.0, 0.78, 0.0), 0.38, 0.42, mat_iron)
-	_cyl(h, Vector3(0.0, 0.98, 0.0), 0.41, 0.06, mat_brass)
-	_cyl(h, Vector3(0.0, 1.32, 0.0), 0.025, 0.75, mat_brass)
+		var tang := (float(i) / 3.0) * TAU + 0.35
+		var foot := Vector3(cos(tang) * 0.96, 0.06, sin(tang) * 0.96)
+		var seg := apex - foot
+		var leg := _cyl(h, (foot + apex) * 0.5, 0.036, seg.length(), mat_iron)
+		var up_ax := seg.normalized()
+		var x_ax := Vector3.RIGHT.cross(up_ax).normalized()
+		if x_ax.length_squared() < 0.01:
+			x_ax = Vector3.FORWARD.cross(up_ax).normalized()
+		leg.basis = Basis(x_ax, up_ax, up_ax.cross(x_ax).normalized())
+	_cyl(h, apex + Vector3(0.0, -0.02, 0.0), 0.085, 0.07, mat_iron)
+	for ci in range(5):
+		var cy := lerpf(1.72, 1.14, float(ci) / 4.0)
+		var link := _box(h, Vector3(0.0, cy, 0.0), Vector3(0.045, 0.13, 0.024), mat_iron)
+		link.rotation.y = (PI * 0.5) if (ci % 2 == 1) else 0.0
+	_cyl(h, Vector3(0.0, 0.80, 0.0), 0.36, 0.42, mat_iron)
+	_cyl(h, Vector3(0.0, 1.00, 0.0), 0.39, 0.055, mat_brass)
+	_box(h, Vector3(0.0, 1.10, 0.0), Vector3(0.72, 0.04, 0.04), mat_iron)
+
+	# Humo suave y chispas ascendentes ligeras
+	var smoke := GPUParticles3D.new()
+	smoke.name = "HearthSmokeParticles"
+	smoke.position = Vector3(0.0, 1.12, 0.0)
+	smoke.amount = 14
+	smoke.lifetime = 2.6
+	var spm := ParticleProcessMaterial.new()
+	spm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	spm.emission_sphere_radius = 0.24
+	spm.direction = Vector3(0.12, 1.0, -0.08).normalized()
+	spm.spread = 18.0
+	spm.initial_velocity_min = 0.45
+	spm.initial_velocity_max = 0.85
+	spm.gravity = Vector3(0.0, 0.08, 0.0)
+	spm.scale_min = 0.35
+	spm.scale_max = 0.95
+	spm.color = Color(0.72, 0.70, 0.68, 0.20)
+	smoke.process_material = spm
+	var sgrad := Gradient.new()
+	sgrad.colors = PackedColorArray([Color(0.80, 0.78, 0.75, 0.34), Color(0.75, 0.73, 0.70, 0.12), Color(0.72, 0.70, 0.68, 0.0)])
+	sgrad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	var stex := GradientTexture2D.new()
+	stex.gradient = sgrad
+	stex.fill = GradientTexture2D.FILL_RADIAL
+	stex.fill_from = Vector2(0.5, 0.5)
+	stex.fill_to = Vector2(0.5, 0.0)
+	stex.width = 48
+	stex.height = 48
+	var sq := QuadMesh.new()
+	sq.size = Vector2(0.62, 0.62)
+	var smat := StandardMaterial3D.new()
+	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	smat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	smat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	smat.albedo_texture = stex
+	smat.albedo_color = Color(0.78, 0.76, 0.74, 0.42)
+	smat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	sq.material = smat
+	smoke.draw_pass_1 = sq
+	h.add_child(smoke)
+
+	var sparks := GPUParticles3D.new()
+	sparks.name = "HearthSparkParticles"
+	sparks.position = Vector3(0.0, 0.42, 0.0)
+	sparks.amount = 16
+	sparks.lifetime = 1.4
+	var kpm := ParticleProcessMaterial.new()
+	kpm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	kpm.emission_sphere_radius = 0.30
+	kpm.direction = Vector3(0.08, 1.0, 0.05).normalized()
+	kpm.spread = 28.0
+	kpm.initial_velocity_min = 0.85
+	kpm.initial_velocity_max = 1.65
+	kpm.gravity = Vector3(0.0, -0.35, 0.0)
+	kpm.scale_min = 0.04
+	kpm.scale_max = 0.09
+	kpm.color = Color(1.0, 0.76, 0.28, 0.92)
+	sparks.process_material = kpm
+	var kq := QuadMesh.new()
+	kq.size = Vector2(0.08, 0.08)
+	var kmat := StandardMaterial3D.new()
+	kmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	kmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	kmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	kmat.albedo_color = Color(1.0, 0.78, 0.30, 0.95)
+	kq.material = kmat
+	sparks.draw_pass_1 = kq
+	h.add_child(sparks)
+
 	_add_cyl_collider(h, Vector3(0.0, 0.65, 0.0), 1.44, 1.30)
-	var fip := _attach_interactive_prop(h, ip_script, "fire", "la hoguera de la plaza", "[T] Avivar fuego")
+	var fip := _attach_interactive_prop(h, ip_script, "fire", "la hoguera de la plaza", "[T] Avivar / gestionar hoguera")
 	if fip:
 		fip.set("interact_radius", 3.15)
 		fip.set("linked_fire_node_name", "A1_Campfire")
@@ -2192,28 +2299,88 @@ static func _build_monastic_well_fountain(builder: Node3D, parent: Node3D, pos: 
 	_attach_interactive_prop(w, ip_script, "well", "Pozo del Claustro", "[T] Sacar agua del pozo · Llenar cantimplora")
 
 static func _build_cloister_pergola_and_table(parent: Node3D, pos: Vector3, mat_dark: Material, mat_oak: Material, mat_pot: Material, mat_brass: Material, mat_flame: Material, mat_runner: Material, ip_script: Script) -> void:
+	# Fase 6: Rediseño artesanal sincronizado del cenador/porche exterior de A1 (Captura 1 Kilnip)
 	var p := Node3D.new()
 	p.name = "CloisterPergola"
 	p.position = pos
 	parent.add_child(p)
+
+	var mat_plinth := StandardMaterial3D.new()
+	mat_plinth.albedo_color = Color("#aba392")
+	mat_plinth.roughness = 0.88
+	var mat_iron := StandardMaterial3D.new()
+	mat_iron.albedo_color = Color("#2f3438")
+	mat_iron.metallic = 0.62
+	mat_iron.roughness = 0.45
+	var mat_bread := StandardMaterial3D.new()
+	mat_bread.albedo_color = Color("#b8864b")
+	mat_bread.roughness = 0.90
+	var mat_vine := StandardMaterial3D.new()
+	mat_vine.albedo_color = Color("#466037")
+	mat_vine.roughness = 0.88
+
+	# 1. 4 pilares escuadrados sobre zapatas de piedra caliza con anclajes de hierro y 8 tornapuntas diagonales
 	for dx in [-1.65, 1.65]:
 		for dz in [-0.98, 0.98]:
-			_cyl(p, Vector3(dx, 1.55, dz), 0.10, 3.10, mat_dark)
-			_add_cyl_collider(p, Vector3(dx, 1.25, dz), 0.15, 2.50)
+			_box(p, Vector3(dx, 0.12, dz), Vector3(0.32, 0.24, 0.32), mat_plinth)
+			_box(p, Vector3(dx, 0.26, dz), Vector3(0.24, 0.05, 0.24), mat_iron)
+			_box(p, Vector3(dx, 1.62, dz), Vector3(0.16, 2.74, 0.16), mat_dark)
+			_box(p, Vector3(dx, 2.94, dz), Vector3(0.22, 0.08, 0.22), mat_iron)
+			_add_cyl_collider(p, Vector3(dx, 1.25, dz), 0.16, 2.50)
+			var sx := -1.0 if dx > 0.0 else 1.0
+			var sz := -1.0 if dz > 0.0 else 1.0
+			var bx := _box(p, Vector3(dx + sx * 0.26, 2.74, dz), Vector3(0.56, 0.09, 0.09), mat_dark)
+			bx.rotation.z = sx * 0.78
+			var bz := _box(p, Vector3(dx, 2.74, dz + sz * 0.22), Vector3(0.09, 0.09, 0.48), mat_dark)
+			bz.rotation.x = -sz * 0.78
+
+	# 2. Vigas maestras, 7 correas talladas, travesaños finos y enredadera discreta
 	for dz in [-0.98, 0.98]:
-		_box(p, Vector3(0.0, 3.08, dz), Vector3(3.7, 0.16, 0.16), mat_dark)
-		_add_box_collider(p, Vector3(0.0, 3.08, dz), Vector3(3.7, 0.28, 0.24))
-	for i in range(6):
-		var rx := lerpf(-1.6, 1.6, float(i) / 5.0)
-		_box(p, Vector3(rx, 3.20, 0.0), Vector3(0.11, 0.11, 2.3), mat_oak)
-	_box(p, Vector3(0.0, 0.76, 0.0), Vector3(2.4, 0.09, 0.86), mat_oak)
-	_box(p, Vector3(0.0, 0.81, 0.0), Vector3(2.15, 0.02, 0.34), mat_runner)
-	for dx in [-0.92, 0.92]:
-		_box(p, Vector3(dx, 0.38, 0.0), Vector3(0.16, 0.76, 0.68), mat_dark)
+		_box(p, Vector3(0.0, 3.04, dz), Vector3(3.86, 0.18, 0.18), mat_dark)
+		_add_box_collider(p, Vector3(0.0, 3.04, dz), Vector3(3.86, 0.28, 0.24))
+	for i in range(7):
+		var rx := lerpf(-1.68, 1.68, float(i) / 6.0)
+		_box(p, Vector3(rx, 3.17, 0.0), Vector3(0.10, 0.12, 2.38), mat_oak)
+	for dz_l in [-0.55, 0.0, 0.55]:
+		_box(p, Vector3(0.0, 3.25, dz_l), Vector3(3.52, 0.045, 0.055), mat_dark)
+
+	# 3. Farol colgante de hierro forjado con cadena real
+	_cyl(p, Vector3(0.0, 2.94, 0.0), 0.02, 0.34, mat_iron)
+	_box(p, Vector3(0.0, 2.74, 0.0), Vector3(0.24, 0.04, 0.24), mat_iron)
+	_box(p, Vector3(0.0, 2.48, 0.0), Vector3(0.22, 0.04, 0.22), mat_iron)
+	for cx_f in [-0.09, 0.09]:
+		for cz_f in [-0.09, 0.09]:
+			_box(p, Vector3(cx_f, 2.61, cz_f), Vector3(0.022, 0.24, 0.022), mat_iron)
+	var fl_m := _cyl(p, Vector3(0.0, 2.60, 0.0), 0.055, 0.14, mat_flame)
+	fl_m.add_to_group("night_flame")
+
+	# 4. Mesa artesanal de tablones con faldón, caballetes y travesaño inferior
+	for pl_z in [-0.28, 0.0, 0.28]:
+		_box(p, Vector3(0.0, 0.76, pl_z), Vector3(2.44, 0.075, 0.26), mat_oak)
+	_box(p, Vector3(0.0, 0.70, 0.0), Vector3(2.22, 0.08, 0.72), mat_dark)
+	_box(p, Vector3(0.0, 0.805, 0.0), Vector3(2.12, 0.018, 0.34), mat_runner)
+	for dx in [-0.90, 0.90]:
+		_box(p, Vector3(dx, 0.38, 0.0), Vector3(0.14, 0.72, 0.64), mat_dark)
+		_box(p, Vector3(dx, 0.06, 0.0), Vector3(0.18, 0.10, 0.78), mat_dark)
+	_box(p, Vector3(0.0, 0.22, 0.0), Vector3(1.84, 0.09, 0.11), mat_dark)
+
+	# 5. Vajilla cotidiana real sobre la mesa (jarra de barro con cuello/asa, cuenco con hogaza, 2 tazas)
+	_cyl(p, Vector3(-0.62, 0.90, -0.10), 0.105, 0.18, mat_pot)
+	_cyl(p, Vector3(-0.62, 1.02, -0.10), 0.055, 0.09, mat_pot)
+	_cyl(p, Vector3(-0.62, 1.07, -0.10), 0.072, 0.025, mat_pot)
+	_box(p, Vector3(-0.52, 0.95, -0.10), Vector3(0.05, 0.12, 0.025), mat_pot)
+	_cyl(p, Vector3(0.46, 0.85, 0.06), 0.16, 0.07, mat_dark)
+	_cyl(p, Vector3(0.46, 0.90, 0.06), 0.12, 0.08, mat_bread)
+	_cyl(p, Vector3(-0.24, 0.855, 0.12), 0.048, 0.09, mat_brass)
+	_cyl(p, Vector3(0.06, 0.855, -0.14), 0.048, 0.09, mat_dark)
+
+	# 6. Bancos reforzados con travesaño y zapatas (conservando PergolaBenchAnchor_N/S)
 	for dz in [-0.66, 0.66]:
-		_box(p, Vector3(0.0, 0.44, dz), Vector3(2.25, 0.08, 0.36), mat_oak)
+		_box(p, Vector3(0.0, 0.44, dz), Vector3(2.26, 0.075, 0.38), mat_oak)
 		for lx in [-0.82, 0.82]:
-			_box(p, Vector3(lx, 0.22, dz), Vector3(0.13, 0.44, 0.30), mat_dark)
+			_box(p, Vector3(lx, 0.22, dz), Vector3(0.12, 0.42, 0.32), mat_dark)
+			_box(p, Vector3(lx, 0.05, dz), Vector3(0.15, 0.08, 0.40), mat_dark)
+		_box(p, Vector3(0.0, 0.16, dz), Vector3(1.66, 0.07, 0.08), mat_dark)
 		_add_box_collider(p, Vector3(0.0, 0.34, dz), Vector3(2.30, 0.68, 0.40))
 		var p_bench := Node3D.new()
 		p_bench.name = "PergolaBenchAnchor_%s" % ("N" if dz < 0.0 else "S")
@@ -2223,9 +2390,6 @@ static func _build_cloister_pergola_and_table(parent: Node3D, pos: Vector3, mat_
 		_attach_seat_prop(p_bench, ip_script, "bench", "Banco de la pérgola", "[T] Sentarse a la sombra", p_slots, Vector3(0.0, 0.0, 1.0 if dz < 0.0 else -1.0), 0.22, "s" if dz < 0.0 else "n", false, 2.35)
 	_add_box_collider(p, Vector3(0.0, 0.48, 0.0), Vector3(2.45, 0.96, 0.90))
 	_tag_camera_occluder(p)
-	_cyl(p, Vector3(-0.65, 0.94, -0.12), 0.14, 0.28, mat_pot)
-	_cyl(p, Vector3(0.55, 0.90, 0.10), 0.18, 0.12, mat_brass)
-	_cyl(p, Vector3(0.0, 2.75, 0.0), 0.12, 0.26, mat_flame)
 
 static func _build_plaza_supply_corner(parent: Node3D, pos: Vector3, mat_oak: Material, mat_dark: Material, _mat_iron: Material, mat_paper: Material, ip_script: Script) -> void:
 	var s := Node3D.new()
