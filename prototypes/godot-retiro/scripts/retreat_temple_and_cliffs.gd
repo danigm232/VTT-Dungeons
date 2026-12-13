@@ -1585,33 +1585,32 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 
 	var y_top := 36.85
 	var cx := 45.0
-	var cz := 37.6
+	var cz := 37.2
 
 	var mat_cliff := create_unified_rock_vcol_material(builder, 0.88, 0.72)
-	var mat_wall := create_temple_stone_material(builder, Color("#9a978c"), 0.84, "ashlar-v4.webp", 0.34, 0.50, 0.01)
-	var mat_flag := create_temple_stone_material(builder, Color("#b8b2a2"), 0.80, "limestone-v3.webp", 0.36, 0.40, 0.01)
-	var mat_turf := StandardMaterial3D.new()
-	mat_turf.albedo_color = Color("#4a5f3b")
-	mat_turf.roughness = 0.94
+	var mat_wall := create_temple_stone_material(builder, Color("#8b877c"), 0.88, "ashlar-v4.webp", 0.34, 0.50, 0.01)
+	var mat_flag := create_temple_stone_material(builder, Color("#b3ac9b"), 0.84, "limestone-v3.webp", 0.36, 0.40, 0.01)
 	var mat_soil := StandardMaterial3D.new()
-	mat_soil.albedo_color = Color("#4d3f31")
+	mat_soil.albedo_color = Color("#4d4032")
 	mat_soil.roughness = 0.96
 	var mat_plank_a := StandardMaterial3D.new()
-	mat_plank_a.albedo_color = Color("#6e5b47")
-	mat_plank_a.roughness = 0.88
+	mat_plank_a.albedo_color = Color("#6a5846")
+	mat_plank_a.roughness = 0.90
 	var mat_plank_b := StandardMaterial3D.new()
-	mat_plank_b.albedo_color = Color("#5b4c3d")
-	mat_plank_b.roughness = 0.90
+	mat_plank_b.albedo_color = Color("#57493c")
+	mat_plank_b.roughness = 0.92
 	var mat_bronze: Material = builder.get("mat_bronze")
 	var mat_flame: Material = builder.get("mat_flame")
 
-	# 1. Plinto volcánico estratificado estrictamente bajo la terraza del cementerio (sin sobresalir hacia el cruce A5North/A5RidgeW en z>42.8)
+	# 1. Promontorio basáltico natural continuo bajo el claro del cementerio (sin cajas cuadradas ni esquinas flotantes)
 	var cliff_block := make_faceted_cliff_block_mesh(20261124, 5)
 	for b_cfg in [
-		[Vector3(45.0, 26.2, cz - 0.4), Vector3(7.4, 9.6, 7.0), 0.10],
-		[Vector3(41.4, 26.4, cz), Vector3(3.2, 9.2, 4.4), -0.26],
-		[Vector3(48.2, 26.4, cz - 0.4), Vector3(3.0, 9.2, 4.2), 0.20],
-		[Vector3(45.0, 26.8, cz - 3.8), Vector3(6.8, 8.8, 3.8), 0.04],
+		[Vector3(45.0, 24.8, cz - 0.2), Vector3(9.0, 9.6, 8.2), 0.12],
+		[Vector3(40.2, 24.8, cz + 0.3), Vector3(4.6, 9.2, 5.8), -0.34],
+		[Vector3(49.4, 24.8, cz - 0.2), Vector3(4.4, 9.2, 5.4), 0.28],
+		[Vector3(44.8, 25.2, cz - 4.2), Vector3(8.0, 9.0, 4.4), 0.06],
+		[Vector3(42.2, 25.4, cz + 3.0), Vector3(4.4, 8.6, 3.4), -0.18],
+		[Vector3(47.4, 25.4, cz + 3.0), Vector3(4.4, 8.6, 3.4), 0.22],
 	]:
 		var cb := MeshInstance3D.new()
 		cb.name = "GraveyardCliffBase"
@@ -1623,104 +1622,185 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 		cb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		gy_root.add_child(cb)
 
-	# 1B. Descansillo de piedra tallada estrictamente en la meseta cumbre (x=49.2..53.4, z=43.9..48.3, y=34.77)
-	#     sin invadir la bajada oeste RusticStair_A5RidgeW (z=44.2, x<49.4), con pasarela norte despejada al Cementerio de Brastos
+	# 1B. Descansillo de piedra tallada cimentado en roca (x=49.2..53.4, z=43.9..48.5, y=34.735)
+	#     sin invadir la bajada oeste RusticStair_A5RidgeW (z=44.2, x<49.4), con pasarela natural al Cementerio
 	var summit_land := Node3D.new()
 	summit_land.name = "A5NorthSummitLanding"
 	gy_root.add_child(summit_land)
-	_box(summit_land, "SummitLandingCore", Vector3(51.3, 33.115, 46.2), Vector3(4.0, 2.95, 4.4), mat_wall)
+	_box(summit_land, "SummitLandingCore", Vector3(51.3, 31.8, 46.2), Vector3(4.1, 5.6, 4.5), mat_wall)
 	_box(summit_land, "SummitLandingDeck", Vector3(51.3, 34.585, 46.2), Vector3(4.2, 0.30, 4.6), mat_flag)
 	SceneEnhancer.add_box_collider(summit_land, Vector3(51.3, 34.585, 46.2), Vector3(4.2, 0.30, 4.6))
+	_box(summit_land, "SummitBridgeCore", Vector3(50.3, 32.0, 43.25), Vector3(2.2, 5.2, 1.6), mat_wall)
 	_box(summit_land, "SummitBridgeCorner", Vector3(50.3, 34.585, 43.25), Vector3(2.2, 0.30, 1.5), mat_flag)
 	SceneEnhancer.add_box_collider(summit_land, Vector3(50.3, 34.585, 43.25), Vector3(2.2, 0.30, 1.5))
-	# Pasarela norte paralela fuera del corredor z=43.0..45.4 hasta la base de los peldaños del cementerio (z=42.30, x=45.0)
-	_box(summit_land, "SummitToGraveApron", Vector3(47.2, 34.585, 42.30), Vector3(5.6, 0.30, 1.1), mat_flag)
-	SceneEnhancer.add_box_collider(summit_land, Vector3(47.2, 34.585, 42.30), Vector3(5.6, 0.30, 1.1))
-	# Bordillo protector norte del descansillo este + farol de cumbre
-	_box(summit_land, "SummitNorthCurb", Vector3(52.2, 35.15, 43.95), Vector3(2.2, 0.58, 0.42), mat_wall)
-	_box(summit_land, "SummitNorthCurbCap", Vector3(52.2, 35.49, 43.95), Vector3(2.3, 0.12, 0.50), mat_flag)
-	_box(summit_land, "SummitCornerPillar", Vector3(53.45, 35.40, 44.05), Vector3(0.56, 1.15, 0.56), mat_flag)
-	var sl_flm := _cyl(summit_land, "SummitCornerLanternFlame", Vector3(53.45, 36.12, 44.05), 0.055, 0.075, 0.20, mat_flame, 7, false)
+	# Pasarela cimentada paralela fuera del corredor z=43.0..45.4 hasta la base del sendero al cementerio
+	_box(summit_land, "SummitToGraveCore", Vector3(47.2, 32.1, 42.20), Vector3(5.8, 5.0, 1.35), mat_wall)
+	_box(summit_land, "SummitToGraveApron", Vector3(47.2, 34.585, 42.20), Vector3(5.8, 0.30, 1.25), mat_flag)
+	SceneEnhancer.add_box_collider(summit_land, Vector3(47.2, 34.585, 42.20), Vector3(5.8, 0.30, 1.25))
+	# Bordillo protector norte del descansillo este + farol sobrio de cumbre
+	_box(summit_land, "SummitNorthCurb", Vector3(52.2, 35.12, 43.95), Vector3(2.2, 0.56, 0.42), mat_wall)
+	_box(summit_land, "SummitNorthCurbCap", Vector3(52.2, 35.45, 43.95), Vector3(2.3, 0.12, 0.50), mat_flag)
+	_box(summit_land, "SummitCornerPillar", Vector3(53.45, 35.38, 44.05), Vector3(0.56, 1.15, 0.56), mat_flag)
+	var sl_flm := _cyl(summit_land, "SummitCornerLanternFlame", Vector3(53.45, 36.10, 44.05), 0.055, 0.075, 0.20, mat_flame, 7, false)
 	sl_flm.add_to_group("night_flame")
 	var sl_lt := OmniLight3D.new()
 	sl_lt.name = "SummitCornerLanternLight"
-	sl_lt.position = Vector3(53.45, 36.45, 44.05)
+	sl_lt.position = Vector3(53.45, 36.42, 44.05)
 	sl_lt.light_color = Color(1.0, 0.78, 0.42)
 	sl_lt.light_energy = 1.45
 	sl_lt.omni_range = 12.0
 	summit_land.add_child(sl_lt)
 	builder.call("register_flame_fx", sl_flm, sl_lt, false)
 
-	# 2. Terraza elevada sobre la cresta rocosa + escalinata de piedra desde la pasarela norte (y=34.77 -> 36.85m)
-	_box(gy_root, "GraveyardStoneBase", Vector3(cx, y_top - 0.56, cz), Vector3(7.9, 0.90, 7.5), mat_wall)
-	_box(gy_root, "GraveyardTurfTerrace", Vector3(cx, y_top - 0.06, cz), Vector3(7.6, 0.14, 7.2), mat_turf)
+	# 2. Claro natural orgánico de pradera costera y basalto en la cima del acantilado (sin caja rectangular)
+	var st_turf := SurfaceTool.new()
+	st_turf.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segs_r := 28
+	var rings := 5
+	var rad_x := 4.45
+	var rad_z := 4.15
+	var ring_pts: Array = []
+	for ri in range(rings + 1):
+		var rf := float(ri) / float(rings)
+		var row: Array = []
+		for si in range(segs_r):
+			var ang := (float(si) / float(segs_r)) * TAU
+			var organic := 1.0 + 0.09 * sin(ang * 3.0 + 0.5) + 0.05 * cos(ang * 5.0 - 0.8)
+			var rx := cos(ang) * rad_x * rf * organic
+			var rz := sin(ang) * rad_z * rf * organic
+			var wx := cx + rx
+			var wz := cz + rz
+			var edge_drop := smoothstep(0.76, 1.0, rf) * 0.48
+			var micro_h := sin(wx * 0.9) * cos(wz * 0.8) * 0.045 * (1.0 - smoothstep(0.65, 1.0, rf))
+			var wy := y_top + micro_h - edge_drop
+			# Degradado orgánico de pradera costera -> brezo -> borde rocoso de acantilado
+			var col_in := Color("#4e623d").lerp(Color("#5a6941"), 0.5 + 0.5 * sin(wx * 0.7 + wz * 0.5))
+			var col_path := Color("#6b5f4c")
+			var path_w := (1.0 - smoothstep(0.45, 1.35, absf(wx - cx))) * smoothstep(cz - 1.2, cz + 3.6, wz)
+			var col_v := col_in.lerp(col_path, path_w * 0.58).lerp(Color("#535754"), smoothstep(0.74, 1.0, rf))
+			row.append([Vector3(wx, wy, wz), col_v])
+		ring_pts.append(row)
+	for ri in range(rings):
+		for si in range(segs_r):
+			var sn := (si + 1) % segs_r
+			var a0: Array = ring_pts[ri][si]
+			var a1: Array = ring_pts[ri][sn]
+			var b1: Array = ring_pts[ri + 1][sn]
+			var b0: Array = ring_pts[ri + 1][si]
+			st_turf.set_color(a0[1]); st_turf.set_uv(Vector2(a0[0].x * 0.3, a0[0].z * 0.3)); st_turf.add_vertex(a0[0])
+			st_turf.set_color(a1[1]); st_turf.set_uv(Vector2(a1[0].x * 0.3, a1[0].z * 0.3)); st_turf.add_vertex(a1[0])
+			st_turf.set_color(b1[1]); st_turf.set_uv(Vector2(b1[0].x * 0.3, b1[0].z * 0.3)); st_turf.add_vertex(b1[0])
+			st_turf.set_color(a0[1]); st_turf.set_uv(Vector2(a0[0].x * 0.3, a0[0].z * 0.3)); st_turf.add_vertex(a0[0])
+			st_turf.set_color(b1[1]); st_turf.set_uv(Vector2(b1[0].x * 0.3, b1[0].z * 0.3)); st_turf.add_vertex(b1[0])
+			st_turf.set_color(b0[1]); st_turf.set_uv(Vector2(b0[0].x * 0.3, b0[0].z * 0.3)); st_turf.add_vertex(b0[0])
+	st_turf.generate_normals()
+	var turf_mi := MeshInstance3D.new()
+	turf_mi.name = "GraveyardNaturalMeadow"
+	turf_mi.mesh = st_turf.commit()
+	var mat_meadow := StandardMaterial3D.new()
+	mat_meadow.vertex_color_use_as_albedo = true
+	mat_meadow.vertex_color_is_srgb = true
+	mat_meadow.roughness = 0.94
+	var tex_earth: Texture2D = builder.call("_load_tex", "earth.webp")
+	if tex_earth:
+		mat_meadow.albedo_texture = tex_earth
+	turf_mi.material_override = mat_meadow
+	turf_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	gy_root.add_child(turf_mi)
 	SceneEnhancer.add_box_collider(gy_root, Vector3(cx, y_top - 0.14, cz), Vector3(7.6, 0.28, 7.2))
-	# 6 peldaños firmes en piedra caliza + rampa continua conectando z=42.30 (y=34.78) con z=41.05 (y=36.85)
-	var y_start := 34.78
+
+	# Sendero escalonado natural de piedra tallada y basalto bien cimentado (z=42.20 y=34.74 -> z=40.75 y=36.85)
+	var y_start := 34.74
+	_box(gy_root, "GraveyardStairCore", Vector3(cx, 33.90, 41.45), Vector3(3.10, 3.85, 2.05), mat_wall)
 	for st_i in range(6):
 		var frac := float(st_i + 1) / 6.0
 		var sy := lerpf(y_start, y_top, frac)
-		var sz := lerpf(42.25, 41.08, frac)
-		_box(gy_root, "GraveyardAccessStep_%d" % st_i, Vector3(cx, sy - 0.16, sz), Vector3(2.85, 0.34, 0.32), mat_flag)
+		var sz := lerpf(42.18, 40.82, frac)
+		var sw := 2.75 + rng.randf_range(-0.12, 0.14)
+		var step_m := _box(gy_root, "GraveyardAccessStep_%d" % st_i, Vector3(cx + rng.randf_range(-0.04, 0.04), sy - 0.16, sz), Vector3(sw, 0.34, 0.34), mat_flag)
+		step_m.rotation.y = rng.randf_range(-0.025, 0.025)
 	var ramp_sb := StaticBody3D.new()
 	ramp_sb.name = "GraveyardAccessRampCollider"
 	var ramp_cs := CollisionShape3D.new()
 	var ramp_box := BoxShape3D.new()
-	ramp_box.size = Vector3(2.90, 0.30, 2.65)
+	ramp_box.size = Vector3(2.85, 0.30, 2.70)
 	ramp_cs.shape = ramp_box
 	ramp_sb.add_child(ramp_cs)
-	ramp_sb.position = Vector3(cx, (y_start + y_top) * 0.5 - 0.15, 41.68)
-	ramp_sb.rotation.x = atan2(y_top - y_start, 1.35)
+	ramp_sb.position = Vector3(cx, (y_start + y_top) * 0.5 - 0.15, 41.52)
+	ramp_sb.rotation.x = atan2(y_top - y_start, 1.42)
 	gy_root.add_child(ramp_sb)
 
-	# Lajas desgastadas guiando desde la entrada sur hasta la tumba central de Brastos
-	for step_i in range(4):
-		var sz := lerpf(cz + 3.15, cz + 0.65, float(step_i) / 3.0)
-		var sx := cx + sin(float(step_i) * 1.4) * 0.20
-		var sl := _box(gy_root, "GraveyardStepSlab_%d" % step_i, Vector3(sx, y_top + 0.025, sz), Vector3(0.86, 0.04, 0.54), mat_flag, false)
-		sl.rotation.y = rng.randf_range(-0.14, 0.14)
+	# Lajas desgastadas semienterradas guiando desde el acceso hasta la tumba de Brastos
+	for step_i in range(5):
+		var sz := lerpf(cz + 3.25, cz + 0.45, float(step_i) / 4.0)
+		var sx := cx + sin(float(step_i) * 1.35) * 0.24
+		var sl := _box(gy_root, "GraveyardStepSlab_%d" % step_i, Vector3(sx, y_top + 0.018, sz), Vector3(0.84 + rng.randf_range(-0.10, 0.12), 0.045, 0.52), mat_flag, false)
+		sl.rotation.y = rng.randf_range(-0.18, 0.18)
 
-	# Muro bajo de piedra seca protegiendo el borde del acantilado (N, O, E y flancos de entrada sur)
-	for wall_cfg in [
-		["WallN", Vector3(cx, y_top + 0.30, cz - 3.45), Vector3(7.5, 0.62, 0.42)],
-		["WallW", Vector3(cx - 3.65, y_top + 0.30, cz), Vector3(0.42, 0.62, 6.8)],
-		["WallE", Vector3(cx + 3.65, y_top + 0.30, cz), Vector3(0.42, 0.62, 6.8)],
-		["WallSW", Vector3(cx - 2.55, y_top + 0.30, cz + 3.45), Vector3(2.3, 0.62, 0.42)],
-		["WallSE", Vector3(cx + 2.55, y_top + 0.30, cz + 3.45), Vector3(2.3, 0.62, 0.42)],
+	# Afloramientos bajos de basalto natural rodeando el borde del acantilado (vistas abiertas al mar, sin muro cuadrado)
+	var rim_rock_mesh := SceneEnhancer.make_basalt_outcrop_mesh(20261213)
+	for rk_cfg in [
+		[Vector3(cx - 3.85, y_top + 0.05, cz - 2.3), Vector3(1.15, 0.68, 1.05), 0.4],
+		[Vector3(cx - 4.05, y_top + 0.02, cz + 0.2), Vector3(1.25, 0.72, 1.35), 1.3],
+		[Vector3(cx - 3.65, y_top + 0.05, cz + 2.5), Vector3(1.10, 0.62, 1.15), -0.6],
+		[Vector3(cx + 3.85, y_top + 0.05, cz - 2.2), Vector3(1.20, 0.70, 1.10), 2.1],
+		[Vector3(cx + 4.05, y_top + 0.02, cz + 0.3), Vector3(1.30, 0.74, 1.25), -1.1],
+		[Vector3(cx + 3.55, y_top + 0.04, cz + 2.6), Vector3(1.15, 0.62, 1.10), 0.8],
+		[Vector3(cx - 2.20, y_top - 0.06, cz - 3.65), Vector3(1.35, 0.48, 0.95), 0.2],
+		[Vector3(cx + 2.35, y_top - 0.06, cz - 3.60), Vector3(1.30, 0.46, 0.92), -0.3],
+		[Vector3(cx - 2.25, y_top + 0.02, cz + 3.45), Vector3(1.05, 0.56, 0.88), 0.9],
+		[Vector3(cx + 2.25, y_top + 0.02, cz + 3.45), Vector3(1.05, 0.56, 0.88), -0.9],
 	]:
-		_box(gy_root, "Graveyard" + str(wall_cfg[0]), wall_cfg[1], wall_cfg[2], mat_wall)
-		SceneEnhancer.add_box_collider(gy_root, wall_cfg[1], wall_cfg[2])
+		var rm := MeshInstance3D.new()
+		rm.name = "GraveyardRimBasalt"
+		rm.mesh = rim_rock_mesh
+		rm.material_override = mat_cliff
+		rm.position = rk_cfg[0]
+		rm.scale = rk_cfg[1]
+		rm.rotation.y = float(rk_cfg[2])
+		rm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		gy_root.add_child(rm)
+	# Colisionadores invisibles de seguridad en el borde del precipicio (sin tapar la vista al mar)
+	for edge_col in [
+		[Vector3(cx, y_top + 0.55, cz - 3.75), Vector3(7.6, 1.2, 0.45)],
+		[Vector3(cx - 3.90, y_top + 0.55, cz), Vector3(0.45, 1.2, 7.2)],
+		[Vector3(cx + 3.90, y_top + 0.55, cz), Vector3(0.45, 1.2, 7.2)],
+		[Vector3(cx - 2.60, y_top + 0.55, cz + 3.55), Vector3(2.4, 1.2, 0.45)],
+		[Vector3(cx + 2.60, y_top + 0.55, cz + 3.55), Vector3(2.4, 1.2, 0.45)],
+	]:
+		SceneEnhancer.add_box_collider(gy_root, edge_col[0], edge_col[1])
 
 	# Postes sencillos de madera desgastada en la entrada + farol sereno de bronce
-	for px in [cx - 1.32, cx + 1.32]:
-		_box(gy_root, "GraveyardGatePost_%d" % int(px * 10.0), Vector3(float(px), y_top + 0.62, cz + 3.45), Vector3(0.22, 1.24, 0.22), mat_plank_b)
-	_cyl(gy_root, "GraveyardLanternBase", Vector3(cx + 1.32, y_top + 1.30, cz + 3.45), 0.11, 0.13, 0.10, mat_bronze, 8, false)
-	var gy_flm := _cyl(gy_root, "GraveyardLanternFlame", Vector3(cx + 1.32, y_top + 1.44, cz + 3.45), 0.04, 0.055, 0.18, mat_flame, 7, false)
+	for px in [cx - 1.38, cx + 1.38]:
+		var gp := _box(gy_root, "GraveyardGatePost_%d" % int(px * 10.0), Vector3(float(px), y_top + 0.54, cz + 3.42), Vector3(0.18, 1.12, 0.18), mat_plank_b)
+		gp.rotation.z = 0.03 if px < cx else -0.025
+	_cyl(gy_root, "GraveyardLanternBase", Vector3(cx + 1.38, y_top + 1.14, cz + 3.42), 0.10, 0.12, 0.09, mat_bronze, 8, false)
+	var gy_flm := _cyl(gy_root, "GraveyardLanternFlame", Vector3(cx + 1.38, y_top + 1.27, cz + 3.42), 0.04, 0.052, 0.17, mat_flame, 7, false)
 	gy_flm.add_to_group("night_flame")
 	var gy_lt := OmniLight3D.new()
 	gy_lt.name = "GraveyardLanternLight"
-	gy_lt.position = Vector3(cx + 1.32, y_top + 1.72, cz + 3.45)
+	gy_lt.position = Vector3(cx + 1.38, y_top + 1.55, cz + 3.42)
 	gy_lt.light_color = Color(0.95, 0.84, 0.62)
 	gy_lt.light_energy = 1.15
 	gy_lt.omni_range = 9.5
 	gy_root.add_child(gy_lt)
 	builder.call("register_flame_fx", gy_flm, gy_lt, false)
 
-	# 3. Seis tumbas humildes con planchas de madera a modo de lápidas y flores silvestres blancas (p. 27)
+	# 3. Seis tumbas humildes con planchas sencillas de madera y flores silvestres blancas (PDF p. 27)
 	var flower_xf: Array[Transform3D] = []
 	var flower_col: Array[Color] = []
 	var shrub_xf: Array[Transform3D] = []
 	var shrub_col: Array[Color] = []
-	var white_bloom_pal: Array[Color] = [Color("#f4f3ec"), Color("#ebe9de"), Color("#fafaf4"), Color("#dde6e4")]
-	var turf_greens: Array[Color] = [Color("#4e6a3e"), Color("#5c7848"), Color("#425c35")]
+	var white_bloom_pal: Array[Color] = [Color("#f6f5ee"), Color("#eceae0"), Color("#fbfbf5"), Color("#e2e9e6")]
+	var turf_greens: Array[Color] = [Color("#4c663c"), Color("#5b7446"), Color("#405734"), Color("#65764c")]
 
 	var grave_specs := [
-		{"name": "BrastosGrave", "pos": Vector3(45.0, y_top, cz - 0.85), "yaw": 0.0, "is_brastos": true},
-		{"name": "GraveNW", "pos": Vector3(42.75, y_top, cz - 0.65), "yaw": 0.12, "is_brastos": false},
-		{"name": "GraveNE", "pos": Vector3(47.20, y_top, cz - 0.75), "yaw": -0.10, "is_brastos": false},
-		{"name": "GraveSW", "pos": Vector3(42.95, y_top, cz + 1.65), "yaw": 0.08, "is_brastos": false},
-		{"name": "GraveSE", "pos": Vector3(47.05, y_top, cz + 1.75), "yaw": -0.14, "is_brastos": false},
-		{"name": "GraveFarN", "pos": Vector3(45.0, y_top, cz - 2.25), "yaw": 0.04, "is_brastos": false},
+		{"name": "BrastosGrave", "pos": Vector3(45.0, y_top, cz - 1.15), "yaw": 0.02, "is_brastos": true},
+		{"name": "GraveNW", "pos": Vector3(42.55, y_top, cz - 0.85), "yaw": 0.16, "is_brastos": false},
+		{"name": "GraveNE", "pos": Vector3(47.35, y_top, cz - 0.90), "yaw": -0.14, "is_brastos": false},
+		{"name": "GraveSW", "pos": Vector3(42.75, y_top, cz + 1.45), "yaw": 0.10, "is_brastos": false},
+		{"name": "GraveSE", "pos": Vector3(47.15, y_top, cz + 1.55), "yaw": -0.16, "is_brastos": false},
+		{"name": "GraveFarN", "pos": Vector3(43.85, y_top, cz - 2.35), "yaw": 0.06, "is_brastos": false},
 	]
 	for gi in range(grave_specs.size()):
 		var gs: Dictionary = grave_specs[gi]
@@ -1733,42 +1813,90 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 		gnode.rotation.y = gyaw
 		gy_root.add_child(gnode)
 
-		# Túmulo bajo de tierra cubierta de hierba y flores blancas
-		var mound_w := 0.96 if is_b else 0.80
-		var mound_l := 1.65 if is_b else 1.42
-		_box(gnode, "Mound", Vector3(0.0, 0.06, 0.24), Vector3(mound_w, 0.12, mound_l), mat_soil, false)
-		# Plancha de madera desgastada a modo de lápida (p. 27)
-		var plank_h := 0.92 if is_b else rng.randf_range(0.68, 0.82)
-		var plank := _box(gnode, "WoodHeadstone", Vector3(0.0, plank_h * 0.5, -0.56), Vector3(0.42 if is_b else 0.34, plank_h, 0.075), mat_plank_a if gi % 2 == 0 else mat_plank_b)
-		plank.rotation.z = rng.randf_range(-0.07, 0.07) if not is_b else 0.02
-		plank.rotation.x = rng.randf_range(-0.05, 0.06)
+		# Túmulo bajo redondeado de tierra natural y hierba
+		var mound_w := 0.90 if is_b else 0.76
+		var mound_l := 1.58 if is_b else 1.38
+		var mound := _cyl(gnode, "Mound", Vector3(0.0, 0.045, 0.22), mound_w * 0.48, mound_w * 0.56, 0.11, mat_soil, 10, false)
+		mound.scale = Vector3(1.0, 1.0, mound_l / maxf(0.1, mound_w))
+		# Plancha sencilla de madera desgastada por el salitre (sin ornamentación gótica)
+		var plank_h := 0.88 if is_b else rng.randf_range(0.64, 0.78)
+		var plank := _box(gnode, "WoodHeadstone", Vector3(0.0, plank_h * 0.5, -0.56), Vector3(0.38 if is_b else 0.31, plank_h, 0.065), mat_plank_a if gi % 2 == 0 else mat_plank_b)
+		plank.rotation.z = rng.randf_range(-0.09, 0.09) if not is_b else 0.03
+		plank.rotation.x = rng.randf_range(-0.05, 0.07)
 		if is_b:
-			# Detalle discreto de ofrenda y pequeña inscripción tallada en la lápida de Brastos
-			_box(gnode, "BrastosPlaqueTrim", Vector3(0.0, 0.58, -0.515), Vector3(0.30, 0.16, 0.02), mat_bronze, false)
-			_cyl(gnode, "BrastosOfferingDish", Vector3(0.0, 0.15, -0.34), 0.13, 0.10, 0.06, mat_flag, 10, false)
-			SceneEnhancer.add_box_collider(gnode, Vector3(0.0, 0.45, -0.56), Vector3(0.50, 0.90, 0.22))
-			var bip := SceneEnhancer._attach_interactive_prop(gnode, "shrine", "Tumba de Brastos", "[T] Examinar tumba de Brastos", Vector3.ZERO, "n", "Plancha de madera gastada por el salitre con el nombre «Brastos», rodeada de flores silvestres blancas. Aquí descansa el esposo de Aleitha, capitana del Rosa de los Vientos.")
+			# Pequeñas piedras de orilla al pie de la plancha de Brastos (sin marcador intrusivo)
+			for st_x in [-0.20, 0.02, 0.22]:
+				var peb := _cyl(gnode, "BrastosPebble", Vector3(float(st_x), 0.05, -0.40 + rng.randf_range(-0.04, 0.05)), 0.06, 0.08, 0.08, mat_flag, 6, false)
+				peb.rotation.y = rng.randf_range(0.0, TAU)
+			SceneEnhancer.add_box_collider(gnode, Vector3(0.0, 0.45, -0.56), Vector3(0.48, 0.90, 0.22))
+			var bip := SceneEnhancer._attach_interactive_prop(gnode, "shrine", "Tumba de Brastos", "[T] Examinar tumba de Brastos", Vector3.ZERO, "n", "Plancha de madera gastada por el salitre con el nombre «Brastos», cubierta de flores silvestres blancas. Aquí descansa el esposo de Aleitha, capitana del Rosa de los Vientos.")
 			bip.set_meta("secret_id", "brastos_grave")
 			bip.interact_radius = 2.65
+			# Partículas de niebla serena sobre las rocas septentrionales al romperse la maldición (PDF p. 27)
+			var mist := GPUParticles3D.new()
+			mist.name = "BrastosCurseMistParticles"
+			mist.position = Vector3(0.0, 0.65, -1.8)
+			mist.amount = 36
+			mist.lifetime = 4.6
+			mist.emitting = false
+			var mpm := ParticleProcessMaterial.new()
+			mpm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+			mpm.emission_box_extents = Vector3(5.2, 0.9, 3.8)
+			mpm.direction = Vector3(0.35, 0.25, -0.85).normalized()
+			mpm.spread = 28.0
+			mpm.initial_velocity_min = 0.25
+			mpm.initial_velocity_max = 0.72
+			mpm.gravity = Vector3(0.0, 0.04, 0.0)
+			mpm.scale_min = 1.6
+			mpm.scale_max = 3.2
+			mpm.color = Color(0.86, 0.92, 0.96, 0.22)
+			mist.process_material = mpm
+			var mq := QuadMesh.new()
+			mq.size = Vector2(1.8, 1.8)
+			var mm := StandardMaterial3D.new()
+			mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			mm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			mm.albedo_color = Color(0.86, 0.92, 0.96, 0.26)
+			mm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+			mq.material = mm
+			mist.draw_pass_1 = mq
+			gnode.add_child(mist)
 		else:
-			SceneEnhancer.add_box_collider(gnode, Vector3(0.0, 0.36, -0.56), Vector3(0.40, 0.72, 0.18))
+			SceneEnhancer.add_box_collider(gnode, Vector3(0.0, 0.36, -0.56), Vector3(0.38, 0.72, 0.18))
 
-		# Flores silvestres blancas cubriendo cada túmulo
-		var n_fl := 10 if is_b else 6
+		# Abundantes flores silvestres blancas cubriendo cada túmulo (PDF p. 27)
+		var n_fl := 14 if is_b else 9
 		for fi in range(n_fl):
-			var fx := gpos.x + rng.randf_range(-mound_w * 0.48, mound_w * 0.48)
-			var fz := gpos.z + 0.22 + rng.randf_range(-mound_l * 0.46, mound_l * 0.46)
-			var fsc := rng.randf_range(0.24, 0.42)
-			var fb := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)) * Basis.from_scale(Vector3(fsc, fsc * 0.85, fsc))
-			flower_xf.append(Transform3D(fb, Vector3(fx, y_top + 0.14, fz)))
+			var fx := gpos.x + rng.randf_range(-mound_w * 0.56, mound_w * 0.56)
+			var fz := gpos.z + 0.22 + rng.randf_range(-mound_l * 0.52, mound_l * 0.52)
+			var fsc := rng.randf_range(0.24, 0.44)
+			var fb := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)) * Basis.from_scale(Vector3(fsc, fsc * 0.88, fsc))
+			flower_xf.append(Transform3D(fb, Vector3(fx, y_top + 0.11, fz)))
 			flower_col.append(white_bloom_pal[rng.randi() % white_bloom_pal.size()])
-		for si in range(3):
-			var sx := gpos.x + rng.randf_range(-mound_w * 0.55, mound_w * 0.55)
-			var sz := gpos.z + 0.20 + rng.randf_range(-mound_l * 0.50, mound_l * 0.50)
-			var ssc := rng.randf_range(0.28, 0.46)
-			var sb := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)) * Basis.from_scale(Vector3(ssc, ssc * 0.58, ssc))
-			shrub_xf.append(Transform3D(sb, Vector3(sx, y_top + 0.10, sz)))
+		for si in range(4):
+			var sx := gpos.x + rng.randf_range(-mound_w * 0.65, mound_w * 0.65)
+			var sz := gpos.z + 0.20 + rng.randf_range(-mound_l * 0.58, mound_l * 0.58)
+			var ssc := rng.randf_range(0.28, 0.48)
+			var sb := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)) * Basis.from_scale(Vector3(ssc, ssc * 0.62, ssc))
+			shrub_xf.append(Transform3D(sb, Vector3(sx, y_top + 0.08, sz)))
 			shrub_col.append(turf_greens[rng.randi() % turf_greens.size()])
+
+	# Hierba costera y flores blancas silvestres salpicando todo el claro natural del acantilado
+	for wi in range(28):
+		var ang_w := rng.randf_range(0.0, TAU)
+		var rr := rng.randf_range(1.6, 3.55)
+		var wx := cx + cos(ang_w) * rr
+		var wz := cz + sin(ang_w) * rr * 0.92
+		if absf(wx - cx) < 0.75 and wz > cz + 1.0:
+			continue
+		var ssc := rng.randf_range(0.32, 0.58)
+		shrub_xf.append(Transform3D(Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)) * Basis.from_scale(Vector3(ssc, ssc * 0.65, ssc)), Vector3(wx, y_top + 0.06, wz)))
+		shrub_col.append(turf_greens[wi % turf_greens.size()])
+		if wi % 2 == 0:
+			var fsc := rng.randf_range(0.24, 0.40)
+			flower_xf.append(Transform3D(Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)) * Basis.from_scale(Vector3(fsc, fsc * 0.85, fsc)), Vector3(wx + 0.14, y_top + 0.09, wz - 0.10)))
+			flower_col.append(white_bloom_pal[wi % white_bloom_pal.size()])
 
 	var gy_shrub_mat := StandardMaterial3D.new()
 	gy_shrub_mat.vertex_color_use_as_albedo = true

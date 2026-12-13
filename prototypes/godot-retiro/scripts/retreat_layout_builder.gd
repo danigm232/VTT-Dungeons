@@ -2464,16 +2464,39 @@ func _should_drop_custom_glb_tri(v0: Vector3, v1: Vector3, v2: Vector3, low: Str
 		for v in [v0, v1, v2]:
 			if v.x >= 155.0 and v.y > 14.92:
 				return true
-	# Ocultar rampas negras de R3Paths__a1_plaza-v6 en los tramos de montaña sustituidos por peldaños tallados
-	if low == "r3paths__a1_plaza-v6":
+	# Ocultar rampas negras de R3Paths__a1_plaza-v6 y losa flotante V4__a1_plaza-v6 en los tramos sustituidos por peldaños tallados
+	if low == "r3paths__a1_plaza-v6" or low == "v4__a1_plaza-v6":
 		for v in [v0, v1, v2]:
 			if v.x >= 50.5 and v.x <= 54.5 and v.z >= 47.4 and v.z <= 64.7:
 				return true
-			if v.x >= 14.5 and v.x <= 50.5 and v.z >= 43.0 and v.z <= 46.0:
+			if v.x >= 14.5 and v.x <= 53.8 and v.z >= 41.5 and v.z <= 49.5 and v.y >= 20.5:
 				return true
-			if v.x >= 139.0 and v.x <= 147.6 and v.z >= 20.0 and v.z <= 49.8:
+			if v.x >= 138.5 and v.x <= 148.5 and v.z >= 19.5 and v.z <= 49.8 and v.y >= 20.5:
 				return true
 			if v.x >= 158.5 and v.x <= 162.5 and v.z >= 27.0 and v.z <= 35.0:
+				return true
+	# Retirar maleza R3Land__R3_Sage que atravesaba el descansillo de piedra de A5NorthSummitLanding y ObsTurn
+	if low == "r3land__r3_sage":
+		for v in [v0, v1, v2]:
+			if v.x >= 44.0 and v.x <= 54.5 and v.z >= 41.0 and v.z <= 50.0 and v.y >= 32.5:
+				return true
+			if v.x >= 138.0 and v.x <= 148.0 and v.z >= 41.5 and v.z <= 47.0 and v.y >= 22.0:
+				return true
+	# Retirar roca oscura de Babylon que cubría en negro los peldaños de RusticStair_ObsNorth y ObsTurn (Captura 5)
+	if low in ["r3paths__a1_coastal-cliff-v10", "r3land__a1_coastal-cliff-v10", "sal3__a1_coastal-cliff-v10", "sal4__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6"]:
+		var vc_obs := (v0 + v1 + v2) / 3.0
+		if vc_obs.x >= 142.8 and vc_obs.x <= 148.4 and vc_obs.z >= 20.5 and vc_obs.z <= 45.2 and vc_obs.y >= 22.0 and vc_obs.y <= 38.6:
+			return true
+		if vc_obs.x >= 139.2 and vc_obs.x <= 147.2 and vc_obs.z >= 42.4 and vc_obs.z <= 45.8 and vc_obs.y >= 22.6 and vc_obs.y <= 25.8:
+			return true
+	# Retirar cuerdas y postes heredados de Babylon en cruces reconstruidos (ObsTurn/ObsNorth, A5 Summit, Paseo Este -> A2)
+	if low in ["v4__hemp_rope_used", "v4__wood_oiled_used", "r3land__r3_rope", "r3land__a1_oak-v5"]:
+		for v in [v0, v1, v2]:
+			if v.x >= 42.0 and v.x <= 55.0 and v.z >= 41.0 and v.z <= 50.0 and v.y >= 31.0:
+				return true
+			if v.x >= 138.0 and v.x <= 148.5 and v.z >= 19.5 and v.z <= 47.5 and v.y >= 21.5:
+				return true
+			if v.x >= 134.0 and v.x <= 155.0 and v.z >= 65.0 and v.z <= 73.5 and v.y >= 14.5 and v.y <= 20.5:
 				return true
 	# Retirar columnas interiores originales del templo A5 para dejar exclusivamente las 4 columnas volcánicas
 	if low == "a5__stone_bahamut_quiet_limestone":
@@ -2583,7 +2606,7 @@ func _trim_babylon_mesh_extremities(m_inst: MeshInstance3D) -> void:
 		or low == "a5__stone_bahamut_quiet_limestone" or low == "shore__a1_coastal-cliff-v10"
 		or low == "conn__a1_plaza-v6" or low == "shore__a1_plaza-v6" or low == "geo14__a1_coastal-cliff-v10" or low == "conn__a1_coastal-cliff-v10"
 		or low == "stones3__stonecontact_a1_coastal-cliff-v10" or low == "p3terrain__a1_coastal-cliff-v10"
-		or low in ["sal1__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10"]
+		or low in ["sal1__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6", "r3land__r3_sage"]
 		or ((low.begins_with("a1room__") or low.begins_with("p1__") or low.begins_with("a1fin__") or low.begins_with("v4__") or low.begins_with("a1bedrock__") or low.begins_with("a1ctx__") or low.begins_with("p3terrain__") or low.begins_with("stones3__") or low.begins_with("r3land__") or low.begins_with("p5__") or low.begins_with("conn__") or low.begins_with("shore__")) and ("carved-cliff" in low or "coastal-cliff" in low or "earth" in low or "wood" in low or "oak" in low or "rope" in low or "plaza" in low or "limestone" in low))
 	)
 	if not check_sw and not check_ne_fence and not check_c6_cavity and not check_custom_trim:
