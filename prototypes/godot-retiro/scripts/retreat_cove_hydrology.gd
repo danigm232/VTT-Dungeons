@@ -11,6 +11,8 @@ extends RefCounted
 # ==============================================================================
 
 const SceneEnhancer = preload("res://scripts/retreat_scene_enhancer.gd")
+const WaterKit = preload("res://water/river_waterfall_kit.gd")
+const RailingKit = preload("res://architecture/railing_builder.gd")
 
 # ------------------------------------------------------------------------------
 # 1. CONTRATO PARAMÉTRICO DE LA SENDA COSTERA OESTE (ANOTACIÓN ROJA)
@@ -273,9 +275,10 @@ static func build_river_and_waterfall(builder: Node3D, parent: Node3D, rng: Rand
 	# Familia basáltica húmeda coherente con el acantilado del Templo (satinado húmedo natural, sin bloque negro artificial)
 	var mat_wet_cliff: StandardMaterial3D = builder.call("_make_textured_mat", Color("#586062"), 0.44, 0.04, tex_basalt, 0.24, true, norm_rock, 0.86)
 	var mat_moss_boulder: StandardMaterial3D = builder.call("_make_textured_mat", Color("#525e52"), 0.56, 0.03, tex_basalt, 0.26, true, norm_rock, 0.82)
-	var mat_river := _make_river_water_material(norm_rock)
-	var mat_waterfall := _make_waterfall_material(norm_rock)
-	var mat_plunge := _make_plunge_foam_material()
+	var mat_river := WaterKit.create_river_material(norm_rock, {"flow_speed": 1.05, "foam_intensity": 0.78})
+	var mat_waterfall_core := WaterKit.create_waterfall_material(norm_rock, {"flow_speed": 1.65, "foam_intensity": 0.78, "layer_opacity": 0.88})
+	var mat_waterfall_veil := WaterKit.create_waterfall_material(norm_rock, {"flow_speed": 2.05, "foam_intensity": 0.90, "layer_opacity": 0.56})
+	var mat_plunge := WaterKit.create_plunge_foam_material({"foam_intensity": 0.85})
 
 	# A) Garganta basáltica húmeda y escalonada de la cascada (remetida en el risco, jamás tapa ni corta los chorros)
 	var wet_wall := Node3D.new()
@@ -363,9 +366,14 @@ static func build_river_and_waterfall(builder: Node3D, parent: Node3D, rng: Rand
 			var pl0 := Vector3(prev_p.x - prev_perp.x * prev_hw, prev_p.y - 0.05, prev_p.z - prev_perp.y * prev_hw)
 			var pr0 := Vector3(prev_p.x + prev_perp.x * prev_hw, prev_p.y - 0.05, prev_p.z + prev_perp.y * prev_hw)
 			var v_prev := v_accum - p.distance_to(prev_p) * 0.22
-			var slope_foam := clampf((prev_p.y - p.y) / maxf(0.4, p.distance_to(prev_p)) * 1.8, 0.0, 0.75)
-			var c_edge := Color(0.10, 0.36, 0.42, 0.14)
-			var c_mid := Color(0.08 + slope_foam * 0.34, 0.44 + slope_foam * 0.26, 0.50 + slope_foam * 0.24, 0.94)
+			var slope_foam := clampf((prev_p.y - p.y) / maxf(0.4, p.distance_to(prev_p)) * 2.1, 0.0, 0.85)
+			var lip_accel := smoothstep(47.0, 56.0, p.z)
+			# Rocas parcialmente sumergidas en el cauce generan espuma local en COLOR.r
+			var mid_rock_w := 0.0
+			for rz_m in [14.0, 26.5, 36.0, 51.5, 54.4]:
+				mid_rock_w = maxf(mid_rock_w, exp(-pow((p.z - float(rz_m)) * 0.45, 2.0)) * 0.72)
+			var c_edge := Color(clampf(slope_foam * 0.6 + 0.15, 0.0, 1.0), lip_accel, 0.0, 0.25)
+			var c_mid := Color(clampf(slope_foam + mid_rock_w, 0.0, 1.0), lip_accel, 0.0, 0.94)
 			builder.call("_emit_quad_up_st", st_riv, pl0, prev_p, p, p_l, c_edge, c_mid, c_mid, c_edge, Vector2(0.0, v_prev), Vector2(0.5, v_prev), Vector2(0.5, v_accum), Vector2(0.0, v_accum))
 			builder.call("_emit_quad_up_st", st_riv, prev_p, pr0, p_r, p, c_mid, c_edge, c_edge, c_mid, Vector2(0.5, v_prev), Vector2(1.0, v_prev), Vector2(1.0, v_accum), Vector2(0.5, v_accum))
 
@@ -414,42 +422,98 @@ static func build_river_and_waterfall(builder: Node3D, parent: Node3D, rng: Rand
 	river_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hydro_root.add_child(river_mi)
 
+	# Rocas húmedas parcialmente sumergidas en el cauce y en el labio de la cascada para romper el flujo
+	for in_rz in [14.0, 26.5, 36.0, 51.5, 54.4]:
+		var rx_c := eval_river_center_x(float(in_rz)) + rng.randf_range(-0.95, 0.95)
+		var ry_c := _sample_river_bed_y(builder, rx_c, float(in_rz))
+		var rsc := Vector3(rng.randf_range(0.75, 1.35), rng.randf_range(0.45, 0.85), rng.randf_range(0.70, 1.25))
+		boulder_xf.append(Transform3D(Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)).scaled(rsc), Vector3(rx_c, ry_c - 0.18, float(in_rz))))
+		boulder_col.append(Color("#3f4b4a"))
+
 	if not boulder_xf.is_empty():
-		var rb_mat: StandardMaterial3D = builder.call("_make_textured_mat", Color.WHITE, 0.54, 0.04, tex_basalt, 0.25, true, norm_rock, 0.80)
+		var rb_mat: StandardMaterial3D = builder.call("_make_textured_mat", Color.WHITE, 0.42, 0.05, tex_basalt, 0.25, true, norm_rock, 0.84)
 		rb_mat.vertex_color_use_as_albedo = true
 		rb_mat.vertex_color_is_srgb = true
 		var mm_rb: MultiMeshInstance3D = builder.call("_make_multimesh_batch", "MM_RiverbankWetBoulders", block_mesh, rb_mat, boulder_xf, boulder_col)
 		mm_rb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		hydro_root.add_child(mm_rb)
 
-	# C) Puente/alcantarilla rústico de piedra y troncos sobre el cauce junto a pleamar-high (z=45.8, x=18.7)
-	var mat_wood: Material = builder.get("mat_wood_dark")
-	var bridge_y := 23.85
-	var bridge_p := Vector3(18.7, bridge_y, 45.8)
-	for b_side_v in [-2.4, 2.4]:
+	# C) Fase 4: Puente rústico artesanal de piedra y madera sobre el río (z=44.2..45.8, x=18.7)
+	#    Estribos de mampostería empotrados en roca, vigas maestras con riostras, 14 tablones desgastados y barandillas modulares
+	var mat_wood_dark: Material = builder.get("mat_wood_dark")
+	var mat_wood_oak: Material = builder.get("mat_wood")
+	var mat_iron: Material = builder.get("mat_iron")
+	var mat_rope: Material = builder.call("_make_mat", Color("#a28864"), 0.92, 0.0)
+	var bridge_root := Node3D.new()
+	bridge_root.name = "MountainStreamWoodenBridge"
+	hydro_root.add_child(bridge_root)
+	var bridge_y := 22.62
+	var bridge_p := Vector3(18.7, bridge_y, 44.2)
+	var span_x := 6.6
+	var deck_w := 2.65
+	# Estribos de piedra empotrados en ambas orillas (enrasados bajo el tablero sin sobresalir en negro)
+	for b_side_v in [-3.15, 3.15]:
 		var b_side: float = float(b_side_v)
-		builder.call("_create_box_prop", hydro_root, "StreamCulvertAbutment_%d" % int(b_side > 0.0), bridge_p + Vector3(b_side, -0.75, 0.0), Vector3(1.25, 2.2, 3.0), mat_moss_boulder)
-	for beam_z_v in [-0.85, 0.0, 0.85]:
+		builder.call("_create_box_prop", bridge_root, "StreamBridgeAbutment_%d" % int(b_side > 0.0), bridge_p + Vector3(b_side, -1.48, 0.0), Vector3(1.45, 2.70, deck_w + 0.35), mat_wet_cliff)
+		builder.call("_create_box_prop", bridge_root, "StreamBridgeAbutmentCap_%d" % int(b_side > 0.0), bridge_p + Vector3(b_side, -0.06, 0.0), Vector3(1.56, 0.14, deck_w + 0.45), mat_moss_boulder)
+	# 3 vigas maestras + 4 riostras diagonales bajo el tablero
+	for beam_z_v in [-0.95, 0.0, 0.95]:
 		var beam_z: float = float(beam_z_v)
-		builder.call("_create_box_prop", hydro_root, "StreamBridgeBeam_%d" % int((beam_z + 1.0) * 10), bridge_p + Vector3(0.0, -0.05, beam_z), Vector3(5.6, 0.26, 0.36), mat_wood)
+		builder.call("_create_box_prop", bridge_root, "StreamBridgeBeam_%d" % int((beam_z + 1.0) * 10), bridge_p + Vector3(0.0, -0.14, beam_z), Vector3(span_x, 0.24, 0.22), mat_wood_dark)
+	for br_s in [-1.0, 1.0]:
+		for br_z in [-0.95, 0.95]:
+			var strut: MeshInstance3D = builder.call("_create_box_prop", bridge_root, "StreamBridgeStrut", bridge_p + Vector3(float(br_s) * 2.15, -0.68, float(br_z)), Vector3(1.55, 0.16, 0.16), mat_wood_dark)
+			strut.rotation.z = float(br_s) * 0.52
+	# 14 tablones desgastados de roble con ligera variación orgánica (agrupados en MultiMesh)
+	var plank_xfs: Array[Transform3D] = []
+	var plank_cols: Array[Color] = []
+	var plank_tones: Array[Color] = [Color("#7c6248"), Color("#6d553e"), Color("#856a4f"), Color("#614b37")]
+	for pi in range(14):
+		var px := lerpf(-2.95, 2.95, float(pi) / 13.0)
+		var arch_y := sin(float(pi) / 13.0 * PI) * 0.07
+		var p_bas := Basis.from_euler(Vector3(0.0, rng.randf_range(-0.015, 0.015), rng.randf_range(-0.01, 0.01))).scaled(Vector3(0.40, 0.09, deck_w + rng.randf_range(-0.05, 0.05)))
+		plank_xfs.append(Transform3D(p_bas, bridge_p + Vector3(px, 0.02 + arch_y, rng.randf_range(-0.03, 0.03))))
+		plank_cols.append(plank_tones[pi % plank_tones.size()])
+	var plank_mesh := BoxMesh.new()
+	plank_mesh.size = Vector3.ONE
+	var plank_mat: StandardMaterial3D = StandardMaterial3D.new()
+	plank_mat.vertex_color_use_as_albedo = true
+	plank_mat.vertex_color_is_srgb = true
+	plank_mat.roughness = 0.88
+	var mm_planks: MultiMeshInstance3D = builder.call("_make_multimesh_batch", "MM_StreamBridgePlanks", plank_mesh, plank_mat, plank_xfs, plank_cols)
+	mm_planks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	bridge_root.add_child(mm_planks)
+	# Barandillas modulares en ambos bordes del puente con colisión protectora
+	for rz_s in [-1.0, 1.0]:
+		var rz := bridge_p.z + float(rz_s) * (deck_w * 0.5 + 0.06)
+		var r_pts: Array[Vector3] = [
+			Vector3(bridge_p.x - 2.95, bridge_y + 0.04, rz),
+			Vector3(bridge_p.x - 1.0, bridge_y + 0.09, rz),
+			Vector3(bridge_p.x + 1.0, bridge_y + 0.09, rz),
+			Vector3(bridge_p.x + 2.95, bridge_y + 0.04, rz),
+		]
+		RailingKit.build_railing_run(bridge_root, "StreamBridgeRail_%s" % ("N" if rz_s < 0.0 else "S"), r_pts, mat_wood_dark, mat_iron, mat_rope, {
+			"post_radius": 0.068, "top_height": 0.92, "mid_height": 0.48, "sag": 0.045, "add_collision": true
+		})
 
-	# D) 3 Chorros 3D orgánicos, continuos y trenzados de la cascada (sin cortes ni huecos, sumergidos hasta y=-0.65 bajo ELEV_SEA=-0.34)
+	# D) Fase 3: Cascada volumétrica orgánica (núcleo principal + velo translúcido + hilos laterales, sin 3 cintas uniformes)
 	var lip_y: float = river_pts[river_pts.size() - 1].y
 	var streams := [
-		# [nombre, top_pos, mid_ledge_pos, bottom_plunge_pos, top_w, bot_w]
-		["WaterfallStream_Main", Vector3(19.6, lip_y + 0.04, 55.9), Vector3(19.6, lip_y * 0.50, 58.9), Vector3(19.6, -0.65, 62.1), 2.85, 3.85],
-		["WaterfallStream_West", Vector3(17.1, lip_y - 0.15, 56.1), Vector3(16.6, lip_y * 0.46, 59.1), Vector3(16.3, -0.65, 62.0), 1.65, 2.25],
-		["WaterfallStream_East", Vector3(22.1, lip_y - 0.10, 56.2), Vector3(22.4, lip_y * 0.48, 59.2), Vector3(22.5, -0.65, 62.3), 1.55, 2.10],
+		# [nombre, top_pos, mid_ledge_pos, bottom_plunge_pos, top_w, bot_w, mat]
+		["WaterfallStream_Main", Vector3(19.6, lip_y + 0.06, 55.8), Vector3(19.6, lip_y * 0.50, 58.8), Vector3(19.6, -0.65, 62.0), 4.10, 5.45, mat_waterfall_core],
+		["WaterfallStream_Veil", Vector3(19.6, lip_y + 0.02, 56.15), Vector3(19.6, lip_y * 0.51, 59.35), Vector3(19.6, -0.65, 62.65), 4.65, 6.20, mat_waterfall_veil],
+		["WaterfallStream_West", Vector3(16.7, lip_y - 0.14, 56.1), Vector3(16.2, lip_y * 0.46, 59.0), Vector3(16.0, -0.65, 62.0), 1.85, 2.55, mat_waterfall_core],
+		["WaterfallStream_East", Vector3(22.4, lip_y - 0.10, 56.2), Vector3(22.7, lip_y * 0.48, 59.1), Vector3(22.8, -0.65, 62.2), 1.75, 2.40, mat_waterfall_core],
 	]
 	for sc in streams:
-		var wf_mi := _build_curved_waterfall_ribbon(builder, str(sc[0]), sc[1], sc[2], sc[3], float(sc[4]), float(sc[5]), mat_waterfall)
+		var wf_mi := _build_curved_waterfall_ribbon(builder, str(sc[0]), sc[1], sc[2], sc[3], float(sc[4]), float(sc[5]), sc[6])
 		hydro_root.add_child(wf_mi)
 
-	# E) Poza de espuma orgánica a cota REAL del agua (ELEV_SEA + 0.03 = -0.31) + bruma ascendente
+	# E) Poza de espuma orgánica PBR a cota real del agua (-0.305m) + salpicaduras balísticas + neblina baja + audio espacial 3D
 	var plunge_mi := MeshInstance3D.new()
 	plunge_mi.name = "WaterfallPlungeFoam"
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(14.5, 11.0)
+	pm.size = Vector2(15.5, 11.8)
 	pm.subdivide_width = 8
 	pm.subdivide_depth = 8
 	plunge_mi.mesh = pm
@@ -458,9 +522,8 @@ static func build_river_and_waterfall(builder: Node3D, parent: Node3D, rng: Rand
 	plunge_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hydro_root.add_child(plunge_mi)
 
-	# Neblina/spray ascendente en la base y repisa media de la cascada
-	_create_waterfall_spray(hydro_root, "WaterfallBaseMist", Vector3(19.5, 0.95, 62.2), Vector3(4.2, 1.2, 2.0), 28)
-	_create_waterfall_spray(hydro_root, "WaterfallLedgeSpray", Vector3(19.5, lip_y * 0.48, 58.9), Vector3(3.4, 0.8, 1.1), 16)
+	WaterKit.create_impact_vfx(hydro_root, Vector3(19.5, -0.20, 62.2), 6.2, {"particle_count": 24, "drop_count": 44, "mist_intensity": 0.24, "quality_profile": "medium"})
+	WaterKit.attach_spatial_water_audio(hydro_root, Vector3(18.5, 23.5, 36.0), Vector3(19.6, 10.5, 59.2), Vector3(19.5, 0.2, 62.5))
 
 static func _sample_river_bed_y(builder: Node3D, wx: float, wz: float) -> float:
 	if wz <= 0.0:
