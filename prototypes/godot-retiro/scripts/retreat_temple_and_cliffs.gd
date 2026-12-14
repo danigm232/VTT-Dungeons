@@ -1119,21 +1119,25 @@ static func build_a5_sacred_interior(builder: Node3D, a5_node: Node3D, y: float)
 		rim_t.material_override = mat_bronze
 		rim_t.position = Vector3(0.0, 1.18, 0.0)
 		br.add_child(rim_t)
-		# Lecho hundido de carbón y brasas tenues (día y noche) + fragmentos de carbón + llama ceremonial nocturna
+		# Lecho hundido de carbón y brasas vivas (día y noche) + llama sagrada + chispas + incienso suave
 		_cyl(br, "BrazierCoalBed", Vector3(0.0, 1.13, 0.0), 0.37, 0.34, 0.07, mat_ember_bed, 12, false)
 		for ck_i in range(4):
 			var cka := float(ck_i) * (PI * 0.5) + float(bi) * 0.45
 			var c_lump := _box(br, "BrazierCharcoal_%d" % ck_i, Vector3(cos(cka) * 0.14, 1.18, sin(cka) * 0.14), Vector3(0.11, 0.06, 0.09), mat_charcoal, false)
 			c_lump.rotation = Vector3(0.22, cka, 0.18)
-		var f_core := _cyl(br, "BrazierFlame", Vector3(0.0, 1.40, 0.0), 0.04, 0.18, 0.42, mat_flame, 8, false)
+		var f_core := _cyl(br, "BrazierFlame", Vector3(0.0, 1.40, 0.0), 0.035, 0.16, 0.42, mat_flame, 8, false)
 		f_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f_core.set_meta("manually_lit", true)
 		var bl := OmniLight3D.new()
-		bl.position = Vector3(0.0, 1.75, 0.0)
-		bl.light_color = Color(1.0, 0.68, 0.28)
-		bl.light_energy = 1.85
-		bl.omni_range = 12.5
+		bl.position = Vector3(0.0, 1.80, 0.0)
+		bl.light_color = Color(1.0, 0.72, 0.32)
+		bl.light_energy = 1.95
+		bl.omni_range = 13.0
+		bl.set_meta("manually_lit", true)
 		br.add_child(bl)
 		builder.call("register_flame_fx", f_core, bl, false)
+		# Chispas doradas y volutas tenues de incienso en cada brasero (textura radial suave, cero cuadrados)
+		_attach_soft_temple_brazier_vfx(br, Vector3(0.0, 1.32, 0.0))
 		SceneEnhancer.add_cyl_collider(br, Vector3(0.0, 0.68, 0.0), 0.48, 1.36)
 		SceneEnhancer.tag_camera_occluder(br)
 		SceneEnhancer._attach_interactive_prop(br, "fire", "Brasero de Bahamut", "[T] Avivar brasero sagrado", Vector3.ZERO, "n", "Las brasas sagradas del templo de Bahamut cobran un resplandor dorado.")
@@ -1142,46 +1146,153 @@ static func build_a5_sacred_interior(builder: Node3D, a5_node: Node3D, y: float)
 	var altar_spot := OmniLight3D.new()
 	altar_spot.name = "BahamutAltarWarmGlow"
 	altar_spot.position = Vector3(41.2, y + 3.6, 69.8)
-	altar_spot.light_color = Color(1.0, 0.84, 0.54)
-	altar_spot.light_energy = 2.25
-	altar_spot.omni_range = 15.0
+	altar_spot.light_color = Color(1.0, 0.85, 0.56)
+	altar_spot.light_energy = 2.45
+	altar_spot.omni_range = 16.0
 	interior.add_child(altar_spot)
 
 	# --------------------------------------------------------------------------
-	# 3.4 MOTAS AMBIENTALES DISCRETAS EN SUSPENSIÓN DENTRO DEL SANTUARIO
+	# 3.4 VFX AAA DEL SANTUARIO: MOTAS RADIALES DORADAS/PLATINO, HACES VOLUMÉTRICOS E INCIENSO
 	# --------------------------------------------------------------------------
+	var radial_mote_tex := _make_radial_glow_tex(
+		Color(1.0, 0.96, 0.82, 0.95),
+		Color(1.0, 0.88, 0.56, 0.38),
+		Color(1.0, 0.82, 0.45, 0.0),
+		64
+	)
 	var dust := GPUParticles3D.new()
 	dust.name = "TempleSanctuaryDustMotes"
-	dust.position = Vector3(40.5, y + 2.6, 69.5)
-	dust.amount = 28
-	dust.lifetime = 5.5
-	dust.preprocess = 2.5
+	dust.position = Vector3(40.5, y + 2.4, 69.5)
+	dust.amount = 46
+	dust.lifetime = 6.2
+	dust.preprocess = 3.0
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = Vector3(5.8, 2.2, 4.8)
-	pm.direction = Vector3(0.0, 1.0, 0.0)
-	pm.spread = 35.0
-	pm.initial_velocity_min = 0.04
-	pm.initial_velocity_max = 0.14
-	pm.gravity = Vector3(0.0, 0.015, 0.0)
-	pm.scale_min = 0.045
-	pm.scale_max = 0.095
-	pm.color = Color(1.0, 0.90, 0.64, 0.42)
+	pm.emission_box_extents = Vector3(6.2, 2.3, 5.2)
+	pm.direction = Vector3(0.10, 1.0, -0.06).normalized()
+	pm.spread = 42.0
+	pm.initial_velocity_min = 0.05
+	pm.initial_velocity_max = 0.18
+	pm.gravity = Vector3(0.0, 0.018, 0.0)
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.32
+	pm.turbulence_noise_scale = 2.4
+	pm.scale_min = 0.45
+	pm.scale_max = 1.15
+	var m_grad := Gradient.new()
+	m_grad.colors = PackedColorArray([
+		Color(1.0, 0.94, 0.72, 0.0),
+		Color(1.0, 0.94, 0.76, 0.72),
+		Color(0.96, 0.94, 0.88, 0.55),
+		Color(1.0, 0.88, 0.58, 0.0)
+	])
+	m_grad.offsets = PackedFloat32Array([0.0, 0.22, 0.72, 1.0])
+	var m_ramp := GradientTexture1D.new()
+	m_ramp.gradient = m_grad
+	pm.color_ramp = m_ramp
 	dust.process_material = pm
 	var mote_mesh := QuadMesh.new()
-	mote_mesh.size = Vector2(0.11, 0.11)
+	mote_mesh.size = Vector2(0.16, 0.16)
 	var mote_mat := StandardMaterial3D.new()
-	mote_mat.albedo_color = Color(1.0, 0.92, 0.68, 0.44)
+	mote_mat.albedo_texture = radial_mote_tex
+	mote_mat.albedo_color = Color(1.0, 0.94, 0.76, 0.85)
+	mote_mat.vertex_color_use_as_albedo = true
 	mote_mat.emission_enabled = true
-	mote_mat.emission = Color(1.0, 0.86, 0.52)
-	mote_mat.emission_energy_multiplier = 0.75
+	mote_mat.emission = Color(1.0, 0.88, 0.58)
+	mote_mat.emission_texture = radial_mote_tex
+	mote_mat.emission_energy_multiplier = 1.15
+	mote_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mote_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mote_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	mote_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mote_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	mote_mesh.material = mote_mat
 	dust.draw_pass_1 = mote_mesh
 	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	interior.add_child(dust)
+
+	# Haces de luz sagrados suaves descendiendo en diagonal sobre la estatua de Bahamut y el altar
+	var beam_sh := Shader.new()
+	beam_sh.code = """
+shader_type spatial;
+render_mode blend_add, depth_draw_never, cull_disabled, unshaded;
+uniform vec4 ray_color : source_color = vec4(1.0, 0.92, 0.70, 0.145);
+void fragment() {
+	float v_fade = smoothstep(0.0, 0.24, UV.y) * smoothstep(1.0, 0.74, UV.y);
+	float ndv = abs(dot(normalize(NORMAL), normalize(VIEW)));
+	float edge_soft = pow(clamp(ndv, 0.0, 1.0), 1.85);
+	float shimmer = 0.82 + 0.18 * sin(UV.x * 12.566 + TIME * 0.45 + UV.y * 4.0);
+	ALBEDO = ray_color.rgb;
+	ALPHA = ray_color.a * v_fade * edge_soft * shimmer;
+}
+"""
+	var beam_mat := ShaderMaterial.new()
+	beam_mat.shader = beam_sh
+	var ray_specs := [
+		[Vector3(40.5, y + 3.45, 69.4), 1.15, 2.35, 6.8, Vector3(0.18, 0.0, -0.22)],
+		[Vector3(42.2, y + 3.30, 69.6), 0.72, 1.65, 6.2, Vector3(0.16, 0.0, -0.20)],
+		[Vector3(38.9, y + 3.20, 69.2), 0.68, 1.55, 6.0, Vector3(0.15, 0.0, -0.24)],
+	]
+	for rsi in range(ray_specs.size()):
+		var rs: Array = ray_specs[rsi]
+		var ray_mi := MeshInstance3D.new()
+		ray_mi.name = "TempleSanctuaryGodRay_%d" % rsi
+		var rcm := CylinderMesh.new()
+		rcm.top_radius = float(rs[1])
+		rcm.bottom_radius = float(rs[2])
+		rcm.height = float(rs[3])
+		rcm.radial_segments = 16
+		rcm.cap_top = false
+		rcm.cap_bottom = false
+		ray_mi.mesh = rcm
+		ray_mi.material_override = beam_mat
+		ray_mi.position = rs[0]
+		ray_mi.rotation = rs[4]
+		ray_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		interior.add_child(ray_mi)
+
+	# Finas volutas ascendentes de incienso platino en el altar central de Bahamut
+	var incense_tex := _make_radial_glow_tex(
+		Color(0.95, 0.94, 0.90, 0.34),
+		Color(0.88, 0.90, 0.92, 0.12),
+		Color(0.85, 0.88, 0.92, 0.0),
+		64
+	)
+	var inc := GPUParticles3D.new()
+	inc.name = "TempleAltarIncenseWisps"
+	inc.position = Vector3(40.5, y + 0.95, 69.6)
+	inc.amount = 18
+	inc.lifetime = 4.2
+	inc.preprocess = 2.0
+	var ipm := ParticleProcessMaterial.new()
+	ipm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	ipm.emission_ring_axis = Vector3.UP
+	ipm.emission_ring_radius = 1.65
+	ipm.emission_ring_inner_radius = 1.35
+	ipm.emission_ring_height = 0.15
+	ipm.direction = Vector3(0.06, 1.0, -0.04).normalized()
+	ipm.spread = 18.0
+	ipm.initial_velocity_min = 0.18
+	ipm.initial_velocity_max = 0.42
+	ipm.gravity = Vector3(0.0, 0.04, 0.0)
+	ipm.scale_min = 0.45
+	ipm.scale_max = 1.15
+	ipm.color_ramp = m_ramp
+	inc.process_material = ipm
+	var iq := QuadMesh.new()
+	iq.size = Vector2(0.75, 0.75)
+	var imat := StandardMaterial3D.new()
+	imat.albedo_texture = incense_tex
+	imat.albedo_color = Color(0.96, 0.94, 0.88, 0.58)
+	imat.vertex_color_use_as_albedo = true
+	imat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	imat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	imat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	imat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	iq.material = imat
+	inc.draw_pass_1 = iq
+	inc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	interior.add_child(inc)
 
 # ==============================================================================
 # FASE 4 — COSTA Z1/Z2: ARRECIFES ESCALONADOS, UNIÓN ROCA-MAR Y APOYO BAJO Z2
@@ -1585,7 +1696,7 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 
 	var y_top := 36.85
 	var cx := 45.0
-	var cz := 37.2
+	var cz := 35.85
 
 	var mat_cliff := create_unified_rock_vcol_material(builder, 0.88, 0.72)
 	var mat_wall := create_temple_stone_material(builder, Color("#8b877c"), 0.88, "ashlar-v4.webp", 0.34, 0.50, 0.01)
@@ -1594,23 +1705,24 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 	mat_soil.albedo_color = Color("#4d4032")
 	mat_soil.roughness = 0.96
 	var mat_plank_a := StandardMaterial3D.new()
-	mat_plank_a.albedo_color = Color("#6a5846")
+	mat_plank_a.albedo_color = Color("#72604d")
 	mat_plank_a.roughness = 0.90
 	var mat_plank_b := StandardMaterial3D.new()
-	mat_plank_b.albedo_color = Color("#57493c")
+	mat_plank_b.albedo_color = Color("#5a4c3f")
 	mat_plank_b.roughness = 0.92
 	var mat_bronze: Material = builder.get("mat_bronze")
 	var mat_flame: Material = builder.get("mat_flame")
+	var mat_wood_dark: Material = builder.get("mat_wood_dark")
 
-	# 1. Promontorio basáltico natural continuo bajo el claro del cementerio (sin cajas cuadradas ni esquinas flotantes)
+	# 1. Promontorio basáltico ampliado (+58 % de pradera serena sobre el acantilado norte con vistas abiertas al mar, 100 % cimentado sin voladizo)
 	var cliff_block := make_faceted_cliff_block_mesh(20261124, 5)
 	for b_cfg in [
-		[Vector3(45.0, 24.8, cz - 0.2), Vector3(9.0, 9.6, 8.2), 0.12],
-		[Vector3(40.2, 24.8, cz + 0.3), Vector3(4.6, 9.2, 5.8), -0.34],
-		[Vector3(49.4, 24.8, cz - 0.2), Vector3(4.4, 9.2, 5.4), 0.28],
-		[Vector3(44.8, 25.2, cz - 4.2), Vector3(8.0, 9.0, 4.4), 0.06],
-		[Vector3(42.2, 25.4, cz + 3.0), Vector3(4.4, 8.6, 3.4), -0.18],
-		[Vector3(47.4, 25.4, cz + 3.0), Vector3(4.4, 8.6, 3.4), 0.22],
+		[Vector3(45.0, 24.6, cz - 0.1), Vector3(15.4, 9.8, 12.8), 0.10],
+		[Vector3(38.0, 24.8, cz + 0.4), Vector3(7.2, 9.5, 8.6), -0.32],
+		[Vector3(52.0, 24.8, cz + 0.2), Vector3(7.0, 9.5, 8.2), 0.26],
+		[Vector3(45.0, 25.0, cz - 5.6), Vector3(12.8, 9.3, 5.8), 0.05],
+		[Vector3(40.2, 25.3, cz + 4.4), Vector3(7.0, 9.0, 5.2), -0.18],
+		[Vector3(49.8, 25.3, cz + 4.4), Vector3(7.0, 9.0, 5.2), 0.22],
 	]:
 		var cb := MeshInstance3D.new()
 		cb.name = "GraveyardCliffBase"
@@ -1652,32 +1764,31 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 	summit_land.add_child(sl_lt)
 	builder.call("register_flame_fx", sl_flm, sl_lt, false)
 
-	# 2. Claro natural orgánico de pradera costera y basalto en la cima del acantilado (sin caja rectangular)
+	# 2. Pradera costera amplia y serena en la cima del acantilado (+58 %, con sendero curvo y vistas abiertas al mar)
 	var st_turf := SurfaceTool.new()
 	st_turf.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var segs_r := 28
-	var rings := 5
-	var rad_x := 4.45
-	var rad_z := 4.15
+	var segs_r := 36
+	var rings := 6
+	var rad_x := 7.45
+	var rad_z := 6.25
 	var ring_pts: Array = []
 	for ri in range(rings + 1):
 		var rf := float(ri) / float(rings)
 		var row: Array = []
 		for si in range(segs_r):
 			var ang := (float(si) / float(segs_r)) * TAU
-			var organic := 1.0 + 0.09 * sin(ang * 3.0 + 0.5) + 0.05 * cos(ang * 5.0 - 0.8)
+			var organic := 1.0 + 0.08 * sin(ang * 3.0 + 0.4) + 0.045 * cos(ang * 5.0 - 0.9)
 			var rx := cos(ang) * rad_x * rf * organic
 			var rz := sin(ang) * rad_z * rf * organic
 			var wx := cx + rx
 			var wz := cz + rz
-			var edge_drop := smoothstep(0.76, 1.0, rf) * 0.48
-			var micro_h := sin(wx * 0.9) * cos(wz * 0.8) * 0.045 * (1.0 - smoothstep(0.65, 1.0, rf))
+			var edge_drop := smoothstep(0.78, 1.0, rf) * 0.54
+			var micro_h := sin(wx * 0.65) * cos(wz * 0.60) * 0.055 * (1.0 - smoothstep(0.68, 1.0, rf))
 			var wy := y_top + micro_h - edge_drop
-			# Degradado orgánico de pradera costera -> brezo -> borde rocoso de acantilado
-			var col_in := Color("#4e623d").lerp(Color("#5a6941"), 0.5 + 0.5 * sin(wx * 0.7 + wz * 0.5))
-			var col_path := Color("#6b5f4c")
-			var path_w := (1.0 - smoothstep(0.45, 1.35, absf(wx - cx))) * smoothstep(cz - 1.2, cz + 3.6, wz)
-			var col_v := col_in.lerp(col_path, path_w * 0.58).lerp(Color("#535754"), smoothstep(0.74, 1.0, rf))
+			var col_in := Color("#5e7b49").lerp(Color("#728c56"), 0.5 + 0.5 * sin(wx * 0.55 + wz * 0.45))
+			var col_path := Color("#8b7f68")
+			var path_w := (1.0 - smoothstep(0.55, 1.65, absf(wx - cx))) * smoothstep(cz - 1.8, cz + 5.2, wz)
+			var col_v := col_in.lerp(col_path, path_w * 0.54).lerp(Color("#5d645c"), smoothstep(0.78, 1.0, rf))
 			row.append([Vector3(wx, wy, wz), col_v])
 		ring_pts.append(row)
 	for ri in range(rings):
@@ -1687,12 +1798,13 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 			var a1: Array = ring_pts[ri][sn]
 			var b1: Array = ring_pts[ri + 1][sn]
 			var b0: Array = ring_pts[ri + 1][si]
+			# Winding horario visto desde +Y para normal apuntando arriba (corrige pradera invisible por backface culling!)
 			st_turf.set_color(a0[1]); st_turf.set_uv(Vector2(a0[0].x * 0.3, a0[0].z * 0.3)); st_turf.add_vertex(a0[0])
+			st_turf.set_color(b1[1]); st_turf.set_uv(Vector2(b1[0].x * 0.3, b1[0].z * 0.3)); st_turf.add_vertex(b1[0])
 			st_turf.set_color(a1[1]); st_turf.set_uv(Vector2(a1[0].x * 0.3, a1[0].z * 0.3)); st_turf.add_vertex(a1[0])
-			st_turf.set_color(b1[1]); st_turf.set_uv(Vector2(b1[0].x * 0.3, b1[0].z * 0.3)); st_turf.add_vertex(b1[0])
 			st_turf.set_color(a0[1]); st_turf.set_uv(Vector2(a0[0].x * 0.3, a0[0].z * 0.3)); st_turf.add_vertex(a0[0])
-			st_turf.set_color(b1[1]); st_turf.set_uv(Vector2(b1[0].x * 0.3, b1[0].z * 0.3)); st_turf.add_vertex(b1[0])
 			st_turf.set_color(b0[1]); st_turf.set_uv(Vector2(b0[0].x * 0.3, b0[0].z * 0.3)); st_turf.add_vertex(b0[0])
+			st_turf.set_color(b1[1]); st_turf.set_uv(Vector2(b1[0].x * 0.3, b1[0].z * 0.3)); st_turf.add_vertex(b1[0])
 	st_turf.generate_normals()
 	var turf_mi := MeshInstance3D.new()
 	turf_mi.name = "GraveyardNaturalMeadow"
@@ -1700,6 +1812,7 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 	var mat_meadow := StandardMaterial3D.new()
 	mat_meadow.vertex_color_use_as_albedo = true
 	mat_meadow.vertex_color_is_srgb = true
+	mat_meadow.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat_meadow.roughness = 0.94
 	var tex_earth: Texture2D = builder.call("_load_tex", "earth.webp")
 	if tex_earth:
@@ -1707,9 +1820,9 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 	turf_mi.material_override = mat_meadow
 	turf_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	gy_root.add_child(turf_mi)
-	SceneEnhancer.add_box_collider(gy_root, Vector3(cx, y_top - 0.14, cz), Vector3(7.6, 0.28, 7.2))
+	SceneEnhancer.add_box_collider(gy_root, Vector3(cx, y_top - 0.14, cz), Vector3(12.8, 0.28, 11.0))
 
-	# Sendero escalonado natural de piedra tallada y basalto bien cimentado (z=42.20 y=34.74 -> z=40.75 y=36.85)
+	# Sendero escalonado natural de piedra tallada y basalto bien cimentado (z=42.20 y=34.74 -> z=40.82 y=36.85)
 	var y_start := 34.74
 	_box(gy_root, "GraveyardStairCore", Vector3(cx, 33.90, 41.45), Vector3(3.10, 3.85, 2.05), mat_wall)
 	for st_i in range(6):
@@ -1730,26 +1843,26 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 	ramp_sb.rotation.x = atan2(y_top - y_start, 1.42)
 	gy_root.add_child(ramp_sb)
 
-	# Lajas desgastadas semienterradas guiando desde el acceso hasta la tumba de Brastos
-	for step_i in range(5):
-		var sz := lerpf(cz + 3.25, cz + 0.45, float(step_i) / 4.0)
-		var sx := cx + sin(float(step_i) * 1.35) * 0.24
-		var sl := _box(gy_root, "GraveyardStepSlab_%d" % step_i, Vector3(sx, y_top + 0.018, sz), Vector3(0.84 + rng.randf_range(-0.10, 0.12), 0.045, 0.52), mat_flag, false)
+	# Lajas desgastadas semienterradas guiando en curva suave desde el acceso hasta el mirador de la tumba de Brastos
+	for step_i in range(8):
+		var sz := lerpf(cz + 4.75, cz - 0.35, float(step_i) / 7.0)
+		var sx := cx + sin(float(step_i) * 0.95) * 0.36
+		var sl := _box(gy_root, "GraveyardStepSlab_%d" % step_i, Vector3(sx, y_top + 0.018, sz), Vector3(0.92 + rng.randf_range(-0.12, 0.14), 0.045, 0.54), mat_flag, false)
 		sl.rotation.y = rng.randf_range(-0.18, 0.18)
 
-	# Afloramientos bajos de basalto natural rodeando el borde del acantilado (vistas abiertas al mar, sin muro cuadrado)
+	# Afloramientos bajos de basalto natural rodeando el borde ampliado del acantilado (vistas abiertas al mar norte)
 	var rim_rock_mesh := SceneEnhancer.make_basalt_outcrop_mesh(20261213)
 	for rk_cfg in [
-		[Vector3(cx - 3.85, y_top + 0.05, cz - 2.3), Vector3(1.15, 0.68, 1.05), 0.4],
-		[Vector3(cx - 4.05, y_top + 0.02, cz + 0.2), Vector3(1.25, 0.72, 1.35), 1.3],
-		[Vector3(cx - 3.65, y_top + 0.05, cz + 2.5), Vector3(1.10, 0.62, 1.15), -0.6],
-		[Vector3(cx + 3.85, y_top + 0.05, cz - 2.2), Vector3(1.20, 0.70, 1.10), 2.1],
-		[Vector3(cx + 4.05, y_top + 0.02, cz + 0.3), Vector3(1.30, 0.74, 1.25), -1.1],
-		[Vector3(cx + 3.55, y_top + 0.04, cz + 2.6), Vector3(1.15, 0.62, 1.10), 0.8],
-		[Vector3(cx - 2.20, y_top - 0.06, cz - 3.65), Vector3(1.35, 0.48, 0.95), 0.2],
-		[Vector3(cx + 2.35, y_top - 0.06, cz - 3.60), Vector3(1.30, 0.46, 0.92), -0.3],
-		[Vector3(cx - 2.25, y_top + 0.02, cz + 3.45), Vector3(1.05, 0.56, 0.88), 0.9],
-		[Vector3(cx + 2.25, y_top + 0.02, cz + 3.45), Vector3(1.05, 0.56, 0.88), -0.9],
+		[Vector3(cx - 5.65, y_top + 0.04, cz - 3.0), Vector3(1.35, 0.72, 1.20), 0.4],
+		[Vector3(cx - 5.95, y_top + 0.02, cz + 0.1), Vector3(1.45, 0.78, 1.45), 1.3],
+		[Vector3(cx - 5.30, y_top + 0.04, cz + 3.4), Vector3(1.25, 0.64, 1.25), -0.6],
+		[Vector3(cx + 5.65, y_top + 0.04, cz - 2.9), Vector3(1.35, 0.72, 1.20), 2.1],
+		[Vector3(cx + 5.95, y_top + 0.02, cz + 0.2), Vector3(1.45, 0.78, 1.35), -1.1],
+		[Vector3(cx + 5.25, y_top + 0.04, cz + 3.4), Vector3(1.25, 0.64, 1.20), 0.8],
+		[Vector3(cx - 3.30, y_top - 0.08, cz - 5.05), Vector3(1.55, 0.46, 1.05), 0.2],
+		[Vector3(cx + 3.35, y_top - 0.08, cz - 5.00), Vector3(1.50, 0.44, 1.00), -0.3],
+		[Vector3(cx - 3.15, y_top + 0.02, cz + 4.75), Vector3(1.25, 0.56, 0.95), 0.9],
+		[Vector3(cx + 3.15, y_top + 0.02, cz + 4.75), Vector3(1.25, 0.56, 0.95), -0.9],
 	]:
 		var rm := MeshInstance3D.new()
 		rm.name = "GraveyardRimBasalt"
@@ -1760,47 +1873,97 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 		rm.rotation.y = float(rk_cfg[2])
 		rm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		gy_root.add_child(rm)
-	# Colisionadores invisibles de seguridad en el borde del precipicio (sin tapar la vista al mar)
+
+	# Dos cipreses/pinos costeros sobrios enmarcando los flancos laterales (jamás tapan el horizonte marino norte)
+	var pine_mesh: ArrayMesh = builder.call("_make_pine_tier_mesh")
+	var gy_tree_trunks: Array[Transform3D] = []
+	var gy_tree_canopies: Array[Transform3D] = []
+	var gy_tree_cols: Array[Color] = []
+	for t_cfg in [
+		[Vector3(cx - 5.25, y_top - 0.05, cz + 0.85), 1.08, 0.08],
+		[Vector3(cx + 5.20, y_top - 0.05, cz + 1.05), 1.02, -0.06],
+	]:
+		var tp: Vector3 = t_cfg[0]
+		var tsc: float = float(t_cfg[1])
+		var lean_z: float = float(t_cfg[2])
+		var tb := Basis.from_euler(Vector3(0.03, rng.randf_range(0.0, TAU), lean_z))
+		gy_tree_trunks.append(Transform3D(tb * Basis.from_scale(Vector3(0.18 * tsc, 3.2 * tsc, 0.18 * tsc)), tp + Vector3(0.0, 1.55 * tsc, 0.0)))
+		gy_tree_canopies.append(Transform3D(tb * Basis.from_scale(Vector3(1.28 * tsc, 1.38 * tsc, 1.24 * tsc)), tp + Vector3(0.0, 2.35 * tsc, 0.0)))
+		gy_tree_cols.append(Color("#2d4530"))
+		gy_tree_canopies.append(Transform3D((tb * Basis.from_euler(Vector3(0.0, 1.2, 0.0))) * Basis.from_scale(Vector3(0.92 * tsc, 1.25 * tsc, 0.90 * tsc)), tp + Vector3(0.08 * tsc, 3.45 * tsc, -0.05 * tsc)))
+		gy_tree_cols.append(Color("#3a543a"))
+		SceneEnhancer.add_cyl_collider(gy_root, tp + Vector3(0.0, 1.4, 0.0), 0.28, 2.8)
+	var tr_cyl := CylinderMesh.new()
+	tr_cyl.top_radius = 0.42; tr_cyl.bottom_radius = 0.78; tr_cyl.height = 1.0; tr_cyl.radial_segments = 7
+	var empty_tr_c: Array[Color] = []
+	var mm_gtr: MultiMeshInstance3D = builder.call("_make_multimesh_batch", "MM_GraveyardPineTrunks", tr_cyl, mat_wood_dark if mat_wood_dark else mat_plank_b, gy_tree_trunks, empty_tr_c)
+	mm_gtr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	gy_root.add_child(mm_gtr)
+	var gy_canopy_mat := StandardMaterial3D.new()
+	gy_canopy_mat.vertex_color_use_as_albedo = true
+	gy_canopy_mat.vertex_color_is_srgb = true
+	gy_canopy_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	gy_canopy_mat.roughness = 0.88
+	var mm_gcn: MultiMeshInstance3D = builder.call("_make_multimesh_batch", "MM_GraveyardPineCanopies", pine_mesh, gy_canopy_mat, gy_tree_canopies, gy_tree_cols)
+	mm_gcn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	gy_root.add_child(mm_gcn)
+
+	# Banco humilde de meditación en madera y piedra mirando a las tumbas y al mar norte
+	var med_bench := Node3D.new()
+	med_bench.name = "GraveyardContemplationBench"
+	med_bench.position = Vector3(cx + 3.85, y_top, cz + 2.35)
+	med_bench.rotation.y = deg_to_rad(-34.0)
+	gy_root.add_child(med_bench)
+	_box(med_bench, "BenchSeat", Vector3(0.0, 0.44, 0.0), Vector3(1.58, 0.09, 0.42), mat_plank_a)
+	for lx in [-0.56, 0.56]:
+		_box(med_bench, "BenchStoneFoot_%d" % int(lx > 0.0), Vector3(lx, 0.21, 0.0), Vector3(0.24, 0.42, 0.38), mat_wall)
+	SceneEnhancer.add_box_collider(med_bench, Vector3(0.0, 0.30, 0.0), Vector3(1.62, 0.60, 0.46))
+	var gy_bench_slots: Array[Vector3] = [Vector3(-0.38, 0.49, 0.0), Vector3(0.38, 0.49, 0.0)]
+	SceneEnhancer._attach_seat_prop(med_bench, "bench", "Banco del acantilado", "[T] Sentarse a contemplar el mar", gy_bench_slots, Vector3(0.0, 0.0, -1.0), 0.24, "nw", false, 2.35)
+
+	# Colisionadores invisibles de seguridad en el borde del precipicio ampliado (sin tapar la vista al mar)
 	for edge_col in [
-		[Vector3(cx, y_top + 0.55, cz - 3.75), Vector3(7.6, 1.2, 0.45)],
-		[Vector3(cx - 3.90, y_top + 0.55, cz), Vector3(0.45, 1.2, 7.2)],
-		[Vector3(cx + 3.90, y_top + 0.55, cz), Vector3(0.45, 1.2, 7.2)],
-		[Vector3(cx - 2.60, y_top + 0.55, cz + 3.55), Vector3(2.4, 1.2, 0.45)],
-		[Vector3(cx + 2.60, y_top + 0.55, cz + 3.55), Vector3(2.4, 1.2, 0.45)],
+		[Vector3(cx, y_top + 0.55, cz - 5.20), Vector3(11.4, 1.2, 0.45)],
+		[Vector3(cx - 5.85, y_top + 0.55, cz), Vector3(0.45, 1.2, 10.2)],
+		[Vector3(cx + 5.85, y_top + 0.55, cz), Vector3(0.45, 1.2, 10.2)],
+		[Vector3(cx - 3.60, y_top + 0.55, cz + 4.95), Vector3(4.2, 1.2, 0.45)],
+		[Vector3(cx + 3.60, y_top + 0.55, cz + 4.95), Vector3(4.2, 1.2, 0.45)],
 	]:
 		SceneEnhancer.add_box_collider(gy_root, edge_col[0], edge_col[1])
 
 	# Postes sencillos de madera desgastada en la entrada + farol sereno de bronce
-	for px in [cx - 1.38, cx + 1.38]:
-		var gp := _box(gy_root, "GraveyardGatePost_%d" % int(px * 10.0), Vector3(float(px), y_top + 0.54, cz + 3.42), Vector3(0.18, 1.12, 0.18), mat_plank_b)
+	for px in [cx - 1.45, cx + 1.45]:
+		var gp := _box(gy_root, "GraveyardGatePost_%d" % int(px * 10.0), Vector3(float(px), y_top + 0.54, cz + 4.80), Vector3(0.18, 1.12, 0.18), mat_plank_b)
 		gp.rotation.z = 0.03 if px < cx else -0.025
-	_cyl(gy_root, "GraveyardLanternBase", Vector3(cx + 1.38, y_top + 1.14, cz + 3.42), 0.10, 0.12, 0.09, mat_bronze, 8, false)
-	var gy_flm := _cyl(gy_root, "GraveyardLanternFlame", Vector3(cx + 1.38, y_top + 1.27, cz + 3.42), 0.04, 0.052, 0.17, mat_flame, 7, false)
+	_cyl(gy_root, "GraveyardLanternBase", Vector3(cx + 1.45, y_top + 1.14, cz + 4.80), 0.10, 0.12, 0.09, mat_bronze, 8, false)
+	var gy_flm := _cyl(gy_root, "GraveyardLanternFlame", Vector3(cx + 1.45, y_top + 1.27, cz + 4.80), 0.04, 0.052, 0.17, mat_flame, 7, false)
 	gy_flm.add_to_group("night_flame")
 	var gy_lt := OmniLight3D.new()
 	gy_lt.name = "GraveyardLanternLight"
-	gy_lt.position = Vector3(cx + 1.38, y_top + 1.55, cz + 3.42)
+	gy_lt.position = Vector3(cx + 1.45, y_top + 1.55, cz + 4.80)
 	gy_lt.light_color = Color(0.95, 0.84, 0.62)
-	gy_lt.light_energy = 1.15
-	gy_lt.omni_range = 9.5
+	gy_lt.light_energy = 1.25
+	gy_lt.omni_range = 12.0
 	gy_root.add_child(gy_lt)
 	builder.call("register_flame_fx", gy_flm, gy_lt, false)
 
-	# 3. Seis tumbas humildes con planchas sencillas de madera y flores silvestres blancas (PDF p. 27)
+	# 3. Ocho tumbas humildes y espaciadas con planchas sencillas de madera y abundantes flores silvestres blancas (PDF p. 27)
 	var flower_xf: Array[Transform3D] = []
 	var flower_col: Array[Color] = []
 	var shrub_xf: Array[Transform3D] = []
 	var shrub_col: Array[Color] = []
-	var white_bloom_pal: Array[Color] = [Color("#f6f5ee"), Color("#eceae0"), Color("#fbfbf5"), Color("#e2e9e6")]
-	var turf_greens: Array[Color] = [Color("#4c663c"), Color("#5b7446"), Color("#405734"), Color("#65764c")]
+	var white_bloom_pal: Array[Color] = [Color("#f8f7f0"), Color("#efede2"), Color("#fcfcf8"), Color("#e6eeeb")]
+	var turf_greens: Array[Color] = [Color("#4c683d"), Color("#5d7848"), Color("#425b36"), Color("#687b4e")]
 
 	var grave_specs := [
-		{"name": "BrastosGrave", "pos": Vector3(45.0, y_top, cz - 1.15), "yaw": 0.02, "is_brastos": true},
-		{"name": "GraveNW", "pos": Vector3(42.55, y_top, cz - 0.85), "yaw": 0.16, "is_brastos": false},
-		{"name": "GraveNE", "pos": Vector3(47.35, y_top, cz - 0.90), "yaw": -0.14, "is_brastos": false},
-		{"name": "GraveSW", "pos": Vector3(42.75, y_top, cz + 1.45), "yaw": 0.10, "is_brastos": false},
-		{"name": "GraveSE", "pos": Vector3(47.15, y_top, cz + 1.55), "yaw": -0.16, "is_brastos": false},
-		{"name": "GraveFarN", "pos": Vector3(43.85, y_top, cz - 2.35), "yaw": 0.06, "is_brastos": false},
+		{"name": "BrastosGrave", "pos": Vector3(45.0, y_top, cz - 2.15), "yaw": 0.02, "is_brastos": true},
+		{"name": "GraveNW", "pos": Vector3(41.65, y_top, cz - 1.75), "yaw": 0.16, "is_brastos": false},
+		{"name": "GraveNE", "pos": Vector3(48.25, y_top, cz - 1.85), "yaw": -0.14, "is_brastos": false},
+		{"name": "GraveMidW", "pos": Vector3(41.15, y_top, cz + 0.75), "yaw": 0.12, "is_brastos": false},
+		{"name": "GraveMidE", "pos": Vector3(48.65, y_top, cz + 0.55), "yaw": -0.18, "is_brastos": false},
+		{"name": "GraveSW", "pos": Vector3(42.20, y_top, cz + 2.75), "yaw": 0.08, "is_brastos": false},
+		{"name": "GraveFarNW", "pos": Vector3(43.20, y_top, cz - 3.60), "yaw": 0.07, "is_brastos": false},
+		{"name": "GraveFarNE", "pos": Vector3(46.95, y_top, cz - 3.55), "yaw": -0.09, "is_brastos": false},
 	]
 	for gi in range(grave_specs.size()):
 		var gs: Dictionary = grave_specs[gi]
@@ -1852,12 +2015,13 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 			mpm.color = Color(0.86, 0.92, 0.96, 0.22)
 			mist.process_material = mpm
 			var mq := QuadMesh.new()
-			mq.size = Vector2(1.8, 1.8)
+			mq.size = Vector2(2.1, 2.1)
 			var mm := StandardMaterial3D.new()
 			mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 			mm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-			mm.albedo_color = Color(0.86, 0.92, 0.96, 0.26)
+			mm.albedo_texture = _make_radial_glow_tex(Color(0.90, 0.95, 0.98, 0.42), Color(0.84, 0.91, 0.96, 0.16), Color(0.82, 0.90, 0.95, 0.0), 64)
+			mm.albedo_color = Color(0.88, 0.94, 0.98, 0.65)
 			mm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 			mq.material = mm
 			mist.draw_pass_1 = mq
@@ -1882,21 +2046,54 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 			shrub_xf.append(Transform3D(sb, Vector3(sx, y_top + 0.08, sz)))
 			shrub_col.append(turf_greens[rng.randi() % turf_greens.size()])
 
-	# Hierba costera y flores blancas silvestres salpicando todo el claro natural del acantilado
-	for wi in range(28):
+	# Hierba costera y abundantes flores blancas silvestres salpicando toda la pradera ampliada + pétalos en la brisa marina
+	for wi in range(56):
 		var ang_w := rng.randf_range(0.0, TAU)
-		var rr := rng.randf_range(1.6, 3.55)
-		var wx := cx + cos(ang_w) * rr
-		var wz := cz + sin(ang_w) * rr * 0.92
-		if absf(wx - cx) < 0.75 and wz > cz + 1.0:
+		var rr := rng.randf_range(1.6, 5.25)
+		var wx := cx + cos(ang_w) * rr * 1.04
+		var wz := cz + sin(ang_w) * rr * 0.88
+		if absf(wx - cx) < 0.90 and wz > cz + 0.8:
 			continue
-		var ssc := rng.randf_range(0.32, 0.58)
+		var ssc := rng.randf_range(0.32, 0.60)
 		shrub_xf.append(Transform3D(Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)) * Basis.from_scale(Vector3(ssc, ssc * 0.65, ssc)), Vector3(wx, y_top + 0.06, wz)))
 		shrub_col.append(turf_greens[wi % turf_greens.size()])
-		if wi % 2 == 0:
-			var fsc := rng.randf_range(0.24, 0.40)
-			flower_xf.append(Transform3D(Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)) * Basis.from_scale(Vector3(fsc, fsc * 0.85, fsc)), Vector3(wx + 0.14, y_top + 0.09, wz - 0.10)))
+		if wi % 3 != 2:
+			var fsc := rng.randf_range(0.26, 0.44)
+			flower_xf.append(Transform3D(Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)) * Basis.from_scale(Vector3(fsc, fsc * 0.88, fsc)), Vector3(wx + 0.14, y_top + 0.09, wz - 0.10)))
 			flower_col.append(white_bloom_pal[wi % white_bloom_pal.size()])
+
+	var petals := GPUParticles3D.new()
+	petals.name = "GraveyardDriftingPetals"
+	petals.position = Vector3(cx, y_top + 1.1, cz)
+	petals.amount = 24
+	petals.lifetime = 6.5
+	petals.preprocess = 3.0
+	var ppm := ParticleProcessMaterial.new()
+	ppm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	ppm.emission_box_extents = Vector3(5.2, 0.9, 4.4)
+	ppm.direction = Vector3(0.72, 0.18, 0.45).normalized()
+	ppm.spread = 32.0
+	ppm.initial_velocity_min = 0.22
+	ppm.initial_velocity_max = 0.52
+	ppm.gravity = Vector3(0.0, -0.06, 0.0)
+	ppm.turbulence_enabled = true
+	ppm.turbulence_noise_strength = 0.35
+	ppm.scale_min = 0.55
+	ppm.scale_max = 1.15
+	petals.process_material = ppm
+	var pq := QuadMesh.new()
+	pq.size = Vector2(0.11, 0.08)
+	var pmat := StandardMaterial3D.new()
+	pmat.albedo_texture = _make_radial_glow_tex(Color(0.99, 0.98, 0.94, 0.95), Color(0.96, 0.95, 0.90, 0.50), Color(0.94, 0.93, 0.88, 0.0), 32)
+	pmat.albedo_color = Color(0.98, 0.97, 0.92, 0.82)
+	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	pmat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	pq.material = pmat
+	petals.draw_pass_1 = pq
+	petals.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gy_root.add_child(petals)
 
 	var gy_shrub_mat := StandardMaterial3D.new()
 	gy_shrub_mat.vertex_color_use_as_albedo = true
@@ -1963,26 +2160,67 @@ static func build_a5_runara_revelation_fx(builder: Node3D, a5_node: Node3D, y: f
 	rev.visible = false
 	a5_node.add_child(rev)
 
-	# Halo radiante de bronce-oro envolviendo el octógono sagrado de Bahamut
-	var mat_aura := StandardMaterial3D.new()
-	mat_aura.albedo_color = Color(0.95, 0.74, 0.32, 0.42)
-	mat_aura.emission_enabled = true
-	mat_aura.emission = Color(1.0, 0.78, 0.34)
-	mat_aura.emission_energy_multiplier = 1.45
-	mat_aura.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat_aura.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Halo radiante animado con shader de runas doradas + motas ascendentes dracónicas
+	var aura_sh := Shader.new()
+	aura_sh.code = """
+shader_type spatial;
+render_mode blend_add, depth_draw_never, cull_disabled, unshaded;
+void fragment() {
+	float pulse = 0.72 + 0.28 * sin(TIME * 2.2 + UV.x * 18.8495);
+	float band = 0.5 + 0.5 * cos(UV.x * 37.699 - TIME * 1.6);
+	ALBEDO = mix(vec3(1.0, 0.76, 0.30), vec3(1.0, 0.95, 0.72), band * 0.65);
+	ALPHA = clamp((0.36 + 0.34 * band) * pulse, 0.0, 0.78);
+}
+"""
+	var mat_aura := ShaderMaterial.new()
+	mat_aura.shader = aura_sh
 	var ring_mi := MeshInstance3D.new()
 	ring_mi.name = "BronzeDragonSanctuaryHalo"
 	var tm := TorusMesh.new()
 	tm.inner_radius = 3.05
-	tm.outer_radius = 3.28
-	tm.rings = 32
+	tm.outer_radius = 3.30
+	tm.rings = 36
 	tm.ring_segments = 10
 	ring_mi.mesh = tm
 	ring_mi.material_override = mat_aura
 	ring_mi.position = Vector3(40.5, y + 0.10, 69.5)
 	ring_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rev.add_child(ring_mi)
+
+	var rev_motes := GPUParticles3D.new()
+	rev_motes.name = "RunaraRevelationMotes"
+	rev_motes.position = Vector3(40.5, y + 0.4, 69.5)
+	rev_motes.amount = 38
+	rev_motes.lifetime = 3.4
+	rev_motes.preprocess = 1.5
+	var rpm := ParticleProcessMaterial.new()
+	rpm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	rpm.emission_ring_axis = Vector3.UP
+	rpm.emission_ring_radius = 3.20
+	rpm.emission_ring_inner_radius = 2.65
+	rpm.emission_ring_height = 0.25
+	rpm.direction = Vector3.UP
+	rpm.spread = 14.0
+	rpm.initial_velocity_min = 0.55
+	rpm.initial_velocity_max = 1.35
+	rpm.gravity = Vector3(0.0, 0.12, 0.0)
+	rpm.scale_min = 0.55
+	rpm.scale_max = 1.25
+	rev_motes.process_material = rpm
+	var rq := QuadMesh.new()
+	rq.size = Vector2(0.22, 0.22)
+	var rmat := StandardMaterial3D.new()
+	rmat.albedo_texture = _make_radial_glow_tex(Color(1.0, 0.96, 0.76, 1.0), Color(1.0, 0.80, 0.36, 0.45), Color(1.0, 0.70, 0.22, 0.0), 48)
+	rmat.albedo_color = Color(1.0, 0.90, 0.55, 0.90)
+	rmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	rmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rmat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	rq.material = rmat
+	rev_motes.draw_pass_1 = rq
+	rev_motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rev.add_child(rev_motes)
 
 	var drac_light := OmniLight3D.new()
 	drac_light.name = "RunaraDragonPresenceLight"
@@ -2022,3 +2260,83 @@ static func build_a5_runara_revelation_fx(builder: Node3D, a5_node: Node3D, y: f
 	kip.set_meta("secret_id", "moonstone_key")
 	kip.interact_radius = 2.65
 	return rev
+
+static func _make_radial_glow_tex(inner_c: Color, mid_c: Color, outer_c: Color, sz: int = 64) -> GradientTexture2D:
+	var g := Gradient.new()
+	g.colors = PackedColorArray([inner_c, mid_c, outer_c])
+	g.offsets = PackedFloat32Array([0.0, 0.40, 1.0])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(0.5, 0.0)
+	t.width = sz
+	t.height = sz
+	return t
+
+static func _attach_soft_temple_brazier_vfx(brazier: Node3D, origin: Vector3) -> void:
+	var spark_tex := _make_radial_glow_tex(Color(1.0, 0.94, 0.68, 1.0), Color(1.0, 0.62, 0.20, 0.45), Color(0.95, 0.38, 0.08, 0.0), 32)
+	var smoke_tex := _make_radial_glow_tex(Color(0.92, 0.90, 0.86, 0.24), Color(0.84, 0.84, 0.82, 0.08), Color(0.78, 0.80, 0.82, 0.0), 48)
+
+	var sparks := GPUParticles3D.new()
+	sparks.name = "BrazierGoldenSparks"
+	sparks.position = origin
+	sparks.amount = 10
+	sparks.lifetime = 1.85
+	sparks.preprocess = 0.8
+	var spm := ParticleProcessMaterial.new()
+	spm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	spm.emission_sphere_radius = 0.22
+	spm.direction = Vector3.UP
+	spm.spread = 28.0
+	spm.initial_velocity_min = 0.42
+	spm.initial_velocity_max = 0.95
+	spm.gravity = Vector3(0.0, 0.14, 0.0)
+	spm.scale_min = 0.45
+	spm.scale_max = 1.05
+	sparks.process_material = spm
+	var sq := QuadMesh.new()
+	sq.size = Vector2(0.09, 0.09)
+	var smat := StandardMaterial3D.new()
+	smat.albedo_texture = spark_tex
+	smat.albedo_color = Color(1.0, 0.84, 0.42, 0.92)
+	smat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	smat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	sq.material = smat
+	sparks.draw_pass_1 = sq
+	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	brazier.add_child(sparks)
+
+	var smoke := GPUParticles3D.new()
+	smoke.name = "BrazierIncenseSmoke"
+	smoke.position = origin + Vector3(0.0, 0.24, 0.0)
+	smoke.amount = 8
+	smoke.lifetime = 3.2
+	smoke.preprocess = 1.2
+	var kpm := ParticleProcessMaterial.new()
+	kpm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	kpm.emission_sphere_radius = 0.18
+	kpm.direction = Vector3(0.08, 1.0, -0.05).normalized()
+	kpm.spread = 18.0
+	kpm.initial_velocity_min = 0.25
+	kpm.initial_velocity_max = 0.55
+	kpm.gravity = Vector3(0.0, 0.05, 0.0)
+	kpm.scale_min = 0.50
+	kpm.scale_max = 1.25
+	smoke.process_material = kpm
+	var kq := QuadMesh.new()
+	kq.size = Vector2(0.55, 0.55)
+	var kmat := StandardMaterial3D.new()
+	kmat.albedo_texture = smoke_tex
+	kmat.albedo_color = Color(0.92, 0.90, 0.86, 0.36)
+	kmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	kmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	kmat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	kmat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	kq.material = kmat
+	smoke.draw_pass_1 = kq
+	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	brazier.add_child(smoke)

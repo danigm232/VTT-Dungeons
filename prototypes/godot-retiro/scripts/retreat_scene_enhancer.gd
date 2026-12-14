@@ -1695,108 +1695,64 @@ static func _build_monastic_well_fountain(parent: Node3D, pos: Vector3, mat_ston
 	tag_camera_occluder(w)
 	_attach_interactive_prop(w, "well", "Pozo del Claustro", "[T] Sacar agua del pozo · Llenar cantimplora")
 
-static func _build_cloister_pergola_and_table(parent: Node3D, pos: Vector3, mat_dark: Material, mat_oak: Material, mat_pot: Material, mat_brass: Material, mat_flame: Material, mat_runner: Material) -> void:
-	# Fase 6: Rediseño artesanal del cenador/porche exterior de A1 (Captura 1 Kilnip)
-	# Zapatas de piedra caliza, pilares cuadrados con collarín de hierro, 8 tornapuntas diagonales,
-	# vigas talladas, farol colgante con cadena, mesa con caballetes y vajilla cotidiana real.
+static func _build_cloister_pergola_and_table(parent: Node3D, pos: Vector3, mat_dark: Material, _mat_oak: Material, mat_pot: Material, mat_brass: Material, _mat_flame: Material, _mat_runner: Material) -> void:
+	# Punto 10: Fallback sincronizado con la fuente única A1 — banco/mesa redonda de piedra con 4 sillas de piedra
 	var p := Node3D.new()
 	p.name = "CloisterPergolaArbor"
 	p.position = pos
 	parent.add_child(p)
 
-	var mat_plinth := StandardMaterial3D.new()
-	mat_plinth.albedo_color = Color("#aba392")
-	mat_plinth.roughness = 0.88
-	var mat_iron := StandardMaterial3D.new()
-	mat_iron.albedo_color = Color("#2f3438")
-	mat_iron.metallic = 0.62
-	mat_iron.roughness = 0.45
+	var mat_stone_top := StandardMaterial3D.new()
+	mat_stone_top.albedo_color = Color("#d2cab6")
+	mat_stone_top.roughness = 0.78
+	var mat_stone_carved := StandardMaterial3D.new()
+	mat_stone_carved.albedo_color = Color("#bab19d")
+	mat_stone_carved.roughness = 0.84
+	var mat_stone_base := StandardMaterial3D.new()
+	mat_stone_base.albedo_color = Color("#9f9786")
+	mat_stone_base.roughness = 0.88
 	var mat_bread := StandardMaterial3D.new()
 	mat_bread.albedo_color = Color("#b8864b")
 	mat_bread.roughness = 0.90
-	var mat_vine := StandardMaterial3D.new()
-	mat_vine.albedo_color = Color("#466037")
-	mat_vine.roughness = 0.88
 
-	# 1. 4 pilares de madera escuadrada asentados en zapatas de piedra caliza con anclajes de hierro y tornapuntas
-	for dx in [-1.65, 1.65]:
-		for dz in [-0.98, 0.98]:
-			_box(p, Vector3(dx, 0.12, dz), Vector3(0.32, 0.24, 0.32), mat_plinth)
-			_box(p, Vector3(dx, 0.26, dz), Vector3(0.24, 0.05, 0.24), mat_iron)
-			_box(p, Vector3(dx, 1.62, dz), Vector3(0.16, 2.74, 0.16), mat_dark)
-			_box(p, Vector3(dx, 2.94, dz), Vector3(0.22, 0.08, 0.22), mat_iron)
-			add_cyl_collider(p, Vector3(dx, 1.25, dz), 0.16, 2.50)
-			# Tornapuntas diagonales (en X y en Z) integrando pilares y vigas
-			var sx := -1.0 if dx > 0.0 else 1.0
-			var sz := -1.0 if dz > 0.0 else 1.0
-			var bx := _box(p, Vector3(dx + sx * 0.26, 2.74, dz), Vector3(0.56, 0.09, 0.09), mat_dark)
-			bx.rotation.z = sx * 0.78
-			var bz := _box(p, Vector3(dx, 2.74, dz + sz * 0.22), Vector3(0.09, 0.09, 0.48), mat_dark)
-			bz.rotation.x = -sz * 0.78
+	_cyl(p, Vector3(0.0, 0.025, 0.0), 1.92, 0.05, mat_stone_base)
+	_cyl(p, Vector3(0.0, 0.052, 0.0), 1.76, 0.02, mat_stone_carved)
+	_cyl(p, Vector3(0.0, 0.11, 0.0), 0.54, 0.12, mat_stone_base)
+	_cyl(p, Vector3(0.0, 0.21, 0.0), 0.42, 0.10, mat_stone_carved)
+	_cyl(p, Vector3(0.0, 0.47, 0.0), 0.24, 0.44, mat_stone_carved)
+	_cyl(p, Vector3(0.0, 0.69, 0.0), 0.44, 0.08, mat_stone_base)
+	_cyl(p, Vector3(0.0, 0.77, 0.0), 0.88, 0.11, mat_stone_top)
+	_cyl(p, Vector3(0.0, 0.828, 0.0), 0.72, 0.014, mat_stone_carved)
+	add_cyl_collider(p, Vector3(0.0, 0.44, 0.0), 0.90, 0.88)
 
-	# 2. Vigas maestras, correas biseladas con alero corto y enredadera ligera en esquina superior
-	for dz in [-0.98, 0.98]:
-		_box(p, Vector3(0.0, 3.04, dz), Vector3(3.86, 0.18, 0.18), mat_dark)
-		add_box_collider(p, Vector3(0.0, 3.04, dz), Vector3(3.86, 0.28, 0.24))
-	for i in range(7):
-		var rx := lerpf(-1.68, 1.68, float(i) / 6.0)
-		_box(p, Vector3(rx, 3.17, 0.0), Vector3(0.10, 0.12, 2.38), mat_oak)
-	# Travesaños finos longitudinales + detalles discretos de hoja/enredadera
-	for dz_l in [-0.55, 0.0, 0.55]:
-		_box(p, Vector3(0.0, 3.25, dz_l), Vector3(3.52, 0.045, 0.055), mat_dark)
-	for vi in range(4):
-		var vx := lerpf(-1.35, 1.35, float(vi) / 3.0)
-		var vz := -0.92 if vi % 2 == 0 else 0.92
-		_box(p, Vector3(vx, 3.28, vz), Vector3(0.42, 0.14, 0.34), mat_vine)
+	_cyl(p, Vector3(-0.24, 0.92, -0.14), 0.10, 0.17, mat_pot)
+	_cyl(p, Vector3(-0.24, 1.03, -0.14), 0.05, 0.08, mat_pot)
+	_cyl(p, Vector3(0.26, 0.87, 0.10), 0.16, 0.065, mat_dark)
+	_cyl(p, Vector3(0.26, 0.92, 0.10), 0.115, 0.075, mat_bread)
+	_cyl(p, Vector3(-0.08, 0.875, 0.24), 0.045, 0.085, mat_brass)
 
-	# 3. Farol de hierro forjado colgando con cadena real de la viga central
-	_cyl(p, Vector3(0.0, 2.94, 0.0), 0.02, 0.34, mat_iron)
-	_box(p, Vector3(0.0, 2.74, 0.0), Vector3(0.24, 0.04, 0.24), mat_iron)
-	_box(p, Vector3(0.0, 2.48, 0.0), Vector3(0.22, 0.04, 0.22), mat_iron)
-	for cx_f in [-0.09, 0.09]:
-		for cz_f in [-0.09, 0.09]:
-			_box(p, Vector3(cx_f, 2.61, cz_f), Vector3(0.022, 0.24, 0.022), mat_iron)
-	var fl_m := _cyl(p, Vector3(0.0, 2.60, 0.0), 0.055, 0.14, mat_flame)
-	fl_m.add_to_group("night_flame")
-
-	# 4. Mesa artesanal de tablones con faldón, caballetes y travesaño inferior
-	for pl_z in [-0.28, 0.0, 0.28]:
-		_box(p, Vector3(0.0, 0.76, pl_z), Vector3(2.44, 0.075, 0.26), mat_oak)
-	_box(p, Vector3(0.0, 0.70, 0.0), Vector3(2.22, 0.08, 0.72), mat_dark)
-	_box(p, Vector3(0.0, 0.805, 0.0), Vector3(2.12, 0.018, 0.34), mat_runner)
-	for dx in [-0.90, 0.90]:
-		_box(p, Vector3(dx, 0.38, 0.0), Vector3(0.14, 0.72, 0.64), mat_dark)
-		_box(p, Vector3(dx, 0.06, 0.0), Vector3(0.18, 0.10, 0.78), mat_dark)
-	_box(p, Vector3(0.0, 0.22, 0.0), Vector3(1.84, 0.09, 0.11), mat_dark)
-
-	# 5. Objetos cotidianos detallados sobre la mesa (jarra con cuello/asa, cuenco de madera con hogaza, 2 tazas)
-	# Jarra de barro torneada (cuerpo + cuello estrecho + boca + asa lateral)
-	_cyl(p, Vector3(-0.62, 0.90, -0.10), 0.105, 0.18, mat_pot)
-	_cyl(p, Vector3(-0.62, 1.02, -0.10), 0.055, 0.09, mat_pot)
-	_cyl(p, Vector3(-0.62, 1.07, -0.10), 0.072, 0.025, mat_pot)
-	_box(p, Vector3(-0.52, 0.95, -0.10), Vector3(0.05, 0.12, 0.025), mat_pot)
-	# Cuenco de madera tallado con hogaza de pan
-	_cyl(p, Vector3(0.46, 0.85, 0.06), 0.16, 0.07, mat_dark)
-	_cyl(p, Vector3(0.46, 0.90, 0.06), 0.12, 0.08, mat_bread)
-	# Dos tazas de madera/latón
-	_cyl(p, Vector3(-0.24, 0.855, 0.12), 0.048, 0.09, mat_brass)
-	_cyl(p, Vector3(0.06, 0.855, -0.14), 0.048, 0.09, mat_dark)
-
-	# 6. Dos bancos reforzados con travesaño inferior (conservando PergolaBenchAnchor_N/S y plazas exactas)
-	for dz in [-0.66, 0.66]:
-		_box(p, Vector3(0.0, 0.44, dz), Vector3(2.26, 0.075, 0.38), mat_oak)
-		for lx in [-0.82, 0.82]:
-			_box(p, Vector3(lx, 0.22, dz), Vector3(0.12, 0.42, 0.32), mat_dark)
-			_box(p, Vector3(lx, 0.05, dz), Vector3(0.15, 0.08, 0.40), mat_dark)
-		_box(p, Vector3(0.0, 0.16, dz), Vector3(1.66, 0.07, 0.08), mat_dark)
-		add_box_collider(p, Vector3(0.0, 0.34, dz), Vector3(2.30, 0.68, 0.40))
-		var p_bench := Node3D.new()
-		p_bench.name = "PergolaBenchAnchor_%s" % ("N" if dz < 0.0 else "S")
-		p_bench.position = Vector3(0.0, 0.0, dz)
-		p.add_child(p_bench)
-		var p_slots: Array[Vector3] = [Vector3(-0.52, 0.48, 0.0), Vector3(0.52, 0.48, 0.0)]
-		_attach_seat_prop(p_bench, "bench", "Banco de la pérgola", "[T] Sentarse a la sombra", p_slots, Vector3(0.0, 0.0, 1.0 if dz < 0.0 else -1.0), 0.22, "s" if dz < 0.0 else "n", false, 2.35)
-	add_box_collider(p, Vector3(0.0, 0.48, 0.0), Vector3(2.45, 0.96, 0.90))
+	for cs in [
+		{"name": "PergolaBenchAnchor_N", "pos": Vector3(0.0, 0.0, -1.36), "yaw": 0.0, "look": Vector3(0.0, 0.0, 1.0), "facing": "s"},
+		{"name": "PergolaBenchAnchor_S", "pos": Vector3(0.0, 0.0, 1.36), "yaw": PI, "look": Vector3(0.0, 0.0, -1.0), "facing": "n"},
+		{"name": "StoneChairAnchor_E", "pos": Vector3(1.36, 0.0, 0.0), "yaw": -PI * 0.5, "look": Vector3(-1.0, 0.0, 0.0), "facing": "w"},
+		{"name": "StoneChairAnchor_W", "pos": Vector3(-1.36, 0.0, 0.0), "yaw": PI * 0.5, "look": Vector3(1.0, 0.0, 0.0), "facing": "e"},
+	]:
+		var ch := Node3D.new()
+		ch.name = str(cs["name"])
+		ch.position = cs["pos"]
+		ch.rotation.y = float(cs["yaw"])
+		p.add_child(ch)
+		_box(ch, Vector3(0.0, 0.08, 0.0), Vector3(0.58, 0.12, 0.50), mat_stone_base)
+		_box(ch, Vector3(0.0, 0.27, 0.0), Vector3(0.46, 0.28, 0.42), mat_stone_carved)
+		_box(ch, Vector3(0.0, 0.45, 0.02), Vector3(0.62, 0.10, 0.52), mat_stone_top)
+		var back := _box(ch, Vector3(0.0, 0.69, -0.21), Vector3(0.60, 0.42, 0.10), mat_stone_carved)
+		back.rotation.x = -0.08
+		_box(ch, Vector3(0.0, 0.91, -0.23), Vector3(0.64, 0.06, 0.12), mat_stone_top)
+		for arm_x in [-0.27, 0.27]:
+			_box(ch, Vector3(float(arm_x), 0.58, -0.02), Vector3(0.08, 0.18, 0.44), mat_stone_carved)
+		add_box_collider(ch, Vector3(0.0, 0.42, 0.0), Vector3(0.64, 0.84, 0.56))
+		var c_slots: Array[Vector3] = [Vector3(0.0, 0.51, 0.03)]
+		_attach_seat_prop(ch, "bench", "Silla de piedra del claustro", "[T] Sentarse en la silla de piedra", c_slots, cs["look"], 0.18, str(cs["facing"]), false, 2.25)
 	tag_camera_occluder(p)
 
 static func _build_plaza_supply_corner(parent: Node3D, pos: Vector3, mat_oak: Material, mat_dark: Material, mat_iron: Material, mat_paper: Material) -> void:
