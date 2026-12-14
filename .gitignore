@@ -45,6 +45,11 @@ OneDrive_1_12-9-2026/
 /prototypes/godot-shared/.godot/
 !/prototypes/godot-travel/
 /prototypes/godot-travel/.godot/
+!/prototypes/godot-sprite-studio/
+/prototypes/godot-sprite-studio/.godot/
+!/prototypes/godot-sprite-studio/data/
+/prototypes/godot-sprite-studio/data/*
+!/prototypes/godot-sprite-studio/data/*.json
 /tmp_*.txt
 
 __pycache__/
