@@ -1,0 +1,9 @@
+# Pisadas, tablón débil y clima de Expedición 01
+
+En `feat/exp01-r1` y la mesa de la raíz, el director limita el ambiente y los efectos del casco al Pecio. El Retiro ofrece un crujido puntual de tabla bajo peso y corta la reproducción del barco al salir de su mapa. Las pisadas del Pecio alternan dos recortes de la grabación aportada por Dani, al avanzar sobre una colisión de cubierta, camarote o escalera de madera. La cadencia depende de la distancia recorrida y el sigilo y el agua conservan sus propios comportamientos.
+
+Los recortes `deck-step-a.ogg` y `deck-step-b.ogg` duran 0,78 y 0,74 s, respectivamente. Provienen de [Footsteps with floor creak, TheBuilder15 en Pixabay](https://pixabay.com/es/sound-effects/familiar-footsteps-with-floor-creak-81239/), Pixabay Content License. [Original CC0 en Freesound](https://freesound.org/people/TheBuilder15/sounds/367050/). El Retiro reutiliza la primera pisada como crujido de tabla. El casco conserva la grabación [Wood Creaking, laft2k en Pixabay](https://pixabay.com/sound-effects/household-wood-creaking-30692/), también publicada con [CC0 en Freesound](https://freesound.org/people/laft2k/sounds/397620/).
+
+La mesa conserva el clima elegido en el escritorio o mediante el QR del DM. Al regresar de Viajes, `mist` se aplica como bruma. Los campamentos recuperan primero su estado local y después reciben el clima de la mesa. El tablón débil de Expedición 01 difiere los cambios de colisión del personaje hasta que termina la consulta física.
+
+Godot 4.7.2 superó 13 comprobaciones en cada paquete aislado. Se recorrió una cubierta con el personaje, se activó físicamente el área del tablón, se comprobó la caída y la recuperación de la colisión, y se verificó la orden de tormenta, el paso de niebla de Viajes a bruma y la captura del clima al salir. Queda la comprobación por altavoces y proyector. Los cambios están en los dos árboles locales.

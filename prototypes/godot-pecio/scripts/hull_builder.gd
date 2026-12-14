@@ -462,6 +462,7 @@ func build_c1_deck() -> void:
 	inst.mesh = mesh
 	add_child(inst)
 	inst.create_trimesh_collision()
+	inst.get_child(-1).set_meta("wooden_deck", true)
 	ShipGeometry.slab_shell(inst, mat_frame)
 
 	# Brazolas laterales de protección del hueco de bajada a C8 (abierto por el Oeste x = -1.5)
@@ -514,6 +515,7 @@ func build_c2_deck() -> void:
 	inst.mesh = mesh
 	add_child(inst)
 	inst.create_trimesh_collision()
+	inst.get_child(-1).set_meta("wooden_deck", true)
 	ShipGeometry.slab_shell(inst, mat_frame)
 	_add_brow_balustrade(inst, "C2_BrowBalustrade", WreckStructure.BOW_DECK_START + 0.12)
 
@@ -552,6 +554,7 @@ func build_c3_deck() -> void:
 	inst.mesh = mesh
 	add_child(inst)
 	inst.create_trimesh_collision()
+	inst.get_child(-1).set_meta("wooden_deck", true)
 	ShipGeometry.slab_shell(inst, mat_frame)
 	_add_brow_balustrade(inst, "C3_BrowBalustrade", WreckStructure.STERN_DECK_END - 0.12)
 
@@ -710,6 +713,7 @@ func _build_boarding_ladder() -> void:
 	var thick := 0.45
 	var sb := StaticBody3D.new()
 	sb.name = "SideBoardingLadder_Ramp"
+	sb.set_meta("wooden_deck", true)
 	var cs := CollisionShape3D.new()
 	var cv := ConvexPolygonShape3D.new()
 	cv.points = PackedVector3Array([
@@ -1148,6 +1152,7 @@ static func build_physical_stair_flight(parent: Node3D, node_name: String, x_sta
 		# Rampa física suave + meseta de desembarco superior para superar el canto del hueco sin atascos
 		var sb := StaticBody3D.new()
 		sb.name = node_name + "_Ramp"
+		sb.set_meta("wooden_deck", true)
 		var hi_at_start := y_start >= y_end
 		var x_hi := x_start if hi_at_start else x_end
 		var y_hi := y_start if hi_at_start else y_end
@@ -1303,6 +1308,7 @@ func _add_vertical_post(st: SurfaceTool, x: float, y0: float, y1: float, z: floa
 func create_stair_ramp_collider(x_start: float, x_deck: float, x_land: float, y_start: float, y_top: float, y_deck: float, z: float, w: float) -> void:
 	var sb = StaticBody3D.new()
 	sb.name = "StairRamp_%.1f_%.1f" % [x_start, z]
+	sb.set_meta("wooden_deck", true)
 
 	var col = CollisionShape3D.new()
 	var concave = ConcavePolygonShape3D.new()

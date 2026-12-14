@@ -971,8 +971,14 @@ func _pick_clip_from_profile(state: String, dir: String) -> Dictionary:
 	if modular_visual: state=modular_visual.animation_for(state)
 	var authored: Dictionary = char_profile.get("dir_states", {}).get(state, {})
 	if state == "row":
-		return Registry.load_rowing_clip(authored.get(dir, {}))
-	if authored.has(dir): return authored[dir]
+		return Registry.load_deferred_clip(authored.get(dir, {}))
+	if authored.has(dir):
+		var directional: Dictionary = authored[dir]
+		if state not in Registry.SWIMMING_ACTIONS:
+			return directional
+		var loaded := Registry.load_deferred_clip(directional)
+		if not loaded.is_empty():
+			return loaded
 	if state == "dive":
 		return _pick_clip_from_profile("swim", dir)
 	if state == "sit_on_prop": state = "sit"

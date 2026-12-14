@@ -1,5 +1,11 @@
 # Estado del proyecto
 
+## Pecio y consola de sonido del DM · 13/12/2026
+
+El lanzador incorpora los scripts de gaviotas de la cubierta en la mesa unificada. La consola de sonido de escritorio y la del QR privado muestran mezcla, niveles por pista y biblioteca de efectos. El Pecio dispone de crujidos grabados de fondo, un crujido puntual y pasos sobre tablas, a partir de los MP3 de Pixabay aportados por Dani. [Ficha y créditos](docs/governance/tasks/20261213-codex-pecio-consola-audio.md).
+
+La mesa y la copia de Expedición 01 aíslan el sonido del casco del Retiro, activan pisadas grabadas sobre las tablas del Pecio y conservan el clima activo al cambiar de mapa. La copia de Expedición 01 recibe también el arreglo de colisión del tablón débil. [Seguimiento](docs/governance/tasks/20261213-codex-pecio-pisadas-clima.md).
+
 ## Expedición 01 (`EXP01-R3`: senda costera oeste, río/cascada, laguna unificada y arrecife verde ampliado) — 2026-12-07
 
 Resueltas las 4 anotaciones geográficas del usuario en el Retiro del Dragón 3D y propagadas al Retiro marítimo 2D (`feat/exp01-r1` integrada en `feat/godot-camps-redesign` y `runtime/godot-table`, modelo **Gemini 4 Neon**):

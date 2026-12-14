@@ -1,5 +1,9 @@
 # Revisión open source y reutilización — actualizado 2026-09-22
 
+## Audio de madera del Pecio · 13/12/2026
+
+La mesa Godot consume tres derivados de dos grabaciones de Pixabay para ambiente y efectos puntuales. Las publicaciones originales en Freesound están bajo CC0. [Fuentes, autores, licencias y rutas](../campaigns/stormwreck-isle/public/STORMWRECK_AUDIO_CREDITS.md#madera-del-pecio-en-la-mesa-godot--13122026).
+
 ## Vuelo sostenido de Runara — 04/12/2026
 
 Usa el cálculo existente de rumbos de cámara y los sprites del reposo y el despegue como referencias. ImageGen produjo cinco láminas de ocho fases. Tres vistas reaprovechan recortes mediante simetría bilateral. [Procedencia](../campaigns/stormwreck-isle/public/art/characters/runara-flight-v1/provenance.json).

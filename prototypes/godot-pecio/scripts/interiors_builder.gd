@@ -1941,6 +1941,7 @@ func build_lower_deck_c8() -> void:
 	c8_mesh_inst.mesh = st.commit()
 	c8_node.add_child(c8_mesh_inst)
 	c8_mesh_inst.create_trimesh_collision()
+	c8_mesh_inst.get_child(-1).set_meta("wooden_deck", true)
 	ShipGeometry.slab_shell(c8_mesh_inst, mat_furniture, 0.20)
 
 	# Escalera física descendente C8 -> Bodega Sumergida C9 (x: 12.75..18.75, z = 2.25)
@@ -3346,6 +3347,7 @@ func _build_contoured_cabin_floor(parent: Node3D, floor_name: String, x_start: f
 	mesh_inst.mesh = st.commit()
 	parent.add_child(mesh_inst)
 	mesh_inst.create_trimesh_collision()
+	mesh_inst.get_child(-1).set_meta("wooden_deck", true)
 	ShipGeometry.slab_shell(mesh_inst, mat_furniture, 0.18)
 
 func build_bulkhead_wall(parent: Node3D, a: Vector3, b: Vector3, height: float, wall_name: String = "BulkheadWall", with_collider: bool = true) -> MeshInstance3D:

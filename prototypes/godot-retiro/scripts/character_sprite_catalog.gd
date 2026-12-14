@@ -880,4 +880,4 @@ static func clear_gpu_cache() -> void:
 	var reg = preload("res://characters/registry.gd")
 	reg._profiles.clear()
 	reg._prewarmed_profiles.clear()
-	reg._rowing_clips.clear()
+	reg._deferred_clips.clear()

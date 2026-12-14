@@ -90,6 +90,15 @@ for (const [map, prefix] of maps) {
   // Only admit these known runtime paths from the untracked working tree.
   const localUi = git('ls-files', '-z', '--others', '--exclude-standard', '--',
     base + 'player/player_ui_style.gd', `:(glob)${base}dm_style/icons/*.svg`);
+  const localFauna = map === 'travel' ? [] : git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'fauna/gull_model.gd', base + 'fauna/gull_model.gd.uid',
+    base + 'fauna/gull_brain.gd', base + 'fauna/gull_brain.gd.uid');
+  const localDeckAudio = map === 'pecio' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'assets/audio/pecio/deck-footsteps.ogg',
+    base + 'assets/audio/pecio/hull-creaking.ogg',
+    base + 'assets/audio/pecio/hull-creak-cue.ogg', base + 'assets/audio/pecio/deck-step-a.ogg',
+    base + 'assets/audio/pecio/deck-step-b.ogg') : map === 'retiro' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'assets/audio/sfx/wood-creak.ogg') : [];
   const hasRowboat = ['retiro', 'pecio'].includes(map);
   const rowboatScripts = hasRowboat ? ['rowboat_model.gd', 'rowboat_motion.gd'].map(name => base + 'scripts/' + name) : [];
   const rowingArt = !hasRowboat ? [] : git('ls-files', '-z', '--others', '--exclude-standard', '--',
@@ -115,7 +124,10 @@ for (const [map, prefix] of maps) {
     `:(glob)${base}characters/imported/retreat-sprite-detail/**/*.png.import`) : [];
   const localTravel = map === 'travel' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
     ...['assets/', 'campaigns/', 'core/', 'scenes/', 'shaders/'].map(directory => base + directory)) : [];
-  const files = [...new Set([...git('ls-files', '-z', '--', base), ...localUi, ...rowboatScripts, ...rowingArt, ...runaraTransformation, ...retreatSpriteDetail, ...localTravel])]
+  const files = [...new Set([
+    ...git('ls-files', '-z', '--', base), ...localUi, ...localFauna, ...localDeckAudio,
+    ...rowboatScripts, ...rowingArt, ...runaraTransformation, ...retreatSpriteDetail, ...localTravel,
+  ])]
     .map(file => file.slice(base.length));
   const classes = new Map();
   if (prefix) {
@@ -153,6 +165,18 @@ for (const [map, prefix] of maps) {
       const source = fs.readFileSync(path.join(root, file));
       emit(`${prefix}shared/retreat_a1/${path.basename(file)}`, relocate(source.toString('utf8'), prefix));
     }
+  }
+}
+
+if (!scriptsOnly) {
+  const source = 'prototypes/godot-pecio/characters/scopes/stormwreck-aquatic.candidate.json';
+  const scope = JSON.parse(fs.readFileSync(path.join(root, source), 'utf8'));
+  const animations = Object.fromEntries(Object.entries(scope.animations)
+    .filter(([, animation]) => ['swim', 'dive'].includes(animation.action)));
+  // Both coastal maps read the same installed frames as the Pecio.
+  const swimmingScope = relocate(JSON.stringify({ revision: scope.revision, animations }), 'pecio/');
+  for (const prefix of ['', 'campamentos/']) {
+    emit(`${prefix}characters/scopes/stormwreck-swimming.json`, swimmingScope);
   }
 }
 

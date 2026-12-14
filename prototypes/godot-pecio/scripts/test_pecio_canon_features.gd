@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 
 # Verificación integral de todas las mejoras canónicas Cap. 3 (Parte A y Parte B)
 # y los 8 requisitos adicionales del usuario (trampas C1, esqueletos, fauna viva,
@@ -193,7 +193,7 @@ func _run() -> void:
 	for f in dress.animated_fauna:
 		if str(f.get_meta("type", "")) == "seagull":
 			gull_count += 1
-			if f.get_node_or_null("LeftWingPivot") == null or f.get_node_or_null("RightWingPivot") == null:
+			if f.find_child("WingL", true, false) == null or f.find_child("WingR", true, false) == null or f.find_child("Primaries", true, false) == null or f.get_meta("brain", null) == null:
 				all_gulls_articulated = false
 	check(gull_count >= 4 and all_gulls_articulated, "All perched seagulls (%d) have articulated animated wings" % gull_count)
 
@@ -239,3 +239,4 @@ func _run() -> void:
 	print("PECIO CANON FEATURES: %d PASS / %d FAIL" % [passed, failures.size()])
 	main.free()
 	quit(0 if failures.is_empty() else 1)
+

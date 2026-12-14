@@ -167,7 +167,9 @@ func has_travel_resume_point() -> bool:
 	return not (travel_world_state.get("travel_resume_point", {}) as Dictionary).is_empty()
 
 func consume_pending_travel_config() -> Dictionary:
-	return pending_travel_cfg.duplicate(true)
+	var config := pending_travel_cfg
+	pending_travel_cfg = {}
+	return config
 
 func start_travel_route(route_id: String, direction: String = "outbound", options: Dictionary = {}) -> bool:
 	var clean_dir := "return" if direction.to_lower() in ["return", "back", "vuelta"] else "outbound"
@@ -217,7 +219,7 @@ func start_travel_route(route_id: String, direction: String = "outbound", option
 		"options": options.duplicate(true),
 	}
 	if scene_id == "travel" and is_instance_valid(active_map) and active_map.has_method("setup_session") and not loader.map_pending and not loader.panel.visible:
-		active_map.call("setup_session", pending_travel_cfg)
+		active_map.call("setup_session", consume_pending_travel_config())
 		_sync_projector_mode()
 		return true
 	var switched := switch_map("travel")
@@ -392,6 +394,7 @@ func _capture_map(map: Node) -> void:
 	_refresh_rolls()
 	clock = ui.clock_seconds
 	clock_running = ui.clock_running
+	env_weather = ui.get_env_weather()
 	selected_actor = ui.selected_actor_id
 	var positions := {}
 	for actor in ui.actors:
@@ -463,8 +466,6 @@ func _entered_map(scene_path: String) -> void:
 	_sync_projector_mode()
 	ui.clock_seconds = clock
 	ui.clock_running = clock_running
-	if ui.has_method("set_env_weather"):
-		ui.call("set_env_weather", env_weather)
 	if "world_state" in ui and ui.world_state and travel_world_state.has("pecio_state"):
 		ui.world_state.apply_dict(travel_world_state["pecio_state"])
 	ui.set_meta("stormwreck_personal_inventory", true)
@@ -472,6 +473,15 @@ func _entered_map(scene_path: String) -> void:
 	var state: Dictionary = scene_states.get(scene_path, {})
 	if active_map.has_method("restore_camp_state") and state.has("camp"):
 		active_map.restore_camp_state(state.camp)
+	# The active climate takes precedence over an earlier camp visit.
+	var local_weather := env_weather
+	if local_weather == "mist":
+		local_weather = "fog"
+	elif local_weather in ["breeze", "overcast"]:
+		local_weather = "clear"
+	elif local_weather == "snow" and not scene_id.begins_with("camp-"):
+		local_weather = "rain"
+	ui.set_env_weather(local_weather)
 	for actor in ui.actors:
 		var id: String = actor.id
 		var token: Node3D = ui.tokens_by_node.get(actor.node_name)

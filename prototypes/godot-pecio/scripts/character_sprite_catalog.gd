@@ -854,6 +854,8 @@ static func release_transient_caches() -> void:
 	_prewarmed_maria_rows.clear()
 
 static func clear_gpu_cache() -> void:
+	var registry = preload("res://characters/registry.gd")
+	registry._water_clips.clear()
 	# EXP01-R2 Fase 10: Evict GPU texture caches when switching away from Pecio so VRAM stays <2 GB on MX350!
 	release_transient_caches()
 	_catalog_cache.clear()

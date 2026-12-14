@@ -193,9 +193,12 @@ func _auto_boot_default() -> void:
 		var table_cfg: Dictionary = tbl.consume_pending_travel_config()
 		if not table_cfg.is_empty():
 			cfg = table_cfg
-		elif not cfg.has("role") and "active_role" in tbl:
-			cfg["role"] = String(tbl.get("active_role"))
-			cfg["projector_ready"] = bool(tbl.get("active_projector_ready"))
+		else:
+			if not cfg.has("role") and "active_role" in tbl:
+				cfg["role"] = String(tbl.get("active_role"))
+				cfg["projector_ready"] = bool(tbl.get("active_projector_ready"))
+			if not cfg.has("weather") and "env_weather" in tbl:
+				cfg["weather"] = String(tbl.get("env_weather"))
 	setup_session(cfg)
 
 func _normalize_role(raw: String) -> String:

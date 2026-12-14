@@ -5,6 +5,8 @@ extends RefCounted
 ## normal-map bump detail, glossy eyes, swept airfoil wings and finned river/sea fish.
 
 const MatKit = preload("res://scripts/camp_material_kit.gd")
+const GullModel = preload("res://fauna/gull_model.gd")
+const GullBrain = preload("res://fauna/gull_brain.gd")
 
 static var _tex_cache: Dictionary = {}
 static var _mat_cache: Dictionary = {}
@@ -133,6 +135,19 @@ static func update_agents(
 				sched_ok = false
 			else:
 				u_active = u_c / v_duty
+
+		if gait == "gull_brain":
+			var g_brain = fa.get("brain", null)
+			if g_brain != null:
+				if dt <= 0.0001 and not sched_ok:
+					g_brain.present = false
+					if g_brain.state != "orbit":
+						g_brain.state = "away"
+					node.visible = false
+				else:
+					g_brain.set_present(sched_ok)
+					g_brain.update(dt if dt > 0.0001 else 0.016, hero_positions if sched_ok else [])
+			continue
 
 		var shy_r: float = float(fa.get("shy_radius", 0.0))
 		if shy_r <= 0.05 and gait in ["glb", "trot", "hop"]:
@@ -936,6 +951,51 @@ static func spawn_soaring_bird(
 		"node": root, "gait": "soar", "center": center, "radius_x": radius_x, "radius_z": radius_z,
 		"period": period, "phase": phase, "orbit_dir": orbit_dir, "amp_y": amp_y,
 		"lw": b["lw"], "rw": b["rw"], "head_node": b["head"], "tail_node": b["tail"],
+	})
+
+static func spawn_perched_gull(
+	parent: Node3D,
+	agents: Array[Dictionary],
+	node_name: String,
+	pos: Vector3,
+	yaw: float,
+	scale_v: float = 1.0,
+	phase: float = 0.0,
+	config: Dictionary = {}
+) -> void:
+	var root := GullModel.create({"name": node_name, "mantle": Color("#7e8b96")})
+	root.scale = Vector3.ONE * scale_v
+	parent.add_child(root)
+	var brain = GullBrain.create_perched(root, pos, yaw, config, phase)
+	root.set_meta("brain", brain)
+	agents.append({
+		"node": root, "gait": "gull_brain", "brain": brain, "phase": phase,
+	})
+
+static func spawn_soaring_gull(
+	parent: Node3D,
+	agents: Array[Dictionary],
+	node_name: String,
+	center: Vector3,
+	radius_x: float,
+	radius_z: float,
+	period: float,
+	phase: float,
+	scale_v: float = 1.2,
+	orbit_dir: float = 1.0,
+	amp_y: float = 1.4
+) -> void:
+	var root := GullModel.create({"name": node_name, "mantle": Color("#7a8894"), "shadows": false})
+	root.scale = Vector3.ONE * scale_v
+	parent.add_child(root)
+	var omega := TAU / maxf(6.0, period)
+	var brain = GullBrain.create_roamer(root, {
+		"center": center, "rx": radius_x, "rz": radius_z,
+		"omega": omega, "phase": phase, "dir": orbit_dir, "amp_y": amp_y,
+	}, {}, phase)
+	root.set_meta("brain", brain)
+	agents.append({
+		"node": root, "gait": "gull_brain", "brain": brain, "phase": phase,
 	})
 
 static func spawn_highland_ibex(parent: Node3D, agents: Array[Dictionary], node_name: String, waypoints: Array, period: float, phase: float, scale_v: float = 1.05) -> void:

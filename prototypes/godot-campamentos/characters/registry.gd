@@ -2,6 +2,9 @@ extends RefCounted
 ## Central adapter. Existing animation catalogues remain their authoritative source.
 static var _data: Dictionary={}
 static var _profiles: Dictionary={}
+static var _swimming_clips: Dictionary = {}
+const SWIMMING_CACHE_LIMIT := 12
+const SWIMMING_ACTIONS := ["swim", "dive"]
 static func data() -> Dictionary:
 	if _data.is_empty():
 		var path:="res://characters/catalogue.json"
@@ -10,9 +13,32 @@ static func data() -> Dictionary:
 		if path.ends_with("/catalogue.json") and FileAccess.file_exists("res://characters/candidate-catalogue.json"):
 			var candidate: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
 			if candidate.get("revision","")!=_data.get("revision",""): _data=candidate
+		_add_swimming_scope()
 	return _data
 static func inspect_candidate() -> void:
-	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json")); _profiles.clear()
+	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
+	_profiles.clear()
+	_swimming_clips.clear()
+	_add_swimming_scope()
+
+static func _add_swimming_scope() -> void:
+	const LOCAL_SCOPE := "res://characters/scopes/stormwreck-swimming.json"
+	const PECIO_ROOT := "res://../godot-pecio/"
+	var standalone := not FileAccess.file_exists(LOCAL_SCOPE)
+	var path := PECIO_ROOT + "characters/scopes/stormwreck-aquatic.candidate.json" if standalone else LOCAL_SCOPE
+	if not FileAccess.file_exists(path):
+		return
+	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for animation: Dictionary in scope.animations.values():
+		if animation.action not in SWIMMING_ACTIONS:
+			continue
+		if standalone:
+			for frame: Dictionary in animation.runtimeFrames:
+				frame.file = PECIO_ROOT + str(frame.file).get_slice("://", 1)
+		_data.animations[animation.id] = animation
+	_data["swimming_revision"] = scope.revision
+	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+
 static func character(id: String) -> Dictionary:
 	for key in data().get("characters",{}):
 		var d: Dictionary=data().characters[key]
@@ -53,47 +79,17 @@ static func profile(id: String) -> Dictionary:
 static func with_animations(profile: Dictionary,definition: Dictionary) -> Dictionary:
 	for animation in data().get("animations",{}).values():
 		if animation.character!=definition.id or animation.anatomy!=definition.anatomy: continue
-		var frames: Array=[]
-		for frame in animation.get("runtimeFrames",[]):
-			var image:=Image.load_from_file(ProjectSettings.globalize_path(frame.file))
-			if image==null or image.is_empty(): continue
-			var height: float=image.get_height(); var pivot: Array=frame.pivot
-			var mirror := bool(animation.get("mirrorHorizontally", false))
-			if mirror:
-				image.flip_x()
-			var pivot_u := 1.0 - float(pivot[0]) if mirror else float(pivot[0])
-			var pivot_x := pivot_u * image.get_width()
-			var half_width: int=ceili(maxf(pivot_x,image.get_width()-pivot_x))
-			var padded:=Image.create(half_width*2,image.get_height(),false,Image.FORMAT_RGBA8)
-			var padding_x := roundi(half_width-pivot_x)
-			var source_width := image.get_width()
-			padded.blit_rect(image,Rect2i(Vector2i.ZERO,image.get_size()),Vector2i(padding_x,0))
-			image=padded; image.fix_alpha_edges(); image.generate_mipmaps()
-			var pose := {"tex":ImageTexture.create_from_image(image),"height_scale":height/float(animation.referenceHeight),"floor_offset":float(pivot[1])-1.0,"visual_pivot":Vector2(.5,float(pivot[1]))}
-			if animation.has("soleContact"):
-				var sole: Array = animation.soleContact
-				var sole_u := 1.0 - float(sole[0]) if mirror else float(sole[0])
-				pose["sole_contact"] = Vector2((sole_u * source_width + padding_x) / image.get_width(),float(sole[1]))
-			if animation.has("restVolume"):
-				pose["rest_volume"] = animation.restVolume
-				pose["rest_contour"] = _rest_contour(image)
-				pose["rest_blanket"] = animation.get("restBlanket", {})
-				var sculpt: Dictionary = animation.get("restSculpt", {}).duplicate(true)
-				if not sculpt.is_empty():
-					var nose_u := float(sculpt.nose[0])
-					if mirror:
-						nose_u = 1.0 - nose_u
-					sculpt.nose[0] = (nose_u * source_width + padding_x) / image.get_width()
-					sculpt.faceHalfWidth = float(sculpt.faceHalfWidth) * source_width / image.get_width()
-				pose["rest_sculpt"] = sculpt
-			frames.append(pose)
-		if frames.is_empty(): continue
+		var streamed: bool = animation.action in SWIMMING_ACTIONS
+		var frames: Array = [] if streamed else _animation_frames(animation)
+		if frames.is_empty() and not streamed: continue
 		var clip: Dictionary={"frames":frames,"fps":animation.fps,"loop":animation.get("loop",false),"drawn_motion":true,"modular_definition":animation.id,"events":animation.get("events",[])}
+		if streamed:
+			clip["deferred_animation"] = animation.id
 		var action: String=animation.action; var direction: String=animation.get("direction","s")
 		if not profile.has("dir_states"): profile.dir_states={}
 		if not profile.dir_states.has(action): profile.dir_states[action]={}
 		profile.dir_states[action][direction]=clip
-		if direction=="s": profile.clips[action]=clip
+		if direction=="s" and not streamed: profile.clips[action]=clip
 		if action=="idle" and animation.get("production",{}).get("method","")=="reuse-existing-authored-idle-row":
 			# NPC ambience alternates idle/combat_idle. Keep its reused stance
 			# aliases on the same registered frames so the root never jumps.
@@ -103,6 +99,63 @@ static func with_animations(profile: Dictionary,definition: Dictionary) -> Dicti
 			if not profile.dir_states.has("combat_idle"): profile.dir_states.combat_idle={}
 			profile.dir_states.combat_idle[direction]=clip
 	return profile
+
+static func load_swimming_clip(clip: Dictionary) -> Dictionary:
+	var id := str(clip.get("deferred_animation", ""))
+	if id.is_empty():
+		return clip
+	if _swimming_clips.has(id):
+		var cached: Dictionary = _swimming_clips[id]
+		_swimming_clips.erase(id)
+		_swimming_clips[id] = cached
+		return cached
+	var animation: Dictionary = data().animations[id]
+	var frames := _animation_frames(animation)
+	if frames.size() != animation.runtimeFrames.size():
+		return {}
+	if _swimming_clips.size() >= SWIMMING_CACHE_LIMIT:
+		_swimming_clips.erase(_swimming_clips.keys()[0])
+	var loaded := clip.duplicate()
+	loaded.frames = frames
+	_swimming_clips[id] = loaded
+	return loaded
+
+static func _animation_frames(animation: Dictionary) -> Array:
+	var frames: Array=[]
+	for frame in animation.get("runtimeFrames",[]):
+		var image:=Image.load_from_file(ProjectSettings.globalize_path(frame.file))
+		if image==null or image.is_empty(): continue
+		var height: float=image.get_height(); var pivot: Array=frame.pivot
+		var mirror := bool(animation.get("mirrorHorizontally", false))
+		if mirror:
+			image.flip_x()
+		var pivot_u := 1.0 - float(pivot[0]) if mirror else float(pivot[0])
+		var pivot_x := pivot_u * image.get_width()
+		var half_width: int=ceili(maxf(pivot_x,image.get_width()-pivot_x))
+		var padded:=Image.create(half_width*2,image.get_height(),false,Image.FORMAT_RGBA8)
+		var padding_x := roundi(half_width-pivot_x)
+		var source_width := image.get_width()
+		padded.blit_rect(image,Rect2i(Vector2i.ZERO,image.get_size()),Vector2i(padding_x,0))
+		image=padded; image.fix_alpha_edges(); image.generate_mipmaps()
+		var pose := {"tex":ImageTexture.create_from_image(image),"height_scale":height/float(animation.referenceHeight),"floor_offset":float(pivot[1])-1.0,"visual_pivot":Vector2(.5,float(pivot[1]))}
+		if animation.has("soleContact"):
+			var sole: Array = animation.soleContact
+			var sole_u := 1.0 - float(sole[0]) if mirror else float(sole[0])
+			pose["sole_contact"] = Vector2((sole_u * source_width + padding_x) / image.get_width(),float(sole[1]))
+		if animation.has("restVolume"):
+			pose["rest_volume"] = animation.restVolume
+			pose["rest_contour"] = _rest_contour(image)
+			pose["rest_blanket"] = animation.get("restBlanket", {})
+			var sculpt: Dictionary = animation.get("restSculpt", {}).duplicate(true)
+			if not sculpt.is_empty():
+				var nose_u := float(sculpt.nose[0])
+				if mirror:
+					nose_u = 1.0 - nose_u
+				sculpt.nose[0] = (nose_u * source_width + padding_x) / image.get_width()
+				sculpt.faceHalfWidth = float(sculpt.faceHalfWidth) * source_width / image.get_width()
+			pose["rest_sculpt"] = sculpt
+		frames.append(pose)
+	return frames
 
 static func _rest_contour(image: Image) -> Array[PackedVector2Array]:
 	var contour: Array[PackedVector2Array] = []

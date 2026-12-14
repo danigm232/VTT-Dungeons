@@ -7,6 +7,7 @@ extends CharacterBody3D
 
 const Structure = preload("res://scripts/camp_structure.gd")
 const Catalog = preload("res://scripts/character_sprite_catalog.gd")
+const Registry = preload("res://characters/registry.gd")
 const SeatSurface = preload("res://scripts/seated_character_surface.gd")
 const RestSurface = preload("res://scripts/resting_character_surface.gd")
 const AquaticState = preload("res://scripts/aquatic_state.gd")
@@ -860,7 +861,13 @@ func _pick_clip_from_profile(state: String, dir: String) -> Dictionary:
 	var modular_visual=get_node_or_null("CharacterVisual")
 	if modular_visual: state=modular_visual.animation_for(state)
 	var authored: Dictionary = char_profile.get("dir_states", {}).get(state, {})
-	if authored.has(dir): return authored[dir]
+	if authored.has(dir):
+		var directional: Dictionary = authored[dir]
+		if state not in Registry.SWIMMING_ACTIONS:
+			return directional
+		var loaded := Registry.load_swimming_clip(directional)
+		if not loaded.is_empty():
+			return loaded
 	if state == "dive":
 		return _pick_clip_from_profile("swim", dir)
 	if state == "sit_on_prop": state = "sit"

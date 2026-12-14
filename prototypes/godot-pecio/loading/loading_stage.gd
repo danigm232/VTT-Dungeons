@@ -1,11 +1,14 @@
 extends Control
 ## Native 2D renderer for all 18 skill loading scenes and 2-player contests.
+const INSIGHT_FLOOR_Y := 210.0
+
 var data: Dictionary = {}
 var session
 var scene: Dictionary = {}
 var atlases: Array = []
 var plates: Dictionary = {}
 var ground_contacts: Dictionary = {}
+var insight_stances: Dictionary = {}
 var clock: float = 0.0
 var progress: float = 0.0
 var phase: String = "ambient"
@@ -27,6 +30,7 @@ func configure(catalog: Dictionary, model) -> void:
 	session = model
 	var contacts = JSON.parse_string(FileAccess.get_file_as_string("res://loading/ground_contacts.json"))
 	ground_contacts = contacts.get("frames", {}) if contacts is Dictionary else {}
+	insight_stances = contacts.get("insightStances", {}) if contacts is Dictionary else {}
 	load_art()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -136,8 +140,8 @@ static func playback_frame(count: int, fps: float, elapsed: float, looped: bool,
 	var index = int(maxf(0, elapsed) * fps)
 	return index % count if looped else mini(count - 1, index)
 
-func _contact_shadows(id: int, pose: Transform2D, sprite_scale: float, opacity: float) -> bool:
-	var entry: Dictionary = ground_contacts.get(str(id), {})
+func _contact_shadows(id: int, pose: Transform2D, sprite_scale: float, opacity: float, insight_stance := false) -> bool:
+	var entry: Dictionary = (insight_stances if insight_stance else ground_contacts).get(str(id), {})
 	if entry.is_empty(): return false
 	var frame = data.frames[id]
 	# A repacked atlas must regenerate its measured supports.
@@ -178,6 +182,10 @@ func _actor(character: String, pos: Vector2, motion: Dictionary, selected: Dicti
 		if not _contact_shadows(id, pose, scale, draw_opacity):
 			_shadow(Vector2(sprite_pos.x, 202), height * 0.36, draw_opacity)
 			_shadow(Vector2(sprite_pos.x + 60, 202), 31, draw_opacity)
+	elif scene.id == "insight":
+		var pose := Transform2D(float(motion.tilt), sprite_size, 0.0, sprite_pos)
+		if not _contact_shadows(id, pose, scale, draw_opacity, true):
+			_shadow(Vector2(sprite_pos.x, pos.y), height * 0.36, draw_opacity)
 	_transform(sprite_pos, float(motion.tilt), sprite_size)
 	_frame(id, scale, false, Color(1, 1, 1, draw_opacity))
 	if selected.is_empty():
@@ -288,7 +296,7 @@ func _draw() -> void:
 	var action_key = "success" if success else "failure"
 	var action = scene.successAnimation if success else scene.failureAnimation
 	var movement = _motion({"ambient": scene.actor.get("ambient", []), "success": scene.successAnimation.get("actor", []), "failure": scene.failureAnimation.get("actor", [])}, action_key)
-	var actor_pos = Vector2(scene.actor.x, scene.actor.y)
+	var actor_pos := Vector2(scene.actor.x, INSIGHT_FLOOR_Y if scene.id == "insight" else scene.actor.y)
 	height = float(data.actors[character].height)
 	if entry.mode == "contest":
 		if scene.id == "performance":
@@ -351,7 +359,7 @@ func _draw() -> void:
 		# Lift hero slightly when sneaking behind sleepy guard in Stealth success to separate heads.
 		if scene.id == "stealth" and phase in ["success", "settledSuccess"] and movement.x > 130 and movement.x < 245:
 			movement.y -= 3.5
-		if not paired and (not scene.has("terrain") or actor_pos.x + movement.x < 196 or actor_pos.x + movement.x > 453):
+		if not paired and scene.id != "insight" and (not scene.has("terrain") or actor_pos.x + movement.x < 196 or actor_pos.x + movement.x > 453):
 			var lift := clampf(-float(movement.y) / 90.0, 0.0, 1.0)
 			var sh_w := float(data.actors[character].height) * 0.36 * (1.0 - lift * 0.45)
 			if scene.id == "nature" and phase in ["failure", "settledFailure"] and progress > 0.62:
@@ -366,7 +374,8 @@ func _draw() -> void:
 				_draw_prop(prop, _motion(prop, action_key), character)
 	if debug_overlay:
 		_transform(Vector2.ZERO)
-		draw_line(Vector2(-20, 202), Vector2(660, 202), Color(0.25, 0.95, 0.75, 0.55), 1.0)
+		var floor_y := INSIGHT_FLOOR_Y if scene.id == "insight" else 202.0
+		draw_line(Vector2(-20, floor_y), Vector2(660, floor_y), Color(0.25, 0.95, 0.75, 0.55), 1.0)
 		if scene.id == "acrobatics":
 			draw_line(Vector2(187, 169), Vector2(461, 169), Color(1.0, 0.85, 0.35, 0.55), 1.0)
 	draw_set_transform(offset, 0, Vector2.ONE * s)
@@ -482,6 +491,8 @@ func _draw_prop(prop: Dictionary, motion: Dictionary, character: String) -> void
 	var art = str(prop.art)
 	var floating = art in ["crystal", "owl", "notes", "smoke", "spores", "fall-mist", "laughter", "sound", "spring", "loose-pages", "symbol-match"]
 	var pos: Vector2 = prop_position(prop, motion)
+	if scene.id == "insight" and art == "traveler":
+		pos.y = INSIGHT_FLOOR_Y + float(motion.y)
 	if art == "crystal" and success and phase not in ["ambient", "roll", "prepare"]:
 		_transform(Vector2(pos.x, 202), 0, Vector2(1, 0.16))
 		for i in range(10, 0, -1): draw_circle(Vector2.ZERO, i * 8, Color(1, 0.8, 0.4, 0.014 * float(motion.cue)))

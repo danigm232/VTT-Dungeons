@@ -74,6 +74,28 @@ func _run() -> void:
 		contacts_valid = contacts_valid and entry.region == [f.atlas, f.region[0], f.region[1], f.region[2], f.region[3]]
 		contacts_valid = contacts_valid and entry.points.size() == 2 and entry.points.all(func(point): return absf(point[1]) <= 6 and point[2] > 0)
 	check(contacts_valid and stage.ground_contacts.size() >= 100, "Paired and horse contact marks match the installed atlas")
+	var insight_valid := true
+	var verified_stances := {}
+	for actor: Dictionary in data.actors.values():
+		for phase in actor.scenes.insight.values():
+			var choices: Array = phase if phase is Array else [phase]
+			for choice: Dictionary in choices:
+				if not str(choice.role).begins_with("idle_"):
+					continue
+				var clip: Dictionary = data.selections[int(choice.clip)]
+				for fid in clip.frames:
+					var key := str(int(fid))
+					if verified_stances.has(key):
+						continue
+					verified_stances[key] = true
+					var f: Dictionary = data.frames[int(fid)]
+					var entry: Dictionary = stage.insight_stances.get(key, {})
+					var points: Array = entry.get("points", [])
+					insight_valid = insight_valid and entry.get("region", []) == [f.atlas, f.region[0], f.region[1], f.region[2], f.region[3]] and points.size() == 2
+					for point: Array in points:
+						var support_y := Stage.INSIGHT_FLOOR_Y + float(point[1]) * float(actor.height) / float(clip.referenceHeight)
+						insight_valid = insight_valid and support_y > 200.0 and float(point[2]) > 0.0
+	check(insight_valid and not verified_stances.is_empty(), "Both standing feet in Insight land inside the painted stone")
 	if DisplayServer.get_name() != "headless":
 		for atlas_index in range(int(data.atlasCount)):
 			var original = Image.load_from_file("res://loading/art/atlas-%d.webp" % atlas_index)

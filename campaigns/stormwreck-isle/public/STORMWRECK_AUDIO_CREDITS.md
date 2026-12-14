@@ -1,5 +1,16 @@
 # Stormwreck Isle · créditos de audio y VFX
 
+## Madera del Pecio en la mesa Godot · 13/12/2026
+
+| Recurso en `prototypes/godot-pecio/assets/audio/pecio/` | Fuente y licencia | Edición |
+| --- | --- | --- |
+| `hull-creaking.ogg`, `hull-creak-cue.ogg` | [Wood Creaking · laft2k en Pixabay](https://pixabay.com/sound-effects/household-wood-creaking-30692/), Pixabay Content License. [Publicación original en Freesound](https://freesound.org/people/laft2k/sounds/397620/), CC0. | Fondo de 60 s y corte de 1,80 s desde 3,30 s para el efecto de casco, ambos con fundidos y reducción de 3 dB. |
+| `deck-footsteps.ogg` | [Footsteps with floor creak · TheBuilder15 en Pixabay](https://pixabay.com/es/sound-effects/familiar-footsteps-with-floor-creak-81239/), Pixabay Content License. [Publicación original en Freesound](https://freesound.org/people/TheBuilder15/sounds/367050/), CC0. | Dos pisadas en un corte de 2,22 s desde 0,52 s, con ganancia de 3 dB y fundidos breves. |
+
+Los MP3 de Pixabay los aportó Dani. Los tres archivos de juego usan Ogg Vorbis y un filtro de paso alto de 45 Hz. SHA-256 de los MP3 de entrada, respectivamente: `5BBEB19ECB396E23307B4C855A92108132C97C8EB43C5035B0E118BF9939C72A` y `80C8D832F6A1BD1B0ED57F5950B49F48E99D80A7FEB03DB7DB45348888A91ECD`.
+
+La pista de TheBuilder15 aporta también dos recortes de una sola pisada, usados al caminar por las cubiertas del Pecio. El primero se reutiliza como crujido puntual del Retiro. [Rutas y duraciones](../../../docs/governance/tasks/20261213-codex-pecio-pisadas-clima.md).
+
 ## Climatología unificada · 12/10/2026
 
 - `stormwreck-loop-thunder.ogg`: copia exacta del recurso ya incluido en D8, `d8-night-ambience-storm-thunder.ogg`; lluvia y truenos de kindland, [OpenGameArt](https://opengameart.org/content/rain-and-thunders), CC0. SHA-256: `8E0337DBE4DA49EC97563E4134072C55B76E71ED44C7E462E4AFC8891DA95248`.

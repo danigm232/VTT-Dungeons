@@ -3035,12 +3035,18 @@ func _build_beach_details(scene_def: Dictionary, fx: CampAtmosphereFx, width_m: 
 	], 32.0, 1.5)
 	FaunaKit.set_behavior(fauna_agents.back(), ["dawn", "dusk", "day"], ["storm"], 78.0, 0.34, 42.0, true, 4.0)
 
-	var gull0_y := _eval_beach_height(5.25, 23.25, width_m, depth_m) + 0.58
-	FaunaKit.spawn_perched_bird(_grp_vegetation, fauna_agents, "BeachPerchedGull_0", Vector3(5.25, gull0_y, 23.25), 0.7, Color("#f2f6fa"), Color("#788696"), 1.08, 0.4)
+	var gull0_y := _eval_beach_height(5.25, 23.25, width_m, depth_m) + 0.02
+	FaunaKit.spawn_perched_gull(_grp_vegetation, fauna_agents, "BeachPerchedGull_0", Vector3(5.25, gull0_y, 23.25), 0.7, 1.04, 0.4, {
+		"wander_radius": 1.35, "ground_feeding": true, "ground_fn": Callable(self, "eval_ground_height"),
+		"flee_radius": 3.4, "alert_radius": 7.0,
+	})
 	FaunaKit.set_behavior(fauna_agents.back(), ["day", "arrival", "dawn", "dusk"], ["storm"], 44.0, 0.44, 4.0, false, 4.0)
 
-	var gull1_y := _eval_beach_height(29.25, 21.75, width_m, depth_m) + 0.54
-	FaunaKit.spawn_perched_bird(_grp_vegetation, fauna_agents, "BeachPerchedGull_1", Vector3(29.25, gull1_y, 21.75), -1.8, Color("#eef3f7"), Color("#6d7b8c"), 1.02, 2.2)
+	var gull1_y := _eval_beach_height(29.25, 21.75, width_m, depth_m) + 0.02
+	FaunaKit.spawn_perched_gull(_grp_vegetation, fauna_agents, "BeachPerchedGull_1", Vector3(29.25, gull1_y, 21.75), -1.8, 1.00, 2.2, {
+		"wander_radius": 1.35, "ground_feeding": true, "ground_fn": Callable(self, "eval_ground_height"),
+		"flee_radius": 3.4, "alert_radius": 7.0,
+	})
 	FaunaKit.set_behavior(fauna_agents.back(), ["day", "arrival", "dawn", "dusk"], ["storm"], 52.0, 0.42, 26.0, false, 4.0)
 
 	FaunaKit.spawn_fish(_grp_vegetation, fauna_agents, "SeaFish_0", [
@@ -3644,9 +3650,9 @@ func _build_observatory_details(scene_def: Dictionary, fx: CampAtmosphereFx, wid
 	FaunaKit.set_behavior(fauna_agents.back(), ["dusk", "night", "dawn", "day"], ["storm"], 0.0, 1.0, 0.0, false, 3.6)
 
 	# Banking coastal gulls & chasm ravens gliding strictly over open eastern ocean & northern chasm (min_x >= 36.5!)
-	FaunaKit.spawn_soaring_bird(_grp_vegetation, fauna_agents, "CliffSeaGull_0", Vector3(46.5, 1.6, 16.0), 8.5, 13.0, 22.0, 0.6, Color("#dde3ea"), Color("#6d7b8c"), 1.38, 1.0, 1.5, Color("#d89c36"))
+	FaunaKit.spawn_soaring_gull(_grp_vegetation, fauna_agents, "CliffSeaGull_0", Vector3(46.5, 1.6, 16.0), 8.5, 13.0, 22.0, 0.6, 1.18, 1.0, 1.5)
 	FaunaKit.set_behavior(fauna_agents.back(), ["dawn", "day", "dusk"], ["storm"], 0.0, 1.0, 0.0, false, 0.0)
-	FaunaKit.spawn_soaring_bird(_grp_vegetation, fauna_agents, "CliffSeaGull_1", Vector3(44.5, -2.4, 24.0), 7.5, 11.0, 26.0, 3.4, Color("#d4dce4"), Color("#5f6e80"), 1.32, -1.0, 1.4, Color("#d89c36"))
+	FaunaKit.spawn_soaring_gull(_grp_vegetation, fauna_agents, "CliffSeaGull_1", Vector3(44.5, -2.4, 24.0), 7.5, 11.0, 26.0, 3.4, 1.14, -1.0, 1.4)
 	FaunaKit.set_behavior(fauna_agents.back(), ["dawn", "day", "dusk"], ["storm"], 0.0, 1.0, 0.0, false, 0.0)
 	FaunaKit.spawn_soaring_bird(_grp_vegetation, fauna_agents, "CliffAbyssRaven_0", Vector3(22.5, 3.2, -7.5), 9.5, 6.2, 19.0, 2.1, Color("#1c222e"), Color("#121720"), 1.28, 1.0, 1.2, Color("#202632"))
 	FaunaKit.set_behavior(fauna_agents.back(), ["dawn", "day", "dusk", "night"], ["storm"], 0.0, 1.0, 0.0, false, 0.0)

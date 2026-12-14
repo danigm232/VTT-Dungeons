@@ -1,5 +1,12 @@
 # Microescenas nativas de Godot · implementación del 14/11/2026
 
+## Apoyo de los pies en Perspicacia · 07/12/2026
+
+El catálogo V7 de la Mesa reproduce la captura con la pose 69 de Mía y la pose 521 del viajero. En ese encuadre de 1280 × 720, la suela trasera de Mía quedaba unos 4 píxeles por encima del borde de la piedra. La escena desplaza a ambos personajes 8 unidades de su plano hacia dentro del suelo y coloca las sombras de las poses de pie a partir de las dos suelas medidas en el alfa. El cambio conserva los sprites y sus secuencias.
+
+El ajuste se instala en los tres prototipos. `ground_contacts.json` registra los 32 recortes usados en las poses de pie de Perspicacia. `test_loading.gd` comprueba sus regiones y que los apoyos queden dentro del suelo. Se reprodujo el mismo fotograma de Mía antes y después en Godot Forward+.
+
+
 ## Visor de animaciones fotograma a fotograma · 28/11/2026
 
 [Visor de animaciones](../../scripts/godot-tools/REVISAR-ANIMACIONES-GODOT.cmd). Usa las escenas y texturas instaladas en el Pecio. Incluye ambiente, éxito y fallo para cada protagonista, variantes de Percepción, tres velocidades, línea temporal, avance y retroceso a pasos de 1/60 s, salto entre dibujos del protagonista, ampliación y arrastre. Abre en Medicina con Mike y la tirada de éxito seleccionada.

@@ -57,6 +57,13 @@ var action_vfx_sprite: Sprite3D
 var wade_splash_particles: GPUParticles3D
 var wade_ripple_rings: Array[Dictionary] = []
 var wade_sfx_player: AudioStreamPlayer
+var _deck_step_player: AudioStreamPlayer
+var _deck_step_distance := 0.0
+const DECK_STEP_STRIDE := 0.58
+const DECK_STEP_SAMPLES := [
+	"res://assets/audio/pecio/deck-step-a.ogg",
+	"res://assets/audio/pecio/deck-step-b.ogg",
+]
 var _wade_ripple_cd: float = 0.0
 var _wade_sfx_cd: float = 0.0
 var _wade_ripple_idx: int = 0
@@ -142,6 +149,7 @@ func _ready() -> void:
 	build_action_vfx()
 	if not is_npc:
 		_build_wading_splash_vfx()
+		_build_deck_step_audio()
 		aquatic_effects = AquaticEffects.new()
 		aquatic_effects.name = "AquaticEffects"
 		add_child(aquatic_effects)
@@ -615,6 +623,8 @@ func _physics_process(delta: float) -> void:
 		if global_position.y < -8.4:
 			global_position.y = -6.35 if inside_hull else (sea_y - 0.42)
 			velocity = Vector3.ZERO
+		if not is_npc:
+			_update_deck_step_audio(before)
 		if wet_footprints:
 			var dry_step := (is_on_floor() and not is_jumping and not is_transitioning and not is_prone
 				and not aquatic.in_water and aquatic.immersion <= AquaticState.MOISTURE_THRESHOLD)
@@ -643,6 +653,50 @@ func _physics_process(delta: float) -> void:
 
 	_process_pose_visuals(delta, input_dir, desired_state)
 	_update_wading_splash_vfx(delta)
+
+func _build_deck_step_audio() -> void:
+	var sounds := AudioStreamRandomizer.new()
+	sounds.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+	sounds.random_pitch = 1.07
+	for file in DECK_STEP_SAMPLES:
+		var stream: AudioStream
+		if ResourceLoader.exists(file):
+			stream = load(file) as AudioStream
+		elif FileAccess.file_exists(file):
+			stream = AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path(file))
+		if stream:
+			sounds.add_stream(sounds.streams_count, stream)
+	if sounds.streams_count == 0:
+		return
+	_deck_step_player = AudioStreamPlayer.new()
+	_deck_step_player.name = "DeckStepAudio"
+	_deck_step_player.stream = sounds
+	_deck_step_player.volume_db = -9.0
+	_deck_step_player.max_polyphony = 2
+	add_child(_deck_step_player)
+
+func _update_deck_step_audio(before: Vector3) -> void:
+	if not _deck_step_player:
+		return
+	var moved := Vector2(global_position.x - before.x, global_position.z - before.z).length()
+	if not is_on_floor() or in_water or aquatic.immersion > AquaticState.MOISTURE_THRESHOLD or is_jumping or is_prone or is_stealth or moved >= 2.0:
+		_deck_step_distance = 0.0
+		return
+	if moved <= 0.002:
+		return
+	for index in get_slide_collision_count():
+		var contact := get_slide_collision(index)
+		var surface := contact.get_collider() as Node
+		if contact.get_normal().dot(get_floor_normal()) < 0.95 or not surface or not surface.has_meta("wooden_deck"):
+			continue
+		_deck_step_distance += moved
+		if _deck_step_distance >= DECK_STEP_STRIDE:
+			_deck_step_distance = fmod(_deck_step_distance, DECK_STEP_STRIDE)
+			var table := get_node_or_null("/root/StormwreckTable")
+			if not table or not table.audio_director.muted:
+				_deck_step_player.play()
+		return
+	_deck_step_distance = 0.0
 
 func _process_pose_visuals(delta: float, input_dir: Vector2, desired_state: String) -> void:
 	if char_key == "sw-ghoul":

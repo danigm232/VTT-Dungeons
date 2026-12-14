@@ -111,7 +111,10 @@ func execute(cmd: Dictionary) -> Dictionary:
 			ui.set_env_time(id)
 		"weather":
 			if id not in ["clear", "rain", "storm", "fog", "snow"]: return _result(false)
+			if id == "snow" and not table.scene_id.begins_with("camp-"):
+				return _result(false, "La nieve está disponible en los campamentos")
 			ui.set_env_weather(id)
+			return _result(ui.get_env_weather() == id, "Esta escena no admite ese clima")
 		"reduced": ui.set_env_reduced_effects(value == true)
 		"clock_run": ui.clock_running = value == true
 		"clock_add":

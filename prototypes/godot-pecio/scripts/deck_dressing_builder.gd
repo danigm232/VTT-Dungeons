@@ -1,4 +1,4 @@
-class_name DeckDressingBuilder
+﻿class_name DeckDressingBuilder
 extends Node3D
 
 const PbrMaterialKit = preload("res://scripts/pbr_material_kit.gd")
@@ -9,6 +9,8 @@ const HelmController = preload("res://scripts/helm_controller.gd")
 const CrowsNestBuilder = preload("res://scripts/crows_nest_builder.gd")
 const WreckStructure = preload("res://scripts/wreck_structure.gd")
 const ShipGeometry = preload("res://scripts/ship_geometry.gd")
+const GullModel = preload("res://fauna/gull_model.gd")
+const GullBrain = preload("res://fauna/gull_brain.gd")
 
 # Generador de Microdetalle, Dressing, Mobiliario Canónico y Faroles Ámbar
 # Cubre Zona C1 (Principal), Zona C2 (Castillo Proa), Zona C3 (Castillo Popa) y Zona C10 (Cofa)
@@ -1690,15 +1692,10 @@ func _spawn_perched_seagull(parent: Node3D, x: float, y_deck: float, z: float, r
 		parent.add_child(bitt_sh)
 
 	var bird = create_seagull_mesh()
-	bird.position = bitt_pos + Vector3(0, custom_perch_h, 0)
-	bird.rotation.y = rot_y
-	bird.set_meta("home_pos", bird.position)
-	bird.set_meta("home_yaw", rot_y)
-	bird.set_meta("flight_state", "perched")
-	bird.set_meta("flight_t", 0.0)
-	bird.set_meta("cooldown", 0.0)
-	bird.set_meta("peck_phase", randf() * TAU)
 	parent.add_child(bird)
+	bird.name = "PerchedGull_%d" % animated_fauna.size()
+	var brain = GullBrain.create_perched(bird, bitt_pos + Vector3(0, custom_perch_h, 0), rot_y, {"flee_radius": 3.2, "alert_radius": 6.5, "loop_height": 9.0, "loop_radius_min": 7.0, "loop_radius_max": 11.0, "ground_feeding": false}, bitt_pos.x * 1.7 + bitt_pos.z)
+	bird.set_meta("brain", brain)
 	animated_fauna.append(bird)
 
 func _build_deck_skeleton(parent: Node3D, skel_name: String, world_pos: Vector3, yaw_deg: float, pose_seed: int, lore_msg: String) -> void:
@@ -1802,9 +1799,11 @@ func _build_soaring_seabirds() -> void:
 		var sp: Dictionary = specs[i]
 		var bird := create_seagull_mesh()
 		bird.name = "SoaringGull_%d" % i
-		bird.scale = Vector3.ONE * 1.18
+		bird.scale = Vector3.ONE * 1.12
 		flock.add_child(bird)
 		sp["node"] = bird
+		var orb := {"center": sp["center"], "rx": sp["rx"], "rz": sp["rz"], "omega": sp["speed"], "phase": sp["phase"], "dir": sp["dir"], "amp_y": 1.15}
+		sp["brain"] = GullBrain.create_roamer(bird, orb, {}, float(i) * 3.7 + 1.0)
 		soaring_birds.append(sp)
 
 func build_ambient_lanterns() -> void:
@@ -1927,115 +1926,9 @@ func create_crab_mesh() -> Node3D:
 
 	return root
 
+## Gaviota compartida (modelo articulado en res://fauna/gull_model.gd; comportamiento en gull_brain.gd)
 func create_seagull_mesh() -> Node3D:
-	var root = Node3D.new()
-	root.set_meta("type", "seagull")
-	root.set_meta("bob_timer", randf() * 6.0)
-
-	var mat_wing = StandardMaterial3D.new()
-	mat_wing.albedo_color = Color("#88949a")
-	mat_wing.roughness = 0.72
-
-	var mat_tip = StandardMaterial3D.new()
-	mat_tip.albedo_color = Color("#252a2e")
-	mat_tip.roughness = 0.78
-
-	var mat_legs = StandardMaterial3D.new()
-	mat_legs.albedo_color = Color("#d98b34")
-	mat_legs.roughness = 0.58
-
-	var body = MeshInstance3D.new()
-	body.name = "Body"
-	var cap = CapsuleMesh.new()
-	cap.radius = 0.105
-	cap.height = 0.44
-	body.mesh = cap
-	body.material_override = mat_seagull
-	body.position = Vector3(0, 0.11, 0)
-	body.rotation_degrees = Vector3(68, 0, 0)
-	root.add_child(body)
-
-	# Cola en abanico
-	var tail := MeshInstance3D.new()
-	tail.name = "Tail"
-	var t_box := BoxMesh.new()
-	t_box.size = Vector3(0.14, 0.025, 0.18)
-	tail.mesh = t_box
-	tail.material_override = mat_seagull
-	tail.position = Vector3(0, 0.09, -0.24)
-	tail.rotation_degrees = Vector3(-14, 0, 0)
-	root.add_child(tail)
-
-	# Alas articuladas (pivote izquierdo/derecho para aleteo real al volar y acicalarse)
-	for side in [-1.0, 1.0]:
-		var wing_pivot := Node3D.new()
-		wing_pivot.name = "LeftWingPivot" if side < 0.0 else "RightWingPivot"
-		wing_pivot.position = Vector3(side * 0.09, 0.15, 0.0)
-		root.add_child(wing_pivot)
-
-		var inner_w := MeshInstance3D.new()
-		var iw_box := BoxMesh.new()
-		iw_box.size = Vector3(0.28, 0.028, 0.18)
-		inner_w.mesh = iw_box
-		inner_w.material_override = mat_wing
-		inner_w.position = Vector3(side * 0.14, 0.0, -0.02)
-		wing_pivot.add_child(inner_w)
-
-		var outer_w := MeshInstance3D.new()
-		var ow_box := BoxMesh.new()
-		ow_box.size = Vector3(0.24, 0.022, 0.13)
-		outer_w.mesh = ow_box
-		outer_w.material_override = mat_tip
-		outer_w.position = Vector3(side * 0.38, -0.01, -0.05)
-		outer_w.rotation_degrees = Vector3(0, side * -12.0, side * -8.0)
-		wing_pivot.add_child(outer_w)
-
-		# Plegadas por defecto en reposo
-		wing_pivot.rotation_degrees = Vector3(-10.0, side * -68.0, side * -74.0)
-
-		var leg = MeshInstance3D.new()
-		var l_cyl = CylinderMesh.new()
-		l_cyl.top_radius = 0.012
-		l_cyl.bottom_radius = 0.012
-		l_cyl.height = 0.10
-		leg.mesh = l_cyl
-		leg.material_override = mat_legs
-		leg.position = Vector3(side * 0.045, 0.02, 0)
-		root.add_child(leg)
-
-	var head = MeshInstance3D.new()
-	var sph = SphereMesh.new()
-	sph.radius = 0.082
-	sph.height = 0.16
-	sph.radial_segments = 12
-	sph.rings = 6
-	head.name = "Head"
-	head.mesh = sph
-	head.material_override = mat_seagull
-	head.position = Vector3(0, 0.24, 0.16)
-	root.add_child(head)
-
-	var beak = MeshInstance3D.new()
-	var cone = CylinderMesh.new()
-	cone.top_radius = 0.005
-	cone.bottom_radius = 0.028
-	cone.height = 0.115
-	cone.radial_segments = 8
-	beak.mesh = cone
-	beak.material_override = mat_legs
-	beak.position = Vector3(0, -0.01, 0.10)
-	beak.rotation_degrees = Vector3(84, 0, 0)
-	head.add_child(beak)
-
-	return root
-
-func _set_seagull_wing_pose(bird: Node3D, spread: float, flap_deg: float) -> void:
-	var lw := bird.get_node_or_null("LeftWingPivot") as Node3D
-	var rw := bird.get_node_or_null("RightWingPivot") as Node3D
-	if lw:
-		lw.rotation_degrees = Vector3(lerpf(-10.0, 4.0, spread), lerpf(68.0, 6.0, spread), lerpf(74.0, flap_deg, spread))
-	if rw:
-		rw.rotation_degrees = Vector3(lerpf(-10.0, 4.0, spread), lerpf(-68.0, -6.0, spread), lerpf(-74.0, -flap_deg, spread))
+	return GullModel.create({"mantle": Color("#7f8d98")})
 
 var _cached_main_ctrl: Node = null
 
@@ -2073,59 +1966,12 @@ func _process(delta: float) -> void:
 			continue
 		var type = f.get_meta("type", "")
 		if type == "seagull":
-			var timer = float(f.get_meta("bob_timer", 0.0)) + delta
-			f.set_meta("bob_timer", timer)
-			var f_state := str(f.get_meta("flight_state", "perched"))
-			var home_pos: Vector3 = f.get_meta("home_pos", f.position)
-			var home_yaw: float = float(f.get_meta("home_yaw", f.rotation.y))
-			var cd: float = maxf(0.0, float(f.get_meta("cooldown", 0.0)) - delta)
-			f.set_meta("cooldown", cd)
-
-			if f_state == "perched":
-				var head := f.get_node_or_null("Head") as Node3D
-				if head:
-					var scan_yaw := sin(timer * 1.15) * 0.55 + sin(timer * 0.43) * 0.25
-					var peck_cycle := fmod(timer + float(f.get_meta("peck_phase", 0.0)), 6.5)
-					var peck_dip := sin(clampf((peck_cycle - 4.8) / 0.9, 0.0, 1.0) * PI) if peck_cycle > 4.8 and peck_cycle < 5.7 else 0.0
-					head.rotation.y = scan_yaw
-					head.rotation.x = peck_dip * 0.65
-					head.position.y = 0.24 - peck_dip * 0.065 + sin(timer * 2.4) * 0.008
-				# Sacudida ocasional de alas al posarse
-				var ruff := fmod(timer * 0.85, 8.2)
-				if ruff < 0.75:
-					var flap := sin(ruff / 0.75 * PI * 3.0) * 26.0
-					_set_seagull_wing_pose(f, 0.45 * sin(ruff / 0.75 * PI), flap)
-				else:
-					_set_seagull_wing_pose(f, 0.0, 0.0)
-				# Si el jugador activo se acerca (< 3.2 m), levanta vuelo en círculo y luego regresa
-				if cd <= 0.0 and active_tok and DisplayServer.get_name() != "headless":
-					if f.global_position.distance_to(active_tok.global_position) < 3.2:
-						f.set_meta("flight_state", "circling")
-						f.set_meta("flight_t", 0.0)
-			else:
-				var ft: float = float(f.get_meta("flight_t", 0.0)) + delta
-				f.set_meta("flight_t", ft)
-				var dur := 11.0
-				if ft >= dur:
-					f.position = home_pos
-					f.rotation = Vector3(0.0, home_yaw, 0.0)
-					f.set_meta("flight_state", "perched")
-					f.set_meta("cooldown", 6.0)
-					_set_seagull_wing_pose(f, 0.0, 0.0)
-				else:
-					var u := ft / dur
-					var env := sin(u * PI)
-					var ang := u * TAU * 1.5
-					var rad := 7.2 * env
-					var next_pos := home_pos + Vector3(cos(ang) * rad, 5.2 * env + sin(ft * 2.1) * 0.35 * env, sin(ang) * rad)
-					var move_v := next_pos - f.position
-					f.position = next_pos
-					if move_v.length_squared() > 0.0001:
-						f.rotation.y = atan2(move_v.x, move_v.z)
-					f.rotation.z = -0.28 * env
-					f.rotation.x = clampf(-move_v.y * 1.4, -0.35, 0.35)
-					var flap_deg := sin(ft * 13.5) * 32.0 if (u < 0.30 or u > 0.75) else sin(ft * 4.0) * 9.0
-					_set_seagull_wing_pose(f, 1.0, flap_deg)
+			var brain = f.get_meta("brain", null)
+			if brain != null:
+				var threats: Array = []
+				if active_tok and DisplayServer.get_name() != "headless":
+					threats.append(active_tok.global_position)
+				brain.update(delta, threats)
 		elif type == "crab":
 			var home: Vector3 = f.get_meta("home_pos", f.position)
 			var ph: float = float(f.get_meta("phase", 0.0))
@@ -2134,20 +1980,9 @@ func _process(delta: float) -> void:
 			f.position = home + off
 			f.rotation.y = atan2(cos(ct) * 0.32, -sin(ct * 0.72) * 0.24 * 0.72)
 
-	# Gaviotas planeando y batiendo alas en altura sobre el pecio y los arrecifes
+	# Gaviotas planeando y batiendo alas en altura sobre el pecio y los arrecifes (cerebro compartido)
 	for sb in soaring_birds:
-		var b: Node3D = sb["node"]
-		if not is_instance_valid(b):
-			continue
-		var a: float = time_now * float(sb["speed"]) * float(sb["dir"]) + float(sb["phase"])
-		var c: Vector3 = sb["center"]
-		var rx: float = float(sb["rx"])
-		var rz: float = float(sb["rz"])
-		var pos := Vector3(c.x + cos(a) * rx, c.y + sin(a * 2.0) * 1.15, c.z + sin(a) * rz)
-		var vel := Vector3(-sin(a) * rx * float(sb["dir"]), cos(a * 2.0) * 0.5, cos(a) * rz * float(sb["dir"]))
-		b.position = pos
-		b.rotation.y = atan2(vel.x, vel.z)
-		b.rotation.z = -0.22 * float(sb["dir"])
-		var beat_phase := fmod(time_now + float(sb["phase"]), 5.2)
-		var flap := sin(time_now * 10.5 + float(sb["phase"])) * 26.0 if beat_phase < 1.9 else sin(time_now * 2.0) * 5.0
-		_set_seagull_wing_pose(b, 1.0, flap)
+		var gb = sb.get("brain", null)
+		if gb != null:
+			gb.update(delta)
+

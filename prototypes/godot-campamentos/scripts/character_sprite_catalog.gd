@@ -849,6 +849,8 @@ static func release_transient_caches() -> void:
 	_prewarmed_maria_rows.clear()
 
 static func clear_gpu_cache() -> void:
+	var registry = preload("res://characters/registry.gd")
+	registry._swimming_clips.clear()
 	release_transient_caches()
 	_catalog_cache.clear()
 	_trimmed_single_cache.clear()

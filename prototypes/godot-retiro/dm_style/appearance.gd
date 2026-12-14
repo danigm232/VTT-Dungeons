@@ -916,6 +916,7 @@ func _restore_combat() -> void:
 var _conn_timer: Timer
 var _last_conn_version: int = -999
 var _last_remote_audio_version: int = -1
+var _audio_show_effects := false
 
 func start_connection_poll(on_change: Callable) -> void:
 	if is_instance_valid(_conn_timer):
@@ -950,11 +951,17 @@ func build_unified_audio(body: Control) -> bool:
 	var director: Node = table.audio_director
 	_last_remote_audio_version = int(table.remote_audio_version)
 	var state: Dictionary = director.get_state()
-	var mix := make_section_card(body, "MEZCLA DE ESCENA")
+	var scene_title := str(table.MAPS.get(table.scene_id, [table.scene_id])[0])
+	var scene := make_section_card(body, scene_title)
 	var status := ThemeKit.make_label("", 12, ThemeKit.COL_MUTED)
-	mix.add_child(status)
+	status.hide()
+	scene.add_child(status)
+	var report := func(result: Dictionary):
+		status.text = str(result.get("error", ""))
+		status.visible = not status.text.is_empty()
 	var presets := OptionButton.new()
-	presets.add_item("Aplicar preset…")
+	presets.add_item("Cargar mezcla…")
+	presets.fit_to_longest_item = false
 	for preset in state.catalog.presets:
 		presets.add_item(preset.label)
 		presets.set_item_metadata(presets.item_count - 1, preset.id)
@@ -962,47 +969,114 @@ func build_unified_audio(body: Control) -> bool:
 		if index == 0: return
 		var result: Dictionary = director.apply_preset(presets.get_item_metadata(index), ui.get_env_weather())
 		if result.get("ok", false): hud.call_deferred("_rebuild_drawer")
-		else: status.text = str(result.get("error", "Preset no disponible"))
+		else: report.call(result)
 	)
-	mix.add_child(presets)
-	var channel_labels := {"music":"Música", "ocean":"Oleaje", "wind":"Viento", "wood":"Madera", "rain":"Lluvia"}
+	scene.add_child(presets)
+	var mute := CheckButton.new()
+	mute.text = "Silenciar mesa"
+	mute.button_pressed = state.muted
+	mute.toggled.connect(director.set_muted)
+	scene.add_child(mute)
+	var switcher := HBoxContainer.new()
+	body.add_child(switcher)
+	var mix_button := Button.new()
+	var effects_button := Button.new()
+	mix_button.name = "DmAudioMix"
+	effects_button.name = "DmAudioEffects"
+	for button in [mix_button, effects_button]:
+		button.toggle_mode = true
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		switcher.add_child(button)
+	mix_button.text = "Mezcla"
+	effects_button.text = "Efectos"
+	var mix := VBoxContainer.new()
+	var effects := VBoxContainer.new()
+	body.add_child(mix)
+	body.add_child(effects)
+	var switch_view := func(show_effects: bool):
+		_audio_show_effects = show_effects
+		mix.visible = not show_effects
+		effects.visible = show_effects
+		mix_button.set_pressed_no_signal(not show_effects)
+		effects_button.set_pressed_no_signal(show_effects)
+	mix_button.pressed.connect(func(): switch_view.call(false))
+	effects_button.pressed.connect(func(): switch_view.call(true))
+	switch_view.call(_audio_show_effects)
+	var music := make_section_card(mix, "Música")
+	_build_audio_channel(music, director, "music", "Música", state.music, state.catalog.music, report)
+	var ambience := make_section_card(mix, "Capas de ambiente")
+	var channel_labels := {"ocean":"Oleaje", "wind":"Viento", "wood":"Madera", "rain":"Lluvia"}
 	for channel in channel_labels:
-		var config: Dictionary = state.music if channel == "music" else state.layers[channel]
-		var row := HBoxContainer.new()
-		mix.add_child(row)
-		var toggle := CheckButton.new()
-		toggle.text = channel_labels[channel]
-		toggle.button_pressed = config.playing
-		toggle.toggled.connect(func(on: bool):
-			var result: Dictionary = director.set_channel(channel, {"playing": on})
-			status.text = str(result.get("error", ""))
-			if not result.get("ok", false): toggle.set_pressed_no_signal(not on)
-		)
-		row.add_child(toggle)
-		var tracks := OptionButton.new()
-		for track in (state.catalog.music if channel == "music" else state.catalog.ambience):
-			tracks.add_item(track.label)
-			tracks.set_item_metadata(tracks.item_count - 1, track.id)
-			if track.id == config.asset_id: tracks.select(tracks.item_count - 1)
-		tracks.item_selected.connect(func(index: int): director.set_channel(channel, {"asset_id": tracks.get_item_metadata(index)}))
-		mix.add_child(tracks)
-		var slider := HSlider.new()
-		slider.max_value = 1.0
-		slider.step = 0.01
-		slider.value = config.volume
-		slider.value_changed.connect(func(level: float): director.set_channel(channel, {"volume": level}))
-		mix.add_child(slider)
-	var effects := make_section_card(body, "EFECTOS DE ESCENA")
+		_build_audio_channel(ambience, director, channel, channel_labels[channel],
+			state.layers[channel], state.catalog.ambience, report)
+	var library := make_section_card(effects, "Biblioteca de efectos")
+	var search := LineEdit.new()
+	search.name = "DmAudioEffectSearch"
+	search.placeholder_text = "Buscar efectos"
+	library.add_child(search)
+	var show_catalog := CheckButton.new()
+	show_catalog.text = "Todos los efectos"
+	library.add_child(show_catalog)
+	var tiles := GridContainer.new()
+	tiles.columns = 2
+	library.add_child(tiles)
 	for effect in state.catalog.sfx:
-		if not effect.id in state.recommended_sfx: continue
 		var button := Button.new()
 		button.text = effect.label
+		button.tooltip_text = effect.description
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.set_meta("recommended", effect.id in state.recommended_sfx)
+		button.visible = button.get_meta("recommended")
 		button.pressed.connect(func():
-			var result: Dictionary = director.play_sfx(effect.id, table)
-			status.text = str(result.get("error", ""))
+			report.call(director.play_sfx(effect.id, table))
 		)
-		effects.add_child(button)
+		tiles.add_child(button)
+	var filter := func():
+		var query := search.text.strip_edges().to_lower()
+		for button in tiles.get_children():
+			button.visible = (show_catalog.button_pressed or button.get_meta("recommended")) and (
+				query.is_empty() or query in (button.text + " " + button.tooltip_text).to_lower())
+	search.text_changed.connect(func(_value: String): filter.call())
+	show_catalog.toggled.connect(func(_value: bool): filter.call())
 	return true
+
+func _build_audio_channel(parent: VBoxContainer, director: Node, channel: String, label: String,
+		config: Dictionary, catalog: Array, report: Callable) -> void:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	var toggle := CheckButton.new()
+	toggle.text = label
+	toggle.button_pressed = config.playing
+	toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	toggle.toggled.connect(func(on: bool):
+		var result: Dictionary = director.set_channel(channel, {"playing": on})
+		report.call(result)
+		if not result.get("ok", false): toggle.set_pressed_no_signal(not on)
+	)
+	row.add_child(toggle)
+	var percent := ThemeKit.make_label("%d%%" % roundi(config.volume * 100), 13, ThemeKit.COL_MUTED)
+	row.add_child(percent)
+	var slider := HSlider.new()
+	slider.accessibility_name = "Volumen de " + label
+	slider.max_value = 1.0
+	slider.step = 0.01
+	slider.value = config.volume
+	slider.value_changed.connect(func(level: float):
+		report.call(director.set_channel(channel, {"volume": level}))
+		percent.text = "%d%%" % roundi(level * 100)
+	)
+	parent.add_child(slider)
+	var tracks := OptionButton.new()
+	tracks.fit_to_longest_item = false
+	for track in catalog:
+		tracks.add_item(track.label)
+		tracks.set_item_metadata(tracks.item_count - 1, track.id)
+		if track.id == config.asset_id: tracks.select(tracks.item_count - 1)
+	tracks.item_selected.connect(func(index: int):
+		report.call(director.set_channel(channel, {"asset_id": tracks.get_item_metadata(index)}))
+	)
+	parent.add_child(tracks)
 
 func bind_camera_sharing(toggle: CheckButton) -> void:
 	var table: Node = ui.get_node_or_null("/root/StormwreckTable")

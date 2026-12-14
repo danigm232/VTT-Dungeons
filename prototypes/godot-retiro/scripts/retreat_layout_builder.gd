@@ -22,6 +22,8 @@ const TempleAndCliffs = preload("res://scripts/retreat_temple_and_cliffs.gd")
 const WeatherAndAudioScript = preload("res://scripts/retreat_weather_and_audio.gd")
 const AquaticBuilder = preload("res://scripts/retreat_aquatic_builder.gd")
 const CoveHydrology = preload("res://scripts/retreat_cove_hydrology.gd")
+const GullModel = preload("res://fauna/gull_model.gd")
+const GullBrain = preload("res://fauna/gull_brain.gd")
 
 static var _a1_canon_cache: GDScript = null
 static var _a1_geo_cache: GDScript = null
@@ -3549,12 +3551,15 @@ func _build_a1_ambient_fauna_and_sound() -> void:
 	]
 	for pi in range(perched_specs.size()):
 		var ps: Array = perched_specs[pi]
-		var g_node := _create_perched_seagull_node("A1PerchedGull_%d" % pi, ps[0], float(ps[1]), float(ps[2]), mat_gull_white, mat_gull_wing, mat_gull_tip, mat_gull_beak, mat_gull_leg)
+		var g_node := GullModel.create({"name": "A1PerchedGull_%d" % pi, "mantle": Color("#83909b")})
+		g_node.scale = Vector3.ONE * float(ps[2])
 		_a1_fauna_root.add_child(g_node)
+		var g_brain = GullBrain.create_perched(g_node, ps[0], float(ps[1]), {
+			"flee_radius": 3.0, "alert_radius": 6.5, "loop_height": 8.0, "ground_feeding": false,
+		}, float(pi) * 1.73 + 0.4)
 		_perched_gulls.append({
 			"root": g_node,
-			"body": g_node.get_node_or_null("BodyPivot"),
-			"head": g_node.get_node_or_null("BodyPivot/HeadPivot"),
+			"brain": g_brain,
 			"base_yaw": float(ps[1]),
 			"phase": float(pi) * 1.73 + 0.4,
 			"raycast_settle": bool(ps[3]),
@@ -3570,17 +3575,21 @@ func _build_a1_ambient_fauna_and_sound() -> void:
 	]
 	for gi in range(glide_specs.size()):
 		var gs: Array = glide_specs[gi]
-		var gl_node := _create_gliding_seagull_node("A1GlidingGull_%d" % gi, gs[0], float(gs[5]), mat_gull_white, mat_gull_wing, mat_gull_tip, mat_gull_beak)
+		var gl_node := GullModel.create({"name": "A1GlidingGull_%d" % gi, "mantle": Color("#83909b"), "shadows": false})
+		gl_node.scale = Vector3.ONE * float(gs[5])
 		_a1_fauna_root.add_child(gl_node)
+		var r_brain = GullBrain.create_roamer(gl_node, {
+			"center": gs[0], "rx": float(gs[1]), "rz": float(gs[2]),
+			"omega": float(gs[3]), "phase": float(gs[4]), "dir": 1.0, "amp_y": 0.45,
+		}, {}, float(gi) * 2.1 + 0.5)
 		_gliding_gulls.append({
 			"node": gl_node,
-			"wing_l": gl_node.get_node_or_null("WingL"),
-			"wing_r": gl_node.get_node_or_null("WingR"),
+			"brain": r_brain,
 			"center": gs[0],
 			"rx": float(gs[1]),
 			"rz": float(gs[2]),
 			"speed": float(gs[3]),
-			"phase": float(gs[4])
+			"phase": float(gs[4]),
 		})
 
 	# 10.5 Mariposas esculpidas (alas bilobuladas) sobre las flores de A1 y Jardines Z7
@@ -3763,6 +3772,10 @@ func _settle_a1_fauna_clear_of_rocks() -> void:
 				break
 			pos.y += 0.14
 		root_g.global_position = pos
+		var p_brain = pg.get("brain", null)
+		if p_brain != null:
+			p_brain.home_pos = root_g.position
+			p_brain._stand = root_g.position
 
 	# 2) Garantizar 0 intersecciones (físicas Y mallas visuales) en los 360° de la órbita de cada gaviota planeando
 	var glide_sphere := SphereShape3D.new()
@@ -3786,6 +3799,9 @@ func _settle_a1_fauna_clear_of_rocks() -> void:
 			c.z += 0.85
 			c.y += 0.45
 		gg["center"] = c
+		var g_brain = gg.get("brain", null)
+		if g_brain != null:
+			g_brain._orbit["center"] = c
 
 	# 3) Garantizar 0 intersecciones en las mariposas de jardín (comprobando el volumen completo de vuelo)
 	var bfly_sphere := SphereShape3D.new()
@@ -3996,17 +4012,18 @@ func _create_gliding_seagull_node(g_name: String, pos: Vector3, sc: float, mat_w
 
 func _animate_a1_fauna_and_sound(delta: float) -> void:
 	_fauna_time += delta
-	# 10.2 Animación sutil de giro de cabeza y respiración en gaviotas posadas
+	var threats: Array = []
+	if DisplayServer.get_name() != "headless" and is_inside_tree():
+		var main_n := get_tree().root.find_child("Main", true, false)
+		if main_n != null and "party" in main_n:
+			for tok in main_n.party:
+				if is_instance_valid(tok):
+					threats.append((tok as Node3D).global_position)
+	# 10.2 Comportamiento vivo de gaviotas posadas (mirar, acicalarse, llamar, despegar si se acerca un héroe)
 	for pg in _perched_gulls:
-		var head: Node3D = pg.get("head")
-		var body: Node3D = pg.get("body")
-		var ph: float = float(pg.get("phase", 0.0))
-		if is_instance_valid(head):
-			var look_wave := sin(_fauna_time * 1.15 + ph) + 0.35 * sin(_fauna_time * 2.7 + ph * 1.4)
-			head.rotation.y = clampf(look_wave * 0.32, -0.45, 0.45)
-			head.rotation.x = cos(_fauna_time * 0.85 + ph) * 0.07
-		if is_instance_valid(body):
-			body.rotation.x = sin(_fauna_time * 1.9 + ph) * 0.025
+		var br = pg.get("brain", null)
+		if br != null:
+			br.update(delta, threats)
 	# Canarios dorados de Bahamut en A5 (picoteo y giro de cabeza sereno)
 	for cn in _a5_canaries:
 		var c_head: Node3D = cn.get("head")
@@ -4021,30 +4038,11 @@ func _animate_a1_fauna_and_sound(delta: float) -> void:
 			c_head.rotation.x = 0.08 * sin(_fauna_time * 3.2 + c_ph * 1.3)
 		if is_instance_valid(c_root):
 			c_root.position.y = float(cn.get("base_y", c_root.position.y)) + maxf(0.0, sin(_fauna_time * 2.6 + c_ph) - 0.82) * 0.14
-	# 10.3 Vuelo lento en arco suave de las gaviotas costeras
+	# 10.3 Vuelo y planeo natural de gaviotas costeras (cerebro compartido)
 	for gg in _gliding_gulls:
-		var gn: Node3D = gg.get("node")
-		if not is_instance_valid(gn):
-			continue
-		var c: Vector3 = gg.get("center", Vector3.ZERO)
-		var rx: float = float(gg.get("rx", 3.5))
-		var rz: float = float(gg.get("rz", 1.2))
-		var spd: float = float(gg.get("speed", 0.32))
-		var ph: float = float(gg.get("phase", 0.0))
-		var ang := _fauna_time * spd + ph
-		var pos := c + Vector3(cos(ang) * rx, sin(ang * 1.5) * 0.28, sin(ang) * rz)
-		var vel := Vector3(-sin(ang) * rx, 0.0, cos(ang) * rz).normalized()
-		gn.position = pos
-		if vel.length_squared() > 0.01:
-			gn.rotation.y = atan2(vel.x, vel.z)
-		gn.rotation.z = -cos(ang) * 0.16
-		var wl: Node3D = gg.get("wing_l")
-		var wr: Node3D = gg.get("wing_r")
-		var flap := sin(_fauna_time * 2.4 + ph) * 0.12
-		if is_instance_valid(wl):
-			wl.rotation.z = flap
-		if is_instance_valid(wr):
-			wr.rotation.z = -flap
+		var gbr = gg.get("brain", null)
+		if gbr != null:
+			gbr.update(delta)
 	# 10.5 Aleteo suave de mariposas sobre las flores de la plaza (radio compacto libre de roca y muros)
 	for bf in _garden_butterflies:
 		var bn: Node3D = bf.get("node")

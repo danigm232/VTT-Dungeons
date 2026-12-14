@@ -4,6 +4,10 @@ extends Node
 ## Manages 1 music channel, 4 ambience layers (ocean, wind, wood, rain),
 ## repeatable movement SFX loops, and a polyphonic one-shot SFX pool.
 
+const HULL_AMBIENCE := "stormwreck-loop-wood"
+const LOCAL_WOOD_AMBIENCE := "stormwreck-loop-forest-fire"
+const PECIO_EFFECTS := ["sfx-boat-creak", "sfx-deck-boards"]
+
 const MUSIC_LIBRARY := [
 	{"id": "stormwreck-music-tempest", "label": "Isla de las Tempestades", "description": "Tema marítimo para navegación y tensión suave.", "files": ["music-tempest.wav", "ambience/stormwreck-loop-sanctuary.mp3"], "group": "Campaña"},
 	{"id": "stormwreck-music-dragon-rest", "label": "Retiro del Dragón · Santuario", "description": "Calma solemne para Dragon's Rest y conversaciones.", "files": ["ambience/stormwreck-loop-sanctuary.mp3"], "group": "Escenas"},
@@ -16,7 +20,7 @@ const MUSIC_LIBRARY := [
 const AMBIENCE_LIBRARY := [
 	{"id": "stormwreck-loop-ocean", "label": "Oleaje de la isla", "description": "Mar constante contra las rocas.", "files": ["sfx/ambient-ocean.wav", "ambient-ocean.wav"]},
 	{"id": "stormwreck-loop-wind", "label": "Viento costero", "description": "Viento de acantilado y mar abierto.", "files": ["sfx/ambient-wind.wav", "ambient-wind.wav"]},
-	{"id": "stormwreck-loop-wood", "label": "Madera del pecio", "description": "Casco, cubierta y jarcia que crujen.", "files": ["sfx/ambient-wood.wav", "ambient-wood.wav"]},
+	{"id": "stormwreck-loop-wood", "label": "Madera del pecio", "description": "Crujidos espaciados de madera vieja bajo tensión.", "files": ["pecio/hull-creaking.ogg"]},
 	{"id": "stormwreck-loop-rain", "label": "Lluvia costera", "description": "Lluvia fina sostenida.", "files": ["ambience/stormwreck-loop-rain.mp3"]},
 	{"id": "stormwreck-loop-storm", "label": "Tormenta de la isla", "description": "Lluvia y viento sostenidos.", "files": ["ambience/stormwreck-loop-storm.ogg", "ambience/stormwreck-loop-storm.mp3"]},
 	{"id": "stormwreck-loop-tempest", "label": "Temporal · lluvia y viento", "description": "Lluvia con ráfagas intensas.", "files": ["ambience/stormwreck-loop-tempest.mp3"]},
@@ -35,13 +39,13 @@ const AMBIENCE_PRESETS := [
 	{"id": "sanctuary", "icon": "⛩", "label": "Santuario", "music": {"playing": true, "volume": 0.25, "asset_id": "stormwreck-music-dragon-rest"}, "layers": {
 		"ocean": {"asset_id": "stormwreck-loop-ocean", "volume": 0.30, "playing": true},
 		"wind": {"asset_id": "stormwreck-loop-sanctuary", "volume": 0.28, "playing": true},
-		"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.12, "playing": false},
+		"wood": {"asset_id": LOCAL_WOOD_AMBIENCE, "volume": 0.12, "playing": false},
 		"rain": {"asset_id": "stormwreck-loop-rain", "volume": 0.35, "playing": false},
 	}},
 	{"id": "boat", "icon": "⛵", "label": "Barco / Pecio", "music": {"playing": false, "volume": 0.25}, "layers": {
 		"ocean": {"asset_id": "stormwreck-loop-boat-waves", "volume": 0.42, "playing": true},
 		"wind": {"asset_id": "stormwreck-loop-wind", "volume": 0.26, "playing": true},
-		"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.28, "playing": true},
+		"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.23, "playing": true},
 		"rain": {"asset_id": "stormwreck-loop-storm", "volume": 0.30, "playing": false},
 	}},
 	{"id": "forest", "icon": "🌲", "label": "Bosque", "music": {"playing": false, "volume": 0.25}, "layers": {
@@ -59,13 +63,13 @@ const AMBIENCE_PRESETS := [
 	{"id": "horse", "icon": "♞", "label": "Cabalgar", "music": {"playing": false, "volume": 0.25}, "layers": {
 		"ocean": {"asset_id": "stormwreck-loop-horse-trot", "volume": 0.44, "playing": true},
 		"wind": {"asset_id": "stormwreck-loop-cliff-wind", "volume": 0.20, "playing": true},
-		"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.12, "playing": false},
+		"wood": {"asset_id": LOCAL_WOOD_AMBIENCE, "volume": 0.12, "playing": false},
 		"rain": {"asset_id": "stormwreck-loop-rain", "volume": 0.25, "playing": false},
 	}},
 	{"id": "storm_sea", "icon": "⛈", "label": "Temporal", "music": {"playing": false, "volume": 0.25}, "layers": {
 		"ocean": {"asset_id": "stormwreck-loop-boat-waves", "volume": 0.48, "playing": true},
 		"wind": {"asset_id": "stormwreck-loop-cliff-wind", "volume": 0.40, "playing": true},
-		"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.22, "playing": true},
+		"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.20, "playing": true},
 		"rain": {"asset_id": "stormwreck-loop-thunder", "volume": 0.52, "playing": true},
 	}},
 ]
@@ -74,6 +78,7 @@ const SFX_LIBRARY := [
 	# Movement (loopable)
 	{"id": "sfx-step-stone", "label": "Paso sobre basalto", "description": "Senderos, templo y ruinas.", "category": "movement", "loopable": true, "files": ["sfx/pixabay-footsteps-stone.mp3", "sfx/d8-night-sfx-movement-stone-02.ogg"]},
 	{"id": "sfx-step-wood", "label": "Paso sobre cubierta", "description": "Tablas, muelles y pecio.", "category": "movement", "loopable": true, "files": ["sfx/pixabay-footsteps-wood.mp3", "sfx/sfx-footstep-wood.ogg", "sfx/d8-night-sfx-movement-wood-02.ogg"]},
+	{"id": "sfx-deck-boards", "label": "Tablones bajo los pies", "description": "Dos pisadas que hacen crujir las tablas de la cubierta.", "category": "movement", "loopable": false, "files": ["pecio/deck-footsteps.ogg"]},
 	{"id": "sfx-step-gravel", "label": "Paso por senda", "description": "Playa, guijarros y tierra.", "category": "movement", "loopable": true, "files": ["sfx/pixabay-footsteps-gravel.mp3"]},
 	{"id": "sfx-sprint", "label": "Carrera o huida", "description": "Correr, escapar o cubrirse.", "category": "movement", "loopable": true, "files": ["sfx/pixabay-running.mp3"]},
 	# Combat
@@ -108,7 +113,8 @@ const SFX_LIBRARY := [
 	{"id": "sfx-door-shut", "label": "Portazo", "description": "Cierre brusco de puerta.", "category": "object", "loopable": false, "files": ["sfx/sfx-door-shut.mp3"]},
 	{"id": "sfx-lock", "label": "Cerradura y ganzúas", "description": "Forzar cierre o trampa.", "category": "object", "loopable": false, "files": ["sfx/d8-night-sfx-world-lock.ogg"]},
 	{"id": "sfx-chain", "label": "Cadena y cabrestante", "description": "Anclas, aparejos o grilletes.", "category": "object", "loopable": false, "files": ["sfx/pixabay-chain.mp3", "sfx/sfx-chain.mp3"]},
-	{"id": "sfx-boat-creak", "label": "Crujido de casco", "description": "Madera bajo tensión o timón.", "category": "object", "loopable": false, "files": ["sfx/d8-night-sfx-world-boat-creak-02.ogg", "sfx/sfx-ship-creak.ogg"]},
+	{"id": "sfx-boat-creak", "label": "Crujido de casco", "description": "Un crujido breve de madera bajo tensión.", "category": "object", "loopable": false, "files": ["pecio/hull-creak-cue.ogg"]},
+	{"id": "sfx-wood-creak", "label": "Crujido de madera", "description": "Una tabla de madera cede bajo el peso.", "category": "object", "loopable": false, "files": ["sfx/wood-creak.ogg"]},
 	{"id": "sfx-wood-impact", "label": "Golpe en madera", "description": "Caja, cubierta o timón caído.", "category": "object", "loopable": false, "files": ["sfx/pixabay-wood-impact.mp3"]},
 	{"id": "sfx-stone-impact", "label": "Impacto en piedra", "description": "Salto, caída o derrumbe.", "category": "object", "loopable": false, "files": ["sfx/pixabay-stone-impact.mp3"]},
 	{"id": "sfx-coins", "label": "Monedas y tesoro", "description": "Botín, talismán o compra.", "category": "object", "loopable": false, "files": ["sfx/pixabay-coins.mp3", "sfx/sfx-coins.mp3"]},
@@ -124,15 +130,15 @@ const SFX_LIBRARY := [
 ]
 
 const SCENE_RECOMMENDED_SFX := {
-	"retiro": ["sfx-temple-bell", "sfx-seagulls", "sfx-chain", "sfx-door-open", "sfx-zombie-groan", "sfx-thunder", "sfx-creature-roar", "sfx-dice-roll"],
+	"retiro": ["sfx-temple-bell", "sfx-seagulls", "sfx-chain", "sfx-door-open", "sfx-wood-creak", "sfx-zombie-groan", "sfx-thunder", "sfx-creature-roar", "sfx-dice-roll"],
 	"pleamar": ["sfx-water-drips", "sfx-stone-impact", "sfx-heavy-thunder", "sfx-creature-growl", "sfx-magic-reveal", "sfx-dice-roll"],
-	"pecio": ["sfx-magic-ominous", "sfx-boat-creak", "sfx-chain", "sfx-wood-impact", "sfx-zombie-groan", "sfx-undead-cry", "sfx-door-open", "sfx-thunder"],
+	"pecio": ["sfx-magic-ominous", "sfx-boat-creak", "sfx-deck-boards", "sfx-chain", "sfx-wood-impact", "sfx-zombie-groan", "sfx-undead-cry", "sfx-door-open", "sfx-thunder"],
 	"camp-a1": ["sfx-door-open", "sfx-book", "sfx-magic-heal", "sfx-pack", "sfx-dice-roll"],
 	"camp-bosque": ["sfx-step-gravel", "sfx-creature-growl", "sfx-magic-spark", "sfx-thunder", "sfx-dice-roll"],
-	"camp-playa": ["sfx-seagulls", "sfx-boat-creak", "sfx-zombie-groan", "sfx-thunder", "sfx-dice-roll"],
+	"camp-playa": ["sfx-seagulls", "sfx-zombie-groan", "sfx-thunder", "sfx-dice-roll"],
 	"camp-acantilado": ["sfx-stone-impact", "sfx-heavy-thunder", "sfx-creature-roar", "sfx-magic-arcane", "sfx-dice-roll"],
 	"camp-refugio": ["sfx-water-drips", "sfx-magic-heal", "sfx-thunder", "sfx-dice-roll"],
-	"travel": ["sfx-step-gravel", "sfx-boat-creak", "sfx-seagulls", "sfx-thunder", "sfx-creature-growl", "sfx-dice-roll"],
+	"travel": ["sfx-step-gravel", "sfx-seagulls", "sfx-thunder", "sfx-creature-growl", "sfx-dice-roll"],
 }
 
 const SCENE_DEFAULT_PROFILES := {
@@ -141,7 +147,7 @@ const SCENE_DEFAULT_PROFILES := {
 		"layers": {
 			"ocean": {"asset_id": "stormwreck-loop-ocean", "volume": 0.45, "playing": true},
 			"wind": {"asset_id": "stormwreck-loop-sanctuary", "volume": 0.35, "playing": true},
-			"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.15, "playing": false},
+			"wood": {"asset_id": LOCAL_WOOD_AMBIENCE, "volume": 0.15, "playing": false},
 			"rain": {"asset_id": "stormwreck-loop-rain", "volume": 0.55, "playing": false},
 		},
 	},
@@ -150,7 +156,7 @@ const SCENE_DEFAULT_PROFILES := {
 		"layers": {
 			"ocean": {"asset_id": "stormwreck-loop-boat-waves", "volume": 0.48, "playing": true},
 			"wind": {"asset_id": "stormwreck-loop-wind", "volume": 0.36, "playing": true},
-			"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.32, "playing": true},
+			"wood": {"asset_id": "stormwreck-loop-wood", "volume": 0.24, "playing": true},
 			"rain": {"asset_id": "stormwreck-loop-storm", "volume": 0.50, "playing": false},
 		},
 	},
@@ -171,7 +177,7 @@ var music_state: Dictionary = {"playing": false, "volume": 0.35, "asset_id": "st
 var layer_states: Dictionary = {
 	"ocean": {"playing": true, "volume": 0.45, "asset_id": "stormwreck-loop-ocean", "loop": true, "rate": 1.0, "repeats": 4},
 	"wind": {"playing": true, "volume": 0.35, "asset_id": "stormwreck-loop-wind", "loop": true, "rate": 1.0, "repeats": 4},
-	"wood": {"playing": false, "volume": 0.25, "asset_id": "stormwreck-loop-wood", "loop": true, "rate": 1.0, "repeats": 4},
+	"wood": {"playing": false, "volume": 0.25, "asset_id": LOCAL_WOOD_AMBIENCE, "loop": true, "rate": 1.0, "repeats": 4},
 	"rain": {"playing": false, "volume": 0.55, "asset_id": "stormwreck-loop-rain", "loop": true, "rate": 1.0, "repeats": 4},
 }
 var sfx_loops: Dictionary = {} # sfx_id -> {"playing", "volume", "loop", "rate", "repeats", "remaining"}
@@ -378,6 +384,15 @@ func _on_layer_finished(ch: String) -> void:
 
 func sync_scene(scene_id: String, weather_id: String = "clear") -> void:
 	current_scene_id = scene_id
+	if scene_id != "pecio":
+		for ch in layer_states:
+			if layer_states[ch].asset_id == HULL_AMBIENCE:
+				layer_states[ch]["asset_id"] = LOCAL_WOOD_AMBIENCE
+				layer_states[ch]["playing"] = false
+				_players[ch].stop()
+		for player in _sfx_pool:
+			if player.get_meta("sfx_id", "") in PECIO_EFFECTS:
+				player.stop()
 	var prof_key := scene_id
 	if scene_id.begins_with("camp-") and not SCENE_DEFAULT_PROFILES.has(scene_id):
 		prof_key = "camp-bosque"
@@ -429,6 +444,8 @@ func set_channel(ch: String, patch: Dictionary) -> Dictionary:
 	var entry := _find_entry(MUSIC_LIBRARY if is_music else AMBIENCE_LIBRARY, asset_id)
 	if entry.is_empty():
 		return {"ok": false, "error": "Pista de audio desconocida"}
+	if asset_id == HULL_AMBIENCE and current_scene_id != "pecio":
+		return {"ok": false, "error": "El crujido del casco solo está disponible en el Pecio"}
 	var loop := is_music or bool(patch.get("loop", cfg.get("loop", true)))
 	if bool(patch.get("playing", cfg.playing)) and _load_stream_for_files(entry.get("files", []), loop) == null:
 		return {"ok": false, "error": "Archivo de audio no disponible"}
@@ -452,6 +469,8 @@ func apply_preset(preset_id: String, weather_id: String = "clear") -> Dictionary
 	if chosen.is_empty():
 		return {"ok": false, "error": "Preset no encontrado"}
 	var channels: Dictionary = chosen.get("layers", {}).duplicate()
+	if current_scene_id != "pecio" and channels.get("wood", {}).get("asset_id") == HULL_AMBIENCE:
+		channels.erase("wood")
 	if weather_id in ["rain", "storm", "tempest"]:
 		channels.erase("rain")
 	if chosen.has("music"):
@@ -477,11 +496,13 @@ func play_sfx(sfx_id: String, table: Node = null, vol_override: float = 0.72) ->
 			elif "arpía" in low or "arpia" in low: entry = _find_entry(SFX_LIBRARY, "sfx-magic-ominous")
 			elif "trueno" in low: entry = _find_entry(SFX_LIBRARY, "sfx-thunder")
 			elif "cabrestante" in low: entry = _find_entry(SFX_LIBRARY, "sfx-chain")
-			elif "madera" in low or "crujido" in low: entry = _find_entry(SFX_LIBRARY, "sfx-boat-creak")
+			elif "madera" in low or "crujido" in low: entry = _find_entry(SFX_LIBRARY, "sfx-wood-creak")
 			elif "acero" in low: entry = _find_entry(SFX_LIBRARY, "sfx-attack-hit")
 			elif "dado" in low: entry = _find_entry(SFX_LIBRARY, "sfx-dice-roll")
 	if entry.is_empty():
 		return {"ok": false, "error": "Efecto no encontrado"}
+	if entry.id in PECIO_EFFECTS and current_scene_id != "pecio":
+		return {"ok": false, "error": "Este efecto solo está disponible en el Pecio"}
 
 	if bool(entry.get("triggers_lightning", false)) and is_instance_valid(table):
 		_trigger_scene_lightning(table)
@@ -494,6 +515,7 @@ func play_sfx(sfx_id: String, table: Node = null, vol_override: float = 0.72) ->
 	if not _is_headless() and not muted and not _sfx_pool.is_empty():
 		var p := _sfx_pool[_sfx_idx % _sfx_pool.size()]
 		_sfx_idx = (_sfx_idx + 1) % _sfx_pool.size()
+		p.set_meta("sfx_id", entry.id)
 		p.stream = stream
 		p.volume_db = linear_to_db(clampf(vol_override, 0.05, 1.0))
 		p.pitch_scale = randf_range(0.96, 1.04)
@@ -582,12 +604,14 @@ func get_state() -> Dictionary:
 		music_items.append({"id": m["id"], "label": m["label"], "description": m["description"], "group": m["group"]})
 	var amb_items: Array = []
 	for a in AMBIENCE_LIBRARY:
+		if a.id == HULL_AMBIENCE and current_scene_id != "pecio": continue
 		amb_items.append({"id": a["id"], "label": a["label"], "description": a["description"]})
 	var preset_items: Array = []
 	for p in AMBIENCE_PRESETS:
 		preset_items.append({"id": p["id"], "icon": p["icon"], "label": p["label"]})
 	var sfx_items: Array = []
 	for s in SFX_LIBRARY:
+		if s.id in PECIO_EFFECTS and current_scene_id != "pecio": continue
 		sfx_items.append({
 			"id": s["id"], "label": s["label"], "description": s["description"],
 			"category": s["category"], "loopable": bool(s.get("loopable", false)),

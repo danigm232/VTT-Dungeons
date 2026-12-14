@@ -1,0 +1,12 @@
+# Tarea: Auditoría y corrección de errores visuales en el Pecio del Rosa de los Vientos
+- **Identificador de tarea:** PECIO-VIS-AUDIT-20261209
+- **Agente responsable:** Antigravity (Gemini 4 Carbon · Medium)
+- **Rama y worktree:** `feat/godot-camps-redesign` · raíz (`prototypes/godot-pecio/`)
+- **Objetivo:** Detectar y corregir errores visuales reales en el Pecio del *Rosa de los Vientos* (geometría flotante o enterrada, z-fighting, fugas de cutaway en C1–C9, materiales/shaders/iluminación día-tormenta-noche, agua/casco y atrezo) mediante bloques atómicos verificados y cerrados, sin dejar cambios a medias ni pisar `loading/*`, `characters/*` o `pecio-audio`.
+- **Archivos y sistemas afectados:** `prototypes/godot-pecio/scripts/*`, `prototypes/godot-pecio/shaders/*`, `output/pecio-visual-fixes-20261209/`
+- **Estado:** EN CURSO
+- **Dependencias:** Commits previos `ca38a59e` y `345d816e` en `feat/godot-camps-redesign`
+- **Bloqueos:** ninguno
+- **Último commit:** pendiente (cambios locales sin commit)
+- **Fecha de actualización:** 2026-12-09
+- **Siguiente paso:** Capturar línea base determinista en Vulkan Forward+, ejecutar escáner geométrico/visual e inspeccionar las vistas de C1–C9 y exterior.

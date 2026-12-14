@@ -210,3 +210,35 @@ func test_dm(table: Node) -> void:
 		var rest := await dm_request(table, "/api/dm/command", token, {"action":"camp","id":"short-rest","epoch":table.epoch})
 		check(rest[0] == 200, "short rest reaches camp")
 		check(table.ui.clock_seconds >= camp_clock + 3600, "camp clock advanced one hour")
+	if not await go(table, "pecio"):
+		return
+	await process_frame
+	for fixture in [
+		["NavalBallista_C2", "BallistaCarriageJoinery"],
+		["ForemastStump_C2", "SparFracture"],
+		["FallenForemast_C2", "SparFracture"],
+	]:
+		var owner: Node = table.active_map.find_child(fixture[0], true, false)
+		check(owner != null and owner.has_node(fixture[1]), "Pecio joinery attached to " + fixture[0])
+	var audio: Node = table.audio_director
+	var wood: Dictionary = audio._find_entry(audio.AMBIENCE_LIBRARY, audio.layer_states.wood.asset_id)
+	var hull: AudioStream = audio._load_stream_for_files(wood.get("files", []), true)
+	check(audio.layer_states.wood.playing and hull is AudioStreamOggVorbis and hull.loop and hull.get_length() > 55.0,
+		"Pecio loops the recorded hull creaks")
+	var boards: Dictionary = audio._find_entry(audio.SFX_LIBRARY, "sfx-deck-boards")
+	var stream: AudioStream = audio._load_stream_for_files(boards.get("files", []))
+	check(stream != null and stream.get_length() > 2.0 and stream.get_length() < 3.0, "recorded deck footsteps load")
+	for sound_id in ["sfx-boat-creak", "sfx-deck-boards"]:
+		check((await dm_request(table, "/api/dm/command", token, {"action":"sfx","id":sound_id}))[0] == 200,
+			"DM can trigger " + sound_id)
+	table.ui.set_role("dm")
+	var hud: RefCounted = table.ui.dm_hud
+	hud.drawer_tab = "audio"
+	hud.drawer_open = true
+	hud._rebuild_drawer()
+	var effects_tab := hud.drawer_body.find_child("DmAudioEffects", true, false) as Button
+	var effect_search := hud.drawer_body.find_child("DmAudioEffectSearch", true, false) as LineEdit
+	check(effects_tab != null and effect_search != null, "native DM can open the audio drawer")
+	if effects_tab and effect_search:
+		effects_tab.pressed.emit()
+		check(effect_search.is_visible_in_tree(), "native effects view shows the search field")

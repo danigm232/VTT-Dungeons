@@ -3,8 +3,10 @@ extends RefCounted
 static var _data: Dictionary={}
 static var _profiles: Dictionary={}
 static var _prewarmed_profiles: Dictionary={}
-static var _rowing_clips: Dictionary={}
-const ROWING_CACHE_LIMIT := 12
+static var _deferred_clips: Dictionary={}
+const DEFERRED_CACHE_LIMIT := 12
+const SWIMMING_ACTIONS := ["swim", "dive"]
+const DEFERRED_ACTIONS := ["row", "swim", "dive"]
 
 static func collect_resident_cpu_profiles(ids: Array, reg_data: Dictionary, res_root_abs: String) -> Dictionary:
 	var out: Dictionary = {}
@@ -139,21 +141,41 @@ static func data() -> Dictionary:
 			var candidate: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
 			if candidate.get("revision","")!=_data.get("revision",""): _data=candidate
 		_add_rowing_scope()
+		_add_swimming_scope()
 		_add_retreat_sprite_scope()
 		_add_retreat_diagonal_walk_scope()
 	return _data
 static func inspect_candidate() -> void:
 	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json")); _profiles.clear()
 	_add_rowing_scope()
+	_add_swimming_scope()
 	_add_retreat_sprite_scope()
 	_add_retreat_diagonal_walk_scope()
-	_rowing_clips.clear()
+	_deferred_clips.clear()
 	const RUNARA_SCOPE := "res://characters/scopes/runara-marcha.candidate.json"
 	if FileAccess.file_exists(RUNARA_SCOPE):
 		var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RUNARA_SCOPE))
 		_data.characters.merge(scope.characters, true)
 		_data.animations.merge(scope.animations, true)
 		_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+static func _add_swimming_scope() -> void:
+	const LOCAL_SCOPE := "res://characters/scopes/stormwreck-swimming.json"
+	const PECIO_ROOT := "res://../godot-pecio/"
+	var standalone := not FileAccess.file_exists(LOCAL_SCOPE)
+	var path := PECIO_ROOT + "characters/scopes/stormwreck-aquatic.candidate.json" if standalone else LOCAL_SCOPE
+	if not FileAccess.file_exists(path):
+		return
+	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for animation: Dictionary in scope.animations.values():
+		if animation.action not in SWIMMING_ACTIONS:
+			continue
+		if standalone:
+			for frame: Dictionary in animation.runtimeFrames:
+				frame.file = PECIO_ROOT + str(frame.file).get_slice("://", 1)
+		_data.animations[animation.id] = animation
+	_data["swimming_revision"] = scope.revision
+	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+
 static func _add_rowing_scope() -> void:
 	const PATH := "res://characters/scopes/rowboat-sprites.candidate.json"
 	if not FileAccess.file_exists(PATH):
@@ -254,7 +276,7 @@ static func with_animations(profile: Dictionary,definition: Dictionary) -> Dicti
 	if not profile.has("clips"): profile["clips"] = {}
 	for animation in data().get("animations",{}).values():
 		if animation.character!=definition.id or animation.anatomy!=definition.anatomy: continue
-		var streamed := str(animation.action) == "row"
+		var streamed: bool = animation.action in DEFERRED_ACTIONS
 		var frames: Array = [] if streamed else _animation_frames(animation)
 		if frames.is_empty() and not streamed: continue
 		var clip: Dictionary={"frames":frames,"fps":animation.fps,"loop":animation.get("loop",false),"drawn_motion":true,"modular_definition":animation.id,"events":animation.get("events",[])}
@@ -278,7 +300,7 @@ static func with_animations(profile: Dictionary,definition: Dictionary) -> Dicti
 				if phase_offset > 0 and phase_offset < frames.size():
 					alias_clip["frames"] = frames.slice(phase_offset) + frames.slice(0, phase_offset)
 			profile.dir_states[action][alias_direction] = alias_clip
-		if direction=="s": profile.clips[action]=clip
+		if direction=="s" and action not in SWIMMING_ACTIONS: profile.clips[action]=clip
 		var directions: Dictionary = animation.get("directionAliases", {})
 		for alias_action in animation.get("presentationAliases", []):
 			if not profile.dir_states.has(alias_action):
@@ -298,22 +320,22 @@ static func with_animations(profile: Dictionary,definition: Dictionary) -> Dicti
 			profile.dir_states.combat_idle[direction]=clip
 	return profile
 
-static func load_rowing_clip(clip: Dictionary) -> Dictionary:
+static func load_deferred_clip(clip: Dictionary) -> Dictionary:
 	var id := str(clip.get("deferred_animation", ""))
 	if id.is_empty():
 		return clip
-	if _rowing_clips.has(id):
-		var cached: Dictionary = _rowing_clips[id]
-		_rowing_clips.erase(id)
-		_rowing_clips[id] = cached
+	if _deferred_clips.has(id):
+		var cached: Dictionary = _deferred_clips[id]
+		_deferred_clips.erase(id)
+		_deferred_clips[id] = cached
 		return cached
 	var loaded := clip.duplicate()
 	loaded.frames = _animation_frames(data().animations[id])
 	if loaded.frames.size() < 6:
 		return {}
-	if _rowing_clips.size() >= ROWING_CACHE_LIMIT:
-		_rowing_clips.erase(_rowing_clips.keys()[0])
-	_rowing_clips[id] = loaded
+	if _deferred_clips.size() >= DEFERRED_CACHE_LIMIT:
+		_deferred_clips.erase(_deferred_clips.keys()[0])
+	_deferred_clips[id] = loaded
 	return loaded
 
 static func _animation_frames(animation: Dictionary) -> Array:

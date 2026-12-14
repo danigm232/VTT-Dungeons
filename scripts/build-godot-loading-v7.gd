@@ -236,7 +236,7 @@ func seq_129(fn: Callable) -> Array:
 		arr.append(fn.call(float(i) / 128.0))
 	return arr
 
-func measure_support(im: Image, start_x: int, end_x: int, frame: Dictionary) -> Array:
+func measure_support(im: Image, start_x: int, end_x: int, frame: Dictionary, limit_vertical := true) -> Array:
 	var w := im.get_width(); var h := im.get_height()
 	var y_found := -1
 	for y in range(h - 1, -1, -1):
@@ -268,9 +268,34 @@ func measure_support(im: Image, start_x: int, end_x: int, frame: Dictionary) -> 
 	var horiz := float(frame.width) / float(w)
 	var vert := float(frame.height) / float(h)
 	var cx := snappedf(((min_x + max_x + 1) * 0.5) * horiz - float(frame.pivot), 0.01)
-	var cy := snappedf(clampf((y_found + 1) * vert - float(frame.floor), -5.0, 5.0), 0.01)
+	var height_from_pivot := (y_found + 1) * vert - float(frame.floor)
+	var cy := snappedf(clampf(height_from_pivot, -5.0, 5.0) if limit_vertical else height_from_pivot, 0.01)
 	var cw := snappedf(maxf(4.0, (max_x - min_x + 1) * horiz), 0.01)
 	return [cx, cy, cw]
+
+func insight_stance_ids(actors: Dictionary, selections: Array) -> Array:
+	var ids := {}
+	for actor: Dictionary in actors.values():
+		for phase in actor.scenes.insight.values():
+			var choices: Array = phase if phase is Array else [phase]
+			for choice: Dictionary in choices:
+				if not str(choice.role).begins_with("idle_"):
+					continue
+				for id in selections[int(choice.clip)].frames:
+					ids[int(id)] = true
+	var sorted := ids.keys()
+	sorted.sort()
+	return sorted
+
+func measure_insight_stance(im: Image, frame: Dictionary) -> Dictionary:
+	var w := im.get_width()
+	return {
+		"region": [int(frame.atlas), int(frame.region[0]), int(frame.region[1]), int(frame.region[2]), int(frame.region[3])],
+		"points": [
+			measure_support(im, 0, roundi(w * 0.48), frame, false),
+			measure_support(im, roundi(w * 0.52), w, frame, false),
+		]
+	}
 
 func run_build() -> void:
 	old_catalog = read_json("prototypes/godot-pecio/loading/catalog.json")
@@ -838,10 +863,14 @@ func run_build() -> void:
 				measure_support(im, roundi(w * 0.52), w, f),
 			]
 		}
+	var insight_stances := {}
+	for fid: int in insight_stance_ids(new_actors, new_selections):
+		insight_stances[str(fid)] = measure_insight_stance(new_images[fid], new_frames[fid])
 	var contacts_doc := {
 		"version": 1,
 		"units": "native offset from sprite pivot and floor",
-		"frames": anchors
+		"frames": anchors,
+		"insightStances": insight_stances,
 	}
 
 	# 7. Assemble final catalog.json
