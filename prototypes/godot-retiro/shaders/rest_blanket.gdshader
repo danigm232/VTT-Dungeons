@@ -14,6 +14,9 @@ void vertex() {
 void fragment() {
 	vec3 weave = texture(woven_wool, UV * vec2(1.7, 2.0)).rgb;
 	float detail = dot(weave, vec3(0.2126, 0.7152, 0.0722));
-	ALBEDO = COLOR.rgb * mix(0.59, 1.18, detail);
+	float warp = 0.025 * sin(UV.x * 880.0) * sin(UV.y * 810.0);
+	float seam = smoothstep(0.021, 0.024, UV.y) * (1.0 - smoothstep(0.027,0.031,UV.y));
+	float stitches = seam * smoothstep(-0.3,0.1,sin(UV.x*238.76));
+	ALBEDO = COLOR.rgb * (mix(0.74, 1.42, detail) + warp + stitches * 0.6);
 	ROUGHNESS = 0.96;
 }

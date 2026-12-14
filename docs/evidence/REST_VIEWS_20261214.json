@@ -1,0 +1,1280 @@
+{
+  "version": 1,
+  "action": "rest_on_prop",
+  "alternate": "rest_awake",
+  "size": [
+    1024,
+    1024
+  ],
+  "cell": [
+    512,
+    256
+  ],
+  "orientation": "row-major",
+  "views": [
+    "side",
+    "raised",
+    "feet",
+    "feet_diagonal",
+    "head_diagonal",
+    "head",
+    "overhead"
+  ],
+  "mirror": [
+    0,
+    1,
+    3,
+    4
+  ],
+  "source": "Original poses in the character pipeline. Six painted camera views per pose based on the original art. Trinity reuses the approved preview. Last cell unused. Overhead uses the original animation crop. Preserve all original frames and their timing.",
+  "actors": {
+    "mike": {
+      "definition": "sw-mike-rest-on-bed",
+      "original": "campaigns/stormwreck-isle/public/art/characters/rest-poses-v1/mike-rest.png",
+      "atlas": "res://characters/rest-views/mike.webp",
+      "sha256": "f4983dcad8b49966936a99c9750fa938b8a8fe8c2bfbb1fba05e885e65715c19",
+      "sources": [
+        {
+          "src": "b9146a24d107e386c13ef014c60f31ebc9aad248be891db56d813037b91ebe39",
+          "rect": [
+            21,
+            151,
+            580,
+            237
+          ],
+          "digest": "ba643cd2bf3e2c30cae514591a4c8d79f94dca81041c7f5738bcaef252083f4d"
+        },
+        {
+          "src": "b9146a24d107e386c13ef014c60f31ebc9aad248be891db56d813037b91ebe39",
+          "rect": [
+            644,
+            107,
+            572,
+            301
+          ],
+          "digest": "32daa9a4c14e31c9f9d9f525e7a1e74397ca8a0509965abdf197f5a277d0e0c5"
+        },
+        {
+          "src": "453ed5f7e38b62d49c762de9d22cb8a2b697449ab469b86d86c063c7d20f901a",
+          "rect": [
+            7,
+            37,
+            347,
+            299
+          ],
+          "digest": "3b2c9608b36d06dc32a1bf557145ffed3afebae95b2ee061b2cb7b312b807ccf"
+        },
+        {
+          "src": "453ed5f7e38b62d49c762de9d22cb8a2b697449ab469b86d86c063c7d20f901a",
+          "rect": [
+            366,
+            31,
+            351,
+            305
+          ],
+          "digest": "2cb54381d5f74d09afe5f09b9afc846bb03ea02a2efa27c942384fb3cdb477cf"
+        },
+        {
+          "src": "453ed5f7e38b62d49c762de9d22cb8a2b697449ab469b86d86c063c7d20f901a",
+          "rect": [
+            720,
+            68,
+            356,
+            268
+          ],
+          "digest": "49c4a7325287e490cca5d449048db5d56ab454a9a6ae3698e3571a74740d1942"
+        },
+        {
+          "src": "453ed5f7e38b62d49c762de9d22cb8a2b697449ab469b86d86c063c7d20f901a",
+          "rect": [
+            1087,
+            58,
+            353,
+            279
+          ],
+          "digest": "50fe772bda11b2c27f8fd0b42f1e7478bc1d339c654e2cd9be981520f992dcdc"
+        },
+        {
+          "src": "3735c0290370910e3f1e727abf3f3248bb4dafc477dcb8a798c78042c3dc5c94",
+          "rect": [
+            56,
+            3,
+            492,
+            690
+          ],
+          "digest": "a84c720170bc3062a2cb9a9faf6dd677d6844f6e8d373b448c0cfebfd169f3c9"
+        }
+      ]
+    },
+    "mia": {
+      "definition": "sw-mia-rest-on-bed",
+      "original": "campaigns/stormwreck-isle/public/art/characters/rest-poses-v1/mia-rest.png",
+      "atlas": "res://characters/rest-views/mia.webp",
+      "sha256": "85a8f678851abbc94986308d5c5153449bc73d27300078d4841d61f3f818df41",
+      "sources": [
+        {
+          "src": "b9146a24d107e386c13ef014c60f31ebc9aad248be891db56d813037b91ebe39",
+          "rect": [
+            22,
+            533,
+            584,
+            265
+          ],
+          "digest": "ee5514dcd2db8b94515af9c5da8ccfdfdfcbdb992dddc4bad0111f3a698914f8"
+        },
+        {
+          "src": "b9146a24d107e386c13ef014c60f31ebc9aad248be891db56d813037b91ebe39",
+          "rect": [
+            642,
+            492,
+            577,
+            336
+          ],
+          "digest": "1533412185703d2bbce7d98c702b486689590e91eb4a4654c00519bd0a53eacc"
+        },
+        {
+          "src": "453ed5f7e38b62d49c762de9d22cb8a2b697449ab469b86d86c063c7d20f901a",
+          "rect": [
+            8,
+            366,
+            349,
+            314
+          ],
+          "digest": "af1a0a3604adaf76075c233d4667e435ad9a06b2a95609be9d817bc3f778f744"
+        },
+        {
+          "src": "453ed5f7e38b62d49c762de9d22cb8a2b697449ab469b86d86c063c7d20f901a",
+          "rect": [
+            368,
+            367,
+            349,
+            313
+          ],
+          "digest": "58fa9f92cb37aa3b6e12451f7b7ae808905b19e9b8d83ebe47042718850663dd"
+        },
+        {
+          "src": "453ed5f7e38b62d49c762de9d22cb8a2b697449ab469b86d86c063c7d20f901a",
+          "rect": [
+            720,
+            404,
+            357,
+            276
+          ],
+          "digest": "352eb9fb9b32dc70fb11efd5f2a3f84bb297e904574780c8dd787117ff2782fd"
+        },
+        {
+          "src": "453ed5f7e38b62d49c762de9d22cb8a2b697449ab469b86d86c063c7d20f901a",
+          "rect": [
+            1087,
+            392,
+            354,
+            288
+          ],
+          "digest": "c95a2c0484863afb385f8a2d25dbbb13cecb02da1c3d75d4d0c5c527fa8cdb3a"
+        },
+        {
+          "src": "226facbc4899b2cc3c817af0027a39eea687fdbc0a72d87666515ba8f3789de3",
+          "rect": [
+            5,
+            4,
+            627,
+            694
+          ],
+          "digest": "e85cae7728828c6b24262cdf5c86b40597fa9dec6c8a953ac340e18e62dbe59c"
+        }
+      ]
+    },
+    "runara": {
+      "definition": "sw-runara-covered-rest",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-runara-covered-rest/9da715cf0abf/01.webp",
+      "atlas": "res://characters/rest-views/runara.webp",
+      "sha256": "317b7e37763cfb06adb53ed33ce363bd053418b797ac7d93adf2934f3fc0b5d4",
+      "sources": [
+        {
+          "src": "b9146a24d107e386c13ef014c60f31ebc9aad248be891db56d813037b91ebe39",
+          "rect": [
+            22,
+            961,
+            583,
+            234
+          ],
+          "digest": "36d4f7df668c4b08c36c85b25938b4cf6a6f60b91bb979d95439ae612e00563a"
+        },
+        {
+          "src": "b9146a24d107e386c13ef014c60f31ebc9aad248be891db56d813037b91ebe39",
+          "rect": [
+            641,
+            907,
+            571,
+            303
+          ],
+          "digest": "42f3ec0fc70ab8a5c993a0b3844daeffbafb56cb16b0e2278afd46d18614e46f"
+        },
+        {
+          "src": "453ed5f7e38b62d49c762de9d22cb8a2b697449ab469b86d86c063c7d20f901a",
+          "rect": [
+            6,
+            730,
+            350,
+            324
+          ],
+          "digest": "ce9e6dfbda333817b5d773f485156ed59ff6a16e7959bf0bb60e004412f49dc8"
+        },
+        {
+          "src": "453ed5f7e38b62d49c762de9d22cb8a2b697449ab469b86d86c063c7d20f901a",
+          "rect": [
+            368,
+            725,
+            349,
+            329
+          ],
+          "digest": "1343827bfcfda7b185f9a3d965f020f906a788f7840d54178f9f5b03642ef36f"
+        },
+        {
+          "src": "453ed5f7e38b62d49c762de9d22cb8a2b697449ab469b86d86c063c7d20f901a",
+          "rect": [
+            722,
+            768,
+            353,
+            286
+          ],
+          "digest": "a8bf40f3bc85b38c3beba5109d69d827e38edecedd39c9c338a5c67f5491791e"
+        },
+        {
+          "src": "453ed5f7e38b62d49c762de9d22cb8a2b697449ab469b86d86c063c7d20f901a",
+          "rect": [
+            1091,
+            737,
+            346,
+            322
+          ],
+          "digest": "d180a1c046bbef6c8832a5dd296c063bf19c861a18b2a0577d0ff04e234f3e84"
+        },
+        {
+          "src": "b226bff753086eab3e49789a5a04bdbceea2d96e9b94b07b4da9cebe012f2ac1",
+          "rect": [
+            9,
+            8,
+            343,
+            427
+          ],
+          "digest": "1f2e54b6ae547f0933852e62852ea97a23186d847689e5571b500c324a863974"
+        }
+      ]
+    },
+    "varnoth": {
+      "definition": "sw-varnoth-covered-rest",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-covered-rest/9da715cf0abf/01.webp",
+      "atlas": "res://characters/rest-views/varnoth.webp",
+      "sha256": "4790113abacf434f8a0a48bfc872ecc9f517cb67ebf343711a9fe34266f11ea6",
+      "sources": [
+        {
+          "src": "f5151a9661df7ea866a28c0fdf0c80cfa1d2f7e0cac96902114bb3744bb040ca",
+          "rect": [
+            29,
+            141,
+            567,
+            225
+          ],
+          "digest": "13edaa8829475b09e8bc3b2cf58eaf1ffa695b4487269c82208b9afb1ea43fa0"
+        },
+        {
+          "src": "f5151a9661df7ea866a28c0fdf0c80cfa1d2f7e0cac96902114bb3744bb040ca",
+          "rect": [
+            657,
+            109,
+            568,
+            292
+          ],
+          "digest": "795af5b8c31cc2db566b98166638e65ffb7c1558dda762942e325bbea17b34ec"
+        },
+        {
+          "src": "bdf24ee3c1a21c6744c2910a0d95ba9a2e24f522235e6d4b796509307972156f",
+          "rect": [
+            9,
+            28,
+            355,
+            307
+          ],
+          "digest": "045c6d85565f97687b3c0f368f59ec9862bdabd1a6b6b4040a122c96746dee36"
+        },
+        {
+          "src": "bdf24ee3c1a21c6744c2910a0d95ba9a2e24f522235e6d4b796509307972156f",
+          "rect": [
+            375,
+            30,
+            338,
+            304
+          ],
+          "digest": "5b0341a20ce13d153e6b4159a61ce9e4d8be4d19ea075e1c426fc72ad6ed63a4"
+        },
+        {
+          "src": "bdf24ee3c1a21c6744c2910a0d95ba9a2e24f522235e6d4b796509307972156f",
+          "rect": [
+            728,
+            56,
+            335,
+            240
+          ],
+          "digest": "85b93f4193ef7edb512af351203cc0cf638b0240f6a997584747fb3dd5f43fad"
+        },
+        {
+          "src": "bdf24ee3c1a21c6744c2910a0d95ba9a2e24f522235e6d4b796509307972156f",
+          "rect": [
+            1093,
+            44,
+            344,
+            290
+          ],
+          "digest": "d785199da0bdafb85258f27be2213f82cbda484fcd46f52898ef44f401fdb2e4"
+        },
+        {
+          "src": "fb32dffab19c028e363f181198d94eac99a2fe3cc50f310ab07cbca4bd45c2bc",
+          "rect": [
+            8,
+            8,
+            372,
+            420
+          ],
+          "digest": "3a4b0823dbdc06d257d87b3e6fad89b228740cde36b7623f096b909b67055159"
+        }
+      ]
+    },
+    "tarak": {
+      "definition": "sw-tarak-covered-rest",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-covered-rest/9da715cf0abf/01.webp",
+      "atlas": "res://characters/rest-views/tarak.webp",
+      "sha256": "2ed4b1bf61d2830535e850f6e7b427c1a66f5f36f793edf89ae0db7d44539e3e",
+      "sources": [
+        {
+          "src": "f5151a9661df7ea866a28c0fdf0c80cfa1d2f7e0cac96902114bb3744bb040ca",
+          "rect": [
+            26,
+            510,
+            570,
+            252
+          ],
+          "digest": "2212f3d58c59eb8081f4c602fc7f8c8242f4dc564f4b117d5506dac76cf9c48d"
+        },
+        {
+          "src": "f5151a9661df7ea866a28c0fdf0c80cfa1d2f7e0cac96902114bb3744bb040ca",
+          "rect": [
+            634,
+            474,
+            591,
+            324
+          ],
+          "digest": "f25f5c40411624be5346efedb126098bc54600284b79d9a710380befd2700e45"
+        },
+        {
+          "src": "bdf24ee3c1a21c6744c2910a0d95ba9a2e24f522235e6d4b796509307972156f",
+          "rect": [
+            10,
+            379,
+            356,
+            317
+          ],
+          "digest": "6376806821a068884ec50155480ee081e99a101df2c6a37401f6a61aa6226a76"
+        },
+        {
+          "src": "bdf24ee3c1a21c6744c2910a0d95ba9a2e24f522235e6d4b796509307972156f",
+          "rect": [
+            366,
+            374,
+            349,
+            322
+          ],
+          "digest": "c5355b9c0950cc47d5944287c08912fd756b5f473a9c72cb6ad0521b5b0ad459"
+        },
+        {
+          "src": "bdf24ee3c1a21c6744c2910a0d95ba9a2e24f522235e6d4b796509307972156f",
+          "rect": [
+            715,
+            421,
+            349,
+            240
+          ],
+          "digest": "291ce8dda70ef77d77d96924aedd54ea1883582a83a7aebd436fd4820bc78454"
+        },
+        {
+          "src": "bdf24ee3c1a21c6744c2910a0d95ba9a2e24f522235e6d4b796509307972156f",
+          "rect": [
+            1093,
+            396,
+            347,
+            300
+          ],
+          "digest": "71685867b21f69f47a3eb96f502673305b82d106272c969b0c64a2962149b47b"
+        },
+        {
+          "src": "3b323342843e6b0769e7be81d482d54163427917b498efb29f617c414fb7089b",
+          "rect": [
+            11,
+            8,
+            367,
+            423
+          ],
+          "digest": "4168ac2f39b57983828703edb5ac9a3f1cb7dae0c088717d9a6d28908b8c1069"
+        }
+      ]
+    },
+    "myla": {
+      "definition": "sw-myla-covered-rest",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-covered-rest/9da715cf0abf/01.webp",
+      "atlas": "res://characters/rest-views/myla.webp",
+      "sha256": "c43f5329c4e5ee171fecc3ed9b414c935fd47851e697757f0fc3a5b77e8b0f8e",
+      "sources": [
+        {
+          "src": "f5151a9661df7ea866a28c0fdf0c80cfa1d2f7e0cac96902114bb3744bb040ca",
+          "rect": [
+            27,
+            911,
+            569,
+            260
+          ],
+          "digest": "76af942b62ef8debb702d8e3d397398c76199d6fe956d782e92837c658b677bd"
+        },
+        {
+          "src": "f5151a9661df7ea866a28c0fdf0c80cfa1d2f7e0cac96902114bb3744bb040ca",
+          "rect": [
+            630,
+            877,
+            595,
+            334
+          ],
+          "digest": "262dba7f09cbb5bdec61f11df7ebe0c90a6e1b5ee14ca85860117d4b5a9cdc9d"
+        },
+        {
+          "src": "bdf24ee3c1a21c6744c2910a0d95ba9a2e24f522235e6d4b796509307972156f",
+          "rect": [
+            9,
+            737,
+            340,
+            323
+          ],
+          "digest": "20848a0e648bd978658a21fe174b82cf72f5dce46726aedbdc52a2d5d0d225e3"
+        },
+        {
+          "src": "bdf24ee3c1a21c6744c2910a0d95ba9a2e24f522235e6d4b796509307972156f",
+          "rect": [
+            349,
+            734,
+            364,
+            325
+          ],
+          "digest": "3c61f7fccaf53f0a76da59fe997db273bb0805928174817d3d1a9a306dbb4859"
+        },
+        {
+          "src": "bdf24ee3c1a21c6744c2910a0d95ba9a2e24f522235e6d4b796509307972156f",
+          "rect": [
+            718,
+            781,
+            345,
+            246
+          ],
+          "digest": "ab2c219a80c1b696d1da5d5f1f4fb75d4aaafcbfeccde7c407eb3f5dc224f4ae"
+        },
+        {
+          "src": "bdf24ee3c1a21c6744c2910a0d95ba9a2e24f522235e6d4b796509307972156f",
+          "rect": [
+            1089,
+            761,
+            350,
+            291
+          ],
+          "digest": "454822243b1456b3f8c1f4d428c8c39b5186833dd3d20949843544ac6d0dd048"
+        },
+        {
+          "src": "5f99691688081d6d2dfc71cab40b4aa8963140efa7fd779a6d7cc5c71c254588",
+          "rect": [
+            8,
+            8,
+            408,
+            431
+          ],
+          "digest": "a2868811c7adb2d0265960dd5ec14c45a3517f4db0a883328c499c7bb214722c"
+        }
+      ]
+    },
+    "agga": {
+      "definition": "sw-agga-covered-rest",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-agga-covered-rest/9da715cf0abf/01.webp",
+      "atlas": "res://characters/rest-views/agga.webp",
+      "sha256": "3a320707225ef77d71378114335ea0f19e5ca0192fdcdf41b1efdb17c3d76f28",
+      "sources": [
+        {
+          "src": "ea445f07b014bd2c29ced6b756e7cc9257feaa7561b313c74fe710dae52b2c36",
+          "rect": [
+            32,
+            130,
+            559,
+            249
+          ],
+          "digest": "0b67eb829d54d1f06f5d07374a96b18eeec287e1ce4ed541f712a6bc5c2c398b"
+        },
+        {
+          "src": "ea445f07b014bd2c29ced6b756e7cc9257feaa7561b313c74fe710dae52b2c36",
+          "rect": [
+            644,
+            96,
+            552,
+            315
+          ],
+          "digest": "a28bf3fd8ece5a782c54c92db15365fa310e98fa07c88b8bcbc3367680a460ad"
+        },
+        {
+          "src": "4db276bc946c7673bcab69db8f7c3f1f6e6428e8fcf2f467a4a6616a25d8f9ca",
+          "rect": [
+            32,
+            21,
+            332,
+            301
+          ],
+          "digest": "5e0df82e88c0abb7609392d00932ec7f6bdbb42b28c6f267a36e6bdf5ea4f001"
+        },
+        {
+          "src": "4db276bc946c7673bcab69db8f7c3f1f6e6428e8fcf2f467a4a6616a25d8f9ca",
+          "rect": [
+            414,
+            17,
+            334,
+            305
+          ],
+          "digest": "cd7f322bb1c1cf517f824234d263eb23058495718715aae83c2ec5c3f4048e74"
+        },
+        {
+          "src": "4db276bc946c7673bcab69db8f7c3f1f6e6428e8fcf2f467a4a6616a25d8f9ca",
+          "rect": [
+            759,
+            82,
+            362,
+            240
+          ],
+          "digest": "97fe90aecdb783e650a74ef717d558e67071bf62098d1c782b233a8f75a5a35b"
+        },
+        {
+          "src": "4db276bc946c7673bcab69db8f7c3f1f6e6428e8fcf2f467a4a6616a25d8f9ca",
+          "rect": [
+            1167,
+            27,
+            333,
+            296
+          ],
+          "digest": "0e272c9afb03441421499382cbcbcc7f6f6e200ab43c49fa0cbbdef636860bdf"
+        },
+        {
+          "src": "a4b08a74ac0186694063e7479f2852fdeb6744207d66a4cac5a7b4875ed324a5",
+          "rect": [
+            10,
+            8,
+            374,
+            433
+          ],
+          "digest": "fe8dbdd6b9e81a5ed79f67697120781afb54ce988f8b4788aa5bd18b2454f6c0"
+        }
+      ]
+    },
+    "blepp": {
+      "definition": "sw-blepp-covered-rest",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-covered-rest/9da715cf0abf/01.webp",
+      "atlas": "res://characters/rest-views/blepp.webp",
+      "sha256": "590e4e13b961b4654d7e26efa0ebaaa112b728c30f1aa613918498675fa0c038",
+      "sources": [
+        {
+          "src": "ea445f07b014bd2c29ced6b756e7cc9257feaa7561b313c74fe710dae52b2c36",
+          "rect": [
+            25,
+            490,
+            566,
+            275
+          ],
+          "digest": "72903aba82e2705c7df0e1860a0a285455688c1d096bd80a3d74b79c4259987a"
+        },
+        {
+          "src": "ea445f07b014bd2c29ced6b756e7cc9257feaa7561b313c74fe710dae52b2c36",
+          "rect": [
+            644,
+            435,
+            552,
+            355
+          ],
+          "digest": "2ff66e90793cbe4a7ec0687e2bb23c09549d0295b6e7d54c4ede88fbeda69674"
+        },
+        {
+          "src": "4db276bc946c7673bcab69db8f7c3f1f6e6428e8fcf2f467a4a6616a25d8f9ca",
+          "rect": [
+            27,
+            362,
+            346,
+            291
+          ],
+          "digest": "f628e4ee1ff9d753774a16b11c4fb65ec483cd73a39cbf8ff6c258ceba6db230"
+        },
+        {
+          "src": "4db276bc946c7673bcab69db8f7c3f1f6e6428e8fcf2f467a4a6616a25d8f9ca",
+          "rect": [
+            410,
+            352,
+            338,
+            301
+          ],
+          "digest": "87867484cb6f2f9765d2d12c70b2a68f0025d1f044d17a6761e8890269bf66bf"
+        },
+        {
+          "src": "4db276bc946c7673bcab69db8f7c3f1f6e6428e8fcf2f467a4a6616a25d8f9ca",
+          "rect": [
+            755,
+            400,
+            366,
+            253
+          ],
+          "digest": "134e8a328f8fb80f0c4139e00596079fa13c8f66f3155efbab19e11d7c5c9ff8"
+        },
+        {
+          "src": "4db276bc946c7673bcab69db8f7c3f1f6e6428e8fcf2f467a4a6616a25d8f9ca",
+          "rect": [
+            1164,
+            364,
+            340,
+            295
+          ],
+          "digest": "ca17ba0a021e153439674afe9de52b1a7c094e89c952279b2a7ea0677496d45b"
+        },
+        {
+          "src": "604518a0efcac58994ccb7c2c6670893c82f89a50e72e4ffe95b85c35f10c54e",
+          "rect": [
+            8,
+            8,
+            357,
+            427
+          ],
+          "digest": "e7e5d4f01261b32976c43f62aa99c7043a2745945ac9f054c735a799cb7fe932"
+        }
+      ]
+    },
+    "frub": {
+      "definition": "sw-frub-covered-rest",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-covered-rest/287665f23971/01.webp",
+      "atlas": "res://characters/rest-views/frub.webp",
+      "sha256": "dc175c8ea16e6c73411140f70d52d639e44657677b17315d6f5e8b3bbfec9f2f",
+      "sources": [
+        {
+          "src": "ea445f07b014bd2c29ced6b756e7cc9257feaa7561b313c74fe710dae52b2c36",
+          "rect": [
+            33,
+            875,
+            558,
+            280
+          ],
+          "digest": "3bd1d15f6e4ff76d8a94bf5e6003e3113c9946d5493e5e05d1d36fd768594300"
+        },
+        {
+          "src": "ea445f07b014bd2c29ced6b756e7cc9257feaa7561b313c74fe710dae52b2c36",
+          "rect": [
+            635,
+            816,
+            559,
+            364
+          ],
+          "digest": "9ecc50cad776f8d350db91f41ee2c17cb4a6f5f3e3a61a962234305c0133a8df"
+        },
+        {
+          "src": "4db276bc946c7673bcab69db8f7c3f1f6e6428e8fcf2f467a4a6616a25d8f9ca",
+          "rect": [
+            30,
+            688,
+            338,
+            307
+          ],
+          "digest": "7bc3a937b679dac0ca787651f973e68ff3071672e2a9ab36bab334e7bce1bf7c"
+        },
+        {
+          "src": "4db276bc946c7673bcab69db8f7c3f1f6e6428e8fcf2f467a4a6616a25d8f9ca",
+          "rect": [
+            398,
+            684,
+            350,
+            311
+          ],
+          "digest": "90ec0174a3941a1fabd85b9b9781d08a152a4c1520a66ab6afcf6b6d39429b26"
+        },
+        {
+          "src": "4db276bc946c7673bcab69db8f7c3f1f6e6428e8fcf2f467a4a6616a25d8f9ca",
+          "rect": [
+            754,
+            733,
+            367,
+            262
+          ],
+          "digest": "79035051cf66799795f299ea2d03085cca0a5cc1f1c52c76b7b84c5afbd1ef0a"
+        },
+        {
+          "src": "4db276bc946c7673bcab69db8f7c3f1f6e6428e8fcf2f467a4a6616a25d8f9ca",
+          "rect": [
+            1163,
+            713,
+            342,
+            292
+          ],
+          "digest": "463fde52f9408d623da97616a2dad4548362aa0340d640ca60b00e38273a6d97"
+        },
+        {
+          "src": "2f0580d1143106028ef34c5697c042a3f767a510845c8134c084ab4a86d77710",
+          "rect": [
+            8,
+            8,
+            297,
+            434
+          ],
+          "digest": "4767174d4f79c853441e6af2479ddd7ff52dc51c217d9dd0b2694d2c6e4fbe6e"
+        }
+      ]
+    },
+    "laylee": {
+      "definition": "sw-laylee-covered-rest",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-laylee-covered-rest/287665f23971/01.webp",
+      "atlas": "res://characters/rest-views/laylee.webp",
+      "sha256": "cc9bc83fa0972f2ea2bacb85b093e6b1a201621c306df85edf8ec05c55964f44",
+      "sources": [
+        {
+          "src": "45c72d74b0610d170f4106678790e60074dedce35ec123b50d6a583ef8cd419f",
+          "rect": [
+            39,
+            137,
+            554,
+            240
+          ],
+          "digest": "9e483a16deb2577485a4f16842504637cfa8752e44a54a55c7d07ce93754628b"
+        },
+        {
+          "src": "45c72d74b0610d170f4106678790e60074dedce35ec123b50d6a583ef8cd419f",
+          "rect": [
+            631,
+            78,
+            564,
+            340
+          ],
+          "digest": "ad815368866df356757f0ffc491ace671a368646d49a446f630ba8091ccd0c3e"
+        },
+        {
+          "src": "077984efab65ac8d93d92bf62f3187f4184e9cf3cb13a4ac674025d5eb694ca6",
+          "rect": [
+            23,
+            35,
+            326,
+            302
+          ],
+          "digest": "eb700a2448ba238734e114340532ac2122cb74fc98ac05ab504af9a47e52b802"
+        },
+        {
+          "src": "077984efab65ac8d93d92bf62f3187f4184e9cf3cb13a4ac674025d5eb694ca6",
+          "rect": [
+            379,
+            20,
+            335,
+            317
+          ],
+          "digest": "129b5d32d4a07f07cd86f9d118114f294f0ad01e84c7ce0272267ab35a3d534e"
+        },
+        {
+          "src": "077984efab65ac8d93d92bf62f3187f4184e9cf3cb13a4ac674025d5eb694ca6",
+          "rect": [
+            727,
+            62,
+            353,
+            261
+          ],
+          "digest": "edcae5cbe417fed83deee5d893a6492cfbee4a27b462ca268490faa9939f8c0b"
+        },
+        {
+          "src": "077984efab65ac8d93d92bf62f3187f4184e9cf3cb13a4ac674025d5eb694ca6",
+          "rect": [
+            1100,
+            31,
+            337,
+            311
+          ],
+          "digest": "a005a4e82dbd3f68b6849addd9830cf556d9cca94eab0b5fef1a81ee1742af29"
+        },
+        {
+          "src": "4c0729fdd23dcbf278b22ef29ddfbc879c87937d3e43ce55f7bcb12a16cdb4e9",
+          "rect": [
+            9,
+            7,
+            298,
+            435
+          ],
+          "digest": "82b25bb41446278ac75142b0d946cedb71e269af615fe6682e18f0ca0f3766c4"
+        }
+      ]
+    },
+    "mumpo": {
+      "definition": "sw-mumpo-covered-rest",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-covered-rest/287665f23971/01.webp",
+      "atlas": "res://characters/rest-views/mumpo.webp",
+      "sha256": "7e795632e7d5b4cef1f674fa8f6d5c08c3a6b89c09f4f6cf4eb6a2a0a24e2e51",
+      "sources": [
+        {
+          "src": "45c72d74b0610d170f4106678790e60074dedce35ec123b50d6a583ef8cd419f",
+          "rect": [
+            27,
+            530,
+            566,
+            257
+          ],
+          "digest": "243700c8d1ccaa640285cd83fe4d03ea18dd8d86051c3a68fd96c1edc301ddf8"
+        },
+        {
+          "src": "45c72d74b0610d170f4106678790e60074dedce35ec123b50d6a583ef8cd419f",
+          "rect": [
+            638,
+            454,
+            557,
+            362
+          ],
+          "digest": "8f008b579d9b8b9096a9bcf0dec06e9ec79378eb72b4366e6ba2de2f3b154e38"
+        },
+        {
+          "src": "077984efab65ac8d93d92bf62f3187f4184e9cf3cb13a4ac674025d5eb694ca6",
+          "rect": [
+            15,
+            374,
+            337,
+            330
+          ],
+          "digest": "f6432dc473ad8ab1026adad42432350ae8cc1749a495ef757f7ef14ec5cba4af"
+        },
+        {
+          "src": "077984efab65ac8d93d92bf62f3187f4184e9cf3cb13a4ac674025d5eb694ca6",
+          "rect": [
+            384,
+            366,
+            330,
+            338
+          ],
+          "digest": "f60db0703c66d298e25bbff4b717fa3890afb70e5e135bd56cc9deb50e5bedbb"
+        },
+        {
+          "src": "077984efab65ac8d93d92bf62f3187f4184e9cf3cb13a4ac674025d5eb694ca6",
+          "rect": [
+            723,
+            421,
+            357,
+            265
+          ],
+          "digest": "bba0636fd9b131baa01c36bd4a50e7c98080291619094c8403cc2d9d738ac68c"
+        },
+        {
+          "src": "077984efab65ac8d93d92bf62f3187f4184e9cf3cb13a4ac674025d5eb694ca6",
+          "rect": [
+            1117,
+            389,
+            303,
+            310
+          ],
+          "digest": "d62153402b64b002145c6b08f750999987d0a1e86cd00cbd121e6a1b057e2a55"
+        },
+        {
+          "src": "5f84be6ca87c3637788e22cb2d8b236bd854cf5ec74da1ac14a73e2a73a016c4",
+          "rect": [
+            7,
+            8,
+            325,
+            436
+          ],
+          "digest": "f3f6d342362517b07afda7b10d8961350f87560378a19a04d21349eb3445819c"
+        }
+      ]
+    },
+    "zark": {
+      "definition": "sw-zark-covered-rest",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-covered-rest/287665f23971/01.webp",
+      "atlas": "res://characters/rest-views/zark.webp",
+      "sha256": "b8bf6bdffc799fdd330463789421c7fbf75a5bc23f86f47c5140735659aca62c",
+      "sources": [
+        {
+          "src": "45c72d74b0610d170f4106678790e60074dedce35ec123b50d6a583ef8cd419f",
+          "rect": [
+            27,
+            932,
+            566,
+            270
+          ],
+          "digest": "be07b21129abef2827ace7ad1c80d9e099916893a785ef43316770c5550cc7d6"
+        },
+        {
+          "src": "45c72d74b0610d170f4106678790e60074dedce35ec123b50d6a583ef8cd419f",
+          "rect": [
+            641,
+            837,
+            555,
+            399
+          ],
+          "digest": "191c32f2d9b0302b43034aa49d27b10029ba9e8fa960d1a49e890e2b996028c2"
+        },
+        {
+          "src": "077984efab65ac8d93d92bf62f3187f4184e9cf3cb13a4ac674025d5eb694ca6",
+          "rect": [
+            21,
+            738,
+            339,
+            324
+          ],
+          "digest": "b63d1e6ccd4a1e2dbe9364a5155578e01c7222aea5cdaf317770bfc5d4f30aa9"
+        },
+        {
+          "src": "077984efab65ac8d93d92bf62f3187f4184e9cf3cb13a4ac674025d5eb694ca6",
+          "rect": [
+            389,
+            727,
+            325,
+            335
+          ],
+          "digest": "c9de56bf62cbc1ec1834035709cedc7b85a48db5dd181e357ba2d076935de278"
+        },
+        {
+          "src": "077984efab65ac8d93d92bf62f3187f4184e9cf3cb13a4ac674025d5eb694ca6",
+          "rect": [
+            720,
+            769,
+            360,
+            288
+          ],
+          "digest": "c97c9130e2b4f975283ce8c1751268fe5ca49bf5185adbf10defce32134d9d2e"
+        },
+        {
+          "src": "077984efab65ac8d93d92bf62f3187f4184e9cf3cb13a4ac674025d5eb694ca6",
+          "rect": [
+            1118,
+            750,
+            297,
+            319
+          ],
+          "digest": "10b2fb31e30db2c8209fc2fb1adc018e36eda5c181e82c4c736dddaf915530c7"
+        },
+        {
+          "src": "f0474f5775422aa3e01bcb24ce29d920a935a1ed4ef5cef0f38c898fe8302e81",
+          "rect": [
+            9,
+            8,
+            350,
+            433
+          ],
+          "digest": "dce8d8a3dffb2a76686c5b3da4a86e75ac30d5f4b49ff7c5f64556c04a15943f"
+        }
+      ]
+    },
+    "rix": {
+      "definition": "sw-rix-covered-rest",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-covered-rest/287665f23971/01.webp",
+      "atlas": "res://characters/rest-views/rix.webp",
+      "sha256": "414d94e3050798c0308aef19ab5b93971d004493d3b91782d31b1859c8edaf7b",
+      "sources": [
+        {
+          "src": "6858482e641f1bed1ab26e03090d7ebefb6444448a8c963c9c803c7423b7bdc3",
+          "rect": [
+            48,
+            133,
+            538,
+            224
+          ],
+          "digest": "c8cbf592319fd0a05c4db8125a6e7af8ce267d39273ff9974301eea9ebcccaaa"
+        },
+        {
+          "src": "6858482e641f1bed1ab26e03090d7ebefb6444448a8c963c9c803c7423b7bdc3",
+          "rect": [
+            640,
+            96,
+            556,
+            286
+          ],
+          "digest": "abb86a5ab23831ac1c5c6f9dcc0a732e596983f67172c055edc9812e37e82005"
+        },
+        {
+          "src": "a2da2abd8e0a25f79832e636853b1265dff579c52aaf5f425931fe33c898a0a3",
+          "rect": [
+            14,
+            34,
+            343,
+            293
+          ],
+          "digest": "d46f987da8d0e5c0b6065ee7330a72782c524030e33238454af8bcfe01043f00"
+        },
+        {
+          "src": "a2da2abd8e0a25f79832e636853b1265dff579c52aaf5f425931fe33c898a0a3",
+          "rect": [
+            369,
+            28,
+            334,
+            299
+          ],
+          "digest": "4e42dfa6a60481054f382df314fdb4e5960ab867a80241bcff67760e1cdd4bb0"
+        },
+        {
+          "src": "a2da2abd8e0a25f79832e636853b1265dff579c52aaf5f425931fe33c898a0a3",
+          "rect": [
+            713,
+            74,
+            362,
+            252
+          ],
+          "digest": "bf315affa665d5c0943bb13228d1bb790e5f0243315785eab464924524e4b43f"
+        },
+        {
+          "src": "a2da2abd8e0a25f79832e636853b1265dff579c52aaf5f425931fe33c898a0a3",
+          "rect": [
+            1105,
+            45,
+            327,
+            289
+          ],
+          "digest": "c95489580e2ad06c2a41a1ccf757ce7ec722f21fb99a2fa96650350e61adf5d3"
+        },
+        {
+          "src": "e18b7f558a5468fd2914cdab4135c8776c2cf51fe3239e33956574bb28761c7c",
+          "rect": [
+            9,
+            8,
+            316,
+            423
+          ],
+          "digest": "993eff119189edc3bb8f960c530ccdee6dc01bc455d6330af9cca5a5f5bdd527"
+        }
+      ]
+    },
+    "kilnip": {
+      "definition": "sw-kilnip-hammock-rest",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-hammock-rest/33f7b58bf524/01.webp",
+      "atlas": "res://characters/rest-views/kilnip.webp",
+      "sha256": "8ea882ae9918e42d6a764c4ae39f06521a95c7d7fe8770d385ef73e7bc088a74",
+      "sources": [
+        {
+          "src": "6858482e641f1bed1ab26e03090d7ebefb6444448a8c963c9c803c7423b7bdc3",
+          "rect": [
+            28,
+            510,
+            563,
+            248
+          ],
+          "digest": "c7a08c38b4779bc3727728b22ef27d485718c4193005381fc8cf09dd8f0c2ea0"
+        },
+        {
+          "src": "6858482e641f1bed1ab26e03090d7ebefb6444448a8c963c9c803c7423b7bdc3",
+          "rect": [
+            644,
+            463,
+            561,
+            333
+          ],
+          "digest": "fda839e9cf64c417bba3b03a9356e97b86ce30e31af740838a21d456eed83197"
+        },
+        {
+          "src": "a2da2abd8e0a25f79832e636853b1265dff579c52aaf5f425931fe33c898a0a3",
+          "rect": [
+            15,
+            369,
+            349,
+            325
+          ],
+          "digest": "0a765432229ecbe0707742a9732dd2b4c6c347661a5ce709c5e2d917ec4808c3"
+        },
+        {
+          "src": "a2da2abd8e0a25f79832e636853b1265dff579c52aaf5f425931fe33c898a0a3",
+          "rect": [
+            399,
+            371,
+            323,
+            323
+          ],
+          "digest": "3df079d39bd7cec511c0d6a7a1a81c31ea852b7ad2d872f754351996a7a2efdb"
+        },
+        {
+          "src": "a2da2abd8e0a25f79832e636853b1265dff579c52aaf5f425931fe33c898a0a3",
+          "rect": [
+            722,
+            431,
+            355,
+            262
+          ],
+          "digest": "512836fe5a18c5d079e62ebc82504429e606cb433c1d1f79c2f957e33f0a975a"
+        },
+        {
+          "src": "a2da2abd8e0a25f79832e636853b1265dff579c52aaf5f425931fe33c898a0a3",
+          "rect": [
+            1126,
+            397,
+            285,
+            309
+          ],
+          "digest": "09d245c38c18d4e19c76e6c8f6a4caf7286701938763cbc7f3374291699a3a75"
+        },
+        {
+          "src": "33e929af32b5336a8e82942037a27be2123eecf53b466dbeb9429003eb1475ff",
+          "rect": [
+            36,
+            7,
+            185,
+            215
+          ],
+          "digest": "83125f2c408b89cbe4eb62063ea2a2a27c0b37a6725b11a59b2524b604ace3e9"
+        }
+      ]
+    },
+    "kilnip_awake": {
+      "definition": "sw-kilnip-rest-awake",
+      "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-rest-awake/ca83671ff40d/01.webp",
+      "atlas": "res://characters/rest-views/kilnip_awake.webp",
+      "sha256": "2bb393ac757c31f4f81fb6d7c1061b240af1b5939218a058124e9005d3258605",
+      "sources": [
+        {
+          "src": "6858482e641f1bed1ab26e03090d7ebefb6444448a8c963c9c803c7423b7bdc3",
+          "rect": [
+            27,
+            905,
+            564,
+            249
+          ],
+          "digest": "0b31e61c0e8a8827b37b947ed315efe98a1c8341087fad0b40e6e55f31706236"
+        },
+        {
+          "src": "6858482e641f1bed1ab26e03090d7ebefb6444448a8c963c9c803c7423b7bdc3",
+          "rect": [
+            643,
+            855,
+            565,
+            334
+          ],
+          "digest": "90ec398856a9223dcd0c6a943c6841294ce2e9a209fb2103d784ffa9d9b42597"
+        },
+        {
+          "src": "a2da2abd8e0a25f79832e636853b1265dff579c52aaf5f425931fe33c898a0a3",
+          "rect": [
+            14,
+            734,
+            350,
+            323
+          ],
+          "digest": "23b3adb42b45e80ce375095687c0ee15171b6cecb345ed7c65a310f75d73b94c"
+        },
+        {
+          "src": "a2da2abd8e0a25f79832e636853b1265dff579c52aaf5f425931fe33c898a0a3",
+          "rect": [
+            400,
+            738,
+            320,
+            320
+          ],
+          "digest": "501f8547b4bd5053d9f055d645569171b42ae6093e78c39094468180db5cf26d"
+        },
+        {
+          "src": "a2da2abd8e0a25f79832e636853b1265dff579c52aaf5f425931fe33c898a0a3",
+          "rect": [
+            720,
+            794,
+            357,
+            262
+          ],
+          "digest": "11b6a061c9f959843b7a32e8a8eec328bb832a1eda76512984c5295ba78764ed"
+        },
+        {
+          "src": "a2da2abd8e0a25f79832e636853b1265dff579c52aaf5f425931fe33c898a0a3",
+          "rect": [
+            1126,
+            764,
+            286,
+            305
+          ],
+          "digest": "1c87c1f0e3abb30e8d7f7fe541fe3f3af0e130134dbeb215e4ac6a69b945d3b4"
+        },
+        {
+          "src": "d649f0a8ddc4970c53f4820ddb73707f4910406684b8af61b204fd52668b3a2a",
+          "rect": [
+            111,
+            9,
+            657,
+            763
+          ],
+          "digest": "cdb00e3b21a4d8d1bdae05f5bde876f6b9a0554db11856621408c832f62dd82d"
+        }
+      ]
+    },
+    "maria": {
+      "definition": "sw-maria-rest-on-bed",
+      "original": "campaigns/stormwreck-isle/public/art/characters/rest-poses-v1/maria-rest.png",
+      "atlas": "res://characters/rest-views/maria.webp",
+      "sha256": "ffffe0f21b474425ccb0906052cc71873aba0bcd70192fd74e5fc0b167968fd5",
+      "sources": [
+        {
+          "src": "32ddc02e9ebbc8481164ea7b96fd6506fc579e364bccbbe9c885484be1d5a2b7",
+          "rect": [
+            17,
+            15,
+            483,
+            215
+          ],
+          "digest": "76aa271bff6ad0813298834e081f4a35969aaefe95dc5c7d0723593300a85ede"
+        },
+        {
+          "src": "6291e0a34092ff1d5f1a502f3b4e6a4e85962dcd1452eb1296a164706196e3c5",
+          "rect": [
+            19,
+            14,
+            481,
+            304
+          ],
+          "digest": "b31e9e71fe887b4955a5384a578063dc96ec49189fa063279ee79a4a031b14a6"
+        },
+        {
+          "src": "d22581a666d3ebb9d8a769553c312fa760455b088acbebaf3855dc7dd75e273d",
+          "rect": [
+            15,
+            14,
+            325,
+            313
+          ],
+          "digest": "fd6c0b1c5b92ea75aa8cc3e075568791dd76297e9b994df783b16a76158842c3"
+        },
+        {
+          "src": "1663d105deb6e731fe93fe444cd4035413e4e96fc928dd025f0e06a25eee5b4b",
+          "rect": [
+            19,
+            21,
+            351,
+            283
+          ],
+          "digest": "2b68859ca1dc40b7d9ab15fd2dc1c9d3e670f2783a48f757157600baf26f4845"
+        },
+        {
+          "src": "d5d86a021fc41ff8a7735095989e716b3cad0daea2dbb821f98444c9dbd68621",
+          "rect": [
+            20,
+            287,
+            369,
+            305
+          ],
+          "digest": "484b3d8494f6fc462b54bacae84d72aa550fb70c41e93b373e043498ca821279"
+        },
+        {
+          "src": "8782c78bcdb0ec52a97faa63c1c79e24931347837ed63ef9eba5bfb5ec789a27",
+          "rect": [
+            20,
+            359,
+            369,
+            318
+          ],
+          "digest": "361c26df2ac38bd6348dac204f56166b4d6c2f7ed5aedd3a8742be6cefd9feee"
+        },
+        {
+          "src": "8bb4bb08943c7c62942da95b1b799095b33aeecb8350b666f82e4705e56758e2",
+          "rect": [
+            4,
+            4,
+            490,
+            693
+          ],
+          "digest": "37cff0160f3d6c9ebc535a8318b03a7e6f1b8bdb7f9234920d1bd852e140d64e"
+        }
+      ]
+    }
+  }
+}
