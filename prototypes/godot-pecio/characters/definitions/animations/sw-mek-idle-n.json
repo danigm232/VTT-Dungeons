@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-mek-idle-n",
+  "name": "Mek · reposo N",
+  "campaign": "stormwreck-isle",
+  "character": "sw-mek",
+  "anatomy": "reptilian-winged-small",
+  "action": "idle",
+  "direction": "n",
+  "fps": 2.5,
+  "loop": true,
+  "referenceHeight": 575,
+  "pivot": [
+    0.4934,
+    0.99484
+  ],
+  "minimumDistinctFrames": 1,
+  "dependencies": [
+    "sw-mek"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-views/03.png",
+      "pivot": [
+        0.4934,
+        0.99484
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/mek-views.png",
+    "originalSha256": "1e2d26bcc556b21c3e3e0aa97de5c1a66b0e8a6a9219bd1147fd24e07551680e",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+    "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/provenance.json"
+  }
+}

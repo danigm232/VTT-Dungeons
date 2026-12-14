@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-idle-se",
+  "character": "sw-ghoul",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "idle",
+  "direction": "se",
+  "fps": 4,
+  "loop": true,
+  "referenceHeight": 479,
+  "pivot": [
+    0.5,
+    0.9900596421471173
+  ],
+  "minimumDistinctFrames": 8,
+  "dependencies": [
+    "sw-ghoul"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/01.png",
+      "pivot": [
+        0.5,
+        0.9900596421471173
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/02.png",
+      "pivot": [
+        0.5,
+        0.9900596421471173
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/03.png",
+      "pivot": [
+        0.5,
+        0.9900596421471173
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/04.png",
+      "pivot": [
+        0.5,
+        0.9900596421471173
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/05.png",
+      "pivot": [
+        0.5,
+        0.9900596421471173
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/06.png",
+      "pivot": [
+        0.5,
+        0.9900596421471173
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/07.png",
+      "pivot": [
+        0.5,
+        0.9900596421471173
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-idle-se/08.png",
+      "pivot": [
+        0.5,
+        0.9900596421471173
+      ]
+    }
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha"
+  },
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul.png",
+    "referenceSha256": "0e64ef1b739a6db69e09e18bf9ee6979831eeebf24d8e04cb86c4e7d1da42e9d",
+    "original": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/originals/ghoul-idle.png",
+    "originalSha256": "b5417f90ba7dde86658becd64897f775e3bca28c1e9cfeec20249a53a1fcb47b",
+    "method": "ImageGen reference, native crop without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/provenance.json"
+  }
+}

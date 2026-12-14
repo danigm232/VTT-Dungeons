@@ -816,6 +816,39 @@ func on_station_reached(actor: Resident, key: String) -> void:
 	_travel_orders.erase(actor.resident_id)
 	_begin_routine_at_station(actor)
 
+const OBSTACLE_LINES := {
+	"agga": ["Con permiso, paso por aquí.", "Un momento, tengo un recado que organizar."],
+	"blepp": ["¡Uy! Perdón, perdón, doy un rodeo.", "¡Ay, casi chocamos! Paso por un lado."],
+	"frub": ["¡Ey, cuidado! ¿Necesitáis algo o puedo pasar?", "Paso rápido, que llevo prisa."],
+	"kilnip": ["Uf… ¿me dejáis un hueco para pasar?", "Con calma, por favor, que las piernas ya pesan."],
+	"laylee": ["Sin problema, rodeo por aquí.", "Os dejo sitio, ya busco otro paso."],
+	"mumpo": ["¡Eh, que estoy pasando! A ver si dejamos sitio.", "Vaya tapón… déjame pasar, anda."],
+	"myla": ["Disculpad, llevo piezas en la cabeza; buscaré otro paso.", "Un segundo, que tengo el taller esperando."],
+	"rix": ["Disculpad la molestia, ¿me permitiríais pasar?", "Con vuestro permiso, prosigo mi camino."],
+	"zark": ["¡Oye, en medio del paso no! Muévete un poco.", "Siempre en mitad del camino… qué paciencia."],
+	"tarak": ["Sin prisa, esperaré a que despejéis el paso.", "Cuando podáis, pasaré hacia el huerto."],
+	"varnoth": ["Haced el favor de despejar el paso.", "Paso, por favor; la piedra no se talla sola."],
+	"runara": ["Tomaos vuestro tiempo; esperaré con calma.", "Con vuestro permiso, continuaré mi paseo."],
+}
+var _obstacle_line_cooldowns: Dictionary = {}
+
+func notify_resident_obstacle_reaction(actor: Resident, blocker: Node3D) -> void:
+	if not is_instance_valid(actor) or not is_instance_valid(blocker):
+		return
+	if table_in_combat() or has_open_dialogue() or autonomy_paused:
+		return
+	var id := actor.resident_id
+	var now := _elapsed
+	if now < float(_obstacle_line_cooldowns.get(id, 0.0)):
+		return
+	_obstacle_line_cooldowns[id] = now + 18.0
+	var variants: Array = OBSTACLE_LINES.get(id, ["Con permiso, ¿me dejáis pasar?"])
+	var idx := int(abs(id.hash() + int(now))) % variants.size()
+	var line: String = str(variants[idx])
+	actor.face_world_direction(blocker.global_position - actor.global_position)
+	if is_instance_valid(_main) and _main.vtt_ui and _main.vtt_ui.has_method("notify_mesa"):
+		_main.vtt_ui.notify_mesa("%s: «%s»" % [actor.token_name, line])
+
 func on_route_blocked(actor: Resident, key: String, obstacle := Vector3.INF) -> void:
 	if key == "@dm":
 		return

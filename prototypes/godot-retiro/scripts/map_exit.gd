@@ -24,6 +24,7 @@ signal proximity_changed(exit_node: MapExit, is_nearby: bool)
 @export var trigger_height: float = 3.2
 @export var auto_trigger: bool = false
 @export var prompt_before_travel: bool = true
+@export var open_sign_on_enter: bool = false
 @export var reversible: bool = true
 @export var dm_locked: bool = false
 @export var path_direction: Vector3 = Vector3(0.0, 0.0, -1.0)
@@ -310,8 +311,8 @@ func _build_signpost_prop() -> void:
 			lbl_width = 250.0
 			lbl_size = 50
 			lbl_pixel_sz = 0.0046
-			sprite_z = 0.032
-			lbl_z = 0.056
+			sprite_z = 0.042
+			lbl_z = 0.068
 		"dragon_plaque":
 			tex_path = ThemeKit.SIGN_DRAGON_PLAQUE_PATH
 			sprite_center_y = 1.07
@@ -320,8 +321,8 @@ func _build_signpost_prop() -> void:
 			lbl_width = 320.0
 			lbl_size = 50
 			lbl_pixel_sz = 0.0046
-			sprite_z = 0.032
-			lbl_z = 0.056
+			sprite_z = 0.042
+			lbl_z = 0.068
 
 	var tex := ThemeKit.load_ui_texture(tex_path)
 	if not tex:
@@ -366,27 +367,37 @@ func _build_signpost_prop() -> void:
 				_add_sign_ground_anchor(_signpost_root, "SignpostAnchor_" + tag, Vector3(sx, 0.0, -0.028), Vector2(0.75, 0.68))
 				var brace := _add_sign_box(_signpost_root, "SignpostBrace_" + tag, Vector3(sx * 0.78, 1.18, -0.028), Vector3(0.28, 0.065, 0.065), _shared_oak_mat, true)
 				brace.rotation.z = -0.76 * signf(sx)
-			_add_sign_box(_signpost_root, "SignpostCrossbeam", Vector3(0.0, 1.31, -0.028), Vector3(1.48, 0.10, 0.085), _shared_oak_mat, true)
-			_add_sign_box(_signpost_root, "SignpostBoardBack", Vector3(0.0, 0.87, 0.0), Vector3(0.98, 0.48, 0.050), _shared_oak_mat, true)
+			_add_sign_box(_signpost_root, "SignpostCrossbeam", Vector3(0.0, 1.31, -0.028), Vector3(1.48, 0.11, 0.095), _shared_oak_mat, true)
+			_add_sign_box(_signpost_root, "SignpostBoardBack", Vector3(0.0, 0.87, 0.0), Vector3(1.02, 0.50, 0.068), _shared_oak_mat, true)
+			# Fase 9: moldura perimetral y remaches de hierro artesanales
+			_add_sign_box(_signpost_root, "SignpostBoardTrimTop", Vector3(0.0, 1.12, 0.0), Vector3(1.06, 0.048, 0.076), _shared_iron_mat, true)
+			_add_sign_box(_signpost_root, "SignpostBoardTrimBot", Vector3(0.0, 0.62, 0.0), Vector3(1.06, 0.048, 0.076), _shared_iron_mat, true)
+			for rv_x in [-0.45, 0.45]:
+				for rv_y in [0.68, 1.06]:
+					_add_sign_box(_signpost_root, "SignpostRivet", Vector3(float(rv_x), float(rv_y), 0.0), Vector3(0.036, 0.036, 0.082), _shared_iron_mat, false)
 		"dragon_plaque":
 			# Poste lateral con brazo en horca clavado a -0.55m para sostener la placa colgante
-			_add_sign_cylinder(_signpost_root, "SignpostGallowsPost", Vector3(-0.68, 0.49, -0.028), 0.066, 0.084, 2.08, 8, _shared_oak_mat, true)
+			_add_sign_cylinder(_signpost_root, "SignpostGallowsPost", Vector3(-0.68, 0.49, -0.028), 0.068, 0.088, 2.08, 8, _shared_oak_mat, true)
 			_add_sign_cylinder(_signpost_root, "SignpostFinial", Vector3(-0.68, 1.56, -0.028), 0.016, 0.070, 0.09, 4, _shared_oak_mat, true)
-			_add_sign_box(_signpost_root, "SignpostCrossbeam", Vector3(-0.02, 1.44, -0.028), Vector3(1.38, 0.095, 0.085), _shared_oak_mat, true)
-			var g_brace := _add_sign_box(_signpost_root, "SignpostBrace", Vector3(-0.50, 1.30, -0.028), Vector3(0.34, 0.065, 0.065), _shared_oak_mat, true)
+			_add_sign_box(_signpost_root, "SignpostCrossbeam", Vector3(-0.02, 1.44, -0.028), Vector3(1.38, 0.105, 0.092), _shared_oak_mat, true)
+			var g_brace := _add_sign_box(_signpost_root, "SignpostBrace", Vector3(-0.50, 1.30, -0.028), Vector3(0.34, 0.072, 0.072), _shared_oak_mat, true)
 			g_brace.rotation.z = 0.78
-			_add_sign_cylinder(_signpost_root, "SignpostIronCollar", Vector3(-0.68, 0.08, -0.028), 0.088, 0.090, 0.07, 8, _shared_iron_mat, true)
-			_add_sign_ground_anchor(_signpost_root, "SignpostAnchor", Vector3(-0.68, 0.0, -0.028), Vector2(0.85, 0.75))
-			_add_sign_box(_signpost_root, "SignpostBoardBack", Vector3(0.0, 0.96, 0.0), Vector3(1.22, 0.44, 0.050), _shared_oak_mat, true)
+			_add_sign_cylinder(_signpost_root, "SignpostIronCollar", Vector3(-0.68, 0.08, -0.028), 0.092, 0.094, 0.08, 8, _shared_iron_mat, true)
+			_add_sign_ground_anchor(_signpost_root, "SignpostAnchor", Vector3(-0.68, 0.0, -0.028), Vector2(0.88, 0.78))
+			_add_sign_box(_signpost_root, "SignpostBoardBack", Vector3(0.0, 0.96, 0.0), Vector3(1.24, 0.46, 0.068), _shared_oak_mat, true)
+			_add_sign_box(_signpost_root, "SignpostBoardTrimTop", Vector3(0.0, 1.19, 0.0), Vector3(1.28, 0.045, 0.074), _shared_iron_mat, true)
+			_add_sign_box(_signpost_root, "SignpostBoardTrimBot", Vector3(0.0, 0.73, 0.0), Vector3(1.28, 0.045, 0.074), _shared_iron_mat, true)
 		_:
-			# dragon_post: estaca central gruesa empalada desde y = -0.55m hasta base de tabla + respaldo macizo
-			_add_sign_cylinder(_signpost_root, "SignpostMainPost", Vector3(0.0, 0.16, 0.0), 0.072, 0.092, 1.42, 8, _shared_oak_mat, true)
-			_add_sign_cylinder(_signpost_root, "SignpostFinial", Vector3(0.0, 1.36, 0.0), 0.015, 0.070, 0.12, 4, _shared_oak_mat, true)
-			_add_sign_cylinder(_signpost_root, "SignpostIronCollar", Vector3(0.0, 0.48, 0.0), 0.086, 0.090, 0.08, 8, _shared_iron_mat, true)
-			_add_sign_ground_anchor(_signpost_root, "SignpostAnchor", Vector3.ZERO, Vector2(0.95, 0.85))
-			_add_sign_box(_signpost_root, "SignpostBoardBack", Vector3(0.0, 1.07, 0.0), Vector3(1.06, 0.30, 0.048), _shared_oak_mat, true)
-			for strap_x in [-0.24, 0.24]:
-				_add_sign_box(_signpost_root, "SignpostStrap", Vector3(float(strap_x), 1.07, 0.0), Vector3(0.052, 0.31, 0.052), _shared_iron_mat, true)
+			# dragon_post: estaca central gruesa empalada desde y = -0.55m hasta base de tabla + respaldo macizo biselado
+			_add_sign_cylinder(_signpost_root, "SignpostMainPost", Vector3(0.0, 0.16, 0.0), 0.076, 0.096, 1.42, 8, _shared_oak_mat, true)
+			_add_sign_cylinder(_signpost_root, "SignpostFinial", Vector3(0.0, 1.36, 0.0), 0.015, 0.072, 0.12, 4, _shared_oak_mat, true)
+			_add_sign_cylinder(_signpost_root, "SignpostIronCollar", Vector3(0.0, 0.48, 0.0), 0.090, 0.094, 0.085, 8, _shared_iron_mat, true)
+			_add_sign_ground_anchor(_signpost_root, "SignpostAnchor", Vector3.ZERO, Vector2(0.98, 0.88))
+			_add_sign_box(_signpost_root, "SignpostBoardBack", Vector3(0.0, 1.07, 0.0), Vector3(1.10, 0.34, 0.066), _shared_oak_mat, true)
+			for strap_x in [-0.28, 0.28]:
+				_add_sign_box(_signpost_root, "SignpostStrap", Vector3(float(strap_x), 1.07, 0.0), Vector3(0.056, 0.35, 0.074), _shared_iron_mat, true)
+			for rv_x in [-0.48, 0.48]:
+				_add_sign_box(_signpost_root, "SignpostRivet", Vector3(float(rv_x), 1.07, 0.0), Vector3(0.036, 0.036, 0.076), _shared_iron_mat, false)
 
 	var spr := Sprite3D.new()
 	spr.name = "SignpostSprite"
@@ -465,10 +476,10 @@ func _on_body_entered(body: Node) -> void:
 	if mgr and mgr.has_method("show_exit_prompt"):
 		mgr.show_exit_prompt(self)
 
-	if prompt_before_travel:
+	if prompt_before_travel and open_sign_on_enter:
 		if mgr and mgr.has_method("show_exit_sign"):
 			mgr.show_exit_sign(self)
-	elif auto_trigger and not dm_locked:
+	elif auto_trigger and not prompt_before_travel and not dm_locked:
 		_auto_timer = 0.22
 
 func _on_body_exited(body: Node) -> void:
@@ -485,6 +496,13 @@ func _on_body_exited(body: Node) -> void:
 		if mgr and mgr.has_method("hide_exit_sign"):
 			mgr.hide_exit_sign(self)
 
+func open_interaction_sign() -> bool:
+	var mgr := get_node_or_null("/root/MapTransition")
+	if mgr and mgr.has_method("show_exit_sign"):
+		mgr.show_exit_sign(self)
+		return true
+	return false
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_player_nearby or not is_instance_valid(nearby_player):
 		return
@@ -498,10 +516,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		if ek.ctrl_pressed or ek.alt_pressed or ek.meta_pressed:
 			return
 		if Prefs.matches_key("interact", ek.keycode):
-			execute_transition()
+			var mgr := get_node_or_null("/root/MapTransition")
+			if prompt_before_travel and mgr and mgr.has_method("is_exit_sign_visible") and not bool(mgr.is_exit_sign_visible()):
+				open_interaction_sign()
+			else:
+				execute_transition()
 			get_viewport().set_input_as_handled()
 		elif Prefs.matches_key("alt_route", ek.keycode) and not extra_routes.is_empty():
-			execute_extra_transition(0)
+			var mgr_alt := get_node_or_null("/root/MapTransition")
+			if prompt_before_travel and mgr_alt and mgr_alt.has_method("is_exit_sign_visible") and not bool(mgr_alt.is_exit_sign_visible()):
+				open_interaction_sign()
+			else:
+				execute_extra_transition(0)
 			get_viewport().set_input_as_handled()
 
 func get_prompt_text() -> String:

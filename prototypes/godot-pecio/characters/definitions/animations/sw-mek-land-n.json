@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-mek-land-n",
+  "name": "Mek · aterrizaje N",
+  "campaign": "stormwreck-isle",
+  "character": "sw-mek",
+  "anatomy": "reptilian-winged-small",
+  "action": "land",
+  "direction": "n",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 396,
+  "pivot": [
+    0.5,
+    0.9620758
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-mek"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/frames/mek-land-n/01.png",
+      "pivot": [
+        0.5,
+        0.9620758
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/frames/mek-land-n/02.png",
+      "pivot": [
+        0.5,
+        0.9620758
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/frames/mek-land-n/03.png",
+      "pivot": [
+        0.5,
+        0.9620758
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/frames/mek-land-n/04.png",
+      "pivot": [
+        0.5,
+        0.9620758
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/frames/mek-land-n/05.png",
+      "pivot": [
+        0.5,
+        0.9620758
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/frames/mek-land-n/06.png",
+      "pivot": [
+        0.5,
+        0.9620758
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/originals/mek-land-n.png",
+    "originalSha256": "179d10863b1d5d12b844922120e0e91033713a08c0c265fbe178a96c060762cd",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-walk-n/01.png",
+    "referenceSha256": "01aa3d4d1ce2c26a7ff6cbe08ef47d3f8b1155edb0fc1ce0def94523fe720378",
+    "method": "ImageGen reference and native crop registered without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/provenance.json"
+  }
+}

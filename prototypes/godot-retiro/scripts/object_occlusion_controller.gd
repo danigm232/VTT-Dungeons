@@ -10,10 +10,13 @@ extends RefCounted
 const FADE_ALPHA_OCCLUDING: float = 0.72
 const FADE_SPEED: float = 7.5
 const MAX_CANOPY_MATERIALS: int = 16
+const MAX_STONE_MATERIALS: int = 32
 
 static var _fade_levels: Dictionary = {} # instance_id -> {"node": GeometryInstance3D, "value": float}
 static var _canopy_shaders: Array[ShaderMaterial] = []
 static var _canopy_shader_res: Shader
+static var _stone_shaders: Array[ShaderMaterial] = []
+static var _stone_shader_res: Shader
 static var _last_occluded_ids: Dictionary = {}
 static var _last_probe_pos := Vector3(-9999.0, 0.0, -9999.0)
 static var _last_probe_yaw: float = -999.0
@@ -22,6 +25,7 @@ static var _probe_tick: int = 0
 static func clear_registry() -> void:
 	_fade_levels.clear()
 	_canopy_shaders.clear()
+	_stone_shaders.clear()
 	_last_occluded_ids.clear()
 	_last_probe_pos = Vector3(-9999.0, 0.0, -9999.0)
 	_last_probe_yaw = -999.0
@@ -111,6 +115,119 @@ void fragment() {
 	_canopy_shaders.append(mat)
 	return mat
 
+static func make_occludable_stone_material(
+	albedo_tex: Texture2D,
+	normal_tex: Texture2D = null,
+	base_color: Color = Color("#c2baa6"),
+	roughness_val: float = 0.84,
+	uv_scale: float = 0.34,
+	normal_strength: float = 0.50
+) -> ShaderMaterial:
+	if _stone_shader_res == null:
+		var sh := Shader.new()
+		sh.code = """shader_type spatial;
+render_mode cull_back, specular_schlick_ggx;
+
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform bool has_albedo_tex = false;
+uniform bool has_normal_tex = false;
+uniform vec4 base_tint : source_color = vec4(0.76, 0.73, 0.65, 1.0);
+uniform float roughness_val : hint_range(0.0, 1.0) = 0.84;
+uniform float uv_scale = 0.34;
+uniform float normal_strength = 0.50;
+uniform vec3 focus_world_0 = vec3(-9999.0);
+uniform vec3 focus_world_1 = vec3(-9999.0);
+uniform vec3 cam_to_eye = vec3(0.0, 0.5, 0.866);
+uniform float dissolve_radius = 1.65;
+
+varying vec3 v_world_pos;
+varying vec3 v_world_norm;
+
+float bayer4x4(vec2 frag_xy) {
+	int x = int(mod(frag_xy.x, 4.0));
+	int y = int(mod(frag_xy.y, 4.0));
+	int idx = x + y * 4;
+	const float m[16] = float[16](
+		0.0/16.0,  8.0/16.0,  2.0/16.0, 10.0/16.0,
+		12.0/16.0, 4.0/16.0, 14.0/16.0,  6.0/16.0,
+		3.0/16.0, 11.0/16.0,  1.0/16.0,  9.0/16.0,
+		15.0/16.0, 7.0/16.0, 13.0/16.0,  5.0/16.0
+	);
+	return m[idx];
+}
+
+float parapet_occlude_factor(vec3 frag_w, vec3 tok_w, vec3 eye_dir, float rad) {
+	if (tok_w.x < -5000.0) return 0.0;
+	// Solo disolver pretiles a la altura del cuerpo/piernas del personaje (jamás el suelo bajo sus pies)
+	if (frag_w.y < tok_w.y - 0.12 || frag_w.y > tok_w.y + 2.15) return 0.0;
+	vec3 tok_mid = tok_w + vec3(0.0, 0.72, 0.0);
+	vec3 delta = frag_w - tok_mid;
+	float along = dot(delta, eye_dir);
+	if (along < 0.08 || along > 8.5) return 0.0;
+	vec3 perp = delta - eye_dir * along;
+	float d = length(perp);
+	if (d >= rad) return 0.0;
+	return clamp(1.0 - (d / rad), 0.0, 1.0) * smoothstep(0.08, 0.42, along);
+}
+
+vec3 sample_triplanar_albedo(vec3 wp, vec3 wn) {
+	vec3 blend = pow(abs(wn), vec3(2.4));
+	blend /= max(0.0001, blend.x + blend.y + blend.z);
+	vec3 cx = texture(albedo_tex, wp.zy * uv_scale).rgb;
+	vec3 cy = texture(albedo_tex, wp.xz * uv_scale).rgb;
+	vec3 cz = texture(albedo_tex, wp.xy * uv_scale).rgb;
+	return cx * blend.x + cy * blend.y + cz * blend.z;
+}
+
+void vertex() {
+	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world_norm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+	float occ = max(
+		parapet_occlude_factor(v_world_pos, focus_world_0, cam_to_eye, dissolve_radius),
+		parapet_occlude_factor(v_world_pos, focus_world_1, cam_to_eye, dissolve_radius * 0.85)
+	);
+	if (occ > 0.05) {
+		float keep_alpha = mix(1.0, 0.10, occ);
+		if (keep_alpha < bayer4x4(FRAGCOORD.xy) + 0.04) {
+			discard;
+		}
+	}
+	vec3 col = base_tint.rgb;
+	if (has_albedo_tex) {
+		col *= sample_triplanar_albedo(v_world_pos, v_world_norm);
+	}
+	ALBEDO = col;
+	ROUGHNESS = roughness_val;
+	METALLIC = 0.02;
+	if (has_normal_tex) {
+		NORMAL_MAP = texture(normal_tex, v_world_pos.xz * uv_scale + v_world_pos.xy * (uv_scale * 0.65)).rgb;
+		NORMAL_MAP_DEPTH = normal_strength;
+	}
+}
+"""
+		_stone_shader_res = sh
+
+	var mat := ShaderMaterial.new()
+	mat.shader = _stone_shader_res
+	mat.set_shader_parameter("base_tint", base_color)
+	mat.set_shader_parameter("roughness_val", roughness_val)
+	mat.set_shader_parameter("uv_scale", uv_scale)
+	mat.set_shader_parameter("normal_strength", normal_strength)
+	if albedo_tex:
+		mat.set_shader_parameter("albedo_tex", albedo_tex)
+		mat.set_shader_parameter("has_albedo_tex", true)
+	if normal_tex:
+		mat.set_shader_parameter("normal_tex", normal_tex)
+		mat.set_shader_parameter("has_normal_tex", true)
+	if _stone_shaders.size() >= MAX_STONE_MATERIALS:
+		_stone_shaders = _stone_shaders.filter(func(m): return is_instance_valid(m))
+	_stone_shaders.append(mat)
+	return mat
+
 static func update(scene_root: Node, delta: float) -> void:
 	if scene_root == null or not scene_root.is_inside_tree():
 		return
@@ -144,6 +261,11 @@ static func update(scene_root: Node, delta: float) -> void:
 			sh_mat.set_shader_parameter("focus_world_0", f0)
 			sh_mat.set_shader_parameter("focus_world_1", f1)
 			sh_mat.set_shader_parameter("cam_to_eye", cam_to_eye)
+	for st_mat in _stone_shaders:
+		if is_instance_valid(st_mat):
+			st_mat.set_shader_parameter("focus_world_0", f0)
+			st_mat.set_shader_parameter("focus_world_1", f1)
+			st_mat.set_shader_parameter("cam_to_eye", cam_to_eye)
 
 	# Sondear obstáculos sólidos entre cámara y ficha activa cada 4 frames o al moverse/girar
 	_probe_tick += 1

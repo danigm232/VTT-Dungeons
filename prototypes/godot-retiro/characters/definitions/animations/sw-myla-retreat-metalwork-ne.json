@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-myla-retreat-metalwork-ne",
+  "character": "sw-myla",
+  "anatomy": "reptilian-winged-small",
+  "campaign": "stormwreck-isle",
+  "action": "retreat_metalwork",
+  "direction": "ne",
+  "fps": 6,
+  "loop": true,
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-ne/eae86e2c6f75/01.webp",
+      "pivot": [
+        0.5357142857142857,
+        0.9864253393665159
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-ne/eae86e2c6f75/02.webp",
+      "pivot": [
+        0.5555555555555556,
+        0.9864253393665159
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-ne/eae86e2c6f75/03.webp",
+      "pivot": [
+        0.5532786885245902,
+        0.9864253393665159
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-ne/eae86e2c6f75/04.webp",
+      "pivot": [
+        0.5578512396694215,
+        0.9863945578231292
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-ne/eae86e2c6f75/05.webp",
+      "pivot": [
+        0.5528455284552846,
+        0.9864253393665159
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-ne/eae86e2c6f75/06.webp",
+      "pivot": [
+        0.5510204081632653,
+        0.9864253393665159
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-ne/eae86e2c6f75/07.webp",
+      "pivot": [
+        0.5294117647058824,
+        0.9864253393665159
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-metalwork-ne/eae86e2c6f75/08.webp",
+      "pivot": [
+        0.5357142857142857,
+        0.9864253393665159
+      ]
+    }
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "propsSeparate": true
+  },
+  "production": {
+    "method": "Built-in ImageGen using the original resident and direction, registered native WebP extraction",
+    "columns": 4,
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-walk-ne/43cd3454f5d8/01.webp",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-myla-retreat-walk-ne/43cd3454f5d8/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-myla-retreat-metalwork-n-74ac3f25d4db.png"
+    ],
+    "prompt": "In-game painted sprite for the SAME existing character. The first image locks the exact back three-quarter angle and character identity; the second image locks the existing upright artisanal gesture and pacing. Myla is the original copper-red kobold mechanic. Preserve the shapes and damage of each of her wings independently, her original muzzle, horns, tail, pale blouse, apron, belts and worn bands. Her right hand gestures as if holding a small hammer, her left hand hovers low beside the same work point. Camera sees the back and the screen-right silhouette profile of the head, facing away diagonally toward screen right. Exact same angle in all eight cells. No transformation and no mirror. Keep head and planted feet on the same marks. Weight balanced on both feet. Progression: 1 brace at waist height, 2 wind-up at chest, 3 right grip reaches shoulder height, 4 descends, 5 both hands align near the work point, 6 release, 7 lower and 8 return to brace. Small believable movement. Hands visibly defined. Existing 3D tools will be attached separately. Draw no props, no table, no mallet, no chisel, no chips, no lettering. Exactly eight equally scaled full human or kobold bodies in a four-column by two-row sheet. Put each drawing strictly inside its cell with generous empty space around head, hands, wings, tail and feet. Match the texture, shading and muted colors of the supplied sprite. A fully transparent RGBA canvas, alpha zero at borders and between cells. No white contour, halo, sticker edge or shadow. Slightly elevated orthographic game camera.",
+    "minimumVisibleStandingPixels": 235,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-myla-retreat-metalwork-ne-eae86e2c6f75.png",
+    "originalSha256": "eae86e2c6f752f14403ac845f65aa234fb4e89828a48baab18c57aafe30896c4",
+    "importReport": "output/stormwreck-motion-detail/sw-myla-retreat-metalwork-ne-eae86e2c6f75.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native resolution, distinct lossless frames, source alpha and registration validated",
+    "visual": "Contact sheet and camera angle reviewed",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 430,
+  "pivot": [
+    0.5,
+    0.8702290076335878
+  ],
+  "workGrips": [
+    [
+      [
+        0.93,
+        0.43
+      ],
+      [
+        0.87,
+        0.52
+      ]
+    ],
+    [
+      [
+        0.91,
+        0.32
+      ],
+      [
+        0.87,
+        0.52
+      ]
+    ],
+    [
+      [
+        0.92,
+        0.23
+      ],
+      [
+        0.87,
+        0.52
+      ]
+    ],
+    [
+      [
+        0.93,
+        0.345
+      ],
+      [
+        0.87,
+        0.52
+      ]
+    ],
+    [
+      [
+        0.93,
+        0.43
+      ],
+      [
+        0.87,
+        0.54
+      ]
+    ],
+    [
+      [
+        0.91,
+        0.418
+      ],
+      [
+        0.87,
+        0.53
+      ]
+    ],
+    [
+      [
+        0.91,
+        0.47
+      ],
+      [
+        0.86,
+        0.52
+      ]
+    ],
+    [
+      [
+        0.87,
+        0.43
+      ],
+      [
+        0.84,
+        0.53
+      ]
+    ]
+  ]
+}

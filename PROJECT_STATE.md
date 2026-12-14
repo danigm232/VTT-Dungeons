@@ -6,6 +6,61 @@ El lanzador incorpora los scripts de gaviotas de la cubierta en la mesa unificad
 
 La mesa y la copia de Expedición 01 aíslan el sonido del casco del Retiro, activan pisadas grabadas sobre las tablas del Pecio y conservan el clima activo al cambiar de mapa. La copia de Expedición 01 recibe también el arreglo de colisión del tablón débil. [Seguimiento](docs/governance/tasks/20261213-codex-pecio-pisadas-clima.md).
 
+## Retiro del Dragón · Auditoría, Reconstrucción y Mejora Integral (Fases 0–11) · candidata aislada — 2026-12-13
+
+Completada en la rama aislada `feat/retiro-integral-20261213` (`tmp/retiro-integral-20261213`, base `345d816e`, sin tocar los cambios en raíz ni worktrees de Codex) la intervención integral sobre las zonas exteriores del Retiro del Dragón:
+- **Cementerio de Brastos y canon (`FASE 1`):** reconstruido `NW_BrastosCliffGraveyard` en `retreat_temple_and_cliffs.gd` como claro natural orgánico de acantilado (`GraveyardNaturalMeadow`) con afloramientos bajos de basalto, vistas al mar, escalera anclada (`GraveyardStairCore`), 6 tumbas con planchas de madera envejecida y flores silvestres blancas; eliminada la losa flotante en L de Babylon y la flora invasora en `A5` (`retreat_layout_builder.gd`); implementado el ritual canónico del talismán de Aleitha (`depositar`, `enterrar`, `quemar`) en `interactive_prop.gd` con persistencia (`pecio_curse_broken`, `travel_wreck_state = "curse_broken_mist"`) y `BrastosCurseMistParticles`.
+- **Escaleras, barandillas modulares, colisiones y optimización (`FASES 2, 11`):** nuevo módulo reutilizable `ModularRailingBuilder` (`prototypes/godot-shared/architecture/railing_builder.gd`) con postes y cuerdas catenarias en `MultiMeshInstance3D`; eliminadas las barandillas duplicadas (`ObsTurnNorthRail`, `A5MountCornerOuterRail`) y los tramos que cruzaban caminos (`UpperEastPrecipiceRail`), recortadas las mallas oscuras de Babylon sobre `ObsNorth`, añadidos colisionadores altos (`1.55–1.65 m`) en muretes de `ObsBaseMasonryFlight` y `PaseoToA2MasonryFlight` y agrupados los tramos de mampostería en 4 `MultiMeshInstance3D` (`−200` a `−345` draw calls).
+- **Sistema modular de agua y puente (`FASES 3, 4`):** nuevo `RiverWaterfallKit` (`prototypes/godot-shared/water/river_waterfall_kit.gd`) reutilizable con río PBR de profundidad/corriente, cascada volumétrica de doble capa sin aspecto emisivo, poza PBR + gotas balísticas/bruma y audio espacial 3D en 3 zonas; puente de madera reconstruido con estribos de piedra, vigas, tornapuntas, 14 tablones `MultiMesh` y barandillas con colisión.
+- **PNJ, pérgola/hoguera compartidas, señalización y fauna (`FASES 5–9`):** evasión dinámica reactiva con comprobación de suelo seguro (`retreat_resident.gd`) y líneas de personalidad para los 12 residentes (`retreat_residents.gd`, cooldown `18 s`); pérgola de Kilnip y hoguera central (trípode convergente de 3 patas, humo radial blando, chispas y 5 estados persistentes `off`/`igniting`/`lit`/`embers`/`extinguishing`) reconstruidas en el constructor compartido `prototypes/godot-shared/retreat_a1/retreat_a1_canonical_builder.gd` (sincronizado con Campamentos); carteles reforzados con herrajes en `map_exit.gd`; auditoría y parche de LOD (`>48 m`) + llamadas desincronizadas documentado para `fauna/gull_brain.gd` sin colisionar con el frente activo de Codex.
+- **Validación, comparativa y rendimiento:** **1.099/1.099 PASS (`0 FAIL`)** en 9 suites tras el último cambio (`verify_retiro_integral` 39/39, `test_retreat_layout` 152/152, `test_camera_contract` 49/49, `test_map_exits` 128/128, `test_retreat_aquatic` 36/36, `test_retreat_walkable` 21/21, `test_retreat_routines` 483/483, `test_map_roundtrip` 28/28, `test_backpack` 163/163); en Forward+ Vulkan `1440×810` (`MX350`): `61.8–65.4 FPS` en 8/10 vistas (`05_obs_turn_north` `45.3 → 61.8 FPS`, `06_river_bridge` `55.6 → 63.5 FPS`, `04_waterfall_frontal` `59.4 → 65.0 FPS`, `10_overview` `29.9 → 31.3 FPS` con `−345` draw calls). Informe interactivo clic-superponer con 10 pares y SHA-256 en `output/retiro-integral-20261213/index.html`. Aceptación del usuario, prueba física en mesa y merge/push quedan pendientes. [Evidencia](docs/evidence/RETIRO_INTEGRAL_20261213.md) · [Ficha](docs/governance/tasks/20261213-antigravity-retiro-integral.md).
+
+## Gul · incorporación en ocho rumbos · 2026-12-12
+
+El gul de C8 dispone de siete secuencias de incorporación nuevas. [Evidencia](docs/evidence/STORMWRECK_GUL_INCORPORACION_20261212.md)
+
+## Runara humana y gul · vistas nuevas · 2026-12-12
+
+Runara añade tres vistas de meditación en Retiro. El gul añade reposo SE e incorporación N en Pecio. [Evidencia](docs/evidence/STORMWRECK_RUNARA_GUL_20261212.md)
+
+## Kobolds alados · despegue y aterrizaje de espaldas · 2026-12-12
+
+Mek, Minn y el alado genérico tienen 36 dibujos nuevos en seis secuencias norte. [Evidencia](docs/evidence/STORMWRECK_KOBOLDS_REAR_TRANSITIONS_20261212.md)
+
+## Kobolds alados · ataques y aterrizajes propios · 2026-12-12
+
+Mek y Minn tienen daga y caída de roca propias. Los tres alados añaden aterrizaje dibujado y vistas nuevas de marcha y vuelo. [Evidencia y cobertura](docs/evidence/STORMWRECK_KOBOLDS_ACTIONS_V2_20261212.md)
+
+## Integración de sprites y guardia de los kobolds · 2026-12-12
+
+Candidata local con el repertorio direccional de Pecio, las 24 rutinas del Retiro y el primer repertorio de Mek, Minn y el kobold alado. La ampliación instala nuevas guardias y animaciones aéreas de los alados. Viajes 2D usa la expresión de combate en la emboscada. [Evidencia y alcance](docs/evidence/STORMWRECK_SPRITES_INTEGRACION_20261212.md)
+
+## Mek, Minn y el kobold alado · 2026-12-06
+
+Candidata local con 96 dibujos nuevos. Incluye reposos por rumbo, marcha y vuelo sostenido, con ciclos propios SE y NE y cobertura de ocho rumbos en Godot. Revisión visual nativa completada. Aceptación artística del usuario y ensayo en proyector pendientes. [Evidencia](docs/evidence/STORMWRECK_WINGED_KOBOLDS_20261206.md)
+
+## Cierre de las rutinas direccionales del Retiro — 07/12/2026
+
+El Retiro verifica los doce habitantes y sus 24 rutinas en el mapa. Los 19 ciclos nuevos cubren los giros de cantería de Varnoth, el engranaje y el alambique de Myla, el banco de Laylee, el barrido de Rix, la limpieza de Zark, el levantamiento de la caja de Frub y el saco de Zark, la daga de Blepp, la moneda de Mumpo, la infusión de Kilnip y el riego de Tarak. Los gestos restantes reutilizan los ciclos y los puestos existentes.
+
+Godot 4.7.2 pasó 1041 comprobaciones de escena, con 600 muestras de cámara y 24 contactos registrados. El taller pasó 165 y Forward+ pasó 922 comprobaciones. La mesa unificada pasó 950, la suite de marcha 588 y el pipeline 27. Hay 18 pares de antes y después con cámara y fase coincidentes. Dos tomas usan un recorte de cámara para examinar poses que tapa la roca. Quedan la aceptación artística y la prueba en la mesa física.
+
+Los 146 fotogramas WebP conservan los píxeles de los recortes. Ocupan 12,77 MiB frente a 19,23 MiB en PNG equivalente. La reducción medida es del 33,6 %. Los originales conservados ocupan 28,93 MiB. El levantamiento y depósito comparten texturas. [Ficha y alcance](docs/evidence/RETIRO_RUTINAS_CARACTERISTICAS_20261125.md).
+
+## Audio del Pecio Rosa de los Vientos · 06/12/2026
+
+La entrada al Pecio activa el nuevo oleaje de cubierta. El mezclador del DM ofrece una bodega con goteo y cinco efectos de escena. El combate nativo incorpora señales distintas para arpías, zombis ahogados y gules. Candidata aislada en la rama codex/pecio-audio-20261206. [Integración, créditos y pruebas](docs/evidence/PECIO_AUDIO_20261206.md).
+
+## Repertorio del gul y las dos arpías del Pecio — 2026-12-06
+
+El gul dispone de ocho direcciones dibujadas para reposo, marcha, carrera, acecho, giro, garras, mordisco, reacción al golpe, arrastre y caída. Las arpías de C10 y C2 comparten ocho direcciones de vuelo, canto, despegue, viraje y aterrizaje. El despegue reutiliza las poses de aterrizaje en orden inverso y enlaza con el vuelo al esprintar. Las dos arpías comparten el perfil y las texturas.
+
+Godot 4.7.2 pasó 612 comprobaciones del taller, 559 de la mesa unificada y 756 en Forward+ con MX350. Las regresiones de direcciones, gul y aterrizaje pasaron 148, 149 y 61 comprobaciones. Se revisaron 98 pares de 1280 × 720 con cámara coincidente. La extracción registró 68 láminas y 544 fotogramas WebP sin pérdida. Ocupan 52,32 MiB frente a 75,74 MiB en PNG equivalente. Quedan la aceptación artística y la prueba en mesa física. [Evidencia](docs/evidence/NPC_SPRITES_20261116.md).
+
+## Marcha del gul y aterrizajes de las arpías del Pecio — 2026-12-06
+
+El gul de C8 tiene ocho direcciones dibujadas de marcha, tras añadir norte, noreste, este, sur, suroeste y oeste. Las arpías de C10 y C2 comparten ocho direcciones de aterrizaje, tras añadir las cuatro diagonales. Son diez ciclos nuevos de ocho fotogramas WebP sin pérdida, con escala registrada y sin reflejar las nuevas poses. La órbita conserva el rumbo y la fase del gul. Las transiciones de reposo y marcha preservan la orientación de cada fotograma. Correr y Esconderse vuelven a seleccionar sus ciclos originales durante el turno. Las dos arpías mantienen el viraje existente y registran un solo contacto en la sexta fase sin desplazar al actor. Godot 4.7.2 pasó 148 comprobaciones de las nuevas direcciones, más 149 de regresión del gul, 61 de virajes y aterrizaje y 90 del taller nativo. En Forward+ con MX350 pasaron 177 comprobaciones y se capturaron 14 pares de 1280 × 720 con cámara coincidente. [Ficha y límites](docs/evidence/NPC_SPRITES_20261116.md).
+
 ## Expedición 01 (`EXP01-R3`: senda costera oeste, río/cascada, laguna unificada y arrecife verde ampliado) — 2026-12-07
 
 Resueltas las 4 anotaciones geográficas del usuario en el Retiro del Dragón 3D y propagadas al Retiro marítimo 2D (`feat/exp01-r1` integrada en `feat/godot-camps-redesign` y `runtime/godot-table`, modelo **Gemini 4 Neon**):

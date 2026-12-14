@@ -311,7 +311,7 @@ func _build_workspace_windows() -> void:
 	left_scroll.offset_right = 404
 	left_scroll.offset_bottom = -64
 	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	left_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(left_scroll)
 
 	var left_col := VBoxContainer.new()
@@ -369,7 +369,7 @@ func _build_workspace_windows() -> void:
 	right_scroll.offset_right = -14
 	right_scroll.offset_bottom = -64
 	right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	right_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	right_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(right_scroll)
 
 	var right_col := VBoxContainer.new()
@@ -766,6 +766,32 @@ func _rebuild_drawer() -> void:
 		gentle.button_pressed = ui.get_env_reduced_effects()
 		gentle.toggled.connect(func(v): ui.set_env_reduced_effects(v))
 		atm_card.add_child(gentle)
+
+		var ship_env: Node = ui.get_tree().root.find_child("ShipEnvironment", true, false)
+		var mt_tide: Node = ui.get_tree().root.get_node_or_null("MapTransition")
+		if ship_env or mt_tide:
+			var tide_card: VBoxContainer = appearance.make_section_card(drawer_body, "MAREA DEL ARRECIFE")
+			var cur_tide := str(ship_env.get("tide_state")) if ship_env else str(mt_tide.get("tide_state"))
+			var tide_desc := "Baja (escollos expuestos, mar suave)" if cur_tide == "low" else ("Media (oleaje activo en el casco)" if cur_tide == "rising" else "Alta (rompiente violenta en el arrecife)")
+			tide_card.add_child(ThemeKit.make_label("Estado: " + tide_desc, 14, ThemeKit.COL_HEADING))
+			var tide_row := HBoxContainer.new()
+			tide_row.add_theme_constant_override("separation", 6)
+			tide_card.add_child(tide_row)
+			for td in [["low", "Baja"], ["rising", "Media"], ["high", "Alta"]]:
+				var td_id: String = str(td[0])
+				var tdb := Button.new()
+				tdb.text = str(td[1])
+				tdb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				ThemeKit.style_button(tdb, "primary" if cur_tide == td_id else "secondary", 8, 6, 6)
+				tdb.pressed.connect(func():
+					if mt_tide and mt_tide.has_method("set_tide_state"):
+						mt_tide.call("set_tide_state", td_id)
+					if ship_env and ship_env.has_method("set_tide_state"):
+						ship_env.call("set_tide_state", td_id)
+					_rebuild_drawer()
+					ui.notify_mesa("Marea del arrecife ajustada a: %s" % str(td[1]))
+				)
+				tide_row.add_child(tdb)
 
 		var clk_card: VBoxContainer = appearance.make_section_card(drawer_body, "RELOJ DE CAMPAÑA")
 		clock_readout_lbl = ThemeKit.make_label(CampaignData.format_clock_day_time(ui.clock_seconds)["day_label"], 18, ThemeKit.COL_HEADING)

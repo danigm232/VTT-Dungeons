@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-mumpo-retreat-coin-e",
+  "character": "sw-mumpo",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "retreat_coin",
+  "direction": "e",
+  "fps": 6,
+  "loop": false,
+  "dependencies": [
+    "sw-mumpo"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "directional held pose with planted feet"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-coin-e/ef5c8fa62f95/01.webp",
+      "pivot": [
+        0.5787671232876712,
+        0.9864864864864865
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-coin-e/ef5c8fa62f95/02.webp",
+      "pivot": [
+        0.6101083032490975,
+        0.9864559819413092
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-coin-e/ef5c8fa62f95/03.webp",
+      "pivot": [
+        0.6057347670250897,
+        0.9864559819413092
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-coin-e/ef5c8fa62f95/04.webp",
+      "pivot": [
+        0.599290780141844,
+        0.9864253393665159
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-coin-e/ef5c8fa62f95/05.webp",
+      "pivot": [
+        0.5827586206896552,
+        0.9863636363636363
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-coin-e/ef5c8fa62f95/06.webp",
+      "pivot": [
+        0.5971731448763251,
+        0.9863325740318907
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-coin-e/ef5c8fa62f95/07.webp",
+      "pivot": [
+        0.5936395759717314,
+        0.9863325740318907
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-coin-e/ef5c8fa62f95/08.webp",
+      "pivot": [
+        0.5888501742160279,
+        0.9863325740318907
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original resident and direction, registered native WebP extraction",
+    "columns": 4,
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-turnaround/7693e2d92ec9/06.png",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-turnaround/7693e2d92ec9/06.png",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mumpo-retreat-turnaround/7693e2d92ec9/06.png"
+    ],
+    "prompt": "The exact existing illustrated miniature from the first input, including its proportions, all scales, horns, face, asymmetries, tail, clothes and shoes. Image 1 determines the exact camera view of the sprite, side profile looking screen right. Image 2 is the work outfit reference of this identical character. ACTION: inspect a tiny imaginary coin held between the right thumb and index finger at upper chest height, lift it towards the nose, roll the wrist, inspect the other face, then lower to the original pose. Left hand relaxed. Do not draw any actual coin. Exactly eight full-body poses in a regular 4-column × 2-row game atlas, row-major, same scale, no change of viewpoint. Keep both feet planted, allow enough space so tail, elbows and head never touch a neighboring cell. True transparent RGBA canvas, alpha-zero gutters, no white contour, no sticker border, no environmental shading, no text. Painted detailed natural game sprite finish and orthographic view.",
+    "minimumVisibleStandingPixels": 235,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-mumpo-retreat-coin-e-ef5c8fa62f95.png",
+    "originalSha256": "ef5c8fa62f95e53fbb674e2407d4e076cccbc8a5a03f654a8f4f47c24eaa8a23",
+    "importReport": "output/stormwreck-motion-detail/sw-mumpo-retreat-coin-e-ef5c8fa62f95.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native resolution, distinct lossless frames, source alpha and registration validated",
+    "visual": "Contact sheet and camera angle reviewed",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 429,
+  "pivot": [
+    0.5,
+    0.9693654266958425
+  ],
+  "workGrips": [
+    [
+      [
+        0.935,
+        0.365
+      ],
+      [
+        0.78,
+        0.53
+      ]
+    ],
+    [
+      [
+        0.943,
+        0.3
+      ],
+      [
+        0.785,
+        0.537
+      ]
+    ],
+    [
+      [
+        0.93,
+        0.278
+      ],
+      [
+        0.775,
+        0.539
+      ]
+    ],
+    [
+      [
+        0.934,
+        0.274
+      ],
+      [
+        0.792,
+        0.534
+      ]
+    ],
+    [
+      [
+        0.931,
+        0.271
+      ],
+      [
+        0.774,
+        0.537
+      ]
+    ],
+    [
+      [
+        0.931,
+        0.316
+      ],
+      [
+        0.782,
+        0.538
+      ]
+    ],
+    [
+      [
+        0.934,
+        0.354
+      ],
+      [
+        0.777,
+        0.536
+      ]
+    ],
+    [
+      [
+        0.941,
+        0.369
+      ],
+      [
+        0.778,
+        0.533
+      ]
+    ]
+  ]
+}

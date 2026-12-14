@@ -4,6 +4,10 @@
 
 La mesa Godot consume tres derivados de dos grabaciones de Pixabay para ambiente y efectos puntuales. Las publicaciones originales en Freesound están bajo CC0. [Fuentes, autores, licencias y rutas](../campaigns/stormwreck-isle/public/STORMWRECK_AUDIO_CREDITS.md#madera-del-pecio-en-la-mesa-godot--13122026).
 
+## Pecio · ambiente y voces de monstruos · 06/12/2026
+
+ADOPTAR siete derivados de fuentes CC0 individuales. ADAPTAR director de audio, biblioteca de la Mesa y selector de señales de combate. REUTILIZAR viento, madera, meteorología y canto. El bucle continuo de Rmutt se eligió frente a las tomas de Beach Ocean Waves por la duración y la presencia documentada de voces en la grabación de jasinski. [Selección y créditos](evidence/PECIO_AUDIO_20261206.md#fuentes-y-edición).
+
 ## Vuelo sostenido de Runara — 04/12/2026
 
 Usa el cálculo existente de rumbos de cámara y los sprites del reposo y el despegue como referencias. ImageGen produjo cinco láminas de ocho fases. Tres vistas reaprovechan recortes mediante simetría bilateral. [Procedencia](../campaigns/stormwreck-isle/public/art/characters/runara-flight-v1/provenance.json).
@@ -172,3 +176,19 @@ Fuentes técnicas adicionales: [sincronización Colyseus](https://docs.colyseus.
 Inventario de reutilización: mapas y colocación mediante datos propios; movimiento/collision solver mínimo acotado; red Socket.IO; joystick NippleJS; cámara/personajes/animación/luz/partículas Three; audio Howler. Inventario D&D básico propio (lista de datos), reglas y niebla de guerra avanzada aplazadas. Niebla atmosférica visual no equivale a ocultación segura.
 
 Antes de instalar, Sol fijará versiones exactas compatibles y guardará lockfile y licencias. No interpretar fechas de actividad como prueba de compatibilidad. No queda justificado gastar otro bloque de Astra en comparar más motores.
+
+### Kobolds alados · 12/12/2026
+
+Se adaptaron las referencias propias y se reutilizaron el registro de rumbos, el catálogo modular y el Taller de Godot. Las 31 láminas de ImageGen se recortaron y registraron en el marco original de cada dibujo. [Procedencia](../campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/provenance.json).
+
+### Despegue y aterrizaje de los alados de espaldas · 12/12/2026
+
+Se reutilizaron el registro de rumbos y las variantes de marcha y vuelo de espaldas. ImageGen integrada produjo los seis ciclos. [Procedencia](../campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/provenance.json).
+
+### Runara humana y gul del Pecio · 12/12/2026
+
+Reutiliza los diseños propios, el registro de rumbos y el adaptador de recuperación. [Fuentes y derivados](evidence/STORMWRECK_RUNARA_GUL_20261212.md).
+
+### Incorporación del gul · ocho rumbos · 12/12/2026
+
+Se reutilizaron el registro de rumbos y el adaptador de recuperación. Los recortes de las siete láminas se conservaron a escala nativa. [Evidencia y fuentes](evidence/STORMWRECK_GUL_INCORPORACION_20261212.md).

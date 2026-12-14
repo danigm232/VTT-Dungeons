@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-minn-combat-idle-se",
+  "name": "Minn · guardia SE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-minn",
+  "anatomy": "reptilian-winged-small",
+  "action": "combat_idle",
+  "direction": "se",
+  "fps": 3,
+  "loop": true,
+  "referenceHeight": 472,
+  "pivot": [
+    0.5,
+    0.9897331
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-minn"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/01.png",
+      "pivot": [
+        0.5,
+        0.9897331
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/02.png",
+      "pivot": [
+        0.5,
+        0.9897331
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/03.png",
+      "pivot": [
+        0.5,
+        0.9897331
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/04.png",
+      "pivot": [
+        0.5,
+        0.9897331
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/05.png",
+      "pivot": [
+        0.5,
+        0.9897331
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/06.png",
+      "pivot": [
+        0.5,
+        0.9897331
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/minn-combat_idle.png",
+    "originalSha256": "993afcc5090308710b4a4875985ce80fb6a818dce99614747dec56adcec01c69",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+    "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+    "method": "ImageGen reference and native crop registered without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+  }
+}

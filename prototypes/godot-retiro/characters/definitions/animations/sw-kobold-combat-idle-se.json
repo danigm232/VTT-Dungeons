@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-kobold-combat-idle-se",
+  "name": "Kobold renegado · guardia SE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-kobold",
+  "anatomy": "reptilian-small",
+  "action": "combat_idle",
+  "direction": "se",
+  "fps": 3,
+  "loop": true,
+  "referenceHeight": 474,
+  "pivot": [
+    0.5,
+    0.9897541
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-kobold"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/01.png",
+      "pivot": [
+        0.5,
+        0.9897541
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/02.png",
+      "pivot": [
+        0.5,
+        0.9897541
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/03.png",
+      "pivot": [
+        0.5,
+        0.9897541
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/04.png",
+      "pivot": [
+        0.5,
+        0.9897541
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/05.png",
+      "pivot": [
+        0.5,
+        0.9897541
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/06.png",
+      "pivot": [
+        0.5,
+        0.9897541
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/kobold-combat_idle.png",
+    "originalSha256": "943bec61a02939598d5e8702a052829050f23b9c896b2b11959e93312d317542",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold.png",
+    "referenceSha256": "e2300e3a1689f02e3e5b37d1b5af2a1ce543ca755cf0f194775b34987cf2b81a",
+    "method": "ImageGen reference and native crop registered without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+  }
+}

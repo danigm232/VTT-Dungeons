@@ -1,0 +1,4017 @@
+{
+  "version": 1,
+  "status": "reviewed-candidate",
+  "revision": "4ec5520b00f5d213405ab9d41bbc74a7292aecd9c6b950d587c5f9385d6ead7b",
+  "characters": {
+    "sw-kobold": {
+      "version": 1,
+      "kind": "character",
+      "id": "sw-kobold",
+      "name": "Kobold renegado",
+      "campaign": "stormwreck-isle",
+      "anatomy": "reptilian-small",
+      "heightMeters": 0.85,
+      "heightBasis": "visual staging estimate consistent with PDF size category; not an asserted canonical individual height",
+      "aliases": [
+        "kobold"
+      ],
+      "source": {
+        "kind": "individual-frames",
+        "files": [
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-01.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-02.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-03.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-04.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-05.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-06.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-07.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-08.png"
+        ],
+        "fps": 2.5,
+        "animation": "idle",
+        "directions": [
+          "se"
+        ],
+        "minimumDistinctFrames": 8,
+        "baseFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold.png",
+        "preserveCanvas": true,
+        "referenceHeightPixels": 407,
+        "pivot": [
+          0.5,
+          0.9767441860465116
+        ],
+        "frames": [
+          "res://characters/imported/sw-kobold/00-idle-01.png",
+          "res://characters/imported/sw-kobold/01-idle-02.png",
+          "res://characters/imported/sw-kobold/02-idle-03.png",
+          "res://characters/imported/sw-kobold/03-idle-04.png",
+          "res://characters/imported/sw-kobold/04-idle-05.png",
+          "res://characters/imported/sw-kobold/05-idle-06.png",
+          "res://characters/imported/sw-kobold/06-idle-07.png",
+          "res://characters/imported/sw-kobold/07-idle-08.png"
+        ]
+      },
+      "embeddedSlots": [
+        "clothing"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "combat_idle"
+      ],
+      "frameOverrides": {},
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "visualStyle": "painted inked fantasy VTT character; clear material planes and adult proportions; coherent with existing Stormwreck heroes",
+      "orientation": "Eight idle phases in one authored base view (se); no other views or locomotion claimed",
+      "scale": "calibrate standing body, not total wings/tail envelope",
+      "pivot": "ground support, relative visible bounds; fitted after artwork exists",
+      "dependencies": [],
+      "mechanicalReference": {
+        "pdf": "OneDrive_1_12-9-2026/Aventura Los Dragones de la Isla de las Tempestades.pdf",
+        "pdfSha256": "26a700407a3878f27428755e40fdb8d8a933a9bbd2aeaa9461e33fc6fae2fc69",
+        "pages": [
+          14,
+          15,
+          43
+        ]
+      },
+      "production": {
+        "stage": "generated-and-technically-extracted",
+        "expectedFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold-idle8.png",
+        "method": "built-in ImageGen; one isolated full-body asset per call",
+        "brief": "small reptilian kobold, rusty red scales, long snout, two horns, visible tail, rough cloth and sheathed dagger; reusable unnamed island kobold base",
+        "background": "true RGBA transparency",
+        "margin": "all anatomy inside canvas with clear gutter; no collage",
+        "referenceStyle": [
+          "campaigns/stormwreck-isle/public/art/m3/trinity/maria_base.png",
+          "prototypes/godot-pecio/assets/tokens/wizard-rest-v1.png"
+        ],
+        "designInterpretation": "Features not specified in the adventure are an art proposal, not added rules or lore",
+        "idleAtlas": {
+          "columns": 4,
+          "rows": 2,
+          "order": "left-to-right then next row",
+          "count": 8,
+          "action": "idle",
+          "direction": "se",
+          "mustKeep": [
+            "identity",
+            "anatomy",
+            "body proportions",
+            "scale",
+            "foot support",
+            "transparent gutters"
+          ]
+        },
+        "promptFile": "output/stormwreck-characters-20261117/kobold-idle8.prompt.txt",
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/kobold-idle8.png",
+        "originalSha256": "c68ec3c253981bc783a1a99e5e292e2188bab3bf4c5e7aad4258390ff291f015",
+        "importReport": "output/stormwreck-characters-20261117/imports/kobold.json"
+      },
+      "limitations": [
+        "Eight distinct idle phases in one base view. Other directions and actions are not yet claimed.",
+        "New clothing/equipment swapping is deferred; outfit belongs to this base illustration."
+      ],
+      "review": {
+        "technical": "atlas-extraction-passed; native test pending",
+        "visual": "internally reviewed: complete isolated phases, stable identity and anatomy; live-loop and user acceptance tracked separately",
+        "userAcceptance": "pending",
+        "evidence": [
+          "output/stormwreck-characters-20261117/imports/kobold.json",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/kobold-idle8.png"
+        ]
+      }
+    },
+    "sw-mek": {
+      "version": 1,
+      "kind": "character",
+      "id": "sw-mek",
+      "name": "Mek",
+      "campaign": "stormwreck-isle",
+      "anatomy": "reptilian-winged-small",
+      "heightMeters": 0.9,
+      "heightBasis": "visual staging estimate consistent with PDF size category; not an asserted canonical individual height",
+      "aliases": [
+        "mek"
+      ],
+      "source": {
+        "kind": "individual-frames",
+        "files": [
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-01.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-02.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-03.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-04.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-05.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-06.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-07.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-08.png"
+        ],
+        "fps": 2.5,
+        "animation": "idle",
+        "directions": [
+          "se"
+        ],
+        "minimumDistinctFrames": 8,
+        "baseFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+        "preserveCanvas": true,
+        "referenceHeightPixels": 410,
+        "pivot": [
+          0.5,
+          0.976905311778291
+        ],
+        "frames": [
+          "res://characters/imported/sw-mek/00-idle-01.png",
+          "res://characters/imported/sw-mek/01-idle-02.png",
+          "res://characters/imported/sw-mek/02-idle-03.png",
+          "res://characters/imported/sw-mek/03-idle-04.png",
+          "res://characters/imported/sw-mek/04-idle-05.png",
+          "res://characters/imported/sw-mek/05-idle-06.png",
+          "res://characters/imported/sw-mek/06-idle-07.png",
+          "res://characters/imported/sw-mek/07-idle-08.png"
+        ]
+      },
+      "embeddedSlots": [
+        "clothing"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "fly",
+        "combat_idle",
+        "takeoff",
+        "land",
+        "flight_turn"
+      ],
+      "frameOverrides": {},
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "visualStyle": "painted inked fantasy VTT character; clear material planes and adult proportions; coherent with existing Stormwreck heroes",
+      "orientation": "La vista base SE conserva ocho fases de reposo. Las poses y ciclos adicionales se declaran por separado.",
+      "scale": "calibrate standing body, not total wings/tail envelope",
+      "pivot": "ground support, relative visible bounds; fitted after artwork exists",
+      "dependencies": [],
+      "mechanicalReference": {
+        "pdf": "OneDrive_1_12-9-2026/Aventura Los Dragones de la Isla de las Tempestades.pdf",
+        "pdfSha256": "26a700407a3878f27428755e40fdb8d8a933a9bbd2aeaa9461e33fc6fae2fc69",
+        "pages": [
+          31
+        ]
+      },
+      "production": {
+        "stage": "generated-and-technically-extracted",
+        "expectedFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek-idle8.png",
+        "method": "built-in ImageGen; one isolated full-body asset per call",
+        "brief": "male winged red kobold, long snout painted blue, healthy leathery wings, stockier brother of Myla; rough simple straps, no heavy armour",
+        "background": "true RGBA transparency",
+        "margin": "all anatomy inside canvas with clear gutter; no collage",
+        "referenceStyle": [
+          "campaigns/stormwreck-isle/public/art/m3/trinity/maria_base.png",
+          "prototypes/godot-pecio/assets/tokens/wizard-rest-v1.png"
+        ],
+        "designInterpretation": "Features not specified in the adventure are an art proposal, not added rules or lore",
+        "idleAtlas": {
+          "columns": 4,
+          "rows": 2,
+          "order": "left-to-right then next row",
+          "count": 8,
+          "action": "idle",
+          "direction": "se",
+          "mustKeep": [
+            "identity",
+            "anatomy",
+            "body proportions",
+            "scale",
+            "foot support",
+            "transparent gutters"
+          ]
+        },
+        "promptFile": "output/stormwreck-characters-20261117/mek-idle8.prompt.txt",
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/mek-idle8.png",
+        "originalSha256": "b54c4a84b2ba96256cfce139e3fb82342b70b4bd715f0fc4e429a39e09ecd754",
+        "importReport": "output/stormwreck-characters-20261117/imports/mek.json"
+      },
+      "limitations": [
+        "El equipo pintado forma parte de la silueta. Se declaran las vistas dibujadas y la cobertura de cámara en la procedencia de locomoción.",
+        "New clothing/equipment swapping is deferred; outfit belongs to this base illustration."
+      ],
+      "review": {
+        "technical": "atlas-extraction-passed; native test pending",
+        "visual": "internally reviewed: complete isolated phases, stable identity and anatomy; live-loop and user acceptance tracked separately",
+        "userAcceptance": "pending",
+        "evidence": [
+          "output/stormwreck-characters-20261117/imports/mek.json",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/mek-idle8.png"
+        ]
+      },
+      "wingedKoboldMotion": true
+    },
+    "sw-minn": {
+      "version": 1,
+      "kind": "character",
+      "id": "sw-minn",
+      "name": "Minn",
+      "campaign": "stormwreck-isle",
+      "anatomy": "reptilian-winged-small",
+      "heightMeters": 0.87,
+      "heightBasis": "visual staging estimate consistent with PDF size category; not an asserted canonical individual height",
+      "aliases": [
+        "minn"
+      ],
+      "source": {
+        "kind": "individual-frames",
+        "files": [
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-01.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-02.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-03.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-04.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-05.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-06.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-07.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-08.png"
+        ],
+        "fps": 2.5,
+        "animation": "idle",
+        "directions": [
+          "se"
+        ],
+        "minimumDistinctFrames": 8,
+        "baseFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+        "preserveCanvas": true,
+        "referenceHeightPixels": 413,
+        "pivot": [
+          0.5,
+          0.9769585253456221
+        ],
+        "frames": [
+          "res://characters/imported/sw-minn/00-idle-01.png",
+          "res://characters/imported/sw-minn/01-idle-02.png",
+          "res://characters/imported/sw-minn/02-idle-03.png",
+          "res://characters/imported/sw-minn/03-idle-04.png",
+          "res://characters/imported/sw-minn/04-idle-05.png",
+          "res://characters/imported/sw-minn/05-idle-06.png",
+          "res://characters/imported/sw-minn/06-idle-07.png",
+          "res://characters/imported/sw-minn/07-idle-08.png"
+        ]
+      },
+      "embeddedSlots": [
+        "clothing"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "fly",
+        "combat_idle",
+        "takeoff",
+        "land",
+        "flight_turn"
+      ],
+      "frameOverrides": {},
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "visualStyle": "painted inked fantasy VTT character; clear material planes and adult proportions; coherent with existing Stormwreck heroes",
+      "orientation": "La vista base SE conserva ocho fases de reposo. Las poses y ciclos adicionales se declaran por separado.",
+      "scale": "calibrate standing body, not total wings/tail envelope",
+      "pivot": "ground support, relative visible bounds; fitted after artwork exists",
+      "dependencies": [],
+      "mechanicalReference": {
+        "pdf": "OneDrive_1_12-9-2026/Aventura Los Dragones de la Isla de las Tempestades.pdf",
+        "pdfSha256": "26a700407a3878f27428755e40fdb8d8a933a9bbd2aeaa9461e33fc6fae2fc69",
+        "pages": [
+          31
+        ]
+      },
+      "production": {
+        "stage": "generated-and-technically-extracted",
+        "expectedFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn-idle8.png",
+        "method": "built-in ImageGen; one isolated full-body asset per call",
+        "brief": "male winged red kobold, long snout painted blue, healthy leathery wings, slimmer brother of Myla; distinct horn silhouette from Mek",
+        "background": "true RGBA transparency",
+        "margin": "all anatomy inside canvas with clear gutter; no collage",
+        "referenceStyle": [
+          "campaigns/stormwreck-isle/public/art/m3/trinity/maria_base.png",
+          "prototypes/godot-pecio/assets/tokens/wizard-rest-v1.png"
+        ],
+        "designInterpretation": "Features not specified in the adventure are an art proposal, not added rules or lore",
+        "idleAtlas": {
+          "columns": 4,
+          "rows": 2,
+          "order": "left-to-right then next row",
+          "count": 8,
+          "action": "idle",
+          "direction": "se",
+          "mustKeep": [
+            "identity",
+            "anatomy",
+            "body proportions",
+            "scale",
+            "foot support",
+            "transparent gutters"
+          ]
+        },
+        "promptFile": "output/stormwreck-characters-20261117/minn-idle8.prompt.txt",
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/minn-idle8.png",
+        "originalSha256": "10aaafb3d6ed484f14fa15baaad564ef33f77e000fb6a9f66b565268358c0d84",
+        "importReport": "output/stormwreck-characters-20261117/imports/minn.json"
+      },
+      "limitations": [
+        "El equipo pintado forma parte de la silueta. Se declaran las vistas dibujadas y la cobertura de cámara en la procedencia de locomoción.",
+        "New clothing/equipment swapping is deferred; outfit belongs to this base illustration."
+      ],
+      "review": {
+        "technical": "atlas-extraction-passed; native test pending",
+        "visual": "internally reviewed: complete isolated phases, stable identity and anatomy; live-loop and user acceptance tracked separately",
+        "userAcceptance": "pending",
+        "evidence": [
+          "output/stormwreck-characters-20261117/imports/minn.json",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/minn-idle8.png"
+        ]
+      },
+      "wingedKoboldMotion": true
+    },
+    "sw-winged-kobold": {
+      "version": 1,
+      "kind": "character",
+      "id": "sw-winged-kobold",
+      "name": "Kobold alado",
+      "campaign": "stormwreck-isle",
+      "anatomy": "reptilian-winged-small",
+      "heightMeters": 0.9,
+      "heightBasis": "visual staging estimate consistent with PDF size category; not an asserted canonical individual height",
+      "aliases": [
+        "winged-kobold"
+      ],
+      "source": {
+        "kind": "individual-frames",
+        "files": [
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-01.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-02.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-03.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-04.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-05.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-06.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-07.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-08.png"
+        ],
+        "fps": 2.5,
+        "animation": "idle",
+        "directions": [
+          "se"
+        ],
+        "minimumDistinctFrames": 8,
+        "baseFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+        "preserveCanvas": true,
+        "referenceHeightPixels": 407,
+        "pivot": [
+          0.5,
+          0.9766355140186916
+        ],
+        "frames": [
+          "res://characters/imported/sw-winged-kobold/00-idle-01.png",
+          "res://characters/imported/sw-winged-kobold/01-idle-02.png",
+          "res://characters/imported/sw-winged-kobold/02-idle-03.png",
+          "res://characters/imported/sw-winged-kobold/03-idle-04.png",
+          "res://characters/imported/sw-winged-kobold/04-idle-05.png",
+          "res://characters/imported/sw-winged-kobold/05-idle-06.png",
+          "res://characters/imported/sw-winged-kobold/06-idle-07.png",
+          "res://characters/imported/sw-winged-kobold/07-idle-08.png"
+        ]
+      },
+      "embeddedSlots": [
+        "clothing"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "fly",
+        "combat_idle",
+        "takeoff",
+        "land",
+        "flight_turn",
+        "attack_dagger",
+        "drop_rock"
+      ],
+      "frameOverrides": {},
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "visualStyle": "painted inked fantasy VTT character; clear material planes and adult proportions; coherent with existing Stormwreck heroes",
+      "orientation": "La vista base SE conserva ocho fases de reposo. Las poses y ciclos adicionales se declaran por separado.",
+      "scale": "calibrate standing body, not total wings/tail envelope",
+      "pivot": "ground support, relative visible bounds; fitted after artwork exists",
+      "dependencies": [],
+      "mechanicalReference": {
+        "pdf": "OneDrive_1_12-9-2026/Aventura Los Dragones de la Isla de las Tempestades.pdf",
+        "pdfSha256": "26a700407a3878f27428755e40fdb8d8a933a9bbd2aeaa9461e33fc6fae2fc69",
+        "pages": [
+          15,
+          44
+        ]
+      },
+      "production": {
+        "stage": "generated-and-technically-extracted",
+        "expectedFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold-idle8.png",
+        "method": "built-in ImageGen; one isolated full-body asset per call",
+        "brief": "small reptilian kobold with two arms, two legs, a tail and a separate pair of leathery wings; rough cloth and a simple belt; no blue snout paint",
+        "background": "true RGBA transparency",
+        "margin": "all anatomy inside canvas with clear gutter; no collage",
+        "referenceStyle": [
+          "campaigns/stormwreck-isle/public/art/m3/trinity/maria_base.png",
+          "prototypes/godot-pecio/assets/tokens/wizard-rest-v1.png"
+        ],
+        "designInterpretation": "Features not specified in the adventure are an art proposal, not added rules or lore",
+        "idleAtlas": {
+          "columns": 4,
+          "rows": 2,
+          "order": "left-to-right then next row",
+          "count": 8,
+          "action": "idle",
+          "direction": "se",
+          "mustKeep": [
+            "identity",
+            "anatomy",
+            "body proportions",
+            "scale",
+            "foot support",
+            "transparent gutters"
+          ]
+        },
+        "promptFile": "output/stormwreck-characters-20261117/winged-kobold-alpha-fix.prompt.txt",
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/winged-kobold-idle8-32b02dfcfd.png",
+        "originalSha256": "32b02dfcfdbf03eabc595fa50a630545a3fc89d2449f0ab218c5551b95e6ff91",
+        "importReport": "output/stormwreck-characters-20261117/imports/winged-kobold.json"
+      },
+      "limitations": [
+        "El equipo pintado forma parte de la silueta. Se declaran las vistas dibujadas y la cobertura de cámara en la procedencia de locomoción.",
+        "New clothing/equipment swapping is deferred; outfit belongs to this base illustration."
+      ],
+      "review": {
+        "technical": "atlas-extraction-passed; native test pending",
+        "visual": "internally reviewed: complete isolated phases, stable identity and anatomy; live-loop and user acceptance tracked separately",
+        "userAcceptance": "pending",
+        "evidence": [
+          "output/stormwreck-characters-20261117/imports/winged-kobold.json",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/winged-kobold-idle8-32b02dfcfd.png"
+        ]
+      },
+      "wingedKoboldMotion": true
+    }
+  },
+  "variants": {},
+  "equipment": {},
+  "animations": {
+    "sw-kobold-combat-idle-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-kobold-combat-idle-se",
+      "name": "Kobold renegado · guardia SE",
+      "campaign": "stormwreck-isle",
+      "character": "sw-kobold",
+      "anatomy": "reptilian-small",
+      "action": "combat_idle",
+      "direction": "se",
+      "fps": 3,
+      "loop": true,
+      "referenceHeight": 474,
+      "pivot": [
+        0.5,
+        0.9897541
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-kobold"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/01.png",
+          "pivot": [
+            0.5,
+            0.9897541
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/02.png",
+          "pivot": [
+            0.5,
+            0.9897541
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/03.png",
+          "pivot": [
+            0.5,
+            0.9897541
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/04.png",
+          "pivot": [
+            0.5,
+            0.9897541
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/05.png",
+          "pivot": [
+            0.5,
+            0.9897541
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/06.png",
+          "pivot": [
+            0.5,
+            0.9897541
+          ]
+        }
+      ],
+      "compatibility": {
+        "equipment": false,
+        "overlay": "silhouette"
+      },
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/kobold-combat_idle.png",
+        "originalSha256": "943bec61a02939598d5e8702a052829050f23b9c896b2b11959e93312d317542",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold.png",
+        "referenceSha256": "e2300e3a1689f02e3e5b37d1b5af2a1ce543ca755cf0f194775b34987cf2b81a",
+        "method": "ImageGen reference and native crop registered without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-kobold-combat-idle-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.9897541
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-kobold-combat-idle-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.9897541
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-kobold-combat-idle-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.9897541
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-kobold-combat-idle-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.9897541
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-kobold-combat-idle-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.9897541
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-kobold-combat-idle-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.9897541
+          ]
+        }
+      ]
+    },
+    "sw-mek-combat-idle-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mek-combat-idle-se",
+      "name": "Mek · guardia SE",
+      "campaign": "stormwreck-isle",
+      "character": "sw-mek",
+      "anatomy": "reptilian-winged-small",
+      "action": "combat_idle",
+      "direction": "se",
+      "fps": 3,
+      "loop": true,
+      "referenceHeight": 467,
+      "pivot": [
+        0.5,
+        0.9895616
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-mek"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-combat_idle/01.png",
+          "pivot": [
+            0.5,
+            0.9895616
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-combat_idle/02.png",
+          "pivot": [
+            0.5,
+            0.9895616
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-combat_idle/03.png",
+          "pivot": [
+            0.5,
+            0.9895616
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-combat_idle/04.png",
+          "pivot": [
+            0.5,
+            0.9895616
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-combat_idle/05.png",
+          "pivot": [
+            0.5,
+            0.9895616
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-combat_idle/06.png",
+          "pivot": [
+            0.5,
+            0.9895616
+          ]
+        }
+      ],
+      "compatibility": {
+        "equipment": false,
+        "overlay": "silhouette"
+      },
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/mek-combat_idle.png",
+        "originalSha256": "873d48373495b4f8f5bb13fd530f3e93902867f6887b5c57c6fecd22a4a018f0",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+        "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+        "method": "ImageGen reference and native crop registered without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mek-combat-idle-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.9895616
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-combat-idle-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.9895616
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-combat-idle-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.9895616
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-combat-idle-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.9895616
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-combat-idle-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.9895616
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-combat-idle-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.9895616
+          ]
+        }
+      ]
+    },
+    "sw-mek-flight-turn-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mek-flight-turn-se",
+      "name": "Mek · viraje SE",
+      "campaign": "stormwreck-isle",
+      "character": "sw-mek",
+      "anatomy": "reptilian-winged-small",
+      "action": "flight_turn",
+      "direction": "se",
+      "fps": 9,
+      "loop": false,
+      "referenceHeight": 467,
+      "pivot": [
+        0.5,
+        0.5349887
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-mek"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-flight_turn/01.png",
+          "pivot": [
+            0.5,
+            0.5349887
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-flight_turn/02.png",
+          "pivot": [
+            0.5,
+            0.5349887
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-flight_turn/03.png",
+          "pivot": [
+            0.5,
+            0.5349887
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-flight_turn/04.png",
+          "pivot": [
+            0.5,
+            0.5349887
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-flight_turn/05.png",
+          "pivot": [
+            0.5,
+            0.5349887
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-flight_turn/06.png",
+          "pivot": [
+            0.5,
+            0.5349887
+          ]
+        }
+      ],
+      "compatibility": {
+        "equipment": false,
+        "overlay": "silhouette"
+      },
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/mek-flight_turn.png",
+        "originalSha256": "738535ee8e34e05d40df66155782cfc139908d05f9e269d45b1155ee3061e492",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+        "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+        "method": "ImageGen reference and native crop registered without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mek-flight-turn-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.5349887
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-flight-turn-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.5349887
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-flight-turn-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.5349887
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-flight-turn-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.5349887
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-flight-turn-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.5349887
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-flight-turn-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.5349887
+          ]
+        }
+      ]
+    },
+    "sw-mek-takeoff-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-mek-takeoff-se",
+      "name": "Mek · despegue SE",
+      "campaign": "stormwreck-isle",
+      "character": "sw-mek",
+      "anatomy": "reptilian-winged-small",
+      "action": "takeoff",
+      "direction": "se",
+      "fps": 10,
+      "loop": false,
+      "referenceHeight": 467,
+      "pivot": [
+        0.5,
+        0.989083
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-mek"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-takeoff/01.png",
+          "pivot": [
+            0.5,
+            0.989083
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-takeoff/02.png",
+          "pivot": [
+            0.5,
+            0.989083
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-takeoff/03.png",
+          "pivot": [
+            0.5,
+            0.989083
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-takeoff/04.png",
+          "pivot": [
+            0.5,
+            0.989083
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-takeoff/05.png",
+          "pivot": [
+            0.5,
+            0.989083
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-takeoff/06.png",
+          "pivot": [
+            0.5,
+            0.989083
+          ]
+        }
+      ],
+      "compatibility": {
+        "equipment": false,
+        "overlay": "silhouette"
+      },
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/mek-takeoff.png",
+        "originalSha256": "3dc0d16ce272ab26fec2a8e2ed647c101f190701ee0e09b5524d0672ba678afa",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+        "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+        "method": "ImageGen reference and native crop registered without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-mek-takeoff-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.989083
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-takeoff-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.989083
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-takeoff-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.989083
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-takeoff-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.989083
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-takeoff-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.989083
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-mek-takeoff-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.989083
+          ]
+        }
+      ]
+    },
+    "sw-minn-combat-idle-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-minn-combat-idle-se",
+      "name": "Minn · guardia SE",
+      "campaign": "stormwreck-isle",
+      "character": "sw-minn",
+      "anatomy": "reptilian-winged-small",
+      "action": "combat_idle",
+      "direction": "se",
+      "fps": 3,
+      "loop": true,
+      "referenceHeight": 472,
+      "pivot": [
+        0.5,
+        0.9897331
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-minn"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/01.png",
+          "pivot": [
+            0.5,
+            0.9897331
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/02.png",
+          "pivot": [
+            0.5,
+            0.9897331
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/03.png",
+          "pivot": [
+            0.5,
+            0.9897331
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/04.png",
+          "pivot": [
+            0.5,
+            0.9897331
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/05.png",
+          "pivot": [
+            0.5,
+            0.9897331
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/06.png",
+          "pivot": [
+            0.5,
+            0.9897331
+          ]
+        }
+      ],
+      "compatibility": {
+        "equipment": false,
+        "overlay": "silhouette"
+      },
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/minn-combat_idle.png",
+        "originalSha256": "993afcc5090308710b4a4875985ce80fb6a818dce99614747dec56adcec01c69",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+        "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+        "method": "ImageGen reference and native crop registered without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-minn-combat-idle-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.9897331
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-combat-idle-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.9897331
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-combat-idle-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.9897331
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-combat-idle-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.9897331
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-combat-idle-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.9897331
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-combat-idle-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.9897331
+          ]
+        }
+      ]
+    },
+    "sw-minn-flight-turn-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-minn-flight-turn-se",
+      "name": "Minn · viraje SE",
+      "campaign": "stormwreck-isle",
+      "character": "sw-minn",
+      "anatomy": "reptilian-winged-small",
+      "action": "flight_turn",
+      "direction": "se",
+      "fps": 9,
+      "loop": false,
+      "referenceHeight": 472,
+      "pivot": [
+        0.5,
+        0.5533769
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-minn"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-flight_turn/01.png",
+          "pivot": [
+            0.5,
+            0.5533769
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-flight_turn/02.png",
+          "pivot": [
+            0.5,
+            0.5533769
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-flight_turn/03.png",
+          "pivot": [
+            0.5,
+            0.5533769
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-flight_turn/04.png",
+          "pivot": [
+            0.5,
+            0.5533769
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-flight_turn/05.png",
+          "pivot": [
+            0.5,
+            0.5533769
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-flight_turn/06.png",
+          "pivot": [
+            0.5,
+            0.5533769
+          ]
+        }
+      ],
+      "compatibility": {
+        "equipment": false,
+        "overlay": "silhouette"
+      },
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/minn-flight_turn.png",
+        "originalSha256": "33384f8221cb36dee247dc9dcc829eb3af3bfac511b8fa92c6f9add01994a401",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+        "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+        "method": "ImageGen reference and native crop registered without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-minn-flight-turn-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.5533769
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-flight-turn-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.5533769
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-flight-turn-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.5533769
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-flight-turn-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.5533769
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-flight-turn-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.5533769
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-flight-turn-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.5533769
+          ]
+        }
+      ]
+    },
+    "sw-minn-takeoff-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-minn-takeoff-se",
+      "name": "Minn · despegue SE",
+      "campaign": "stormwreck-isle",
+      "character": "sw-minn",
+      "anatomy": "reptilian-winged-small",
+      "action": "takeoff",
+      "direction": "se",
+      "fps": 10,
+      "loop": false,
+      "referenceHeight": 472,
+      "pivot": [
+        0.5,
+        0.9892704
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-minn"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/01.png",
+          "pivot": [
+            0.5,
+            0.9892704
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/02.png",
+          "pivot": [
+            0.5,
+            0.9892704
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/03.png",
+          "pivot": [
+            0.5,
+            0.9892704
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/04.png",
+          "pivot": [
+            0.5,
+            0.9892704
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/05.png",
+          "pivot": [
+            0.5,
+            0.9892704
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/06.png",
+          "pivot": [
+            0.5,
+            0.9892704
+          ]
+        }
+      ],
+      "compatibility": {
+        "equipment": false,
+        "overlay": "silhouette"
+      },
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/minn-takeoff.png",
+        "originalSha256": "67637c668c947d63e169179599e336f88ff4a3bd4e27ef6615cb5079ebffe3a9",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+        "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+        "method": "ImageGen reference and native crop registered without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-minn-takeoff-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.9892704
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-takeoff-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.9892704
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-takeoff-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.9892704
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-takeoff-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.9892704
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-takeoff-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.9892704
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-minn-takeoff-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.9892704
+          ]
+        }
+      ]
+    },
+    "sw-winged-kobold-attack-dagger-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-winged-kobold-attack-dagger-se",
+      "name": "Kobold alado · daga SE",
+      "campaign": "stormwreck-isle",
+      "character": "sw-winged-kobold",
+      "anatomy": "reptilian-winged-small",
+      "action": "attack_dagger",
+      "direction": "se",
+      "fps": 10,
+      "loop": false,
+      "referenceHeight": 463,
+      "pivot": [
+        0.5,
+        0.9896907
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-winged-kobold"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/01.png",
+          "pivot": [
+            0.5,
+            0.9896907
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/02.png",
+          "pivot": [
+            0.5,
+            0.9896907
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/03.png",
+          "pivot": [
+            0.5,
+            0.9896907
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/04.png",
+          "pivot": [
+            0.5,
+            0.9896907
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/05.png",
+          "pivot": [
+            0.5,
+            0.9896907
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/06.png",
+          "pivot": [
+            0.5,
+            0.9896907
+          ]
+        }
+      ],
+      "compatibility": {
+        "equipment": false,
+        "overlay": "silhouette"
+      },
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/winged-kobold-attack_dagger.png",
+        "originalSha256": "be11487b44b532d53113dc9768c88c692a65c68c60de4b56f4adf96f4335f32c",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+        "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+        "method": "ImageGen reference and native crop registered without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-winged-kobold-attack-dagger-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.9896907
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-attack-dagger-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.9896907
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-attack-dagger-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.9896907
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-attack-dagger-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.9896907
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-attack-dagger-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.9896907
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-attack-dagger-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.9896907
+          ]
+        }
+      ]
+    },
+    "sw-winged-kobold-combat-idle-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-winged-kobold-combat-idle-se",
+      "name": "Kobold alado · guardia SE",
+      "campaign": "stormwreck-isle",
+      "character": "sw-winged-kobold",
+      "anatomy": "reptilian-winged-small",
+      "action": "combat_idle",
+      "direction": "se",
+      "fps": 3,
+      "loop": true,
+      "referenceHeight": 463,
+      "pivot": [
+        0.5,
+        0.9894292
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-winged-kobold"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-combat_idle/01.png",
+          "pivot": [
+            0.5,
+            0.9894292
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-combat_idle/02.png",
+          "pivot": [
+            0.5,
+            0.9894292
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-combat_idle/03.png",
+          "pivot": [
+            0.5,
+            0.9894292
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-combat_idle/04.png",
+          "pivot": [
+            0.5,
+            0.9894292
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-combat_idle/05.png",
+          "pivot": [
+            0.5,
+            0.9894292
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-combat_idle/06.png",
+          "pivot": [
+            0.5,
+            0.9894292
+          ]
+        }
+      ],
+      "compatibility": {
+        "equipment": false,
+        "overlay": "silhouette"
+      },
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/winged-kobold-combat_idle.png",
+        "originalSha256": "c175e6bbb2531126d4f982e8e27fc3a7f803ccf741f9fbbd29922dee5f403549",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+        "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+        "method": "ImageGen reference and native crop registered without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-winged-kobold-combat-idle-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.9894292
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-combat-idle-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.9894292
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-combat-idle-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.9894292
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-combat-idle-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.9894292
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-combat-idle-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.9894292
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-combat-idle-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.9894292
+          ]
+        }
+      ]
+    },
+    "sw-winged-kobold-drop-rock-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-winged-kobold-drop-rock-se",
+      "name": "Kobold alado · soltar roca SE",
+      "campaign": "stormwreck-isle",
+      "character": "sw-winged-kobold",
+      "anatomy": "reptilian-winged-small",
+      "action": "drop_rock",
+      "direction": "se",
+      "fps": 9,
+      "loop": false,
+      "referenceHeight": 463,
+      "pivot": [
+        0.5,
+        0.5508475
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-winged-kobold"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-drop_rock/01.png",
+          "pivot": [
+            0.5,
+            0.5508475
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-drop_rock/02.png",
+          "pivot": [
+            0.5,
+            0.5508475
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-drop_rock/03.png",
+          "pivot": [
+            0.5,
+            0.5508475
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-drop_rock/04.png",
+          "pivot": [
+            0.5,
+            0.5508475
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-drop_rock/05.png",
+          "pivot": [
+            0.5,
+            0.5508475
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-drop_rock/06.png",
+          "pivot": [
+            0.5,
+            0.5508475
+          ]
+        }
+      ],
+      "compatibility": {
+        "equipment": false,
+        "overlay": "silhouette"
+      },
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/winged-kobold-drop_rock.png",
+        "originalSha256": "77d378c3c02cc723dd0e23669bed8ed00fc62b9fe0b4001cabaf56a2b651d39c",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+        "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+        "method": "ImageGen reference and native crop registered without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-winged-kobold-drop-rock-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.5508475
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-drop-rock-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.5508475
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-drop-rock-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.5508475
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-drop-rock-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.5508475
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-drop-rock-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.5508475
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-drop-rock-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.5508475
+          ]
+        }
+      ]
+    },
+    "sw-winged-kobold-flight-turn-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-winged-kobold-flight-turn-se",
+      "name": "Kobold alado · viraje SE",
+      "campaign": "stormwreck-isle",
+      "character": "sw-winged-kobold",
+      "anatomy": "reptilian-winged-small",
+      "action": "flight_turn",
+      "direction": "se",
+      "fps": 9,
+      "loop": false,
+      "referenceHeight": 463,
+      "pivot": [
+        0.5,
+        0.5560345
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-winged-kobold"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-flight_turn/01.png",
+          "pivot": [
+            0.5,
+            0.5560345
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-flight_turn/02.png",
+          "pivot": [
+            0.5,
+            0.5560345
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-flight_turn/03.png",
+          "pivot": [
+            0.5,
+            0.5560345
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-flight_turn/04.png",
+          "pivot": [
+            0.5,
+            0.5560345
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-flight_turn/05.png",
+          "pivot": [
+            0.5,
+            0.5560345
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-flight_turn/06.png",
+          "pivot": [
+            0.5,
+            0.5560345
+          ]
+        }
+      ],
+      "compatibility": {
+        "equipment": false,
+        "overlay": "silhouette"
+      },
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/winged-kobold-flight_turn.png",
+        "originalSha256": "5a310b166ca0be5983ebf1d839e609ba801dc0e3b73d8fbcbedcbc008c6590a8",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+        "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+        "method": "ImageGen reference and native crop registered without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-winged-kobold-flight-turn-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.5560345
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-flight-turn-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.5560345
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-flight-turn-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.5560345
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-flight-turn-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.5560345
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-flight-turn-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.5560345
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-flight-turn-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.5560345
+          ]
+        }
+      ]
+    },
+    "sw-winged-kobold-takeoff-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-winged-kobold-takeoff-se",
+      "name": "Kobold alado · despegue SE",
+      "campaign": "stormwreck-isle",
+      "character": "sw-winged-kobold",
+      "anatomy": "reptilian-winged-small",
+      "action": "takeoff",
+      "direction": "se",
+      "fps": 10,
+      "loop": false,
+      "referenceHeight": 463,
+      "pivot": [
+        0.5,
+        0.9887133
+      ],
+      "minimumDistinctFrames": 6,
+      "dependencies": [
+        "sw-winged-kobold"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-takeoff/01.png",
+          "pivot": [
+            0.5,
+            0.9887133
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-takeoff/02.png",
+          "pivot": [
+            0.5,
+            0.9887133
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-takeoff/03.png",
+          "pivot": [
+            0.5,
+            0.9887133
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-takeoff/04.png",
+          "pivot": [
+            0.5,
+            0.9887133
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-takeoff/05.png",
+          "pivot": [
+            0.5,
+            0.9887133
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-takeoff/06.png",
+          "pivot": [
+            0.5,
+            0.9887133
+          ]
+        }
+      ],
+      "compatibility": {
+        "equipment": false,
+        "overlay": "silhouette"
+      },
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/winged-kobold-takeoff.png",
+        "originalSha256": "2dab16a25ff002226c95ac094763361bc39751e09ebaaaf8752e19ff77a03ba6",
+        "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+        "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+        "method": "ImageGen reference and native crop registered without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-winged-kobold-takeoff-se/00-01.png",
+          "pivot": [
+            0.5,
+            0.9887133
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-takeoff-se/01-02.png",
+          "pivot": [
+            0.5,
+            0.9887133
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-takeoff-se/02-03.png",
+          "pivot": [
+            0.5,
+            0.9887133
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-takeoff-se/03-04.png",
+          "pivot": [
+            0.5,
+            0.9887133
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-takeoff-se/04-05.png",
+          "pivot": [
+            0.5,
+            0.9887133
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-winged-kobold-takeoff-se/05-06.png",
+          "pivot": [
+            0.5,
+            0.9887133
+          ]
+        }
+      ]
+    }
+  },
+  "overlays": {},
+  "bindings": {},
+  "anatomies": {
+    "cephalopod": {
+      "version": 1,
+      "id": "cephalopod",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.23
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "mantle": [
+          0.5,
+          0.28
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "arm_1": [
+          0.12,
+          0.64
+        ],
+        "arm_2": [
+          0.2,
+          0.82
+        ],
+        "arm_3": [
+          0.35,
+          0.94
+        ],
+        "arm_4": [
+          0.48,
+          0.98
+        ],
+        "arm_5": [
+          0.62,
+          0.94
+        ],
+        "arm_6": [
+          0.77,
+          0.82
+        ],
+        "arm_7": [
+          0.88,
+          0.64
+        ],
+        "arm_8": [
+          0.82,
+          0.44
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "mantle",
+        "root",
+        "arm_1",
+        "arm_2",
+        "arm_3",
+        "arm_4",
+        "arm_5",
+        "arm_6",
+        "arm_7",
+        "arm_8"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "dragon-quadruped": {
+      "version": 1,
+      "id": "dragon-quadruped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.35,
+          0.35
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ],
+        "jaw": [
+          0.22,
+          0.35
+        ],
+        "wing_left": [
+          0.22,
+          0.2
+        ],
+        "wing_right": [
+          0.78,
+          0.2
+        ],
+        "tail_root": [
+          0.72,
+          0.55
+        ],
+        "tail_tip": [
+          0.96,
+          0.84
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "fungal-biped": {
+      "version": 1,
+      "id": "fungal-biped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "crown": [
+          0.5,
+          0.15
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "humanoid-dwarf": {
+      "id": "humanoid-dwarf",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-small": {
+      "id": "humanoid-small",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-tall": {
+      "id": "humanoid-tall",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "limbless-winged": {
+      "version": 1,
+      "id": "limbless-winged",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "wing_left": [
+          0.13,
+          0.29
+        ],
+        "wing_right": [
+          0.86,
+          0.29
+        ],
+        "tail_root": [
+          0.63,
+          0.66
+        ],
+        "tail_tip": [
+          0.83,
+          0.88
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "plant": {
+      "id": "plant",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "crown": [
+          0.5,
+          0.18
+        ],
+        "stem": [
+          0.5,
+          0.5
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "branch_left": [
+          0.2,
+          0.45
+        ],
+        "branch_right": [
+          0.8,
+          0.45
+        ]
+      },
+      "requiredAnchors": [
+        "crown",
+        "stem",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "quadruped": {
+      "id": "quadruped",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.7,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [
+        "back",
+        "waist"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "reptilian-small": {
+      "version": 1,
+      "id": "reptilian-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "reptilian-winged-small": {
+      "version": 1,
+      "id": "reptilian-winged-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ],
+        "wing_left": [
+          0.16,
+          0.35
+        ],
+        "wing_right": [
+          0.84,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "serpentine": {
+      "version": 1,
+      "id": "serpentine",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.18
+        ],
+        "neck": [
+          0.45,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.56
+        ],
+        "tail_root": [
+          0.61,
+          0.7
+        ],
+        "tail_tip": [
+          0.86,
+          0.9
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "neck",
+        "torso",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged-insect": {
+      "version": 1,
+      "id": "winged-insect",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.26
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "proboscis": [
+          0.5,
+          0.76
+        ],
+        "wing_left": [
+          0.15,
+          0.34
+        ],
+        "wing_right": [
+          0.85,
+          0.34
+        ],
+        "leg_1": [
+          0.28,
+          0.6
+        ],
+        "leg_2": [
+          0.3,
+          0.73
+        ],
+        "leg_3": [
+          0.36,
+          0.87
+        ],
+        "leg_4": [
+          0.72,
+          0.6
+        ],
+        "leg_5": [
+          0.7,
+          0.73
+        ],
+        "leg_6": [
+          0.64,
+          0.87
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "proboscis",
+        "wing_left",
+        "wing_right",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4",
+        "leg_5",
+        "leg_6",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged": {
+      "id": "winged",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "wing_left": [
+          0.15,
+          0.35
+        ],
+        "wing_right": [
+          0.85,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    }
+  },
+  "provenance": [
+    {
+      "id": "sw-kobold-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold-combat-idle-se/00-01.png",
+      "sha256": "94f028a6e6f35c6592ddd555a954b3ea9caddd76ad15aa929e1d64e07bb91e1c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-kobold-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold-combat-idle-se/01-02.png",
+      "sha256": "aede0696f53d1019e4f59c4987b44022c2f33de2a115c7db8b1b307b2d1e57dc",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-kobold-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold-combat-idle-se/02-03.png",
+      "sha256": "920a30eb54d9c1a176877db5b3854cc892460840cf38f67601b1fba20230d258",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-kobold-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold-combat-idle-se/03-04.png",
+      "sha256": "e789466cb673ea9e76d784d5abca10fe3e80f9f7f3eb8989f96ee9b8a6605f80",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-kobold-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold-combat-idle-se/04-05.png",
+      "sha256": "a0e894d7fa6d736c861d5a5df47f5ef0cb71e902adfbe654489512208d3136bb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-kobold-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/kobold-combat_idle/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold-combat-idle-se/05-06.png",
+      "sha256": "0b9b8e489cbc9c3096c166b5d2bfa6b71b107acd27c3c07183b8364d57b7208a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-kobold-combat-idle-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-kobold-combat-idle-se.json",
+      "sha256": "2f804bebbb871903e95fc329d9e22447791326020ce2ce9a097bff737884d574"
+    },
+    {
+      "id": "sw-mek-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-combat_idle/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-combat-idle-se/00-01.png",
+      "sha256": "15f90ade864bb780115b99f06c7b6ac4fc17c901b30f080caaec37bbe61fbb41",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-combat_idle/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-combat-idle-se/01-02.png",
+      "sha256": "0cc8ba9974173acb7951f538ed5961c75da7c664ca7c01cdb02dd5b5aa62b948",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-combat_idle/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-combat-idle-se/02-03.png",
+      "sha256": "39fcf4e41a2f9cae425de2b280f91cc4e1c602c80b5200eaf1cb85bafba1e3f0",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-combat_idle/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-combat-idle-se/03-04.png",
+      "sha256": "97ad872517adfb487721f2c6c36b075e97f815a1a7b5c0cce7f4647b960143dd",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-combat_idle/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-combat-idle-se/04-05.png",
+      "sha256": "e7bc6a5305c7a0b22fe184ccb6c0aedb767ede058286b6aafeb6475f9d82c8a3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-combat_idle/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-combat-idle-se/05-06.png",
+      "sha256": "6139ebecb318c241b24db2fcc745863869dd52b0543c4ec741ceded5a7a04418",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-combat-idle-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mek-combat-idle-se.json",
+      "sha256": "556c5f4cb325ed32cc236ff5257bc1e99f355df7ce8757795b8659e1b7435442"
+    },
+    {
+      "id": "sw-mek-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-flight_turn/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-flight-turn-se/00-01.png",
+      "sha256": "f1d0691086f7db41376274b22696d64e2221946c0a6e01fc0296a4a0456f575a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-flight_turn/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-flight-turn-se/01-02.png",
+      "sha256": "a03a45f96de3f942fda4527a7039f7ec4e04515912b4a9ab884263eb330f1649",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-flight_turn/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-flight-turn-se/02-03.png",
+      "sha256": "d343c8941ed0dd0d42c1d34980271fc60358d4dd1a01a6974a5664436411cc15",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-flight_turn/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-flight-turn-se/03-04.png",
+      "sha256": "51edbc786f85de6c16a8fdff33bffc83a6f64ac453edc02c7f957f447e9238d1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-flight_turn/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-flight-turn-se/04-05.png",
+      "sha256": "1ede634990c0ddd711befb4b2ca8955b2981ed53a123cf9383638a3e85998bbd",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-flight_turn/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-flight-turn-se/05-06.png",
+      "sha256": "71cb1e5f89fa28335baa0c8dd3701addb1f2f6e2032215ccdde3ef822997bdd7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-flight-turn-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mek-flight-turn-se.json",
+      "sha256": "1697915abd7d57079c467f169818fd60b6ec3a5c1c4f522a5c663ca4dc006684"
+    },
+    {
+      "id": "sw-mek-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-takeoff/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-takeoff-se/00-01.png",
+      "sha256": "d54468f1bc7326dd7af8655e93dfb3334e2a42e1e26b5da176a3ec268d0fd8ab",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-takeoff/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-takeoff-se/01-02.png",
+      "sha256": "4951b04a0e76cff104fd239e608293de46171009b54895745f4455920c347542",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-takeoff/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-takeoff-se/02-03.png",
+      "sha256": "526d5993c237ed79edd5eee54a7ba01d8705417900f43c93df88264d3040c923",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-takeoff/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-takeoff-se/03-04.png",
+      "sha256": "c28b1ddbf9bca466c7fad361624defcd98a2a30badf1c517fd39204e3eb75c51",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-takeoff/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-takeoff-se/04-05.png",
+      "sha256": "6ba54edddcbe9b25650558fc3b520352fbe57ce0ca601ed1cb8671be250f5bbf",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/mek-takeoff/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek-takeoff-se/05-06.png",
+      "sha256": "ebface5377cad1d14e597a726b9cb0d54b0135dff62fc16ef3883d69ba582c43",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-mek-takeoff-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-mek-takeoff-se.json",
+      "sha256": "d580d56ceeb296fa95878c3809f8382530c3fe3d8c104e4c7856c1f9bacb8917"
+    },
+    {
+      "id": "sw-minn-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-combat-idle-se/00-01.png",
+      "sha256": "15f6abf6fefd5311dfef99a85903eb77a2da3f2dae106c0dfc6699b76797ee04",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-combat-idle-se/01-02.png",
+      "sha256": "2df87753daa166c0f0149e94930bf77772e30e04216119837f864eb2fed4e28a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-combat-idle-se/02-03.png",
+      "sha256": "98747060548b9cf883288376e4602a52cea19bc9cdceff603cf6482892ee623b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-combat-idle-se/03-04.png",
+      "sha256": "9f8d1eed84c27232d00a7bd65bc3c231b4877d4a975afb6cb5504fe134f1347c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-combat-idle-se/04-05.png",
+      "sha256": "a5c93749d8ebd086ff4d5f23562af49530f53268ff40accefc27ba365ad0aac4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-combat_idle/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-combat-idle-se/05-06.png",
+      "sha256": "7369c2e9001e2c79b53f50b55cd4c5533fe7e443652f7d3d787e21b8864389c6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-combat-idle-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-minn-combat-idle-se.json",
+      "sha256": "747feb9eae340f194537a38e1a0cabaa37147b7970ddcbf06cc6cdf54070fd95"
+    },
+    {
+      "id": "sw-minn-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-flight_turn/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-flight-turn-se/00-01.png",
+      "sha256": "5618f3c9b9ae4d4c741264ac45be7a7bb299d956fe5fb78e8a21a93682dad040",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-flight_turn/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-flight-turn-se/01-02.png",
+      "sha256": "84cdc0fc13ac63b946ac559f9294e79a363aa41b4d4050cadaa37b03640b49ab",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-flight_turn/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-flight-turn-se/02-03.png",
+      "sha256": "2846206edaf0e31d3f8f8c26e69a27e719ea3bf4c5f76e301464de81d7d60aee",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-flight_turn/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-flight-turn-se/03-04.png",
+      "sha256": "87a98608e7976b9b4e2b876e26d237f8ed53207def779ef2aeb2695b390e5145",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-flight_turn/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-flight-turn-se/04-05.png",
+      "sha256": "a0e029ad3c09bac66ddc46476307874a65c1a48b6c2562d095f2842975668819",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-flight_turn/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-flight-turn-se/05-06.png",
+      "sha256": "5fe67b98490e722e76c79ac2bf4f64958dd5a0cbab8909f0b622599f6690dbcc",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-flight-turn-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-minn-flight-turn-se.json",
+      "sha256": "9570c4158b80ffeef9b70400c4e8ce816f5c3d0bf60ceae61e1e356b13e3dd1e"
+    },
+    {
+      "id": "sw-minn-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-takeoff-se/00-01.png",
+      "sha256": "7a8605576d182cfaf58b9a55facc893eb92fec3b84b6d511cc6b050c50be29ba",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-takeoff-se/01-02.png",
+      "sha256": "38e66d983dc04052716335ea6305d88a88a74a137e6fac433502aef6d1234afa",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-takeoff-se/02-03.png",
+      "sha256": "b88da300d89a617433ca5a74ac36fac3f0bee53ee048c3c6b0e4486af4142fa8",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-takeoff-se/03-04.png",
+      "sha256": "a46e9310b691c0f0581d183846037560bc38edab8e8f91e1d65cdc35eff087ee",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-takeoff-se/04-05.png",
+      "sha256": "64652abfd43d2e4c910c1eff5d03e7965634af28675a9af6ab7d3d7a923d0835",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/minn-takeoff/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn-takeoff-se/05-06.png",
+      "sha256": "abd7f94ec7fa2b58b11db522767dcec975faa2c80d4520c6db76445d93054cf4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-minn-takeoff-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-minn-takeoff-se.json",
+      "sha256": "31b1b559964cc573aef96758b27e75003dd4028a5e5d87c66433296d70c11b3a"
+    },
+    {
+      "id": "sw-winged-kobold-attack-dagger-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-attack-dagger-se/00-01.png",
+      "sha256": "08e87bf5e1b4a51e35b64ac4151ca9b79457dc594e8bc5d2f91cb905efbf1c7e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-attack-dagger-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-attack-dagger-se/01-02.png",
+      "sha256": "3e98a3b2ba7c719f6158bf0d810edcf98e161fcd6c8cca25296b957e33a9cd7a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-attack-dagger-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-attack-dagger-se/02-03.png",
+      "sha256": "6033ac3c2e0fc77f60153bf0b410edcb76421d98d7da72e565390e0cae8acf96",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-attack-dagger-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-attack-dagger-se/03-04.png",
+      "sha256": "642fab1de24d276c7d9c971ac865158eda655c9e1f236c58d095b73bafcd14d6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-attack-dagger-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-attack-dagger-se/04-05.png",
+      "sha256": "e0fc533029e9609475e49cbeb64be12fa3015bf83c0228a5bf3c27f723aae8ff",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-attack-dagger-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-attack-dagger-se/05-06.png",
+      "sha256": "8b36f03042187175dda5777638f6586fa7e823c5c737aeb192c026ec21f12cb5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-attack-dagger-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-winged-kobold-attack-dagger-se.json",
+      "sha256": "fdc757117761568435c25e519a4b2d01c365eb622c5f2b76b08522045eb609b6"
+    },
+    {
+      "id": "sw-winged-kobold-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-combat_idle/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-combat-idle-se/00-01.png",
+      "sha256": "329f070cdfbfbc16c7f9c0fd77f0fadf576234c5652541a3c47d49566a0c2a9a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-combat_idle/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-combat-idle-se/01-02.png",
+      "sha256": "3b1d527efd8eeecc0017a1305645be627e31f4504e2a8e4e811433ce66c8a314",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-combat_idle/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-combat-idle-se/02-03.png",
+      "sha256": "2c89cee563f4c56d494e398bf88720af415da3076a27b62eebf50f2c4608acc5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-combat_idle/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-combat-idle-se/03-04.png",
+      "sha256": "336cd4ca5f18826d9d386805234ec2dc57b5ab62f877a2fbbc0109919de17ce8",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-combat_idle/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-combat-idle-se/04-05.png",
+      "sha256": "5722cef33e52d7adff3062d2f8c571e7412626116b3544b487c7a02f59927451",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-combat-idle-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-combat_idle/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-combat-idle-se/05-06.png",
+      "sha256": "6053479039242ca1b0f2ecc19797a1e662652cbceae572f0318e297ac9b74c39",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-combat-idle-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-winged-kobold-combat-idle-se.json",
+      "sha256": "b47de80bf4e73536fb51e7bc64dc010fe4246fa88aee488b2edda1b6784bd339"
+    },
+    {
+      "id": "sw-winged-kobold-drop-rock-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-drop_rock/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-drop-rock-se/00-01.png",
+      "sha256": "13e0cbe657e9aceec20d7f2b8b425ef59ea479b180fd9cf5b09c95cc724694c8",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-drop-rock-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-drop_rock/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-drop-rock-se/01-02.png",
+      "sha256": "d4163a0162ccc9bc66b16b75d2ce4af206c0d3c517ed2d628d8e6de236bc7ad4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-drop-rock-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-drop_rock/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-drop-rock-se/02-03.png",
+      "sha256": "d79df92932f30fba945e8523fc80ce9d57ac4a44afad6de4a1e829e3e1fe13b5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-drop-rock-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-drop_rock/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-drop-rock-se/03-04.png",
+      "sha256": "1fd572f835e212abdd64b607804540469196625383c0b5aed51181be9fbc547f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-drop-rock-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-drop_rock/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-drop-rock-se/04-05.png",
+      "sha256": "ee531ef6f373f1b6b20bb30f26bd84d0155647d1ec302390629c337e92583ff4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-drop-rock-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-drop_rock/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-drop-rock-se/05-06.png",
+      "sha256": "3d747fdcc6097455b514e440290106c14194df2574116467f5fa747284c5da70",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-drop-rock-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-winged-kobold-drop-rock-se.json",
+      "sha256": "bef65a2b9148a334a4f3302c0110230b560db4d0f0c2ca1021105272908d411a"
+    },
+    {
+      "id": "sw-winged-kobold-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-flight_turn/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-flight-turn-se/00-01.png",
+      "sha256": "9b4c8fb824e3541db61c54dab15454fce02c72cdc88bb3007d87631ae7f6ef19",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-flight_turn/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-flight-turn-se/01-02.png",
+      "sha256": "5e4abd6ffae241aeae3ecd69034ab4219b51042b9556661a685064e5035e8318",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-flight_turn/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-flight-turn-se/02-03.png",
+      "sha256": "edc13991ce5221e340dc77389e08ea1584bfca2517a77f249e482e42d313c0c2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-flight_turn/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-flight-turn-se/03-04.png",
+      "sha256": "c19ac43c3479973831f59c51b248647566d8586ba60132cee33c0312d17566fb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-flight_turn/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-flight-turn-se/04-05.png",
+      "sha256": "cdba2062e9488f64b5b9ccf2bd60a63ffa4bb1e86a45713f6f25e99489118960",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-flight-turn-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-flight_turn/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-flight-turn-se/05-06.png",
+      "sha256": "9b028c5cb286a69ef400f1c62fd15e27f055784e7abea7d4789e795d26801b57",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-flight-turn-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-winged-kobold-flight-turn-se.json",
+      "sha256": "300f1239d89e5c6b4cc907d4662b57fe354b754a2f0d6dffda85ee234dc3cc10"
+    },
+    {
+      "id": "sw-winged-kobold-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-takeoff/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-takeoff-se/00-01.png",
+      "sha256": "bd3e5c202aabf63ee2b50ceaf25ea8c836c870794343279e58bd9af4edcc2073",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-takeoff/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-takeoff-se/01-02.png",
+      "sha256": "0cf5859a95822cb6e442342829d784ec52b810dc6ffbdfd821528775e3fd5351",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-takeoff/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-takeoff-se/02-03.png",
+      "sha256": "57f7fdb3eab1f5c796e09d3eb9b753ceaf074f53ff1073424f609edc170ba0ac",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-takeoff/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-takeoff-se/03-04.png",
+      "sha256": "7a105d0d6f75720d5e7f8cf392d3eb1e9bd8c781d46953a1de9ad9b6fb059e0c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-takeoff/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-takeoff-se/04-05.png",
+      "sha256": "2567a277076fdfeaf84014f9be2b78d742bb2703458f74c336b51c07123d7c27",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-takeoff-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-takeoff/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold-takeoff-se/05-06.png",
+      "sha256": "ad8aba470bf02f54e337dacdebf0b0dd0326413a562064f72d9bb35804aacdd9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-winged-kobold-takeoff-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-winged-kobold-takeoff-se.json",
+      "sha256": "adfe43f52d57908a0ab776bd1fa08333ea092916f3544e713d5a9fa60319414b"
+    },
+    {
+      "id": "sw-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold/00-idle-01.png",
+      "sha256": "e2300e3a1689f02e3e5b37d1b5af2a1ce543ca755cf0f194775b34987cf2b81a",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold/01-idle-02.png",
+      "sha256": "59a12dcee8c88e08b9bd8d12ab9d08739c72c4589feeaef39d40fe5eb9a523ae",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold/02-idle-03.png",
+      "sha256": "719ce3d34befe9bdbf781dd4023f78d8173c33bd02fb2bca12e33010fc458c33",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold/03-idle-04.png",
+      "sha256": "9bf73019ccf445b7531dc23ce43da51be62feac7fdafcd985502564aadec0438",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold/04-idle-05.png",
+      "sha256": "7f5f15e09a661a3f941d3dd7501ea6651659e67bc8256428b11978b1d806f783",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold/05-idle-06.png",
+      "sha256": "1b4416e10f166880db065a3f19c6c708a023c9bc4759157729b8c419dbfd17f1",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold/06-idle-07.png",
+      "sha256": "74cb9b5cf44354349a76ac0dad477e5ff08e972a912909e9450651ebc6e625e4",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/kobold/idle-08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-kobold/07-idle-08.png",
+      "sha256": "329ac1937ef9363c426dfad3ce4aad31b2e63e8c4f802c0647aee488bc276e08",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-kobold",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/sw-kobold.json",
+      "sha256": "0ef91802f3ac08347c232afb048d7ba626996035ad8b9ef14892e6f6e33da8ef"
+    },
+    {
+      "id": "sw-mek",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek/00-idle-01.png",
+      "sha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-mek",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek/01-idle-02.png",
+      "sha256": "93be1ec018c02f54216c663645c802e918e29b61d8a298682317218c1d256a1b",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-mek",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek/02-idle-03.png",
+      "sha256": "174f5484a0226074c004730b67774228d395a660bfdfce5eebedc910f91b9dee",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-mek",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek/03-idle-04.png",
+      "sha256": "b1ea598aba4bc8276bd591f053e76323c33d73d6dd3e8738499235c88af87c51",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-mek",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek/04-idle-05.png",
+      "sha256": "3ccb678fb2d4a5665d8c1cabc3d83b2055912d9110ee42533795af5338a2c665",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-mek",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek/05-idle-06.png",
+      "sha256": "f6861a0f497ef8e70210a31cd39247f2c71160ea84a2f56ab5c213854118a304",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-mek",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek/06-idle-07.png",
+      "sha256": "ec8f6af6721d33376ba44c6feaa73b5b71d5e00836e5405d6e2e1c2720eff4f7",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-mek",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek/idle-08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-mek/07-idle-08.png",
+      "sha256": "c5e23e4fa8a7280205fb05b98de618c9b3d65166067bd488539fbe3042471ce0",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-mek",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/sw-mek.json",
+      "sha256": "233f0157a54524314d5d6b0379f877f6b20e5b43302c45dc979355b273cc53b1"
+    },
+    {
+      "id": "sw-minn",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn/00-idle-01.png",
+      "sha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-minn",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn/01-idle-02.png",
+      "sha256": "dc8ca9a6276eef303869786a4185b960c4e607132bcda8ee21ab4a0a38563149",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-minn",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn/02-idle-03.png",
+      "sha256": "e44a888443108851148ed29a5b840bd65c83849012014da622228a71cbc8e81a",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-minn",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn/03-idle-04.png",
+      "sha256": "32b72b0a2a7ea6b048725b6bb1b73446cc0265bac40aa7da2c786ed47fdd1390",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-minn",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn/04-idle-05.png",
+      "sha256": "440e38be6360fbc3e5b81ba4191079ba771cf85e4b6b7700bc1a8fba16301803",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-minn",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn/05-idle-06.png",
+      "sha256": "ba562e574a77b4f28825b1ddd4d34aff955988c9786d105ff3cc99cff3de20d6",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-minn",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn/06-idle-07.png",
+      "sha256": "f72c7d6c09c677426d49c34b3d5a6900fe0bf7d4a7c99e5f1b8244a23988229c",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-minn",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn/idle-08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-minn/07-idle-08.png",
+      "sha256": "014c64344a82db6ca22c40d794b70ffd03c87e8ff47fcda0fac5384ed56743b5",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-minn",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/sw-minn.json",
+      "sha256": "782e1a29bdf626fd710781d8e2cdd5016ab4229cd6fd4c1ec9c77df8eebf01be"
+    },
+    {
+      "id": "sw-winged-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold/00-idle-01.png",
+      "sha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-winged-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold/01-idle-02.png",
+      "sha256": "b279cc4de537cc31b3609215337b4a300c7b692347b97080eb39275e16aa014e",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-winged-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold/02-idle-03.png",
+      "sha256": "349bb14719098d6f27d5b19d548b4dadfdd12b6122d3227a5cdc4ae1e6ec8b89",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-winged-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold/03-idle-04.png",
+      "sha256": "d05a1bff7bf21f882ce68591d2eba5a4403a2efacfb99c9321d02718f37ee60b",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-winged-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold/04-idle-05.png",
+      "sha256": "e736cc6a86010400b3ad9801a02815c2da37c74b2c15a895c32684506bc82ac9",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-winged-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold/05-idle-06.png",
+      "sha256": "91a6c6c8e99d1552acf4dc22b5257bb8a30fb2d131715f1b75553f50b24d366d",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-winged-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold/06-idle-07.png",
+      "sha256": "e681f15b61c1d81d1080f455ce0b0321a5bb350955494262dcf5abdefc2bf77c",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-winged-kobold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold/idle-08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-winged-kobold/07-idle-08.png",
+      "sha256": "9a44de808506d9f05b9a894160eb49cb67229c94becc016206b8cba9ff6c5df8",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-winged-kobold",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/sw-winged-kobold.json",
+      "sha256": "cd8319b31c7dfa727e17441df516e90cc1548fe6addc0650dcc2b39c0f9d5a45"
+    }
+  ],
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "reviewed",
+    "evidence": [
+      "output/stormwreck-sprites-20261212/index.html",
+      "output/stormwreck-sprites-20261212/kobold-motion-captures.json",
+      "output/stormwreck-sprites-20261212/kobold-emboscada.log"
+    ],
+    "revision": "4ec5520b00f5d213405ab9d41bbc74a7292aecd9c6b950d587c5f9385d6ead7b",
+    "nativeReport": "output/stormwreck-sprites-20261212/kobold-motion-native.json",
+    "technical": "passed",
+    "scope": "kobold-combat-motion"
+  },
+  "scope": {
+    "name": "kobold-combat-motion",
+    "ids": [
+      "sw-mek",
+      "sw-minn",
+      "sw-winged-kobold",
+      "sw-kobold",
+      "sw-mek-combat-idle-se",
+      "sw-mek-takeoff-se",
+      "sw-mek-flight-turn-se",
+      "sw-minn-combat-idle-se",
+      "sw-minn-takeoff-se",
+      "sw-minn-flight-turn-se",
+      "sw-winged-kobold-combat-idle-se",
+      "sw-winged-kobold-takeoff-se",
+      "sw-winged-kobold-flight-turn-se",
+      "sw-winged-kobold-attack-dagger-se",
+      "sw-winged-kobold-drop-rock-se",
+      "sw-kobold-combat-idle-se"
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-harpy-song-sw",
+  "character": "harpy",
+  "campaign": "stormwreck-isle",
+  "anatomy": "winged",
+  "action": "song",
+  "direction": "sw",
+  "fps": 10,
+  "loop": true,
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "Current frame alpha; physical attachments remain unverified."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-sw/ef3f905d16cb/01.webp",
+      "pivot": [
+        0.467966573816156,
+        0.9874371859296482
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-sw/ef3f905d16cb/02.webp",
+      "pivot": [
+        0.46685082872928174,
+        0.9873737373737373
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-sw/ef3f905d16cb/03.webp",
+      "pivot": [
+        0.472,
+        0.9872448979591837
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-sw/ef3f905d16cb/04.webp",
+      "pivot": [
+        0.4804177545691906,
+        0.9872773536895675
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-sw/ef3f905d16cb/05.webp",
+      "pivot": [
+        0.4875,
+        0.9848101265822785
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-sw/ef3f905d16cb/06.webp",
+      "pivot": [
+        0.4742547425474255,
+        0.9848484848484849
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-sw/ef3f905d16cb/07.webp",
+      "pivot": [
+        0.4649859943977591,
+        0.9873417721518988
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-sw/ef3f905d16cb/08.webp",
+      "pivot": [
+        0.46368715083798884,
+        0.9847328244274809
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and directional sources, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/harpy/harpia_base.png",
+    "prompt": "LEFT-facing view required. Match the first reference EXACTLY. Nose must lie at screen LEFT of ear in all eight frames. Do NOT reverse the first reference. Hold the club in the same visible hand at screen right of the hips, exactly as in reference 1. Camera sees chest and front of both thighs. Talons both planted. Four columns by two rows of eight full-body poses of only this copper-winged harpy, same scale, no movement except breath, a visibly opening mouth, slight lift of chin, gentle feather shift. Sing clearly in poses 3 through 6. 20 transparent pixels around every sprite. True RGBA transparency, no effects, no text, no ground or shadow. Illustrated detailed action game finish.",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-land-sw-314a2a954f1b.png",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-song-w-b3da76628ce0.png"
+    ],
+    "minimumVisibleStandingPixels": 210,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-song-sw-ef3f905d16cb.png",
+    "originalSha256": "ef3f905d16cba51c01791966345fc3768f6aee631791fd9b9d0aacd292da4d63",
+    "importReport": "output/stormwreck-motion-detail/sw-harpy-song-sw-ef3f905d16cb.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Eight distinct frames, margins and transparent alpha validated",
+    "visual": "Directional contact sheet reviewed",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 384,
+  "pivot": [
+    0.5,
+    0.9343544857768052
+  ]
+}

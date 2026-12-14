@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-mek-land-se",
+  "name": "Mek · aterrizaje SE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-mek",
+  "anatomy": "reptilian-winged-small",
+  "action": "land",
+  "direction": "se",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 467,
+  "pivot": [
+    0.5,
+    0.9904031
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-mek"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-land/01.png",
+      "pivot": [
+        0.5,
+        0.9904031
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-land/02.png",
+      "pivot": [
+        0.5,
+        0.9904031
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-land/03.png",
+      "pivot": [
+        0.5,
+        0.9904031
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-land/04.png",
+      "pivot": [
+        0.5,
+        0.9904031
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-land/05.png",
+      "pivot": [
+        0.5,
+        0.9904031
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-land/06.png",
+      "pivot": [
+        0.5,
+        0.9904031
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-land.png",
+    "originalSha256": "8f34e49aff360ef78a5e77f042ac2b87eed14132d3c7cfb6edbea2091917aa81",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+    "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+    "method": "ImageGen reference and native crop registered without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/provenance.json"
+  }
+}

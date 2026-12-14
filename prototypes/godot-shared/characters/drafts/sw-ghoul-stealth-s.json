@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-stealth-s",
+  "character": "sw-ghoul",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "stealth",
+  "direction": "s",
+  "fps": 7,
+  "loop": true,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "Current frame alpha; existing embedded wraps retained."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-stealth-s/33a80bd8e6e5/01.webp",
+      "pivot": [
+        0.49264705882352944,
+        0.9874686716791979
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-stealth-s/33a80bd8e6e5/02.webp",
+      "pivot": [
+        0.49264705882352944,
+        0.9874686716791979
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-stealth-s/33a80bd8e6e5/03.webp",
+      "pivot": [
+        0.4944649446494465,
+        0.9874686716791979
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-stealth-s/33a80bd8e6e5/04.webp",
+      "pivot": [
+        0.49640287769784175,
+        0.9875
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-stealth-s/33a80bd8e6e5/05.webp",
+      "pivot": [
+        0.4982078853046595,
+        0.9852216748768473
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-stealth-s/33a80bd8e6e5/06.webp",
+      "pivot": [
+        0.49645390070921985,
+        0.9852579852579852
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-stealth-s/33a80bd8e6e5/07.webp",
+      "pivot": [
+        0.4891304347826087,
+        0.9844961240310077
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-stealth-s/33a80bd8e6e5/08.webp",
+      "pivot": [
+        0.48905109489051096,
+        0.985
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and directional sources, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+    "prompt": "Generate one movement cycle for this exact existing game character. Reference 1 is the required camera angle in all eight frames, not the action. Reference 2 locks body, colors and clothing.  ANGLE: Straight toward the viewer, front of chest symmetrical and both eyes visible. Face center aligned, not a three-quarter view. Keep the blue-gray skin, bald head, pointed ears, curling tongue, ragged tan hip cloth and forearm wraps. Left shin is wrapped; maintain this anatomical asymmetry. ACTION: Cautious low stalk with bent knees and slow deliberate alternating foot support, one complete gait cycle. Shoulders low, claws ready and close to the body, chin intent. First 4 phases left support, second 4 right support. One full creature per cell. Exactly four columns x two rows, eight drawings in time order top row then bottom row. Consistent body scale and in-place pelvis registration. Fit full limbs, head and toes with generous clear margins; no contact with adjacent cells. Slightly elevated orthographic game camera. Actual transparent RGBA (alpha 0 in all gutters and corners). No backdrop, shadow, checkerboard, ground, target, type, weapon effects, gore or labels. Match the precise illustrated finish of the existing sprite, not pixel art. Preserve at least 18 transparent pixels around every drawing. Maintain the first reference's exact left/right facing; do not mirror the frame. Put each drawing substantially inside its equal-sized cell. No alpha mist.",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-s-40a79ceb0b7b.png",
+      "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png"
+    ],
+    "minimumVisibleStandingPixels": 245,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-stealth-s-33a80bd8e6e5.png",
+    "originalSha256": "33a80bd8e6e55fcb6d704d22b0a9742418c2ce52f42271f476d504533d2ab295",
+    "importReport": "output/stormwreck-motion-detail/sw-ghoul-stealth-s-33a80bd8e6e5.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending native review",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 388,
+  "pivot": [
+    0.5,
+    0.9096638655462185
+  ]
+}

@@ -1,4 +1,6 @@
 extends RefCounted
+
+const KoboldMotion := preload("res://characters/kobold_combat_motion.gd")
 ## Central adapter. Existing animation catalogues remain their authoritative source.
 static var _data: Dictionary={}
 static var _profiles: Dictionary={}
@@ -12,12 +14,26 @@ static func data() -> Dictionary:
 			if candidate.get("revision","")!=_data.get("revision",""): _data=candidate
 		_add_beast_candidate()
 		_add_rowing_scope()
+		_add_ghoul_scope(false)
+		_add_kobold_scopes(false)
 	return _data
 static func inspect_candidate() -> void:
 	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
 	_add_beast_candidate()
 	_add_rowing_scope()
+	_add_ghoul_scope(true)
+	_add_kobold_scopes(true)
 	_profiles.clear()
+
+static func _add_ghoul_scope(inspect: bool) -> void:
+	const SCOPE := "res://characters/scopes/pecio-gul-reposo-recuperacion"
+	var candidate := SCOPE + ".candidate.json"
+	var file := candidate if inspect and FileAccess.file_exists(candidate) else SCOPE + ".json"
+	if not FileAccess.file_exists(file):
+		return
+	var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	_data.animations.merge(scope.animations, true)
+	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
 
 static func _add_rowing_scope() -> void:
 	const PATH := "res://characters/scopes/rowboat-sprites.candidate.json"
@@ -37,6 +53,19 @@ static func _add_beast_candidate() -> void:
 		_data[bucket].merge(candidate[bucket], true)
 	_data["beast_revision"] = candidate.revision
 	_data.revision = (str(_data.revision) + ":" + str(candidate.revision)).sha256_text()
+static func _add_kobold_scopes(inspect: bool) -> void:
+	for scope_name in ["winged-kobolds", "kobold-combat-motion", "kobold-actions-v2", "kobolds-rear-transitions"]:
+		var path := "res://characters/scopes/%s.json" % scope_name
+		var candidate := "res://characters/scopes/%s.candidate.json" % scope_name
+		if inspect and FileAccess.file_exists(candidate):
+			path = candidate
+		if not FileAccess.file_exists(path):
+			continue
+		var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for bucket in ["characters", "animations"]:
+			_data[bucket].merge(scope[bucket], true)
+		_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+
 static func character(id: String) -> Dictionary:
 	for key in data().get("characters",{}):
 		var d: Dictionary=data().characters[key]
@@ -76,6 +105,8 @@ static func profile(id: String) -> Dictionary:
 	_profiles[d.id] = with_animations(result,d)
 	if d.id == "sw-ghoul":
 		_configure_ghoul(_profiles[d.id])
+	if d.id == "sw-kobold" or d.get("wingedKoboldMotion", false):
+		KoboldMotion.apply(_profiles[d.id], bool(d.get("wingedKoboldMotion", false)))
 	return _profiles[d.id]
 
 static func _configure_ghoul(profile: Dictionary) -> void:
@@ -83,7 +114,8 @@ static func _configure_ghoul(profile: Dictionary) -> void:
 	var states: Dictionary = profile.dir_states
 	if not states.has("idle"):
 		states["idle"] = {}
-	states.idle["se"] = profile.dir_idle.se
+	if not states.idle.has("se"):
+		states.idle["se"] = profile.dir_idle.se
 	# The drawn southeast and northwest views cover the eight camera octants.
 	for action in ["idle", "walk", "run", "stealth", "turn", "claw", "bite", "crawl", "fall", "hit"]:
 		var clips: Dictionary = states.get(action, {})
@@ -146,6 +178,7 @@ static func _configure_ghoul(profile: Dictionary) -> void:
 		for action in ["prone", "defeated", "condition_derribada", "condition_inconsciente"]:
 			states[action] = prone
 			profile.clips[action] = prone.se
+		stand.merge(states.get("stand", {}), true)
 		states["stand"] = stand
 		profile.clips["stand"] = stand.se
 

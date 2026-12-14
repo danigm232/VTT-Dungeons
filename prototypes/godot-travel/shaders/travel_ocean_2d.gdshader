@@ -71,7 +71,7 @@ void fragment() {
 	sea = mix(sea, shallow_color.rgb * 0.92, shallow_band * 0.78);
 	sea = mix(sea, deep_color.rgb * 0.84, smoothstep(0.58, 1.0, y) * 0.58);
 
-	float t = TIME * (0.44 + choppiness * 0.56);
+	float t = TIME * (0.38 + choppiness * 0.88 + tide_height * 0.22);
 
 	// Organic marine currents, shoal patches & cloud shadows across water (eliminates flat uniformity!)
 	float current_a = fbm(vec2(col_x * 0.34 - t * 0.07, row_y * 0.42 + t * 0.04));
@@ -97,11 +97,11 @@ void fragment() {
 	float crest_mask = smoothstep(0.56 - choppiness * 0.10, 0.84, wave_h);
 	float trough_mask = smoothstep(0.44, 0.16, wave_h);
 
-	// Crisp shadowed wave troughs & sky-reflecting wave backs (stronger relief in mid & foreground)
-	float relief_scale = smoothstep(0.02, 0.28, y);
-	sea = mix(sea, deep_color.rgb * 0.58, trough_mask * (0.36 + y * 0.22) * relief_scale);
+	// Crisp shadowed wave troughs & sky-reflecting wave backs (dramatic storm chop vs glassy low-tide calm)
+	float relief_scale = smoothstep(0.02, 0.28, y) * mix(0.75, 1.48, clamp(choppiness * 0.72 + tide_height * 0.30, 0.0, 1.0));
+	sea = mix(sea, deep_color.rgb * mix(0.64, 0.38, clamp(choppiness, 0.0, 1.0)), trough_mask * (0.34 + y * 0.26) * relief_scale);
 	vec3 sky_facet = mix(shallow_color.rgb * 1.18, horizon_mist_color.rgb, 0.42 + (1.0 - y) * 0.22);
-	sea = mix(sea, sky_facet, crest_mask * (0.24 + choppiness * 0.24) * relief_scale);
+	sea = mix(sea, sky_facet, crest_mask * (0.20 + choppiness * 0.34) * relief_scale);
 
 	// Subtle underwater turquoise caustic shimmer in foreground clear shallow-mid water
 	float caustic = smoothstep(0.68, 0.92, ripple_fine * 0.52 + ripple_micro * 0.48) * smoothstep(0.45, 0.92, y) * (1.0 - mist_amount * 0.6);
@@ -126,11 +126,12 @@ void fragment() {
 		sea += lantern_color.rgb * l_falloff * l_ripple * lantern_glow * 0.52;
 	}
 
-	// Organic foam wisps & whitecaps (more natural lacy broken crests) + optional coastal surf
-	float whitecap = smoothstep(0.78 - choppiness * 0.14, 0.93, wave_h + (ripple_micro - 0.5) * 0.12) * smoothstep(0.12, 0.82, y) * (0.12 + choppiness * 0.38);
-	float surf_wave = sin(row_y * 4.2 - TIME * 1.45 + swell_broad * 3.1) * 0.5 + 0.5;
-	float surf_shore = shore_foam_amount * smoothstep(0.84 - tide_height * 0.10, 0.98, y + (swell_broad - 0.5) * 0.045) * (0.46 + surf_wave * 0.44);
-	sea = mix(sea, foam_color.rgb, clamp(whitecap + surf_shore * 0.72, 0.0, 0.82));
+	// Organic foam wisps & violent storm whitecaps + tide-driven coastal cliff/shore surf
+	float wc_cut = clamp(0.84 - choppiness * 0.26 - tide_height * 0.06, 0.44, 0.86);
+	float whitecap = smoothstep(wc_cut, 0.92, wave_h + (ripple_micro - 0.5) * 0.14) * smoothstep(0.10, 0.80, y) * (0.06 + choppiness * 0.64) * mix(0.80, 1.32, tide_height);
+	float surf_wave = sin(row_y * 4.4 - TIME * (1.35 + choppiness * 1.25 + tide_height * 0.45) + swell_broad * 3.2) * 0.5 + 0.5;
+	float surf_shore = (shore_foam_amount + tide_height * 0.24 + choppiness * 0.20) * smoothstep(0.86 - tide_height * 0.16 - choppiness * 0.06, 0.98, y + (swell_broad - 0.5) * 0.055) * (0.44 + surf_wave * 0.56);
+	sea = mix(sea, foam_color.rgb, clamp(whitecap + surf_shore * 0.78, 0.0, 0.92));
 
 	// Pleamar iridescent cavern shimmer (only active near Pleamar/Hot Springs)
 	if (pleamar_iridescence > 0.01) {

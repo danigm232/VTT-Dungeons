@@ -312,7 +312,7 @@ func _build_workspace_windows() -> void:
 	left_scroll.offset_right = 404
 	left_scroll.offset_bottom = -64
 	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	left_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(left_scroll)
 
 	var left_col := VBoxContainer.new()
@@ -370,7 +370,7 @@ func _build_workspace_windows() -> void:
 	right_scroll.offset_right = -14
 	right_scroll.offset_bottom = -64
 	right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	right_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	right_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(right_scroll)
 
 	var right_col := VBoxContainer.new()
@@ -770,14 +770,14 @@ func _rebuild_drawer() -> void:
 
 		var mt_tide: Node = ui.get_tree().root.get_node_or_null("MapTransition")
 		if mt_tide:
-			var tide_card: VBoxContainer = appearance.make_section_card(drawer_body, "MAREA EN LA COSTA (Z1)")
+			var tide_card: VBoxContainer = appearance.make_section_card(drawer_body, "MAREA EN LA COSTA")
 			var cur_tide := str(mt_tide.get("tide_state"))
-			var tide_desc := "Baja (sendero costero libre)" if cur_tide == "low" else ("Creciente (precaución)" if cur_tide == "rising" else "Alta (anega el sendero bajo)")
+			var tide_desc := "Baja (mar calmo, sendero libre)" if cur_tide == "low" else ("Media (oleaje activo en costa)" if cur_tide == "rising" else "Alta (rompiente alta, anega el sendero)")
 			tide_card.add_child(ThemeKit.make_label("Estado: " + tide_desc, 14, ThemeKit.COL_HEADING))
 			var tide_row := HBoxContainer.new()
 			tide_row.add_theme_constant_override("separation", 6)
 			tide_card.add_child(tide_row)
-			for td in [["low", "Baja"], ["rising", "Creciente"], ["high", "Alta"]]:
+			for td in [["low", "Baja"], ["rising", "Media"], ["high", "Alta"]]:
 				var td_id: String = str(td[0])
 				var tdb := Button.new()
 				tdb.text = str(td[1])

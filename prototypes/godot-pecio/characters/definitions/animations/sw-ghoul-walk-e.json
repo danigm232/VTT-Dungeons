@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-walk-e",
+  "character": "sw-ghoul",
+  "anatomy": "humanoid-tall",
+  "campaign": "stormwreck-isle",
+  "action": "walk",
+  "direction": "e",
+  "fps": 10,
+  "loop": true,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "Current frame alpha; physical attachments remain unverified."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/01.webp",
+      "pivot": [
+        0.5555555555555556,
+        0.9872448979591837
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/02.webp",
+      "pivot": [
+        0.5576923076923077,
+        0.9846547314578005
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/03.webp",
+      "pivot": [
+        0.5461538461538461,
+        0.9872122762148338
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/04.webp",
+      "pivot": [
+        0.4448051948051948,
+        0.9870801033591732
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/05.webp",
+      "pivot": [
+        0.4666666666666667,
+        0.9844155844155844
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/06.webp",
+      "pivot": [
+        0.498371335504886,
+        0.9846938775510204
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/07.webp",
+      "pivot": [
+        0.4482758620689655,
+        0.9844559585492227
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/08.webp",
+      "pivot": [
+        0.49504950495049505,
+        0.9846547314578005
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+    "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established gaunt blue-gray ghoul, bald skull, pointed ears, long curled tongue, tan forearm and left shin wraps, ragged tan hip cloth and dark claws. EAST, exact right-facing side profile. Nose and thrust toward the right. Camera sees the anatomical right side. Keep the left shin wraps on the far leg where visible. Keep the asymmetric shin wraps on the left leg. No weapons, no additional straps. Eight phases of one complete grounded alternating walk cycle, two clearly alternating planted feet with forearm counter-swing. Feet stay on in-place registration, with bob arising from the motion. One direction for every frame. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte.",
+    "minimumVisibleStandingPixels": 245,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-e-d3bd7c38c400.png",
+    "originalSha256": "d3bd7c38c400a784dbe9c5b5460d5a7adaf5a237a91536f63d3fbbe615dbe0fb",
+    "importReport": "output/stormwreck-motion-detail/sw-ghoul-walk-e-d3bd7c38c400.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending native review",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 379,
+  "pivot": [
+    0.5,
+    0.896328293736501
+  ]
+}

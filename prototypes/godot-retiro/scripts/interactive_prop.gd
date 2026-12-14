@@ -390,6 +390,55 @@ func _interact_bed(tok: Node3D, ui: Node) -> void:
 	if ui and ui.has_method("notify_mesa"):
 		ui.notify_mesa("%s se tumba a descansar en %s (pulsa [T] o muévete para levantarte)." % [_actor_label(tok), display_name])
 
+var fire_state: String = "lit" # off | igniting | lit | embers | extinguishing
+
+func set_fire_state(next_state: String, persist: bool = true) -> void:
+	var norm := next_state.strip_edges().to_lower()
+	if norm not in ["off", "igniting", "lit", "embers", "extinguishing"]:
+		norm = "lit"
+	fire_state = norm
+	fire_manual_override = true
+	match fire_state:
+		"off":
+			fire_lit = false
+			fire_fuel = 0.0
+		"embers", "extinguishing":
+			fire_lit = true
+			fire_fuel = 0.42
+		"igniting":
+			fire_lit = true
+			fire_fuel = 0.78
+		"lit":
+			fire_lit = true
+			fire_fuel = maxf(fire_fuel, 1.0)
+	_sync_hearth_state_nodes()
+	_sync_fire_visuals()
+	if persist and get_tree():
+		var mt := get_tree().root.get_node_or_null("MapTransition")
+		if mt:
+			var fstates: Dictionary = mt.get_meta("retreat_fire_states", {})
+			var key := linked_fire_node_name if not linked_fire_node_name.is_empty() else str(name)
+			fstates[key] = {"state": fire_state, "fuel": fire_fuel}
+			mt.set_meta("retreat_fire_states", fstates)
+
+func _sync_hearth_state_nodes() -> void:
+	var p := get_parent() as Node3D
+	if not is_instance_valid(p):
+		return
+	var flames := p.get_node_or_null("HearthFlames") as Node3D
+	var embers := p.get_node_or_null("HearthEmbers") as Node3D
+	var smoke := p.get_node_or_null("HearthSmokeParticles") as GPUParticles3D
+	var sparks := p.get_node_or_null("HearthSparkParticles") as GPUParticles3D
+	if is_instance_valid(flames):
+		flames.visible = fire_state in ["igniting", "lit"]
+		flames.scale = Vector3.ONE * (0.68 if fire_state == "igniting" else clampf(fire_fuel, 0.85, 1.35))
+	if is_instance_valid(embers):
+		embers.visible = fire_state != "off"
+	if is_instance_valid(smoke):
+		smoke.emitting = fire_state in ["igniting", "lit", "embers", "extinguishing"]
+	if is_instance_valid(sparks):
+		sparks.emitting = fire_state in ["igniting", "lit"]
+
 func _interact_fire(tok: Node3D, ui: Node) -> void:
 	_face_prop(tok)
 	_refresh_fire_lit_from_world()
@@ -408,13 +457,14 @@ func _interact_fire(tok: Node3D, ui: Node) -> void:
 	fire_lit = true
 	if not was_lit:
 		fire_fuel = 1.18 if used_wood else 1.0
+		set_fire_state("lit", true)
 	else:
 		fire_fuel = clampf(fire_fuel + (0.45 if used_wood else 0.32), 0.95, 1.48)
+		set_fire_state("lit", true)
 
 	if tok.has_method("play_action_animation"):
 		tok.play_action_animation("stoke_fire", 0.86)
 
-	_sync_fire_visuals()
 	_trigger_ember_burst()
 	_play_prop_sound("fire")
 	if ui and ui.has_method("refresh_all"):
@@ -490,12 +540,71 @@ func _interact_shrine(tok: Node3D, ui: Node) -> void:
 	elif "brastos" in low_name:
 		_show_feedback("🕊 Tumba de Brastos", Color("#d8ecf8"))
 		_record_clue_in_residents("brastos_grave")
-		if hero_id == "mia":
-			msg = "Tumba de Brastos cubierta de flores silvestres blancas. [Mia · Clériga]: Sientes que devolver aquí el talismán de Aleitha cerraría la maldición del Rosa de los Vientos."
+		var mt := get_tree().root.get_node_or_null("MapTransition") if get_tree() else null
+		var already_broken := mt != null and bool(mt.get_meta("pecio_curse_broken", false))
+		var has_talisman := _actor_or_party_has_talisman(tok, ui)
+		if already_broken:
+			var prev_act := str(mt.get_meta("brastos_talisman_action", "depositar"))
+			msg = "La tumba de Brastos reposa en paz entre flores silvestres blancas (%s). La niebla del norte se ha serenado y el Rosa de los Vientos ya ha encontrado descanso." % prev_act
+		elif has_talisman:
+			var ritual_idx := int(get_meta("brastos_ritual_cycle", 0)) % 3
+			set_meta("brastos_ritual_cycle", ritual_idx + 1)
+			var actions := ["depositar", "enterrar", "quemar"]
+			var chosen: String = actions[ritual_idx]
+			perform_brastos_talisman_ritual(chosen, tok, ui)
+			return
+		elif hero_id == "mia":
+			msg = "Tumba de Brastos cubierta de flores silvestres blancas. [Mia · Clériga]: Sientes que depositar, enterrar o quemar aquí el talismán de Aleitha (o destruirlo en el propio pecio) cerraría la maldición del Rosa de los Vientos."
+		else:
+			msg = "Plancha de madera gastada por el salitre con el nombre «Brastos» entre flores blancas, mirando hacia los arrecifes del norte. Si traéis el talismán de Aleitha, aquí podrá depositarse, enterrarse o quemarse para dar descanso al pecio."
 	else:
 		_show_feedback("✨ Ofrenda serena", Color("#ffe599"))
 	if ui and ui.has_method("notify_mesa"):
 		ui.notify_mesa(msg)
+
+func _actor_or_party_has_talisman(tok: Node3D, ui: Node) -> bool:
+	var inv := _resolve_actor_inventory(tok, ui)
+	for k in inv.keys():
+		var low_k := str(k).to_lower()
+		var item_name := str(inv[k].get("name", "")).to_lower() if inv[k] is Dictionary else ""
+		if "talisman" in low_k or "talismán" in item_name or "talisman" in item_name or "aleitha" in low_k or "aleitha" in item_name:
+			return true
+	var mt := get_tree().root.get_node_or_null("MapTransition") if get_tree() else null
+	return mt != null and bool(mt.get_meta("party_has_aleitha_talisman", false))
+
+## Punto de integración canónico (PDF p. 27): depositar, enterrar o quemar el talismán de Aleitha
+## en la tumba de Brastos (conservando también la alternativa canónica de destruirlo en el pecio).
+func perform_brastos_talisman_ritual(action: String, tok: Node3D = null, ui: Node = null) -> bool:
+	var norm := action.strip_edges().to_lower()
+	if norm not in ["depositar", "enterrar", "quemar"]:
+		norm = "depositar"
+	var mt := get_tree().root.get_node_or_null("MapTransition") if get_tree() else null
+	if mt:
+		mt.set_meta("pecio_curse_broken", true)
+		mt.set_meta("brastos_talisman_action", norm)
+		mt.set_meta("brastos_talisman_location", "brastos_grave")
+		mt.set_meta("travel_wreck_state", "curse_broken_mist")
+	var parent_n := get_parent() as Node3D
+	if is_instance_valid(parent_n):
+		var mist := parent_n.get_node_or_null("BrastosCurseMistParticles") as GPUParticles3D
+		if is_instance_valid(mist):
+			mist.emitting = true
+	_trigger_shrine_sparkles()
+	_play_prop_sound("chime")
+	var verb_map := {
+		"depositar": "deposita con respeto el talismán de Aleitha sobre las flores blancas de la tumba de Brastos",
+		"enterrar": "entierra suavemente el talismán de Aleitha junto a la plancha de madera de Brastos",
+		"quemar": "quema el talismán de Aleitha sobre la tumba de Brastos mientras las pavesas ascienden al viento",
+	}
+	var verb_txt: String = str(verb_map.get(norm, verb_map["depositar"]))
+	_show_feedback("🌬 La maldición se rompe", Color("#dff2ff"))
+	var who := _actor_label(tok) if is_instance_valid(tok) else "El grupo"
+	var msg := "%s %s. El viento parece suspirar aliviado y una niebla blanca envuelve las rocas septentrionales durante la noche; al disiparse, el Rosa de los Vientos habrá desaparecido." % [who, verb_txt]
+	if ui == null:
+		ui = _get_vtt_ui()
+	if ui and ui.has_method("notify_mesa"):
+		ui.notify_mesa(msg)
+	return true
 
 func _record_clue_in_residents(clue_id: String) -> void:
 	if clue_id.is_empty():

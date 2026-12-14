@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-hit-w",
+  "character": "sw-ghoul",
+  "anatomy": "humanoid-tall",
+  "campaign": "stormwreck-isle",
+  "action": "hit",
+  "direction": "w",
+  "fps": 10,
+  "loop": false,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "Current frame alpha; physical attachments remain unverified."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-hit-w/57b6dccf6d06/01.webp",
+      "pivot": [
+        0.4798657718120805,
+        0.9843342036553525
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-hit-w/57b6dccf6d06/02.webp",
+      "pivot": [
+        0.49491525423728816,
+        0.983739837398374
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-hit-w/57b6dccf6d06/03.webp",
+      "pivot": [
+        0.4982078853046595,
+        0.9848101265822785
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-hit-w/57b6dccf6d06/04.webp",
+      "pivot": [
+        0.5181159420289855,
+        0.9854721549636803
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-hit-w/57b6dccf6d06/05.webp",
+      "pivot": [
+        0.5144927536231884,
+        0.9854721549636803
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-hit-w/57b6dccf6d06/06.webp",
+      "pivot": [
+        0.49466192170818507,
+        0.9848484848484849
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-hit-w/57b6dccf6d06/07.webp",
+      "pivot": [
+        0.47796610169491527,
+        0.9841688654353562
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-hit-w/57b6dccf6d06/08.webp",
+      "pivot": [
+        0.48135593220338985,
+        0.9842931937172775
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and directional sources, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+    "prompt": "Generate one movement cycle for this exact existing game character. Reference 1 is the required camera angle in all eight frames, not the action. Reference 2 locks body, colors and clothing.  ANGLE: Exact side profile pointing screen left. Show left flank and point nose to the left. Keep the blue-gray skin, bald head, pointed ears, curling tongue, ragged tan hip cloth and forearm wraps. Left shin is wrapped; maintain this anatomical asymmetry. ACTION: standing recoil in place: anticipate, jerk the upper torso a little back, recover balance and return to the same guard. Exactly one subtle impact and recovery. No attacker or effects. Reference 2 shows the timing. One in-place sequence. One full creature per fixed cell. Exactly four equal columns and two equal rows, eight drawings in time order top row then bottom row. Consistent body size and registered pelvis. 20 transparent pixels minimum all around each drawing. Slightly elevated orthographic game camera. Actual transparent RGBA in all gutters and corners. No floor, shadow, writing, target, effects or blood. Match the precise illustrated finish of both references.",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-w-49a4ce2cc2c2.png",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-hit-nw-190b49c93aac.png"
+    ],
+    "minimumVisibleStandingPixels": 245,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-hit-w-57b6dccf6d06.png",
+    "originalSha256": "57b6dccf6d06b28b7a88512f9687f62ad2d8285e542e3569edcd1361212eb20d",
+    "importReport": "output/stormwreck-motion-detail/sw-ghoul-hit-w-57b6dccf6d06.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Eight distinct frames, margins and transparent alpha validated",
+    "visual": "Directional contact sheet reviewed",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 377,
+  "pivot": [
+    0.5,
+    0.9148471615720524
+  ]
+}

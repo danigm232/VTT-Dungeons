@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-winged-kobold-walk-ne",
+  "name": "Kobold alado · marcha NE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-winged-kobold",
+  "anatomy": "reptilian-winged-small",
+  "action": "walk",
+  "direction": "ne",
+  "fps": 6,
+  "loop": true,
+  "referenceHeight": 469,
+  "pivot": [
+    0.60191,
+    0.99364
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-winged-kobold"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk-ne/01.png",
+      "pivot": [
+        0.60191,
+        0.99364
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk-ne/02.png",
+      "pivot": [
+        0.57862,
+        0.9936
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk-ne/03.png",
+      "pivot": [
+        0.43478,
+        0.99363
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk-ne/04.png",
+      "pivot": [
+        0.54848,
+        0.99368
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk-ne/05.png",
+      "pivot": [
+        0.46452,
+        0.99371
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk-ne/06.png",
+      "pivot": [
+        0.50311,
+        0.9937
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/winged-kobold-walk-ne.png",
+    "originalSha256": "51150f5af88f3f1f61bff525666afe5add2a3c2cda8440e5286b9970d5a5ec6b",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+    "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/provenance.json"
+  }
+}

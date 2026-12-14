@@ -311,7 +311,7 @@ func _build_workspace_windows() -> void:
 	left_scroll.offset_right = 404
 	left_scroll.offset_bottom = -64
 	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	left_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(left_scroll)
 
 	var left_col := VBoxContainer.new()
@@ -369,7 +369,7 @@ func _build_workspace_windows() -> void:
 	right_scroll.offset_right = -14
 	right_scroll.offset_bottom = -64
 	right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	right_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	right_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(right_scroll)
 
 	var right_col := VBoxContainer.new()
@@ -768,6 +768,32 @@ func _rebuild_drawer() -> void:
 		gentle.button_pressed = ui.get_env_reduced_effects()
 		gentle.toggled.connect(func(v): ui.set_env_reduced_effects(v))
 		atm_card.add_child(gentle)
+
+		var camp_ocean: Node = ui.get_tree().root.find_child("OceanWater", true, false)
+		var camp_fx: Node = ui.get_tree().root.find_child("CampAtmosphereFx", true, false)
+		if camp_ocean and camp_fx and camp_fx.has_method("apply_tide"):
+			var tide_card: VBoxContainer = appearance.make_section_card(drawer_body, "MAREA EN LA COSTA")
+			var cur_tide := str(camp_fx.get("current_tide"))
+			var tide_desc := "Baja (orilla calmada)" if cur_tide == "low" else ("Media (oleaje costero activo)" if cur_tide == "rising" else "Alta (rompiente fuerte en rocas)")
+			tide_card.add_child(ThemeKit.make_label("Estado: " + tide_desc, 14, ThemeKit.COL_HEADING))
+			var tide_row := HBoxContainer.new()
+			tide_row.add_theme_constant_override("separation", 6)
+			tide_card.add_child(tide_row)
+			for td in [["low", "Baja"], ["rising", "Media"], ["high", "Alta"]]:
+				var td_id: String = str(td[0])
+				var tdb := Button.new()
+				tdb.text = str(td[1])
+				tdb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				ThemeKit.style_button(tdb, "primary" if cur_tide == td_id else "secondary", 8, 6, 6)
+				tdb.pressed.connect(func():
+					camp_fx.call("apply_tide", td_id)
+					var mt_c: Node = ui.get_tree().root.get_node_or_null("MapTransition")
+					if mt_c and mt_c.has_method("set_tide_state"):
+						mt_c.call("set_tide_state", td_id)
+					_rebuild_drawer()
+					ui.notify_mesa("Marea del campamento ajustada a: %s" % str(td[1]))
+				)
+				tide_row.add_child(tdb)
 
 		var clk_card: VBoxContainer = appearance.make_section_card(drawer_body, "RELOJ DE CAMPAÑA")
 		clock_readout_lbl = ThemeKit.make_label(CampaignData.format_clock_day_time(ui.clock_seconds)["day_label"], 18, ThemeKit.COL_HEADING)

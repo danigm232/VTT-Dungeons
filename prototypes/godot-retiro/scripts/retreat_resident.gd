@@ -44,6 +44,11 @@ var _desk_palm_target := Vector3.INF
 var _fishing_stage := ""
 var _fishing_fallback := ""
 var _work_prop := ""
+var _avoid_scan_t := 0.0
+var _avoid_lateral := Vector2.ZERO
+var _yield_timer := 0.0
+var _dynamic_block_t := 0.0
+var _last_blocker: Node3D = null
 var _lowering_poses: Dictionary = {}
 var _runara_transformation: RunaraTransformation
 var _runara_takeoff: RunaraTakeoff
@@ -318,22 +323,35 @@ func work_gesture_progress() -> float:
 	return clampf(1.0 - action_lock_timer / maxf(_gesture_duration, 0.01), 0.0, 1.0)
 
 func _work_clip(state: String, direction: String, states: Dictionary, authored: Dictionary) -> Dictionary:
+	var held_object := state == "retreat_work" and _work_prop in ["dagger", "coin", "tea"]
+	if held_object or (state == "retreat_tinker" and _work_prop == "alchemy"):
+		var poses: Dictionary = states.get("retreat_" + _work_prop, {})
+		if _work_prop == "tea" and direction in ["ne", "se"]:
+			return poses.get(direction, poses.get("e", {}))
+		return poses.get(direction, {})
 	if state in ["retreat_fetch", "retreat_tidy"] and _work_prop in ["carry_box", "carry_sack", "unload"]:
 		var profile_side := "w" if resident_id == "frub" else "e"
 		var close_views := ["w", "sw", "nw"] if profile_side == "w" else ["e", "se", "ne"]
+		var lift: Dictionary = _lowering_poses if _work_prop == "unload" else states.get("retreat_carry_lift", {})
+		if lift.has(direction):
+			return lift[direction]
 		if direction in close_views:
-			var lift: Dictionary = _lowering_poses if _work_prop == "unload" else states.get("retreat_carry_lift", {})
 			return lift.get(profile_side, {})
 	if state == "walk" and _work_prop in ["carry_box", "carry_sack"]:
 		var carry: Dictionary = states.get("retreat_carry_walk", {})
 		return _in_view(carry, direction)
-	if state == "retreat_work" and _work_prop == "sweep" and direction in ["n", "ne", "nw"]:
-		return states.get("retreat_sweep", {}).get("n", {})
-	if state == "retreat_tidy" and _work_prop == "wipe" and direction in ["e", "se", "ne"]:
-		return states.get("retreat_wipe", {}).get("e", {})
+	if state == "retreat_work" and _work_prop == "sweep":
+		var sweeping: Dictionary = states.get("retreat_sweep", {})
+		return _in_view(sweeping, direction)
+	if state == "retreat_tidy" and _work_prop == "wipe":
+		var wiping: Dictionary = states.get("retreat_wipe", {})
+		return wiping.get(direction, wiping.get("e", {}) if direction in ["se", "ne"] else {})
 	if state in ["retreat_masonry", "retreat_tinker", "retreat_sort"] and _work_prop in ["stonework", "metalwork", "woodwork"]:
+		var dedicated: Dictionary = states.get("retreat_" + _work_prop, {})
+		if dedicated.has(direction):
+			return dedicated[direction]
 		if direction in ["n", "ne", "nw"] and authored.has("n"):
-			return states.get("retreat_" + _work_prop, {}).get("n", authored.n)
+			return dedicated.get("n", authored.n)
 		return _in_view(states.get("retreat_work", {}), direction)
 	return {}
 
@@ -386,7 +404,8 @@ func _physics_process(delta: float) -> void:
 	var available: bool = not is_talking() and (route_goal == "@dm" or not _schedule.table_in_combat())
 	input_override = Vector2.ZERO
 	if available and not route_goal.is_empty():
-		input_override = _route_input(delta)
+		var raw_dir := _route_input(delta)
+		input_override = _apply_dynamic_obstacle_avoidance(delta, raw_dir)
 	elif available and not _schedule.resident_autonomy_disabled(resident_id) and not _schedule.is_routine_running(self) and global_position.distance_to(station_origin) < 0.65:
 		_until_activity -= delta
 		if _until_activity <= 0.0 and action_lock_timer <= 0.0:
@@ -401,7 +420,7 @@ func _physics_process(delta: float) -> void:
 	if moving:
 		var step := Vector2(global_position.x - before.x, global_position.z - before.z).dot(input_override)
 		_blocked_seconds = _blocked_seconds + delta if step < delta * 0.17 else 0.0
-		if _blocked_seconds > 1.7:
+		if _blocked_seconds > 2.2:
 			_stop_blocked_route()
 	_update_presence_label(delta)
 	if not _prop_cue_sent and current_anim == _gesture and action_lock_timer > 0.0 and (
@@ -409,6 +428,87 @@ func _physics_process(delta: float) -> void:
 	):
 		_prop_cue_sent = true
 		_schedule.on_activity_contact(self, current_anim)
+
+func _apply_dynamic_obstacle_avoidance(delta: float, desired: Vector2) -> Vector2:
+	if desired.is_zero_approx() or route_goal == "@dm":
+		_avoid_lateral = Vector2.ZERO
+		_dynamic_block_t = 0.0
+		return desired
+	_avoid_scan_t -= delta
+	if _avoid_scan_t <= 0.0:
+		_avoid_scan_t = 0.16
+		_last_blocker = _find_frontal_dynamic_blocker(desired)
+	if not is_instance_valid(_last_blocker):
+		_avoid_lateral = Vector2.ZERO
+		_yield_timer = maxf(0.0, _yield_timer - delta)
+		_dynamic_block_t = maxf(0.0, _dynamic_block_t - delta * 2.0)
+		return desired
+	var to_b := Vector2(_last_blocker.global_position.x - global_position.x, _last_blocker.global_position.z - global_position.z)
+	var dist := to_b.length()
+	if dist > 1.55 or absf(_last_blocker.global_position.y - global_position.y) > 0.75:
+		_last_blocker = null
+		_avoid_lateral = Vector2.ZERO
+		_dynamic_block_t = 0.0
+		return desired
+	# Elegir lado determinista (evita oscilación cuando dos PNJ se cruzan de frente)
+	var perp_r := Vector2(-desired.y, desired.x)
+	var pref_sign := 1.0 if (resident_id.hash() + int(_last_blocker.get_instance_id())) % 2 == 0 else -1.0
+	var chosen_dir := Vector2.ZERO
+	for try_s in [pref_sign, -pref_sign]:
+		var cand := (desired * 0.65 + perp_r * (float(try_s) * 0.85)).normalized()
+		if _has_safe_step_ground(cand, 0.85):
+			chosen_dir = cand
+			break
+	if not chosen_dir.is_zero_approx():
+		_avoid_lateral = chosen_dir
+		_dynamic_block_t = maxf(0.0, _dynamic_block_t - delta)
+		return chosen_dir
+	# Paso estrecho (escalera o puerta): ceder paso con educación y reacción de personalidad
+	_dynamic_block_t += delta
+	if _dynamic_block_t >= 0.85 and _last_blocker.is_in_group("party_tokens") and is_instance_valid(_schedule) and _schedule.has_method("notify_resident_obstacle_reaction"):
+		_schedule.notify_resident_obstacle_reaction(self, _last_blocker)
+	if _dynamic_block_t >= 2.4:
+		_dynamic_block_t = 0.0
+		_stop_blocked_route()
+	return Vector2.ZERO
+
+func _find_frontal_dynamic_blocker(desired: Vector2) -> Node3D:
+	var best: Node3D = null
+	var best_d := 1.40
+	var tree := get_tree()
+	if tree == null:
+		return null
+	for grp in ["party_tokens", "retreat_residents"]:
+		for n in tree.get_nodes_in_group(grp):
+			if n == self or not (n is Node3D):
+				continue
+			var other := n as Node3D
+			if not other.is_visible_in_tree():
+				continue
+			var dy := absf(other.global_position.y - global_position.y)
+			if dy > 0.75:
+				continue
+			var off := Vector2(other.global_position.x - global_position.x, other.global_position.z - global_position.z)
+			var d := off.length()
+			if d < 0.05 or d >= best_d:
+				continue
+			var align := off.normalized().dot(desired)
+			if align > 0.42:
+				best_d = d
+				best = other
+	return best
+
+func _has_safe_step_ground(dir2: Vector2, dist: float) -> bool:
+	var probe := global_position + Vector3(dir2.x * dist, 0.0, dir2.y * dist)
+	if _crosses_closed_door(global_position, probe):
+		return false
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return false
+	_ground_ray.from = probe + Vector3.UP * 0.52
+	_ground_ray.to = probe - Vector3.UP * 0.42
+	var hit := space.intersect_ray(_ground_ray)
+	return not hit.is_empty() and hit.normal.y > 0.72 and absf(hit.position.y - global_position.y) <= 0.36
 
 func _crosses_closed_door(from_pos: Vector3, to_pos: Vector3) -> bool:
 	var tree := get_tree()

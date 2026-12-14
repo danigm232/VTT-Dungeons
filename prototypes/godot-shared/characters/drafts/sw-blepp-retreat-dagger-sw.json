@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-blepp-retreat-dagger-sw",
+  "character": "sw-blepp",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "retreat_dagger",
+  "direction": "sw",
+  "fps": 6,
+  "loop": false,
+  "dependencies": [
+    "sw-blepp"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "directional held pose with planted feet"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-dagger-sw/9146440b5bdb/01.webp",
+      "pivot": [
+        0.38671875,
+        0.9861751152073732
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-dagger-sw/9146440b5bdb/02.webp",
+      "pivot": [
+        0.38910505836575876,
+        0.9862068965517241
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-dagger-sw/9146440b5bdb/03.webp",
+      "pivot": [
+        0.38910505836575876,
+        0.9862385321100917
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-dagger-sw/9146440b5bdb/04.webp",
+      "pivot": [
+        0.3852140077821012,
+        0.9862385321100917
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-dagger-sw/9146440b5bdb/05.webp",
+      "pivot": [
+        0.3852140077821012,
+        0.9862700228832952
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-dagger-sw/9146440b5bdb/06.webp",
+      "pivot": [
+        0.38910505836575876,
+        0.9862068965517241
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-dagger-sw/9146440b5bdb/07.webp",
+      "pivot": [
+        0.3852140077821012,
+        0.9861751152073732
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-dagger-sw/9146440b5bdb/08.webp",
+      "pivot": [
+        0.3852140077821012,
+        0.9861751152073732
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original resident and direction, registered native WebP extraction",
+    "columns": 4,
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-sw/8fa9342ed405/01.webp",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-walk-sw/8fa9342ed405/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-blepp-retreat-turnaround/bfef67b39490/08.png"
+    ],
+    "prompt": "The exact existing illustrated miniature from the first input, including its proportions, all scales, horns, face, asymmetries, tail, clothes and shoes. Image 1 determines the exact camera view of the sprite, front left three quarter. Image 2 is the work outfit reference of this identical character. ACTION: visually examining a small dagger in the right hand as a curio, raises the empty curled right hand, angles the wrist, observes it calmly, then lowers back to the starting guard. Left hand loosely relaxed or gesturing below. Do not draw any dagger or objects. Avoid a combat pose. Exactly eight full-body poses in a regular 4-column × 2-row game atlas, row-major, same scale, no change of viewpoint. Keep both feet planted, allow enough space so tail, elbows and head never touch a neighboring cell. True transparent RGBA canvas, alpha-zero gutters, no white contour, no sticker border, no environmental shading, no text. Painted detailed natural game sprite finish and orthographic view.",
+    "minimumVisibleStandingPixels": 235,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-blepp-retreat-dagger-sw-9146440b5bdb.png",
+    "originalSha256": "9146440b5bdba501812ecc18b7b1c983042179b98908cd571923c71cf8997f08",
+    "importReport": "output/stormwreck-motion-detail/sw-blepp-retreat-dagger-sw-9146440b5bdb.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 423,
+  "pivot": [
+    0.5,
+    0.9606126914660832
+  ]
+}

@@ -231,6 +231,13 @@ func test_dm(table: Node) -> void:
 	for sound_id in ["sfx-boat-creak", "sfx-deck-boards"]:
 		check((await dm_request(table, "/api/dm/command", token, {"action":"sfx","id":sound_id}))[0] == 200,
 			"DM can trigger " + sound_id)
+	check(audio.get_state().layers.ocean.asset_id == "pecio-loop-breakers", "wreck starts with the deck surf")
+	check((await dm_request(table, "/api/dm/command", token, {"action":"audio_preset","id":"pecio_hold"}))[0] == 200, "DM selects the hold preset")
+	check(audio.get_state().layers.ocean.asset_id == "pecio-loop-hold", "hold replaces surf in the same layer")
+	check((await dm_request(table, "/api/dm/command", token, {"action":"audio_preset","id":"boat"}))[0] == 200, "DM can return to the deck mix")
+	for id in ["sfx-pecio-harpy-screech", "sfx-pecio-zombie-moaning", "sfx-pecio-zombie-bite", "sfx-pecio-ghoul-snarl", "sfx-pecio-wave-splash"]:
+		check(id in audio.get_state().recommended_sfx, "wreck recommendation: " + id)
+		check((await dm_request(table, "/api/dm/command", token, {"action":"sfx","id":id}))[0] == 200, "DM plays " + id)
 	table.ui.set_role("dm")
 	var hud: RefCounted = table.ui.dm_hud
 	hud.drawer_tab = "audio"

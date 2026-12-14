@@ -181,6 +181,9 @@ static func build_creature_sprite_frames(creature_id: String) -> SpriteFrames:
 			_append_atlas_row(sf, "flight", "harpy-flight", "w", 11.0, true)
 		"zombie":
 			_append_atlas_row(sf, "idle", "zombie-walk", "w", 8.0, true)
+		"sw-kobold", "sw-winged-kobold":
+			_append_imported_folder(sf, "idle", creature_id, 8.0, true)
+			_append_imported_folder(sf, "combat_idle", creature_id + "-combat-idle-se", 3.0, true)
 		"sw-ghoul":
 			if not _append_imported_folder(sf, "idle", "sw-ghoul", 8.0, true):
 				_append_imported_folder(sf, "idle", "sw-ghoul-walk-se", 8.0, true)

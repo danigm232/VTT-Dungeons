@@ -145,7 +145,12 @@ func has_pending_visual(id: String) -> bool:
 
 func _audio_path(action: Dictionary, pose: String) -> String:
 	if action.get("id","")=="harpy-song" or pose=="song": return "res://sprites/audio/harpy-song.ogg"
-	if str(action.get("id","")).begins_with("zombie-"): return "res://sprites/audio/zombie-groan.wav"
+	var action_id := str(action.get("id", ""))
+	match action_id:
+		"harpy-claws", "harpy-multiattack": return "res://assets/audio/pecio/harpy-screech.ogg"
+		"ghoul-claws", "ghoul-bite": return "res://assets/audio/pecio/ghoul-snarl.ogg"
+		"zombie-bite": return "res://assets/audio/pecio/zombie-bite.ogg"
+	if action_id.begins_with("zombie-"): return "res://assets/audio/pecio/zombie-moaning.ogg"
 	return "res://combat/audio/"+("spell.ogg" if action.get("magical",false) or pose.begins_with("spell") else "weapon.ogg")
 
 func _audio_stream(path: String) -> AudioStream:

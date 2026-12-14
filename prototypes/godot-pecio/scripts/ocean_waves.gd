@@ -9,6 +9,8 @@ const DEFAULT_AMPLITUDE: float = 0.30
 const DEFAULT_SPEED: float = 1.15
 const GRAVITY: float = 9.81
 static var current_amplitude: float = DEFAULT_AMPLITUDE
+static var current_speed: float = DEFAULT_SPEED
+static var current_tide_offset: float = 0.0
 
 # Cada onda: [dir_x, dir_z, wavelength, weight, pinch_ratio]
 const WAVES := [
@@ -18,8 +20,9 @@ const WAVES := [
 	[0.24, -0.9708, 3.6, 0.09, 1.6],
 ]
 
-static func sample_wave_state(world_xz: Vector2, t: float, amplitude: float = -1.0, speed: float = DEFAULT_SPEED) -> Dictionary:
+static func sample_wave_state(world_xz: Vector2, t: float, amplitude: float = -1.0, speed: float = -1.0) -> Dictionary:
 	if amplitude < 0.0: amplitude = current_amplitude
+	if speed < 0.0: speed = current_speed
 	var disp := Vector3.ZERO
 	var tangent := Vector3(1.0, 0.0, 0.0)
 	var binormal := Vector3(0.0, 0.0, 1.0)
@@ -58,7 +61,7 @@ static func sample_wave_state(world_xz: Vector2, t: float, amplitude: float = -1
 
 	return {
 		"offset": disp,
-		"surface_y": SEA_LEVEL + disp.y,
+		"surface_y": SEA_LEVEL + current_tide_offset + disp.y,
 		"normal": normal,
 		"crest": crest_compression,
 	}

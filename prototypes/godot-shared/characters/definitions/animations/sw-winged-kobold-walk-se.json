@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-winged-kobold-walk-se",
+  "name": "Kobold alado · marcha SE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-winged-kobold",
+  "anatomy": "reptilian-winged-small",
+  "action": "walk",
+  "direction": "se",
+  "fps": 8,
+  "loop": true,
+  "referenceHeight": 408,
+  "pivot": [
+    0.60153,
+    0.99275
+  ],
+  "minimumDistinctFrames": 8,
+  "dependencies": [
+    "sw-winged-kobold"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk/01.png",
+      "pivot": [
+        0.60153,
+        0.99275
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk/02.png",
+      "pivot": [
+        0.61407,
+        0.99274
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk/03.png",
+      "pivot": [
+        0.53519,
+        0.99265
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk/04.png",
+      "pivot": [
+        0.44618,
+        0.99277
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk/05.png",
+      "pivot": [
+        0.62937,
+        0.99284
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk/06.png",
+      "pivot": [
+        0.60359,
+        0.99275
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk/07.png",
+      "pivot": [
+        0.47843,
+        0.99277
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-walk/08.png",
+      "pivot": [
+        0.57631,
+        0.99259
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/winged-kobold-walk.png",
+    "originalSha256": "9320a72590b381b7411d9060dc95085197923d1c2215ab303f66b1a846ca2880",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+    "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/provenance.json"
+  }
+}

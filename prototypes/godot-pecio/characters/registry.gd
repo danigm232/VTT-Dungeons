@@ -1,4 +1,6 @@
 extends RefCounted
+
+const KoboldMotion := preload("res://characters/kobold_combat_motion.gd")
 ## Central adapter. Existing animation catalogues remain their authoritative source.
 static var _data: Dictionary={}
 static var _profiles: Dictionary={}
@@ -14,19 +16,32 @@ static func data() -> Dictionary:
 			var candidate: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
 			if candidate.get("revision","")!=_data.get("revision",""): _data=candidate
 		_add_scoped_candidate("stormwreck-beasts", "beast_revision")
+		_add_scoped_candidate("pecio-monstruos-direcciones", "pecio_monster_directions_revision", true)
+		_add_scoped_candidate("pecio-monstruos-repertorio", "pecio_monster_repertoire_revision", true)
 		_add_scoped_candidate("stormwreck-aquatic", "aquatic_revision")
 		_add_scoped_candidate("rowboat-sprites", "rowing_revision")
+		_add_scoped_candidate("pecio-gul-reposo-recuperacion", "ghoul_recovery_revision", true)
+		_add_kobold_scopes(false)
 	return _data
 static func inspect_candidate() -> void:
 	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
 	_add_scoped_candidate("stormwreck-beasts", "beast_revision")
+	_add_scoped_candidate("pecio-monstruos-direcciones", "pecio_monster_directions_revision")
+	_add_scoped_candidate("pecio-monstruos-repertorio", "pecio_monster_repertoire_revision")
 	_add_scoped_candidate("stormwreck-aquatic", "aquatic_revision")
 	_add_scoped_candidate("rowboat-sprites", "rowing_revision")
+	var ghoul_candidate := "res://characters/scopes/pecio-gul-reposo-recuperacion.candidate.json"
+	_add_scoped_candidate("pecio-gul-reposo-recuperacion", "ghoul_recovery_revision", not FileAccess.file_exists(ghoul_candidate))
+	_add_kobold_scopes(true)
 	_profiles.clear()
 	_water_clips.clear()
 
-static func _add_scoped_candidate(scope_name: String, revision_key: String) -> void:
+static func _add_scoped_candidate(scope_name: String, revision_key: String, prefer_reviewed: bool = false) -> void:
 	var path := "res://characters/scopes/%s.candidate.json" % scope_name
+	if prefer_reviewed:
+		var reviewed := "res://characters/scopes/%s.json" % scope_name
+		if FileAccess.file_exists(reviewed):
+			path = reviewed
 	if not FileAccess.file_exists(path):
 		return
 	var candidate: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -34,6 +49,19 @@ static func _add_scoped_candidate(scope_name: String, revision_key: String) -> v
 		_data[bucket].merge(candidate[bucket], true)
 	_data[revision_key] = candidate.revision
 	_data.revision = (str(_data.revision) + ":" + str(candidate.revision)).sha256_text()
+static func _add_kobold_scopes(inspect: bool) -> void:
+	for scope_name in ["winged-kobolds", "kobold-combat-motion", "kobold-actions-v2", "kobolds-rear-transitions"]:
+		var path := "res://characters/scopes/%s.json" % scope_name
+		var candidate := "res://characters/scopes/%s.candidate.json" % scope_name
+		if inspect and FileAccess.file_exists(candidate):
+			path = candidate
+		if not FileAccess.file_exists(path):
+			continue
+		var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for bucket in ["characters", "animations"]:
+			_data[bucket].merge(scope[bucket], true)
+		_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+
 static func character(id: String) -> Dictionary:
 	for key in data().get("characters",{}):
 		var d: Dictionary=data().characters[key]
@@ -45,7 +73,11 @@ static func profile(id: String) -> Dictionary:
 	var d:=character(id)
 	if d.is_empty(): return {}
 	if d.source.kind=="legacy-profile":
-		if not _profiles.has(d.id): _profiles[d.id]=with_animations(load("res://scripts/character_sprite_catalog.gd").get_character_clips(str(d.source.key)).duplicate(true),d)
+		if not _profiles.has(d.id):
+			var legacy: Dictionary = load("res://scripts/character_sprite_catalog.gd").get_character_clips(str(d.source.key)).duplicate(true)
+			_profiles[d.id] = with_animations(legacy, d)
+			if d.id == "harpy":
+				_configure_harpy(_profiles[d.id])
 		return _profiles[d.id]
 	if _profiles.has(d.id): return _profiles[d.id]
 	var frames: Array=[]
@@ -73,28 +105,56 @@ static func profile(id: String) -> Dictionary:
 	_profiles[d.id] = with_animations(result,d)
 	if d.id == "sw-ghoul":
 		_configure_ghoul(_profiles[d.id])
+	if d.id == "sw-kobold" or d.get("wingedKoboldMotion", false):
+		KoboldMotion.apply(_profiles[d.id], bool(d.get("wingedKoboldMotion", false)))
 	return _profiles[d.id]
+
+static func _configure_harpy(profile: Dictionary) -> void:
+	var states: Dictionary = profile.get("dir_states", {})
+	var departures: Dictionary = {}
+	for direction in states.get("land", {}):
+		var landing: Dictionary = states.land[direction]
+		if landing.frames.size() < 2:
+			continue
+		var departure := landing.duplicate()
+		departure.frames = landing.frames.duplicate()
+		departure.frames.reverse()
+		departure.loop = false
+		departure.events = []
+		departure.modular_definition = "sw-harpy-takeoff-from-land-" + direction
+		departures[direction] = departure
+	if not departures.is_empty():
+		states["takeoff"] = departures
+		if departures.has("s"):
+			profile.clips.takeoff = departures.s
+	if states.has("song"):
+		states["spell"] = states.song
+		profile.clips.spell = profile.clips.song
+	if states.has("fly"):
+		profile.dir_run = states.fly
+		if states.fly.has("s"):
+			profile.clips.run = states.fly.s
 
 static func _configure_ghoul(profile: Dictionary) -> void:
 	profile["npc_species"] = "ghoul"
 	var states: Dictionary = profile.dir_states
 	if not states.has("idle"):
 		states["idle"] = {}
-	states.idle["se"] = profile.dir_idle.se
-	# The drawn southeast and northwest views cover the eight camera octants.
+	if not states.idle.has("se"):
+		states.idle["se"] = profile.dir_idle.se
+	# Fill uncovered octants from the established three-quarter views.
 	for action in ["idle", "walk", "run", "stealth", "turn", "claw", "bite", "crawl", "fall", "hit"]:
 		var clips: Dictionary = states.get(action, {})
 		if not clips.has("se"):
 			continue
 		var front: Dictionary = clips.se
 		var rear: Dictionary = clips.get("nw", front)
-		clips["s"] = front
-		clips["e"] = front
-		clips["sw"] = _mirrored(front)
-		clips["w"] = clips.sw
-		clips["nw"] = rear if clips.has("nw") else clips.sw
-		clips["n"] = clips.nw
-		clips["ne"] = _mirrored(rear) if rear != front else front
+		var left := _mirrored(front)
+		var back_left := rear if clips.has("nw") else left
+		clips.merge({
+			"s": front, "e": front, "sw": left, "w": left, "nw": back_left, "n": back_left,
+			"ne": _mirrored(rear) if rear != front else front,
+		}, false)
 		profile.clips[action] = front
 	profile.dir_idle = states.idle
 	states["combat_idle"] = states.idle
@@ -123,9 +183,8 @@ static func _configure_ghoul(profile: Dictionary) -> void:
 			var rest: Dictionary = states.idle[direction]
 			if rest.frames.size() < 8 or step.frames.size() < 8:
 				continue
-			var is_reflected := bool(step.get("flip_h", false))
-			starts[direction] = _ghoul_transition(rest.frames.slice(5, 7) + step.frames.slice(2, 8), 14.0, is_reflected)
-			stops[direction] = _ghoul_transition(step.frames.slice(6, 8) + rest.frames.slice(0, 6), 12.0, is_reflected)
+			starts[direction] = _ghoul_transition(_clip_frames_for_transition(rest, 5, 7) + _clip_frames_for_transition(step, 2, 8), 14.0)
+			stops[direction] = _ghoul_transition(_clip_frames_for_transition(step, 6, 8) + _clip_frames_for_transition(rest, 0, 6), 12.0)
 		states["start"] = starts
 		states["stop"] = stops
 	if states.has("fall"):
@@ -143,6 +202,7 @@ static func _configure_ghoul(profile: Dictionary) -> void:
 		for action in ["prone", "defeated", "condition_derribada", "condition_inconsciente"]:
 			states[action] = prone
 			profile.clips[action] = prone.se
+		stand.merge(states.get("stand", {}), true)
 		states["stand"] = stand
 		profile.clips["stand"] = stand.se
 
@@ -151,8 +211,18 @@ static func _mirrored(clip: Dictionary) -> Dictionary:
 	mirrored.flip_h = true
 	return mirrored
 
-static func _ghoul_transition(frames: Array, fps: float, reflected: bool) -> Dictionary:
-	return {"frames": frames, "fps": fps, "loop": false, "drawn_motion": true, "flip_h": reflected}
+static func _clip_frames_for_transition(clip: Dictionary, first: int, limit: int) -> Array:
+	var frames: Array = clip.frames.slice(first, limit)
+	if not bool(clip.get("flip_h", false)):
+		return frames
+	return frames.map(func(frame: Dictionary) -> Dictionary:
+		var reflected := frame.duplicate()
+		reflected["flip_h"] = true
+		return reflected
+	)
+
+static func _ghoul_transition(frames: Array, fps: float) -> Dictionary:
+	return {"frames": frames, "fps": fps, "loop": false, "drawn_motion": true}
 
 static func with_animations(profile: Dictionary,definition: Dictionary) -> Dictionary:
 	for animation in data().get("animations",{}).values():

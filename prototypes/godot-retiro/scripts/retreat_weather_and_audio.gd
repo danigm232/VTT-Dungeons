@@ -265,27 +265,32 @@ func modulate_atmosphere(mode: String, sun: DirectionalLight3D, env: Environment
 		sky_mat.ground_horizon_color = sky_mat.sky_horizon_color.darkened(0.18)
 
 	if ocean_mat:
-		match weather:
-			"storm":
-				ocean_mat.set_shader_parameter("wave_amp", 0.24 if not reduced_effects else 0.12)
-				ocean_mat.set_shader_parameter("wave_speed", 0.088)
-				ocean_mat.set_shader_parameter("foam_range", 1.18)
-				ocean_mat.set_shader_parameter("storm_factor", 1.0)
-			"rain":
-				ocean_mat.set_shader_parameter("wave_amp", 0.13 if not reduced_effects else 0.07)
-				ocean_mat.set_shader_parameter("wave_speed", 0.056)
-				ocean_mat.set_shader_parameter("foam_range", 0.86)
-				ocean_mat.set_shader_parameter("storm_factor", 0.45)
-			"fog":
-				ocean_mat.set_shader_parameter("wave_amp", 0.055)
-				ocean_mat.set_shader_parameter("wave_speed", 0.026)
-				ocean_mat.set_shader_parameter("foam_range", 0.68)
-				ocean_mat.set_shader_parameter("storm_factor", 0.15)
-			_:
-				ocean_mat.set_shader_parameter("wave_amp", 0.095)
-				ocean_mat.set_shader_parameter("wave_speed", 0.042)
-				ocean_mat.set_shader_parameter("foam_range", 0.76)
-				ocean_mat.set_shader_parameter("storm_factor", 0.0)
+		if is_instance_valid(_builder) and _builder.has_method("apply_sea_state"):
+			_builder.set("_current_weather_state", weather)
+			_builder.set("_reduced_effects", reduced_effects)
+			_builder.call("apply_sea_state")
+		else:
+			match weather:
+				"storm":
+					ocean_mat.set_shader_parameter("wave_amp", 0.40 if not reduced_effects else 0.20)
+					ocean_mat.set_shader_parameter("wave_speed", 0.112)
+					ocean_mat.set_shader_parameter("foam_range", 1.52)
+					ocean_mat.set_shader_parameter("storm_factor", 1.0)
+				"rain":
+					ocean_mat.set_shader_parameter("wave_amp", 0.185 if not reduced_effects else 0.095)
+					ocean_mat.set_shader_parameter("wave_speed", 0.068)
+					ocean_mat.set_shader_parameter("foam_range", 1.06)
+					ocean_mat.set_shader_parameter("storm_factor", 0.50)
+				"fog":
+					ocean_mat.set_shader_parameter("wave_amp", 0.052)
+					ocean_mat.set_shader_parameter("wave_speed", 0.026)
+					ocean_mat.set_shader_parameter("foam_range", 0.66)
+					ocean_mat.set_shader_parameter("storm_factor", 0.14)
+				_:
+					ocean_mat.set_shader_parameter("wave_amp", 0.088)
+					ocean_mat.set_shader_parameter("wave_speed", 0.042)
+					ocean_mat.set_shader_parameter("foam_range", 0.78)
+					ocean_mat.set_shader_parameter("storm_factor", 0.0)
 
 func _build_roof_rain_colliders() -> void:
 	# Colisionadores de partículas sobre los techos de A1, A2, A3, A4 y A5 para que la lluvia no caiga dentro

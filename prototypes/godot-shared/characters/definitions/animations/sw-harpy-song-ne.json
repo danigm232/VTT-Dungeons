@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-harpy-song-ne",
+  "character": "harpy",
+  "campaign": "stormwreck-isle",
+  "anatomy": "winged",
+  "action": "song",
+  "direction": "ne",
+  "fps": 10,
+  "loop": true,
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "Current frame alpha; physical attachments remain unverified."
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-ne/c82eb244d0e1/01.webp",
+      "pivot": [
+        0.5208333333333334,
+        0.9848101265822785
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-ne/c82eb244d0e1/02.webp",
+      "pivot": [
+        0.5275080906148867,
+        0.9848101265822785
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-ne/c82eb244d0e1/03.webp",
+      "pivot": [
+        0.514792899408284,
+        0.9873737373737373
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-ne/c82eb244d0e1/04.webp",
+      "pivot": [
+        0.5068870523415978,
+        0.9849246231155779
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-ne/c82eb244d0e1/05.webp",
+      "pivot": [
+        0.5117493472584856,
+        0.9849624060150376
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-ne/c82eb244d0e1/06.webp",
+      "pivot": [
+        0.5190615835777126,
+        0.9847715736040609
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-ne/c82eb244d0e1/07.webp",
+      "pivot": [
+        0.5201342281879194,
+        0.9847328244274809
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-song-ne/c82eb244d0e1/08.webp",
+      "pivot": [
+        0.5088967971530249,
+        0.9847328244274809
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and directional sources, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/harpy/harpia_base.png",
+    "prompt": "Generate one movement cycle for this exact existing game character. Reference 1 is the required camera angle in all eight frames, not the action. Reference 2 locks body, colors and clothing.  ANGLE: Rear three-quarter view pointing diagonally up and right. Back, right flank and a sliver of cheek, never a front view. Keep the copper feathered wings, auburn plume, blue cloth, golden talons, and exactly one bone club in the anatomical left hand. Keep that hand even when naturally occluded. ACTION: A sustained rhythmic singing cycle in place, talons planted. Start with a breath; lift the chin gently and open the beaked mouth in two visible beats through the middle frames; lower the chin and breathe into the opening pose on the eighth. The hand with the club stays relaxed, both wings half folded with slight movement. No effects or sound symbols. One full creature per cell. Exactly four columns x two rows, eight drawings in time order top row then bottom row. Consistent body scale and in-place pelvis registration. Fit full limbs, head and toes with generous clear margins; no contact with adjacent cells. Slightly elevated orthographic game camera. Actual transparent RGBA (alpha 0 in all gutters and corners). No backdrop, shadow, checkerboard, ground, target, type, weapon effects, gore or labels. Match the precise illustrated finish of the existing sprite, not pixel art. Keep frame limbs inside the center 80% of each cell.",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-land-ne-107085182aa5.png",
+      "campaigns/stormwreck-isle/public/art/m3/harpy/harpia_base.png"
+    ],
+    "minimumVisibleStandingPixels": 210,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-song-ne-c82eb244d0e1.png",
+    "originalSha256": "c82eb244d0e1b4011b0684e489ab7cb4701a43b66ade79d953de8f6a857cb9cf",
+    "importReport": "output/stormwreck-motion-detail/sw-harpy-song-ne-c82eb244d0e1.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Eight distinct frames, margins and transparent alpha validated",
+    "visual": "Directional contact sheet reviewed",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 383,
+  "pivot": [
+    0.5,
+    0.9146608315098468
+  ]
+}

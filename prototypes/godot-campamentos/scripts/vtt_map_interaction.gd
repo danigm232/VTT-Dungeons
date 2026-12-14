@@ -6,6 +6,7 @@ var selected: Node3D
 var menu: PopupMenu
 var anchor: Vector3
 var _dragging: bool = false
+var _drag_button: int = 0
 var _drag_moved: bool = false
 var _drag_start := Vector2.ZERO
 var _undo: Array[Dictionary] = []
@@ -20,37 +21,103 @@ func _ready() -> void:
 	if ui.has_signal("role_changed"):
 		ui.role_changed.connect(func(_role):
 			_dragging = false
+			_drag_button = 0
 			menu.hide()
 		)
+
+func _is_pointer_over_blocking_ui() -> bool:
+	var vp := get_viewport()
+	if vp == null:
+		return false
+	var hov := vp.gui_get_hovered_control()
+	if hov == null:
+		return false
+	return hov.name not in [
+		"VttUiRoot", "PlayerHudRoot", "DmHudRoot", "ProjectorHudRoot",
+		"DmLeftScroll", "DmRightScroll", "DmLeftColumn", "DmRightColumn",
+		"NativeCombatUi", "CombatActionWheel", "CharacterSheetHost"
+	]
+
+func _process(delta: float) -> void:
+	if ui == null or ui.current_role != "dm" or camera == null:
+		return
+	# Si el DM no tiene ninguna ficha seleccionada (y no está escribiendo en un cuadro de texto),
+	# WASD / Flechas desplazan libremente la cámara por todo el mapa.
+	if is_instance_valid(selected) and selected is CharacterBody3D:
+		return
+	var vp := get_viewport()
+	if vp and vp.gui_get_focus_owner() != null:
+		var fo := vp.gui_get_focus_owner()
+		if fo is LineEdit or fo is TextEdit:
+			return
+	var kx := 0.0
+	var ky := 0.0
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+		kx += 1.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+		kx -= 1.0
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		ky += 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		ky -= 1.0
+	if absf(kx) > 0.01 or absf(ky) > 0.01:
+		var spd := 680.0 * delta
+		if Input.is_key_pressed(KEY_SHIFT):
+			spd *= 1.85
+		camera.pan_pixels(Vector2(kx, ky).normalized() * spd)
+
+func _input(event: InputEvent) -> void:
+	if ui == null or ui.current_role != "dm":
+		return
+	if menu.visible:
+		return
+	# Control total de arrastre en pantalla DM: botón izquierdo, derecho o central en cualquier zona libre del mapa
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+			if mb.pressed:
+				if _is_pointer_over_blocking_ui():
+					return
+				if mb.button_index == MOUSE_BUTTON_LEFT and mb.double_click:
+					selected = _token_at(mb.position)
+					if not selected:
+						var hit := _pick(mb.position)
+						selected = hit.get("collider") as Node3D
+					_dragging = false
+					_drag_button = 0
+					get_viewport().set_input_as_handled()
+					return
+				_dragging = true
+				_drag_button = mb.button_index
+				_drag_start = mb.position
+				_drag_moved = false
+				get_viewport().set_input_as_handled()
+			else:
+				if _dragging and mb.button_index == _drag_button:
+					var was_rmb_click := (_drag_button == MOUSE_BUTTON_RIGHT and not _drag_moved)
+					_dragging = false
+					_drag_button = 0
+					if was_rmb_click:
+						var hit := _pick(mb.position)
+						if not hit.is_empty():
+							anchor = hit["position"]
+							_open_menu(mb.position)
+					get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and _dragging:
+		var mm := event as InputEventMouseMotion
+		if mm.position.distance_to(_drag_start) > 4.5:
+			_drag_moved = true
+		if _drag_moved and camera:
+			camera.pan_pixels(mm.relative)
+		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if ui.current_role != "dm": return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		selected = null; _dragging = false
+		selected = null; _dragging = false; _drag_button = 0
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and event.ctrl_pressed and event.keycode == KEY_Z:
 		_undo_place(); get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if event.double_click and event.pressed:
-				selected = _token_at(event.position)
-				if not selected:
-					var hit := _pick(event.position)
-					selected = hit.get("collider") as Node3D
-				get_viewport().set_input_as_handled()
-			elif not selected:
-				_dragging = event.pressed; _drag_start = event.position; _drag_moved = false
-				get_viewport().set_input_as_handled()
-		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			var hit := _pick(event.position)
-			if not hit.is_empty():
-				anchor = hit["position"]
-				_open_menu(event.position)
-			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and _dragging:
-		if event.position.distance_to(_drag_start)>6.0: _drag_moved = true
-		if _drag_moved: camera.pan_pixels(event.relative)
-		get_viewport().set_input_as_handled()
 
 func _token_at(point: Vector2) -> Node3D:
 	var closest: Node3D

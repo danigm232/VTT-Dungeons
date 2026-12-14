@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-minn-fly-se",
+  "name": "Minn · vuelo SE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-minn",
+  "anatomy": "reptilian-winged-small",
+  "action": "fly",
+  "direction": "se",
+  "fps": 9,
+  "loop": true,
+  "referenceHeight": 421,
+  "pivot": [
+    0.5133,
+    0.62402
+  ],
+  "minimumDistinctFrames": 8,
+  "dependencies": [
+    "sw-minn"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/minn-fly/01.png",
+      "pivot": [
+        0.5133,
+        0.62402
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/minn-fly/02.png",
+      "pivot": [
+        0.4733,
+        0.59538
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/minn-fly/03.png",
+      "pivot": [
+        0.45775,
+        0.60411
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/minn-fly/04.png",
+      "pivot": [
+        0.46392,
+        0.61677
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/minn-fly/05.png",
+      "pivot": [
+        0.46599,
+        0.60234
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/minn-fly/06.png",
+      "pivot": [
+        0.47202,
+        0.60831
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/minn-fly/07.png",
+      "pivot": [
+        0.46845,
+        0.60588
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/minn-fly/08.png",
+      "pivot": [
+        0.47103,
+        0.63441
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/minn-fly.png",
+    "originalSha256": "265a5015fb35833975a3d27eab1511be51be6b30c6f335c20cfc0fe68b592767",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+    "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/provenance.json"
+  }
+}

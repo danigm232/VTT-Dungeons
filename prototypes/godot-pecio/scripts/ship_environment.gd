@@ -4,10 +4,15 @@ extends Node3D
 const Geometry = preload("res://scripts/ship_geometry.gd")
 const Waves = preload("res://scripts/ocean_waves.gd")
 const Structure = preload("res://scripts/wreck_structure.gd")
+const SeaStateProfile = preload("res://scripts/sea_state_profile.gd")
 const TIMES = ["day", "dusk", "night"]
 const WEATHER = ["clear", "rain", "storm", "fog"]
+const TIDES = ["low", "rising", "high"]
 var time_of_day := "day"
 var weather := "clear"
+var tide_state := "rising"
+var _ocean_mesh_node: MeshInstance3D = null
+var _ocean_base_y: float = -3.05
 var wetness := 0.0
 var target_wetness := 0.0
 var reduced_effects := false
@@ -49,7 +54,18 @@ func initialize() -> void:
 	sun = main.get_node("SunLight")
 	environment = main.get_node("WorldEnvironment").environment
 	sky_material = environment.sky.sky_material
-	water = main.get_node("OceanWater").get_active_material(0)
+	_ocean_mesh_node = main.get_node("OceanWater") as MeshInstance3D
+	_ocean_base_y = _ocean_mesh_node.position.y
+	water = _ocean_mesh_node.get_active_material(0)
+	var mt := get_node_or_null("/root/MapTransition")
+	if mt:
+		if mt.has_signal("tide_state_changed"):
+			var cb := Callable(self, "_on_global_tide_changed")
+			if not mt.is_connected("tide_state_changed", cb):
+				mt.connect("tide_state_changed", cb)
+		var g_tide := str(mt.get("tide_state"))
+		if not g_tide.is_empty():
+			tide_state = SeaStateProfile.normalize_tide(g_tide)
 	var hold_surface := vessel.find_child("C9_WaterSurface", true, false) as MeshInstance3D
 	if hold_surface:
 		hold_water = hold_surface.get_active_material(0) as ShaderMaterial
@@ -262,6 +278,16 @@ func set_time_of_day(value: String) -> bool:
 	if ready_for_review: apply_state(true)
 	return true
 
+func set_tide_state(value: String) -> bool:
+	var norm := SeaStateProfile.normalize_tide(value)
+	if norm not in TIDES: return false
+	tide_state = norm
+	if ready_for_review: apply_state(true)
+	return true
+
+func _on_global_tide_changed(new_tide: String) -> void:
+	set_tide_state(new_tide)
+
 func set_reduced_effects(value: bool) -> void:
 	reduced_effects = value
 	if ready_for_review: apply_state(true)
@@ -365,15 +391,33 @@ func apply_state(_immediate: bool = true) -> void:
 	if overcast:
 		fresnel_col = fresnel_col.lerp(Color("#465d6a"), 0.40)
 		distant_col = distant_col.lerp(Color("#1d303c"), 0.40)
+	var sea := SeaStateProfile.compute(tide_state, weather, reduced_effects)
+	var amp: float = float(sea["pecio_wave_amp"])
+	var spd: float = float(sea["pecio_wave_speed"])
+	var foam_d: float = float(sea["pecio_foam_dist"])
+	var storm_f: float = float(sea["storm_factor"])
+	var tide_e: float = float(sea["tide_energy"])
+	var tide_y := lerpf(-0.26, 0.28, tide_e)
+	if is_instance_valid(_ocean_mesh_node):
+		_ocean_mesh_node.position.y = _ocean_base_y + tide_y
 	water.set_shader_parameter("fresnel_sky_color", fresnel_col)
 	water.set_shader_parameter("distant_color_tint", distant_col)
 	water.set_shader_parameter("fresnel_strength", fresnel_str)
-	water.set_shader_parameter("wave_amplitude", 0.42 if weather == "storm" else 0.30)
+	water.set_shader_parameter("wave_amplitude", amp)
+	water.set_shader_parameter("wave_speed", spd)
+	water.set_shader_parameter("foam_distance", foam_d)
+	water.set_shader_parameter("storm_factor", storm_f)
+	water.set_shader_parameter("tide_energy", tide_e)
 	var breach_light := vessel.find_child("C9_SternBreachGlow", true, false) as OmniLight3D
 	if breach_light: breach_light.light_energy = 1.45 if night else (2.75 if dusk else 4.40)
-	Waves.current_amplitude = 0.42 if weather == "storm" else 0.30
+	Waves.current_amplitude = amp
+	Waves.current_speed = spd
+	Waves.current_tide_offset = tide_y
 	var boat := get_parent().find_child("Rowboat", true, false)
-	if boat: boat.wave_amplitude = Waves.current_amplitude
+	if boat:
+		boat.wave_amplitude = Waves.current_amplitude
+		if "wave_speed" in boat:
+			boat.wave_speed = Waves.current_speed
 	if vfx and vfx.has_method("set_time_lighting"):
 		vfx.call("set_time_lighting", time_of_day, weather)
 	_apply_wetness()

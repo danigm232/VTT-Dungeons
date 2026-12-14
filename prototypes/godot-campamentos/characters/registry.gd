@@ -1,4 +1,6 @@
 extends RefCounted
+
+const KoboldMotion := preload("res://characters/kobold_combat_motion.gd")
 ## Central adapter. Existing animation catalogues remain their authoritative source.
 static var _data: Dictionary={}
 static var _profiles: Dictionary={}
@@ -14,12 +16,14 @@ static func data() -> Dictionary:
 			var candidate: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
 			if candidate.get("revision","")!=_data.get("revision",""): _data=candidate
 		_add_swimming_scope()
+		_add_kobold_scopes(false)
 	return _data
 static func inspect_candidate() -> void:
 	_data=JSON.parse_string(FileAccess.get_file_as_string("res://characters/candidate-catalogue.json"))
 	_profiles.clear()
 	_swimming_clips.clear()
 	_add_swimming_scope()
+	_add_kobold_scopes(true)
 
 static func _add_swimming_scope() -> void:
 	const LOCAL_SCOPE := "res://characters/scopes/stormwreck-swimming.json"
@@ -38,6 +42,19 @@ static func _add_swimming_scope() -> void:
 		_data.animations[animation.id] = animation
 	_data["swimming_revision"] = scope.revision
 	_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
+
+static func _add_kobold_scopes(inspect: bool) -> void:
+	for scope_name in ["winged-kobolds", "kobold-combat-motion", "kobold-actions-v2", "kobolds-rear-transitions"]:
+		var path := "res://characters/scopes/%s.json" % scope_name
+		var candidate := "res://characters/scopes/%s.candidate.json" % scope_name
+		if inspect and FileAccess.file_exists(candidate):
+			path = candidate
+		if not FileAccess.file_exists(path):
+			continue
+		var scope: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for bucket in ["characters", "animations"]:
+			_data[bucket].merge(scope[bucket], true)
+		_data.revision = (str(_data.revision) + ":" + str(scope.revision)).sha256_text()
 
 static func character(id: String) -> Dictionary:
 	for key in data().get("characters",{}):
@@ -75,7 +92,11 @@ static func profile(id: String) -> Dictionary:
 	var directions: Dictionary={}
 	for dir in d.source.get("directions",["n","ne","e","se","s","sw","w","nw"]): directions[dir]=clip
 	var result: Dictionary={"clips":{"idle":clip,"combat_idle":clip},"dir_idle":directions,"dir_walk":{},"dir_run":{},"dir_attack":{},"dir_states":{},"anatomy":d.anatomy,"individual_source":true}
-	_profiles[d.id]=with_animations(result,d); return _profiles[d.id]
+	_profiles[d.id] = with_animations(result, d)
+	if d.id == "sw-kobold" or d.get("wingedKoboldMotion", false):
+		KoboldMotion.apply(_profiles[d.id], bool(d.get("wingedKoboldMotion", false)))
+	return _profiles[d.id]
+
 static func with_animations(profile: Dictionary,definition: Dictionary) -> Dictionary:
 	for animation in data().get("animations",{}).values():
 		if animation.character!=definition.id or animation.anatomy!=definition.anatomy: continue

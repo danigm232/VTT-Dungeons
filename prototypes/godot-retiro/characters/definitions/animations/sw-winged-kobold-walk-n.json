@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-winged-kobold-walk-n",
+  "name": "Kobold alado · marcha N",
+  "campaign": "stormwreck-isle",
+  "character": "sw-winged-kobold",
+  "anatomy": "reptilian-winged-small",
+  "action": "walk",
+  "direction": "n",
+  "fps": 6,
+  "loop": true,
+  "referenceHeight": 463,
+  "pivot": [
+    0.5,
+    0.989648
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-winged-kobold"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/winged-kobold-walk-n/01.png",
+      "pivot": [
+        0.5,
+        0.989648
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/winged-kobold-walk-n/02.png",
+      "pivot": [
+        0.5,
+        0.989648
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/winged-kobold-walk-n/03.png",
+      "pivot": [
+        0.5,
+        0.989648
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/winged-kobold-walk-n/04.png",
+      "pivot": [
+        0.5,
+        0.989648
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/winged-kobold-walk-n/05.png",
+      "pivot": [
+        0.5,
+        0.989648
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/winged-kobold-walk-n/06.png",
+      "pivot": [
+        0.5,
+        0.989648
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/winged-kobold-walk-n.png",
+    "originalSha256": "b5b44b18836775af51955005d11e87184a8c9107b177648a465de93d79d92fb7",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+    "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+    "method": "ImageGen reference and native crop registered without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/provenance.json"
+  }
+}

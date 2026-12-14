@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-kilnip-retreat-tea-e",
+  "character": "sw-kilnip",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "retreat_tea",
+  "direction": "e",
+  "fps": 6,
+  "loop": false,
+  "dependencies": [
+    "sw-kilnip"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha",
+    "placement": "directional held pose with planted feet"
+  },
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-tea-e/e841551a5698/01.webp",
+      "pivot": [
+        0.5802919708029197,
+        0.9884526558891455
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-tea-e/e841551a5698/02.webp",
+      "pivot": [
+        0.6,
+        0.988399071925754
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-tea-e/e841551a5698/03.webp",
+      "pivot": [
+        0.5939849624060151,
+        0.9884526558891455
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-tea-e/e841551a5698/04.webp",
+      "pivot": [
+        0.5939849624060151,
+        0.9861111111111112
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-tea-e/e841551a5698/05.webp",
+      "pivot": [
+        0.5977443609022557,
+        0.9884259259259259
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-tea-e/e841551a5698/06.webp",
+      "pivot": [
+        0.6,
+        0.9861431870669746
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-tea-e/e841551a5698/07.webp",
+      "pivot": [
+        0.5962264150943396,
+        0.9861431870669746
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-tea-e/e841551a5698/08.webp",
+      "pivot": [
+        0.6007604562737643,
+        0.9861111111111112
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original resident and direction, registered native WebP extraction",
+    "columns": 4,
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-turnaround/e2c936a549d5/06.png",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-turnaround/e2c936a549d5/06.png",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-kilnip-retreat-turnaround/e2c936a549d5/06.png"
+    ],
+    "prompt": "The exact existing illustrated miniature from the first input, including its proportions, all scales, horns, face, asymmetries, tail, clothes and shoes. Image 1 determines the exact camera view of the sprite, side profile looking screen right. Image 2 is the work outfit reference of this identical character. ACTION: pouring tea, lightly raises the right gripping hand, turns it at the wrist as if holding a teapot at torso height, holds for two phases, levels it and settles. Left hand below and near the cup point. Do not render anything in either hand. Exactly eight full-body poses in a regular 4-column × 2-row game atlas, row-major, same scale, no change of viewpoint. Keep both feet planted, allow enough space so tail, elbows and head never touch a neighboring cell. True transparent RGBA canvas, alpha-zero gutters, no white contour, no sticker border, no environmental shading, no text. Painted detailed natural game sprite finish and orthographic view.",
+    "minimumVisibleStandingPixels": 235,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-kilnip-retreat-tea-e-e841551a5698.png",
+    "originalSha256": "e841551a56985f29dccb91db3c1ee6286135c7fa7fa12f6937e30cdf2aae727f",
+    "importReport": "output/stormwreck-motion-detail/sw-kilnip-retreat-tea-e-e841551a5698.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native resolution, distinct lossless frames, source alpha and registration validated",
+    "visual": "Contact sheet and camera angle reviewed",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 421,
+  "pivot": [
+    0.5,
+    0.9584245076586433
+  ],
+  "workGrips": [
+    [
+      [
+        0.89,
+        0.486
+      ],
+      [
+        0.9,
+        0.41
+      ]
+    ],
+    [
+      [
+        0.885,
+        0.4
+      ],
+      [
+        0.902,
+        0.507
+      ]
+    ],
+    [
+      [
+        0.866,
+        0.37
+      ],
+      [
+        0.901,
+        0.49
+      ]
+    ],
+    [
+      [
+        0.851,
+        0.337
+      ],
+      [
+        0.901,
+        0.49
+      ]
+    ],
+    [
+      [
+        0.811,
+        0.355
+      ],
+      [
+        0.927,
+        0.496
+      ]
+    ],
+    [
+      [
+        0.806,
+        0.368
+      ],
+      [
+        0.923,
+        0.495
+      ]
+    ],
+    [
+      [
+        0.842,
+        0.383
+      ],
+      [
+        0.922,
+        0.503
+      ]
+    ],
+    [
+      [
+        0.854,
+        0.406
+      ],
+      [
+        0.914,
+        0.513
+      ]
+    ]
+  ]
+}

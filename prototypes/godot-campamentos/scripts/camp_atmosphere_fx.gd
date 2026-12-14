@@ -6,16 +6,19 @@ extends Node3D
 
 const MatKit = preload("res://scripts/camp_material_kit.gd")
 const FaunaKit = preload("res://scripts/camp_fauna_kit.gd")
+const SeaStateProfile = preload("res://scripts/sea_state_profile.gd")
 
 signal weather_changed(weather_id: String)
 signal phase_changed(phase_id: String)
 signal campfire_lit_changed(lit: bool)
+signal tide_changed(tide_id: String)
 
 var world_env: WorldEnvironment
 var sun_light: DirectionalLight3D
 
 var current_phase: String = "dusk"
 var current_weather: String = "clear"
+var current_tide: String = "rising"
 var lighting_profile: String = "default"
 var wetness: float = 0.0
 var snow_cover: float = 0.0
@@ -802,7 +805,37 @@ func apply_weather(weather_id: String) -> void:
 	wetness = 0.85 if weather_id == "storm" else (0.62 if weather_id == "rain" else 0.0)
 	snow_cover = 0.75 if weather_id == "snow" else 0.0
 	MatKit.apply_weather_response(wetness, snow_cover)
+	apply_coastal_sea_state()
 	apply_lighting_phase(current_phase)
+
+func apply_tide(tide_id: String) -> void:
+	current_tide = SeaStateProfile.normalize_tide(tide_id)
+	emit_signal("tide_changed", current_tide)
+	apply_coastal_sea_state()
+
+func apply_coastal_sea_state() -> void:
+	var sea := SeaStateProfile.compute(current_tide, current_weather, reduced_motion)
+	var amp: float = float(sea["camp_wave_amp"])
+	var spd: float = float(sea["camp_wave_speed"])
+	var wcap: float = float(sea["camp_whitecaps"])
+	var storm_f: float = float(sea["storm_factor"])
+	var tide_e: float = float(sea["tide_energy"])
+	var tide_y := lerpf(-0.26, 0.30, tide_e)
+	var root_search := get_parent() if get_parent() else self
+	for n in root_search.find_children("OceanWater", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if not mi.has_meta("base_y"):
+			mi.set_meta("base_y", mi.position.y)
+		mi.position.y = float(mi.get_meta("base_y")) + tide_y
+		var smat := mi.material_override as ShaderMaterial
+		if not smat:
+			smat = mi.get_active_material(0) as ShaderMaterial
+		if smat:
+			smat.set_shader_parameter("wave_amp", amp)
+			smat.set_shader_parameter("speed", spd)
+			smat.set_shader_parameter("whitecap_strength", wcap)
+			smat.set_shader_parameter("storm_factor", storm_f)
+			smat.set_shader_parameter("tide_energy", tide_e)
 
 func set_campfire_fuel(fuel: float) -> void:
 	var clamped := clampf(fuel, 0.12, 1.0)

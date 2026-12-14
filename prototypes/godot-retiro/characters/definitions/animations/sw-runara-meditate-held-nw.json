@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-runara-meditate-held-nw",
+  "character": "sw-runara",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "retreat_meditate_seated",
+  "direction": "nw",
+  "fps": 1,
+  "loop": false,
+  "referenceHeight": 667,
+  "pivot": [
+    0.5,
+    0.9890350877192983
+  ],
+  "minimumDistinctFrames": 1,
+  "dependencies": [
+    "sw-runara"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/frames/sw-runara-meditate-held-nw/01.png",
+      "pivot": [
+        0.5,
+        0.9890350877192983
+      ]
+    }
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha"
+  },
+  "poseKind": "hold",
+  "viewAngleDegrees": 250,
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-runara-meditate-seated-5dd8b547f329.png",
+    "referenceSha256": "5dd8b547f329028e46974ae68bcfb55b71f67defd0c4718b30f99760cc06aa5d",
+    "original": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/originals/runara.png",
+    "originalSha256": "c716705a44a281a159b3a899baa833ef2336f7bef56de2fcdc8af0fdb93d1307",
+    "method": "ImageGen reference, native crop without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/provenance.json"
+  }
+}

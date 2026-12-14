@@ -41,7 +41,8 @@
   ],
   "equipmentSlots": [],
   "safeAnimations": [
-    "idle"
+    "idle",
+    "combat_idle"
   ],
   "frameOverrides": {},
   "states": [
