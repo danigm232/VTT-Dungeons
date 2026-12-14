@@ -30,6 +30,8 @@
 
 ## 2. Instantánea de frentes activos auditados (01/12/2026)
 
+**13/12 · Candidata separada.** [P1 · Fases 1 y 2](tasks/20261213-codex-p1-diorama.md) en revisión en `codex/p1-diorama-20261213`. Sin cambios en la mesa.
+
 | ID | Responsable | Rama / Worktree | Objetivo | Archivos / Sistemas | Estado | Siguiente paso |
 | --- | --- | --- | --- | --- | --- | --- |
 | `EXP01-R1 / EXP01-R2` | Antigravity (`Gemini 4 Neon · High`) | `feat/exp01-r1` (`tmp/exp01-r1`, base `f80afb8e`) | Expedición 01 completa (`R1` Fases 0–5 + `R2` Fases 0–12): ida/vuelta manual Retiro↔Pecio, reconstrucción geográfica 3D/2D, salto HD-2D (`3D-to-2D-V2`), coherencia nocturna, Campamento Playa 3D real, Pecio Z-holdout y optimización GPU/VRAM. | `godot-table/`, `prototypes/godot-{retiro,travel,pecio,campamentos}/`, `scripts/travel-3d-to-2d/` | **LISTA PARA REVISIÓN** en candidata aislada | Revisión visual de `output/exp01-r2/report/index.html`, ensayo físico en mesa y decisión sobre commit/promoción. [Ficha](tasks/20261205-antigravity-expedicion-01.md) · [Evidencia R2](../evidence/EXPEDICION_01_R2_20261206.md) |
@@ -52,10 +54,13 @@
 - **Bloques importantes registrados desde la última auditoría Nivel B:** `10` *(Mesa unificada Godot 28/11 en curso, gobernanza 01/12, barca 02/12, marcha de Runara 03/12, consola DM 04/12, relleno de Tarak y Runara 05/12, contorno de los kobolds 05/12, candidata de límites de paso y cuadrícula 05/12, Expedición 01 `EXP01-R1` 06/12 y Expedición 01 `EXP01-R2` 06/12).* La vista previa del 04/12 se detuvo al recorrer una caché histórica. La auditoría profunda de distribución (deduplicación de activos compartidos para bajar Pecio <2 GB VRAM en MX350) sigue pendiente en `ROADMAP_V1.md` §2.
 - **Umbral objetivo para próxima auditoría Nivel B:** al completar el bloque `3–5` de la mesa unificada Godot o antes de empaquetar distribución jugable (lo que ocurra antes).
 
+- **P1, 13/12.** +2 bloques de Nivel A (auditoría y prototipo). Subtotal de esta rama de 10 a 12 desde la base. Al integrar, sumar solo el incremento a los registros concurrentes. Se mantiene la auditoría general de Nivel B pendiente.
+
 ### Registro de revisiones Nivel A / Nivel B
 
 | Fecha | Nivel | Bloque evaluado | Comprobaciones realizadas | Ahorro / hallazgo / deuda registrada | Evidencia |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 | Nivel A × 2 | P1, diseño y marcha | Capturas, anclas, controles y regresión, medidas a 1080p y comprobación de informes | Sin duplicar fuentes. Diferencia de cota en la llegada alta. | [Registro](../evidence/P1_DIORAMA_20261213.md) |
 | 2026-12-06 | **Nivel A + auditoría VRAM/GPU** | Expedición 01 (`EXP01-R2` · Fases 0–12) | 17 suites (`1.846/1.846 PASS` + `test_pecio_integrity` `EXIT=0`), informe offline `43` imágenes (`13` pares `R1→R2` + `3` `3D↔2D` + `6` anim, `0` rotos), benchmark D3D12 `1280×720` y limpieza `.png.import` sin cambios reales. | `Retiro` sube `13,4 → 54,7 FPS`; `R1.1–R1.4` y proyector `60,0 FPS`; `Pecio` GPU `−60,6 %` (`12,56 ms`) y VRAM `−1,21 GB` (`−1,51 GB` en Retiro caliente). Residual P1: Pecio `22,9 FPS` por `2.452,6 MB` sobre MX350 2 GB (requiere deduplicación Nivel B). | [Evidencia R2](../evidence/EXPEDICION_01_R2_20261206.md) |
 | 2026-12-06 | **Nivel A** | Expedición 01 (`EXP01-R1` · Fases 0–5) | 15 suites (`1.757/1.757 PASS` + `test_pecio_integrity` `EXIT=0`, incluyendo `41/41` manual sin saltos QA), 11 pares antes/después Forward+ (`80/80` enlaces HTML), perfil GPU D3D12 `1280×720` y limpieza de `.png.import` CRLF-only. | `R1.1–R1.4` escritorio/proyector, `Playa` y `Retiro` caliente a `58,7–62,2 FPS`; hallazgo P1 registrado en `Pecio 3D` (`23,4 FPS`, `3.663 MB` VRAM en MX350) y carga fría 3D (`51,6–86,3 s`). Ensayo físico y aceptación pendientes. | [Evidencia](../evidence/EXPEDICION_01_20261206.md) |
 | 2026-12-05 | **Nivel A** | Navegación y cuadrícula del Retiro | Colisiones, desniveles, cuadrícula por zonas y vista general. | Deduplicación por casilla y altura. Recorrido físico y perfil de GPU pendientes. | [Evidencia](../evidence/RETIRO_WALKABLE_GRID_20261205.md) |

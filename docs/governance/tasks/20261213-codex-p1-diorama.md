@@ -1,0 +1,12 @@
+# Tarea P1 · Retiro, bosque y descenso a Pleamar
+- **Identificador de tarea:** P1-DIORAMA-20261213
+- **Agente responsable:** Codex
+- **Rama y worktree:** `codex/p1-diorama-20261213` · worktree independiente p1-diorama
+- **Objetivo:** Fases 1 y 2 consecutivas. Auditoría y prototipo 2D aislado.
+- **Archivos y sistemas afectados:** `prototypes/godot-travel/`, documentación, capturas e informes locales.
+- **Estado:** LISTA PARA REVISIÓN
+- **Dependencias:** Viajes V3.1, Retiro, Campamento 02 y contrato de continuidad.
+- **Bloqueos:** P1 para integración futura, diferencia de 0,435 m en el acceso alto. P2 de diseño, sin croquis externo identificable en el adjunto.
+- **Último commit:** base 345d816e, cambios locales sin commit.
+- **Fecha de actualización:** 2026-12-13
+- **Siguiente paso:** esperar aprobación expresa del diseño y jugabilidad. [Resultados y decisiones](../../evidence/P1_DIORAMA_20261213.md). Fases 3 y 4 sin iniciar.

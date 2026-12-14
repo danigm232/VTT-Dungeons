@@ -1,0 +1,23 @@
+{
+ "party": [{"id":"cleric","name":"Mía"},{"id":"wizard","name":"Mike"},{"id":"rogue","name":"Trinity"}],
+ "sectors": ["Senda del Retiro","Bosque de Pleamar","Cresta basáltica","Descenso a Pleamar"],
+ "props": [
+ ["Hito del Retiro","cairn",4,-1.7,0.65],
+ ["Pino del recodo","pine",25,4,0.83],
+ ["Balcón de los pinos","cairn",29,-15,0.7],
+ ["Basalto de la senda","rock",53,-2,1.12],
+ ["Tronco partido","log",78,4,0.86],
+ ["Pino de ribera","pine",96,-22,0.7],
+ ["Umbría del sur","cairn",109,18,0.67],
+ ["Pino de la linde","pine",160,2,0.79],
+ ["Espolón","rock",215,-6,0.95],
+ ["Balcón del viento","cairn",211,15,0.73],
+ ["Pino de la era","pine",262,2,0.8],
+ ["Roca de la era","rock",266,-1,1.05],
+ ["Tronco de la era","log",260,5,0.83],
+ ["Mojón de la cresta","cairn",299,-6,0.72],
+ ["Laja","rock",332,7,0.9],
+ ["Descansillo","rock",367,-8,0.84],
+ ["Hito de Pleamar","cairn",418,-1.6,0.63]
+ ]
+}

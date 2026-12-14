@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## P1 · diorama del Retiro a Pleamar · 13/12/2026
+
+Fases 1 y 2 en revisión en la rama aislada `codex/p1-diorama-20261213`. [Lanzador local](PROBAR-DIORAMA-P1.cmd) y [registro de la prueba](docs/evidence/P1_DIORAMA_20261213.md). La candidata permite caminar por los cuatro tramos, pasar por el puente y el claro, recorrer tres ramales y mover a tres personajes en local. Conserva los 10,5 km y 140 min del catálogo. La conexión de escenas y la sesión de la mesa siguen pendientes. Sin promoción, aprobación artística ni prueba presencial.
+
 ## Expedición 01 (`EXP01-R3`: senda costera oeste, río/cascada, laguna unificada y arrecife verde ampliado) — 2026-12-07
 
 Resueltas las 4 anotaciones geográficas del usuario en el Retiro del Dragón 3D y propagadas al Retiro marítimo 2D (`feat/exp01-r1` integrada en `feat/godot-camps-redesign` y `runtime/godot-table`, modelo **Gemini 4 Neon**):

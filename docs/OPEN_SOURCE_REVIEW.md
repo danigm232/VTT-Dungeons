@@ -1,5 +1,11 @@
 # Revisión open source y reutilización — actualizado 2026-09-22
 
+## 13/12/2026 · P1 · ADAPT
+
+Se reutilizan Viajes V3.1, los atlas locales, las texturas del bosque y el comparador del proyecto. La banda de profundidad antigua no permite dos pasos separados a igual X. Se añade un campo de distancias para expresar el ancho de las superficies, derivar el suelo y limitar la marcha manual. Para rutas clicables y acompañantes se adapta AStarGrid2D de [Godot](https://github.com/godotengine/godot) (MIT, motor instalado). La API nativa evita mantener otra biblioteca de navegación y conserva la marcha libre.
+
+Compatibilidad verificada con 4.7.2 Forward+ y [muestras a 1080p](evidence/P1_DIORAMA_20261213.md). La adaptación conserva la escala, las fuentes y el estilo. No requiere instalar paquetes, importar arte ajeno, abrir red ni añadir telemetría o dependencias transitivas. La proyección y la marcha se pueden reutilizar. El cargador de materiales y los anclajes del bosque siguen siendo específicos de esta candidata. La migración a otra campaña exigiría sustituir esos datos.
+
 ## Vuelo sostenido de Runara — 04/12/2026
 
 Usa el cálculo existente de rumbos de cámara y los sprites del reposo y el despegue como referencias. ImageGen produjo cinco láminas de ocho fases. Tres vistas reaprovechan recortes mediante simetría bilateral. [Procedencia](../campaigns/stormwreck-isle/public/art/characters/runara-flight-v1/provenance.json).

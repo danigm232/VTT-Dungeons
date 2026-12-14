@@ -1,5 +1,11 @@
 # Licencias y créditos
 
+## 13/12/2026 · Prototipo local P1
+
+- Equipo Dungeons. Arte local de Viajes en `prototypes/godot-travel/assets/art/` según [manifiesto V3](prototypes/godot-travel/assets/art/v3/SOURCE_MANIFEST_V3.json) y [continuidad 3D→2D](prototypes/godot-travel/assets/art/v4_3d2d/CONTINUITY_MANIFEST_3D2D.json). Se reutiliza por referencia. Los estudios A y B son composiciones de revisión.
+- Recursos locales de la mesa. Se mantienen los términos de origen de `prototypes/godot-campamentos/assets/textures/{path.jpg,moss.jpg,stream.jpg,basalt-coastal-albedo-v1.webp}` y `prototypes/godot-shared/sprites/baked/{cleric-walk,wizard-walk,rogue-run}.png`. Solo lectura y reproducción de sus filas existentes. Sin redistribución, cambio de licencia ni atribución CC0. El [plano derivado](prototypes/godot-travel/campaigns/stormwreck/p1/plano.json) registra las huellas de las fuentes del campamento.
+- Godot Engine 4.7.2, colaboradores de Godot, [MIT](https://godotengine.org/license/). Se reutiliza AStarGrid2D. FFmpeg local se usa como herramienta de compresión, sin incluir ejecutables. El manual comercial se consultó localmente. Los informes solo incluyen capturas del proyecto y esquemas propios.
+
 ## Corrección selectiva de identidades en cargas Godot — 25/11/2026
 
 Once láminas seleccionadas y 88 fotogramas nuevos, derivados con la herramienta de imágenes integrada de las identidades originales del VTT (Mike, Mía y Trinity). Se conservan originales, recortes sin ampliar, WebP sin pérdida, huellas y prompts en las definiciones `sw-*-loading-*-v6` del registro central. Los demás recursos de locomoción/reposo, objetos y fondos se reutilizan. Las pruebas exploratorias no seleccionadas no se instalan ni se promueven. [Procedencia y revisión](docs/evidence/captures/loading-identities-20261125/prompts-and-sources.json), [evidencia y límites](docs/evidence/GODOT_SKILL_LOADING_20261114.md#corrección-selectiva-instalada--25112026). Se incluye el dado nativo añadido por Antigravity, adaptación del d20 proyectado propio del VTT; sin música ni activos comerciales nuevos. Aceptación artística del usuario pendiente.
