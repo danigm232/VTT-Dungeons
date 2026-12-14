@@ -4,6 +4,12 @@
 
 Grabaciones de laft2k y TheBuilder15 obtenidas de Pixabay bajo Pixabay Content License. Sus publicaciones originales en Freesound están bajo CC0. [Fuentes, rutas, licencia y edición de cada recurso](campaigns/stormwreck-isle/public/STORMWRECK_AUDIO_CREDITS.md#madera-del-pecio-en-la-mesa-godot--13122026).
 
+## 13/12/2026 · Prototipo local P1
+
+- Equipo Dungeons. Arte local de Viajes en `prototypes/godot-travel/assets/art/` según [manifiesto V3](prototypes/godot-travel/assets/art/v3/SOURCE_MANIFEST_V3.json) y [continuidad 3D→2D](prototypes/godot-travel/assets/art/v4_3d2d/CONTINUITY_MANIFEST_3D2D.json). Se reutiliza por referencia. Los estudios A y B son composiciones de revisión.
+- Recursos locales de la mesa. Se mantienen los términos de origen de `prototypes/godot-campamentos/assets/textures/{path.jpg,moss.jpg,stream.jpg,basalt-coastal-albedo-v1.webp}` y `prototypes/godot-shared/sprites/baked/{cleric-walk,wizard-walk,rogue-run}.png`. Solo lectura y reproducción de sus filas existentes. Sin redistribución, cambio de licencia ni atribución CC0. El [plano derivado](prototypes/godot-travel/campaigns/stormwreck/p1/plano.json) registra las huellas de las fuentes del campamento.
+- Godot Engine 4.7.2, colaboradores de Godot, [MIT](https://godotengine.org/license/). Se reutiliza AStarGrid2D. FFmpeg local se usa como herramienta de compresión, sin incluir ejecutables. El manual comercial se consultó localmente. Los informes solo incluyen capturas del proyecto y esquemas propios.
+
 ## Pecio Godot · ambiente y criaturas · 06/12/2026
 
 Siete derivados CC0 1.0 de Rmutt, JaggedStone, transitking/qubodup, polymorpheva/AntumDeluge, saturn91 y StarNinjas. [Fuentes individuales, archivos y ediciones](docs/evidence/PECIO_AUDIO_20261206.md#fuentes-y-edición).

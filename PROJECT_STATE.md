@@ -61,6 +61,10 @@ Godot 4.7.2 pasó 612 comprobaciones del taller, 559 de la mesa unificada y 756 
 
 El gul de C8 tiene ocho direcciones dibujadas de marcha, tras añadir norte, noreste, este, sur, suroeste y oeste. Las arpías de C10 y C2 comparten ocho direcciones de aterrizaje, tras añadir las cuatro diagonales. Son diez ciclos nuevos de ocho fotogramas WebP sin pérdida, con escala registrada y sin reflejar las nuevas poses. La órbita conserva el rumbo y la fase del gul. Las transiciones de reposo y marcha preservan la orientación de cada fotograma. Correr y Esconderse vuelven a seleccionar sus ciclos originales durante el turno. Las dos arpías mantienen el viraje existente y registran un solo contacto en la sexta fase sin desplazar al actor. Godot 4.7.2 pasó 148 comprobaciones de las nuevas direcciones, más 149 de regresión del gul, 61 de virajes y aterrizaje y 90 del taller nativo. En Forward+ con MX350 pasaron 177 comprobaciones y se capturaron 14 pares de 1280 × 720 con cámara coincidente. [Ficha y límites](docs/evidence/NPC_SPRITES_20261116.md).
 
+## P1 · diorama del Retiro a Pleamar · 13/12/2026
+
+Fases 1 y 2 integradas en `feat/godot-camps-redesign` desde `codex/p1-diorama-20261213`. [Lanzador local](PROBAR-DIORAMA-P1.cmd) y [registro de la prueba](docs/evidence/P1_DIORAMA_20261213.md). La candidata permite caminar por los cuatro tramos, pasar por el puente y el claro, recorrer tres ramales y mover a tres personajes en local. Conserva los 10,5 km y 140 min del catálogo. La conexión de escenas y la sesión de la mesa siguen pendientes. Sin promoción, aprobación artística ni prueba presencial.
+
 ## Expedición 01 (`EXP01-R3`: senda costera oeste, río/cascada, laguna unificada y arrecife verde ampliado) — 2026-12-07
 
 Resueltas las 4 anotaciones geográficas del usuario en el Retiro del Dragón 3D y propagadas al Retiro marítimo 2D (`feat/exp01-r1` integrada en `feat/godot-camps-redesign` y `runtime/godot-table`, modelo **Gemini 4 Neon**):

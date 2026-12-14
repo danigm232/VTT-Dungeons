@@ -4,6 +4,12 @@
 
 La mesa Godot consume tres derivados de dos grabaciones de Pixabay para ambiente y efectos puntuales. Las publicaciones originales en Freesound están bajo CC0. [Fuentes, autores, licencias y rutas](../campaigns/stormwreck-isle/public/STORMWRECK_AUDIO_CREDITS.md#madera-del-pecio-en-la-mesa-godot--13122026).
 
+## 13/12/2026 · P1 · ADAPT
+
+Se reutilizan Viajes V3.1, los atlas locales, las texturas del bosque y el comparador del proyecto. La banda de profundidad antigua no permite dos pasos separados a igual X. Se añade un campo de distancias para expresar el ancho de las superficies, derivar el suelo y limitar la marcha manual. Para rutas clicables y acompañantes se adapta AStarGrid2D de [Godot](https://github.com/godotengine/godot) (MIT, motor instalado). La API nativa evita mantener otra biblioteca de navegación y conserva la marcha libre.
+
+Compatibilidad verificada con 4.7.2 Forward+ y [muestras a 1080p](evidence/P1_DIORAMA_20261213.md). La adaptación conserva la escala, las fuentes y el estilo. No requiere instalar paquetes, importar arte ajeno, abrir red ni añadir telemetría o dependencias transitivas. La proyección y la marcha se pueden reutilizar. El cargador de materiales y los anclajes del bosque siguen siendo específicos de esta candidata. La migración a otra campaña exigiría sustituir esos datos.
+
 ## Pecio · ambiente y voces de monstruos · 06/12/2026
 
 ADOPTAR siete derivados de fuentes CC0 individuales. ADAPTAR director de audio, biblioteca de la Mesa y selector de señales de combate. REUTILIZAR viento, madera, meteorología y canto. El bucle continuo de Rmutt se eligió frente a las tomas de Beach Ocean Waves por la duración y la presencia documentada de voces en la grabación de jasinski. [Selección y créditos](evidence/PECIO_AUDIO_20261206.md#fuentes-y-edición).
