@@ -135,7 +135,11 @@ func _is_pointer_over_ui() -> bool:
 	var hov := vp.gui_get_hovered_control()
 	if hov == null:
 		return false
-	return hov.name not in ["VttUiRoot", "PlayerHudRoot", "DmHudRoot", "ProjectorHudRoot", "NativeCombatUi", "CombatActionWheel", "CharacterSheetHost"]
+	return hov.name not in [
+		"VttUiRoot", "PlayerHudRoot", "DmHudRoot", "ProjectorHudRoot",
+		"DmLeftScroll", "DmRightScroll", "DmLeftColumn", "DmRightColumn",
+		"NativeCombatUi", "CombatActionWheel", "CharacterSheetHost"
+	]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if camera_role == "projector":
@@ -165,12 +169,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				is_panning = false
 
 	elif event is InputEventMouseMotion and is_panning:
-		var delta_mouse := (event as InputEventMouseMotion).relative
-		var right_vec := Vector3(global_transform.basis.x.x, 0.0, global_transform.basis.x.z).normalized()
-		var forward_planar := Vector3(global_transform.basis.z.x, 0.0, global_transform.basis.z.z).normalized()
-		var pan_factor := (current_distance / 20.0) * pan_speed
-		target_focus -= (right_vec * delta_mouse.x - forward_planar * delta_mouse.y) * pan_factor
-		target_focus = clamp_navigation_point(target_focus)
+		pan_pixels((event as InputEventMouseMotion).relative)
 		get_viewport().set_input_as_handled()
 
 	# 2. Gestos táctiles / trackpad (paridad camera-touch.ts: pinch zoom / eje bloqueado orbit vs tilt)
@@ -682,15 +681,18 @@ func _process(delta: float) -> void:
 			target_focus = ov["target"]
 			target_distance = ov["distance"]
 	elif is_following and target:
-		var detected := detect_wreck_zone(target.global_position)
-		if current_zone_id == "exterior" or current_zone_id == "" or detected != current_zone_id:
-			var inside := is_interior_zone(detected)
-			if detected != "":
-				_apply_zone_boundary_transition(inside, detected)
-		target_focus = calculate_zone_follow_target(target.global_position, current_zone_id)
-		if follow_mode == "semiFixed":
-			target_focus = target_focus.snapped(Vector3(6.0, 0.01, 6.0))
-		if current_zone_id != "sea": target_focus = clamp_navigation_point(target_focus)
+		if target == _navigation_anchor:
+			target_focus = clamp_navigation_point(_navigation_anchor.global_position) + Vector3.UP * 0.9
+		else:
+			var detected := detect_wreck_zone(target.global_position)
+			if current_zone_id == "exterior" or current_zone_id == "" or detected != current_zone_id:
+				var inside := is_interior_zone(detected)
+				if detected != "":
+					_apply_zone_boundary_transition(inside, detected)
+			target_focus = calculate_zone_follow_target(target.global_position, current_zone_id)
+			if follow_mode == "semiFixed":
+				target_focus = target_focus.snapped(Vector3(6.0, 0.01, 6.0))
+			if current_zone_id != "sea": target_focus = clamp_navigation_point(target_focus)
 
 	_save_preferences_if_changed(delta)
 	# Muelle amortiguado crítico D8CameraMotion (ángulos/distancia smoothTime 0.16s, foco 0.20s)
@@ -796,12 +798,27 @@ func explore_point(point: Vector3) -> void:
 		root_node.set("lock_override_mode",false)
 
 func pan_pixels(delta: Vector2) -> void:
-	var units := size / maxf(1.0,get_viewport().get_visible_rect().size.y)
-	var right := global_basis.x
-	var forward := Vector3(-sin(deg_to_rad(current_yaw)),0.0,-cos(deg_to_rad(current_yaw)))
-	var point := target.global_position if target == _navigation_anchor and is_instance_valid(target) else target_focus - Vector3.UP * 0.9
-	point += -right * delta.x * units + forward * delta.y * units / maxf(0.08,sin(deg_to_rad(current_pitch)))
-	explore_point(point)
+	var vp := get_viewport()
+	var vp_h := maxf(1.0, vp.get_visible_rect().size.y) if vp else 810.0
+	var units := size / vp_h
+	var right := Vector3(global_basis.x.x, 0.0, global_basis.x.z).normalized()
+	if right.length_squared() < 0.001:
+		right = Vector3.RIGHT
+	var forward := Vector3(-sin(deg_to_rad(current_yaw)), 0.0, -cos(deg_to_rad(current_yaw))).normalized()
+	var pitch_sin := maxf(0.16, sin(deg_to_rad(clampf(current_pitch, 5.0, 85.0))))
+	var move_world := -right * delta.x * units + forward * (delta.y * units / pitch_sin)
+	if camera_role == "dm":
+		var base_pt := target.global_position if target == _navigation_anchor and is_instance_valid(target) else (target_focus - Vector3.UP * 0.9)
+		var next_pt := clamp_navigation_point(base_pt + move_world)
+		explore_point(next_pt)
+		# Respuesta inmediata sin elasticidad tardía durante el arrastre continuo del DM
+		focus_point = focus_point.lerp(target_focus, 0.65)
+		_vel_focus = Vector3.ZERO
+	else:
+		is_following = false
+		is_overview = false
+		is_combat_group_mode = false
+		target_focus = clamp_navigation_point(target_focus + move_world)
 
 func toggle_projection_mode() -> void:
 	projection = PROJECTION_ORTHOGONAL
@@ -907,6 +924,10 @@ func _handle_touch(event: InputEvent) -> bool:
 		return false
 	if event is InputEventScreenDrag and _touches.has(event.index):
 		_touches[event.index] = event.position
+		if _touches.size() == 1 and camera_role == "dm" and not _is_pointer_over_ui():
+			pan_pixels((event as InputEventScreenDrag).relative)
+			get_viewport().set_input_as_handled()
+			return true
 		if _touches.size() != 2: return false
 		_touch_updated[event.index] = true
 		# Both fingers arrive as separate events. Wait for the pair before choosing
