@@ -22,6 +22,8 @@ const TempleAndCliffs = preload("res://scripts/retreat_temple_and_cliffs.gd")
 const WeatherAndAudioScript = preload("res://scripts/retreat_weather_and_audio.gd")
 const AquaticBuilder = preload("res://scripts/retreat_aquatic_builder.gd")
 const CoveHydrology = preload("res://scripts/retreat_cove_hydrology.gd")
+const WaterKit = preload("res://water/river_waterfall_kit.gd")
+const SeaStateProfile = preload("res://water/sea_state_profile.gd")
 
 static var _a1_canon_cache: GDScript = null
 static var _a1_geo_cache: GDScript = null
@@ -141,6 +143,12 @@ var _a1_ambient_player: AudioStreamPlayer = null
 var _a1_ambient_phase: float = 0.0
 var _weather_system: Node3D = null
 var _prebuild_finished: bool = false
+var _current_tide_state: String = "low"
+var _current_weather_state: String = "clear"
+var _reduced_effects: bool = false
+var _boat_tide_y: float = 0.0
+var _boat_bob_scale: float = 0.85
+var _boat_storm_factor: float = 0.0
 
 func _ready() -> void:
 	add_to_group("time_of_day_listener")
@@ -160,18 +168,32 @@ func _ready() -> void:
 			if not mt.is_connected("tide_state_changed", cb):
 				mt.connect("tide_state_changed", cb)
 		_on_tide_state_changed(str(mt.get("tide_state")))
+	else:
+		apply_sea_state()
 
 func _on_tide_state_changed(new_tide: String) -> void:
-	var offset_y := 0.0
-	match new_tide.strip_edges().to_lower():
-		"low":
-			offset_y = -0.34
-		"rising":
-			offset_y = 0.18
-		"high":
-			offset_y = 0.42
+	_current_tide_state = SeaStateProfile.normalize_tide(new_tide)
+	apply_sea_state()
+
+func apply_sea_state() -> void:
+	var profile := SeaStateProfile.compute(_current_tide_state, _current_weather_state, _reduced_effects)
+	var offset_y: float = float(profile["water_y_offset"])
+	var tide_e: float = float(profile["tide_energy"])
+	var storm_f: float = float(profile["storm_factor"])
+	var spray_s: float = float(profile["spray_scale"])
+	_boat_tide_y = offset_y
+	_boat_bob_scale = float(profile["boat_bob_scale"])
+	_boat_storm_factor = storm_f
+
 	if is_instance_valid(_ocean_plane_node):
 		_ocean_plane_node.position.y = Structure.ELEV_SEA + offset_y
+	if mat_ocean is ShaderMaterial:
+		var om := mat_ocean as ShaderMaterial
+		om.set_shader_parameter("wave_amp", float(profile["retiro_wave_amp"]))
+		om.set_shader_parameter("wave_speed", float(profile["retiro_wave_speed"]))
+		om.set_shader_parameter("foam_range", float(profile["retiro_foam_range"]))
+		om.set_shader_parameter("storm_factor", storm_f)
+		om.set_shader_parameter("tide_energy", tide_e)
 	if get_tree():
 		for fn in get_tree().get_nodes_in_group("tide_foam"):
 			if fn is Node3D:
@@ -179,6 +201,32 @@ func _on_tide_state_changed(new_tide: String) -> void:
 				if not f3.has_meta("base_y"):
 					f3.set_meta("base_y", f3.position.y)
 				f3.position.y = float(f3.get_meta("base_y")) + offset_y
+		for bf in get_tree().get_nodes_in_group("boat_water_fx"):
+			if bf is MeshInstance3D:
+				var bmat := (bf as MeshInstance3D).material_override
+				if bmat is ShaderMaterial:
+					(bmat as ShaderMaterial).set_shader_parameter("storm_factor", storm_f)
+					(bmat as ShaderMaterial).set_shader_parameter("tide_energy", tide_e)
+		for rf in get_tree().get_nodes_in_group("river_water_fx"):
+			if rf is MeshInstance3D:
+				var rmat := (rf as MeshInstance3D).material_override
+				if rmat is ShaderMaterial:
+					(rmat as ShaderMaterial).set_shader_parameter("storm_factor", storm_f)
+		for cs in get_tree().get_nodes_in_group("cliff_wave_spray"):
+			if cs is GPUParticles3D:
+				var sp := cs as GPUParticles3D
+				if not sp.has_meta("base_y"):
+					sp.set_meta("base_y", sp.position.y)
+				sp.position.y = float(sp.get_meta("base_y")) + offset_y
+				sp.amount_ratio = clampf(spray_s * 0.72, 0.14, 1.0)
+				sp.emitting = spray_s > 0.12
+				sp.visible = sp.emitting
+				var ppm := sp.process_material as ParticleProcessMaterial
+				if ppm:
+					ppm.initial_velocity_min = lerpf(0.95, 2.85, clampf(spray_s * 0.65, 0.0, 1.0))
+					ppm.initial_velocity_max = lerpf(1.95, 5.40, clampf(spray_s * 0.65, 0.0, 1.0))
+					ppm.scale_min = lerpf(0.18, 0.42, clampf(spray_s * 0.65, 0.0, 1.0))
+					ppm.scale_max = lerpf(0.48, 1.15, clampf(spray_s * 0.65, 0.0, 1.0))
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
@@ -191,9 +239,13 @@ func _process(delta: float) -> void:
 		SceneEnhancer.update_cave_roof_cutaways(self, _cave_roof_entries)
 	_animate_night_flames(delta)
 	if is_instance_valid(_boat_bob_node):
-		_boat_time += delta
-		_boat_bob_node.position = _boat_base_pos + Vector3(0.0, sin(_boat_time * 1.45) * 0.024, 0.0)
-		_boat_bob_node.rotation = _boat_base_rot + Vector3(cos(_boat_time * 1.15) * 0.014, 0.0, sin(_boat_time * 1.75) * 0.020)
+		var spd_m := lerpf(1.0, 1.85, _boat_storm_factor)
+		_boat_time += delta * spd_m
+		var heave := (sin(_boat_time * 1.45) * 0.028 + cos(_boat_time * 2.35) * 0.012 * _boat_storm_factor) * _boat_bob_scale
+		var pitch := (cos(_boat_time * 1.15) * 0.016 + sin(_boat_time * 2.05) * 0.014 * _boat_storm_factor) * _boat_bob_scale
+		var roll := (sin(_boat_time * 1.75) * 0.022 + cos(_boat_time * 2.65) * 0.018 * _boat_storm_factor) * _boat_bob_scale
+		_boat_bob_node.position = _boat_base_pos + Vector3(0.0, _boat_tide_y + heave, 0.0)
+		_boat_bob_node.rotation = _boat_base_rot + Vector3(pitch, 0.0, roll)
 	_animate_a1_fauna_and_sound(delta)
 	OcclusionCtrl.update(self, delta)
 
@@ -338,19 +390,24 @@ func _ensure_weather_system() -> void:
 
 func set_weather(w: String, immediate: bool = false) -> bool:
 	_ensure_weather_system()
+	_current_weather_state = SeaStateProfile.normalize_weather(w)
+	var ok := false
 	if is_instance_valid(_weather_system) and _weather_system.has_method("set_weather"):
-		return bool(_weather_system.call("set_weather", w, immediate))
-	return false
+		ok = bool(_weather_system.call("set_weather", w, immediate))
+	apply_sea_state()
+	return ok
 
 func get_weather() -> String:
 	if is_instance_valid(_weather_system) and _weather_system.has_method("get_weather"):
 		return str(_weather_system.call("get_weather"))
-	return "clear"
+	return _current_weather_state
 
 func set_reduced_effects(v: bool) -> void:
+	_reduced_effects = v
 	_ensure_weather_system()
 	if is_instance_valid(_weather_system) and _weather_system.has_method("set_reduced_effects"):
 		_weather_system.call("set_reduced_effects", v)
+	apply_sea_state()
 
 func set_channel_volume(channel_id: String, value_0_100: float) -> void:
 	_ensure_weather_system()
@@ -565,14 +622,15 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform vec4 shallow_color : source_color = vec4(0.115, 0.56, 0.58, 0.16);
 uniform vec4 mid_color : source_color = vec4(0.042, 0.30, 0.39, 0.56);
 uniform vec4 deep_color : source_color = vec4(0.018, 0.125, 0.21, 0.88);
-uniform vec4 foam_color : source_color = vec4(0.86, 0.90, 0.92, 0.92);
+uniform vec4 foam_color : source_color = vec4(0.88, 0.93, 0.95, 0.95);
 uniform float water_depth_range = 6.2;
-uniform float foam_range = 0.76;
+uniform float foam_range = 0.78;
 uniform float wave_speed = 0.042;
 uniform float wave_scale = 0.095;
-uniform float wave_amp = 0.095;
+uniform float wave_amp = 0.088;
 uniform float alpha_scale = 1.0;
 uniform float storm_factor = 0.0;
+uniform float tide_energy = 0.0;
 
 varying vec3 world_pos;
 varying float wave_crest;
@@ -592,14 +650,25 @@ void vertex() {
 	wave_crest = 0.0;
 	if (wave_amp > 0.001) {
 		float lag_calm = 1.0 - eval_lagoon_mask(world_pos.xz);
-		float spd = mix(1.0, 1.75, storm_factor);
-		// Todas las ondas viajan hacia la orilla (-Z) con ligera oblicuidad orgánica
-		float w1 = sin(world_pos.x * 0.14 + world_pos.z * 0.26 + TIME * 1.25 * spd);
-		float w2 = cos(-world_pos.x * 0.12 + world_pos.z * 0.34 + TIME * 1.05 * spd);
-		float w3 = sin(world_pos.x * 0.10 + world_pos.z * 0.46 + TIME * 1.65 * spd);
-		float h = (w1 * 0.48 + w2 * 0.34 + w3 * 0.18) * wave_amp * mix(0.05, 1.0, lag_calm);
+		float spd = mix(0.95, 2.05, storm_factor) * mix(0.88, 1.18, tide_energy);
+		// Oleaje multi-armónico tipo Gerstner marchando hacia la costa (-Z) con cresta afilada en tormenta
+		float p1 = world_pos.x * 0.13 + world_pos.z * 0.27 + TIME * 1.28 * spd;
+		float p2 = -world_pos.x * 0.15 + world_pos.z * 0.38 + TIME * 1.52 * spd;
+		float p3 = world_pos.x * 0.22 + world_pos.z * 0.54 + TIME * 1.95 * spd;
+		float p4 = -world_pos.x * 0.28 + world_pos.z * 0.72 + TIME * 2.35 * spd;
+		float w1 = sin(p1);
+		float w2 = cos(p2);
+		float w3 = sin(p3);
+		float w4 = cos(p4);
+		float raw_h = w1 * 0.44 + w2 * 0.28 + w3 * 0.18 + w4 * 0.10;
+		// En tormenta/marea alta las crestas se afilan (pinch horizontal Gerstner) para sensación de mar embravecido
+		float pinch = wave_amp * mix(0.35, 1.25, storm_factor) * lag_calm;
+		VERTEX.z += (cos(p1) * 0.55 - sin(p2) * 0.30) * pinch;
+		VERTEX.x += (cos(p1) * 0.22 + sin(p3) * 0.18) * pinch;
+		float h = raw_h * wave_amp * mix(0.04, 1.0, lag_calm);
 		VERTEX.y += h;
-		wave_crest = clamp((w1 + w2 + w3) * 0.33 + 0.5, 0.0, 1.0) * lag_calm;
+		wave_crest = clamp(raw_h * 0.55 + 0.50 + storm_factor * 0.14 * max(0.0, w3 + w4), 0.0, 1.0) * lag_calm;
+		world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	}
 }
 
@@ -612,76 +681,99 @@ void fragment() {
 	float v_depth = max(0.0, world_pos.y - world_behind.y);
 	float ray_depth = max(0.0, VERTEX.z - view_p.z);
 	float water_depth = mix(v_depth, ray_depth * 0.48, 0.22);
+	float contact_dist = min(v_depth, ray_depth * 0.44);
 	if (raw_depth < 0.0001) {
 		water_depth = water_depth_range;
+		contact_dist = water_depth_range;
 	}
 
-	// EXP01-R3: Laguna costero-interior unificada desde la cascada (z=60) hasta la ensenada Z2 (z=104)
-	float lagoon_w = eval_lagoon_mask(world_pos.xz);
-	float spd_f = mix(1.0, 0.24, lagoon_w);
+	// Detección geométrica de acantilado vertical (donde la roca cae a plomo bajo el mar)
+	float rock_slope = length(vec2(dFdx(world_behind.y), dFdy(world_behind.y)));
+	float cliff_wall_mask = smoothstep(0.18, 0.85, rock_slope) * (1.0 - smoothstep(0.25, 3.4, contact_dist));
 
-	// Desplazamiento de normales hacia la costa (-Z)
-	vec2 uv1 = world_pos.xz * wave_scale + vec2(TIME * wave_speed * 0.24 * spd_f, TIME * wave_speed * 0.96 * spd_f);
+	// Laguna costero-interior unificada desde la cascada (z=60) hasta la ensenada Z2 (z=104)
+	float lagoon_w = eval_lagoon_mask(world_pos.xz);
+	float spd_f = mix(1.0, 0.22, lagoon_w);
+
+	// Desplazamiento de normales hacia la costa (-Z) acelerado por marea y tormenta
+	float t_spd = wave_speed * mix(0.88, 1.24, tide_energy);
+	vec2 uv1 = world_pos.xz * wave_scale + vec2(TIME * t_spd * 0.24 * spd_f, TIME * t_spd * 0.98 * spd_f);
 	vec2 r_xz = vec2(0.92 * world_pos.x - 0.39 * world_pos.z, 0.39 * world_pos.x + 0.92 * world_pos.z);
-	vec2 uv2 = r_xz * (wave_scale * 1.55) + vec2(-TIME * wave_speed * 0.28 * spd_f, TIME * wave_speed * 0.88 * spd_f);
-	vec2 uv3 = world_pos.xz * (wave_scale * 2.65) + vec2(TIME * wave_speed * 0.36 * spd_f, TIME * wave_speed * 1.18 * spd_f);
+	vec2 uv2 = r_xz * (wave_scale * 1.55) + vec2(-TIME * t_spd * 0.30 * spd_f, TIME * t_spd * 0.90 * spd_f);
+	vec2 uv3 = world_pos.xz * (wave_scale * 2.75) + vec2(TIME * t_spd * 0.40 * spd_f, TIME * t_spd * 1.26 * spd_f);
 	vec3 n1 = texture(normal_tex, uv1).xyz * 2.0 - 1.0;
 	vec3 n2 = texture(normal_tex, uv2).xyz * 2.0 - 1.0;
 	vec3 n3 = texture(normal_tex, uv3).xyz * 2.0 - 1.0;
-	float ch1 = cos(world_pos.x * 0.72 + world_pos.z * 1.22 + TIME * 1.55 * spd_f);
-	float ch2 = cos(-world_pos.x * 0.54 + world_pos.z * 1.82 + TIME * 1.35 * spd_f);
-	float chop = mix(1.0, 1.55, storm_factor) * mix(1.0, 0.20, lagoon_w);
-	vec3 n_mix = normalize(vec3((n1.xy + n2.xy + n3.xy * 0.45) * 0.28 * chop + vec2(ch1 * 0.095 + ch2 * 0.070, ch1 * 0.070 - ch2 * 0.080) * chop, 1.0));
-	NORMAL_MAP = vec3(n_mix.x * 0.5 + 0.5, n_mix.y * 0.5 + 0.5, 1.0);
-	NORMAL_MAP_DEPTH = mix(mix(0.52, 0.82, storm_factor), 0.24, lagoon_w);
+	float ch_spd = mix(1.0, 1.95, storm_factor) * mix(0.88, 1.20, tide_energy);
+	float ch1 = cos(world_pos.x * 0.72 + world_pos.z * 1.22 + TIME * 1.55 * ch_spd * spd_f);
+	float ch2 = cos(-world_pos.x * 0.54 + world_pos.z * 1.82 + TIME * 1.35 * ch_spd * spd_f);
+	float chop = mix(0.85, 2.05, storm_factor) * mix(0.85, 1.22, tide_energy) * mix(1.0, 0.18, lagoon_w);
+	vec3 n_mix = normalize(vec3((n1.xy + n2.xy + n3.xy * 0.48) * 0.28 * chop + vec2(ch1 * 0.105 + ch2 * 0.080, ch1 * 0.080 - ch2 * 0.090) * chop, 1.0));
+	NORMAL_MAP = vec3(clamp(n_mix.x * 0.5 + 0.5, 0.10, 0.90), clamp(n_mix.y * 0.5 + 0.5, 0.10, 0.90), 1.0);
+	NORMAL_MAP_DEPTH = mix(mix(0.48, 1.05, storm_factor) * mix(0.88, 1.18, tide_energy), 0.22, lagoon_w);
 
 	float ndotv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 	float fresnel = pow(1.0 - ndotv, 3.2);
 
-	// Espuma orgánica quebrada avanzando hacia la playa (+TIME junto a +water_depth -> olas marchando hacia -Z/orilla)
-	float lacy_a = clamp(0.5 + (n1.x - n2.y) * 0.74 + ch1 * 0.18, 0.0, 1.0);
-	float lacy_b = clamp(0.5 + (n1.y + n2.x + n3.x * 0.5) * 0.68 - ch2 * 0.16, 0.0, 1.0);
-	float lacy_lace = clamp(lacy_a * 0.58 + lacy_b * 0.42, 0.0, 1.0);
+	// 1) Espuma orgánica en playas y bajíos avanzando hacia la orilla (-Z)
+	float lacy_a = clamp(0.5 + (n1.x - n2.y) * 0.78 + ch1 * 0.18, 0.0, 1.0);
+	float lacy_b = clamp(0.5 + (n1.y + n2.x + n3.x * 0.55) * 0.72 - ch2 * 0.16, 0.0, 1.0);
+	float lacy_lace = clamp(lacy_a * 0.56 + lacy_b * 0.44, 0.0, 1.0);
 	float patch_var = clamp(0.5 + 0.5 * sin(world_pos.x * 0.47 - world_pos.z * 0.34 + n1.x * 2.6) * cos(world_pos.x * 0.29 + world_pos.z * 0.53), 0.0, 1.0);
-	float local_foam_range = foam_range * (0.45 + 0.90 * patch_var);
+	float local_foam_range = foam_range * (0.50 + 0.85 * patch_var);
 
-	float surf_line = sin(water_depth * 10.5 + TIME * (1.72 + storm_factor * 1.25) + lacy_a * 4.2) * 0.5 + 0.5;
-	float shore_band = (1.0 - smoothstep(0.015, local_foam_range, water_depth));
-	float rock_break = smoothstep(0.24, 0.74, lacy_a * 0.7 + patch_var * 0.3);
-	float shore_foam = smoothstep(0.30, 0.66, shore_band * rock_break * (0.44 + 0.56 * surf_line) * (0.38 + 1.25 * lacy_lace));
-	float ripple_band = exp(-pow((water_depth - (0.42 + 0.18 * patch_var)) * 4.6, 2.0)) * smoothstep(0.50, 0.86, lacy_lace * 0.68 + surf_line * 0.32) * 0.44;
-	float whitecap = smoothstep(mix(0.84, 0.66, storm_factor), 0.96, lacy_lace * 0.48 + wave_crest * 0.52) * smoothstep(0.35, 1.6, water_depth) * mix(0.18, 0.62, storm_factor);
-	float foam_mask = clamp((shore_foam + ripple_band + whitecap) * mix(1.0, 0.04, lagoon_w), 0.0, 1.0);
+	float surge_speed = 1.65 + storm_factor * 1.85 + tide_energy * 0.65;
+	float surf_line = sin(contact_dist * 9.5 + TIME * surge_speed + lacy_a * 4.2) * 0.5 + 0.5;
+	float shore_band = (1.0 - smoothstep(0.015, local_foam_range, contact_dist));
+	float rock_break = smoothstep(0.20, 0.72, lacy_a * 0.68 + patch_var * 0.32);
+	float shore_foam = smoothstep(0.26, 0.64, shore_band * rock_break * (0.42 + 0.58 * surf_line) * (0.40 + 1.30 * lacy_lace));
+	float ripple_band = exp(-pow((contact_dist - (0.46 + 0.22 * patch_var + storm_factor * 0.25)) * 4.2, 2.0)) * smoothstep(0.46, 0.84, lacy_lace * 0.66 + surf_line * 0.34) * (0.42 + 0.38 * tide_energy + 0.35 * storm_factor);
+
+	// 2) CHOQUES DE OLAS CONTRA ACANTILADOS Y ESCOLLOS (collar rompiente + resaca espumosa hacia mar adentro)
+	float cliff_reach = foam_range * mix(1.05, 2.15, clamp(storm_factor * 0.68 + tide_energy * 0.45, 0.0, 1.0));
+	float cliff_contact = 1.0 - smoothstep(0.02, cliff_reach, contact_dist);
+	float crash_pulse = pow(sin(TIME * (1.85 + storm_factor * 1.65) + world_pos.x * 0.34 - world_pos.z * 0.26 + n1.x * 2.4) * 0.5 + 0.5, 1.8);
+	float cliff_collar = cliff_contact * smoothstep(0.22, 0.70, lacy_lace * 0.64 + crash_pulse * 0.36) * (0.52 + 0.55 * cliff_wall_mask + 0.45 * wave_crest);
+	float cliff_backwash = smoothstep(0.10, 0.35, contact_dist) * (1.0 - smoothstep(0.45, cliff_reach * 1.55, contact_dist)) * smoothstep(0.46, 0.84, lacy_b * 0.60 + surf_line * 0.40) * (0.36 + 0.54 * storm_factor + 0.32 * tide_energy);
+	float cliff_crash_foam = clamp((cliff_collar + cliff_backwash) * mix(0.65, 1.45, clamp(tide_energy * 0.5 + storm_factor * 0.8, 0.0, 1.0)), 0.0, 1.0);
+
+	// 3) Borreguitos rasgados en mar abierto (suaves en calma, violentos en tormenta/marea alta)
+	float wc_thresh = mix(0.86, 0.56, storm_factor) - tide_energy * 0.06;
+	float whitecap = smoothstep(wc_thresh, 0.94, lacy_lace * 0.42 + wave_crest * 0.58) * smoothstep(0.32, 1.5, water_depth) * mix(0.10, 0.92, storm_factor) * mix(0.75, 1.25, tide_energy);
+	float foam_mask = clamp((max(shore_foam, cliff_crash_foam) + ripple_band + whitecap) * mix(1.0, 0.05, lagoon_w), 0.0, 1.0);
 
 	// 3 bandas cromáticas nítidas en mar abierto + tono sereno esmeralda-jade translúcido en la laguna interior
 	float t_mid = smoothstep(0.10, 1.65, water_depth);
 	float t_deep = smoothstep(1.80, water_depth_range, water_depth);
 	vec3 water_tint = mix(shallow_color.rgb, mid_color.rgb, t_mid);
 	water_tint = mix(water_tint, deep_color.rgb, t_deep);
-	vec3 lag_tint = mix(vec3(0.15, 0.58, 0.52), vec3(0.045, 0.34, 0.34), smoothstep(0.08, 1.35, water_depth));
-	lag_tint = mix(lag_tint, vec3(0.014, 0.105, 0.165), smoothstep(1.45, 3.85, water_depth));
+	vec3 lag_tint = mix(vec3(0.13, 0.54, 0.48), vec3(0.038, 0.31, 0.31), smoothstep(0.08, 1.35, water_depth));
+	lag_tint = mix(lag_tint, vec3(0.012, 0.095, 0.155), smoothstep(1.45, 3.85, water_depth));
 	water_tint = mix(water_tint, lag_tint, lagoon_w);
-	water_tint = mix(water_tint, water_tint * vec3(0.56, 0.64, 0.72), storm_factor * 0.75);
+	// En tormenta el mar adquiere un azul-pizarra profundo con subsurface esmeralda en las crestas altas
+	water_tint = mix(water_tint, water_tint * vec3(0.46, 0.56, 0.66), storm_factor * 0.82);
+	float crest_sss = pow(wave_crest, 2.4) * smoothstep(0.45, 0.92, wave_crest) * (1.0 - lagoon_w);
+	water_tint += vec3(0.012, 0.068, 0.062) * crest_sss * mix(0.35, 1.15, storm_factor);
 
-	// Cáusticas animadas visibles sobre arena somera, arrecifes de coral y fondo de la laguna
+	// Cáusticas animadas visibles sobre arena somera y fondo de la laguna
 	float caustic_a = smoothstep(0.66, 0.95, 0.5 + 0.5 * (n1.x * n2.y - n1.y * n2.x));
 	float caustic_b = smoothstep(0.70, 0.97, 0.5 + 0.5 * (n2.x * n3.y + n3.x * n1.y));
-	float caustic = (caustic_a * 0.65 + caustic_b * 0.45) * (1.0 - smoothstep(0.30, 4.20, water_depth)) * mix(0.24, 0.08, storm_factor);
+	float caustic = (caustic_a * 0.65 + caustic_b * 0.45) * (1.0 - smoothstep(0.30, 4.20, water_depth)) * mix(0.26, 0.05, storm_factor);
 	water_tint += vec3(0.10, 0.23, 0.22) * caustic;
 
 	vec3 sky_refl = mix(vec3(0.18, 0.34, 0.44), vec3(0.42, 0.54, 0.64), fresnel);
-	sky_refl = mix(sky_refl, vec3(0.16, 0.22, 0.28), storm_factor * 0.72);
-	vec3 water_col = mix(water_tint, sky_refl, fresnel * mix(0.20, 0.32, storm_factor) * mix(1.0, 0.58, lagoon_w));
+	sky_refl = mix(sky_refl, vec3(0.14, 0.20, 0.26), storm_factor * 0.78);
+	vec3 water_col = mix(water_tint, sky_refl, fresnel * mix(0.20, 0.36, storm_factor) * mix(1.0, 0.55, lagoon_w));
 
-	ALBEDO = mix(water_col, foam_color.rgb, foam_mask * 0.82);
+	ALBEDO = mix(water_col, foam_color.rgb, foam_mask * 0.88);
 	float base_alpha = mix(shallow_color.a, mid_color.a, smoothstep(0.10, 1.65, water_depth));
 	base_alpha = mix(base_alpha, deep_color.a, smoothstep(1.85, water_depth_range, water_depth));
 	float lag_alpha = mix(0.24, 0.80, smoothstep(0.08, 3.40, water_depth));
 	base_alpha = mix(base_alpha, lag_alpha, lagoon_w);
-	ALPHA = clamp(base_alpha + foam_mask * 0.42, 0.14, 0.92) * alpha_scale;
-	ROUGHNESS = mix(0.32, 0.78, foam_mask);
+	ALPHA = clamp(base_alpha + foam_mask * 0.46, 0.14, 0.96) * alpha_scale;
+	ROUGHNESS = mix(mix(0.24, 0.36, storm_factor), 0.82, foam_mask);
 	METALLIC = 0.0;
-	SPECULAR = 0.14;
+	SPECULAR = mix(0.22, 0.08, foam_mask);
 }
 """
 	var ocean_smat := ShaderMaterial.new()
@@ -976,8 +1068,8 @@ func _load_json_dict(res_path: String) -> Dictionary:
 func _build_ocean() -> void:
 	var ocean_mesh := PlaneMesh.new()
 	ocean_mesh.size = Vector2(900.0, 800.0)
-	ocean_mesh.subdivide_width = 72
-	ocean_mesh.subdivide_depth = 64
+	ocean_mesh.subdivide_width = 120
+	ocean_mesh.subdivide_depth = 104
 	var inst := MeshInstance3D.new()
 	inst.name = "OceanPlane"
 	inst.mesh = ocean_mesh
@@ -986,6 +1078,23 @@ func _build_ocean() -> void:
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst)
 	_ocean_plane_node = inst
+
+	# Emisores ligeros de espuma y salpicadura de olas rompiendo contra los acantilados costeros (reaccionan a marea y tormenta)
+	var spray_root := Node3D.new()
+	spray_root.name = "CoastalCliffWaveSprays"
+	add_child(spray_root)
+	var cliff_spray_specs := [
+		["CliffSpray_WestCape", Vector3(-16.0, 0.14, 97.5), Vector3(-0.3, 0.0, 1.0), 4.2, 16],
+		["CliffSpray_PierReefW", Vector3(13.2, 0.10, 114.8), Vector3(-0.15, 0.0, 1.0), 3.4, 16],
+		["CliffSpray_Z2Headland", Vector3(36.5, 0.14, 115.4), Vector3(0.15, 0.0, 1.0), 4.6, 18],
+		["CliffSpray_Z2MidCliff", Vector3(52.5, 0.14, 111.2), Vector3(0.10, 0.0, 1.0), 4.8, 18],
+		["CliffSpray_A1WestCliff", Vector3(74.0, 0.14, 108.8), Vector3(0.0, 0.0, 1.0), 5.2, 18],
+		["CliffSpray_A1CentralCliff", Vector3(106.0, 0.14, 107.0), Vector3(0.0, 0.0, 1.0), 5.8, 18],
+		["CliffSpray_A1EastCliff", Vector3(138.0, 0.14, 104.8), Vector3(0.25, 0.0, 1.0), 5.0, 18],
+		["CliffSpray_A2EastPoint", Vector3(169.5, 0.16, 76.0), Vector3(1.0, 0.0, 0.25), 5.0, 18],
+	]
+	for sp in cliff_spray_specs:
+		WaterKit.create_cliff_wave_spray_emitter(spray_root, str(sp[0]), sp[1], sp[2], float(sp[3]), int(sp[4]))
 
 	# Fondo marino con relieve sutil y grano natural bajo aguas medias y profundas
 	var seabed_mesh := PlaneMesh.new()
@@ -1220,24 +1329,79 @@ func _build_canonical_large_rowboat(parent: Node3D, boat_pos: Vector3, yaw_rad: 
 	preload("res://scripts/rowboat_model.gd").populate(bob_pivot, mat_hull, mat_inner, mat_trim, mat_iron)
 	var collider := SceneEnhancer.add_box_collider(boat_root, Vector3(0.0, 0.30, 0.0), Vector3(4.35, 0.85, 1.56), 0.0)
 	bob_pivot.set_meta("mooring_collider", collider)
-	# Sombra ovalada de contacto del casco sobre la lámina de agua (evita que el bote flote)
+	# Efecto AAA de interacción casco-agua: sombra húmeda + espuma de encaje pegada al casco + ondas concéntricas de flotación
 	var hull_ao := MeshInstance3D.new()
 	hull_ao.name = "BoatWaterContactAO"
 	var ao_q := PlaneMesh.new()
-	ao_q.size = Vector2(5.10, 2.10)
+	ao_q.size = Vector2(7.60, 4.40)
 	hull_ao.mesh = ao_q
-	hull_ao.position = Vector3(0.0, -0.095, 0.0)
+	hull_ao.position = Vector3(0.0, -0.09, 0.0)
+	hull_ao.set_meta("base_y", -0.09)
+	hull_ao.add_to_group("tide_foam")
+	hull_ao.add_to_group("boat_water_fx")
 	hull_ao.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ao_shader := Shader.new()
 	ao_shader.code = """
 shader_type spatial;
-render_mode blend_mix, depth_draw_never, unshaded, cull_disabled;
+render_mode blend_mix, depth_draw_never, cull_disabled, specular_schlick_ggx;
+
+uniform float storm_factor = 0.0;
+uniform float tide_energy = 0.35;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+		u.y
+	);
+}
+
 void fragment() {
-	vec2 p = (UV - vec2(0.5)) * vec2(2.0, 2.0);
-	float d = length(vec2(p.x * 0.92, p.y * 1.15));
-	float m = 1.0 - smoothstep(0.32, 0.98, d);
-	ALBEDO = vec3(0.012, 0.035, 0.048);
-	ALPHA = m * 0.62;
+	// Forma de casco fusiforme (proa/popa afinadas, manga real 1.56m x 4.4m dentro de 7.6 x 4.4)
+	vec2 p = (UV - vec2(0.5)) * vec2(7.60, 4.40);
+	float ax = abs(p.x) / 2.25;
+	float hull_half_w = 0.78 * sqrt(max(0.0, 1.0 - clamp(ax * ax, 0.0, 1.0))) + 0.04;
+	float dist_hull = length(vec2(max(0.0, abs(p.x) - 2.15), max(0.0, abs(p.y) - hull_half_w)));
+	if (abs(p.x) < 2.15 && abs(p.y) < hull_half_w) {
+		dist_hull = -min(2.15 - abs(p.x), hull_half_w - abs(p.y));
+	}
+
+	float spd = mix(1.0, 2.15, storm_factor);
+	float n1 = vnoise(p * 2.4 + vec2(TIME * 0.55 * spd, -TIME * 0.42 * spd));
+	float n2 = vnoise(p * 5.2 - vec2(TIME * 0.75 * spd, TIME * 0.65 * spd));
+	float lace = clamp(n1 * 0.62 + n2 * 0.38, 0.0, 1.0);
+
+	// 1. Sombra de contacto húmeda bajo el casco
+	float under_shadow = (1.0 - smoothstep(-0.18, 0.42, dist_hull)) * 0.64;
+
+	// 2. Collar fino de espuma orgánica en la línea de flotación (con refuerzo en proa/popa)
+	float bow_stern_boost = smoothstep(1.15, 2.25, abs(p.x)) * 0.35 + 0.65;
+	float contact_ring = exp(-pow((dist_hull - 0.14) / mix(0.22, 0.34, storm_factor), 2.0));
+	float contact_foam = contact_ring * smoothstep(0.28, 0.74, lace + storm_factor * 0.25) * bow_stern_boost;
+
+	// 3. Ondas concéntricas de flotación expandiéndose suavemente alrededor del casco
+	float ripple_env = smoothstep(0.08, 0.32, dist_hull) * (1.0 - smoothstep(0.55, 1.85, dist_hull));
+	float wave_r = sin(dist_hull * 10.5 - TIME * 2.85 * spd + n1 * 2.2) * 0.5 + 0.5;
+	float ripple_crest = ripple_env * pow(wave_r, 3.2) * (0.28 + 0.36 * storm_factor + 0.18 * tide_energy) * (0.55 + 0.45 * n2);
+
+	float foam = clamp(contact_foam * mix(0.68, 0.96, storm_factor) + ripple_crest, 0.0, 0.92);
+	float edge_fade = 1.0 - smoothstep(1.35, 2.05, dist_hull);
+
+	vec3 shadow_col = vec3(0.012, 0.042, 0.058);
+	vec3 foam_col = mix(vec3(0.76, 0.89, 0.92), vec3(0.94, 0.97, 0.98), smoothstep(0.25, 0.85, foam));
+	ALBEDO = mix(shadow_col, foam_col, clamp(foam / max(0.05, under_shadow + foam), 0.0, 1.0));
+	ALPHA = clamp((under_shadow + foam * 0.85) * edge_fade, 0.0, 0.86);
+	ROUGHNESS = mix(0.22, 0.72, foam);
+	SPECULAR = 0.25;
 }
 """
 	var ao_mat := ShaderMaterial.new()
@@ -1249,7 +1413,7 @@ void fragment() {
 	SceneEnhancer.add_box_collider(boat_root, Vector3(0.0, 0.30, 0.0), Vector3(4.35, 0.85, 1.56), 0.0)
 
 
-# 2B. Embarcadero artesanal desvencijado Z1, gran bote de remos amarrado y elementos marítimos
+# 2B. Embarcadero artesanal ampliado (+25% en ancho y largo), gran bote de remos amarrado y elementos marítimos
 func _build_coastal_pier_and_beach() -> void:
 	var pier_node := Node3D.new()
 	pier_node.name = "Z1_Rowboat_Pier"
@@ -1274,84 +1438,83 @@ func _build_coastal_pier_and_beach() -> void:
 	wharf.name = "RicketyWoodenPier"
 	pier_node.add_child(wharf)
 
-	# Troncos durmientes asentados en la grava de la orilla (z=110.2) y vigas portantes bajo la cubierta
-	for sz_v in [110.15, 110.55]:
+	# Dimensiones ampliadas +25%: x = 17.75..25.45 (7.70m ancho), z = 109.45..114.40 (4.95m largo)
+	for sz_v in [109.42, 109.85]:
 		var sz_shore := float(sz_v)
-		var sill := _create_box_prop(wharf, "PierShoreSill_%.2f" % sz_shore, Vector3(21.7, 0.41, sz_shore), Vector3(6.8, 0.16, 0.22), mat_pier_wet)
+		var sill := _create_box_prop(wharf, "PierShoreSill_%.2f" % sz_shore, Vector3(21.60, 0.41, sz_shore), Vector3(8.10, 0.16, 0.24), mat_pier_wet)
 		sill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for sx_v in [18.9, 21.7, 24.5]:
+	for sx_v in [18.10, 20.45, 22.75, 25.10]:
 		var sx := float(sx_v)
-		var joist := _create_box_prop(wharf, "PierStringer_%.1f" % sx, Vector3(sx, 0.34, 112.2), Vector3(0.18, 0.20, 4.15), mat_pier_wet)
+		var joist := _create_box_prop(wharf, "PierStringer_%.1f" % sx, Vector3(sx, 0.34, 111.92), Vector3(0.20, 0.22, 5.15), mat_pier_wet)
 		joist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for cz_v in [111.2, 112.7, 114.0]:
+	for cz_v in [110.55, 111.95, 113.30, 114.32]:
 		var cz := float(cz_v)
-		_create_box_prop(wharf, "PierCrossBeam_%.1f" % cz, Vector3(21.7, 0.23, cz), Vector3(6.6, 0.18, 0.20), mat_pier_wet)
+		_create_box_prop(wharf, "PierCrossBeam_%.1f" % cz, Vector3(21.60, 0.23, cz), Vector3(7.95, 0.19, 0.22), mat_pier_wet)
 
-	# Tablones envejecidos e irregulares (ligera torsión, grietas entre tablas y variación de longitud)
-	var plank_count := 16
+	# 20 tablones envejecidos e irregulares (+25% longitud y anchura de cubierta)
+	var plank_count := 20
 	for pi in range(plank_count):
-		var px := lerpf(18.62, 24.78, float(pi) / float(plank_count - 1))
-		var p_len := 3.92 + pier_rng.randf_range(-0.14, 0.16)
-		var p_z := 112.18 + pier_rng.randf_range(-0.08, 0.08)
+		var px := lerpf(17.75, 25.45, float(pi) / float(plank_count - 1))
+		var p_len := 4.92 + pier_rng.randf_range(-0.14, 0.16)
+		var p_z := 111.92 + pier_rng.randf_range(-0.08, 0.08)
 		var p_y := 0.495 + pier_rng.randf_range(-0.011, 0.011)
 		var p_mat := mat_pier_a if pi % 3 == 0 else (mat_pier_b if pi % 3 == 1 else mat_pier_wet)
-		var plank := _create_box_prop(wharf, "PierAgedPlank_%d" % pi, Vector3(px, p_y, p_z), Vector3(0.36, 0.065, p_len), p_mat)
-		plank.rotation = Vector3(pier_rng.randf_range(-0.015, 0.015), pier_rng.randf_range(-0.022, 0.022), pier_rng.randf_range(-0.016, 0.016))
+		var plank := _create_box_prop(wharf, "PierAgedPlank_%d" % pi, Vector3(px, p_y, p_z), Vector3(0.37, 0.068, p_len), p_mat)
+		plank.rotation = Vector3(pier_rng.randf_range(-0.014, 0.014), pier_rng.randf_range(-0.020, 0.020), pier_rng.randf_range(-0.015, 0.015))
 		plank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	# Acceso desde la playa (umbral con durmientes y postes bajos que delimitan la entrada al muelle)
-	for ax_i in range(4):
-		var ax := lerpf(19.8, 23.6, float(ax_i) / 3.0)
-		var app_sl := _create_box_prop(wharf, "PierAccessSleeper_%d" % ax_i, Vector3(ax, 0.488, 109.96 + sin(float(ax_i)) * 0.04), Vector3(0.88, 0.045, 0.34), mat_pier_wet)
+	# Umbral de acceso desde la playa
+	for ax_i in range(5):
+		var ax := lerpf(18.85, 24.35, float(ax_i) / 4.0)
+		var app_sl := _create_box_prop(wharf, "PierAccessSleeper_%d" % ax_i, Vector3(ax, 0.488, 109.25 + sin(float(ax_i)) * 0.04), Vector3(0.96, 0.045, 0.36), mat_pier_wet)
 		app_sl.rotation.y = pier_rng.randf_range(-0.04, 0.04)
 		app_sl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for st_side_x in [18.65, 24.85]:
-		var stile := _create_cylinder(wharf, "PierAccessStile_%.1f" % st_side_x, Vector3(st_side_x, 0.82, 110.22), 0.11, 1.15, mat_pier_wet)
+	for st_side_x in [17.75, 25.45]:
+		var stile := _create_cylinder(wharf, "PierAccessStile_%.1f" % st_side_x, Vector3(st_side_x, 0.85, 109.52), 0.12, 1.22, mat_pier_wet)
 		stile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		_create_cylinder(wharf, "PierAccessStileCap_%.1f" % st_side_x, Vector3(st_side_x, 1.40, 110.22), 0.125, 0.07, mat_iron)
+		_create_cylinder(wharf, "PierAccessStileCap_%.1f" % st_side_x, Vector3(st_side_x, 1.46, 109.52), 0.135, 0.075, mat_iron)
 
-	# Pasillo central de desgaste hacia el embarque + reborde de amarre al sur y oeste
-	for ri in range(6):
-		var r_z := lerpf(110.55, 113.75, float(ri) / 5.0)
-		var runner := _create_box_prop(wharf, "PierWearRunner_%d" % ri, Vector3(22.15 + sin(float(ri) * 1.1) * 0.08, 0.532, r_z), Vector3(2.35, 0.018, 0.42), mat_pier_a)
+	# Pasillo central de desgaste hacia el embarque + reborde de amarre
+	for ri in range(7):
+		var r_z := lerpf(109.85, 114.05, float(ri) / 6.0)
+		var runner := _create_box_prop(wharf, "PierWearRunner_%d" % ri, Vector3(22.10 + sin(float(ri) * 1.1) * 0.08, 0.532, r_z), Vector3(2.85, 0.018, 0.45), mat_pier_a)
 		runner.rotation.y = pier_rng.randf_range(-0.018, 0.018)
-	var rub_rail := _create_box_prop(wharf, "PierMooringRubRailW", Vector3(18.66, 0.555, 112.15), Vector3(0.14, 0.07, 3.85), mat_pier_wet)
+	var rub_rail := _create_box_prop(wharf, "PierMooringRubRailW", Vector3(17.76, 0.555, 111.92), Vector3(0.15, 0.075, 4.85), mat_pier_wet)
 	rub_rail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	# Traviesa frontal de borde irregular en el frente sur
-	_create_box_prop(wharf, "PierFrontTrimBeam", Vector3(21.65, 0.44, 114.18), Vector3(6.45, 0.12, 0.14), mat_pier_wet)
+	_create_box_prop(wharf, "PierFrontTrimBeam", Vector3(21.60, 0.44, 114.42), Vector3(7.90, 0.13, 0.15), mat_pier_wet)
 
-	# Prolongación frontal sutil de embarque (peldaño bajo frente al bote, y=0.33)
-	for sb_i in range(7):
-		var sbx := lerpf(21.10, 24.55, float(sb_i) / 6.0)
-		var sbp := _create_box_prop(wharf, "PierEmbarkStepPlank_%d" % sb_i, Vector3(sbx, 0.345 + pier_rng.randf_range(-0.006, 0.006), 114.42 + pier_rng.randf_range(-0.02, 0.02)), Vector3(0.46, 0.055, 0.48), mat_pier_wet if sb_i % 2 == 0 else mat_pier_b)
+	# Prolongación frontal de embarque (peldaño bajo frente al bote, y=0.33, z=114.68)
+	for sb_i in range(9):
+		var sbx := lerpf(20.65, 25.05, float(sb_i) / 8.0)
+		var sbp := _create_box_prop(wharf, "PierEmbarkStepPlank_%d" % sb_i, Vector3(sbx, 0.345 + pier_rng.randf_range(-0.006, 0.006), 114.68 + pier_rng.randf_range(-0.02, 0.02)), Vector3(0.47, 0.055, 0.50), mat_pier_wet if sb_i % 2 == 0 else mat_pier_b)
 		sbp.rotation.y = pier_rng.randf_range(-0.02, 0.02)
 		sbp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	_create_box_prop(wharf, "PierEmbarkStringer", Vector3(22.82, 0.27, 114.45), Vector3(3.65, 0.11, 0.22), mat_pier_wet)
-	SceneEnhancer.add_box_collider(wharf, Vector3(22.82, 0.04, 114.42), Vector3(3.65, 0.58, 0.44))
+	_create_box_prop(wharf, "PierEmbarkStringer", Vector3(22.85, 0.27, 114.70), Vector3(4.55, 0.11, 0.24), mat_pier_wet)
+	SceneEnhancer.add_box_collider(wharf, Vector3(22.85, 0.04, 114.68), Vector3(4.55, 0.58, 0.48))
 
-	# Enlace lateral estrecho y ligeramente inclinado entre el muelle y el arranque empedrado de las escaleras Z2
+	# Enlace lateral inclinado entre el muelle ampliado (x=25.45) y el arranque empedrado de Z2 (x=27.65)
 	for ei in range(6):
-		var ex := lerpf(25.15, 27.35, float(ei) / 5.0)
+		var ex := lerpf(25.55, 27.55, float(ei) / 5.0)
 		var ey := lerpf(0.46, 0.33, float(ei) / 5.0) + pier_rng.randf_range(-0.008, 0.008)
-		var ep := _create_box_prop(wharf, "PierEastLinkPlank_%d" % ei, Vector3(ex, ey, 111.15 + pier_rng.randf_range(-0.05, 0.05)), Vector3(0.38, 0.06, 1.85), mat_pier_b if ei % 2 == 0 else mat_pier_a)
+		var ep := _create_box_prop(wharf, "PierEastLinkPlank_%d" % ei, Vector3(ex, ey, 111.15 + pier_rng.randf_range(-0.05, 0.05)), Vector3(0.38, 0.06, 2.25), mat_pier_b if ei % 2 == 0 else mat_pier_a)
 		ep.rotation = Vector3(0.0, pier_rng.randf_range(-0.02, 0.02), -0.055)
 		ep.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	SceneEnhancer.add_box_collider(wharf, Vector3(21.7, 0.22, 112.15), Vector3(6.6, 0.62, 4.1))
-	SceneEnhancer.add_box_collider(wharf, Vector3(26.2, 0.14, 111.15), Vector3(2.5, 0.56, 1.9))
+	SceneEnhancer.add_box_collider(wharf, Vector3(21.60, 0.22, 111.92), Vector3(8.05, 0.62, 5.10))
+	SceneEnhancer.add_box_collider(wharf, Vector3(26.55, 0.14, 111.15), Vector3(2.35, 0.56, 2.25))
 
 	# Pilotes gruesos de roble hincados en el fondo con inclinación natural y riostras diagonales
 	var piling_specs := [
-		[Vector3(18.65, 0.05, 114.10), 2.85, 0.18, Vector2(0.03, -0.04)],
-		[Vector3(20.65, -0.10, 114.18), 2.55, 0.17, Vector2(-0.02, 0.03)],
-		[Vector3(22.75, -0.15, 114.12), 2.45, 0.17, Vector2(0.04, 0.02)],
-		[Vector3(24.75, -0.02, 114.08), 2.75, 0.18, Vector2(-0.03, -0.03)],
-		[Vector3(18.62, -0.82, 112.25), 2.25, 0.16, Vector2(0.02, -0.02)],
-		[Vector3(21.70, -0.82, 112.30), 2.25, 0.16, Vector2(-0.02, 0.01)],
-		[Vector3(24.80, -0.82, 112.20), 2.25, 0.16, Vector2(0.02, 0.03)],
-		[Vector3(18.65, -0.15, 110.35), 2.35, 0.16, Vector2(0.0, -0.02)],
-		[Vector3(24.85, -0.15, 110.35), 2.35, 0.16, Vector2(0.0, 0.02)],
+		[Vector3(17.78, 0.05, 114.36), 2.95, 0.19, Vector2(0.03, -0.04)],
+		[Vector3(20.25, -0.10, 114.42), 2.65, 0.18, Vector2(-0.02, 0.03)],
+		[Vector3(22.85, -0.15, 114.38), 2.55, 0.18, Vector2(0.04, 0.02)],
+		[Vector3(25.42, -0.02, 114.34), 2.85, 0.19, Vector2(-0.03, -0.03)],
+		[Vector3(17.76, -0.82, 111.95), 2.35, 0.17, Vector2(0.02, -0.02)],
+		[Vector3(21.60, -0.82, 112.00), 2.35, 0.17, Vector2(-0.02, 0.01)],
+		[Vector3(25.42, -0.82, 111.90), 2.35, 0.17, Vector2(0.02, 0.03)],
+		[Vector3(17.78, -0.15, 109.62), 2.40, 0.17, Vector2(0.0, -0.02)],
+		[Vector3(25.44, -0.15, 109.62), 2.40, 0.17, Vector2(0.0, 0.02)],
 		# Dos pilotes exteriores de amarre ("duques de alba") donde queda amarrado el gran bote de remos
-		[Vector3(20.45, -0.20, 115.05), 2.40, 0.17, Vector2(-0.04, 0.03)],
-		[Vector3(25.15, -0.18, 115.15), 2.42, 0.17, Vector2(0.03, -0.02)],
+		[Vector3(20.20, -0.20, 115.32), 2.45, 0.18, Vector2(-0.04, 0.03)],
+		[Vector3(25.55, -0.18, 115.42), 2.48, 0.18, Vector2(0.03, -0.02)],
 	]
 	for p_spec in piling_specs:
 		var p_pos: Vector3 = p_spec[0]
@@ -1361,35 +1524,34 @@ func _build_coastal_pier_and_beach() -> void:
 		var pil := _create_cylinder(wharf, "PierOakPiling", p_pos, p_r, p_h, mat_pier_b)
 		pil.rotation = Vector3(p_tilt.x, 0.0, p_tilt.y)
 		pil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		# Collar inferior oscurecido por la humedad y marea
-		var wet_collar := _create_cylinder(wharf, "PierPilingWetBand", Vector3(p_pos.x, -0.15, p_pos.z), p_r + 0.015, 0.85, mat_pier_wet)
+		var wet_collar := _create_cylinder(wharf, "PierPilingWetBand", Vector3(p_pos.x, -0.15, p_pos.z), p_r + 0.015, 0.90, mat_pier_wet)
 		wet_collar.rotation = pil.rotation
 		wet_collar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if p_pos.y + p_h * 0.5 > 0.55:
 			SceneEnhancer.add_cyl_collider(wharf, Vector3(p_pos.x, 0.72, p_pos.z), p_r + 0.04, 1.35)
 
 	# Riostras diagonales y travesaños cruzados entre pilotes bajo la cubierta
-	for bx_v in [18.85, 21.7, 24.55]:
+	for bx_v in [18.00, 21.60, 25.20]:
 		var bx := float(bx_v)
-		var brace := _create_box_prop(wharf, "PierDiagBrace_%.1f" % bx, Vector3(bx, -0.05, 113.2), Vector3(0.11, 0.12, 2.25), mat_pier_wet)
+		var brace := _create_box_prop(wharf, "PierDiagBrace_%.1f" % bx, Vector3(bx, -0.05, 113.25), Vector3(0.11, 0.12, 2.55), mat_pier_wet)
 		brace.rotation.x = 0.42
-	for x_span in [[18.65, 20.65], [22.75, 24.75]]:
+	for x_span in [[17.78, 20.25], [22.85, 25.42]]:
 		var mid_x := (float(x_span[0]) + float(x_span[1])) * 0.5
-		var c1 := _create_box_prop(wharf, "PierFrontXBraceA_%.1f" % mid_x, Vector3(mid_x, -0.10, 114.12), Vector3(2.25, 0.09, 0.09), mat_pier_wet)
+		var c1 := _create_box_prop(wharf, "PierFrontXBraceA_%.1f" % mid_x, Vector3(mid_x, -0.10, 114.38), Vector3(2.65, 0.09, 0.09), mat_pier_wet)
 		c1.rotation.z = 0.34
-		var c2 := _create_box_prop(wharf, "PierFrontXBraceB_%.1f" % mid_x, Vector3(mid_x, -0.10, 114.12), Vector3(2.25, 0.09, 0.09), mat_pier_wet)
+		var c2 := _create_box_prop(wharf, "PierFrontXBraceB_%.1f" % mid_x, Vector3(mid_x, -0.10, 114.38), Vector3(2.65, 0.09, 0.09), mat_pier_wet)
 		c2.rotation.z = -0.34
 
-	# Cuerda gruesa colgando en catenaria entre pilotes frontales (amarre típico del muelle)
-	_create_catenary_rope(wharf, "PierFrontRopeW", Vector3(18.65, 1.05, 114.10), Vector3(20.65, 0.92, 114.18), 0.24, 0.030, 8, mat_hemp)
-	_create_catenary_rope(wharf, "PierDolphinRope", Vector3(18.65, 0.95, 114.10), Vector3(20.45, 0.78, 115.05), 0.20, 0.028, 7, mat_hemp)
+	# Cuerda gruesa colgando en catenaria entre pilotes frontales
+	_create_catenary_rope(wharf, "PierFrontRopeW", Vector3(17.78, 1.05, 114.36), Vector3(20.25, 0.92, 114.42), 0.24, 0.030, 8, mat_hemp)
+	_create_catenary_rope(wharf, "PierDolphinRope", Vector3(17.78, 0.95, 114.36), Vector3(20.20, 0.78, 115.32), 0.20, 0.028, 7, mat_hemp)
 
 	# Farol colgante rústico en brazo de madera en la esquina oeste del muelle
-	var lantern_arm := _create_box_prop(pier_node, "JettyLanternArm", Vector3(18.92, 1.56, 114.10), Vector3(0.58, 0.11, 0.11), mat_pier_wet)
+	var lantern_arm := _create_box_prop(pier_node, "JettyLanternArm", Vector3(18.06, 1.60, 114.36), Vector3(0.60, 0.11, 0.11), mat_pier_wet)
 	lantern_arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	var lantern_brace := _create_box_prop(pier_node, "JettyLanternBrace", Vector3(18.80, 1.42, 114.10), Vector3(0.36, 0.08, 0.08), mat_pier_wet)
+	var lantern_brace := _create_box_prop(pier_node, "JettyLanternBrace", Vector3(17.92, 1.46, 114.36), Vector3(0.36, 0.08, 0.08), mat_pier_wet)
 	lantern_brace.rotation.z = 0.72
-	var l_anchor := Vector3(19.14, 1.24, 114.10)
+	var l_anchor := Vector3(18.28, 1.28, 114.36)
 	_create_cylinder(pier_node, "JettyLanternCollar", l_anchor - Vector3(0.0, 0.18, 0.0), 0.12, 0.05, mat_iron)
 	_create_cylinder(pier_node, "JettyLanternCap", l_anchor + Vector3(0.0, 0.18, 0.0), 0.14, 0.06, mat_bronze)
 	_create_cylinder(pier_node, "JettyLanternFinial", l_anchor + Vector3(0.0, 0.25, 0.0), 0.035, 0.09, mat_bronze)
@@ -1407,23 +1569,23 @@ func _build_coastal_pier_and_beach() -> void:
 	pier_node.add_child(pier_light)
 	register_flame_fx(lantern, pier_light, false)
 
-	# 2.4 Gran bote de remos canónico amarrado con separación creíble y amarres tensos
-	var boat_pos := Vector3(23.0, 0.12, 115.58)
-	var boat_yaw := 0.14
+	# 2.4 Gran bote de remos canónico amarrado con holgura al muelle ampliado (z=115.80 -> borde sur 116.58 < 117.0)
+	var boat_pos := Vector3(23.0, 0.12, 115.80)
+	var boat_yaw := 0.10
 	_build_canonical_large_rowboat(pier_node, boat_pos, boat_yaw, mat_boat_hull, mat_pier_wet, mat_pier_b, mat_iron)
 	var bow_world := boat_pos + Basis(Vector3.UP, boat_yaw) * Vector3(2.12, 0.66, 0.0)
 	var stern_world := boat_pos + Basis(Vector3.UP, boat_yaw) * Vector3(-2.14, 0.60, -0.18)
 	var mooring_lines := Node3D.new()
 	mooring_lines.name = "RowboatMooringLines"
 	wharf.add_child(mooring_lines)
-	_create_catenary_rope(mooring_lines, "BoatBowMooringLine", Vector3(25.15, 0.85, 115.15), bow_world, 0.07, 0.026, 6, mat_hemp)
-	_create_catenary_rope(mooring_lines, "BoatSternMooringLine", Vector3(20.95, 0.86, 113.96), stern_world, 0.09, 0.026, 6, mat_hemp)
+	_create_catenary_rope(mooring_lines, "BoatBowMooringLine", Vector3(25.55, 0.85, 115.42), bow_world, 0.07, 0.026, 6, mat_hemp)
+	_create_catenary_rope(mooring_lines, "BoatSternMooringLine", Vector3(20.65, 0.86, 114.15), stern_world, 0.09, 0.026, 6, mat_hemp)
 	_boat_bob_node.set_meta("mooring_lines", mooring_lines)
 
 	# 2.3 Props curados del muelle: 1 poste de amarre claro, 1 barril con aros, 2 cajas ordenadas, 1 rollo de cuerda y 1 red
-	var hero_post := _create_cylinder(wharf, "PierMainMooringPost", Vector3(20.95, 0.78, 113.96), 0.135, 0.76, mat_pier_wet)
+	var hero_post := _create_cylinder(wharf, "PierMainMooringPost", Vector3(20.65, 0.78, 114.15), 0.135, 0.76, mat_pier_wet)
 	hero_post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	_create_cylinder(wharf, "PierMainMooringCollar", Vector3(20.95, 1.02, 113.96), 0.145, 0.06, mat_iron)
+	_create_cylinder(wharf, "PierMainMooringCollar", Vector3(20.65, 1.02, 114.15), 0.145, 0.06, mat_iron)
 	for wrap_y in [0.84, 0.89]:
 		var wrap_t := MeshInstance3D.new()
 		var wt_m := TorusMesh.new()
@@ -1431,28 +1593,28 @@ func _build_coastal_pier_and_beach() -> void:
 		wt_m.outer_radius = 0.165
 		wrap_t.mesh = wt_m
 		wrap_t.material_override = mat_hemp
-		wrap_t.position = Vector3(20.95, float(wrap_y), 113.96)
+		wrap_t.position = Vector3(20.65, float(wrap_y), 114.15)
 		wharf.add_child(wrap_t)
-	SceneEnhancer.add_cyl_collider(wharf, Vector3(20.95, 0.78, 113.96), 0.18, 0.90)
+	SceneEnhancer.add_cyl_collider(wharf, Vector3(20.65, 0.78, 114.15), 0.18, 0.90)
 
-	# 1 único barril reforzado con aros de hierro en el lateral oeste (zona de carga despejada)
-	var b_pos := Vector3(19.35, 0.80, 112.92)
+	# 1 único barril reforzado con aros de hierro en el lateral oeste del muelle ampliado
+	var b_pos := Vector3(18.55, 0.80, 112.95)
 	var main_barrel := _create_cylinder(wharf, "PierWestBarrel", b_pos, 0.25, 0.62, mat_pier_a)
 	main_barrel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_create_cylinder(wharf, "PierBarrelHoopTop", b_pos + Vector3(0.0, 0.20, 0.0), 0.258, 0.045, mat_iron)
 	_create_cylinder(wharf, "PierBarrelHoopBot", b_pos - Vector3(0.0, 0.20, 0.0), 0.258, 0.045, mat_iron)
 	SceneEnhancer.add_cyl_collider(wharf, b_pos, 0.27, 0.72)
 
-	# 2 cajas de carga (1 en margen norte junto al acceso muelle, 1 caja menor junto al borde oeste) sin invadir la vía Z2<->muelle
+	# 2 cajas de carga ordenadas sin invadir la vía Z2<->muelle
 	var east_crate := _create_box_prop(wharf, "PierEastCrate", Vector3(24.15, 0.62, 107.25), Vector3(0.64, 0.42, 0.52), mat_pier_a)
 	east_crate.rotation.y = 0.22
 	east_crate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_create_box_prop(wharf, "PierEastCrateStrap", Vector3(24.15, 0.835, 107.25), Vector3(0.65, 0.025, 0.10), mat_iron).rotation.y = 0.22
 	SceneEnhancer.add_box_collider(wharf, Vector3(24.15, 0.62, 107.25), Vector3(0.66, 0.58, 0.54), 0.22)
-	var west_small_box := _create_box_prop(wharf, "PierSmallBox", Vector3(19.22, 0.67, 111.75), Vector3(0.44, 0.34, 0.40), mat_pier_b)
+	var west_small_box := _create_box_prop(wharf, "PierSmallBox", Vector3(18.45, 0.67, 111.65), Vector3(0.44, 0.34, 0.40), mat_pier_b)
 	west_small_box.rotation.y = 0.16
 	west_small_box.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	SceneEnhancer.add_box_collider(wharf, Vector3(19.22, 0.67, 111.75), Vector3(0.46, 0.42, 0.42), 0.16)
+	SceneEnhancer.add_box_collider(wharf, Vector3(18.45, 0.67, 111.65), Vector3(0.46, 0.42, 0.42), 0.16)
 
 	# 1 único rollo de cuerda bien formado junto a la zona de embarque
 	for coil_layer in [[0.14, 0.29, 0.538], [0.09, 0.21, 0.578]]:
@@ -1463,7 +1625,7 @@ func _build_coastal_pier_and_beach() -> void:
 		rope_ring.name = "PierMooringRopeCoil"
 		rope_ring.mesh = rt
 		rope_ring.material_override = mat_hemp
-		rope_ring.position = Vector3(23.90, float(coil_layer[2]), 113.72)
+		rope_ring.position = Vector3(24.45, float(coil_layer[2]), 113.85)
 		rope_ring.scale = Vector3(1.0, 0.42, 1.0)
 		pier_node.add_child(rope_ring)
 
@@ -1472,19 +1634,19 @@ func _build_coastal_pier_and_beach() -> void:
 	net_grp.name = "PierDrapedNet"
 	wharf.add_child(net_grp)
 	for ni in range(7):
-		var nx_p := 24.25 + float(ni) * 0.14
+		var nx_p := 24.85 + float(ni) * 0.14
 		var sag_y := 0.54 - 0.46 * sin((float(ni) / 6.0) * PI * 0.85)
-		var strand := _create_box_prop(net_grp, "NetStrandV_%d" % ni, Vector3(nx_p, sag_y, 114.22 + sin(float(ni)) * 0.04), Vector3(0.032, 0.88, 0.025), mat_hemp)
+		var strand := _create_box_prop(net_grp, "NetStrandV_%d" % ni, Vector3(nx_p, sag_y, 114.48 + sin(float(ni)) * 0.04), Vector3(0.032, 0.88, 0.025), mat_hemp)
 		strand.rotation = Vector3(-0.18, 0.0, sin(float(ni) * 0.9) * 0.12)
 		strand.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for nj in range(4):
 		var ny_p := 0.48 - float(nj) * 0.20
-		var cross_h := _create_box_prop(net_grp, "NetStrandH_%d" % nj, Vector3(24.66, ny_p, 114.26 + float(nj) * 0.025), Vector3(0.92 - float(nj) * 0.12, 0.028, 0.025), mat_hemp)
+		var cross_h := _create_box_prop(net_grp, "NetStrandH_%d" % nj, Vector3(25.26, ny_p, 114.52 + float(nj) * 0.025), Vector3(0.92 - float(nj) * 0.12, 0.028, 0.025), mat_hemp)
 		cross_h.rotation.z = -0.06 * float(nj)
 		cross_h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for fl_x in [24.34, 24.68, 24.98]:
-		var fl_y := 0.49 - absf(fl_x - 24.66) * 0.08
-		_create_cylinder(net_grp, "NetCorkFloat_%.2f" % fl_x, Vector3(fl_x, fl_y, 114.25), 0.045, 0.08, mat_pier_a).rotation.z = PI * 0.5
+	for fl_x in [24.94, 25.28, 25.58]:
+		var fl_y := 0.49 - absf(fl_x - 25.26) * 0.08
+		_create_cylinder(net_grp, "NetCorkFloat_%.2f" % fl_x, Vector3(fl_x, fl_y, 114.51), 0.045, 0.08, mat_pier_a).rotation.z = PI * 0.5
 
 	# Grupos asimétricos de guijarros y madera varada sobre la playa ampliada (orilla moldeada en PleamarCoveBeach)
 	# Lajas costeras desgastadas semienterradas que enlazan el borde del muelle con el sendero a Pleamar
@@ -1687,12 +1849,12 @@ func _build_staircases() -> void:
 
 	# 2. Escaleras rústicas talladas a mano sobre los tramos de montaña (ObsBase y enlace Paseo->A2 se construyen en Fase 1.3 con mampostería completa)
 	_build_rustic_stone_flight(stairs_node, "RusticStair_A5North", Vector3(52.10, 26.42, 64.1), Vector3(52.10, 34.82, 48.0), 2.85, 24)
-	_build_rustic_stone_flight(stairs_node, "RusticStair_A5RidgeW", Vector3(49.5, 34.7, 44.2), Vector3(15.2, 21.3, 44.2), 2.35, 34)
+	_build_rustic_stone_flight(stairs_node, "RusticStair_A5RidgeW", Vector3(49.5, 34.7, 44.2), Vector3(22.30, 22.74, 44.2), 2.45, 28)
 	var obs_base_placeholder := Node3D.new()
 	obs_base_placeholder.name = "RusticStair_ObsBase"
 	stairs_node.add_child(obs_base_placeholder)
 	_build_rustic_stone_flight(stairs_node, "RusticStair_ObsTurn", Vector3(140.25, 23.0, 44.2), Vector3(145.5, 23.05, 44.2), 2.25, 6)
-	_build_rustic_stone_flight(stairs_node, "RusticStair_ObsNorth", Vector3(145.5, 23.05, 43.2), Vector3(145.5, 36.98, 21.8), 2.85, 28)
+	_build_rustic_stone_flight(stairs_node, "RusticStair_ObsNorth", Vector3(145.5, 23.22, 43.2), Vector3(145.5, 37.14, 21.8), 2.85, 28)
 	_build_rustic_stone_flight(stairs_node, "RusticStair_ObsCrown", Vector3(145.5, 36.98, 20.2), Vector3(123.0, 36.98, 20.2), 2.85, 14)
 	_build_rustic_stone_flight(stairs_node, "RusticStair_ObsCoast", Vector3(160.5, 29.95, 33.8), Vector3(160.5, 32.55, 28.4), 2.55, 8)
 
@@ -1948,8 +2110,9 @@ func _build_safety_colliders() -> void:
 	var slabs := [
 		["Safe_Beach_West", Vector3(12.0, -0.135, 102.4), Vector3(12.8, 0.80, 8.8)],
 		["Safe_Beach_South", Vector3(26.6, -0.135, 109.2), Vector3(6.2, 0.80, 3.0)],
-		["Safe_Pier_Deck", Vector3(21.8, 0.12, 112.1), Vector3(6.8, 0.74, 4.2)],
-		["Safe_Pier_EastLink", Vector3(26.2, 0.06, 111.2), Vector3(2.8, 0.70, 2.2)],
+		["Safe_Pier_Deck", Vector3(21.60, 0.12, 111.92), Vector3(7.90, 0.74, 5.10)],
+		["Safe_Pier_EastLink", Vector3(26.65, 0.06, 110.95), Vector3(2.9, 0.70, 2.4)],
+		["Safe_Bridge_A5_Stream", Vector3(18.75, 22.36, 44.2), Vector3(9.2, 0.80, 2.90)],
 		["Safe_Z2_Landing0", Vector3(36.0, 1.135, 108.0), Vector3(3.4, 0.80, 6.4)],
 		["Safe_Z2_Landing1", Vector3(46.5, 3.635, 105.0), Vector3(3.4, 0.80, 6.4)],
 		["Safe_Z2_Landing2", Vector3(57.0, 6.135, 102.0), Vector3(3.4, 0.80, 6.4)],
@@ -1975,7 +2138,8 @@ func _build_safety_colliders() -> void:
 	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Upper", Vector3(49.8, 27.035, 66.0), Vector3(76.6, 18.035, 66.0), 5.6)
 	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Mount_N", Vector3(52.10, 26.445, 63.25), Vector3(52.10, 34.735, 48.55), 2.9)
 	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Mount_Corner", Vector3(52.10, 34.735, 47.90), Vector3(49.5, 34.735, 44.2), 2.8)
-	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Mount_W", Vector3(49.5, 34.745, 44.2), Vector3(15.2, 21.325, 44.2), 2.4)
+	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Mount_W", Vector3(49.5, 34.745, 44.2), Vector3(22.30, 22.76, 44.2), 2.55)
+	_add_safety_ramp(safe_node, "Safe_Ramp_A5_BridgeWest", Vector3(14.30, 22.76, 44.2), Vector3(11.90, 21.26, 43.33), 2.70)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_Base", Vector3(140.25, 18.025, 52.3), Vector3(140.25, 23.025, 45.10), 2.5)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_Turn", Vector3(140.25, 23.025, 44.05), Vector3(145.5, 23.075, 44.05), 2.1)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_North", Vector3(145.5, 23.075, 43.2), Vector3(145.5, 37.025, 21.8), 2.9)
@@ -2287,8 +2451,9 @@ static func _aabb_intersects(a: AABB, min_x: float, min_y: float, min_z: float, 
 func _should_run_custom_trim_for_mesh(aabb: AABB, low: String) -> bool:
 	if (low == "r3land__a1_dark-oak-v5" or low == "v4__a1_plaza-v6" or low == "v4__wood_oiled_used" or low == "r3land__a1_oak-v5" or low == "v4__hemp_rope_used" or low == "r3land__r3_rope") and (_aabb_intersects(aabb, 78.5, 17.8, 62.6, 134.0, 20.6, 65.65) or _aabb_intersects(aabb, 76.0, 18.0, 58.0, 80.5, 19.6, 64.6) or _aabb_intersects(aabb, 48.0, 26.2, 62.8, 53.2, 29.8, 69.2) or _aabb_intersects(aabb, 14.5, 20.5, 41.5, 55.0, 38.5, 50.0)):
 		return true
-	if low in ["sal1__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "r3land__a1_coastal-cliff-v10", "geo12__a1_coastal-cliff-v10", "stones3__stonecontact_a1_coastal-cliff-v10"] and (_aabb_intersects(aabb, 14.5, 20.5, 41.8, 54.8, 39.5, 50.2) or _aabb_intersects(aabb, 145.6, 15.0, 65.8, 153.4, 18.6, 69.2)):
-		return true
+	if low in ["sal1__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "r3land__a1_coastal-cliff-v10", "r3land__a1_earth-v6", "geo12__a1_coastal-cliff-v10", "stones3__stonecontact_a1_coastal-cliff-v10", "p3terrain__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6"]:
+		if _aabb_intersects(aabb, 14.5, 20.5, 39.5, 54.8, 39.5, 50.2) or _aabb_intersects(aabb, 138.0, 17.5, 19.5, 149.2, 39.5, 53.2) or _aabb_intersects(aabb, 145.6, 8.6, 65.8, 157.2, 18.6, 92.6):
+			return true
 	# EXP01-R2 Fase 1: recortar losas planas rectangulares heredadas de Babylon (SAL4 oeste/norte y SAL3 corte este/norte) y árboles flotantes altos en SAL2R
 	if low in ["sal4__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal3__a1_coastal-cliff-v10", "sal2r__a1_dark-oak-v5", "sal2r__a1_painted-foliage-sage-v6"]:
 		return true
@@ -2482,12 +2647,28 @@ func _should_drop_custom_glb_tri(v0: Vector3, v1: Vector3, v2: Vector3, low: Str
 				return true
 			if v.x >= 138.0 and v.x <= 148.0 and v.z >= 41.5 and v.z <= 47.0 and v.y >= 22.0:
 				return true
-	# Retirar roca oscura de Babylon que cubría en negro los peldaños de RusticStair_ObsNorth y ObsTurn (Captura 5)
-	if low in ["r3paths__a1_coastal-cliff-v10", "r3land__a1_coastal-cliff-v10", "sal3__a1_coastal-cliff-v10", "sal4__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6"]:
-		var vc_obs := (v0 + v1 + v2) / 3.0
-		if vc_obs.x >= 142.8 and vc_obs.x <= 148.4 and vc_obs.z >= 20.5 and vc_obs.z <= 45.2 and vc_obs.y >= 22.0 and vc_obs.y <= 38.6:
+	# Retirar roca/tierra oscura de Babylon que cubría en negro los peldaños de ObsNorth, ObsTurn, ObsBase, EastCliff, A5RidgeW y el acceso al Cementerio (fast AABB reject sin asignar Arrays!)
+	if low in ["r3paths__a1_coastal-cliff-v10", "r3land__a1_coastal-cliff-v10", "sal3__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal4__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6", "r3land__a1_earth-v6", "stones3__stonecontact_a1_coastal-cliff-v10", "p3terrain__a1_coastal-cliff-v10"]:
+		var tx_min := minf(v0.x, minf(v1.x, v2.x))
+		var tx_max := maxf(v0.x, maxf(v1.x, v2.x))
+		var tz_min := minf(v0.z, minf(v1.z, v2.z))
+		var tz_max := maxf(v0.z, maxf(v1.z, v2.z))
+		var ty_min := minf(v0.y, minf(v1.y, v2.y))
+		var ty_max := maxf(v0.y, maxf(v1.y, v2.y))
+		if tx_max >= 142.2 and tx_min <= 149.0 and tz_max >= 19.6 and tz_min <= 45.8 and ty_max >= 21.4 and ty_min <= 39.4:
 			return true
-		if vc_obs.x >= 139.2 and vc_obs.x <= 147.2 and vc_obs.z >= 42.4 and vc_obs.z <= 45.8 and vc_obs.y >= 22.6 and vc_obs.y <= 25.8:
+		if tx_max >= 138.4 and tx_min <= 147.8 and tz_max >= 42.0 and tz_min <= 52.8 and ty_max >= 17.6 and ty_min <= 26.4:
+			return true
+		if tx_max >= 152.2 and tx_min <= 156.8 and tz_max >= 71.2 and tz_min <= 92.2 and ty_max >= 8.8 and ty_min <= 15.8:
+			return true
+		if tx_max >= 21.8 and tx_min <= 51.0 and tz_max >= 42.4 and tz_min <= 46.2 and ty_max >= 22.0 and ty_min <= 35.8:
+			return true
+		if tx_max >= 36.2 and tx_min <= 48.2 and tz_max >= 39.6 and tz_min <= 42.6 and ty_max >= 34.4 and ty_min <= 37.3:
+			return true
+	# Despejar pinos heredados de Babylon que tapaban el claro ampliado y la vista norte del Cementerio de Brastos
+	if low.begins_with("r3land__r3_") or low.begins_with("p5__refinement_pine") or low.begins_with("p5__a1_dark-oak") or low.begins_with("conn__a1_painted-foliage") or low.begins_with("conn__a1_dark-oak") or low.begins_with("sal2r__a1_painted-foliage") or low.begins_with("sal2r__a1_dark-oak"):
+		var vc_gy := (v0 + v1 + v2) / 3.0
+		if vc_gy.x >= 38.0 and vc_gy.x <= 51.8 and vc_gy.z >= 27.8 and vc_gy.z <= 40.6 and vc_gy.y >= 34.5 and vc_gy.y <= 55.0:
 			return true
 	# Retirar cuerdas y postes heredados de Babylon en cruces reconstruidos (ObsTurn/ObsNorth, A5 Summit, Paseo Este -> A2)
 	if low in ["v4__hemp_rope_used", "v4__wood_oiled_used", "r3land__r3_rope", "r3land__a1_oak-v5"]:
@@ -2853,7 +3034,9 @@ func _apply_babylon_material(m_inst: MeshInstance3D) -> void:
 		bm.vertex_color_use_as_albedo = true
 
 	if "coastal_water" in n or "bay" in n:
-		m_inst.material_override = _mat_water_glb
+		# Ocultar la malla estática heredada de Babylon (su borde triangular creaba dientes de sierra bajo la cascada y junto al muelle);
+		# el océano dinámico OceanPlane cubre toda la bahía y laguna con mareas y oleaje real.
+		m_inst.visible = false
 		m_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		return
 
@@ -4241,8 +4424,7 @@ func _build_scenic_transition_paths() -> void:
 			"edge_tint": Color("#6d6654"),
 			"mist": false,
 			"pts": [
-				Vector3(21.6, 21.25, 50.2), Vector3(18.6, 21.25, 48.2),
-				Vector3(15.6, 21.25, 46.2), Vector3(13.2, 21.25, 44.5), Vector3(11.9, 21.24, 43.33),
+				Vector3(12.45, 21.28, 43.68), Vector3(11.9, 21.24, 43.33),
 				Vector3(10.92, 21.22, 42.59), Vector3(9.82, 21.18, 41.99), Vector3(8.58, 21.14, 41.60),
 				Vector3(7.22, 21.10, 41.46), Vector3(5.80, 21.02, 41.20), Vector3(4.28, 20.95, 40.66),
 				Vector3(2.92, 20.72, 39.61), Vector3(1.85, 20.38, 38.40), Vector3(0.40, 19.85, 36.60),
@@ -4334,8 +4516,8 @@ func _build_scenic_transition_paths() -> void:
 				exit_node.signpost_style = "dragon_post"
 				exit_node.sign_short_title = "Cuevas de Pleamar"
 				exit_node.sign_subtitle = "Sendero costero occidental rumbo a la cala exterior de aproximación a Pleamar (antes de B1). Transitable con marea baja; con marea alta conviene usar la senda alta del collado."
-				exit_node.sign_offset = Vector3(2.8, 0.0, -0.4)
-				exit_node.sign_yaw_deg = -10.0
+				exit_node.sign_offset = Vector3(1.55, 0.0, -2.25)
+				exit_node.sign_yaw_deg = 12.0
 				exit_node.primary_button_text = "Seguir sendero costero (marea baja) [T]"
 				exit_node.extra_routes = [{
 					"label": "Aproximación a Pleamar (Senda Alta)",
@@ -4349,14 +4531,20 @@ func _build_scenic_transition_paths() -> void:
 				exit_node.signpost_style = "dragon_post"
 				exit_node.sign_short_title = "Collado de Pleamar"
 				exit_node.sign_subtitle = "Camino elevado entre pinos y riscos hasta la aproximación exterior de las cuevas de Pleamar (no depende de la marea)."
+				exit_node.sign_offset = Vector3(1.45, 0.0, -1.85)
+				exit_node.sign_yaw_deg = 15.0
 			"observatory-inland":
 				exit_node.signpost_style = "dragon_post"
 				exit_node.sign_short_title = "Al Observatorio"
 				exit_node.sign_subtitle = "Senda septentrional excavada en basalto hacia el Observatorio."
+				exit_node.sign_offset = Vector3(1.85, 0.0, 0.65)
+				exit_node.sign_yaw_deg = -14.0
 			"observatory-coast":
 				exit_node.signpost_style = "dragon_post"
 				exit_node.sign_short_title = "Observatorio (Este)"
 				exit_node.sign_subtitle = "Cornisa oriental sobre los acantilados rumbo al Observatorio."
+				exit_node.sign_offset = Vector3(-1.85, 0.0, 0.85)
+				exit_node.sign_yaw_deg = 16.0
 		exit_node.target_scene_path = str(route["target_scene"])
 		exit_node.target_spawn_id = str(route["target_spawn"])
 		exit_node.entry_facing = str(route["facing"])
@@ -4391,8 +4579,8 @@ func _build_scenic_transition_paths() -> void:
 	boat_exit.signpost_style = "hanging_ropes"
 	boat_exit.sign_short_title = "Bote · Mar"
 	boat_exit.sign_subtitle = "Un gran bote de remos aguarda amarrado junto al muelle. Elige si zarpar hacia El Pecio o rodear la costa hacia la aproximación de Pleamar."
-	boat_exit.sign_offset = Vector3(-4.5, 0.0, -3.7)
-	boat_exit.sign_yaw_deg = -10.0
+	boat_exit.sign_offset = Vector3(-4.90, 0.0, -4.40)
+	boat_exit.sign_yaw_deg = 12.0
 	boat_exit.target_scene_path = "res://scenes/pecio_cove_arrival.tscn"
 	boat_exit.target_spawn_id = "from_retreat_boat"
 	boat_exit.entry_facing = "s"
@@ -5291,9 +5479,9 @@ func _build_step8_pleamar_wayfinding(cove_node: Node3D, arch_node: Node3D, rng: 
 	arch_flm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	register_flame_fx(arch_flm, null, false)
 
-	# Señal marítima compacta fijada sobre el poste oeste de entrada al muelle (sin solapar 'Bote · Mar' ni flotar)
-	var pier_route_p := Vector3(18.65, 0.50, 110.22)
-	var pr_board := _create_box_prop(cove_node, "PierSeaRouteBoard", pier_route_p + Vector3(0.0, 0.72, 0.11), Vector3(0.62, 0.17, 0.045), board_mat)
+	# Señal marítima integrada en el poste maestro oeste del muelle ampliado (sin duplicar ni flotar)
+	var pier_route_p := Vector3(17.75, 0.50, 109.52)
+	var pr_board := _create_box_prop(cove_node, "PierSeaRouteBoard", pier_route_p + Vector3(0.0, 0.78, 0.12), Vector3(0.68, 0.19, 0.048), board_mat)
 	pr_board.rotation.y = 0.06
 	var lbl_sea := Label3D.new()
 	lbl_sea.text = "Pleamar · Pecio →"
@@ -5780,9 +5968,9 @@ void fragment() {
 	var lap_mat := ShaderMaterial.new()
 	lap_mat.shader = lap_shader
 	var lap_specs := [
-		[Vector3(18.65, 0.0, 114.10), 0.78], [Vector3(20.65, 0.0, 114.18), 0.72],
-		[Vector3(22.75, 0.0, 114.12), 0.72], [Vector3(24.75, 0.0, 114.08), 0.78],
-		[Vector3(20.45, 0.0, 115.05), 0.76], [Vector3(25.15, 0.0, 115.15), 0.76]
+		[Vector3(17.78, 0.0, 114.36), 0.72], [Vector3(20.25, 0.0, 114.42), 0.66],
+		[Vector3(22.85, 0.0, 114.38), 0.66], [Vector3(25.42, 0.0, 114.34), 0.72],
+		[Vector3(20.20, 0.0, 115.32), 0.68], [Vector3(25.55, 0.0, 115.42), 0.68]
 	]
 	var lap_mm := MultiMesh.new()
 	lap_mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -6338,12 +6526,13 @@ func _populate_trail_framing(parent: Node, pts: Array[Vector3], cfg: Dictionary,
 	var bush_tones := [Color("#31472a"), Color("#3e5534"), Color("#4b623f")]
 	var pine_tones := [Color("#213524"), Color("#2a402b"), Color("#344b32")]
 
-	# Guardarraíl de postes de madera y cabo en el borde de acantilado de pleamar-high y observatory-coast
+	# Guardarraíl de postes de madera y cabo natural en el borde de acantilado de pleamar-high y observatory-coast
 	if route_id == "pleamar-high" or route_id == "observatory-coast":
 		var cliff_side := -1.0 if route_id == "pleamar-high" else 1.0
-		var start_post_i := 2 if route_id == "pleamar-high" else 5
-		var rail_offset := (half_w + 0.30) if route_id == "pleamar-high" else (half_w + 0.42)
-		var max_post_i := mini(pts.size() - 4, 20) if route_id == "pleamar-high" else mini(pts.size() - 4, 17)
+		var start_post_i := 1 if route_id == "pleamar-high" else 5
+		var rail_offset := (half_w + 0.34) if route_id == "pleamar-high" else (half_w + 0.42)
+		var max_post_i := mini(pts.size() - 3, 18) if route_id == "pleamar-high" else mini(pts.size() - 4, 17)
+		var mat_trail_rope := _make_mat(Color("#a88f6a"), 0.90, 0.0)
 		var last_post := Vector3.ZERO
 		for i in range(start_post_i, max_post_i, 3):
 			var p := pts[i]
@@ -6354,12 +6543,16 @@ func _populate_trail_framing(parent: Node, pts: Array[Vector3], cfg: Dictionary,
 			fwd = fwd.normalized()
 			var right := Vector3(-fwd.z, 0.0, fwd.x)
 			var post_pos := p + right * (cliff_side * rail_offset)
-			_create_cylinder(parent, "CliffPost_%s_%d" % [route_id, i], post_pos + Vector3(0.0, 0.46, 0.0), 0.075, 0.92, mat_wood_dark)
+			_create_cylinder(parent, "CliffPost_%s_%d" % [route_id, i], post_pos + Vector3(0.0, 0.46, 0.0), 0.072, 0.94, mat_wood_dark)
 			SceneEnhancer.add_cyl_collider(parent, post_pos + Vector3(0.0, 0.55, 0.0), 0.14, 1.2)
 			if last_post != Vector3.ZERO:
-				var mid_r := (last_post + post_pos) * 0.5 + Vector3(0.0, 0.74, 0.0)
-				var r_seg := _create_box_prop(parent, "CliffRope_%s_%d" % [route_id, i], mid_r, Vector3(0.045, 0.045, last_post.distance_to(post_pos)), mat_wood)
-				r_seg.rotation.y = atan2(post_pos.x - last_post.x, post_pos.z - last_post.z)
+				var seg_len := last_post.distance_to(post_pos)
+				var yaw_r := atan2(post_pos.x - last_post.x, post_pos.z - last_post.z)
+				var pitch_r := -atan2(post_pos.y - last_post.y, maxf(0.05, Vector2(post_pos.x - last_post.x, post_pos.z - last_post.z).length()))
+				for rh in [0.84, 0.44]:
+					var mid_r := (last_post + post_pos) * 0.5 + Vector3(0.0, rh, 0.0)
+					var r_seg := _create_box_prop(parent, "CliffRope_%s_%d_%d" % [route_id, i, int(rh * 10)], mid_r, Vector3(0.042, 0.042, seg_len), mat_trail_rope)
+					r_seg.rotation = Vector3(pitch_r, yaw_r, 0.0)
 				SceneEnhancer.add_segment_barrier(parent, last_post, post_pos, 0.24, 1.55)
 			last_post = post_pos
 

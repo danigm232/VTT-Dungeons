@@ -658,7 +658,7 @@ func _physics_process(delta: float) -> void:
 	var water_col_depth := sea_y - seabed_y
 	in_lagoon = lb != null and lb.has_method("is_in_interior_lagoon") and bool(lb.call("is_in_interior_lagoon", global_position.x, global_position.z))
 
-	var on_pier := (global_position.x >= 18.2 and global_position.x <= 27.6 and global_position.z >= 109.9 and global_position.z <= 114.8 and global_position.y >= sea_y + 0.25)
+	var on_pier := (global_position.x >= 17.4 and global_position.x <= 28.0 and global_position.z >= 109.2 and global_position.z <= 115.1 and global_position.y >= sea_y + 0.22)
 	var near_or_below_sea := (not on_pier) and global_position.y <= sea_y + 0.14
 	var is_wading_band := near_or_below_sea and ((has_aquatic_floor and water_col_depth > -0.10 and water_col_depth < 0.50) or (not has_aquatic_floor and global_position.y > sea_y - 0.45))
 	var is_swim_band: bool = near_or_below_sea and ((has_aquatic_floor and water_col_depth >= 0.50) or (not has_aquatic_floor and (global_position.y <= sea_y - 0.45 or str(current_zone.get("id", "")) == "ocean")))
@@ -1763,7 +1763,7 @@ func get_wet_footprint_count() -> int:
 func get_current_footstep_surface(climate_weather: String = "clear") -> String:
 	if in_water:
 		return "water"
-	var on_pier := (global_position.x >= 18.2 and global_position.x <= 27.6 and global_position.z >= 109.9 and global_position.z <= 114.8 and global_position.y >= 0.25)
+	var on_pier := (global_position.x >= 17.4 and global_position.x <= 28.0 and global_position.z >= 109.2 and global_position.z <= 115.1 and global_position.y >= 0.22)
 	if on_pier:
 		return "wood"
 	if global_position.y >= 0.08 and global_position.y <= 1.65 and global_position.x <= 28.8 and global_position.z >= 78.0:

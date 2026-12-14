@@ -108,7 +108,7 @@ static func _append_catenary_xfs(xfs: Array[Transform3D], a: Vector3, b: Vector3
 		var up := seg.normalized()
 		var ref := Vector3.RIGHT if absf(up.x) < 0.85 else Vector3.FORWARD
 		var x_ax := ref.cross(up).normalized()
-		var z_ax := up.cross(x_ax).normalized()
+		var z_ax := x_ax.cross(up).normalized()
 		var bas := Basis(x_ax * (radius * 2.0), up * (slen + radius * 0.8), z_ax * (radius * 2.0))
 		xfs.append(Transform3D(bas, (p0 + p1) * 0.5))
 

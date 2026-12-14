@@ -21,6 +21,7 @@ const Structure = preload("res://scripts/retreat_structure.gd")
 const SceneEnhancer = preload("res://scripts/retreat_scene_enhancer.gd")
 const UpperArch = preload("res://scripts/retreat_upper_architecture.gd")
 const InteractiveDoorScript = preload("res://scripts/interactive_door.gd")
+const OcclusionCtrl = preload("res://scripts/object_occlusion_controller.gd")
 
 # ------------------------------------------------------------------------------
 # UTILIDADES GEOMÉTRICAS Y DE MATERIALES
@@ -1127,6 +1128,10 @@ static func build_east_cliff_a1_to_a2_stairs(builder: Node3D, stairs_parent: Nod
 	var mat_ashlar := UpperArch.create_weathered_ashlar_material(builder, Color("#c6beaa"))
 	var mat_ashlar_b := UpperArch.create_weathered_ashlar_material(builder, Color("#b6ae9a"))
 	var mat_stone_wall := UpperArch.create_weathered_ashlar_material(builder, Color("#a49c8a"))
+	var tex_ls: Texture2D = builder.call("_load_tex", "limestone-v3.webp")
+	var norm_rk: Texture2D = builder.call("_load_tex", "rock-normal-v1.png")
+	var mat_parapet_occ := OcclusionCtrl.make_occludable_stone_material(tex_ls, norm_rk, Color("#b0a896"), 0.84, 0.34, 0.50)
+	var mat_coping_occ := OcclusionCtrl.make_occludable_stone_material(tex_ls, norm_rk, Color("#ccc4b0"), 0.80, 0.36, 0.44)
 	var mat_basalt := _make_basalt_mat(builder, Color("#96a0a4"), 0.86)
 	var mat_wet := _make_wet_basalt_mat(builder)
 	var mat_wood_dark: Material = builder.get("mat_wood_dark")
@@ -1154,20 +1159,20 @@ static func build_east_cliff_a1_to_a2_stairs(builder: Node3D, stairs_parent: Nod
 		_box(root, "EastFootNewelCap_%d" % int(px * 10.0), Vector3(float(px), 10.34, 91.75), Vector3(0.68, 0.14, 0.68), mat_stone_wall)
 	UpperArch._build_stone_stair_lantern(builder, root, "EastCliffFootLantern", Vector3(156.24, 10.42, 91.75), mat_iron, mat_flame, 1.75, 11.5)
 
-	# 2. Tramo Inferior (z=91.5 -> 82.5, y=9.0 -> 12.0, 14 peldaños tallados con contrahuellas macizas)
-	_build_carved_cliff_flight(root, "EastCliffLowerFlight", Vector3(cx, 9.0, 91.50), Vector3(cx, 12.0, 82.50), width, 14, mat_ashlar, mat_ashlar_b, mat_stone_wall, rng)
+	# 2. Tramo Inferior (z=91.5 -> 82.5, y=9.0 -> 12.0, 14 peldaños tallados con contrahuellas macizas y pretiles con oclusión suave)
+	_build_carved_cliff_flight(root, "EastCliffLowerFlight", Vector3(cx, 9.0, 91.50), Vector3(cx, 12.0, 82.50), width, 14, mat_ashlar, mat_ashlar_b, mat_stone_wall, rng, mat_parapet_occ, mat_coping_occ)
 
 	# 3. Rellano Intermedio del Acantilado (z=81.0..82.5, y=12.0 — mirador de descanso con farol cálido)
 	_box(root, "EastMidLandingCore", Vector3(cx, 10.75, 81.75), Vector3(width + 0.90, 2.52, 2.05), mat_stone_wall)
 	_box(root, "EastMidLandingDeck", Vector3(cx, 12.01, 81.75), Vector3(width + 0.16, 0.14, 1.92), mat_ashlar)
 	for mx in [152.76, 156.24]:
-		_box(root, "EastMidCurb_%d" % int(mx * 10.0), Vector3(float(mx), 12.30, 81.75), Vector3(0.46, 0.66, 2.06), mat_stone_wall)
-		_box(root, "EastMidCurbCap_%d" % int(mx * 10.0), Vector3(float(mx), 12.66, 81.75), Vector3(0.56, 0.14, 2.12), mat_ashlar)
+		_box(root, "EastMidCurb_%d" % int(mx * 10.0), Vector3(float(mx), 12.18, 81.75), Vector3(0.46, 0.40, 2.06), mat_parapet_occ)
+		_box(root, "EastMidCurbCap_%d" % int(mx * 10.0), Vector3(float(mx), 12.42, 81.75), Vector3(0.54, 0.12, 2.12), mat_coping_occ)
 	_box(root, "EastMidLanternPier", Vector3(156.24, 12.62, 81.75), Vector3(0.62, 1.24, 0.62), mat_ashlar)
 	UpperArch._build_stone_stair_lantern(builder, root, "EastCliffMidLantern", Vector3(156.24, 13.30, 81.75), mat_iron, mat_flame, 1.75, 12.0)
 
-	# 4. Tramo Superior (z=81.0 -> 72.0, y=12.0 -> 15.0, 14 peldaños tallados con contrahuellas macizas)
-	_build_carved_cliff_flight(root, "EastCliffUpperFlight", Vector3(cx, 12.0, 81.00), Vector3(cx, 15.0, 72.00), width, 14, mat_ashlar, mat_ashlar_b, mat_stone_wall, rng)
+	# 4. Tramo Superior (z=81.0 -> 72.0, y=12.0 -> 15.0, 14 peldaños tallados con contrahuellas macizas y pretiles con oclusión suave)
+	_build_carved_cliff_flight(root, "EastCliffUpperFlight", Vector3(cx, 12.0, 81.00), Vector3(cx, 15.0, 72.00), width, 14, mat_ashlar, mat_ashlar_b, mat_stone_wall, rng, mat_parapet_occ, mat_coping_occ)
 
 	# Pilares de coronación en la llegada superior (z=72.05) — dejan el paso z=69.0..72.0 completamente despejado hacia A2 y Paseo!
 	_box(root, "EastTopWestNewel", Vector3(152.76, 15.62, 72.05), Vector3(0.58, 1.24, 0.58), mat_ashlar)
@@ -1217,39 +1222,39 @@ static func build_east_cliff_a1_to_a2_stairs(builder: Node3D, stairs_parent: Nod
 			wet_slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			root.add_child(wet_slab)
 
-	# 6. Barandillas de postes de roble y doble cuerda en catenaria ESTRICTAMENTE PERIMETRALES (NUNCA cruzan ningún acceso)
-	# Perímetro Este (borde hacia el mar): desde esquina SE del pie (z=94.62) subiendo toda la escalera hasta la esquina SO de A2 (z=70.95)
+	# 6. Barandillas de postes de roble y doble cuerda en catenaria MONTADAS SOBRE LA ALBARDILLA (+0.44m, CERO cuerdas atravesando piedra!)
+	# Perímetro Este (borde hacia el mar): enlaza limpio desde A1SouthPrecipiceRail en (143.20, 9.48, 94.62) sin duplicar barandillas!
 	var east_poly: Array[Vector3] = [
-		Vector3(143.20, 9.00, 94.62),
-		Vector3(147.40, 9.00, 94.62),
-		Vector3(151.80, 9.00, 94.62),
-		Vector3(156.24, 9.00, 94.62),
-		Vector3(156.24, 9.00, 91.75),
-		Vector3(156.24, 10.50, 87.00),
-		Vector3(156.24, 12.00, 82.50),
-		Vector3(156.24, 12.00, 81.00),
-		Vector3(156.24, 13.50, 76.50),
-		Vector3(156.18, 15.00, 71.75),
-		Vector3(156.12, 15.00, 70.72)
+		Vector3(143.20, 9.48, 94.62),
+		Vector3(147.40, 9.48, 94.62),
+		Vector3(151.80, 9.48, 94.62),
+		Vector3(156.24, 9.48, 94.62),
+		Vector3(156.24, 9.48, 91.75),
+		Vector3(156.24, 10.94, 87.00),
+		Vector3(156.24, 12.44, 82.50),
+		Vector3(156.24, 12.44, 81.00),
+		Vector3(156.24, 13.94, 76.50),
+		Vector3(156.18, 15.44, 71.75),
+		Vector3(156.12, 15.10, 70.72)
 	]
-	_build_perimeter_rope_run(root, "EastCliffEastRail", east_poly, mat_wood_dark, mat_iron, mat_rope, 0.085, 1.02, 0.56, 0.09, true)
+	_build_perimeter_rope_run(root, "EastCliffEastRail", east_poly, mat_wood_dark, mat_iron, mat_rope, 0.080, 0.86, 0.44, 0.036, true)
 
-	# Perímetro Oeste (borde interior hacia la ladera): sube de z=91.75 hasta el pilar superior z=72.05 y enlaza con Paseo->A2 en (152.76, 15.0, 69.38)
+	# Perímetro Oeste (borde interior hacia la ladera): apoyado limpiamente sobre la albardilla (+0.44m) y enlazando a Paseo->A2
 	var west_poly: Array[Vector3] = [
-		Vector3(152.76, 9.00, 91.75),
-		Vector3(152.76, 10.50, 87.00),
-		Vector3(152.76, 12.00, 82.50),
-		Vector3(152.76, 12.00, 81.00),
-		Vector3(152.76, 13.50, 76.50),
-		Vector3(152.76, 15.00, 72.05),
-		Vector3(152.76, 15.00, 69.38)
+		Vector3(152.76, 9.44, 91.75),
+		Vector3(152.76, 10.94, 87.00),
+		Vector3(152.76, 12.44, 82.50),
+		Vector3(152.76, 12.44, 81.00),
+		Vector3(152.76, 13.94, 76.50),
+		Vector3(152.76, 15.44, 72.05),
+		Vector3(152.76, 15.44, 69.38)
 	]
-	_build_perimeter_rope_run(root, "EastCliffWestRail", west_poly, mat_wood_dark, mat_iron, mat_rope, 0.085, 1.02, 0.56, 0.09, true)
+	_build_perimeter_rope_run(root, "EastCliffWestRail", west_poly, mat_wood_dark, mat_iron, mat_rope, 0.080, 0.86, 0.44, 0.036, true)
 
-	# Guardarraíl físico fino en el borde marino este (fuera de la banda transitable x=153.1..155.9)
+	# Guardarraíl físico enrasado a la cara interior de los muretes (impide al personaje salirse detrás del pretil de piedra)
 	for seg_rail in [
-		[Vector3(156.45, 9.0, 91.75), Vector3(156.45, 15.0, 71.8), "EastCliffEdgeCol_E"],
-		[Vector3(152.52, 9.0, 91.75), Vector3(152.52, 15.0, 72.2), "EastCliffEdgeCol_W"]
+		[Vector3(156.16, 9.0, 91.75), Vector3(156.16, 15.0, 71.8), "EastCliffEdgeCol_E"],
+		[Vector3(152.84, 9.0, 91.75), Vector3(152.84, 15.0, 72.2), "EastCliffEdgeCol_W"]
 	]:
 		var ra: Vector3 = seg_rail[0]
 		var rb: Vector3 = seg_rail[1]
@@ -1273,7 +1278,9 @@ static func _build_carved_cliff_flight(
 	mat_tread_a: Material,
 	mat_tread_b: Material,
 	mat_wall: Material,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	mat_parapet: Material = null,
+	mat_coping: Material = null
 ) -> void:
 	var fl := Node3D.new()
 	fl.name = flight_name
@@ -1283,7 +1290,9 @@ static func _build_carved_cliff_flight(
 	var step_run := flat_len / float(maxi(1, step_count))
 	var min_y := minf(a.y, b.y) - 0.85
 
-	var xfs_wall: Array[Transform3D] = []
+	var xfs_riser: Array[Transform3D] = []
+	var xfs_parapet: Array[Transform3D] = []
+	var xfs_coping: Array[Transform3D] = []
 	var xfs_ta: Array[Transform3D] = []
 	var xfs_tb: Array[Transform3D] = []
 	for i in range(step_count + 1):
@@ -1292,7 +1301,7 @@ static func _build_carved_cliff_flight(
 		var tread_h := 0.14
 		var tread_d := step_run + 0.18
 		var body_h := maxf(0.45, (p.y - tread_h * 0.5) - min_y)
-		xfs_wall.append(_box_xf(Vector3(p.x, min_y + body_h * 0.5, p.z), Vector3(width - 0.04, body_h, tread_d * 0.96)))
+		xfs_riser.append(_box_xf(Vector3(p.x, min_y + body_h * 0.5, p.z), Vector3(width - 0.04, body_h, tread_d * 0.96)))
 		var t_xf := _box_xf(Vector3(p.x, p.y - tread_h * 0.5 + 0.015, p.z), Vector3(width + rng.randf_range(-0.04, 0.05), tread_h, tread_d), rng.randf_range(-0.012, 0.012))
 		if i % 3 != 1:
 			xfs_ta.append(t_xf)
@@ -1300,12 +1309,15 @@ static func _build_carved_cliff_flight(
 			xfs_tb.append(t_xf)
 		for sx_s in [-1.0, 1.0]:
 			var sx := p.x + float(sx_s) * (width * 0.5 + 0.22)
-			var wall_top_y := p.y + 0.42
+			# Murete lateral limpio a +0.30m (albardilla en +0.42m) con shader de oclusión suave
+			var wall_top_y := p.y + 0.30
 			var wh_s := maxf(0.65, wall_top_y - min_y)
-			xfs_wall.append(_box_xf(Vector3(sx, min_y + wh_s * 0.5, p.z), Vector3(0.44, wh_s, step_run + 0.18)))
+			xfs_parapet.append(_box_xf(Vector3(sx, min_y + wh_s * 0.5, p.z), Vector3(0.44, wh_s, step_run + 0.18)))
 			if i % 2 == 0 or i == step_count:
-				xfs_ta.append(_box_xf(Vector3(sx, wall_top_y + 0.06, p.z), Vector3(0.52, 0.13, step_run * 2.08)))
-	_emit_box_mm(fl, "MM_RisersAndCurbs", xfs_wall, mat_wall, true)
+				xfs_coping.append(_box_xf(Vector3(sx, wall_top_y + 0.06, p.z), Vector3(0.50, 0.12, step_run * 2.08)))
+	_emit_box_mm(fl, "MM_RisersAndCurbs", xfs_riser, mat_wall, true)
+	_emit_box_mm(fl, "MM_SideParapets", xfs_parapet, mat_parapet if mat_parapet else mat_wall, true)
+	_emit_box_mm(fl, "MM_SideCopings", xfs_coping, mat_coping if mat_coping else mat_tread_a, true)
 	_emit_box_mm(fl, "MM_TreadsA", xfs_ta, mat_tread_a, true)
 	_emit_box_mm(fl, "MM_TreadsB", xfs_tb, mat_tread_b, true)
 
@@ -1367,23 +1379,23 @@ static func build_paseo_to_a2_perimeter_ropes(builder: Node3D, parent: Node3D) -
 	var mat_iron: Material = builder.get("mat_iron")
 	var mat_rope := _make_rope_mat(builder)
 
-	# Borde Norte: corre del pilar superior (145.15, 18.0, 65.58) por el pretil norte y cierra hasta el muro NO de A2 (156.05, 15.0, 65.58)
+	# Borde Norte: montado sobre la albardilla (+0.44m) del pilar superior (145.15, 18.44, 65.58) al muro NO de A2 (155.98, 15.44, 65.58)
 	var north_a2: Array[Vector3] = [
-		Vector3(145.15, 18.00, 65.58),
-		Vector3(147.95, 17.02, 65.58),
-		Vector3(150.75, 16.02, 65.58),
-		Vector3(153.55, 15.00, 65.58),
-		Vector3(155.98, 15.00, 65.58)
+		Vector3(145.15, 18.44, 65.58),
+		Vector3(147.95, 17.46, 65.58),
+		Vector3(150.75, 16.46, 65.58),
+		Vector3(153.55, 15.44, 65.58),
+		Vector3(155.98, 15.10, 65.58)
 	]
-	# Borde Sur: baja del pilar superior (145.15, 18.0, 69.42) hasta el vértice común con EastStairs (152.76, 15.0, 69.38) — ¡NUNCA cruza el rellano!
+	# Borde Sur: baja apoyado sobre la albardilla (+0.44m) hasta enlazar en (152.76, 15.44, 69.38) con EastCliffWestRail
 	var south_a2: Array[Vector3] = [
-		Vector3(145.15, 18.00, 69.42),
-		Vector3(147.85, 17.06, 69.40),
-		Vector3(150.45, 16.12, 69.39),
-		Vector3(152.76, 15.00, 69.38)
+		Vector3(145.15, 18.44, 69.42),
+		Vector3(147.85, 17.50, 69.40),
+		Vector3(150.45, 16.56, 69.39),
+		Vector3(152.76, 15.44, 69.38)
 	]
-	_build_perimeter_rope_run(parent, "PaseoToA2NorthRail", north_a2, mat_wood_dark, mat_iron, mat_rope, 0.082, 1.04, 0.62, 0.08, true)
-	_build_perimeter_rope_run(parent, "PaseoToA2SouthRail", south_a2, mat_wood_dark, mat_iron, mat_rope, 0.082, 1.04, 0.62, 0.08, true)
+	_build_perimeter_rope_run(parent, "PaseoToA2NorthRail", north_a2, mat_wood_dark, mat_iron, mat_rope, 0.078, 0.84, 0.42, 0.035, true)
+	_build_perimeter_rope_run(parent, "PaseoToA2SouthRail", south_a2, mat_wood_dark, mat_iron, mat_rope, 0.078, 0.84, 0.42, 0.035, true)
 
 static func build_all_precipice_perimeter_ropes(builder: Node3D, stairs_parent: Node3D) -> void:
 	if stairs_parent == null:
@@ -1422,12 +1434,10 @@ static func build_all_precipice_perimeter_ropes(builder: Node3D, stairs_parent: 
 		Vector3(134.80, 9.00, 97.08),
 		Vector3(138.10, 9.00, 97.08),
 		Vector3(141.40, 9.00, 96.85),
-		Vector3(141.40, 9.00, 95.25),
-		Vector3(146.90, 9.00, 95.15),
-		Vector3(152.52, 9.00, 95.15),
-		Vector3(152.52, 9.00, 92.20),
+		Vector3(141.40, 9.24, 94.62),
+		Vector3(143.20, 9.48, 94.62),
 	]
-	_build_perimeter_rope_run(ropes_root, "A1SouthPrecipiceRail", a1_z2_rim, mat_wood_dark, mat_iron, mat_rope, 0.080, 1.08, 0.62, 0.075, false)
+	_build_perimeter_rope_run(ropes_root, "A1SouthPrecipiceRail", a1_z2_rim, mat_wood_dark, mat_iron, mat_rope, 0.080, 0.94, 0.50, 0.045, false)
 
 	# 2. Llegada Z2 borde norte-oeste en A1 Landing
 	var a1_z2_nw: Array[Vector3] = [
@@ -1517,6 +1527,10 @@ static func build_upgraded_a5_bridge(builder: Node3D, parent: Node3D, a: Vector3
 	var mat_ashlar_worn := UpperArch.create_weathered_ashlar_material(builder, Color("#dad2bf"))
 	var mat_ashlar_b := UpperArch.create_weathered_ashlar_material(builder, Color("#b6ae9b"))
 	var mat_stone_wall := UpperArch.create_weathered_ashlar_material(builder, Color("#969083"))
+	var tex_ls_b: Texture2D = builder.call("_load_tex", "limestone-v3.webp")
+	var norm_rk_b: Texture2D = builder.call("_load_tex", "rock-normal-v1.png")
+	var mat_bridge_parapet_occ := OcclusionCtrl.make_occludable_stone_material(tex_ls_b, norm_rk_b, Color("#a0998b"), 0.84, 0.34, 0.50)
+	var mat_bridge_coping_occ := OcclusionCtrl.make_occludable_stone_material(tex_ls_b, norm_rk_b, Color("#cec6b3"), 0.80, 0.36, 0.44)
 	var mat_basalt := _make_basalt_mat(builder, Color("#889296"), 0.87)
 	var mat_wood_dark: Material = builder.get("mat_wood_dark")
 	var mat_iron: Material = builder.get("mat_iron")
@@ -1591,6 +1605,8 @@ static func build_upgraded_a5_bridge(builder: Node3D, parent: Node3D, a: Vector3
 	# 3. Peldaños macizos con contrahuella cerrada, banda central desgastada más clara,
 	#    dos descansillos sutiles de ritmo (i=10, 21) y muretes laterales con albardilla
 	var xfs_wall: Array[Transform3D] = []
+	var xfs_parapet: Array[Transform3D] = []
+	var xfs_cope: Array[Transform3D] = []
 	var xfs_ta: Array[Transform3D] = []
 	var xfs_tb: Array[Transform3D] = []
 	var xfs_worn: Array[Transform3D] = []
@@ -1613,25 +1629,27 @@ static func build_upgraded_a5_bridge(builder: Node3D, parent: Node3D, a: Vector3
 		# Banda central de desgaste por el paso de peregrinos (cara superior en pos.y + 0.032m)
 		xfs_worn.append(_box_xf(pos + Vector3(0.0, 0.023, rng.randf_range(-0.08, 0.08)), Vector3(eff_len * 0.86, 0.018, width * 0.48), rng.randf_range(-0.01, 0.01)))
 
-		# Muretes laterales escalonados y albardillas (respetando la salida norte a RusticStair_A5North en x<=54.0!)
+		# Muretes laterales escalonados y albardillas con oclusión suave (respetando la salida norte a RusticStair_A5North en x<=54.0!)
 		for sz_s in [-1.0, 1.0]:
 			if sz_s < 0.0 and pos.x <= 54.2:
 				continue
 			var cz := pos.z + float(sz_s) * (width * 0.5 + 0.18)
-			xfs_wall.append(_box_xf(Vector3(pos.x, pos.y - 0.16, cz), Vector3(step_len * 1.08, 0.88, 0.42)))
+			xfs_parapet.append(_box_xf(Vector3(pos.x, pos.y - 0.16, cz), Vector3(step_len * 1.08, 0.84, 0.42)))
 			if i % 2 == 0 or is_landing:
-				xfs_ta.append(_box_xf(Vector3(pos.x, pos.y + 0.30, cz), Vector3(step_len * 2.04, 0.14, 0.52)))
+				xfs_cope.append(_box_xf(Vector3(pos.x, pos.y + 0.28, cz), Vector3(step_len * 2.04, 0.12, 0.50)))
 
 	# Rellanos de remate en arranque Z9 (x=76.9) y llegada al umbral de A5 (x=49.6)
 	xfs_ta.append(_box_xf(a + Vector3(0.55, -0.065, 0.0), Vector3(1.55, 0.18, width + 0.30)))
 	xfs_ta.append(_box_xf(b + Vector3(-0.32, -0.065, 0.0), Vector3(1.30, 0.18, width + 0.40)))
 
 	_emit_box_mm(br, "MM_BridgeRisersCurbs", xfs_wall, mat_stone_wall, true)
+	_emit_box_mm(br, "MM_BridgeSideParapets", xfs_parapet, mat_bridge_parapet_occ, true)
+	_emit_box_mm(br, "MM_BridgeSideCopings", xfs_cope, mat_bridge_coping_occ, true)
 	_emit_box_mm(br, "MM_BridgeTreadsA", xfs_ta, mat_ashlar, true)
 	_emit_box_mm(br, "MM_BridgeTreadsB", xfs_tb, mat_ashlar_b, true)
 	_emit_box_mm(br, "MM_BridgeCenterWear", xfs_worn, mat_ashlar_worn, false)
 
-	# 4. Plintos pétreos de anclaje + postes de roble + doble cuerda en catenaria (anclados, nunca atravesando peldaños!)
+	# 4. Plintos pétreos de anclaje + postes de roble + doble cuerda en catenaria sobre la albardilla (+0.34m, nunca atravesando peldaños!)
 	var half_w := width * 0.5 + 0.18
 	for side_z in [-1.0, 1.0]:
 		var sgn := float(side_z)
@@ -1644,9 +1662,8 @@ static func build_upgraded_a5_bridge(builder: Node3D, parent: Node3D, a: Vector3
 			var pf := float(pi) / float(seg_posts)
 			var post_base := a.lerp(end_b, pf) + Vector3(0.0, 0.34, sgn * half_w)
 			poly.append(post_base)
-			# Plinto pétreo moldeado que ancla cada poste al murete lateral
-			_box(br, "BridgePostPlinth_%s_%d" % ["N" if sgn < 0.0 else "S", pi], post_base + Vector3(0.0, -0.04, 0.0), Vector3(0.42, 0.24, 0.42), mat_ashlar_b)
-		_build_perimeter_rope_run(br, "BridgeRail_%s" % ("N" if sgn < 0.0 else "S"), poly, mat_wood_dark, mat_iron, mat_rope, 0.090, 0.98, 0.52, 0.075, false)
+			_box(br, "BridgePostPlinth_%s_%d" % ["N" if sgn < 0.0 else "S", pi], post_base + Vector3(0.0, -0.02, 0.0), Vector3(0.40, 0.20, 0.40), mat_bridge_coping_occ)
+		_build_perimeter_rope_run(br, "BridgeRail_%s" % ("N" if sgn < 0.0 else "S"), poly, mat_wood_dark, mat_iron, mat_rope, 0.085, 0.88, 0.46, 0.042, false)
 
 		# Barandilla física inclinada en el borde para no caer del puente
 		var edge_a := a + Vector3(0.0, 0.9, sgn * (half_w + 0.08))
@@ -1693,6 +1710,10 @@ static func build_upgraded_rustic_stone_flight(
 	var mat_tread_a := UpperArch.create_weathered_ashlar_material(builder, Color("#c0b8a4"))
 	var mat_tread_b := UpperArch.create_weathered_ashlar_material(builder, Color("#b0a896"))
 	var mat_riser := UpperArch.create_weathered_ashlar_material(builder, Color("#969082"))
+	var tex_ls_r: Texture2D = builder.call("_load_tex", "limestone-v3.webp")
+	var norm_rk_r: Texture2D = builder.call("_load_tex", "rock-normal-v1.png")
+	var mat_curb_occ := OcclusionCtrl.make_occludable_stone_material(tex_ls_r, norm_rk_r, Color("#9e988a"), 0.84, 0.34, 0.50)
+	var mat_cope_occ := OcclusionCtrl.make_occludable_stone_material(tex_ls_r, norm_rk_r, Color("#c4bca8"), 0.80, 0.36, 0.44)
 	var mat_wood_dark: Material = builder.get("mat_wood_dark")
 	var mat_iron: Material = builder.get("mat_iron")
 	var mat_flame: Material = builder.get("mat_flame")
@@ -1713,6 +1734,8 @@ static func build_upgraded_rustic_stone_flight(
 	var base_drop := 5.2 if "ObsTurn" in flight_name else (3.0 if is_turn_or_obs else 2.6)
 
 	var xfs_riser: Array[Transform3D] = []
+	var xfs_curb: Array[Transform3D] = []
+	var xfs_cope: Array[Transform3D] = []
 	var xfs_ta: Array[Transform3D] = []
 	var xfs_tb: Array[Transform3D] = []
 	for i in range(step_count + 1):
@@ -1728,11 +1751,13 @@ static func build_upgraded_rustic_stone_flight(
 		for s_x_v in [-1.0, 1.0]:
 			var s_x := float(s_x_v)
 			var side_vec := side_dir * (s_x * (width * 0.5 + 0.16))
-			var curb_h := base_drop * 0.55 + 0.36
-			xfs_riser.append(_box_xf(p + side_vec + Vector3(0.0, 0.24 - curb_h * 0.5, 0.0), Vector3(0.36, curb_h, step_depth * 1.04), yaw + rng.randf_range(-0.018, 0.018)))
+			var curb_h := base_drop * 0.55 + 0.32
+			xfs_curb.append(_box_xf(p + side_vec + Vector3(0.0, 0.22 - curb_h * 0.5, 0.0), Vector3(0.36, curb_h, step_depth * 1.04), yaw + rng.randf_range(-0.018, 0.018)))
 			if i % 2 == 0 or i == step_count:
-				xfs_ta.append(_box_xf(p + side_vec + Vector3(0.0, 0.26, 0.0), Vector3(0.42, 0.12, step_depth * 1.95), yaw + rng.randf_range(-0.015, 0.015)))
+				xfs_cope.append(_box_xf(p + side_vec + Vector3(0.0, 0.25, 0.0), Vector3(0.42, 0.11, step_depth * 1.95), yaw + rng.randf_range(-0.015, 0.015)))
 	_emit_box_mm(fl, "MM_RisersCurbs", xfs_riser, mat_riser, true)
+	_emit_box_mm(fl, "MM_SideParapets", xfs_curb, mat_curb_occ, true)
+	_emit_box_mm(fl, "MM_SideCopings", xfs_cope, mat_cope_occ, true)
 	_emit_box_mm(fl, "MM_StepsA", xfs_ta, mat_tread_a, true)
 	_emit_box_mm(fl, "MM_StepsB", xfs_tb, mat_tread_b, true)
 
@@ -1773,9 +1798,9 @@ static func build_upgraded_rustic_stone_flight(
 			for pi in range(post_count + 1):
 				var pf := float(pi) / float(post_count)
 				var eff_t := lerpf(t_start, t_end, pf)
-				var rp := a.lerp(b, eff_t) + side_dir * (sgn * rail_off) + Vector3(0.0, 0.26, 0.0)
+				var rp := a.lerp(b, eff_t) + side_dir * (sgn * rail_off) + Vector3(0.0, 0.31, 0.0)
 				pts_rail.append(rp)
-			_build_perimeter_rope_run(fl, "%s_Rail_%s" % [flight_name, "L" if sgn < 0.0 else "R"], pts_rail, mat_wood_dark, mat_iron, mat_rope, 0.072, 0.94, 0.50, 0.07, false)
+			_build_perimeter_rope_run(fl, "%s_Rail_%s" % [flight_name, "L" if sgn < 0.0 else "R"], pts_rail, mat_wood_dark, mat_iron, mat_rope, 0.070, 0.88, 0.44, 0.038, false)
 			SceneEnhancer.add_segment_barrier(fl, pts_rail.front(), pts_rail.back(), 0.20, 1.65)
 
 	# Faroles cálidos en pilares de piedra para orientar las escaleras de montaña al anochecer/noche

@@ -24,6 +24,7 @@ signal proximity_changed(exit_node: MapExit, is_nearby: bool)
 @export var trigger_height: float = 3.2
 @export var auto_trigger: bool = false
 @export var prompt_before_travel: bool = true
+@export var open_sign_on_enter: bool = false
 @export var reversible: bool = true
 @export var dm_locked: bool = false
 @export var path_direction: Vector3 = Vector3(0.0, 0.0, -1.0)
@@ -310,8 +311,8 @@ func _build_signpost_prop() -> void:
 			lbl_width = 250.0
 			lbl_size = 50
 			lbl_pixel_sz = 0.0046
-			sprite_z = 0.032
-			lbl_z = 0.056
+			sprite_z = 0.042
+			lbl_z = 0.068
 		"dragon_plaque":
 			tex_path = ThemeKit.SIGN_DRAGON_PLAQUE_PATH
 			sprite_center_y = 1.07
@@ -320,8 +321,8 @@ func _build_signpost_prop() -> void:
 			lbl_width = 320.0
 			lbl_size = 50
 			lbl_pixel_sz = 0.0046
-			sprite_z = 0.032
-			lbl_z = 0.056
+			sprite_z = 0.042
+			lbl_z = 0.068
 
 	var tex := ThemeKit.load_ui_texture(tex_path)
 	if not tex:
@@ -475,10 +476,10 @@ func _on_body_entered(body: Node) -> void:
 	if mgr and mgr.has_method("show_exit_prompt"):
 		mgr.show_exit_prompt(self)
 
-	if prompt_before_travel:
+	if prompt_before_travel and open_sign_on_enter:
 		if mgr and mgr.has_method("show_exit_sign"):
 			mgr.show_exit_sign(self)
-	elif auto_trigger and not dm_locked:
+	elif auto_trigger and not prompt_before_travel and not dm_locked:
 		_auto_timer = 0.22
 
 func _on_body_exited(body: Node) -> void:
@@ -495,6 +496,13 @@ func _on_body_exited(body: Node) -> void:
 		if mgr and mgr.has_method("hide_exit_sign"):
 			mgr.hide_exit_sign(self)
 
+func open_interaction_sign() -> bool:
+	var mgr := get_node_or_null("/root/MapTransition")
+	if mgr and mgr.has_method("show_exit_sign"):
+		mgr.show_exit_sign(self)
+		return true
+	return false
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_player_nearby or not is_instance_valid(nearby_player):
 		return
@@ -508,10 +516,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		if ek.ctrl_pressed or ek.alt_pressed or ek.meta_pressed:
 			return
 		if Prefs.matches_key("interact", ek.keycode):
-			execute_transition()
+			var mgr := get_node_or_null("/root/MapTransition")
+			if prompt_before_travel and mgr and mgr.has_method("is_exit_sign_visible") and not bool(mgr.is_exit_sign_visible()):
+				open_interaction_sign()
+			else:
+				execute_transition()
 			get_viewport().set_input_as_handled()
 		elif Prefs.matches_key("alt_route", ek.keycode) and not extra_routes.is_empty():
-			execute_extra_transition(0)
+			var mgr_alt := get_node_or_null("/root/MapTransition")
+			if prompt_before_travel and mgr_alt and mgr_alt.has_method("is_exit_sign_visible") and not bool(mgr_alt.is_exit_sign_visible()):
+				open_interaction_sign()
+			else:
+				execute_extra_transition(0)
 			get_viewport().set_input_as_handled()
 
 func get_prompt_text() -> String:

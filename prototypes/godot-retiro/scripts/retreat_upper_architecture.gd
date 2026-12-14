@@ -10,6 +10,7 @@ extends RefCounted
 
 const InteractiveDoorScript = preload("res://scripts/interactive_door.gd")
 const SceneEnhancer = preload("res://scripts/retreat_scene_enhancer.gd")
+const OcclusionCtrl = preload("res://scripts/object_occlusion_controller.gd")
 
 # ------------------------------------------------------------------------------
 # FASE 0: SEPARACIÓN ESTRUCTURAL POR GRUPOS RECONOCIBLES EN A2, A3 Y A4
@@ -1100,12 +1101,17 @@ static func build_flank_walls_and_east_stairs(
 
 	_build_stone_stair_lantern(builder, obs_stair_root, "ObsStairBaseLantern", Vector3(138.74, y_up + 1.40, 52.2), mat_iron, mat_flame, 1.65, 10.5)
 
-	# Tramo principal escalonado RusticStair_ObsBase con peldaños armoniosos, contrahuellas cerradas, descansillo intermedio y muros con albardilla
+	var tex_limestone: Texture2D = builder.call("_load_tex", "limestone-v3.webp")
+	var norm_rock: Texture2D = builder.call("_load_tex", "rock-normal-v1.png")
+	var mat_parapet_occ := OcclusionCtrl.make_occludable_stone_material(tex_limestone, norm_rock, Color("#bab29e"), 0.84, 0.34, 0.50)
+	var mat_coping_occ := OcclusionCtrl.make_occludable_stone_material(tex_limestone, norm_rock, Color("#ccc4b0"), 0.80, 0.36, 0.44)
+
+	# Tramo principal escalonado RusticStair_ObsBase con peldaños armoniosos, contrahuellas cerradas, descansillo intermedio y muros con oclusión suave
 	_build_masonry_stone_stair_flight(
 		obs_stair_root, "ObsBaseMasonryFlight",
 		Vector3(140.25, 18.0, 51.6), Vector3(140.25, 23.0, 44.2),
 		2.42, 16, 8,
-		mat_ashlar, mat_stone_c, mat_stone_b, mat_basalt_carved, rng, false
+		mat_ashlar, mat_stone_c, mat_parapet_occ, mat_basalt_carved, rng, false, mat_coping_occ
 	)
 	var turn_land := _box(obs_stair_root, Vector3(140.25, 22.15, 44.0), Vector3(3.25, 1.72, 2.85), mat_basalt_carved)
 	turn_land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -1173,7 +1179,7 @@ static func build_flank_walls_and_east_stairs(
 		a2_stair_root, "PaseoToA2MasonryFlight",
 		Vector3(145.2, 18.0, 67.5), Vector3(153.55, 15.0, 67.5),
 		3.25, 13, -1,
-		mat_ashlar, mat_stone_c, mat_stone_b, mat_stone_b, rng, true
+		mat_ashlar, mat_stone_c, mat_parapet_occ, mat_stone_b, rng, true, mat_coping_occ
 	)
 	for head_z in [65.58, 69.42]:
 		var hp := _box(a2_stair_root, Vector3(145.15, 18.62, float(head_z)), Vector3(0.62, 1.26, 0.62), mat_ashlar)
@@ -1207,7 +1213,8 @@ static func _build_masonry_stone_stair_flight(
 	mat_wall: Material,
 	mat_riser: Material,
 	rng: RandomNumberGenerator,
-	open_south_end_for_east_stairs: bool = false
+	open_south_end_for_east_stairs: bool = false,
+	mat_coping: Material = null
 ) -> void:
 	var fl := Node3D.new()
 	fl.name = flight_name
@@ -1225,6 +1232,7 @@ static func _build_masonry_stone_stair_flight(
 	var xfs_ta: Array[Transform3D] = []
 	var xfs_tb: Array[Transform3D] = []
 	var xfs_wall: Array[Transform3D] = []
+	var xfs_cope: Array[Transform3D] = []
 
 	for i in range(step_count + 1):
 		var t := float(i) / float(maxi(1, step_count))
@@ -1247,25 +1255,27 @@ static func _build_masonry_stone_stair_flight(
 			var side_off := right_xz * (float(s_side) * (width * 0.5 + 0.22))
 			if open_south_end_for_east_stairs and side_off.z > 0.0 and p.x >= 152.0:
 				continue
-			var wall_top_y := p.y + 0.52 + (0.04 if is_landing else 0.0)
-			var wall_h := maxf(0.75, wall_top_y - min_y)
-			xfs_wall.append(_xf_box(Vector3(p.x + side_off.x, min_y + wall_h * 0.5, p.z + side_off.z), Vector3(0.46, wall_h, step_run + 0.16), yaw))
+			# Murete estilizado (+0.32m) para no cortar personajes ni atravesar las cuerdas montadas en la albardilla (+0.44m)
+			var wall_top_y := p.y + 0.32 + (0.03 if is_landing else 0.0)
+			var wall_h := maxf(0.65, wall_top_y - min_y)
+			xfs_wall.append(_xf_box(Vector3(p.x + side_off.x, min_y + wall_h * 0.5, p.z + side_off.z), Vector3(0.44, wall_h, step_run + 0.16), yaw))
 			if i % 2 == 0 or is_landing or i == step_count:
 				var c_len := (step_run * 2.08) if not is_landing else (step_run * 2.20)
-				xfs_ta.append(_xf_box(Vector3(p.x + side_off.x, wall_top_y + 0.07, p.z + side_off.z), Vector3(0.56, 0.15, c_len), yaw + rng.randf_range(-0.022, 0.022)))
+				xfs_cope.append(_xf_box(Vector3(p.x + side_off.x, wall_top_y + 0.06, p.z + side_off.z), Vector3(0.52, 0.12, c_len), yaw + rng.randf_range(-0.018, 0.018)))
 
 	_emit_arch_box_mm(fl, "MM_Risers", xfs_riser, mat_riser, true)
 	_emit_arch_box_mm(fl, "MM_TreadsA", xfs_ta, mat_tread_a, true)
 	_emit_arch_box_mm(fl, "MM_TreadsB", xfs_tb, mat_tread_b, true)
 	_emit_arch_box_mm(fl, "MM_SideWalls", xfs_wall, mat_wall, true)
+	_emit_arch_box_mm(fl, "MM_SideCopings", xfs_cope, mat_coping if mat_coping else mat_tread_a, true)
 
-	# Fase 2: Colisiones sólidas en ambos muretes laterales de la escalera (evita subirse al murete o atravesar lateralmente Paseo->A2 / ObsBase)
+	# Fase 2: Colisiones sólidas enrasadas a la cara interior del murete (impide pisar encima o quedarse fuera del pretil)
 	for s_side in [-1.0, 1.0]:
-		var side_off := right_xz * (float(s_side) * (width * 0.5 + 0.22))
+		var side_off := right_xz * (float(s_side) * (width * 0.5 + 0.18))
 		var end_pt := b
 		if open_south_end_for_east_stairs and side_off.z > 0.0:
 			end_pt = a.lerp(b, 0.80)
-		SceneEnhancer.add_segment_barrier(fl, a + side_off, end_pt + side_off, 0.52, 1.65)
+		SceneEnhancer.add_segment_barrier(fl, a + side_off, end_pt + side_off, 0.48, 1.70)
 
 static func _xf_box(pos: Vector3, sz: Vector3, yaw: float) -> Transform3D:
 	return Transform3D(Basis.from_euler(Vector3(0.0, yaw, 0.0)) * Basis.from_scale(sz), pos)
