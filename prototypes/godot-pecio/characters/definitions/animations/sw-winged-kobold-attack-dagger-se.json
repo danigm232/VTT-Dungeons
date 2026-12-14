@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-winged-kobold-attack-dagger-se",
+  "name": "Kobold alado · daga SE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-winged-kobold",
+  "anatomy": "reptilian-winged-small",
+  "action": "attack_dagger",
+  "direction": "se",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 463,
+  "pivot": [
+    0.5,
+    0.9896907
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-winged-kobold"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/01.png",
+      "pivot": [
+        0.5,
+        0.9896907
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/02.png",
+      "pivot": [
+        0.5,
+        0.9896907
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/03.png",
+      "pivot": [
+        0.5,
+        0.9896907
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/04.png",
+      "pivot": [
+        0.5,
+        0.9896907
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/05.png",
+      "pivot": [
+        0.5,
+        0.9896907
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/frames/winged-kobold-attack_dagger/06.png",
+      "pivot": [
+        0.5,
+        0.9896907
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/originals/winged-kobold-attack_dagger.png",
+    "originalSha256": "be11487b44b532d53113dc9768c88c692a65c68c60de4b56f4adf96f4335f32c",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+    "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+    "method": "ImageGen reference and native crop registered without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-combat-motion-v1/provenance.json"
+  }
+}

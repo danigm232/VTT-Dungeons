@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-minn-fly-n",
+  "name": "Minn · vuelo N",
+  "campaign": "stormwreck-isle",
+  "character": "sw-minn",
+  "anatomy": "reptilian-winged-small",
+  "action": "fly",
+  "direction": "n",
+  "fps": 6.75,
+  "loop": true,
+  "referenceHeight": 472,
+  "pivot": [
+    0.5,
+    0.5694118
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-minn"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-fly-n/01.png",
+      "pivot": [
+        0.5,
+        0.5694118
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-fly-n/02.png",
+      "pivot": [
+        0.5,
+        0.5694118
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-fly-n/03.png",
+      "pivot": [
+        0.5,
+        0.5694118
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-fly-n/04.png",
+      "pivot": [
+        0.5,
+        0.5694118
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-fly-n/05.png",
+      "pivot": [
+        0.5,
+        0.5694118
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-fly-n/06.png",
+      "pivot": [
+        0.5,
+        0.5694118
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-fly-n.png",
+    "originalSha256": "353872a4277913345a2278a383f140233803fb080021a7f98b6c0fe953807440",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+    "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+    "method": "ImageGen reference and native crop registered without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/provenance.json"
+  }
+}

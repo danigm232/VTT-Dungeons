@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-zark-retreat-lift-ne",
+  "character": "sw-zark",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "retreat_carry_lift",
+  "direction": "ne",
+  "fps": 6,
+  "loop": false,
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-lift-ne/44ef9e512be1/01.webp",
+      "pivot": [
+        0.6273291925465838,
+        0.9787234042553191
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-lift-ne/44ef9e512be1/02.webp",
+      "pivot": [
+        0.48589341692789967,
+        0.9842767295597484
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-lift-ne/44ef9e512be1/03.webp",
+      "pivot": [
+        0.5151515151515151,
+        0.9824561403508771
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-lift-ne/44ef9e512be1/04.webp",
+      "pivot": [
+        0.5406360424028268,
+        0.9863387978142076
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-lift-ne/44ef9e512be1/05.webp",
+      "pivot": [
+        0.5653710247349824,
+        0.9841269841269841
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-lift-ne/44ef9e512be1/06.webp",
+      "pivot": [
+        0.5760869565217391,
+        0.9846547314578005
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-lift-ne/44ef9e512be1/07.webp",
+      "pivot": [
+        0.5877862595419847,
+        0.9851851851851852
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-lift-ne/44ef9e512be1/08.webp",
+      "pivot": [
+        0.5764705882352941,
+        0.9855421686746988
+      ]
+    }
+  ],
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "propsSeparate": true,
+    "preservesAppearance": true
+  },
+  "production": {
+    "method": "Built-in ImageGen using the original resident and direction, registered native WebP extraction",
+    "columns": 4,
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-walk-ne/1a2e30ed01be/01.webp",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-walk-ne/1a2e30ed01be/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-zark-retreat-lift-e-2d5b3e564691.png"
+    ],
+    "prompt": "Use the first image as the precise body direction and identity reference. Match the clothes, nose, horns, tail, anatomy and painted game art of this existing kobold. Its hands will meet a 3D load. Draw the body only. FIRST frame opens in a very low squat with hands close to the floor, no initial upright stance. Frame 2 reaches down, 3 grips an imaginary load near knee height, 4 and 5 rise steadily holding weight, 6 is almost standing, 7 and 8 finish standing with both fists separated at waist height. Never show the actor crouching down after frame 1. Both feet grounded and in the same position. Exactly 8 full figures, chronological top row then bottom row, in a STRICT equal 4x2 grid. Every sprite stays within the central 78% of its cell width and height so the head arms claws and complete tail have ample separation. Small figures with large completely empty gutters. Transparent alpha-zero background. No floor, shadow, objects, text, haze or outlines. This is a fixed slightly elevated orthographic camera position from image 1 and must NOT change between cells.",
+    "minimumVisibleStandingPixels": 160,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-zark-retreat-lift-ne-44ef9e512be1.png",
+    "originalSha256": "44ef9e512be1523c9051e47444d2802346cb4e479bf27025847685df2f801d14",
+    "importReport": "output/stormwreck-motion-detail/sw-zark-retreat-lift-ne-44ef9e512be1.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 360,
+  "pivot": [
+    0.5,
+    0.9104803493449781
+  ]
+}

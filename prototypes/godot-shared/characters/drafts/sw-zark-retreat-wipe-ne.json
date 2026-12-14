@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-zark-retreat-wipe-ne",
+  "character": "sw-zark",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "retreat_wipe",
+  "direction": "ne",
+  "fps": 4,
+  "loop": true,
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-wipe-ne/83846a6d3989/01.webp",
+      "pivot": [
+        0.5196374622356495,
+        0.9899193548387096
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-wipe-ne/83846a6d3989/02.webp",
+      "pivot": [
+        0.45478723404255317,
+        0.9899193548387096
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-wipe-ne/83846a6d3989/03.webp",
+      "pivot": [
+        0.42676767676767674,
+        0.9899193548387096
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-wipe-ne/83846a6d3989/04.webp",
+      "pivot": [
+        0.46174863387978143,
+        0.9919354838709677
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-wipe-ne/83846a6d3989/05.webp",
+      "pivot": [
+        0.5195195195195195,
+        0.9899193548387096
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-wipe-ne/83846a6d3989/06.webp",
+      "pivot": [
+        0.5225225225225225,
+        0.9899193548387096
+      ]
+    }
+  ],
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "propsSeparate": true,
+    "preservesAppearance": true
+  },
+  "production": {
+    "method": "Built-in ImageGen using the original resident and direction, registered native WebP extraction",
+    "columns": 3,
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-walk-ne/1a2e30ed01be/01.webp",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-zark-retreat-walk-ne/1a2e30ed01be/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-zark-retreat-wipe-e-dce43747801f.png"
+    ],
+    "prompt": "Draw the exact existing character shown in image 1 for an animated hand contact in a game. Image 1 locks the angle (back-right three quarter, looking away toward screen right) and all painted features: unique horns/scales, wraps, clothes, tail and face. All cells must use that exact angle and head direction; do not mirror. Image 2 demonstrates the action rhythm. In six phases, move the flat leading palm forward, diagonally sweeping a small arc over a counter about waist high, then back. Shoulder and hips move a little with the wipe. Free hand near waist. Fingers clearly defined. No table and no cloth in the drawing. The cloth already exists in 3D. Three equal columns by two equal rows. Exactly six full figures. Sequence starts top left. Same body scale and floor marks in every box, keep all toes, hands, head and tail within each cell. 18+ transparent pixels surrounding each cell's figure. The art should have natural dark detailed contours. Fully transparent RGBA in every gutter. No pale halo, no outline, no sticker, no backdrop, no scene, no shadows, no letters, no objects, no effects. Slightly elevated orthographic game camera.",
+    "minimumVisibleStandingPixels": 235,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-zark-retreat-wipe-ne-83846a6d3989.png",
+    "originalSha256": "83846a6d398943b027c65dd695970cbf6175000169ae5aee907e2bd881b40edf",
+    "importReport": "output/stormwreck-motion-detail/sw-zark-retreat-wipe-ne-83846a6d3989.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 485,
+  "pivot": [
+    0.5,
+    0.9542857142857143
+  ]
+}

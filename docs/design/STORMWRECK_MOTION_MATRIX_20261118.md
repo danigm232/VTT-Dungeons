@@ -161,8 +161,8 @@ Las inmunidades del PDF se guardan por actor. Zombi: envenenado; gul: cansancio/
 | Kilnip | kobold-ground | caminar 9 m | reposo; locomoción pendiente de registrar | 9 |
 | Kobold renegado | kobold-ground | caminar 9 m | reposo; locomoción pendiente de registrar | 14, 15, 43 |
 | Laylee | kobold-ground | caminar 9 m | reposo; locomoción pendiente de registrar | 9 |
-| Mek | kobold-winged | caminar 9 m · volar 9 m | reposo; locomoción pendiente de registrar | 31 |
-| Minn | kobold-winged | caminar 9 m · volar 9 m | reposo; locomoción pendiente de registrar | 31 |
+| Mek | kobold-winged | caminar 9 m · volar 9 m | reposo, marcha y vuelo sostenido en candidata revisada. [Cobertura por rumbo](../evidence/STORMWRECK_WINGED_KOBOLDS_20261206.md) | 31 |
+| Minn | kobold-winged | caminar 9 m · volar 9 m | reposo, marcha y vuelo sostenido en candidata revisada. [Cobertura por rumbo](../evidence/STORMWRECK_WINGED_KOBOLDS_20261206.md) | 31 |
 | Mumpo | kobold-ground | caminar 9 m | reposo; locomoción pendiente de registrar | 9 |
 | Micónido adulto | fungus-adult | caminar 6 m | reposo; locomoción pendiente de registrar | 19, 20, 45 |
 | Brote micónido | fungus-sprout | caminar 3 m | reposo; locomoción pendiente de registrar | 19, 44, 45 |
@@ -178,7 +178,7 @@ Las inmunidades del PDF se guardan por actor. Zombi: envenenado; gul: cansancio/
 | Tarak | tarak | caminar 9 m | reposo; locomoción pendiente de registrar | 9, 47 |
 | Varnoth Wender | varnoth | caminar 9 m | reposo; locomoción pendiente de registrar | 9, 48 |
 | Hongo violeta | violet-fungus | caminar 1,5 m | reposo; locomoción pendiente de registrar | 19, 43 |
-| Kobold alado | kobold-winged | caminar 9 m · volar 9 m | reposo; locomoción pendiente de registrar | 15, 44 |
+| Kobold alado | kobold-winged | caminar 9 m · volar 9 m | reposo, marcha y vuelo sostenido en candidata revisada. [Cobertura por rumbo](../evidence/STORMWRECK_WINGED_KOBOLDS_20261206.md) | 15, 44 |
 | Zark | kobold-ground | caminar 9 m | reposo; locomoción pendiente de registrar | 9 |
 | Zombi marinero 2 | zombie | caminar 6 m | 8 direcciones registradas; revisión visual pendiente | 48 |
 | Zombi marinero 3 | zombie | caminar 6 m | 8 direcciones registradas; revisión visual pendiente | 48 |

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-winged-kobold-takeoff-n",
+  "name": "Kobold alado · despegue N",
+  "campaign": "stormwreck-isle",
+  "character": "sw-winged-kobold",
+  "anatomy": "reptilian-winged-small",
+  "action": "takeoff",
+  "direction": "n",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 439,
+  "pivot": [
+    0.5,
+    0.9904215
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-winged-kobold"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/frames/winged-kobold-takeoff-n/01.png",
+      "pivot": [
+        0.5,
+        0.9904215
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/frames/winged-kobold-takeoff-n/02.png",
+      "pivot": [
+        0.5,
+        0.9904215
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/frames/winged-kobold-takeoff-n/03.png",
+      "pivot": [
+        0.5,
+        0.9904215
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/frames/winged-kobold-takeoff-n/04.png",
+      "pivot": [
+        0.5,
+        0.9904215
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/frames/winged-kobold-takeoff-n/05.png",
+      "pivot": [
+        0.5,
+        0.9904215
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/frames/winged-kobold-takeoff-n/06.png",
+      "pivot": [
+        0.5,
+        0.9904215
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/originals/winged-kobold-takeoff-n.png",
+    "originalSha256": "7fe2537504c94b59f1d1232aace1f887340970d172b63e6619778fd4f227088c",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/winged-kobold-walk-n/01.png",
+    "referenceSha256": "b149eac8196a65a7246d8e7f79af67637b7933272f2023ce30efa12fc33bfcdc",
+    "method": "ImageGen reference and native crop registered without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/provenance.json"
+  }
+}

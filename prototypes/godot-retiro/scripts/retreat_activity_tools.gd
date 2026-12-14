@@ -102,7 +102,7 @@ func start(actor: Node3D, verb: String, target: Vector3, borrowed: Array[Node3D]
 	for prop: Node3D in borrowed:
 		state.borrowed[prop] = prop.visible
 		prop.hide()
-	if verb in ["stonework", "metalwork", "woodwork", "sweep", "wipe", "carry_box", "carry_sack"]:
+	if verb in ["stonework", "metalwork", "woodwork", "sweep", "wipe", "carry_box", "carry_sack", "dagger", "coin", "tea", "alchemy"]:
 		actor.set_work_prop(verb)
 		actor._resolve_and_apply_clip(actor.current_anim, actor.facing_dir, false)
 	if verb in ["carry_box", "carry_sack"]:
@@ -177,7 +177,10 @@ func _update(state: Dictionary) -> void:
 		"stonework", "metalwork", "woodwork":
 			_update_hammer(state, Work.hands(actor), fwd)
 		"dagger", "coin":
-			tool.global_position += Vector3.UP * (0.18 * sin(clampf(t / 1.6, 0.0, 1.0) * PI))
+			if Work.has_authored_hands(actor):
+				tool.global_position = _grip_towards_surface(actor, Work.hands(actor)[0], grip)
+			else:
+				tool.global_position += Vector3.UP * (0.18 * sin(clampf(t / 1.6, 0.0, 1.0) * PI))
 			tool.rotate_y(t * (2.1 if verb == "coin" else 0.8))
 			tool.rotate_x(0.59)
 		"sweep":
@@ -188,8 +191,13 @@ func _update(state: Dictionary) -> void:
 			tool.global_position = center + fwd * pass_depth
 		"tea", "alchemy":
 			var cup: Vector3 = state.target
+			var follows_gesture := Work.has_authored_hands(actor)
 			var tilt := smoothstep(0.0, 0.43, t) * (1.0 - smoothstep(1.25, 1.9, t))
-			tool.global_position = cup + Vector3.UP * (0.19 + 0.08 * tilt) - fwd * 0.11
+			if follows_gesture:
+				var phase: float = actor.work_gesture_progress()
+				tilt = smoothstep(0.32, 0.48, phase) * (1.0 - smoothstep(0.65, 0.83, phase))
+			var pour_position := cup + Vector3.UP * (0.19 + 0.08 * tilt) - fwd * 0.11
+			tool.global_position = _grip_towards_surface(actor, Work.hands(actor)[0], pour_position) if follows_gesture else pour_position
 			tool.rotate_x(-tilt * 0.73)
 			state.stream.visible = tilt > 0.64
 			if state.stream.visible:
@@ -217,9 +225,8 @@ func _update_hammer(state: Dictionary, hands: Array[Vector3], forward: Vector3) 
 	var contact := surface + Vector3.UP * 0.035
 	if is_stone:
 		var chisel_grip := _grip_towards_surface(state.actor, hands[1], surface)
-		var bracing := chisel_grip - surface
-		var chisel_axis := bracing.normalized().lerp(Vector3.UP, 0.33).normalized()
-		contact = surface + chisel_axis * clampf(bracing.length() + 0.04, 0.22, 0.48)
+		var chisel_axis := (chisel_grip - surface).normalized()
+		contact = chisel_grip + chisel_axis * 0.04
 		_set_line(state.chisel, surface, contact)
 	var swing := smoothstep(0.36, 0.55, progress) * (1.0 - smoothstep(0.64, 0.86, progress))
 	var grip := _grip_towards_surface(state.actor, hands[0], contact)

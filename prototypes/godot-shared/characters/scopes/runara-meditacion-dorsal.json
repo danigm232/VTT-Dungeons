@@ -1,0 +1,1594 @@
+{
+  "version": 1,
+  "status": "reviewed-candidate",
+  "revision": "3b3ed80a88e87ef04ff4afba14b4842d6b3f8ab0fe1c41547ece929a5bdbf2ed",
+  "characters": {
+    "sw-runara": {
+      "version": 1,
+      "kind": "character",
+      "id": "sw-runara",
+      "name": "Runara · forma humana",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "heightMeters": 1.65,
+      "heightBasis": "visual staging estimate consistent with PDF size category; not an asserted canonical individual height",
+      "aliases": [
+        "runara",
+        "npc-runara"
+      ],
+      "source": {
+        "kind": "individual-frames",
+        "files": [
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-01.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-02.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-03.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-04.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-05.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-06.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-07.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-08.png"
+        ],
+        "fps": 2.5,
+        "animation": "idle",
+        "directions": [
+          "se"
+        ],
+        "minimumDistinctFrames": 8,
+        "baseFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara.png",
+        "preserveCanvas": true,
+        "referenceHeightPixels": 463,
+        "pivot": [
+          0.5,
+          0.9794238683127572
+        ],
+        "frames": [
+          "res://characters/imported/sw-runara/00-idle-01.png",
+          "res://characters/imported/sw-runara/01-idle-02.png",
+          "res://characters/imported/sw-runara/02-idle-03.png",
+          "res://characters/imported/sw-runara/03-idle-04.png",
+          "res://characters/imported/sw-runara/04-idle-05.png",
+          "res://characters/imported/sw-runara/05-idle-06.png",
+          "res://characters/imported/sw-runara/06-idle-07.png",
+          "res://characters/imported/sw-runara/07-idle-08.png"
+        ]
+      },
+      "embeddedSlots": [
+        "clothing"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle"
+      ],
+      "frameOverrides": {},
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "visualStyle": "painted inked fantasy VTT character; clear material planes and adult proportions; coherent with existing Stormwreck heroes",
+      "orientation": "one complete base pose, three-quarter front, slightly elevated camera; not an eight-direction animation",
+      "scale": "calibrate standing body, not total wings/tail envelope",
+      "pivot": "ground support, relative visible bounds; fitted after artwork exists",
+      "dependencies": [],
+      "mechanicalReference": {
+        "pdf": "OneDrive_1_12-9-2026/Aventura Los Dragones de la Isla de las Tempestades.pdf",
+        "pdfSha256": "26a700407a3878f27428755e40fdb8d8a933a9bbd2aeaa9461e33fc6fae2fc69",
+        "pages": [
+          8,
+          41
+        ]
+      },
+      "production": {
+        "stage": "generated-and-technically-extracted",
+        "expectedFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara-idle8.png",
+        "method": "built-in ImageGen; one isolated full-body asset per call",
+        "brief": "elderly human woman, weathered brown skin, kind hazel eyes, white hair in a braid, plain ivory monastic robe; no weapons or visible dragon parts",
+        "background": "true RGBA transparency",
+        "margin": "all anatomy inside canvas with clear gutter; no collage",
+        "referenceStyle": [
+          "campaigns/stormwreck-isle/public/art/m3/trinity/maria_base.png",
+          "prototypes/godot-pecio/assets/tokens/wizard-rest-v1.png"
+        ],
+        "designInterpretation": "Features not specified in the adventure are an art proposal, not added rules or lore",
+        "idleAtlas": {
+          "columns": 4,
+          "rows": 2,
+          "order": "left-to-right then next row",
+          "count": 8,
+          "action": "idle",
+          "direction": "se",
+          "mustKeep": [
+            "identity",
+            "anatomy",
+            "body proportions",
+            "scale",
+            "foot support",
+            "transparent gutters"
+          ]
+        },
+        "promptFile": "output/stormwreck-characters-20261117/runara-idle8.prompt.txt",
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/runara-idle8.png",
+        "originalSha256": "c028ff79ee38e0d62f2a6d55f29140d690fa3468887fc2975451bad1b8b5dd6e",
+        "importReport": "output/stormwreck-characters-20261117/imports/runara.json"
+      },
+      "limitations": [
+        "Eight distinct idle phases in one base view. Other directions and actions are not yet claimed.",
+        "New clothing/equipment swapping is deferred; outfit belongs to this base illustration."
+      ],
+      "review": {
+        "technical": "atlas-extraction-passed; native test pending",
+        "visual": "pending",
+        "userAcceptance": "approved idle preview by user: perfecto, continua; 2026-11-17. Scope: this Runara idle sample only",
+        "evidence": [
+          "output/stormwreck-characters-20261117/preview/runara-preview.json"
+        ]
+      }
+    }
+  },
+  "variants": {},
+  "equipment": {},
+  "animations": {
+    "sw-runara-meditate-held-n": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-runara-meditate-held-n",
+      "character": "sw-runara",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "retreat_meditate_seated",
+      "direction": "n",
+      "fps": 1,
+      "loop": false,
+      "referenceHeight": 667,
+      "pivot": [
+        0.5,
+        0.9890350877192983
+      ],
+      "minimumDistinctFrames": 1,
+      "dependencies": [
+        "sw-runara"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/frames/sw-runara-meditate-held-n/02.png",
+          "pivot": [
+            0.5,
+            0.9890350877192983
+          ]
+        }
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha"
+      },
+      "poseKind": "hold",
+      "viewAngleDegrees": 295,
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-runara-meditate-seated-5dd8b547f329.png",
+        "referenceSha256": "5dd8b547f329028e46974ae68bcfb55b71f67defd0c4718b30f99760cc06aa5d",
+        "original": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/originals/runara.png",
+        "originalSha256": "c716705a44a281a159b3a899baa833ef2336f7bef56de2fcdc8af0fdb93d1307",
+        "method": "ImageGen reference, native crop without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-runara-meditate-held-n/00-02.png",
+          "pivot": [
+            0.5,
+            0.9890350877192983
+          ]
+        }
+      ]
+    },
+    "sw-runara-meditate-held-ne": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-runara-meditate-held-ne",
+      "character": "sw-runara",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "retreat_meditate_seated",
+      "direction": "ne",
+      "fps": 1,
+      "loop": false,
+      "referenceHeight": 667,
+      "pivot": [
+        0.5,
+        0.9890350877192983
+      ],
+      "minimumDistinctFrames": 1,
+      "dependencies": [
+        "sw-runara"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/frames/sw-runara-meditate-held-ne/03.png",
+          "pivot": [
+            0.5,
+            0.9890350877192983
+          ]
+        }
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha"
+      },
+      "poseKind": "hold",
+      "viewAngleDegrees": 340,
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-runara-meditate-seated-5dd8b547f329.png",
+        "referenceSha256": "5dd8b547f329028e46974ae68bcfb55b71f67defd0c4718b30f99760cc06aa5d",
+        "original": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/originals/runara.png",
+        "originalSha256": "c716705a44a281a159b3a899baa833ef2336f7bef56de2fcdc8af0fdb93d1307",
+        "method": "ImageGen reference, native crop without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-runara-meditate-held-ne/00-03.png",
+          "pivot": [
+            0.5,
+            0.9890350877192983
+          ]
+        }
+      ]
+    },
+    "sw-runara-meditate-held-nw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-runara-meditate-held-nw",
+      "character": "sw-runara",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "retreat_meditate_seated",
+      "direction": "nw",
+      "fps": 1,
+      "loop": false,
+      "referenceHeight": 667,
+      "pivot": [
+        0.5,
+        0.9890350877192983
+      ],
+      "minimumDistinctFrames": 1,
+      "dependencies": [
+        "sw-runara"
+      ],
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/frames/sw-runara-meditate-held-nw/01.png",
+          "pivot": [
+            0.5,
+            0.9890350877192983
+          ]
+        }
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha"
+      },
+      "poseKind": "hold",
+      "viewAngleDegrees": 250,
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-runara-meditate-seated-5dd8b547f329.png",
+        "referenceSha256": "5dd8b547f329028e46974ae68bcfb55b71f67defd0c4718b30f99760cc06aa5d",
+        "original": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/originals/runara.png",
+        "originalSha256": "c716705a44a281a159b3a899baa833ef2336f7bef56de2fcdc8af0fdb93d1307",
+        "method": "ImageGen reference, native crop without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/provenance.json"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-runara-meditate-held-nw/00-01.png",
+          "pivot": [
+            0.5,
+            0.9890350877192983
+          ]
+        }
+      ]
+    }
+  },
+  "overlays": {},
+  "bindings": {},
+  "anatomies": {
+    "cephalopod": {
+      "version": 1,
+      "id": "cephalopod",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.23
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "mantle": [
+          0.5,
+          0.28
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "arm_1": [
+          0.12,
+          0.64
+        ],
+        "arm_2": [
+          0.2,
+          0.82
+        ],
+        "arm_3": [
+          0.35,
+          0.94
+        ],
+        "arm_4": [
+          0.48,
+          0.98
+        ],
+        "arm_5": [
+          0.62,
+          0.94
+        ],
+        "arm_6": [
+          0.77,
+          0.82
+        ],
+        "arm_7": [
+          0.88,
+          0.64
+        ],
+        "arm_8": [
+          0.82,
+          0.44
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "mantle",
+        "root",
+        "arm_1",
+        "arm_2",
+        "arm_3",
+        "arm_4",
+        "arm_5",
+        "arm_6",
+        "arm_7",
+        "arm_8"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "dragon-quadruped": {
+      "version": 1,
+      "id": "dragon-quadruped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.35,
+          0.35
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ],
+        "jaw": [
+          0.22,
+          0.35
+        ],
+        "wing_left": [
+          0.22,
+          0.2
+        ],
+        "wing_right": [
+          0.78,
+          0.2
+        ],
+        "tail_root": [
+          0.72,
+          0.55
+        ],
+        "tail_tip": [
+          0.96,
+          0.84
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "fungal-biped": {
+      "version": 1,
+      "id": "fungal-biped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "crown": [
+          0.5,
+          0.15
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "humanoid-dwarf": {
+      "id": "humanoid-dwarf",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-small": {
+      "id": "humanoid-small",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-tall": {
+      "id": "humanoid-tall",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "limbless-winged": {
+      "version": 1,
+      "id": "limbless-winged",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "wing_left": [
+          0.13,
+          0.29
+        ],
+        "wing_right": [
+          0.86,
+          0.29
+        ],
+        "tail_root": [
+          0.63,
+          0.66
+        ],
+        "tail_tip": [
+          0.83,
+          0.88
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "plant": {
+      "id": "plant",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "crown": [
+          0.5,
+          0.18
+        ],
+        "stem": [
+          0.5,
+          0.5
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "branch_left": [
+          0.2,
+          0.45
+        ],
+        "branch_right": [
+          0.8,
+          0.45
+        ]
+      },
+      "requiredAnchors": [
+        "crown",
+        "stem",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "quadruped": {
+      "id": "quadruped",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.7,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [
+        "back",
+        "waist"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "reptilian-small": {
+      "version": 1,
+      "id": "reptilian-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "reptilian-winged-small": {
+      "version": 1,
+      "id": "reptilian-winged-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ],
+        "wing_left": [
+          0.16,
+          0.35
+        ],
+        "wing_right": [
+          0.84,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "serpentine": {
+      "version": 1,
+      "id": "serpentine",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.18
+        ],
+        "neck": [
+          0.45,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.56
+        ],
+        "tail_root": [
+          0.61,
+          0.7
+        ],
+        "tail_tip": [
+          0.86,
+          0.9
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "neck",
+        "torso",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged-insect": {
+      "version": 1,
+      "id": "winged-insect",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.26
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "proboscis": [
+          0.5,
+          0.76
+        ],
+        "wing_left": [
+          0.15,
+          0.34
+        ],
+        "wing_right": [
+          0.85,
+          0.34
+        ],
+        "leg_1": [
+          0.28,
+          0.6
+        ],
+        "leg_2": [
+          0.3,
+          0.73
+        ],
+        "leg_3": [
+          0.36,
+          0.87
+        ],
+        "leg_4": [
+          0.72,
+          0.6
+        ],
+        "leg_5": [
+          0.7,
+          0.73
+        ],
+        "leg_6": [
+          0.64,
+          0.87
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "proboscis",
+        "wing_left",
+        "wing_right",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4",
+        "leg_5",
+        "leg_6",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged": {
+      "id": "winged",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "wing_left": [
+          0.15,
+          0.35
+        ],
+        "wing_right": [
+          0.85,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    }
+  },
+  "provenance": [
+    {
+      "id": "sw-runara-meditate-held-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/frames/sw-runara-meditate-held-n/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-runara-meditate-held-n/00-02.png",
+      "sha256": "65e3f4102e4ac32995a5dc65279037d77a0627377d1b9d5c6cb10b2141263a9a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-runara-meditate-held-n",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-runara-meditate-held-n.json",
+      "sha256": "ee681e5645751d510ee4d34b31bee97c5e0c4b9b7734be79ed9fac6f67c00861"
+    },
+    {
+      "id": "sw-runara-meditate-held-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/frames/sw-runara-meditate-held-ne/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-runara-meditate-held-ne/00-03.png",
+      "sha256": "7e012910f9eef45483e87c98a7a849b7ffb5dab531bbbd1dfa53d53d72895b19",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-runara-meditate-held-ne",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-runara-meditate-held-ne.json",
+      "sha256": "808d7ff0cb6b82bb470689878efc2be613ef173d1c015aca6956e4747d65d9ff"
+    },
+    {
+      "id": "sw-runara-meditate-held-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/frames/sw-runara-meditate-held-nw/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-runara-meditate-held-nw/00-01.png",
+      "sha256": "14163feb355332eab55c153ebd17753ea83fe7d9137a8092b9ace027ea0008a6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-runara-meditate-held-nw",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-runara-meditate-held-nw.json",
+      "sha256": "6133740d0168ef928e7cd3be08d02dcc48672b4632d116e88a1ea5277d5d75f0"
+    },
+    {
+      "id": "sw-runara",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-runara/00-idle-01.png",
+      "sha256": "e686a1b129fb6e228b1cdf7a58a7d8f3ee280c83efa1efd377bcd655d0c8c3d7",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-runara",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-runara/01-idle-02.png",
+      "sha256": "f43bad5fab30f297aae0121c570749828614d34b43ca7acb3f18b0ece205fb2e",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-runara",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-runara/02-idle-03.png",
+      "sha256": "1675b046611df61f0bc0b810cd1b7d670bde6838c9a2a3da8171f2d8eaec8940",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-runara",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-runara/03-idle-04.png",
+      "sha256": "ff45f133f1892fff0e4698549f4129afbaa544c77339846e382434540bfd8ca8",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-runara",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-runara/04-idle-05.png",
+      "sha256": "96c4dddc32499b40fac2416a018d732b3781f3d9e91e4be28770396460465263",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-runara",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-runara/05-idle-06.png",
+      "sha256": "14dfdb0920c2eb9304aa5b85de99490847a5f010e308620cefe6d26e2168235a",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-runara",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-runara/06-idle-07.png",
+      "sha256": "5d1f85d43399084520003a8a59f53ac5352cd23a5f31563dee1271c1205646ff",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-runara",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/runara/idle-08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-runara/07-idle-08.png",
+      "sha256": "50197961ce0895ae8e0f3decc72d4c18e5a8e27540ac01f65e2fd2b67cb22c4a",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-runara",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/sw-runara.json",
+      "sha256": "19b454dc7d75815a23864c47b72b74f400d5ecc8a5fd77ced2f54679b1994764"
+    }
+  ],
+  "review": {
+    "revision": "3b3ed80a88e87ef04ff4afba14b4842d6b3f8ab0fe1c41547ece929a5bdbf2ed",
+    "visual": "reviewed",
+    "scope": "runara-meditacion-dorsal",
+    "technical": "passed",
+    "evidence": [
+      "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/provenance.json"
+    ],
+    "nativeReport": "output/runara-gul/runara-meditacion-dorsal.json"
+  },
+  "scope": {
+    "name": "runara-meditacion-dorsal",
+    "ids": [
+      "sw-runara",
+      "sw-runara-meditate-held-nw",
+      "sw-runara-meditate-held-n",
+      "sw-runara-meditate-held-ne"
+    ]
+  }
+}

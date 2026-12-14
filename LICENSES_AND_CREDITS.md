@@ -158,3 +158,19 @@ La pasada focalizada de cabecera y vida añade `character_sheet/art/v7/royal-con
 - **Activos 2D convertidos desde escenarios 3D propios (`prototypes/godot-travel/assets/art/v4_3d2d/`):** 10 archivos PNG derivados directamente de `prototypes/godot-retiro/scenes/main.tscn` y `prototypes/godot-pecio/scenes/main.tscn` mediante el pipeline offline reutilizable [`scripts/convert-travel-3d-to-2d.mjs`](scripts/convert-travel-3d-to-2d.mjs) (`capture_3d_to_2d.gd` + `stylize_3d_to_2d.gd`): `v4_retiro_maritime.png`, `v4_retiro_maritime_emissive.png`, `v4_retiro_terrestrial.png`, `v4_retiro_terrestrial_emissive.png`, `v4_retiro_pier_3d.png`, `v4_pecio_ship.png`, `v4_pecio_ship_ghost.png`, `v4_pecio_bones.png`, `v4_pecio_reefs.png` y `v4_pecio_approach_bones.png`. Son derivados propios del proyecto Dungeons con ejecución 100% 2D (cero nodos 3D en tiempo de ejecución); procedencia, cámaras y SHA-256 registrados en [`prototypes/godot-travel/assets/art/v4_3d2d/CONTINUITY_MANIFEST_3D2D.json`](prototypes/godot-travel/assets/art/v4_3d2d/CONTINUITY_MANIFEST_3D2D.json).
 - **Activos 2D fieles a referencias locales de Pleamar y Aguas Termales (`prototypes/godot-travel/assets/art/v4_3d2d/`):** 6 archivos PNG (`v4_pleamar_islet.png`, `v4_pleamar_tidal_walkway.png`, `v4_pleamar_b1_headland.png`, `v4_pleamar_b1_emissive.png`, `v4_hot_springs_cove.png`, `v4_hot_springs_emissive.png`) generados/compuestos con `image-generator` y [`scripts/travel-3d-to-2d/extract_v4_landmarks.gd`](scripts/travel-3d-to-2d/extract_v4_landmarks.gd) tomando como estudio espacial privado `Cuevas de pleamar - Dia Grid.png`, `Cuevas de pleamar - Noche.jpg`, `Agitación aguas termales - Dia.jpg` y `Agitación aguas termales - noche.jpg` (material de estudio privado nunca redistribuido a GitHub ni copiado como textura directa). No son arte oficial ni recursos CC0; se conservan para uso privado de campaña junto al shader propio [`prototypes/godot-travel/shaders/travel_tidal_walkway.gdshader`](prototypes/godot-travel/shaders/travel_tidal_walkway.gdshader).
 - **Trazabilidad visual y paquete offline:** informe interactivo clic-superponer + sección «Continuidad de escenarios 3D y representaciones 2D» + paquete ZIP autocontenido en `output/travel-2d-v3-b4/Dungeons_Travel2D_V3_Bloque4_Informe.zip` (fuera de Git) y ficha completa en [`docs/evidence/TRAVEL_2D_V3_BLOQUE4_20261202.md`](docs/evidence/TRAVEL_2D_V3_BLOQUE4_20261202.md).
+
+### Kobolds alados · acciones y vistas del 12/12/2026
+
+Las 31 láminas se generaron con ImageGen integrada a partir de los diseños existentes de Mek, Minn y el kobold alado. Se conservaron los originales y se registraron los recortes y pivotes. La procedencia se documenta como arte derivado para el proyecto, sin atribución CC0. [Manifiesto](campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/provenance.json).
+
+### Kobolds alados de espaldas · 12/12/2026
+
+Seis láminas nuevas ilustradas con ImageGen integrada sobre los diseños existentes. Se conservaron los originales y sus hashes. [Procedencia](campaigns/stormwreck-isle/public/art/characters/kobolds-rear-transitions/provenance.json).
+
+### Runara humana y gul · 12/12/2026
+
+Tres láminas derivadas con ImageGen integrada a partir de los diseños existentes de Runara y el gul. [Procedencia por personaje](docs/evidence/STORMWRECK_RUNARA_GUL_20261212.md).
+
+### Incorporación del gul · 12/12/2026
+
+Siete láminas de ImageGen integrada, derivadas de la caída en cada rumbo y de la incorporación N del mismo personaje. [Procedencia](campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/provenance.json).

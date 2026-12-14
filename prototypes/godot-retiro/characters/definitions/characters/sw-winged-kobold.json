@@ -41,7 +41,15 @@
   ],
   "equipmentSlots": [],
   "safeAnimations": [
-    "idle"
+    "idle",
+    "walk",
+    "fly",
+    "combat_idle",
+    "takeoff",
+    "land",
+    "flight_turn",
+    "attack_dagger",
+    "drop_rock"
   ],
   "frameOverrides": {},
   "states": [
@@ -53,7 +61,7 @@
     "invisible"
   ],
   "visualStyle": "painted inked fantasy VTT character; clear material planes and adult proportions; coherent with existing Stormwreck heroes",
-  "orientation": "Eight idle phases in one authored base view (se); no other views or locomotion claimed",
+  "orientation": "La vista base SE conserva ocho fases de reposo. Las poses y ciclos adicionales se declaran por separado.",
   "scale": "calibrate standing body, not total wings/tail envelope",
   "pivot": "ground support, relative visible bounds; fitted after artwork exists",
   "dependencies": [],
@@ -99,7 +107,7 @@
     "importReport": "output/stormwreck-characters-20261117/imports/winged-kobold.json"
   },
   "limitations": [
-    "Eight distinct idle phases in one base view. Other directions and actions are not yet claimed.",
+    "El equipo pintado forma parte de la silueta. Se declaran las vistas dibujadas y la cobertura de cámara en la procedencia de locomoción.",
     "New clothing/equipment swapping is deferred; outfit belongs to this base illustration."
   ],
   "review": {
@@ -110,5 +118,6 @@
       "output/stormwreck-characters-20261117/imports/winged-kobold.json",
       "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/winged-kobold-idle8-32b02dfcfd.png"
     ]
-  }
+  },
+  "wingedKoboldMotion": true
 }

@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-tarak",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "retreat_water",
+  "fps": 7,
+  "loop": false,
+  "dependencies": [
+    "sw-tarak"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "Current frame alpha",
+    "placement": "standing with world object controlled outside character sprite"
+  },
+  "id": "sw-tarak-retreat-water-nw",
+  "direction": "nw",
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-water-nw/8583aff48ff6/01.webp",
+      "pivot": [
+        0.5,
+        0.9862385321100917
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-water-nw/8583aff48ff6/02.webp",
+      "pivot": [
+        0.5372340425531915,
+        0.9861111111111112
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-water-nw/8583aff48ff6/03.webp",
+      "pivot": [
+        0.5941422594142259,
+        0.9856801909307876
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-water-nw/8583aff48ff6/04.webp",
+      "pivot": [
+        0.625,
+        0.9853300733496333
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-water-nw/8583aff48ff6/05.webp",
+      "pivot": [
+        0.5684647302904564,
+        0.9857142857142858
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-water-nw/8583aff48ff6/06.webp",
+      "pivot": [
+        0.5833333333333334,
+        0.986046511627907
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-water-nw/8583aff48ff6/07.webp",
+      "pivot": [
+        0.5572916666666666,
+        0.9861431870669746
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-water-nw/8583aff48ff6/08.webp",
+      "pivot": [
+        0.5502645502645502,
+        0.9862068965517241
+      ]
+    }
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original resident and direction, registered native WebP extraction",
+    "columns": 4,
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-walk-nw/75681bfeb17a/01.webp",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-walk-nw/75681bfeb17a/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-tarak-retreat-water-rear/87276bebfe20/01.webp"
+    ],
+    "prompt": "The exact existing illustrated miniature from the first input, including its proportions, all scales, horns, face, asymmetries, tail, clothes and shoes. Image 1 determines the exact camera view of the sprite, rear left three quarter. Image 2 is the work outfit reference of this identical character. ACTION: Tarak waters an imaginary ground planter. Lift the right empty gripping hand near the waist, lean slightly forward, gently rotate the right wrist and reach, hold, then stand back. Left hand supports the imaginary handle low. Do not draw a tool, watering can, liquid, effects or any props. Exactly eight full-body poses in a regular 4-column × 2-row game atlas, row-major, same scale, no change of viewpoint. Keep both feet planted, allow enough space so tail, elbows and head never touch a neighboring cell. True transparent RGBA canvas, alpha-zero gutters, no white contour, no sticker border, no environmental shading, no text. Painted detailed natural game sprite finish and orthographic view.",
+    "minimumVisibleStandingPixels": 235,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-tarak-retreat-water-nw-8583aff48ff6.png",
+    "originalSha256": "8583aff48ff629da6379999865049c76ebd960cc850c6c47fd39e6eb0a8dd326",
+    "importReport": "output/stormwreck-motion-detail/sw-tarak-retreat-water-nw-8583aff48ff6.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 419,
+  "pivot": [
+    0.5,
+    0.9649890590809628
+  ]
+}

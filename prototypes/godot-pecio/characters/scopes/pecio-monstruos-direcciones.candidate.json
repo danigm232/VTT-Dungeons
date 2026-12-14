@@ -1,0 +1,3641 @@
+{
+  "version": 1,
+  "status": "inspection-only",
+  "revision": "97ae1c0b4315f3e4b1cec9bc4619ee2ac90ea00cab0853c285200a3b84e5bc3f",
+  "characters": {
+    "harpy": {
+      "version": 1,
+      "visualStyle": "existing painted D&D character art; coherent map lighting",
+      "orientation": "camera-relative eight directions where authored",
+      "scale": "character_stature.json or explicit source setting; never pose-envelope normalisation",
+      "pivot": "logical feet; preserve source frame floor offset",
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "dependencies": [],
+      "review": {
+        "technical": "pending current run",
+        "visual": "sample review pending",
+        "userAcceptance": "pending",
+        "evidence": []
+      },
+      "kind": "character",
+      "id": "harpy",
+      "name": "Arpía",
+      "anatomy": "winged",
+      "source": {
+        "kind": "legacy-profile",
+        "key": "harpy"
+      },
+      "aliases": [
+        "harpy",
+        "harpy-2",
+        "harpy_c2_lvl2",
+        "upper-harpy-1",
+        "upper-harpy-2",
+        "harpia",
+        "Arpía"
+      ],
+      "statureRef": "harpy",
+      "embeddedSlots": [
+        "clothing",
+        "main_hand"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "fly",
+        "flight_turn",
+        "takeoff",
+        "land",
+        "song",
+        "attack_club"
+      ],
+      "limitations": [
+        "Compatibility adapter: existing animations are retained; anatomical seeds are editable and are not approved equipment fitting.",
+        "No newly authored animation or clothing is implied."
+      ],
+      "compatibility": "legacy body preserved; modular candidate",
+      "frameOverrides": {},
+      "equipmentPoseOverrides": {},
+      "migration": {
+        "body": "reused",
+        "overlays": "current-frame alpha adapter",
+        "equipment": "deferred by user; no slots enabled"
+      },
+      "production": {
+        "directionalArrival": {
+          "brief": "Eight authored banks and four calibrated cardinal landings. Preserve the anatomical left-hand bone club and native land anchors."
+        }
+      }
+    },
+    "sw-ghoul": {
+      "version": 1,
+      "kind": "character",
+      "id": "sw-ghoul",
+      "name": "Gul",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "dependencies": [],
+      "review": {
+        "technical": "alpha fringe cleaned; targeted native verification pending",
+        "visual": "internally reviewed: complete isolated phases, stable identity and anatomy; live-loop and user acceptance tracked separately",
+        "userAcceptance": "pending",
+        "evidence": [
+          "output/stormwreck-characters-20261117/imports/ghoul.json",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/ghoul-idle8-079f05fe45.png"
+        ]
+      },
+      "production": {
+        "stage": "generated-and-technically-extracted",
+        "brief": "Preserve the exact existing blue-grey emaciated ghoul, bald long pointed ears, open fanged mouth and long hanging pink tongue, elongated clawed hands, bone-white cloudy eyes, frayed beige wraps at forearms and calves, ragged loincloth, bare clawed feet. Same gaunt anatomy and painted texture, not a goblin or zombie sailor. Idle menacing slow chest movement and slight tongue/finger settling, no attack.",
+        "originalIdentity": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+        "method": "built-in ImageGen; preserve existing identity; no new equipment",
+        "promptFile": "output/stormwreck-characters-20261117/ghoul-gutters.prompt.txt",
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/ghoul-idle8-079f05fe45.png",
+        "originalSha256": "079f05fe4519e9cc324ea845794d932a7347df142c1a820d12ae3db22a9b49e4",
+        "importReport": "output/stormwreck-characters-20261117/imports/ghoul.json",
+        "alphaMatteReport": "output/stormwreck-characters-20261117/ghoul-alpha-matte.json",
+        "motionFinish": {
+          "brief": "Directional idle, independent running and stalking, rear low gestures and reuse of authored phases for transitions.",
+          "source": "stormwreck-isle motion contract"
+        }
+      },
+      "limitations": [
+        "Ground actions use southeast and northwest source views. The other camera octants reuse or reflect the nearest authored view.",
+        "Starting and stopping reuse idle and walking phases. Standing reverses the directional fall.",
+        "Clothing/equipment production deferred by user."
+      ],
+      "heightMeters": 1.75,
+      "heightBasis": "staging estimate for Medium ghoul; not a canonical individual height",
+      "aliases": [
+        "ghoul",
+        "ghoul_c8",
+        "c8-ghoul",
+        "gul",
+        "Gul"
+      ],
+      "source": {
+        "kind": "individual-frames",
+        "files": [
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-01.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-02.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-03.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-04.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-05.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-06.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-07.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-08.png"
+        ],
+        "fps": 2.5,
+        "animation": "idle",
+        "directions": [
+          "se"
+        ],
+        "minimumDistinctFrames": 8,
+        "preserveCanvas": true,
+        "referenceHeightPixels": 332,
+        "pivot": [
+          0.5,
+          0.9726027397260274
+        ],
+        "frames": [
+          "res://characters/imported/sw-ghoul/00-idle-01.png",
+          "res://characters/imported/sw-ghoul/01-idle-02.png",
+          "res://characters/imported/sw-ghoul/02-idle-03.png",
+          "res://characters/imported/sw-ghoul/03-idle-04.png",
+          "res://characters/imported/sw-ghoul/04-idle-05.png",
+          "res://characters/imported/sw-ghoul/05-idle-06.png",
+          "res://characters/imported/sw-ghoul/06-idle-07.png",
+          "res://characters/imported/sw-ghoul/07-idle-08.png"
+        ]
+      },
+      "embeddedSlots": [
+        "clothing"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "combat_idle",
+        "turn",
+        "start",
+        "stop",
+        "walk",
+        "run",
+        "stealth",
+        "crawl",
+        "claw",
+        "bite",
+        "hit",
+        "fall",
+        "prone",
+        "stand",
+        "defeated"
+      ],
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "frameOverrides": {},
+      "visualStyle": "preserve existing painted ghoul identity",
+      "orientation": "Eight idle phases in one authored base view (se); no other views or locomotion claimed",
+      "scale": "fixed anatomy; common registration",
+      "pivot": "ground support",
+      "mechanicalReference": {
+        "pdf": "OneDrive_1_12-9-2026/Aventura Los Dragones de la Isla de las Tempestades.pdf",
+        "pages": [
+          42
+        ]
+      }
+    }
+  },
+  "variants": {},
+  "equipment": {},
+  "animations": {
+    "sw-ghoul-walk-e": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-ghoul-walk-e",
+      "character": "sw-ghoul",
+      "anatomy": "humanoid-tall",
+      "campaign": "stormwreck-isle",
+      "action": "walk",
+      "direction": "e",
+      "fps": 10,
+      "loop": true,
+      "compatibility": {
+        "preservesAppearance": true,
+        "overlay": "Current frame alpha; physical attachments remain unverified."
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/01.webp",
+          "pivot": [
+            0.5555555555555556,
+            0.9872448979591837
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/02.webp",
+          "pivot": [
+            0.5576923076923077,
+            0.9846547314578005
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/03.webp",
+          "pivot": [
+            0.5461538461538461,
+            0.9872122762148338
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/04.webp",
+          "pivot": [
+            0.4448051948051948,
+            0.9870801033591732
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/05.webp",
+          "pivot": [
+            0.4666666666666667,
+            0.9844155844155844
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/06.webp",
+          "pivot": [
+            0.498371335504886,
+            0.9846938775510204
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/07.webp",
+          "pivot": [
+            0.4482758620689655,
+            0.9844559585492227
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/08.webp",
+          "pivot": [
+            0.49504950495049505,
+            0.9846547314578005
+          ]
+        }
+      ],
+      "production": {
+        "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+        "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established gaunt blue-gray ghoul, bald skull, pointed ears, long curled tongue, tan forearm and left shin wraps, ragged tan hip cloth and dark claws. EAST, exact right-facing side profile. Nose and thrust toward the right. Camera sees the anatomical right side. Keep the left shin wraps on the far leg where visible. Keep the asymmetric shin wraps on the left leg. No weapons, no additional straps. Eight phases of one complete grounded alternating walk cycle, two clearly alternating planted feet with forearm counter-swing. Feet stay on in-place registration, with bob arising from the motion. One direction for every frame. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte.",
+        "minimumVisibleStandingPixels": 245,
+        "silhouetteAlpha": 90,
+        "tightCanvas": true,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-e-d3bd7c38c400.png",
+        "originalSha256": "d3bd7c38c400a784dbe9c5b5460d5a7adaf5a237a91536f63d3fbbe615dbe0fb",
+        "importReport": "output/stormwreck-motion-detail/sw-ghoul-walk-e-d3bd7c38c400.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "pending native review",
+        "userAcceptance": "pending"
+      },
+      "referenceHeight": 379,
+      "pivot": [
+        0.5,
+        0.896328293736501
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-e/00-01.webp",
+          "pivot": [
+            0.5555555555555556,
+            0.9872448979591837
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-e/01-02.webp",
+          "pivot": [
+            0.5576923076923077,
+            0.9846547314578005
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-e/02-03.webp",
+          "pivot": [
+            0.5461538461538461,
+            0.9872122762148338
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-e/03-04.webp",
+          "pivot": [
+            0.4448051948051948,
+            0.9870801033591732
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-e/04-05.webp",
+          "pivot": [
+            0.4666666666666667,
+            0.9844155844155844
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-e/05-06.webp",
+          "pivot": [
+            0.498371335504886,
+            0.9846938775510204
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-e/06-07.webp",
+          "pivot": [
+            0.4482758620689655,
+            0.9844559585492227
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-e/07-08.webp",
+          "pivot": [
+            0.49504950495049505,
+            0.9846547314578005
+          ]
+        }
+      ]
+    },
+    "sw-ghoul-walk-n": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-ghoul-walk-n",
+      "character": "sw-ghoul",
+      "anatomy": "humanoid-tall",
+      "campaign": "stormwreck-isle",
+      "action": "walk",
+      "direction": "n",
+      "fps": 10,
+      "loop": true,
+      "compatibility": {
+        "preservesAppearance": true,
+        "overlay": "Current frame alpha; physical attachments remain unverified."
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/01.webp",
+          "pivot": [
+            0.5092250922509225,
+            0.9853300733496333
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/02.webp",
+          "pivot": [
+            0.5092936802973977,
+            0.9853658536585366
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/03.webp",
+          "pivot": [
+            0.4944237918215613,
+            0.9853300733496333
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/04.webp",
+          "pivot": [
+            0.4908424908424908,
+            0.9850746268656716
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/05.webp",
+          "pivot": [
+            0.49818181818181817,
+            0.9851116625310173
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/06.webp",
+          "pivot": [
+            0.4870848708487085,
+            0.9852579852579852
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/07.webp",
+          "pivot": [
+            0.4927007299270073,
+            0.9854368932038835
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/08.webp",
+          "pivot": [
+            0.5128205128205128,
+            0.9856115107913669
+          ]
+        }
+      ],
+      "production": {
+        "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+        "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established gaunt blue-gray ghoul, bald skull, pointed ears, long curled tongue, tan forearm and left shin wraps, ragged tan hip cloth and dark claws. NORTH, directly away from the viewer, centered back and back of skull. No face or tongue visible. Keep the asymmetric shin wraps on the left leg. No weapons, no additional straps. Eight phases of one complete grounded alternating walk cycle, two clearly alternating planted feet with forearm counter-swing. Feet stay on in-place registration, with bob arising from the motion. One direction for every frame. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte. At phase 1 left foot contacting, 2 left foot planted, 3 right foot swings, 4 right foot about to contact. At phase 5 right foot contacting, 6 right planted, 7 left swings, 8 left about to contact. TOP ROW and BOTTOM ROW therefore alternate support feet. Deliver a clean RGBA sprite atlas: the corners of all eight cells MUST be completely transparent alpha zero, with NO white, light gray, colored texture, opaque backing, background glow, or checkerboard drawn into the image.",
+        "minimumVisibleStandingPixels": 245,
+        "silhouetteAlpha": 90,
+        "tightCanvas": true,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-n-bd28dac3d3bd.png",
+        "originalSha256": "bd28dac3d3bd0d63ac4be19e8e4366f8b828d25ddef724c887037a117e7b707d",
+        "importReport": "output/stormwreck-motion-detail/sw-ghoul-walk-n-bd28dac3d3bd.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "pending native review",
+        "userAcceptance": "pending"
+      },
+      "referenceHeight": 397,
+      "pivot": [
+        0.5,
+        0.9197396963123644
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-n/00-01.webp",
+          "pivot": [
+            0.5092250922509225,
+            0.9853300733496333
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-n/01-02.webp",
+          "pivot": [
+            0.5092936802973977,
+            0.9853658536585366
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-n/02-03.webp",
+          "pivot": [
+            0.4944237918215613,
+            0.9853300733496333
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-n/03-04.webp",
+          "pivot": [
+            0.4908424908424908,
+            0.9850746268656716
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-n/04-05.webp",
+          "pivot": [
+            0.49818181818181817,
+            0.9851116625310173
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-n/05-06.webp",
+          "pivot": [
+            0.4870848708487085,
+            0.9852579852579852
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-n/06-07.webp",
+          "pivot": [
+            0.4927007299270073,
+            0.9854368932038835
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-n/07-08.webp",
+          "pivot": [
+            0.5128205128205128,
+            0.9856115107913669
+          ]
+        }
+      ]
+    },
+    "sw-ghoul-walk-ne": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-ghoul-walk-ne",
+      "character": "sw-ghoul",
+      "anatomy": "humanoid-tall",
+      "campaign": "stormwreck-isle",
+      "action": "walk",
+      "direction": "ne",
+      "fps": 10,
+      "loop": true,
+      "compatibility": {
+        "preservesAppearance": true,
+        "overlay": "Current frame alpha; physical attachments remain unverified."
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/01.webp",
+          "pivot": [
+            0.3977272727272727,
+            0.9872773536895675
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/02.webp",
+          "pivot": [
+            0.4169611307420495,
+            0.9872122762148338
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/03.webp",
+          "pivot": [
+            0.4208754208754209,
+            0.9870801033591732
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/04.webp",
+          "pivot": [
+            0.42996742671009774,
+            0.9867021276595744
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/05.webp",
+          "pivot": [
+            0.4318936877076412,
+            0.9838709677419355
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/06.webp",
+          "pivot": [
+            0.4334470989761092,
+            0.9837837837837838
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/07.webp",
+          "pivot": [
+            0.41,
+            0.983739837398374
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/08.webp",
+          "pivot": [
+            0.40863787375415284,
+            0.9838709677419355
+          ]
+        }
+      ],
+      "production": {
+        "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+        "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established gaunt blue-gray ghoul, bald skull, pointed ears, long curled tongue, tan forearm and left shin wraps, ragged tan hip cloth and dark claws. NORTHEAST, rear three-quarter view heading away and right. Show back and right flank, a sliver of cheek at most, no frontal chest. Keep the asymmetric shin wraps on the left leg. No weapons, no additional straps. Eight phases of one complete grounded alternating walk cycle, two clearly alternating planted feet with forearm counter-swing. Feet stay on in-place registration, with bob arising from the motion. One direction for every frame. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte. At phase 1 left foot contacting, 2 left foot planted, 3 right foot swings, 4 right foot about to contact. At phase 5 right foot contacting, 6 right planted, 7 left swings, 8 left about to contact. TOP ROW and BOTTOM ROW therefore alternate support feet. Deliver a clean RGBA sprite atlas: the corners of all eight cells MUST be completely transparent alpha zero, with NO white, light gray, colored texture, opaque backing, background glow, or checkerboard drawn into the image.",
+        "minimumVisibleStandingPixels": 245,
+        "silhouetteAlpha": 90,
+        "tightCanvas": true,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-ne-28cf6d08ba42.png",
+        "originalSha256": "28cf6d08ba425338502a94827f38bc7d0cd3deb2492b5d4fe5b376f071f8c264",
+        "importReport": "output/stormwreck-motion-detail/sw-ghoul-walk-ne-28cf6d08ba42.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "pending native review",
+        "userAcceptance": "pending"
+      },
+      "referenceHeight": 363,
+      "pivot": [
+        0.5,
+        0.8948497854077253
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-ne/00-01.webp",
+          "pivot": [
+            0.3977272727272727,
+            0.9872773536895675
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-ne/01-02.webp",
+          "pivot": [
+            0.4169611307420495,
+            0.9872122762148338
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-ne/02-03.webp",
+          "pivot": [
+            0.4208754208754209,
+            0.9870801033591732
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-ne/03-04.webp",
+          "pivot": [
+            0.42996742671009774,
+            0.9867021276595744
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-ne/04-05.webp",
+          "pivot": [
+            0.4318936877076412,
+            0.9838709677419355
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-ne/05-06.webp",
+          "pivot": [
+            0.4334470989761092,
+            0.9837837837837838
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-ne/06-07.webp",
+          "pivot": [
+            0.41,
+            0.983739837398374
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-ne/07-08.webp",
+          "pivot": [
+            0.40863787375415284,
+            0.9838709677419355
+          ]
+        }
+      ]
+    },
+    "sw-ghoul-walk-s": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-ghoul-walk-s",
+      "character": "sw-ghoul",
+      "anatomy": "humanoid-tall",
+      "campaign": "stormwreck-isle",
+      "action": "walk",
+      "direction": "s",
+      "fps": 10,
+      "loop": true,
+      "compatibility": {
+        "preservesAppearance": true,
+        "overlay": "Current frame alpha; physical attachments remain unverified."
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/01.webp",
+          "pivot": [
+            0.5143884892086331,
+            0.9851485148514851
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/02.webp",
+          "pivot": [
+            0.5681818181818182,
+            0.9877450980392157
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/03.webp",
+          "pivot": [
+            0.5228215767634855,
+            0.9856801909307876
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/04.webp",
+          "pivot": [
+            0.5373134328358209,
+            0.9854014598540146
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/05.webp",
+          "pivot": [
+            0.5098039215686274,
+            0.9873096446700508
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/06.webp",
+          "pivot": [
+            0.5551181102362205,
+            0.9850746268656716
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/07.webp",
+          "pivot": [
+            0.5344129554655871,
+            0.9851485148514851
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/08.webp",
+          "pivot": [
+            0.5,
+            0.9850374064837906
+          ]
+        }
+      ],
+      "production": {
+        "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+        "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established gaunt blue-gray ghoul, bald skull, pointed ears, long curled tongue, tan forearm and left shin wraps, ragged tan hip cloth and dark claws. Straight SOUTH / directly toward the viewer in a slightly elevated game camera; see the front of the chest and both eyes, muzzle centered, NO sideways three-quarter view. Eight phases of one complete grounded alternating walk cycle, two clearly alternating planted feet with forearm counter-swing. Feet stay on in-place registration, with bob arising from the motion. One direction for every frame. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte.",
+        "minimumVisibleStandingPixels": 245,
+        "silhouetteAlpha": 90,
+        "tightCanvas": true,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-s-40a79ceb0b7b.png",
+        "originalSha256": "40a79ceb0b7b104d16919607e3bced1a947f7f9dda79c3a4155b7672e45ae2c1",
+        "importReport": "output/stormwreck-motion-detail/sw-ghoul-walk-s-40a79ceb0b7b.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "pending native review",
+        "userAcceptance": "pending"
+      },
+      "referenceHeight": 392,
+      "pivot": [
+        0.5,
+        0.9129511677282378
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-s/00-01.webp",
+          "pivot": [
+            0.5143884892086331,
+            0.9851485148514851
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-s/01-02.webp",
+          "pivot": [
+            0.5681818181818182,
+            0.9877450980392157
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-s/02-03.webp",
+          "pivot": [
+            0.5228215767634855,
+            0.9856801909307876
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-s/03-04.webp",
+          "pivot": [
+            0.5373134328358209,
+            0.9854014598540146
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-s/04-05.webp",
+          "pivot": [
+            0.5098039215686274,
+            0.9873096446700508
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-s/05-06.webp",
+          "pivot": [
+            0.5551181102362205,
+            0.9850746268656716
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-s/06-07.webp",
+          "pivot": [
+            0.5344129554655871,
+            0.9851485148514851
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-s/07-08.webp",
+          "pivot": [
+            0.5,
+            0.9850374064837906
+          ]
+        }
+      ]
+    },
+    "sw-ghoul-walk-sw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-ghoul-walk-sw",
+      "character": "sw-ghoul",
+      "anatomy": "humanoid-tall",
+      "campaign": "stormwreck-isle",
+      "action": "walk",
+      "direction": "sw",
+      "fps": 10,
+      "loop": true,
+      "compatibility": {
+        "preservesAppearance": true,
+        "overlay": "Current frame alpha; physical attachments remain unverified."
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/01.webp",
+          "pivot": [
+            0.4967532467532468,
+            0.9878934624697336
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/02.webp",
+          "pivot": [
+            0.47249190938511326,
+            0.9878345498783455
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/03.webp",
+          "pivot": [
+            0.47686832740213525,
+            0.9854368932038835
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/04.webp",
+          "pivot": [
+            0.47038327526132406,
+            0.9851851851851852
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/05.webp",
+          "pivot": [
+            0.47039473684210525,
+            0.9854721549636803
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/06.webp",
+          "pivot": [
+            0.47468354430379744,
+            0.9854368932038835
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/07.webp",
+          "pivot": [
+            0.4840764331210191,
+            0.9852579852579852
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/08.webp",
+          "pivot": [
+            0.4805194805194805,
+            0.9855769230769231
+          ]
+        }
+      ],
+      "production": {
+        "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+        "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established gaunt blue-gray ghoul, bald skull, pointed ears, long curled tongue, tan forearm and left shin wraps, ragged tan hip cloth and dark claws. SOUTHWEST, front three-quarter view approaching toward screen left. Show left-facing muzzle, front of chest and near flank. Keep the asymmetric shin wraps on the left leg. No weapons, no additional straps. Eight phases of one complete grounded alternating walk cycle, two clearly alternating planted feet with forearm counter-swing. Feet stay on in-place registration, with bob arising from the motion. One direction for every frame. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte. At phase 1 left foot contacting, 2 left foot planted, 3 right foot swings, 4 right foot about to contact. At phase 5 right foot contacting, 6 right planted, 7 left swings, 8 left about to contact. TOP ROW and BOTTOM ROW therefore alternate support feet. Deliver a clean RGBA sprite atlas: the corners of all eight cells MUST be completely transparent alpha zero, with NO white, light gray, colored texture, opaque backing, background glow, or checkerboard drawn into the image.",
+        "minimumVisibleStandingPixels": 245,
+        "silhouetteAlpha": 90,
+        "tightCanvas": true,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-sw-c05999e03f99.png",
+        "originalSha256": "c05999e03f992b4971b7dce386e53e3776449ce97ac398393f4c6f1f4e7928c8",
+        "importReport": "output/stormwreck-motion-detail/sw-ghoul-walk-sw-c05999e03f99.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "pending native review",
+        "userAcceptance": "pending"
+      },
+      "referenceHeight": 400,
+      "pivot": [
+        0.5,
+        0.9212765957446809
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-sw/00-01.webp",
+          "pivot": [
+            0.4967532467532468,
+            0.9878934624697336
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-sw/01-02.webp",
+          "pivot": [
+            0.47249190938511326,
+            0.9878345498783455
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-sw/02-03.webp",
+          "pivot": [
+            0.47686832740213525,
+            0.9854368932038835
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-sw/03-04.webp",
+          "pivot": [
+            0.47038327526132406,
+            0.9851851851851852
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-sw/04-05.webp",
+          "pivot": [
+            0.47039473684210525,
+            0.9854721549636803
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-sw/05-06.webp",
+          "pivot": [
+            0.47468354430379744,
+            0.9854368932038835
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-sw/06-07.webp",
+          "pivot": [
+            0.4840764331210191,
+            0.9852579852579852
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-sw/07-08.webp",
+          "pivot": [
+            0.4805194805194805,
+            0.9855769230769231
+          ]
+        }
+      ]
+    },
+    "sw-ghoul-walk-w": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-ghoul-walk-w",
+      "character": "sw-ghoul",
+      "anatomy": "humanoid-tall",
+      "campaign": "stormwreck-isle",
+      "action": "walk",
+      "direction": "w",
+      "fps": 10,
+      "loop": true,
+      "compatibility": {
+        "preservesAppearance": true,
+        "overlay": "Current frame alpha; physical attachments remain unverified."
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/01.webp",
+          "pivot": [
+            0.4662379421221865,
+            0.984
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/02.webp",
+          "pivot": [
+            0.4775641025641026,
+            0.983957219251337
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/03.webp",
+          "pivot": [
+            0.4819672131147541,
+            0.9865951742627346
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/04.webp",
+          "pivot": [
+            0.5282392026578073,
+            0.9865951742627346
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/05.webp",
+          "pivot": [
+            0.4952978056426332,
+            0.984
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/06.webp",
+          "pivot": [
+            0.4845360824742268,
+            0.9839142091152815
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/07.webp",
+          "pivot": [
+            0.4416961130742049,
+            0.9838709677419355
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/08.webp",
+          "pivot": [
+            0.4610169491525424,
+            0.983739837398374
+          ]
+        }
+      ],
+      "production": {
+        "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/ghoul/ghoul_base.png",
+        "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established gaunt blue-gray ghoul, bald skull, pointed ears, long curled tongue, tan forearm and left shin wraps, ragged tan hip cloth and dark claws. WEST, exact left-facing side profile. Nose pointing left. Camera sees the anatomical left side, with the established left shin wraps on the near leg. Keep the asymmetric shin wraps on the left leg. No weapons, no additional straps. Eight phases of one complete grounded alternating walk cycle, two clearly alternating planted feet with forearm counter-swing. Feet stay on in-place registration, with bob arising from the motion. One direction for every frame. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte. At phase 1 left foot contacting, 2 left foot planted, 3 right foot swings, 4 right foot about to contact. At phase 5 right foot contacting, 6 right planted, 7 left swings, 8 left about to contact. TOP ROW and BOTTOM ROW therefore alternate support feet. Deliver a clean RGBA sprite atlas: the corners of all eight cells MUST be completely transparent alpha zero, with NO white, light gray, colored texture, opaque backing, background glow, or checkerboard drawn into the image.",
+        "minimumVisibleStandingPixels": 245,
+        "silhouetteAlpha": 90,
+        "tightCanvas": true,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-walk-w-49a4ce2cc2c2.png",
+        "originalSha256": "49a4ce2cc2c25cf7a2479fc490e02ddd440b1ecc72aba34aefc8bd4598de8a4e",
+        "importReport": "output/stormwreck-motion-detail/sw-ghoul-walk-w-49a4ce2cc2c2.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "pending native review",
+        "userAcceptance": "pending"
+      },
+      "referenceHeight": 362,
+      "pivot": [
+        0.5,
+        0.899343544857768
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-w/00-01.webp",
+          "pivot": [
+            0.4662379421221865,
+            0.984
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-w/01-02.webp",
+          "pivot": [
+            0.4775641025641026,
+            0.983957219251337
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-w/02-03.webp",
+          "pivot": [
+            0.4819672131147541,
+            0.9865951742627346
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-w/03-04.webp",
+          "pivot": [
+            0.5282392026578073,
+            0.9865951742627346
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-w/04-05.webp",
+          "pivot": [
+            0.4952978056426332,
+            0.984
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-w/05-06.webp",
+          "pivot": [
+            0.4845360824742268,
+            0.9839142091152815
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-w/06-07.webp",
+          "pivot": [
+            0.4416961130742049,
+            0.9838709677419355
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-ghoul-walk-w/07-08.webp",
+          "pivot": [
+            0.4610169491525424,
+            0.983739837398374
+          ]
+        }
+      ]
+    },
+    "sw-harpy-land-ne": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-harpy-land-ne",
+      "character": "harpy",
+      "campaign": "stormwreck-isle",
+      "anatomy": "winged",
+      "action": "land",
+      "direction": "ne",
+      "fps": 12,
+      "loop": false,
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "Current frame alpha; physical attachments remain unverified."
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/01.webp",
+          "pivot": [
+            0.48418491484184917,
+            0.9811320754716981
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/02.webp",
+          "pivot": [
+            0.49029126213592233,
+            0.9815384615384616
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/03.webp",
+          "pivot": [
+            0.4838709677419355,
+            0.9817629179331308
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/04.webp",
+          "pivot": [
+            0.5235294117647059,
+            0.9823008849557522
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/05.webp",
+          "pivot": [
+            0.5175718849840255,
+            0.9818181818181818
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/06.webp",
+          "pivot": [
+            0.5483870967741935,
+            0.9810725552050473
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/07.webp",
+          "pivot": [
+            0.5685483870967742,
+            0.9805194805194806
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/08.webp",
+          "pivot": [
+            0.6,
+            0.9792387543252595
+          ]
+        }
+      ],
+      "production": {
+        "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/harpy/harpia_base.png",
+        "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established copper-winged harpy, auburn plume, blue cloth, taloned golden legs and one bone club gripped in her anatomical left hand. NORTHEAST / away and toward screen right, three-quarter rear view in a slightly elevated game camera. Back and right flank always visible; only a sliver of cheek. Preserve left-hand club on the far side where it should be partly hidden. NO front view, no reverse orientation. Eight ordered phases of landing: 1–2 air braking with both wings extended, 3–4 lower the talons, 5 approach the ground, 6 both talons contact an invisible landing surface, 7 weight settles, 8 grounded stable crouch with folded wings. Same facing all eight phases. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte.",
+        "minimumVisibleStandingPixels": 195,
+        "silhouetteAlpha": 90,
+        "tightCanvas": true,
+        "directionalArrival": true,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-land-ne-107085182aa5.png",
+        "originalSha256": "107085182aa5957f7cedae56a50f386fbfe955995be2265edd6ee3cc7c4e3539",
+        "importReport": "output/stormwreck-motion-detail/sw-harpy-land-ne-107085182aa5.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "pending native review",
+        "userAcceptance": "pending"
+      },
+      "referenceHeight": 310,
+      "pivot": [
+        0.5,
+        0.7948717948717948
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-harpy-land-ne/00-01.webp",
+          "pivot": [
+            0.48418491484184917,
+            0.9811320754716981
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-ne/01-02.webp",
+          "pivot": [
+            0.49029126213592233,
+            0.9815384615384616
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-ne/02-03.webp",
+          "pivot": [
+            0.4838709677419355,
+            0.9817629179331308
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-ne/03-04.webp",
+          "pivot": [
+            0.5235294117647059,
+            0.9823008849557522
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-ne/04-05.webp",
+          "pivot": [
+            0.5175718849840255,
+            0.9818181818181818
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-ne/05-06.webp",
+          "pivot": [
+            0.5483870967741935,
+            0.9810725552050473
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-ne/06-07.webp",
+          "pivot": [
+            0.5685483870967742,
+            0.9805194805194806
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-ne/07-08.webp",
+          "pivot": [
+            0.6,
+            0.9792387543252595
+          ]
+        }
+      ]
+    },
+    "sw-harpy-land-nw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-harpy-land-nw",
+      "character": "harpy",
+      "campaign": "stormwreck-isle",
+      "anatomy": "winged",
+      "action": "land",
+      "direction": "nw",
+      "fps": 12,
+      "loop": false,
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "Current frame alpha; physical attachments remain unverified."
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/01.webp",
+          "pivot": [
+            0.47761194029850745,
+            0.9821958456973294
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/02.webp",
+          "pivot": [
+            0.4837905236907731,
+            0.9846625766871165
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/03.webp",
+          "pivot": [
+            0.5142857142857142,
+            0.9847560975609756
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/04.webp",
+          "pivot": [
+            0.5408450704225352,
+            0.9846153846153847
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/05.webp",
+          "pivot": [
+            0.45896656534954405,
+            0.98125
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/06.webp",
+          "pivot": [
+            0.49140893470790376,
+            0.9840255591054313
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/07.webp",
+          "pivot": [
+            0.5555555555555556,
+            0.9838187702265372
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/08.webp",
+          "pivot": [
+            0.5886792452830188,
+            0.9801980198019802
+          ]
+        }
+      ],
+      "production": {
+        "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/harpy/harpia_base.png",
+        "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established copper-winged harpy, auburn plume, blue cloth, taloned golden legs and one bone club gripped in her anatomical left hand. NORTHWEST, rear three-quarter view heading away and left. Show back and left flank, no front of chest, at most a sliver of cheek. One bone club remains in her anatomical left hand in every pose, never duplicated or mirrored. If the hand is partly behind the body naturally occlude it. Leave enough room for both full wings. Eight ordered phases of landing: 1–2 air braking with both wings extended, 3–4 lower the talons, 5 approach the ground, 6 both talons contact an invisible landing surface, 7 weight settles, 8 grounded stable crouch with folded wings. Same facing all eight phases. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte. Do not rotate partway through the action. Keep the two wings, and keep the anatomical left arm as the only arm holding the club. Deliver a clean RGBA sprite atlas: the corners of all eight cells MUST be completely transparent alpha zero, with NO white, light gray, colored texture, opaque backing, background glow, or checkerboard drawn into the image.",
+        "minimumVisibleStandingPixels": 195,
+        "silhouetteAlpha": 90,
+        "tightCanvas": true,
+        "directionalArrival": true,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-land-nw-778afb1cab63.png",
+        "originalSha256": "778afb1cab6362551cc6a1d13d1efc146ec7a604351af58cb1df84fb40d6d7a9",
+        "importReport": "output/stormwreck-motion-detail/sw-harpy-land-nw-778afb1cab63.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "pending native review",
+        "userAcceptance": "pending"
+      },
+      "referenceHeight": 312,
+      "pivot": [
+        0.5,
+        0.8349900596421471
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-harpy-land-nw/00-01.webp",
+          "pivot": [
+            0.47761194029850745,
+            0.9821958456973294
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-nw/01-02.webp",
+          "pivot": [
+            0.4837905236907731,
+            0.9846625766871165
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-nw/02-03.webp",
+          "pivot": [
+            0.5142857142857142,
+            0.9847560975609756
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-nw/03-04.webp",
+          "pivot": [
+            0.5408450704225352,
+            0.9846153846153847
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-nw/04-05.webp",
+          "pivot": [
+            0.45896656534954405,
+            0.98125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-nw/05-06.webp",
+          "pivot": [
+            0.49140893470790376,
+            0.9840255591054313
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-nw/06-07.webp",
+          "pivot": [
+            0.5555555555555556,
+            0.9838187702265372
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-nw/07-08.webp",
+          "pivot": [
+            0.5886792452830188,
+            0.9801980198019802
+          ]
+        }
+      ]
+    },
+    "sw-harpy-land-se": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-harpy-land-se",
+      "character": "harpy",
+      "campaign": "stormwreck-isle",
+      "anatomy": "winged",
+      "action": "land",
+      "direction": "se",
+      "fps": 12,
+      "loop": false,
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "Current frame alpha; physical attachments remain unverified."
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/01.webp",
+          "pivot": [
+            0.5012285012285013,
+            0.9800664451827242
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/02.webp",
+          "pivot": [
+            0.49534883720930234,
+            0.9822485207100592
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/03.webp",
+          "pivot": [
+            0.5012787723785166,
+            0.9861111111111112
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/04.webp",
+          "pivot": [
+            0.5294117647058824,
+            0.9857954545454546
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/05.webp",
+          "pivot": [
+            0.5236842105263158,
+            0.9825072886297376
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/06.webp",
+          "pivot": [
+            0.511049723756906,
+            0.9820359281437125
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/07.webp",
+          "pivot": [
+            0.5134328358208955,
+            0.9818181818181818
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/08.webp",
+          "pivot": [
+            0.4876543209876543,
+            0.9814814814814815
+          ]
+        }
+      ],
+      "production": {
+        "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/harpy/harpia_base.png",
+        "prompt": "Create a native resolution animation sprite sheet for our existing Godot VTT. Image 1 is the exact original for identity and anatomy. Image 2 is the existing same-creature animation for phase sequence, finish and registration. Re-draw this exact the exact established copper-winged harpy, auburn plume, blue cloth, taloned golden legs and one bone club gripped in her anatomical left hand. SOUTHEAST, front three-quarter view approaching toward screen right. Show the front of the chest and the other flank, face points right. One bone club remains in her anatomical left hand in every pose, never duplicated or mirrored. If the hand is partly behind the body naturally occlude it. Leave enough room for both full wings. Eight ordered phases of landing: 1–2 air braking with both wings extended, 3–4 lower the talons, 5 approach the ground, 6 both talons contact an invisible landing surface, 7 weight settles, 8 grounded stable crouch with folded wings. Same facing all eight phases. Wide transparent game sprite sheet, 4 columns by 2 rows EXACTLY, eight isolated full-body drawings in chronology left to right then top to bottom. Same frame scale and same body center. Very generous gutters; every claw, feather, garment and wing tip remains inside the center 76% of its cell and does not touch any cell boundary. Crisp illustrated 2.5D look faithful to the input originals. Preserve actual alpha. No floor, shadow, decoration, text, frame numbers, border, blood, or colored matte. Do not rotate partway through the action. Keep the two wings, and keep the anatomical left arm as the only arm holding the club. Deliver a clean RGBA sprite atlas: the corners of all eight cells MUST be completely transparent alpha zero, with NO white, light gray, colored texture, opaque backing, background glow, or checkerboard drawn into the image.",
+        "minimumVisibleStandingPixels": 195,
+        "silhouetteAlpha": 90,
+        "tightCanvas": true,
+        "directionalArrival": true,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-land-se-461d2a350377.png",
+        "originalSha256": "461d2a350377445114250c324cd2614f4cd4400719c076706f439c6d4a2ae450",
+        "importReport": "output/stormwreck-motion-detail/sw-harpy-land-se-461d2a350377.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "pending native review",
+        "userAcceptance": "pending"
+      },
+      "referenceHeight": 324,
+      "pivot": [
+        0.5,
+        0.7879924953095685
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-harpy-land-se/00-01.webp",
+          "pivot": [
+            0.5012285012285013,
+            0.9800664451827242
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-se/01-02.webp",
+          "pivot": [
+            0.49534883720930234,
+            0.9822485207100592
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-se/02-03.webp",
+          "pivot": [
+            0.5012787723785166,
+            0.9861111111111112
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-se/03-04.webp",
+          "pivot": [
+            0.5294117647058824,
+            0.9857954545454546
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-se/04-05.webp",
+          "pivot": [
+            0.5236842105263158,
+            0.9825072886297376
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-se/05-06.webp",
+          "pivot": [
+            0.511049723756906,
+            0.9820359281437125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-se/06-07.webp",
+          "pivot": [
+            0.5134328358208955,
+            0.9818181818181818
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-se/07-08.webp",
+          "pivot": [
+            0.4876543209876543,
+            0.9814814814814815
+          ]
+        }
+      ]
+    },
+    "sw-harpy-land-sw": {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-harpy-land-sw",
+      "character": "harpy",
+      "campaign": "stormwreck-isle",
+      "anatomy": "winged",
+      "action": "land",
+      "direction": "sw",
+      "fps": 12,
+      "loop": false,
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "Current frame alpha; physical attachments remain unverified."
+      },
+      "frames": [
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/01.webp",
+          "pivot": [
+            0.4151624548736462,
+            0.9836512261580381
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/02.webp",
+          "pivot": [
+            0.4006734006734007,
+            0.982089552238806
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/03.webp",
+          "pivot": [
+            0.4393063583815029,
+            0.9836065573770492
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/04.webp",
+          "pivot": [
+            0.49736842105263157,
+            0.9807692307692307
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/05.webp",
+          "pivot": [
+            0.5037593984962406,
+            0.9838187702265372
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/06.webp",
+          "pivot": [
+            0.49570200573065903,
+            0.9808306709265175
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/07.webp",
+          "pivot": [
+            0.48788927335640137,
+            0.9843260188087775
+          ]
+        },
+        {
+          "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/08.webp",
+          "pivot": [
+            0.50390625,
+            0.9814814814814815
+          ]
+        }
+      ],
+      "production": {
+        "method": "Built-in ImageGen using the original character and an existing animation, native extraction",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/harpy/harpia_base.png",
+        "prompt": "Create a new 4-column × 2-row RGBA sprite atlas from these two exact game-art references. Reference 1 is the approved WEST-facing landing cycle. Keep the nose pointed TOWARD SCREEN LEFT in EVERY cell as in reference 1. Rotate the viewed torso a little toward the viewer (30–40 degrees from the side), so we see the blue chest wrap and both chest and left shoulder; she still faces firmly toward the lower-left and her nose lies visibly to the left of her skull in all eight sprites. Reference 2 is the identity sheet for hair, golden talons, copper feathers and the shape of the bone club; do not copy the direction in reference 2. Keep the single bone club in her left hand, on the screen-right side close to the visible left thigh. Same scale, tall swept auburn hairstyle, feathered legs, and blue leather/cloth. Eight frames correspond exactly to reference 1: braking in air, legs lower, both talons settle in phase 6, wings fold and she steadies in phases 7–8. Leave wide empty gutters around the full silhouettes and tips, one figure per equal cell in a 2:1 atlas. All corners must have genuine zero alpha, no white or grey backdrop, no shadows, lettering, floor or markers.",
+        "minimumVisibleStandingPixels": 195,
+        "silhouetteAlpha": 90,
+        "tightCanvas": true,
+        "directionalArrival": true,
+        "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-land-sw-314a2a954f1b.png",
+        "originalSha256": "314a2a954f1b699b634c3d9391045209d9d503c1ee39f54e24394b24ccdce655",
+        "importReport": "output/stormwreck-motion-detail/sw-harpy-land-sw-314a2a954f1b.json",
+        "minimumAlpha": 3,
+        "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+      },
+      "review": {
+        "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+        "visual": "pending native review",
+        "userAcceptance": "pending"
+      },
+      "referenceHeight": 304,
+      "pivot": [
+        0.5,
+        0.8416833667334669
+      ],
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-harpy-land-sw/00-01.webp",
+          "pivot": [
+            0.4151624548736462,
+            0.9836512261580381
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-sw/01-02.webp",
+          "pivot": [
+            0.4006734006734007,
+            0.982089552238806
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-sw/02-03.webp",
+          "pivot": [
+            0.4393063583815029,
+            0.9836065573770492
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-sw/03-04.webp",
+          "pivot": [
+            0.49736842105263157,
+            0.9807692307692307
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-sw/04-05.webp",
+          "pivot": [
+            0.5037593984962406,
+            0.9838187702265372
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-sw/05-06.webp",
+          "pivot": [
+            0.49570200573065903,
+            0.9808306709265175
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-sw/06-07.webp",
+          "pivot": [
+            0.48788927335640137,
+            0.9843260188087775
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-harpy-land-sw/07-08.webp",
+          "pivot": [
+            0.50390625,
+            0.9814814814814815
+          ]
+        }
+      ]
+    }
+  },
+  "overlays": {},
+  "bindings": {},
+  "anatomies": {
+    "cephalopod": {
+      "version": 1,
+      "id": "cephalopod",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.23
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "mantle": [
+          0.5,
+          0.28
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "arm_1": [
+          0.12,
+          0.64
+        ],
+        "arm_2": [
+          0.2,
+          0.82
+        ],
+        "arm_3": [
+          0.35,
+          0.94
+        ],
+        "arm_4": [
+          0.48,
+          0.98
+        ],
+        "arm_5": [
+          0.62,
+          0.94
+        ],
+        "arm_6": [
+          0.77,
+          0.82
+        ],
+        "arm_7": [
+          0.88,
+          0.64
+        ],
+        "arm_8": [
+          0.82,
+          0.44
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "mantle",
+        "root",
+        "arm_1",
+        "arm_2",
+        "arm_3",
+        "arm_4",
+        "arm_5",
+        "arm_6",
+        "arm_7",
+        "arm_8"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "dragon-quadruped": {
+      "version": 1,
+      "id": "dragon-quadruped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.35,
+          0.35
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ],
+        "jaw": [
+          0.22,
+          0.35
+        ],
+        "wing_left": [
+          0.22,
+          0.2
+        ],
+        "wing_right": [
+          0.78,
+          0.2
+        ],
+        "tail_root": [
+          0.72,
+          0.55
+        ],
+        "tail_tip": [
+          0.96,
+          0.84
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "fungal-biped": {
+      "version": 1,
+      "id": "fungal-biped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "crown": [
+          0.5,
+          0.15
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "humanoid-dwarf": {
+      "id": "humanoid-dwarf",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-small": {
+      "id": "humanoid-small",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-tall": {
+      "id": "humanoid-tall",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "limbless-winged": {
+      "version": 1,
+      "id": "limbless-winged",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "wing_left": [
+          0.13,
+          0.29
+        ],
+        "wing_right": [
+          0.86,
+          0.29
+        ],
+        "tail_root": [
+          0.63,
+          0.66
+        ],
+        "tail_tip": [
+          0.83,
+          0.88
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "plant": {
+      "id": "plant",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "crown": [
+          0.5,
+          0.18
+        ],
+        "stem": [
+          0.5,
+          0.5
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "branch_left": [
+          0.2,
+          0.45
+        ],
+        "branch_right": [
+          0.8,
+          0.45
+        ]
+      },
+      "requiredAnchors": [
+        "crown",
+        "stem",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "quadruped": {
+      "id": "quadruped",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.7,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [
+        "back",
+        "waist"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "reptilian-small": {
+      "version": 1,
+      "id": "reptilian-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "reptilian-winged-small": {
+      "version": 1,
+      "id": "reptilian-winged-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ],
+        "wing_left": [
+          0.16,
+          0.35
+        ],
+        "wing_right": [
+          0.84,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "serpentine": {
+      "version": 1,
+      "id": "serpentine",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.18
+        ],
+        "neck": [
+          0.45,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.56
+        ],
+        "tail_root": [
+          0.61,
+          0.7
+        ],
+        "tail_tip": [
+          0.86,
+          0.9
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "neck",
+        "torso",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged-insect": {
+      "version": 1,
+      "id": "winged-insect",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.26
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "proboscis": [
+          0.5,
+          0.76
+        ],
+        "wing_left": [
+          0.15,
+          0.34
+        ],
+        "wing_right": [
+          0.85,
+          0.34
+        ],
+        "leg_1": [
+          0.28,
+          0.6
+        ],
+        "leg_2": [
+          0.3,
+          0.73
+        ],
+        "leg_3": [
+          0.36,
+          0.87
+        ],
+        "leg_4": [
+          0.72,
+          0.6
+        ],
+        "leg_5": [
+          0.7,
+          0.73
+        ],
+        "leg_6": [
+          0.64,
+          0.87
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "proboscis",
+        "wing_left",
+        "wing_right",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4",
+        "leg_5",
+        "leg_6",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged": {
+      "id": "winged",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "wing_left": [
+          0.15,
+          0.35
+        ],
+        "wing_right": [
+          0.85,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    }
+  },
+  "provenance": [
+    {
+      "id": "sw-ghoul-walk-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-e/00-01.webp",
+      "sha256": "797855d08c7fb0ebbf0b8468fdd0b9c67fa2ea5b11b9dbbabd27b2afc36a3f82",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-e/01-02.webp",
+      "sha256": "e09cb84b0f39d9cc1490458f57bfac8d3775f7f39588542efa0745c7846f34a1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-e/02-03.webp",
+      "sha256": "faea7939d5a507577f877b789b2dd5ac949c88ebe76838c500bdc544af332f62",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-e/03-04.webp",
+      "sha256": "eef4c9f62c2ee26c8fffee533048cc6ca5d88a5609ae9696cedfd32114e37395",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-e/04-05.webp",
+      "sha256": "535e1203d831889fd2c28c9ae22a0c629e0ec34be23c0f2b0fba8f41533d64b7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-e/05-06.webp",
+      "sha256": "b8da5b5ed09db5b347db85adb01140a6c8cc52c956729c5b22e80682cce3e005",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-e/06-07.webp",
+      "sha256": "ec4d6c6762ae28d7a739f2b2cc38f9ddbfd95b8b4700aaddaaa1b26022d47b8b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-e",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-e/d3bd7c38c400/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-e/07-08.webp",
+      "sha256": "e0bee68d8e03e8292b9d68dd755154aa94e61e1e7e830d2dc3cfa7cf525dac5a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-e",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-ghoul-walk-e.json",
+      "sha256": "78bf3b42b69e4a850bbb2767c4fedd0db2da9e6705a24770acbcf83c90fd320b"
+    },
+    {
+      "id": "sw-ghoul-walk-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-n/00-01.webp",
+      "sha256": "804e760ae43d657b7b113a59500390cb8ee2340040710226601a22a5edfd1edb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-n/01-02.webp",
+      "sha256": "b10ee88f244fda0a9b53278564e6a85909b79f6c798a8dfefe08d006c9f71232",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-n/02-03.webp",
+      "sha256": "a39be6eb1c076d118f74eb2fa82ae5d07ef27d3d063449182095f7115f01266a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-n/03-04.webp",
+      "sha256": "e5e833bb5289e8452f5b91b0c93c6e0870597135b9c995694d393ad88ceb6cc1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-n/04-05.webp",
+      "sha256": "72040b7cc9d697dedc13ef1b2aee9fd2dc3b816b9ad16e9f78934c5c56dea87a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-n/05-06.webp",
+      "sha256": "ae2f28199eddf1eaa73273cd0ecdb300e4288ebd438ae99cbda5824a7d405008",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-n/06-07.webp",
+      "sha256": "487d736d604f4901064600e950d527806bf270f1dc0f98ad41aac66cc267b423",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-n",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-n/bd28dac3d3bd/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-n/07-08.webp",
+      "sha256": "63ffea6be4267c5b6be0105e1d7f4a4ad4949f6adea3441f27c1cf45294bbf98",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-n",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-ghoul-walk-n.json",
+      "sha256": "73c745dbdc053ca39a9ff8bd5099d1761cb454b389dd0c0259aa1e7390544b91"
+    },
+    {
+      "id": "sw-ghoul-walk-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-ne/00-01.webp",
+      "sha256": "98d290e878aec2429205afa173bf2e0ad5310c7ce5e38f594f90363a4f2889d2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-ne/01-02.webp",
+      "sha256": "92b5374480ae662e8333cb2775f31d1693738eebb62986cfd300e54d2c4d8a4f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-ne/02-03.webp",
+      "sha256": "b8802fffd37999a231c111da91b5d11aae3f3ce84047fc7323540eef3220f29e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-ne/03-04.webp",
+      "sha256": "2363fc0ec3b61e732076766d6e6e9dbcb9fc7bffa88162e8bfcccd95d5b5c5c6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-ne/04-05.webp",
+      "sha256": "7814562a43a51c9140818499f565bf3eb23d36325b53ea2ff1cd1b53f5b5d97b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-ne/05-06.webp",
+      "sha256": "36570b340f1dfe10f1df932f150552394fff82c601b5d59e9df81eabb0350c70",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-ne/06-07.webp",
+      "sha256": "f82fa2965547406523448505eac1eb5909c1063d67c55eaac89b2b57b4abd663",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-ne/28cf6d08ba42/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-ne/07-08.webp",
+      "sha256": "9561afdc27930c44f5a94bbd7f7c536af872858e295c0f47a1d16bc08a73b085",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-ne",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-ghoul-walk-ne.json",
+      "sha256": "af64d1391cb95e4d9fa076fbe77968794d43ef8a818eebe0fbccf8f2e0c7bb1d"
+    },
+    {
+      "id": "sw-ghoul-walk-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-s/00-01.webp",
+      "sha256": "5dbdca8e79e47c3c57449155bca4b9d1810c71d294b5543354068f5564b551ae",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-s/01-02.webp",
+      "sha256": "abf301ac0fa34d38756e11a5d88dbb7f200c04b91e82f2c46a21d46b88fb2e8f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-s/02-03.webp",
+      "sha256": "db6b46b2a7431cab252ee5ca8120fff51bcc2904dbb2bd13c7eb918b5350fcb3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-s/03-04.webp",
+      "sha256": "168eedde78e35c60bfab5ea696b08eebbbf9a2e5518149c31f3920dd35c6c724",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-s/04-05.webp",
+      "sha256": "c900fd3638bf904384be732bdf168cd753c4b74a2433dcdf2dd8c012d624783d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-s/05-06.webp",
+      "sha256": "c7ef65a96cd8eab0f6b72051bbba54816dae1fe3dc2eeb7cc2a09dbea5dd3533",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-s/06-07.webp",
+      "sha256": "c8674299729f5fca58fe71048b0bb3977a994b8dfa7143949df5a9ab5a06136a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-s",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-s/40a79ceb0b7b/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-s/07-08.webp",
+      "sha256": "ada0763f0b4d1a9ff5ef23e4d38d3829dae01f9cfffa7dcb16c7b889ef67a334",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-s",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-ghoul-walk-s.json",
+      "sha256": "d0cae7d832ea53f3a51ab56da868e99231b4ca2e408b1aa78e9e6a222e7c98ea"
+    },
+    {
+      "id": "sw-ghoul-walk-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-sw/00-01.webp",
+      "sha256": "26669251b64868c340d62818afe9c5c3c29ddabca787bf37dde44a311a9276fb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-sw/01-02.webp",
+      "sha256": "176541b55736aaccbfed39368e7f2da6353a93a6542cae354a237e367d4c4b80",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-sw/02-03.webp",
+      "sha256": "f4e5535c27237e28fbb39ecbd8a56a84aef42ed8ce904cb34e10a48cb5cdd0b7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-sw/03-04.webp",
+      "sha256": "25d6b6f7fc8f9cbdd9b986176d9f0a721105b072ec855f68aaf78d7a78e184c6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-sw/04-05.webp",
+      "sha256": "3db27b623bfe1f4dc754e06b85571d36ca954c0462c4b1f8ae412bc09929c49c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-sw/05-06.webp",
+      "sha256": "bf992f9046ad867d3e688dbd50bb1437dbeda8c7bc99b75b7d21a5aedb79af25",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-sw/06-07.webp",
+      "sha256": "57d7219a899b502cdbdc3690ec85818a9d945adc97727a5ca59076fbc2a5e413",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-sw/c05999e03f99/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-sw/07-08.webp",
+      "sha256": "29aa8345f226ae0fe2d43c6f252205310f0d43882ca909b89042e265a558c3f9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-sw",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-ghoul-walk-sw.json",
+      "sha256": "fbbcf6cfcdf8fccb1726a4f07083d0a15c2acd4b36139273d7054dfbb0c11b35"
+    },
+    {
+      "id": "sw-ghoul-walk-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-w/00-01.webp",
+      "sha256": "e8b96806066b53727585e7f54976468b98a15ba0656724c32be067ef5729a60c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-w/01-02.webp",
+      "sha256": "0c0f496696915f2ba97c28ae0480a39fb2fb5f0d148ceb117cd2624bf9df0ff4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-w/02-03.webp",
+      "sha256": "46fdc4c7f03e88ad27d39db1c172eed01b11ec4bdd6d5370e60e693014a74604",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-w/03-04.webp",
+      "sha256": "dcbfedb9ae11a55b425431655a69f94e753ef9777df60a0ea4043bca6d5fd5d7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-w/04-05.webp",
+      "sha256": "668c357920baef0aeaae622060b391a0f3c7cd82c81bd03a10416095869b1216",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-w/05-06.webp",
+      "sha256": "5730b488a04621431d275931a904eb709c48a6da9e07525077e3d60c44e0b88d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-w/06-07.webp",
+      "sha256": "d336c159be4783b36a5497af4c4f078f2bfc23d1c230fb7c554000ea8b4ffdd4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-w",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-ghoul-walk-w/49a4ce2cc2c2/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul-walk-w/07-08.webp",
+      "sha256": "33afd081740a0c21c8d8e3653c86cb290e673b720128fb1ce6b7b1204339ee59",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-ghoul-walk-w",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-ghoul-walk-w.json",
+      "sha256": "da9396a3586c3bf7e2aa446e5c83cc257cf45899b4378afd90aa1ee6b25b7ad1"
+    },
+    {
+      "id": "sw-harpy-land-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-ne/00-01.webp",
+      "sha256": "2092abe1a5e34e7bd4c97635820ac366168869e1d513ca32af641f97c7e1a94c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-ne/01-02.webp",
+      "sha256": "699b08e5bb15101ba38390d9e8b3e8fa5d03130898856dba6f8b20861023571a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-ne/02-03.webp",
+      "sha256": "a03f88a9cd99454a1a2eca1cb92c5e54f36520e86cf1ce8218c5b5a30a960c76",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-ne/03-04.webp",
+      "sha256": "31ad0bf73376d97de3324f6c96f48820692ff0da5d8140692723900ef62c5c20",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-ne/04-05.webp",
+      "sha256": "2a614b8d5dcf8b5ad2d7e1e31594c9dab354a4cce584d485f4326c6457f0589a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-ne/05-06.webp",
+      "sha256": "4d25845f8cc58f42c5c7d243ea38722fa62914856e4ad3dd1802ca196b1b34f4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-ne/06-07.webp",
+      "sha256": "f4501051cb73096ffaafdfb066526bed5ee27f9874b1edd67d8432141f589da8",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-ne",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-ne/107085182aa5/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-ne/07-08.webp",
+      "sha256": "6be64ffeb7fa8f0d21bd784538f44e9ca9ff7e0be9edb0af71e1d06c69021b1c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-ne",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-harpy-land-ne.json",
+      "sha256": "dc217b8817feb5740edf22f8db2545faaace5f77e573a6403f06e1b0266ab126"
+    },
+    {
+      "id": "sw-harpy-land-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-nw/00-01.webp",
+      "sha256": "c18c855fa48b08e535f997c0dafa3457d1e98ac2e6bd287d0eeb07f387a63f11",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-nw/01-02.webp",
+      "sha256": "e6cf158fefe9333cfe3695e498aa4a29c57c7ae7f96176570f3fd46b36ad3605",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-nw/02-03.webp",
+      "sha256": "8dcbdf6c9f138acf99c46e023a498c08eab0b045342f679fba829a26999bf7f7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-nw/03-04.webp",
+      "sha256": "0027c68a6ccbc5ac2218036561ef5a7b7af5de722b487d14a3670ca6ddcb760a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-nw/04-05.webp",
+      "sha256": "a3a76433175c4e50352ba9cded4bdde1d523e61591a862e76b1761b99c9e353a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-nw/05-06.webp",
+      "sha256": "b31c9a9d78e64171bfe484ed2ee9ef8c05667ab7d596b5668616bd3de21a5d0b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-nw/06-07.webp",
+      "sha256": "3ac522598de2476d341cfaeccbc59e5cb30031a34326bcd204d2c6a2a9928352",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-nw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-nw/778afb1cab63/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-nw/07-08.webp",
+      "sha256": "7bd65c68115487735ac67c08886ed610177c6411dadb400f18aa196d2adc8e31",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-nw",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-harpy-land-nw.json",
+      "sha256": "19e75c2d1701390198a312120f575394390f639d2997747178caa301cf4786b3"
+    },
+    {
+      "id": "sw-harpy-land-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-se/00-01.webp",
+      "sha256": "f52f1dcea95fb75d495f7cf558b510b3c57a7b1b5684d8b58cb525b7ea58ce38",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-se/01-02.webp",
+      "sha256": "18dbfa2eeb6a7a50fb1ecd95ae43979e5c4957e2597a82eda51b05f18db4af41",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-se/02-03.webp",
+      "sha256": "5a069d493e3ab44f2e174f0ce43791688983cb500e9dd517a0739ad61732c3e3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-se/03-04.webp",
+      "sha256": "6ebf33d67176bb76c9be32ff3d297779ae311bde5a2babf74857a39d8fca703c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-se/04-05.webp",
+      "sha256": "163b00b46dbbefec615beb12509cf253e6bdc4cc4e916165dbf7bce4061fa4c2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-se/05-06.webp",
+      "sha256": "ef46ebf6d142fdee75d140d81ba7cd0f4c579846707be9e7a13aa8ebd280bafa",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-se/06-07.webp",
+      "sha256": "42ff0e4ae4c09cc2b4edff341736beec72a8313b40d5e26a8f468ecb62f8faad",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-se",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-se/461d2a350377/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-se/07-08.webp",
+      "sha256": "ea353cda8a97d7552c5a32fa1e7bd6dd2c5b59a7451730672075198d118f6b1d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-se",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-harpy-land-se.json",
+      "sha256": "b3083f75a3832953838fb9aa5ce86bafe25a9912ca794ca539a5862c3ee6e8ba"
+    },
+    {
+      "id": "sw-harpy-land-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/01.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-sw/00-01.webp",
+      "sha256": "fe43fe7fd2f2995fa37777e98129db87e88cdfb701b8c3954c7afed72effc7e1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/02.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-sw/01-02.webp",
+      "sha256": "bb57b11730eb69d12cd4909f3d9a61016366b2ab1822b919be07df1ed4e9bd52",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/03.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-sw/02-03.webp",
+      "sha256": "3219600674a4e2068494417ff0bdb44ff55517a8ad3657e09fd02ceec73de866",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/04.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-sw/03-04.webp",
+      "sha256": "e09b5a3678a5fdcf67dbaebfa3c4bedafcc561d5376456d19c5bf3c5743ee91f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/05.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-sw/04-05.webp",
+      "sha256": "07808d2d42033040529f971edd28f326dc905a0b2301800c797b094e417dede7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/06.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-sw/05-06.webp",
+      "sha256": "013bc7c91477b8d1a01be24a7c3e2b7bfebdf5b5ed79e90b0c72b84f152ec6b9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/07.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-sw/06-07.webp",
+      "sha256": "d0a7a2c94bb06e4377ac02952c388d4c718b188fdc2fb9743a40f4e278655dbe",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-sw",
+      "source": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-land-sw/314a2a954f1b/08.webp",
+      "derived": "prototypes/godot-shared/characters/imported/sw-harpy-land-sw/07-08.webp",
+      "sha256": "77584379d59044a11a8876e5cd982fe2c9cfbc6cf09a674ea1b00ccd51f2dad8",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-harpy-land-sw",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-harpy-land-sw.json",
+      "sha256": "e28d03916c4d9aca20d7e15015042d5047a50be1a5e5d8fa9a77fd1e8de8dd91"
+    },
+    {
+      "id": "harpy",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/harpy.json",
+      "sha256": "91202ce58f0e2c5f33945fc91749004bbe4753dbcd64e45ae576eac0dbdb3927"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/00-idle-01.png",
+      "sha256": "7b7b1a7a5d64b813c5035c46547a6441e8c5253c275c59b2a5c9a52f2490c3a1",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/01-idle-02.png",
+      "sha256": "037fe2b4b8f4664fe58e7e9e624f5142ef4f73d519e94f5f5dae3a1066ee8821",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/02-idle-03.png",
+      "sha256": "03a508e05f8a6a300f35eabf8778b129b5b4ee8311adfae5ac94d18740b8794e",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/03-idle-04.png",
+      "sha256": "f9ca1c0a3d84d9350e92426218de5f46c15373855e87fb7db7de0f3a65bfb67c",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/04-idle-05.png",
+      "sha256": "857123e61e110a91ce4a8ff47cfa1fb6ae48e25362a0fcfc3af014e15b33919c",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/05-idle-06.png",
+      "sha256": "33a0330ca1600f8853071ed7a6cae5d25ad4205573400ebc821f7f1621d3bbe3",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/06-idle-07.png",
+      "sha256": "0c69fa1b25530c8ce923e38574f99819e65b11e91351a495c68e53fbf6068f6d",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/ghoul/idle-08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-ghoul/07-idle-08.png",
+      "sha256": "49f5ea9dce358dff6d7fbe77de0c571b18e966a68f0b381c6cca160a2c0a6995",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-ghoul",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/sw-ghoul.json",
+      "sha256": "1eac1f0868f0ebca4215ba380f3576827b156ccd7ff6439e03cc6e0477e30608"
+    }
+  ],
+  "review": null,
+  "scope": {
+    "name": "pecio-monstruos-direcciones",
+    "ids": [
+      "sw-ghoul",
+      "harpy",
+      "sw-ghoul-walk-s",
+      "sw-ghoul-walk-n",
+      "sw-ghoul-walk-e",
+      "sw-ghoul-walk-w",
+      "sw-ghoul-walk-sw",
+      "sw-ghoul-walk-ne",
+      "sw-harpy-land-ne",
+      "sw-harpy-land-nw",
+      "sw-harpy-land-se",
+      "sw-harpy-land-sw"
+    ]
+  }
+}

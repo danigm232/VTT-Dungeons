@@ -2,6 +2,7 @@ extends RefCounted
 ## Landmark coordinates in the occupied alpha bounds of the original sprites.
 
 const Anchors = preload("res://characters/anchors.gd")
+const Registry = preload("res://characters/registry.gd")
 const PRIMARY_BY_CLIP := {
 	"sw-frub-retreat-lift-w": [
 		Vector2(.14, .88), Vector2(.14, .78), Vector2(.15, .70), Vector2(.15, .62),
@@ -67,8 +68,21 @@ const SIDE_PRIMARY := {
 	"zark": Vector2(.92, .41),
 }
 
+static func has_authored_hands(actor: Node3D) -> bool:
+	var animation: Dictionary = Registry.data().animations.get(actor.active_clip_definition, {})
+	return not animation.get("workGrips", []).is_empty()
+
 static func hands(actor: Node3D) -> Array[Vector3]:
 	var definition: String = actor.active_clip_definition
+	var animation: Dictionary = Registry.data().animations.get(definition, {})
+	var authored: Array = animation.get("workGrips", [])
+	if not authored.is_empty():
+		var index: int = actor.anim_frame_idx
+		if actor._work_prop == "unload" and animation.action == "retreat_carry_lift":
+			index = authored.size() - 1 - index
+		var points: Array = authored[clampi(index, 0, authored.size() - 1)]
+		return [_on_body(actor, Vector2(points[0][0], points[0][1])),
+			_on_body(actor, Vector2(points[1][0], points[1][1]))]
 	var measured: Array = PRIMARY_BY_CLIP.get(definition, [])
 	var primary := Vector2(.72, .46)
 	var support := Vector2(.38, .54)
@@ -96,7 +110,7 @@ static func hands(actor: Node3D) -> Array[Vector3]:
 	elif definition.ends_with("-work-s"):
 		primary.x = 0.36
 		support.x = 0.65
-	return [
-		actor.to_global(Anchors.local_point(actor, primary, 0.014)),
-		actor.to_global(Anchors.local_point(actor, support, 0.014)),
-	]
+	return [_on_body(actor, primary), _on_body(actor, support)]
+
+static func _on_body(actor: Node3D, anchor: Vector2) -> Vector3:
+	return actor.to_global(Anchors.local_point(actor, anchor, 0.014))

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-mek-attack-dagger-se",
+  "name": "Mek · daga SE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-mek",
+  "anatomy": "reptilian-winged-small",
+  "action": "attack_dagger",
+  "direction": "se",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 467,
+  "pivot": [
+    0.5,
+    0.989154
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-mek"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-attack_dagger/01.png",
+      "pivot": [
+        0.5,
+        0.989154
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-attack_dagger/02.png",
+      "pivot": [
+        0.5,
+        0.989154
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-attack_dagger/03.png",
+      "pivot": [
+        0.5,
+        0.989154
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-attack_dagger/04.png",
+      "pivot": [
+        0.5,
+        0.989154
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-attack_dagger/05.png",
+      "pivot": [
+        0.5,
+        0.989154
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/mek-attack_dagger/06.png",
+      "pivot": [
+        0.5,
+        0.989154
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-attack_dagger.png",
+    "originalSha256": "1b36b551509b8ae5ae4076190527f708bfdf4b9102bc877848055ebccc5785f3",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+    "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+    "method": "ImageGen reference and native crop registered without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/provenance.json"
+  }
+}

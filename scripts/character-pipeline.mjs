@@ -89,6 +89,11 @@ export async function validate(records=undefined,base=source){
    if(d.mirrorHorizontally!==undefined&&typeof d.mirrorHorizontally!=='boolean')error(id,'Horizontal mirroring must be a boolean');
    if(d.soleContact!==undefined&&(!Array.isArray(d.soleContact)||d.soleContact.length!==2||d.soleContact.some(v=>!Number.isFinite(v)||v<0||v>1)||d.soleContact[1]<=d.pivot?.[1]))error(id,'Sole contact must be a normalized point below the pelvis');
    if(d.toolGrip!==undefined&&(!Array.isArray(d.toolGrip)||d.toolGrip.length!==2||d.toolGrip.some(v=>!Number.isFinite(v)||v<0||v>1)))error(id,'Tool grip must be a normalized point inside the frame');
+   if (d.workGrips !== undefined && (!Array.isArray(d.workGrips) || d.workGrips.length !== d.frames?.length ||
+       d.workGrips.some(pair => !Array.isArray(pair) || pair.length !== 2 ||
+         pair.some(uv => !Array.isArray(uv) || uv.length !== 2 || uv.some(v => !Number.isFinite(v) || v < 0 || v > 1))))) {
+     error(id, 'Work grips must register primary and support hands inside every frame');
+   }
    if(d.restVolume!==undefined){
     const parts=['head','chest','hips','calves','boots'];
     if(!['rest_on_prop','rest_awake'].includes(d.action)||!d.soleContact||!d.restVolume||parts.some(part=>!Number.isFinite(d.restVolume[part])||d.restVolume[part]<=0||d.restVolume[part]>.3))error(id,'Rest volume requires normalized measurements for all five body regions and a sole contact');

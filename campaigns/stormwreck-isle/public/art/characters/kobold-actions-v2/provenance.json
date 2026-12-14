@@ -1,0 +1,2962 @@
+{
+  "version": 1,
+  "sourcePages": [
+    14,
+    15,
+    31
+  ],
+  "criteria": [
+    "VA-03",
+    "VA-07",
+    "VA-10",
+    "VA-14",
+    "REF-01"
+  ],
+  "records": [
+    {
+      "id": "sw-mek-attack-dagger-se",
+      "behavior": "attack_dagger",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-attack_dagger.png",
+      "originalSha256": "1b36b551509b8ae5ae4076190527f708bfdf4b9102bc877848055ebccc5785f3",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Original game sprite sheet using the attached exact project character mek as identity reference. Keep original proportions, armor-free clothing, horn silhouette and scales, and blue painted muzzle. Hand-painted inked fantasy 2.5D VTT art. Same three-quarter view as original, facing screen right and slightly toward camera. A strict regular 3 columns by 2 rows sheet with exactly six full figures in reading order. Transparent alpha and generous blank gutters, no backdrop, floor, labels or motion effects. Never let a wingtip or tail touch a border. Six phases of an animated fantasy dagger strike, crouch, anticipation, moving into the gesture, extended gesture, follow through, recover. Exactly one small dagger in the same hand, folded wings, firm determined expression. No opponent or blood.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 209,
+          "top": 73,
+          "bounds": [
+            105,
+            93,
+            314,
+            380
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 147,
+          "top": 24,
+          "bounds": [
+            604,
+            44,
+            316,
+            429
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 157,
+          "top": 2,
+          "bounds": [
+            1109,
+            25,
+            344,
+            451
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 140,
+          "top": 2,
+          "bounds": [
+            75,
+            538,
+            444,
+            451
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 161,
+          "top": 12,
+          "bounds": [
+            581,
+            549,
+            380,
+            441
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 133,
+          "top": 4,
+          "bounds": [
+            1115,
+            539,
+            300,
+            449
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.989154
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        592,
+        461
+      ]
+    },
+    {
+      "id": "sw-mek-drop-rock-se",
+      "behavior": "drop_rock",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-drop_rock.png",
+      "originalSha256": "6afab025f4c6a4dbfcf4ef52b1bab1331e92edda1dfcd22a09551dff87f510be",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Original game sprite sheet using the attached exact project character mek as identity reference. Keep original proportions, armor-free clothing, horn silhouette and scales, and blue painted muzzle. Hand-painted inked fantasy 2.5D VTT art. Same three-quarter view as original, facing screen right and slightly toward camera. A strict regular 3 columns by 2 rows sheet with exactly six full figures in reading order. Transparent alpha and generous blank gutters, no backdrop, floor, labels or motion effects. Never let a wingtip or tail touch a border. Six phases of flying with one grey hand sized rock, look down, lower hand, release stone visibly below the hand in phase 4, recover to forward flight with open empty hand. Tucked feet, extended wings, tense expression. Nothing else is in the image.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 18,
+          "top": 2,
+          "bounds": [
+            23,
+            37,
+            469,
+            417
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 14,
+          "top": 2,
+          "bounds": [
+            530,
+            36,
+            468,
+            417
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 3,
+          "top": 7,
+          "bounds": [
+            1028,
+            45,
+            479,
+            408
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 16,
+          "top": 8,
+          "bounds": [
+            22,
+            545,
+            476,
+            407
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 8,
+          "top": 9,
+          "bounds": [
+            523,
+            546,
+            479,
+            406
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 2,
+          "top": 7,
+          "bounds": [
+            1028,
+            546,
+            482,
+            408
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5690867
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        508,
+        427
+      ]
+    },
+    {
+      "id": "sw-mek-land-se",
+      "behavior": "land",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-land.png",
+      "originalSha256": "8f34e49aff360ef78a5e77f042ac2b87eed14132d3c7cfb6edbea2091917aa81",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Original game sprite sheet using the attached exact project character mek as identity reference. Keep original proportions, armor-free clothing, horn silhouette and scales, and blue painted muzzle. Hand-painted inked fantasy 2.5D VTT art. Same three-quarter view as original, facing screen right and slightly toward camera. A strict regular 3 columns by 2 rows sheet with exactly six full figures in reading order. Transparent alpha and generous blank gutters, no backdrop, floor, labels or motion effects. Never let a wingtip or tail touch a border. Six distinct phases of landing from flight, clearly different from takeoff. 1 airborne flared wings and legs beginning to extend. 2 raised tail and claws reaching down. 3 both soles about to meet ground with wings braking. 4 firm two-foot contact, knees deeply bent and wings spread. 5 straighten and partially fold both wings. 6 standing with folded wings. No floor line or shadow. Whole wings fit in each cell.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 4,
+          "top": 2,
+          "bounds": [
+            23,
+            15,
+            466,
+            397
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 4,
+          "top": 15,
+          "bounds": [
+            538,
+            40,
+            457,
+            425
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 8,
+          "top": 70,
+          "bounds": [
+            1044,
+            61,
+            452,
+            415
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 2,
+          "top": 131,
+          "bounds": [
+            17,
+            587,
+            489,
+            382
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 68,
+          "top": 93,
+          "bounds": [
+            586,
+            550,
+            367,
+            420
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 121,
+          "top": 86,
+          "bounds": [
+            1131,
+            545,
+            252,
+            427
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9904031
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        114,
+        73,
+        28,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        546,
+        521
+      ]
+    },
+    {
+      "id": "sw-mek-walk-s",
+      "behavior": "walk",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-walk-s.png",
+      "originalSha256": "55df15a27f0bc00d9ab9934f00635a9c16650c1da5bf6b231e7511b88aab5313",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Create a true straight-on front S direction game sprite sheet for the exact existing attached mek. Viewer sees the front of the chest and both eyes, character walks or flies toward camera along the vertical axis throughout. Keep identity unchanged, original horn shape, markings, hand-painted fantasy VTT proportions and clothing. Original blue painted muzzle. Strict transparent 3 columns by 2 rows, exactly six entire character figures, regular cells and generous alpha gutters on all sides. No floor shadows, labels, scenery or crop. In-place walking cycle with folded wings and anatomically clear alternating leg contact, passing, swing then the other contact and recovery. Facing straight ahead and constant scale.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 40,
+          "top": 25,
+          "bounds": [
+            146,
+            16,
+            247,
+            453
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 68,
+          "top": 15,
+          "bounds": [
+            642,
+            15,
+            251,
+            463
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 2,
+          "top": 9,
+          "bounds": [
+            1139,
+            15,
+            253,
+            469
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 6,
+          "top": 2,
+          "bounds": [
+            146,
+            529,
+            252,
+            476
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 52,
+          "top": 14,
+          "bounds": [
+            641,
+            528,
+            249,
+            464
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 39,
+          "top": 5,
+          "bounds": [
+            1142,
+            528,
+            251,
+            473
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9897119
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        334,
+        486
+      ]
+    },
+    {
+      "id": "sw-mek-fly-s",
+      "behavior": "fly",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-fly-s.png",
+      "originalSha256": "016cf942590ff037800a4bf057925aa8e6cc6d1c9197ddf50791eb1fd793a267",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Create a true straight-on front S direction game sprite sheet for the exact existing attached mek. Viewer sees the front of the chest and both eyes, character walks or flies toward camera along the vertical axis throughout. Keep identity unchanged, original horn shape, markings, hand-painted fantasy VTT proportions and clothing. Original blue painted muzzle. Strict transparent 3 columns by 2 rows, exactly six entire character figures, regular cells and generous alpha gutters on all sides. No floor shadows, labels, scenery or crop. In-place single forward flight wingbeat cycle, legs tucked, wings raised to low then back up, stable hips and torso, silhouette fully inside each cell.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 42,
+          "top": 3,
+          "bounds": [
+            40,
+            31,
+            424,
+            402
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 45,
+          "top": 13,
+          "bounds": [
+            554,
+            50,
+            426,
+            384
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 2,
+          "top": 17,
+          "bounds": [
+            1022,
+            66,
+            507,
+            378
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 19,
+          "top": 15,
+          "bounds": [
+            17,
+            579,
+            470,
+            380
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 22,
+          "top": 15,
+          "bounds": [
+            533,
+            561,
+            467,
+            381
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 30,
+          "top": 2,
+          "bounds": [
+            1052,
+            536,
+            451,
+            404
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5676329
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        520,
+        414
+      ]
+    },
+    {
+      "id": "sw-minn-attack-dagger-se",
+      "behavior": "attack_dagger",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-attack_dagger.png",
+      "originalSha256": "8a6a84caec89372a08451e06e85e8915193217a4f5037255794a89b9e8fdbe3e",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Original game sprite sheet using the attached exact project character minn as identity reference. Keep original proportions, armor-free clothing, horn silhouette and scales, and blue painted muzzle. Hand-painted inked fantasy 2.5D VTT art. Same three-quarter view as original, facing screen right and slightly toward camera. A strict regular 3 columns by 2 rows sheet with exactly six full figures in reading order. Transparent alpha and generous blank gutters, no backdrop, floor, labels or motion effects. Never let a wingtip or tail touch a border. Six phases of an animated fantasy dagger strike, crouch, anticipation, moving into the gesture, extended gesture, follow through, recover. Exactly one small dagger in the same hand, folded wings, firm determined expression. No opponent or blood.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 66,
+          "top": 69,
+          "bounds": [
+            94,
+            80,
+            343,
+            402
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 83,
+          "top": 25,
+          "bounds": [
+            593,
+            36,
+            327,
+            446
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 87,
+          "top": 8,
+          "bounds": [
+            1091,
+            19,
+            322,
+            463
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 78,
+          "top": 15,
+          "bounds": [
+            91,
+            540,
+            412,
+            456
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 77,
+          "top": 13,
+          "bounds": [
+            592,
+            538,
+            328,
+            458
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 88,
+          "top": 2,
+          "bounds": [
+            1106,
+            527,
+            312,
+            469
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9895616
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        498,
+        479
+      ]
+    },
+    {
+      "id": "sw-minn-drop-rock-se",
+      "behavior": "drop_rock",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-drop_rock.png",
+      "originalSha256": "bf1f8b30c3f757bc71084b54b72f6c8bb0992e7abd1b7f2f023b762a19fe8a85",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Original game sprite sheet using the attached exact project character minn as identity reference. Keep original proportions, armor-free clothing, horn silhouette and scales, and blue painted muzzle. Hand-painted inked fantasy 2.5D VTT art. Same three-quarter view as original, facing screen right and slightly toward camera. A strict regular 3 columns by 2 rows sheet with exactly six full figures in reading order. Transparent alpha and generous blank gutters, no backdrop, floor, labels or motion effects. Never let a wingtip or tail touch a border. Six phases of flying with one grey hand sized rock, look down, lower hand, release stone visibly below the hand in phase 4, recover to forward flight with open empty hand. Tucked feet, extended wings, tense expression. Nothing else is in the image.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 12,
+          "top": 2,
+          "bounds": [
+            29,
+            43,
+            468,
+            391
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 11,
+          "top": 7,
+          "bounds": [
+            538,
+            45,
+            462,
+            382
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 8,
+          "top": 7,
+          "bounds": [
+            1046,
+            43,
+            463,
+            382
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 10,
+          "top": 4,
+          "bounds": [
+            26,
+            555,
+            464,
+            387
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 8,
+          "top": 6,
+          "bounds": [
+            536,
+            557,
+            468,
+            384
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 7,
+          "top": 14,
+          "bounds": [
+            1047,
+            555,
+            470,
+            371
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5685786
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        488,
+        401
+      ]
+    },
+    {
+      "id": "sw-minn-land-se",
+      "behavior": "land",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-land.png",
+      "originalSha256": "8208c0f7013867718fa51342b53b4d6cade3e9f895b498e5cb63d2d2e0b7a325",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Original game sprite sheet using the attached exact project character minn as identity reference. Keep original proportions, armor-free clothing, horn silhouette and scales, and blue painted muzzle. Hand-painted inked fantasy 2.5D VTT art. Same three-quarter view as original, facing screen right and slightly toward camera. A strict regular 3 columns by 2 rows sheet with exactly six full figures in reading order. Transparent alpha and generous blank gutters, no backdrop, floor, labels or motion effects. Never let a wingtip or tail touch a border. Six distinct phases of landing from flight, clearly different from takeoff. 1 airborne flared wings and legs beginning to extend. 2 raised tail and claws reaching down. 3 both soles about to meet ground with wings braking. 4 firm two-foot contact, knees deeply bent and wings spread. 5 straighten and partially fold both wings. 6 standing with folded wings. No floor line or shadow. Whole wings fit in each cell.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 34,
+          "top": 2,
+          "bounds": [
+            14,
+            12,
+            511,
+            387
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 20,
+          "top": 14,
+          "bounds": [
+            534,
+            31,
+            480,
+            416
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 9,
+          "top": 52,
+          "bounds": [
+            1038,
+            52,
+            474,
+            423
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 2,
+          "top": 108,
+          "bounds": [
+            20,
+            573,
+            507,
+            395
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 60,
+          "top": 62,
+          "bounds": [
+            577,
+            538,
+            408,
+            441
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 131,
+          "top": 46,
+          "bounds": [
+            1151,
+            526,
+            243,
+            457
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9902153
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        114,
+        73,
+        28,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        564,
+        511
+      ]
+    },
+    {
+      "id": "sw-minn-walk-s",
+      "behavior": "walk",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-walk-s.png",
+      "originalSha256": "2bd28bd08df46edebac58a1234706549daeaafff2c91c99c32a9229834680600",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Exact project character Minn, whose painted blue muzzle, ivory horns, ivory scarf, rolled sleeves, asymmetric cream flap and wrapped ankles must be preserved. Using the attached front pose, draw him walking toward camera in a straight-on front S view. Six genuinely different phases of alternating foot contact and swing. Three columns × two rows. Each entire small figure fits in the middle 75 percent of its cell height. Wide empty transparent gutters along edges and between figures. Folded wings entirely inside own cell. No background, panel, words, shadow or ground, true transparent RGBA.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 4,
+          "top": 4,
+          "bounds": [
+            178,
+            20,
+            186,
+            443
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 41,
+          "top": 2,
+          "bounds": [
+            659,
+            19,
+            185,
+            445
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 8,
+          "top": 19,
+          "bounds": [
+            1139,
+            20,
+            186,
+            428
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 32,
+          "top": 2,
+          "bounds": [
+            179,
+            532,
+            186,
+            445
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 2,
+          "top": 2,
+          "bounds": [
+            659,
+            532,
+            186,
+            445
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 37,
+          "top": 11,
+          "bounds": [
+            1137,
+            532,
+            187,
+            436
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.989011
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        236,
+        455
+      ]
+    },
+    {
+      "id": "sw-minn-fly-s",
+      "behavior": "fly",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-fly-s.png",
+      "originalSha256": "37c91d11939451088ce7ee1f30e91e1df38ac88f98a7631c230910caf5dfe2c5",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Create a true straight-on front S direction game sprite sheet for the exact existing attached minn. Viewer sees the front of the chest and both eyes, character walks or flies toward camera along the vertical axis throughout. Keep identity unchanged, original horn shape, markings, hand-painted fantasy VTT proportions and clothing. Original blue painted muzzle. Strict transparent 3 columns by 2 rows, exactly six entire character figures, regular cells and generous alpha gutters on all sides. No floor shadows, labels, scenery or crop. In-place single forward flight wingbeat cycle, legs tucked, wings raised to low then back up, stable hips and torso, silhouette fully inside each cell.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 24,
+          "top": 2,
+          "bounds": [
+            36,
+            17,
+            444,
+            456
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 9,
+          "top": 11,
+          "bounds": [
+            532,
+            23,
+            472,
+            440
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 2,
+          "top": 24,
+          "bounds": [
+            1037,
+            26,
+            486,
+            417
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 32,
+          "top": 31,
+          "bounds": [
+            43,
+            539,
+            425,
+            406
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 4,
+          "top": 12,
+          "bounds": [
+            527,
+            533,
+            480,
+            438
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 14,
+          "top": 10,
+          "bounds": [
+            1049,
+            529,
+            460,
+            442
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5686695
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        496,
+        466
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-land-se",
+      "behavior": "land",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/winged-kobold-land.png",
+      "originalSha256": "47f10a2bce1cb5c139c706e6203987b1472f2f581e2464ec70d9d933c677ece2",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Original game sprite sheet using the attached exact project character winged-kobold as identity reference. Keep original proportions, armor-free clothing, horn silhouette and scales, and unpainted muzzle. Hand-painted inked fantasy 2.5D VTT art. Same three-quarter view as original, facing screen right and slightly toward camera. A strict regular 3 columns by 2 rows sheet with exactly six full figures in reading order. Transparent alpha and generous blank gutters, no backdrop, floor, labels or motion effects. Never let a wingtip or tail touch a border. Six distinct phases of landing from flight, clearly different from takeoff. 1 airborne flared wings and legs beginning to extend. 2 raised tail and claws reaching down. 3 both soles about to meet ground with wings braking. 4 firm two-foot contact, knees deeply bent and wings spread. 5 straighten and partially fold both wings. 6 standing with folded wings. No floor line or shadow. Whole wings fit in each cell.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 115,
+          "top": 2,
+          "bounds": [
+            14,
+            13,
+            479,
+            379
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 24,
+          "top": 6,
+          "bounds": [
+            536,
+            33,
+            469,
+            416
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 7,
+          "top": 46,
+          "bounds": [
+            1041,
+            63,
+            478,
+            421
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 16,
+          "top": 99,
+          "bounds": [
+            22,
+            586,
+            488,
+            396
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 84,
+          "top": 51,
+          "bounds": [
+            579,
+            540,
+            376,
+            444
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 124,
+          "top": 48,
+          "bounds": [
+            1122,
+            538,
+            266,
+            447
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9900596
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        114,
+        73,
+        28,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        602,
+        503
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-walk-s",
+      "behavior": "walk",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/winged-kobold-walk-s.png",
+      "originalSha256": "1c365cc36334b7a94fcfeee59a14bea88a04850d7334f076f4b4291997ddada4",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Create a true straight-on front S direction game sprite sheet for the exact existing attached winged-kobold. Viewer sees the front of the chest and both eyes, character walks or flies toward camera along the vertical axis throughout. Keep identity unchanged, original horn shape, markings, hand-painted fantasy VTT proportions and clothing. Original red unpainted snout. Strict transparent 3 columns by 2 rows, exactly six entire character figures, regular cells and generous alpha gutters on all sides. No floor shadows, labels, scenery or crop. In-place walking cycle with folded wings and anatomically clear alternating leg contact, passing, swing then the other contact and recovery. Facing straight ahead and constant scale.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 2,
+          "top": 3,
+          "bounds": [
+            174,
+            12,
+            200,
+            462
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 11,
+          "top": 6,
+          "bounds": [
+            663,
+            12,
+            202,
+            459
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 6,
+          "top": 2,
+          "bounds": [
+            1154,
+            15,
+            209,
+            463
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 16,
+          "top": 11,
+          "bounds": [
+            170,
+            527,
+            198,
+            454
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 3,
+          "top": 3,
+          "bounds": [
+            663,
+            525,
+            206,
+            462
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 31,
+          "top": 3,
+          "bounds": [
+            1155,
+            524,
+            205,
+            462
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9894292
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        270,
+        473
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-fly-s",
+      "behavior": "fly",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/winged-kobold-fly-s.png",
+      "originalSha256": "c96f917e9e8244b3556d3f6d390503b46eb5c67a9918a9f79b5f734d011fc952",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Create a true straight-on front S direction game sprite sheet for the exact existing attached winged-kobold. Viewer sees the front of the chest and both eyes, character walks or flies toward camera along the vertical axis throughout. Keep identity unchanged, original horn shape, markings, hand-painted fantasy VTT proportions and clothing. Original red unpainted snout. Strict transparent 3 columns by 2 rows, exactly six entire character figures, regular cells and generous alpha gutters on all sides. No floor shadows, labels, scenery or crop. In-place single forward flight wingbeat cycle, legs tucked, wings raised to low then back up, stable hips and torso, silhouette fully inside each cell.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 25,
+          "top": 2,
+          "bounds": [
+            45,
+            16,
+            422,
+            410
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 27,
+          "top": 3,
+          "bounds": [
+            559,
+            22,
+            418,
+            408
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 12,
+          "top": 8,
+          "bounds": [
+            1056,
+            31,
+            446,
+            400
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 17,
+          "top": 13,
+          "bounds": [
+            37,
+            545,
+            436,
+            392
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 2,
+          "top": 14,
+          "bounds": [
+            533,
+            540,
+            466,
+            389
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 14,
+          "top": 10,
+          "bounds": [
+            1058,
+            532,
+            446,
+            397
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5690476
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        478,
+        420
+      ]
+    },
+    {
+      "id": "sw-mek-fly-e",
+      "behavior": "fly",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-fly-e.png",
+      "originalSha256": "f60b43c3a898ff7b445984c4ece772715965f7aa7f3e407af70d3fd2c50f25d1",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Create the forward flight sprite sheet for this exact project character. Original illustration and existing right side profile attached. Every frame is a strict side profile facing screen right, only one eye visible. Preserve horn shape, muzzle markings if visible, proportions, clothing, scale and hand-painted inked VTT style. EXACT six separate whole figures in strict 3 columns by 2 rows, same camera and body height. Generous real alpha gutters even with full wing span and tail; plain transparent background and no ground, shadow or text. One continuous full aleteo, high raised wings, downstroke, down, recovery. Feet tucked, stable torso, changing wing angles rather than changing direction; whole figure and tail. Revisión final de silueta y transparencia sin halo a partir del perfil original. Perfil este, seis fases con anclaje corporal en la cintura.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 70,
+          "top": 4,
+          "bounds": [
+            78,
+            13,
+            379,
+            469
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 40,
+          "top": 57,
+          "bounds": [
+            543,
+            66,
+            403,
+            416
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 2,
+          "top": 81,
+          "bounds": [
+            1015,
+            90,
+            461,
+            392
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 66,
+          "top": 81,
+          "bounds": [
+            71,
+            602,
+            380,
+            391
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 35,
+          "top": 81,
+          "bounds": [
+            538,
+            602,
+            414,
+            391
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 84,
+          "top": 2,
+          "bounds": [
+            1098,
+            524,
+            386,
+            469
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5634096
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        700,
+        481
+      ]
+    },
+    {
+      "id": "sw-mek-fly-n",
+      "behavior": "fly",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-fly-n.png",
+      "originalSha256": "33b9878c62b257b20bd0be3df412a3b3b9aaa00ceec486c7034d66f36751d730",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Create the forward flight sprite sheet for this exact project character. Original illustration and existing back view attached. Every frame is seen directly from behind, facing away, extremely symmetrical straight rear bearing with no eye visible. Preserve horn shape, muzzle markings if visible, proportions, clothing, scale and hand-painted inked VTT style. EXACT six separate whole figures in strict 3 columns by 2 rows, same camera and body height. Generous real alpha gutters even with full wing span and tail; plain transparent background and no ground, shadow or text. One continuous full aleteo, high raised wings, downstroke, down, recovery. Feet tucked, stable torso, changing wing angles rather than changing direction; whole figure and tail.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 32,
+          "top": 2,
+          "bounds": [
+            37,
+            18,
+            459,
+            419
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 15,
+          "top": 8,
+          "bounds": [
+            528,
+            31,
+            473,
+            408
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 10,
+          "top": 10,
+          "bounds": [
+            1030,
+            34,
+            459,
+            405
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 113,
+          "top": 8,
+          "bounds": [
+            117,
+            546,
+            290,
+            409
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 37,
+          "top": 11,
+          "bounds": [
+            550,
+            546,
+            430,
+            404
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 2,
+          "top": 10,
+          "bounds": [
+            1025,
+            546,
+            491,
+            405
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5687646
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        514,
+        429
+      ]
+    },
+    {
+      "id": "sw-mek-fly-w",
+      "behavior": "fly",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-fly-w.png",
+      "originalSha256": "962c643300e1e03a49c306e7684b1b198546c8986883888a38921ba123ad8618",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Exact project-owned kobold mek, shown in the attached reference. Produce the opposite TRUE WEST profile, with the nose facing strictly screen LEFT for all 6 drawings, showing the character's other anatomical side and preserving the original clothes, horn silhouette and muzzle paint. Keep exact hand painted inked fantasy appearance and size. Strict separate 3 columns by 2 rows, exactly six full figures, broad transparent margins inside every cell with no clipping tails or wings, painterly VTT 2.5D angle, real alpha, no background, floor line, text or panels. One continuous forward flight wingbeat high, downstroke, down, recovery. Fully airborne tucked claws, wings open, stable core.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 57,
+          "top": 2,
+          "bounds": [
+            78,
+            7,
+            396,
+            444
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 6,
+          "top": 41,
+          "bounds": [
+            533,
+            70,
+            467,
+            375
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 5,
+          "top": 40,
+          "bounds": [
+            1041,
+            70,
+            458,
+            377
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 37,
+          "top": 28,
+          "bounds": [
+            50,
+            582,
+            397,
+            398
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 2,
+          "top": 48,
+          "bounds": [
+            528,
+            582,
+            476,
+            363
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 32,
+          "top": 12,
+          "bounds": [
+            1072,
+            519,
+            422,
+            426
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5682819
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        488,
+        454
+      ]
+    },
+    {
+      "id": "sw-mek-walk-e",
+      "behavior": "walk",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-walk-e.png",
+      "originalSha256": "17db062acf8412ae8524d4be1fef481c2bb56c9ac185a90e3926eb61b3bfa1cf",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Create the walking sprite sheet for this exact project character. Original illustration and existing right side profile attached. Every frame is a strict side profile facing screen right, only one eye visible. Preserve horn shape, muzzle markings if visible, proportions, clothing, scale and hand-painted inked VTT style. EXACT six separate whole figures in strict 3 columns by 2 rows, same camera and body height. Generous real alpha gutters even with full wing span and tail; plain transparent background and no ground, shadow or text. Walking in place, alternating foot contact and swing, folded wings, one continuous stride with a smooth wrap.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 62,
+          "top": 4,
+          "bounds": [
+            128,
+            13,
+            245,
+            463
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 56,
+          "top": 6,
+          "bounds": [
+            633,
+            13,
+            271,
+            461
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 73,
+          "top": 6,
+          "bounds": [
+            1144,
+            13,
+            272,
+            461
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 106,
+          "top": 4,
+          "bounds": [
+            115,
+            524,
+            314,
+            463
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 42,
+          "top": 5,
+          "bounds": [
+            624,
+            524,
+            280,
+            462
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 64,
+          "top": 2,
+          "bounds": [
+            1138,
+            524,
+            246,
+            465
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9894737
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        428,
+        475
+      ]
+    },
+    {
+      "id": "sw-mek-walk-n",
+      "behavior": "walk",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-walk-n.png",
+      "originalSha256": "da9ddf7829b6e2dd737115f6b3f3797d1c4039fcc76035d2db203637a699bfff",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Create the walking sprite sheet for this exact project character. Original illustration and existing back view attached. Every frame is seen directly from behind, facing away, extremely symmetrical straight rear bearing with no eye visible. Preserve horn shape, muzzle markings if visible, proportions, clothing, scale and hand-painted inked VTT style. EXACT six separate whole figures in strict 3 columns by 2 rows, same camera and body height. Generous real alpha gutters even with full wing span and tail; plain transparent background and no ground, shadow or text. Walking in place, alternating foot contact and swing, folded wings, one continuous stride with a smooth wrap.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 48,
+          "top": 10,
+          "bounds": [
+            174,
+            9,
+            229,
+            461
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 4,
+          "top": 2,
+          "bounds": [
+            647,
+            9,
+            236,
+            469
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 4,
+          "top": 2,
+          "bounds": [
+            1125,
+            9,
+            241,
+            469
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 5,
+          "top": 5,
+          "bounds": [
+            163,
+            524,
+            244,
+            466
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 2,
+          "top": 8,
+          "bounds": [
+            647,
+            524,
+            238,
+            463
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 45,
+          "top": 10,
+          "bounds": [
+            1132,
+            524,
+            234,
+            461
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9895616
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        328,
+        479
+      ]
+    },
+    {
+      "id": "sw-mek-walk-w",
+      "behavior": "walk",
+      "character": "sw-mek",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/mek-walk-w.png",
+      "originalSha256": "1aeca00db774ed413989da3e15f74c123a7d8073d38aaf5ac938d04ef33fe8cd",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+      "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+      "prompt": "Exact project-owned kobold mek, shown in the attached reference. Produce the opposite TRUE WEST profile, with the nose facing strictly screen LEFT for all 6 drawings, showing the character's other anatomical side and preserving the original clothes, horn silhouette and muzzle paint. Keep exact hand painted inked fantasy appearance and size. Strict separate 3 columns by 2 rows, exactly six full figures, broad transparent margins inside every cell with no clipping tails or wings, painterly VTT 2.5D angle, real alpha, no background, floor line, text or panels. Continuous in-place walking pace with six phases, alternating feet, identifiable forward steps, folded wings.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 115,
+          "top": 2,
+          "bounds": [
+            162,
+            16,
+            254,
+            468
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 60,
+          "top": 11,
+          "bounds": [
+            630,
+            19,
+            293,
+            459
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 57,
+          "top": 12,
+          "bounds": [
+            1099,
+            19,
+            330,
+            458
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 108,
+          "top": 6,
+          "bounds": [
+            139,
+            533,
+            310,
+            464
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 44,
+          "top": 8,
+          "bounds": [
+            650,
+            534,
+            293,
+            462
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 114,
+          "top": 7,
+          "bounds": [
+            1144,
+            533,
+            274,
+            463
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9895397
+      ],
+      "referenceHeight": 467,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        426,
+        478
+      ]
+    },
+    {
+      "id": "sw-minn-fly-e",
+      "behavior": "fly",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-fly-e.png",
+      "originalSha256": "d7802ecc2fd3e94bbe744cbee9a769f69e0303313878dca44cca134ed357d769",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Create the forward flight sprite sheet for this exact project character. Original illustration and existing right side profile attached. Every frame is a strict side profile facing screen right, only one eye visible. Preserve horn shape, muzzle markings if visible, proportions, clothing, scale and hand-painted inked VTT style. EXACT six separate whole figures in strict 3 columns by 2 rows, same camera and body height. Generous real alpha gutters even with full wing span and tail; plain transparent background and no ground, shadow or text. One continuous full aleteo, high raised wings, downstroke, down, recovery. Feet tucked, stable torso, changing wing angles rather than changing direction; whole figure and tail.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 15,
+          "top": 2,
+          "bounds": [
+            67,
+            16,
+            369,
+            452
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 15,
+          "top": 41,
+          "bounds": [
+            579,
+            83,
+            369,
+            385
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 2,
+          "top": 60,
+          "bounds": [
+            1075,
+            117,
+            385,
+            351
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 15,
+          "top": 60,
+          "bounds": [
+            67,
+            629,
+            369,
+            351
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 8,
+          "top": 60,
+          "bounds": [
+            570,
+            629,
+            378,
+            351
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 16,
+          "top": 6,
+          "bounds": [
+            1092,
+            535,
+            368,
+            445
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5692641
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        412,
+        462
+      ]
+    },
+    {
+      "id": "sw-minn-fly-n",
+      "behavior": "fly",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-fly-n.png",
+      "originalSha256": "353872a4277913345a2278a383f140233803fb080021a7f98b6c0fe953807440",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Create the forward flight sprite sheet for this exact project character. Original illustration and existing back view attached. Every frame is seen directly from behind, facing away, extremely symmetrical straight rear bearing with no eye visible. Preserve horn shape, muzzle markings if visible, proportions, clothing, scale and hand-painted inked VTT style. EXACT six separate whole figures in strict 3 columns by 2 rows, same camera and body height. Generous real alpha gutters even with full wing span and tail; plain transparent background and no ground, shadow or text. One continuous full aleteo, high raised wings, downstroke, down, recovery. Feet tucked, stable torso, changing wing angles rather than changing direction; whole figure and tail.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 35,
+          "top": 2,
+          "bounds": [
+            55,
+            35,
+            400,
+            415
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 20,
+          "top": 4,
+          "bounds": [
+            552,
+            36,
+            430,
+            412
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 2,
+          "top": 6,
+          "bounds": [
+            1046,
+            37,
+            468,
+            408
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 47,
+          "top": 7,
+          "bounds": [
+            67,
+            548,
+            375,
+            407
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 30,
+          "top": 9,
+          "bounds": [
+            562,
+            547,
+            409,
+            403
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 13,
+          "top": 10,
+          "bounds": [
+            1057,
+            548,
+            445,
+            402
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5694118
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        478,
+        425
+      ]
+    },
+    {
+      "id": "sw-minn-fly-w",
+      "behavior": "fly",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-fly-w.png",
+      "originalSha256": "2e4788f3f11efcb8a81d026ad6290cbb8b80301a4ad616502b30ef82a49fde8a",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Exact project-owned kobold minn, shown in the attached reference. Produce the opposite TRUE WEST profile, with the nose facing strictly screen LEFT for all 6 drawings, showing the character's other anatomical side and preserving the original clothes, horn silhouette and muzzle paint. Keep exact hand painted inked fantasy appearance and size. Strict separate 3 columns by 2 rows, exactly six full figures, broad transparent margins inside every cell with no clipping tails or wings, painterly VTT 2.5D angle, real alpha, no background, floor line, text or panels. One continuous forward flight wingbeat high, downstroke, down, recovery. Fully airborne tucked claws, wings open, stable core.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 39,
+          "top": 7,
+          "bounds": [
+            69,
+            10,
+            420,
+            428
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 31,
+          "top": 35,
+          "bounds": [
+            569,
+            62,
+            418,
+            379
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 10,
+          "top": 41,
+          "bounds": [
+            1058,
+            77,
+            450,
+            368
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 2,
+          "top": 33,
+          "bounds": [
+            21,
+            578,
+            441,
+            383
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 22,
+          "top": 32,
+          "bounds": [
+            554,
+            569,
+            407,
+            385
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 12,
+          "top": 2,
+          "bounds": [
+            1057,
+            519,
+            431,
+            436
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5695067
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        472,
+        446
+      ]
+    },
+    {
+      "id": "sw-minn-walk-e",
+      "behavior": "walk",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-walk-e.png",
+      "originalSha256": "f8c8b6c2ef1973e89c0e7f636ed1e11a36d2410987e0a6c14c94a23b67e77898",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Create the walking sprite sheet for this exact project character. Original illustration and existing right side profile attached. Every frame is a strict side profile facing screen right, only one eye visible. Preserve horn shape, muzzle markings if visible, proportions, clothing, scale and hand-painted inked VTT style. EXACT six separate whole figures in strict 3 columns by 2 rows, same camera and body height. Generous real alpha gutters even with full wing span and tail; plain transparent background and no ground, shadow or text. Walking in place, alternating foot contact and swing, folded wings, one continuous stride with a smooth wrap.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 61,
+          "top": 2,
+          "bounds": [
+            154,
+            12,
+            217,
+            465
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 58,
+          "top": 9,
+          "bounds": [
+            628,
+            15,
+            245,
+            458
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 93,
+          "top": 6,
+          "bounds": [
+            1097,
+            15,
+            307,
+            461
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 34,
+          "top": 7,
+          "bounds": [
+            132,
+            528,
+            288,
+            460
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 55,
+          "top": 10,
+          "bounds": [
+            620,
+            529,
+            243,
+            457
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 95,
+          "top": 8,
+          "bounds": [
+            1100,
+            529,
+            288,
+            459
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9894737
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        408,
+        475
+      ]
+    },
+    {
+      "id": "sw-minn-walk-n",
+      "behavior": "walk",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-walk-n.png",
+      "originalSha256": "c381fbbe690ea79ad982cefacd705d928d2c1ef514bf78d57a4ea69ad41cbe9f",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Create the walking sprite sheet for this exact project character. Original illustration and existing back view attached. Every frame is seen directly from behind, facing away, extremely symmetrical straight rear bearing with no eye visible. Preserve horn shape, muzzle markings if visible, proportions, clothing, scale and hand-painted inked VTT style. EXACT six separate whole figures in strict 3 columns by 2 rows, same camera and body height. Generous real alpha gutters even with full wing span and tail; plain transparent background and no ground, shadow or text. Walking in place, alternating foot contact and swing, folded wings, one continuous stride with a smooth wrap.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 12,
+          "top": 3,
+          "bounds": [
+            178,
+            10,
+            185,
+            462
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 12,
+          "top": 3,
+          "bounds": [
+            671,
+            10,
+            185,
+            462
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 9,
+          "top": 2,
+          "bounds": [
+            1169,
+            10,
+            189,
+            463
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 10,
+          "top": 6,
+          "bounds": [
+            177,
+            526,
+            187,
+            459
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 14,
+          "top": 5,
+          "bounds": [
+            670,
+            526,
+            186,
+            460
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 5,
+          "top": 5,
+          "bounds": [
+            1169,
+            526,
+            188,
+            460
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9894292
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        208,
+        473
+      ]
+    },
+    {
+      "id": "sw-minn-walk-w",
+      "behavior": "walk",
+      "character": "sw-minn",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-walk-w.png",
+      "originalSha256": "20239ab0ff7bd0119cc35adb810b28d7a45af7450320c02cf4e021d9ae734f25",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+      "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+      "prompt": "Exact project-owned kobold minn, shown in the attached reference. Produce the opposite TRUE WEST profile, with the nose facing strictly screen LEFT for all 6 drawings, showing the character's other anatomical side and preserving the original clothes, horn silhouette and muzzle paint. Keep exact hand painted inked fantasy appearance and size. Strict separate 3 columns by 2 rows, exactly six full figures, broad transparent margins inside every cell with no clipping tails or wings, painterly VTT 2.5D angle, real alpha, no background, floor line, text or panels. Continuous in-place walking pace with six phases, alternating feet, identifiable forward steps, folded wings.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 77,
+          "top": 3,
+          "bounds": [
+            156,
+            11,
+            254,
+            469
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 100,
+          "top": 2,
+          "bounds": [
+            659,
+            13,
+            247,
+            470
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 43,
+          "top": 4,
+          "bounds": [
+            1112,
+            12,
+            279,
+            468
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 57,
+          "top": 5,
+          "bounds": [
+            125,
+            525,
+            291,
+            467
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 82,
+          "top": 7,
+          "bounds": [
+            650,
+            525,
+            258,
+            465
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 59,
+          "top": 5,
+          "bounds": [
+            1106,
+            523,
+            297,
+            467
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9895833
+      ],
+      "referenceHeight": 472,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        364,
+        480
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-fly-e",
+      "behavior": "fly",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/winged-kobold-fly-e.png",
+      "originalSha256": "647333b16c932811b2d6c598802cb61ae744cd3dbf3fab2805326e413f82633c",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Create the forward flight sprite sheet for this exact project character. Original illustration and existing right side profile attached. Every frame is a strict side profile facing screen right, only one eye visible. Preserve horn shape, muzzle markings if visible, proportions, clothing, scale and hand-painted inked VTT style. EXACT six separate whole figures in strict 3 columns by 2 rows, same camera and body height. Generous real alpha gutters even with full wing span and tail; plain transparent background and no ground, shadow or text. One continuous full aleteo, high raised wings, downstroke, down, recovery. Feet tucked, stable torso, changing wing angles rather than changing direction; whole figure and tail.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 31,
+          "top": 2,
+          "bounds": [
+            64,
+            14,
+            401,
+            432
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 20,
+          "top": 27,
+          "bounds": [
+            558,
+            53,
+            396,
+            388
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 2,
+          "top": 34,
+          "bounds": [
+            1050,
+            62,
+            419,
+            376
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 21,
+          "top": 38,
+          "bounds": [
+            49,
+            578,
+            402,
+            369
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 18,
+          "top": 38,
+          "bounds": [
+            557,
+            577,
+            403,
+            369
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 22,
+          "top": 13,
+          "bounds": [
+            1078,
+            535,
+            420,
+            412
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5678733
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        458,
+        442
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-fly-n",
+      "behavior": "fly",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/winged-kobold-fly-n.png",
+      "originalSha256": "084808c61ceea16374f84048d4dcf52fc6740d1b58ec51b380d6eec7fd2c6447",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Create the forward flight sprite sheet for this exact project character. Original illustration and existing back view attached. Every frame is seen directly from behind, facing away, extremely symmetrical straight rear bearing with no eye visible. Preserve horn shape, muzzle markings if visible, proportions, clothing, scale and hand-painted inked VTT style. EXACT six separate whole figures in strict 3 columns by 2 rows, same camera and body height. Generous real alpha gutters even with full wing span and tail; plain transparent background and no ground, shadow or text. One continuous full aleteo, high raised wings, downstroke, down, recovery. Feet tucked, stable torso, changing wing angles rather than changing direction; whole figure and tail.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 64,
+          "top": 6,
+          "bounds": [
+            76,
+            17,
+            367,
+            417
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 16,
+          "top": 2,
+          "bounds": [
+            538,
+            17,
+            453,
+            424
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 18,
+          "top": 2,
+          "bounds": [
+            1051,
+            17,
+            447,
+            424
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 5,
+          "top": 8,
+          "bounds": [
+            16,
+            528,
+            483,
+            414
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 68,
+          "top": 6,
+          "bounds": [
+            590,
+            528,
+            352,
+            417
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 25,
+          "top": 5,
+          "bounds": [
+            1059,
+            528,
+            434,
+            419
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5691244
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        496,
+        434
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-fly-w",
+      "behavior": "fly",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/winged-kobold-fly-w.png",
+      "originalSha256": "6e2a5f4f272b5a22f40702db9b2067d19d8d8d4c0249957c8ddb75a307993340",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Exact project-owned kobold winged-kobold, shown in the attached reference. Produce the opposite TRUE WEST profile, with the nose facing strictly screen LEFT for all 6 drawings, showing the character's other anatomical side and preserving the original clothes, horn silhouette and muzzle paint. Keep exact hand painted inked fantasy appearance and size. Strict separate 3 columns by 2 rows, exactly six full figures, broad transparent margins inside every cell with no clipping tails or wings, painterly VTT 2.5D angle, real alpha, no background, floor line, text or panels. One continuous forward flight wingbeat high, downstroke, down, recovery. Fully airborne tucked claws, wings open, stable core.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 54,
+          "top": 5,
+          "bounds": [
+            83,
+            13,
+            351,
+            417
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 45,
+          "top": 32,
+          "bounds": [
+            586,
+            49,
+            369,
+            370
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 17,
+          "top": 29,
+          "bounds": [
+            1066,
+            66,
+            407,
+            376
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 31,
+          "top": 2,
+          "bounds": [
+            65,
+            565,
+            423,
+            423
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 31,
+          "top": 47,
+          "bounds": [
+            570,
+            558,
+            392,
+            344
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 28,
+          "top": 22,
+          "bounds": [
+            1079,
+            518,
+            394,
+            388
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.5681293
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        462,
+        433
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-walk-e",
+      "behavior": "walk",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/winged-kobold-walk-e.png",
+      "originalSha256": "dafce6a52587c43aefd5a5ceda24da800a0b5d91d09f930d14f724b00e01a09f",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Create the walking sprite sheet for this exact project character. Original illustration and existing right side profile attached. Every frame is a strict side profile facing screen right, only one eye visible. Preserve horn shape, muzzle markings if visible, proportions, clothing, scale and hand-painted inked VTT style. EXACT six separate whole figures in strict 3 columns by 2 rows, same camera and body height. Generous real alpha gutters even with full wing span and tail; plain transparent background and no ground, shadow or text. Walking in place, alternating foot contact and swing, folded wings, one continuous stride with a smooth wrap.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 33,
+          "top": 3,
+          "bounds": [
+            91,
+            18,
+            274,
+            452
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 37,
+          "top": 4,
+          "bounds": [
+            597,
+            18,
+            283,
+            451
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 43,
+          "top": 7,
+          "bounds": [
+            1099,
+            18,
+            315,
+            448
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 2,
+          "top": 7,
+          "bounds": [
+            74,
+            532,
+            331,
+            448
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 3,
+          "top": 3,
+          "bounds": [
+            583,
+            531,
+            293,
+            452
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 8,
+          "top": 2,
+          "bounds": [
+            1093,
+            531,
+            335,
+            453
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9892009
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        418,
+        463
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-walk-n",
+      "behavior": "walk",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/winged-kobold-walk-n.png",
+      "originalSha256": "b5b44b18836775af51955005d11e87184a8c9107b177648a465de93d79d92fb7",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Create the walking sprite sheet for this exact project character. Original illustration and existing back view attached. Every frame is seen directly from behind, facing away, extremely symmetrical straight rear bearing with no eye visible. Preserve horn shape, muzzle markings if visible, proportions, clothing, scale and hand-painted inked VTT style. EXACT six separate whole figures in strict 3 columns by 2 rows, same camera and body height. Generous real alpha gutters even with full wing span and tail; plain transparent background and no ground, shadow or text. Walking in place, alternating foot contact and swing, folded wings, one continuous stride with a smooth wrap.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 37,
+          "top": 2,
+          "bounds": [
+            159,
+            15,
+            209,
+            473
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 34,
+          "top": 6,
+          "bounds": [
+            670,
+            16,
+            202,
+            469
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 8,
+          "top": 8,
+          "bounds": [
+            1185,
+            18,
+            198,
+            467
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 8,
+          "top": 6,
+          "bounds": [
+            161,
+            528,
+            196,
+            469
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 2,
+          "top": 8,
+          "bounds": [
+            670,
+            530,
+            202,
+            467
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 39,
+          "top": 5,
+          "bounds": [
+            1183,
+            529,
+            204,
+            470
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.989648
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        280,
+        483
+      ]
+    },
+    {
+      "id": "sw-winged-kobold-walk-w",
+      "behavior": "walk",
+      "character": "sw-winged-kobold",
+      "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/winged-kobold-walk-w.png",
+      "originalSha256": "5d7bdada8e1f1f23b581f42cdaa1584f1210553078035758833a3e8d0f378c7f",
+      "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+      "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+      "prompt": "Exact project-owned kobold winged-kobold, shown in the attached reference. Produce the opposite TRUE WEST profile, with the nose facing strictly screen LEFT for all 6 drawings, showing the character's other anatomical side and preserving the original clothes, horn silhouette and muzzle paint. Keep exact hand painted inked fantasy appearance and size. Strict separate 3 columns by 2 rows, exactly six full figures, broad transparent margins inside every cell with no clipping tails or wings, painterly VTT 2.5D angle, real alpha, no background, floor line, text or panels. Continuous in-place walking pace with six phases, alternating feet, identifiable forward steps, folded wings.",
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 137,
+          "top": 2,
+          "bounds": [
+            168,
+            14,
+            246,
+            455
+          ]
+        },
+        {
+          "file": "02.png",
+          "left": 146,
+          "top": 6,
+          "bounds": [
+            657,
+            17,
+            262,
+            451
+          ]
+        },
+        {
+          "file": "03.png",
+          "left": 102,
+          "top": 18,
+          "bounds": [
+            1110,
+            22,
+            324,
+            439
+          ]
+        },
+        {
+          "file": "04.png",
+          "left": 133,
+          "top": 9,
+          "bounds": [
+            149,
+            533,
+            276,
+            448
+          ]
+        },
+        {
+          "file": "05.png",
+          "left": 58,
+          "top": 8,
+          "bounds": [
+            617,
+            534,
+            304,
+            449
+          ]
+        },
+        {
+          "file": "06.png",
+          "left": 99,
+          "top": 7,
+          "bounds": [
+            1105,
+            532,
+            296,
+            450
+          ]
+        }
+      ],
+      "pivot": [
+        0.5,
+        0.9892473
+      ],
+      "referenceHeight": 463,
+      "liftPixels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        434,
+        465
+      ]
+    }
+  ]
+}

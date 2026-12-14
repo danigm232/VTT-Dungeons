@@ -106,8 +106,8 @@ func trigger_event(ctrl: Node, event_id: String) -> bool:
 		var k_count := 4 if lvl == 1 else (6 if lvl == 2 else 8)
 		var wk_count := 1 if lvl == 1 else (2 if lvl == 2 else 3)
 		base["creatures"] = [
-			{"sprite_id": "sw-kobold", "name": "Kobold", "count": k_count},
-			{"sprite_id": "sw-winged-kobold", "name": "Kobold alado", "count": wk_count},
+			{"sprite_id": "sw-kobold", "name": "Kobold", "count": k_count, "hostile_pose": true},
+			{"sprite_id": "sw-winged-kobold", "name": "Kobold alado", "count": wk_count, "hostile_pose": true},
 		]
 	elif event_id == "enc_hot_springs_stir":
 		var alive := int(pers.hot_springs_state.get("drakes_alive", 3))
@@ -312,8 +312,9 @@ func _spawn_event_creatures(creature_specs: Array, anchor: Vector2, facing_dir: 
 		var sf := TravelSpriteAdapter.build_creature_sprite_frames(sid)
 		if not sf.has_animation("idle") or sf.get_frame_count("idle") == 0:
 			continue
+		var pose := "combat_idle" if bool(spec.get("hostile_pose", false)) and sf.has_animation("combat_idle") else "idle"
 		var target_h := TravelSpriteAdapter.get_target_visual_height_px(sid)
-		var sc := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, "idle", target_h)
+		var sc := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, pose, target_h)
 		var is_hidden := bool(spec.get("hidden_initially", false))
 		for i in range(cnt):
 			var holder := Node2D.new()
@@ -344,14 +345,14 @@ func _spawn_event_creatures(creature_specs: Array, anchor: Vector2, facing_dir: 
 			spr.sprite_frames = sf
 			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			spr.scale = Vector2(sc, sc)
-			spr.flip_h = (facing_dir == TravelTypes.Direction.RETURN)
-			spr.offset = TravelSpriteAdapter.compute_foot_offset(sf, "idle")
+			spr.flip_h = (facing_dir == TravelTypes.Direction.RETURN) != (pose == "combat_idle")
+			spr.offset = TravelSpriteAdapter.compute_foot_offset(sf, pose)
 			if _integration_shader != null:
 				var smat := ShaderMaterial.new()
 				smat.shader = _integration_shader
 				spr.material = smat
-			spr.play("idle")
-			spr.frame = offset_idx % sf.get_frame_count("idle")
+			spr.play(pose)
+			spr.frame = offset_idx % sf.get_frame_count(pose)
 			if is_hidden:
 				# Non-spoiler staging: ultra-faint rippling silhouette beneath thermal steam until detected!
 				holder.modulate.a = 0.14

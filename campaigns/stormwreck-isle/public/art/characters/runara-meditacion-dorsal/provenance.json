@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "scope": "runara-meditacion-dorsal",
+  "criteria": [
+    "VA-03",
+    "VA-07",
+    "VA-10",
+    "VA-14",
+    "REF-01"
+  ],
+  "records": [
+    {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-runara-meditate-held-nw",
+      "character": "sw-runara",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "retreat_meditate_seated",
+      "direction": "nw",
+      "fps": 1,
+      "loop": false,
+      "referenceHeight": 667,
+      "pivot": [
+        0.5,
+        0.9890350877192983
+      ],
+      "minimumDistinctFrames": 1,
+      "dependencies": [
+        "sw-runara"
+      ],
+      "frames": [
+        {
+          "file": "01.png",
+          "left": 2,
+          "top": 2,
+          "bounds": [
+            54,
+            33,
+            384,
+            446
+          ]
+        }
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha"
+      },
+      "poseKind": "hold",
+      "viewAngleDegrees": 250,
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-runara-meditate-seated-5dd8b547f329.png",
+        "referenceSha256": "5dd8b547f329028e46974ae68bcfb55b71f67defd0c4718b30f99760cc06aa5d",
+        "original": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/originals/runara.png",
+        "originalSha256": "c716705a44a281a159b3a899baa833ef2336f7bef56de2fcdc8af0fdb93d1307",
+        "method": "ImageGen reference, native crop without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/provenance.json"
+      },
+      "prompt": "Exact human Runara, elderly woman with silver braid, tan skin and ivory robe and sash, sitting cross-legged in calm meditation on the ground, hands in lap. Focus on the back of her robe and braid. In EACH row, first column rear three-quarter looking diagonally up-left (NW), second column exactly straight REAR (N), last column rear three-quarter looking diagonally up-right (NE). The same held pose in all six, with the second row subtly varying drapery as alternate selection. No fronts, no side profiles, no wings. First image for seated shape, second for back and braid. 1536 by 1024, six separate sprites in exactly three equal columns and two equal rows, generous transparent margins in each square. No labels, grid, props, panels, ground shadow, white sticker rims or colored backdrop. Preserve painterly game style and genuine transparency. Match the references."
+    },
+    {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-runara-meditate-held-n",
+      "character": "sw-runara",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "retreat_meditate_seated",
+      "direction": "n",
+      "fps": 1,
+      "loop": false,
+      "referenceHeight": 667,
+      "pivot": [
+        0.5,
+        0.9890350877192983
+      ],
+      "minimumDistinctFrames": 1,
+      "dependencies": [
+        "sw-runara"
+      ],
+      "frames": [
+        {
+          "file": "02.png",
+          "left": 14,
+          "top": 2,
+          "bounds": [
+            568,
+            34,
+            398,
+            446
+          ]
+        }
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha"
+      },
+      "poseKind": "hold",
+      "viewAngleDegrees": 295,
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-runara-meditate-seated-5dd8b547f329.png",
+        "referenceSha256": "5dd8b547f329028e46974ae68bcfb55b71f67defd0c4718b30f99760cc06aa5d",
+        "original": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/originals/runara.png",
+        "originalSha256": "c716705a44a281a159b3a899baa833ef2336f7bef56de2fcdc8af0fdb93d1307",
+        "method": "ImageGen reference, native crop without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/provenance.json"
+      },
+      "prompt": "Exact human Runara, elderly woman with silver braid, tan skin and ivory robe and sash, sitting cross-legged in calm meditation on the ground, hands in lap. Focus on the back of her robe and braid. In EACH row, first column rear three-quarter looking diagonally up-left (NW), second column exactly straight REAR (N), last column rear three-quarter looking diagonally up-right (NE). The same held pose in all six, with the second row subtly varying drapery as alternate selection. No fronts, no side profiles, no wings. First image for seated shape, second for back and braid. 1536 by 1024, six separate sprites in exactly three equal columns and two equal rows, generous transparent margins in each square. No labels, grid, props, panels, ground shadow, white sticker rims or colored backdrop. Preserve painterly game style and genuine transparency. Match the references."
+    },
+    {
+      "version": 1,
+      "kind": "animation",
+      "id": "sw-runara-meditate-held-ne",
+      "character": "sw-runara",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "retreat_meditate_seated",
+      "direction": "ne",
+      "fps": 1,
+      "loop": false,
+      "referenceHeight": 667,
+      "pivot": [
+        0.5,
+        0.9890350877192983
+      ],
+      "minimumDistinctFrames": 1,
+      "dependencies": [
+        "sw-runara"
+      ],
+      "frames": [
+        {
+          "file": "03.png",
+          "left": 7,
+          "top": 2,
+          "bounds": [
+            1098,
+            33,
+            385,
+            446
+          ]
+        }
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "current frame alpha"
+      },
+      "poseKind": "hold",
+      "viewAngleDegrees": 340,
+      "production": {
+        "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-runara-meditate-seated-5dd8b547f329.png",
+        "referenceSha256": "5dd8b547f329028e46974ae68bcfb55b71f67defd0c4718b30f99760cc06aa5d",
+        "original": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/originals/runara.png",
+        "originalSha256": "c716705a44a281a159b3a899baa833ef2336f7bef56de2fcdc8af0fdb93d1307",
+        "method": "ImageGen reference, native crop without resampling",
+        "promptRegister": "campaigns/stormwreck-isle/public/art/characters/runara-meditacion-dorsal/provenance.json"
+      },
+      "prompt": "Exact human Runara, elderly woman with silver braid, tan skin and ivory robe and sash, sitting cross-legged in calm meditation on the ground, hands in lap. Focus on the back of her robe and braid. In EACH row, first column rear three-quarter looking diagonally up-left (NW), second column exactly straight REAR (N), last column rear three-quarter looking diagonally up-right (NE). The same held pose in all six, with the second row subtly varying drapery as alternate selection. No fronts, no side profiles, no wings. First image for seated shape, second for back and braid. 1536 by 1024, six separate sprites in exactly three equal columns and two equal rows, generous transparent margins in each square. No labels, grid, props, panels, ground shadow, white sticker rims or colored backdrop. Preserve painterly game style and genuine transparency. Match the references."
+    }
+  ]
+}

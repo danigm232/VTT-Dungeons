@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-varnoth-retreat-stonework-braced-n",
+  "character": "sw-varnoth",
+  "anatomy": "humanoid-tall",
+  "campaign": "stormwreck-isle",
+  "action": "retreat_stonework",
+  "direction": "n",
+  "fps": 6,
+  "loop": true,
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-stonework-braced-n/120d530c1d03/01.webp",
+      "pivot": [
+        0.4673913043478261,
+        0.9846938775510204
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-stonework-braced-n/120d530c1d03/02.webp",
+      "pivot": [
+        0.4387755102040816,
+        0.9846547314578005
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-stonework-braced-n/120d530c1d03/03.webp",
+      "pivot": [
+        0.43,
+        0.9846547314578005
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-stonework-braced-n/120d530c1d03/04.webp",
+      "pivot": [
+        0.43,
+        0.9846547314578005
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-stonework-braced-n/120d530c1d03/05.webp",
+      "pivot": [
+        0.441025641025641,
+        0.9844961240310077
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-stonework-braced-n/120d530c1d03/06.webp",
+      "pivot": [
+        0.4594594594594595,
+        0.9844961240310077
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-stonework-braced-n/120d530c1d03/07.webp",
+      "pivot": [
+        0.46994535519125685,
+        0.9844961240310077
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-stonework-braced-n/120d530c1d03/08.webp",
+      "pivot": [
+        0.4673913043478261,
+        0.9844961240310077
+      ]
+    }
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "propsSeparate": true
+  },
+  "production": {
+    "method": "Built-in ImageGen using the original resident and direction, registered native WebP extraction",
+    "columns": 4,
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-varnoth-retreat-stonework-n-59b92f402514.png",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-varnoth-retreat-stonework-n-59b92f402514.png",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-varnoth-retreat-walk-ne/2ee318537f3b/01.webp"
+    ],
+    "prompt": "This is an alpha transparent game-production sheet. Paint EXACTLY the historical miniature Varnoth in the first reference, seen from directly behind, with the original right lower-leg prosthesis still on the same anatomical RIGHT leg. He bends his back forward a little to reach knee height for stonework. Left hand remains steadily braced beside and in front of his left knee, owning an invisible chisel; the whole wrist and knuckles clearly visible from behind. RIGHT hand starts low around the hip, rises next to the head, then lowers like a short hammer swing and rests. Exactly 8 full body sprites on a clean transparent 4 x 2 grid. Feet stay planted. Faces away zero degrees side turn. Painted forms follow the identity, color, and natural DARK edges of the original. No objects in scene or hands. Transparent alpha-zero gutters and corners. No canvas tone, bright edge, white outline, halo, glow, grey haze, cutout trim, chalk line, solid backing, shadow, label or gridlines. Use narrower figures to give perfect pictorial separation.",
+    "minimumVisibleStandingPixels": 210,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-varnoth-retreat-stonework-braced-n-120d530c1d03.png",
+    "originalSha256": "120d530c1d03ac5a2cd0b8adc5baa7655319d80d9f7ff55b19f3642e334a7547",
+    "importReport": "output/stormwreck-motion-detail/sw-varnoth-retreat-stonework-braced-n-120d530c1d03.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native resolution, distinct lossless frames, source alpha and registration validated",
+    "visual": "Contact sheet and camera angle reviewed",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 440,
+  "pivot": [
+    0.5,
+    0.9451754385964912
+  ],
+  "workGrips": [
+    [
+      [
+        0.866,
+        0.547
+      ],
+      [
+        0.119,
+        0.576
+      ]
+    ],
+    [
+      [
+        0.867,
+        0.435
+      ],
+      [
+        0.115,
+        0.581
+      ]
+    ],
+    [
+      [
+        0.923,
+        0.328
+      ],
+      [
+        0.109,
+        0.577
+      ]
+    ],
+    [
+      [
+        0.795,
+        0.071
+      ],
+      [
+        0.101,
+        0.566
+      ]
+    ],
+    [
+      [
+        0.845,
+        0.164
+      ],
+      [
+        0.107,
+        0.583
+      ]
+    ],
+    [
+      [
+        0.874,
+        0.393
+      ],
+      [
+        0.112,
+        0.582
+      ]
+    ],
+    [
+      [
+        0.901,
+        0.47
+      ],
+      [
+        0.111,
+        0.579
+      ]
+    ],
+    [
+      [
+        0.875,
+        0.525
+      ],
+      [
+        0.111,
+        0.577
+      ]
+    ]
+  ]
+}

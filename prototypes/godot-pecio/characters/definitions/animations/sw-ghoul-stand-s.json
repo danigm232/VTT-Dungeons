@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-ghoul-stand-s",
+  "character": "sw-ghoul",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "stand",
+  "direction": "s",
+  "fps": 9,
+  "loop": false,
+  "referenceHeight": 450,
+  "pivot": [
+    0.5,
+    0.9891304347826086
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-ghoul"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-s/01.png",
+      "pivot": [
+        0.5,
+        0.9891304347826086
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-s/02.png",
+      "pivot": [
+        0.5,
+        0.9891304347826086
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-s/03.png",
+      "pivot": [
+        0.5,
+        0.9891304347826086
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-s/04.png",
+      "pivot": [
+        0.5,
+        0.9891304347826086
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-s/05.png",
+      "pivot": [
+        0.5,
+        0.9891304347826086
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/frames/sw-ghoul-stand-s/06.png",
+      "pivot": [
+        0.5,
+        0.9891304347826086
+      ]
+    }
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "current frame alpha"
+  },
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-ghoul-fall-s-5931757fe397.png",
+    "referenceSha256": "5931757fe397e0f902b819a5a488febac2ccdc8a602b4974b884afa216e5bfe1",
+    "original": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/originals/ghoul-stand-s.png",
+    "originalSha256": "998f05aa189857d8f9bfea3a2b938d0758023cc2e5081f67f8a396a5310d9ef7",
+    "method": "ImageGen reference, native crop without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/provenance.json"
+  }
+}

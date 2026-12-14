@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-minn-idle-ne",
+  "name": "Minn · reposo NE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-minn",
+  "anatomy": "reptilian-winged-small",
+  "action": "idle",
+  "direction": "ne",
+  "fps": 2.5,
+  "loop": true,
+  "referenceHeight": 541,
+  "pivot": [
+    0.6087,
+    0.99452
+  ],
+  "minimumDistinctFrames": 1,
+  "dependencies": [
+    "sw-minn"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/minn-views/04.png",
+      "pivot": [
+        0.6087,
+        0.99452
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/minn-views.png",
+    "originalSha256": "bb2c5868820993ceb2943d80a92087e08edad357519c6e67a40df5584271dd3b",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+    "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/provenance.json"
+  }
+}

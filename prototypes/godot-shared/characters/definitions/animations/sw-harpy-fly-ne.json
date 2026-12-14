@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-harpy-fly-ne",
+  "character": "harpy",
+  "campaign": "stormwreck-isle",
+  "anatomy": "winged",
+  "action": "fly",
+  "direction": "ne",
+  "fps": 12,
+  "loop": true,
+  "compatibility": {
+    "preservesAppearance": true,
+    "overlay": "current frame alpha; review anatomical anchors before enabling physical bindings"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-ne/5ddff0fe76e2/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-ne/5ddff0fe76e2/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-ne/5ddff0fe76e2/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-ne/5ddff0fe76e2/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-ne/5ddff0fe76e2/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-ne/5ddff0fe76e2/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-ne/5ddff0fe76e2/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-harpy-fly-ne/5ddff0fe76e2/08.webp"
+  ],
+  "production": {
+    "method": "Built-in ImageGen using the original character and directional sources, native extraction",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/harpy/harpia_base.png",
+    "prompt": "Use exactly the two sprites of this existing game character. Draw a new 4 by 2 sheet with eight separate whole-body NE flight poses. Use the first image as the precise back-right camera, same plumage and blue tunic, anatomical left hand has only one bone club. Need a periodic flap, wings high then low, same distance and heading, heels tucked, keep legs airborne, no spin. Smaller figures with large clear borders, no pixels neighboring other cells. There is NO backing surface, no white edge, no outline, no halo, no translucent shade, no sticker, no line outside original feathers, no gradient, no vignette. Background must be blank alpha zero, same painterly feathers as ref. Slightly elevated orthographic game camera. No shadows or text.",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-flight-turn-ne-d0d009fecdc9.png",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-fly-detail-n-f0f3c72d326b.png"
+    ],
+    "minimumVisibleStandingPixels": 210,
+    "silhouetteAlpha": 90,
+    "tightCanvas": false,
+    "groundSoleLine": false,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-harpy-fly-ne-5ddff0fe76e2.png",
+    "originalSha256": "5ddff0fe76e2be46d97ad7e69193a92821c0b1a7112858496e779f74b60324e8",
+    "importReport": "output/stormwreck-motion-detail/sw-harpy-fly-ne-5ddff0fe76e2.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Eight distinct frames, margins and transparent alpha validated",
+    "visual": "Directional contact sheet reviewed",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 350,
+  "pivot": [
+    0.5,
+    0.8333333333333334
+  ]
+}

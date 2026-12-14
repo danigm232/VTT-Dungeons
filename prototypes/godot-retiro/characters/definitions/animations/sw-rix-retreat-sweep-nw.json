@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-rix-retreat-sweep-nw",
+  "character": "sw-rix",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "retreat_sweep",
+  "direction": "nw",
+  "fps": 4,
+  "loop": true,
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-sweep-nw/dde4b4dbb3e1/01.webp",
+      "pivot": [
+        0.4884488448844885,
+        0.9895397489539749
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-sweep-nw/dde4b4dbb3e1/02.webp",
+      "pivot": [
+        0.46283783783783783,
+        0.9874739039665971
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-sweep-nw/dde4b4dbb3e1/03.webp",
+      "pivot": [
+        0.4456140350877193,
+        0.9874739039665971
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-sweep-nw/dde4b4dbb3e1/04.webp",
+      "pivot": [
+        0.43661971830985913,
+        0.9874213836477987
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-sweep-nw/dde4b4dbb3e1/05.webp",
+      "pivot": [
+        0.46308724832214765,
+        0.9874213836477987
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-sweep-nw/dde4b4dbb3e1/06.webp",
+      "pivot": [
+        0.4837662337662338,
+        0.9874476987447699
+      ]
+    }
+  ],
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "propsSeparate": true,
+    "preservesAppearance": true
+  },
+  "production": {
+    "method": "Built-in ImageGen using the original resident and direction, registered native WebP extraction",
+    "columns": 3,
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-walk-nw/6e4c73491914/01.webp",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-rix-retreat-walk-nw/6e4c73491914/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-rix-retreat-sweep-n-4b6598f88a21.png"
+    ],
+    "prompt": "Draw the exact existing character shown in image 1 for an animated hand contact in a game. Image 1 locks the angle (back-left three quarter, looking away toward screen left) and all painted features: unique horns/scales, wraps, clothes, tail and face. All cells must use that exact angle and head direction; do not mirror. Image 2 demonstrates the action rhythm. In six phases, sway both closed hands along a plausible diagonal broom handle from one side through the center to the other, silent planted toes. Raise the forward elbow slightly, lower, return. The imaginary broom is hidden entirely; the two hands can be given their real equipment in engine. Three equal columns by two equal rows. Exactly six full figures. Sequence starts top left. Same body scale and floor marks in every box, keep all toes, hands, head and tail within each cell. 18+ transparent pixels surrounding each cell's figure. The art should have natural dark detailed contours. Fully transparent RGBA in every gutter. No pale halo, no outline, no sticker, no backdrop, no scene, no shadows, no letters, no objects, no effects. Slightly elevated orthographic game camera.",
+    "minimumVisibleStandingPixels": 235,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-rix-retreat-sweep-nw-dde4b4dbb3e1.png",
+    "originalSha256": "dde4b4dbb3e19b799482bacd40932589b0c62171d1c7d5daf8d31d857430bbdc",
+    "importReport": "output/stormwreck-motion-detail/sw-rix-retreat-sweep-nw-dde4b4dbb3e1.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native resolution, distinct lossless frames, source alpha and registration validated",
+    "visual": "Contact sheet and camera angle reviewed",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 466,
+  "pivot": [
+    0.5,
+    0.9261363636363636
+  ],
+  "workGrips": [
+    [
+      [
+        0.069,
+        0.222
+      ],
+      [
+        0.075,
+        0.414
+      ]
+    ],
+    [
+      [
+        0.09,
+        0.315
+      ],
+      [
+        0.12,
+        0.481
+      ]
+    ],
+    [
+      [
+        0.085,
+        0.402
+      ],
+      [
+        0.09,
+        0.528
+      ]
+    ],
+    [
+      [
+        0.095,
+        0.405
+      ],
+      [
+        0.105,
+        0.513
+      ]
+    ],
+    [
+      [
+        0.08,
+        0.315
+      ],
+      [
+        0.09,
+        0.47
+      ]
+    ],
+    [
+      [
+        0.068,
+        0.217
+      ],
+      [
+        0.078,
+        0.411
+      ]
+    ]
+  ]
+}

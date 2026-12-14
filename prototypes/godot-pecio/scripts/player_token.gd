@@ -647,12 +647,33 @@ func _physics_process(delta: float) -> void:
 func _process_pose_visuals(delta: float, input_dir: Vector2, desired_state: String) -> void:
 	if char_key == "sw-ghoul":
 		desired_state = _ghoul_pose_for_motion(desired_state)
+	elif char_key == "harpy":
+		desired_state = _harpy_pose_for_motion(desired_state)
 	if desired_state != current_anim or _needs_direction_refresh(desired_state):
 		_resolve_and_apply_clip(desired_state, facing_dir, desired_state != current_anim)
 
 	process_frame_animation(delta)
 	_apply_procedural_motion(delta, input_dir, desired_state)
 	_update_carried_torch_flicker(delta)
+
+func _harpy_pose_for_motion(desired_state: String) -> String:
+	if action_lock_timer > 0.0:
+		return desired_state
+	var departing: Dictionary = char_profile.get("dir_states", {}).get("takeoff", {})
+	if departing.is_empty():
+		return desired_state
+	var transitioning := anim_frame_idx < active_clip_frames.size() - 1
+	const GROUNDED := ["idle", "combat_idle", "walk"]
+	if current_anim == "takeoff" and transitioning and (desired_state == "run" or desired_state in GROUNDED):
+		return "takeoff"
+	if desired_state == "run":
+		if current_anim in GROUNDED:
+			return "takeoff"
+		return "fly"
+	if desired_state in GROUNDED:
+		if current_anim in ["takeoff", "fly", "run"] or (current_anim == "land" and transitioning):
+			return "land"
+	return desired_state
 
 func _ghoul_pose_for_motion(desired_state: String) -> String:
 	var heading_changed := not _ghoul_visual_heading.is_empty() and _ghoul_visual_heading != facing_dir
@@ -709,6 +730,8 @@ func _resolve_desired_state(input_dir: Vector2) -> String:
 			return "torch_run" if is_sprinting else "torch_walk"
 		return "run" if is_sprinting else "walk"
 	if is_npc:
+		if char_key == "harpy" and current_anim in ["fly", "takeoff", "land"]:
+			return "idle"
 		return "idle" if char_profile.has("npc_species") else current_anim
 	if is_torch_lit and not char_profile.get("dir_torch_idle", {}).is_empty():
 		return "torch_idle"
@@ -931,11 +954,13 @@ func _update_sprite_scale_from_tex(tex: Texture2D, h_scale: float) -> void:
 		sprite.pixel_size = (target_height * h_scale) / th
 
 func harpy_arrival_lift(state: String) -> float:
-	if state == "flight_turn":
+	if state in ["flight_turn", "fly", "run"]:
 		return HARPY_ARRIVAL_LIFT
-	if state != "land" or active_clip_frames.size() < 2:
+	if state not in ["land", "takeoff"] or active_clip_frames.size() < 2:
 		return 0.0
 	var phase := (float(anim_frame_idx) + anim_timer * active_clip_fps) / float(active_clip_frames.size() - 1)
+	if state == "takeoff":
+		return HARPY_ARRIVAL_LIFT * smoothstep(1.0 - HARPY_LANDING_CONTACT, 1.0, phase)
 	return HARPY_ARRIVAL_LIFT * (1.0 - smoothstep(0.0, HARPY_LANDING_CONTACT, phase))
 
 func queue_harpy_perch_contact(nest: Node) -> void:

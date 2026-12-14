@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-frub-retreat-lift-nw",
+  "character": "sw-frub",
+  "campaign": "stormwreck-isle",
+  "anatomy": "reptilian-small",
+  "action": "retreat_carry_lift",
+  "direction": "nw",
+  "fps": 6,
+  "loop": false,
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-lift-nw/6060d801a223/01.webp",
+      "pivot": [
+        0.5623268698060941,
+        0.9834437086092715
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-lift-nw/6060d801a223/02.webp",
+      "pivot": [
+        0.5281899109792285,
+        0.9841772151898734
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-lift-nw/6060d801a223/03.webp",
+      "pivot": [
+        0.4837662337662338,
+        0.985207100591716
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-lift-nw/6060d801a223/04.webp",
+      "pivot": [
+        0.46206896551724136,
+        0.9856733524355301
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-lift-nw/6060d801a223/05.webp",
+      "pivot": [
+        0.44285714285714284,
+        0.983957219251337
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-lift-nw/6060d801a223/06.webp",
+      "pivot": [
+        0.4343065693430657,
+        0.9846938775510204
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-lift-nw/6060d801a223/07.webp",
+      "pivot": [
+        0.4375,
+        0.9851485148514851
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-lift-nw/6060d801a223/08.webp",
+      "pivot": [
+        0.4274193548387097,
+        0.9856801909307876
+      ]
+    }
+  ],
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "propsSeparate": true,
+    "preservesAppearance": true
+  },
+  "production": {
+    "method": "Built-in ImageGen using the original resident and direction, registered native WebP extraction",
+    "columns": 4,
+    "reference": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-walk-nw/4dc36a67057c/01.webp",
+    "inputs": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-frub-retreat-walk-nw/4dc36a67057c/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-frub-retreat-lift-w-8cb458cf2bf0.png"
+    ],
+    "prompt": "A production 2D game sprite of the same Frub depicted in the reference, back-left three quarter, facing away diagonally left. Preserve his cream sleeves, brown leather apron, curved bone horns, dark russet scales, long tail, fingers and height. He lifts an INVISIBLE load. Eight drawings ordered strictly from deep squat to raised carrying hold: both hands forward and low at the start, crouch in frame 1, close both palms by frame 3, steadily stand through frame 8, both feet planted. No visible object. At frame 1 both hands are below the knee. At frame 8 both hands are waist high. Same perspective throughout. Insist on clean dark drawn edges directly on blank true transparent RGBA canvas. Draw no white outline, no paper, no pale fringe, no sticker, no gradient, no background. 4x2 equally spaced grid. Feet, tail and hands fit wholly inside each cell with very generous empty margins, entire clean alpha-zero gutters. Follow the first reference's exact camera and painting finish; the second supplies only the lift timing.",
+    "minimumVisibleStandingPixels": 160,
+    "silhouetteAlpha": 90,
+    "tightCanvas": true,
+    "groundSoleLine": true,
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/sw-frub-retreat-lift-nw-6060d801a223.png",
+    "originalSha256": "6060d801a22323c494fc40796502d4d8a36bbe5ec51ff8307c93f95b4eb863f0",
+    "importReport": "output/stormwreck-motion-detail/sw-frub-retreat-lift-nw-6060d801a223.json",
+    "minimumAlpha": 3,
+    "encoding": "WebP lossless, verified RGBA including fully transparent pixels"
+  },
+  "review": {
+    "technical": "Native detail, cell clearance and distinct WEBP phases verified",
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "referenceHeight": 350,
+  "pivot": [
+    0.5,
+    0.9
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-mek-fly-se",
+  "name": "Mek · vuelo SE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-mek",
+  "anatomy": "reptilian-winged-small",
+  "action": "fly",
+  "direction": "se",
+  "fps": 9,
+  "loop": true,
+  "referenceHeight": 414,
+  "pivot": [
+    0.53333,
+    0.63636
+  ],
+  "minimumDistinctFrames": 8,
+  "dependencies": [
+    "sw-mek"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-fly/01.png",
+      "pivot": [
+        0.53333,
+        0.63636
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-fly/02.png",
+      "pivot": [
+        0.50725,
+        0.63802
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-fly/03.png",
+      "pivot": [
+        0.50465,
+        0.63802
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-fly/04.png",
+      "pivot": [
+        0.5,
+        0.63802
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-fly/05.png",
+      "pivot": [
+        0.50592,
+        0.64042
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-fly/06.png",
+      "pivot": [
+        0.51932,
+        0.64042
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-fly/07.png",
+      "pivot": [
+        0.50711,
+        0.64042
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/mek-fly/08.png",
+      "pivot": [
+        0.49507,
+        0.64211
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/mek-fly.png",
+    "originalSha256": "c53593df13b6c7e50c8251f5796aeef7390f05ebe4ef6099a36fa16e682c8125",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/mek.png",
+    "referenceSha256": "cad9d57247610fca16405d01ed776fdb532924db0ffc1eeed3c1819d1896b09e",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/provenance.json"
+  }
+}

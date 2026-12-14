@@ -1,5 +1,19 @@
 # Rutinas características del Retiro del Dragón
 
+## Cierre de las rutinas direccionales del Retiro — 07/12/2026
+
+El Retiro verifica los doce habitantes y sus 24 rutinas en el mapa. Los 19 ciclos nuevos cubren los giros de cantería de Varnoth, el engranaje y el alambique de Myla, el banco de Laylee, el barrido de Rix, la limpieza de Zark, el levantamiento de la caja de Frub y el saco de Zark, la daga de Blepp, la moneda de Mumpo, la infusión de Kilnip y el riego de Tarak. Los gestos restantes reutilizan los ciclos y los puestos existentes.
+
+Los anclajes se miden por dibujo y viajan con el catálogo. Varnoth conserva la prótesis derecha y apoya la mano izquierda en el cincel, con el extremo anclado al sillar. Myla conserva la lateralidad de las alas y el golpe. La caja, el saco, la escoba, el paño y los recipientes siguen siendo objetos 3D del escenario. Las variantes se eligieron con los cinco giros y cinco inclinaciones del mapa. La marcha, los puestos, la pesca y las decisiones del DM mantienen sus contratos.
+
+Godot 4.7.2 pasó 1041 comprobaciones de escena, con 600 muestras de cámara y 24 contactos registrados. El taller pasó 165 y Forward+ pasó 922 comprobaciones. La mesa unificada pasó 950, la suite de marcha 588 y el pipeline 27. Hay 18 pares de antes y después con cámara y fase coincidentes. Dos tomas usan un recorte de cámara para examinar poses que tapa la roca. Quedan la aceptación artística y la prueba en la mesa física.
+
+Los 146 fotogramas WebP conservan los píxeles de los recortes. Ocupan 12,77 MiB frente a 19,23 MiB en PNG equivalente. La reducción medida es del 33,6 %. Los originales conservados ocupan 28,93 MiB. El levantamiento y depósito comparten texturas.
+
+La producción adaptó los originales aprobados del proyecto mediante ImageGen integrado. En cada definición se guardan la referencia local, la lámina original, su huella y el prompt. Los soportes y herramientas proceden de los recursos ya instalados.
+
+[Comparativas](../../output/retiro-pnj-rutinas-20261206/index.html) · [Registro de originales](../../output/retiro-pnj-rutinas-20261206/registro.json) · [Prueba nativa](../../output/retiro-pnj-rutinas-20261206/validacion-nativa.json).
+
 ## Auditoría previa
 
 La base actual ofrece 72 tareas, pausas nocturnas, rutas que consultan suelo y colisiones, contactos por gesto, conversaciones, reloj y clima Godot. Se conserva esa agenda. La tarea de descanso convencional de Runara se retira de la rotación automática para respetar el encargo nuevo. La pose del petate se conserva como recurso.

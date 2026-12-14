@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-winged-kobold-idle-s",
+  "name": "Kobold alado · reposo S",
+  "campaign": "stormwreck-isle",
+  "character": "sw-winged-kobold",
+  "anatomy": "reptilian-winged-small",
+  "action": "idle",
+  "direction": "s",
+  "fps": 2.5,
+  "loop": true,
+  "referenceHeight": 560,
+  "pivot": [
+    0.54762,
+    0.9947
+  ],
+  "minimumDistinctFrames": 1,
+  "dependencies": [
+    "sw-winged-kobold"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/frames/winged-kobold-views/01.png",
+      "pivot": [
+        0.54762,
+        0.9947
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/originals/winged-kobold-views.png",
+    "originalSha256": "572fa70954da5d0f32c5594c42d93685c0c84a602523bfaa34e6dcceb60b3d40",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/winged-kobold.png",
+    "referenceSha256": "e6fa82040149f20eaae0a8fd6f245c7196923d5dd6df27c482414d6e84490939",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/winged-kobolds-v1/provenance.json"
+  }
+}

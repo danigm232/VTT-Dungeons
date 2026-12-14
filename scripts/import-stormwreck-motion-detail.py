@@ -142,6 +142,7 @@ if not errors:
     target.mkdir(parents=True, exist_ok=True)
     ground = definition['action'] in ('walk', 'crawl', 'fall') or stationary or carrying
     ground = ground or (definition['action'] == 'land' and definition['production'].get('directionalArrival', False))
+    ground = ground or bool(definition['production'].get('groundSoleLine', False))
     common_base = round(median(b[3] for b in bounds))
     calibration = bounds[:4] if is_pose_grid else bounds
     reference = args.reference_height or (max(pair_hero_heights) if pair_hero_heights else round(median(b[3] - b[1] for b in calibration)))

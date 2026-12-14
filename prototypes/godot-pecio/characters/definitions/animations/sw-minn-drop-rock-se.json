@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-minn-drop-rock-se",
+  "name": "Minn · soltar roca SE",
+  "campaign": "stormwreck-isle",
+  "character": "sw-minn",
+  "anatomy": "reptilian-winged-small",
+  "action": "drop_rock",
+  "direction": "se",
+  "fps": 9,
+  "loop": false,
+  "referenceHeight": 472,
+  "pivot": [
+    0.5,
+    0.5685786
+  ],
+  "minimumDistinctFrames": 6,
+  "dependencies": [
+    "sw-minn"
+  ],
+  "frames": [
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-drop_rock/01.png",
+      "pivot": [
+        0.5,
+        0.5685786
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-drop_rock/02.png",
+      "pivot": [
+        0.5,
+        0.5685786
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-drop_rock/03.png",
+      "pivot": [
+        0.5,
+        0.5685786
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-drop_rock/04.png",
+      "pivot": [
+        0.5,
+        0.5685786
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-drop_rock/05.png",
+      "pivot": [
+        0.5,
+        0.5685786
+      ]
+    },
+    {
+      "file": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/frames/minn-drop_rock/06.png",
+      "pivot": [
+        0.5,
+        0.5685786
+      ]
+    }
+  ],
+  "compatibility": {
+    "equipment": false,
+    "overlay": "silhouette"
+  },
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/originals/minn-drop_rock.png",
+    "originalSha256": "bf1f8b30c3f757bc71084b54b72f6c8bb0992e7abd1b7f2f023b762a19fe8a85",
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/minn.png",
+    "referenceSha256": "811f6c242add2b3fb8d7d908f21cd91f0d25e0f4000673cd5e5dfa3535ddbd8e",
+    "method": "ImageGen reference and native crop registered without resampling",
+    "promptRegister": "campaigns/stormwreck-isle/public/art/characters/kobold-actions-v2/provenance.json"
+  }
+}
