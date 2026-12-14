@@ -74,6 +74,14 @@ var char_profile: Dictionary = {}
 # Estado de animación y locomoción
 var facing_dir: String = "s"
 var current_anim: String = "idle"
+# Shoulder line above the authored foot pivot, measured at 90 px per stature.
+# One value per view preserves the vertical movement within each stroke.
+const SWIM_WATERLINE := {
+	"sw-maria": {"n": 65, "ne": 69, "e": 16, "se": 35, "s": 17, "sw": 36, "w": 16, "nw": 70},
+	"sw-mike": {"n": 64, "ne": 64, "e": 30, "se": 22, "s": 18, "sw": 27, "w": 19, "nw": 67},
+	"sw-mia": {"n": 57, "ne": 33, "e": 18, "se": 28, "s": 16, "sw": 28, "w": 18, "nw": 33},
+}
+var _swim_line := 0.0
 var active_clip_frames: Array = []
 var active_clip_fps: float = 4.0
 var active_clip_loop: bool = true
@@ -862,7 +870,17 @@ func _resolve_and_apply_clip(state: String, dir: String, reset_idx: bool) -> voi
 	var locomotion := ["walk", "run", "torch_walk", "torch_run"]
 	var preserve_stride := current_anim in locomotion and state in locomotion and not active_clip_frames.is_empty()
 	var view_dir: String = preload("res://sprites/sprite_facing.gd").view_direction(self,dir)
-	var clip := _pick_clip_from_profile(state, view_dir)
+	# Keep Mía's outfit consistent through the two unarmoured views.
+	var source_dir := view_dir
+	if state == "swim" and view_dir in ["w", "sw"]:
+		var opposite := "e" if view_dir == "w" else "se"
+		var views: Dictionary = char_profile.get("dir_states", {}).get(state, {})
+		if views.get(view_dir, {}).get("modular_definition", "") == "sw-mia-swim-" + view_dir and views.has(opposite):
+			source_dir = opposite
+	var clip := _pick_clip_from_profile(state, source_dir)
+	if source_dir != view_dir and clip.get("modular_definition", "") != "sw-mia-swim-" + source_dir:
+		source_dir = view_dir
+		clip = _pick_clip_from_profile(state, view_dir)
 	var preserve_registered_idle: bool = state != current_anim and current_anim in ["idle", "combat_idle", "ready"] and state in ["idle", "combat_idle", "ready"] and str(clip.get("modular_definition", "")).begins_with("sw-") and not active_clip_frames.is_empty() and not clip.get("frames", []).is_empty() and active_clip_frames[0].get("tex") == clip.frames[0].get("tex")
 	current_anim = state
 	if clip.is_empty():
@@ -870,7 +888,11 @@ func _resolve_and_apply_clip(state: String, dir: String, reset_idx: bool) -> voi
 	active_clip_frames = clip.get("frames", [])
 	active_clip_fps = float(clip.get("fps", 4.0))
 	active_clip_loop = bool(clip.get("loop", true))
-	active_clip_flip_h = bool(clip.get("flip_h", false))
+	active_clip_flip_h = bool(clip.get("flip_h", false)) != (source_dir != view_dir)
+	_swim_line = 0.0
+	if state == "swim":
+		var swimmer := str(clip.get("modular_definition", "")).trim_suffix("-swim-" + source_dir)
+		_swim_line = float(SWIM_WATERLINE.get(swimmer, {}).get(source_dir, 0)) / 90.0
 	active_clip_drawn_motion = bool(clip.get("drawn_motion", false)) or (state in ["walk", "run"] and active_clip_frames.size() >= 8)
 
 	# Algunas acciones de proyectil hacia el oeste invierten la orientación
@@ -1132,6 +1154,10 @@ func _apply_procedural_motion(delta: float, input_dir: Vector2, state: String) -
 			_harpy_landing_nest = null
 			if state == "land" and is_instance_valid(nest) and is_visible_in_tree():
 				nest.play_harpy_landing()
+
+	if state == "swim" and _swim_line > 0.0 and in_water:
+		# Align the torso with the water surface without moving the collision body.
+		base_y = target_height * (current_height_scale * (0.5 + current_floor_offset) - _swim_line) + AquaticState.SURFACE_FOOT_OFFSET
 
 	if in_water and state not in ["swim", "dive"]:
 		mod = mod * Color(0.84, 0.95, 1.0)
@@ -1450,7 +1476,7 @@ func _update_floor_shadow(delta: float) -> void:
 		return
 	_shadow_probe_delay = 0.075
 	var hit := FloorSupport.support(self, global_position, 0.32, 3.8)
-	contact_shadow.visible = not hit.is_empty() and not in_boat and sprite.modulate.a > 0.5
+	contact_shadow.visible = current_anim not in ["swim", "dive"] and not hit.is_empty() and not in_boat and sprite.modulate.a > 0.5
 	if not contact_shadow.visible:
 		return
 	var normal: Vector3 = hit.normal

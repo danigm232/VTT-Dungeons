@@ -68,6 +68,14 @@ var facing_dir: String = "s":
 		facing_dir = value
 		_pose_world_heading = Vector3.ZERO
 var current_anim: String = "idle"
+# Shoulder line above the authored foot pivot, measured at 90 px per stature.
+# One value per view preserves the vertical movement within each stroke.
+const SWIM_WATERLINE := {
+	"sw-maria": {"n": 65, "ne": 69, "e": 16, "se": 35, "s": 17, "sw": 36, "w": 16, "nw": 70},
+	"sw-mike": {"n": 64, "ne": 64, "e": 30, "se": 22, "s": 18, "sw": 27, "w": 19, "nw": 67},
+	"sw-mia": {"n": 57, "ne": 33, "e": 18, "se": 28, "s": 16, "sw": 28, "w": 18, "nw": 33},
+}
+var _swim_line := 0.0
 var active_clip_frames: Array = []
 var active_clip_definition := ""
 var active_clip_fps: float = 4.0
@@ -937,7 +945,17 @@ func _resolve_and_apply_clip(state: String, dir: String, reset_idx: bool) -> voi
 	var locomotion := ["walk", "run", "torch_walk", "torch_run"]
 	var preserve_stride := current_anim in locomotion and state in locomotion and not active_clip_frames.is_empty()
 	var view_dir: String = preload("res://sprites/sprite_facing.gd").view_direction(self,dir)
-	var clip := _pick_clip_from_profile(state, view_dir)
+	# Keep Mía's outfit consistent through the two unarmoured views.
+	var source_dir := view_dir
+	if state == "swim" and view_dir in ["w", "sw"]:
+		var opposite := "e" if view_dir == "w" else "se"
+		var views: Dictionary = char_profile.get("dir_states", {}).get(state, {})
+		if views.get(view_dir, {}).get("modular_definition", "") == "sw-mia-swim-" + view_dir and views.has(opposite):
+			source_dir = opposite
+	var clip := _pick_clip_from_profile(state, source_dir)
+	if source_dir != view_dir and clip.get("modular_definition", "") != "sw-mia-swim-" + source_dir:
+		source_dir = view_dir
+		clip = _pick_clip_from_profile(state, view_dir)
 	var preserve_registered_idle: bool = state != current_anim and current_anim in ["idle", "combat_idle", "ready"] and state in ["idle", "combat_idle", "ready"] and str(clip.get("modular_definition", "")).begins_with("sw-") and not active_clip_frames.is_empty() and not clip.get("frames", []).is_empty() and active_clip_frames[0].get("tex") == clip.frames[0].get("tex")
 	current_anim = state
 	if clip.is_empty():
@@ -946,7 +964,11 @@ func _resolve_and_apply_clip(state: String, dir: String, reset_idx: bool) -> voi
 	active_clip_definition = str(clip.get("modular_definition", ""))
 	active_clip_fps = float(clip.get("fps", 4.0))
 	active_clip_loop = bool(clip.get("loop", true))
-	active_clip_flip_h = bool(clip.get("flip_h", false))
+	active_clip_flip_h = bool(clip.get("flip_h", false)) != (source_dir != view_dir)
+	_swim_line = 0.0
+	if state == "swim":
+		var swimmer := str(clip.get("modular_definition", "")).trim_suffix("-swim-" + source_dir)
+		_swim_line = float(SWIM_WATERLINE.get(swimmer, {}).get(source_dir, 0)) / 90.0
 	active_clip_drawn_motion = bool(clip.get("drawn_motion", false)) or (state in ["walk", "run"] and active_clip_frames.size() >= 8)
 	active_clip_grounded_pose = bool(clip.get("grounded_pose", false))
 
@@ -1314,10 +1336,12 @@ func _apply_procedural_motion(delta: float, input_dir: Vector2, state: String) -
 		bob_y = 0.0
 		base_y = target_height * current_height_scale * (0.5 + current_floor_offset) + (0.0 if state in ["sit_on_prop", "rest_on_prop"] else 0.018)
 
+	if state == "swim" and _swim_line > 0.0 and in_deep_water:
+		# Align the torso with the water surface without moving the collision body.
+		base_y = target_height * (current_height_scale * (0.5 + current_floor_offset) - _swim_line) + AquaticState.SURFACE_FOOT_OFFSET
+
 	if in_water and state not in ["swim", "dive"]:
 		mod = mod * Color(0.84, 0.95, 1.0)
-	if contact_shadow:
-		contact_shadow.visible = not (in_deep_water and aquatic.submerged)
 
 	sprite.position = Vector3(0.0, base_y + jump_y + bob_y + (0.018 if not active_clip_drawn_motion else 0.0), 0.0)
 	if absf(rot_z) > 0.25:
@@ -1341,7 +1365,7 @@ func _apply_procedural_motion(delta: float, input_dir: Vector2, state: String) -
 	_sync_occlusion_silhouette(rot_z)
 
 	if contact_shadow:
-		contact_shadow.visible = state not in ["sit_on_prop", "rest_on_prop"]
+		contact_shadow.visible = state not in ["sit_on_prop", "rest_on_prop", "swim", "dive"] and not (in_deep_water and aquatic.submerged)
 		var alt_factor := clampf(1.0 - (jump_y / (jump_peak_height * 1.45)), 0.35, 1.0)
 		var state_shadow := 0.85 if state == "sit" else (1.25 if state in ["prone", "crawl", "defeated"] else 1.0)
 		# La huella se adapta a la estatura canónica del actor (kobolds < Trinity < Mia < Mike < Runara)

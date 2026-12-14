@@ -444,7 +444,7 @@ static func _extract_maria_walk_images(d: String, src: Image) -> Dictionary:
 	return {"imgs": imgs, "height_scale": float(max_h) / float(ref_h)}
 
 static func _build_maria_clips(profile: Dictionary) -> void:
-	# 1. Caminar 8-direccional (trinity-*-walk-v2, 8 fotogramas a 16 fps, espejando W -> E)
+	# 1. Caminar 8-direccional (trinity-*-walk-v2, 8 fotogramas a 12 fps, espejando W -> E)
 	for d in ["n", "ne", "nw", "s", "se", "sw", "w"]:
 		var walk_data: Dictionary = {}
 		if _prewarmed_maria_walks.has(d):
@@ -460,9 +460,13 @@ static func _build_maria_clips(profile: Dictionary) -> void:
 			var built_frames: Array[Dictionary] = []
 			for pad in walk_data["imgs"]:
 				built_frames.append({"tex": _make_tex(pad), "height_scale": hscale, "flip_h": false})
-			profile["dir_walk"][d] = {"frames": built_frames, "fps": 16.0, "flip_h": false}
+			# Match the party's walking cadence. A mirror swaps the leading foot,
+			# so offset the mirrored stride by half a cycle.
+			profile["dir_walk"][d] = {"frames": built_frames, "fps": 12.0, "flip_h": false}
 			if d == "w":
-				profile["dir_walk"]["e"] = {"frames": built_frames, "fps": 16.0, "flip_h": true}
+				var half := built_frames.size() >> 1
+				var east := built_frames.slice(half) + built_frames.slice(0, half)
+				profile["dir_walk"]["e"] = {"frames": east, "fps": 12.0, "flip_h": true}
 
 	# 2. Idle direccional + reposo sur animado (maria_idle_01..04)
 	var south_idle := _load_trimmed_sequence("res://assets/tokens/animations/maria/maria_idle_%02d.png", 1, 4, 1.0)
