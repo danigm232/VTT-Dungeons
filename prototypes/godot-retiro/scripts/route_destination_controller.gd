@@ -9,6 +9,7 @@ extends Node3D
 
 const VttRoleUi = preload("res://scripts/vtt_role_ui.gd")
 const MapExitScript = preload("res://scripts/map_exit.gd")
+const SeaStateProfile = preload("res://water/sea_state_profile.gd")
 
 @export_enum("pleamar_coves", "observatory_approach", "pecio_cove_arrival") var scene_kind: String = "pleamar_coves"
 
@@ -18,6 +19,10 @@ var party: Array[Node3D] = []
 var active_party_idx: int = 0
 var player: Node3D
 var vtt_ui: VttRoleUi
+var _ocean_node: MeshInstance3D = null
+var _ocean_smat: ShaderMaterial = null
+var _cur_tide: String = "low"
+var _cur_weather: String = "clear"
 
 func _ready() -> void:
 	set_meta("map_bounds_xz", _get_bounds_for_kind())
@@ -36,6 +41,13 @@ func _ready() -> void:
 			capture_path = arg.trim_prefix("--capture-shot=")
 
 	var mt := get_node_or_null("/root/MapTransition")
+	if mt:
+		if mt.has_signal("tide_state_changed"):
+			var cb := Callable(self, "_on_tide_state_changed")
+			if not mt.is_connected("tide_state_changed", cb):
+				mt.connect("tide_state_changed", cb)
+		_cur_tide = SeaStateProfile.normalize_tide(str(mt.get("tide_state")))
+	_apply_destination_sea_state()
 	if mt and not str(mt.get("pending_role")).is_empty() and not ("--role=" in " ".join(OS.get_cmdline_args())):
 		initial_role = str(mt.get("pending_role"))
 
@@ -170,15 +182,20 @@ func _build_destination_environment() -> void:
 	env_root.name = "DestinationWorld"
 	add_child(env_root)
 
-	# Mar texturizado continuo
+	# Mar animado con oleaje, rompientes en acantilados y sincronización global de marea y clima
 	var ocean := MeshInstance3D.new()
 	ocean.name = "OceanPlane"
 	var om := PlaneMesh.new()
 	om.size = Vector2(560.0, 560.0)
+	om.subdivide_width = 72
+	om.subdivide_depth = 72
 	ocean.mesh = om
-	var omat := _tex_mat("res://assets/textures/bay-v3.png", Color("#19566c"), 0.22, 0.10, Vector3(26.0, 26.0, 26.0))
-	ocean.material_override = omat
+	_ocean_smat = _make_destination_ocean_shader()
+	ocean.material_override = _ocean_smat
+	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	env_root.add_child(ocean)
+	_ocean_node = ocean
+	add_to_group("weather_listener")
 
 	var mat_earth := _tex_mat("res://assets/textures/earth.webp", Color("#c8b698"), 0.94, 0.02, Vector3(0.24, 0.24, 0.24))
 	var mat_rock := _tex_mat("res://assets/textures/coastal-rock.png", Color("#b8b4ac"), 0.92, 0.03, Vector3(0.22, 0.22, 0.22), "res://assets/textures/rock-normal-v1.png")
@@ -744,3 +761,82 @@ func _mat(col: Color, rough: float, met: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = col; m.roughness = rough; m.metallic = met
 	return m
+
+func _on_tide_state_changed(new_tide: String) -> void:
+	_cur_tide = SeaStateProfile.normalize_tide(new_tide)
+	_apply_destination_sea_state()
+
+func set_weather(w: String, _immediate: bool = false) -> bool:
+	_cur_weather = SeaStateProfile.normalize_weather(w)
+	_apply_destination_sea_state()
+	return true
+
+func _apply_destination_sea_state() -> void:
+	var profile := SeaStateProfile.compute(_cur_tide, _cur_weather, false)
+	if is_instance_valid(_ocean_node):
+		_ocean_node.position.y = float(profile["water_y_offset"])
+	if _ocean_smat:
+		_ocean_smat.set_shader_parameter("wave_amp", float(profile["retiro_wave_amp"]))
+		_ocean_smat.set_shader_parameter("wave_speed", float(profile["retiro_wave_speed"]))
+		_ocean_smat.set_shader_parameter("foam_range", float(profile["retiro_foam_range"]))
+		_ocean_smat.set_shader_parameter("storm_factor", float(profile["storm_factor"]))
+		_ocean_smat.set_shader_parameter("tide_energy", float(profile["tide_energy"]))
+
+func _make_destination_ocean_shader() -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_disabled, specular_schlick_ggx;
+uniform sampler2D depth_tex : hint_depth_texture, filter_linear_mipmap;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float wave_amp = 0.088;
+uniform float wave_speed = 0.042;
+uniform float foam_range = 0.78;
+uniform float storm_factor = 0.0;
+uniform float tide_energy = 0.0;
+varying vec3 wpos;
+varying float v_crest;
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float spd = mix(0.95, 2.05, storm_factor) * mix(0.88, 1.18, tide_energy);
+	float p1 = wpos.x * 0.14 + wpos.z * 0.28 + TIME * 1.25 * spd;
+	float p2 = -wpos.x * 0.16 + wpos.z * 0.40 + TIME * 1.55 * spd;
+	float p3 = wpos.x * 0.24 + wpos.z * 0.56 + TIME * 1.98 * spd;
+	float h = (sin(p1) * 0.50 + cos(p2) * 0.32 + sin(p3) * 0.18) * wave_amp;
+	VERTEX.y += h;
+	v_crest = clamp((sin(p1) + cos(p2) + sin(p3)) * 0.33 + 0.5, 0.0, 1.0);
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	float raw_d = texture(depth_tex, SCREEN_UV).x;
+	vec4 vp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw_d, 1.0);
+	vp.xyz /= max(0.0001, vp.w);
+	vec4 wb = INV_VIEW_MATRIX * vec4(vp.xyz, 1.0);
+	float vd = max(0.0, wpos.y - wb.y);
+	float rd = max(0.0, VERTEX.z - vp.z);
+	float cd = (raw_d < 0.0001) ? 6.0 : min(vd, rd * 0.44);
+	float t_spd = wave_speed * mix(0.88, 1.24, tide_energy);
+	vec3 n1 = texture(normal_tex, wpos.xz * 0.095 + vec2(TIME * t_spd * 0.25, TIME * t_spd * 0.96)).xyz * 2.0 - 1.0;
+	vec3 n2 = texture(normal_tex, wpos.xz * 0.165 + vec2(-TIME * t_spd * 0.32, TIME * t_spd * 0.88)).xyz * 2.0 - 1.0;
+	float chop = mix(0.85, 2.0, storm_factor) * mix(0.86, 1.22, tide_energy);
+	NORMAL_MAP = vec3(clamp((n1.xy + n2.xy) * 0.28 * chop + 0.5, 0.12, 0.88), 1.0);
+	NORMAL_MAP_DEPTH = mix(0.50, 1.0, storm_factor);
+	float lace = clamp(0.5 + (n1.x - n2.y) * 0.75, 0.0, 1.0);
+	float reach = foam_range * mix(1.0, 1.9, clamp(storm_factor * 0.7 + tide_energy * 0.4, 0.0, 1.0));
+	float pulse = sin(cd * 9.0 + TIME * (1.7 + storm_factor * 1.7 + tide_energy * 0.6) + lace * 4.0) * 0.5 + 0.5;
+	float shore = (1.0 - smoothstep(0.02, reach, cd)) * smoothstep(0.24, 0.72, lace * 0.62 + pulse * 0.38);
+	float whitecap = smoothstep(mix(0.85, 0.58, storm_factor), 0.94, lace * 0.44 + v_crest * 0.56) * smoothstep(0.3, 1.4, cd) * mix(0.10, 0.88, storm_factor);
+	float foam = clamp(shore + whitecap, 0.0, 1.0);
+	vec3 col = mix(vec3(0.11, 0.50, 0.54), vec3(0.022, 0.15, 0.24), smoothstep(0.12, 4.5, cd));
+	col = mix(col, col * vec3(0.48, 0.58, 0.68), storm_factor * 0.80);
+	ALBEDO = mix(col, vec3(0.88, 0.94, 0.96), foam * 0.88);
+	ROUGHNESS = mix(0.26, 0.82, foam);
+	SPECULAR = mix(0.24, 0.08, foam);
+	ALPHA = clamp(mix(0.45, 0.92, smoothstep(0.10, 3.2, cd)) + foam * 0.40, 0.20, 0.96);
+}
+"""
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	if ResourceLoader.exists("res://assets/textures/rock-normal-v1.png"):
+		sm.set_shader_parameter("normal_tex", load("res://assets/textures/rock-normal-v1.png"))
+	return sm

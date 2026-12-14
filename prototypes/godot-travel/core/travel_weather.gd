@@ -178,18 +178,18 @@ func get_table_weather_string() -> String:
 	return TravelTypes.weather_to_string(current_kind)
 
 func get_wave_choppiness() -> float:
-	var g := gust_strength * 0.16
+	var g := gust_strength * 0.18
 	match current_kind:
 		TravelTypes.WeatherKind.STORM:
 			return 1.0
 		TravelTypes.WeatherKind.RAIN:
-			return clampf(0.72 + g, 0.5, 0.95)
+			return clampf(0.76 + g, 0.55, 0.98)
 		TravelTypes.WeatherKind.BREEZE:
 			return clampf(0.45 + g, 0.25, 0.72)
 		TravelTypes.WeatherKind.OVERCAST:
-			return 0.32
+			return 0.30
 		_:
-			return 0.18
+			return 0.14
 
 func to_dict() -> Dictionary:
 	return {

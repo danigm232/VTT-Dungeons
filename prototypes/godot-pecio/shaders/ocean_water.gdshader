@@ -13,6 +13,8 @@ uniform float fresnel_strength = 0.44;
 uniform float foam_distance : hint_range(0.2, 4.0) = 1.65;
 uniform float wave_amplitude : hint_range(0.0, 0.6) = 0.30;
 uniform float wave_speed : hint_range(0.1, 3.0) = 1.15;
+uniform float storm_factor : hint_range(0.0, 1.0) = 0.0;
+uniform float tide_energy : hint_range(0.0, 1.0) = 0.5;
 uniform mat4 hull_inv_matrix = mat4(1.0);
 uniform float hull_mask_enabled = 0.0;
 #include "res://shaders/swimmer_visibility.gdshaderinc"
@@ -235,14 +237,15 @@ void fragment() {
 	float fbm_mid = fbm2((uv + warp) * 0.85 - vec2(TIME * 0.16, -TIME * 0.12));
 	float fbm_fine = fbm2((uv - warp * 0.55) * 2.55 + vec2(-TIME * 0.26, TIME * 0.21));
 
-	// Paleta marina en espacio LINEAL (evita saturación pastel tras el mapeo ACES/sRGB)
-	vec3 storm_teal = vec3(0.010, 0.050, 0.068);
+	// Paleta marina en espacio LINEAL (más oscura y dramática en tormenta)
+	vec3 storm_teal = mix(vec3(0.010, 0.050, 0.068), vec3(0.006, 0.028, 0.044), storm_factor);
 	vec3 ocean_base = mix(albedo_deep.rgb, storm_teal, smoothstep(0.18, 0.82, macro_n));
-	ocean_base = mix(ocean_base, albedo_shallow.rgb, shoal_mask * 0.62);
+	ocean_base = mix(ocean_base, albedo_shallow.rgb, shoal_mask * mix(0.62, 0.36, storm_factor));
+	ocean_base = mix(ocean_base, ocean_base * vec3(0.62, 0.70, 0.78), storm_factor * 0.55);
 
 	// Subsurface scattering esmeralda contenido en crestas altas de olas
 	float sss = pow(crest_frag, 2.3) * smoothstep(0.30, 0.82, crest_frag);
-	ocean_base += vec3(0.008, 0.055, 0.052) * sss * 0.90;
+	ocean_base += vec3(0.008, 0.055, 0.052) * sss * mix(0.85, 1.35, storm_factor);
 
 	// Cáusticas sutiles confinadas a bajíos someros (< 1.2m)
 	float c1 = sin(uv.x * 2.3 + sin(uv.y * 2.7 + TIME * 1.15) + TIME * 0.85);
@@ -262,23 +265,23 @@ void fragment() {
 	float lip_core = (1.0 - smoothstep(0.02, 0.22, organic_dist)) * smoothstep(0.42, 0.74, fbm_fine * 0.58 + fbm_mid * 0.42);
 	float lip_foam = max(lip_mask * lip_erode, lip_core * 0.68) * edge_aa;
 
-	// 2) Trenes de resaca/rompientes animados que chocan HACIA rocas y huesos y estallan en encaje blanco
-	float surf_zone = smoothstep(0.05, 0.28, normalized_dist) * (1.0 - smoothstep(0.72, 1.65, normalized_dist));
-	float surge_field = normalized_dist * 6.8 + TIME * 2.25 * wave_speed + fbm_mid * 3.6 + warp.x * 1.3;
-	float roller_wave = max(pow(max(0.0, sin(surge_field)), 3.2), pow(max(0.0, sin(surge_field * 0.62 + 2.1)), 4.2) * 0.72);
-	float wave_boost = 0.62 + 0.72 * crest_frag;
-	float lace_noise = smoothstep(0.38, 0.74, fbm_fine * 0.68 + fbm_mid * 0.32);
-	float roller_foam = roller_wave * surf_zone * lace_noise * wave_boost * 1.02 * edge_aa;
+	// 2) Trenes de resaca/rompientes animados que chocan HACIA rocas, acantilados y casco y estallan en encaje blanco
+	float surf_zone = smoothstep(0.04, 0.28, normalized_dist) * (1.0 - smoothstep(0.72, 1.85, normalized_dist));
+	float surge_field = normalized_dist * 6.8 + TIME * (2.25 + storm_factor * 1.45 + tide_energy * 0.45) * wave_speed + fbm_mid * 3.6 + warp.x * 1.3;
+	float roller_wave = max(pow(max(0.0, sin(surge_field)), 2.8), pow(max(0.0, sin(surge_field * 0.62 + 2.1)), 3.8) * 0.74);
+	float wave_boost = (0.62 + 0.78 * crest_frag) * mix(0.82, 1.48, clamp(storm_factor * 0.75 + tide_energy * 0.35, 0.0, 1.0));
+	float lace_noise = smoothstep(0.34, 0.72, fbm_fine * 0.68 + fbm_mid * 0.32);
+	float roller_foam = roller_wave * surf_zone * lace_noise * wave_boost * 1.08 * edge_aa;
 
 	// 3) Encaje espumoso y burbujas en la estela del reflujo junto al obstáculo
-	float trail_zone = (1.0 - smoothstep(0.14, 1.18, normalized_dist)) * smoothstep(0.04, 0.22, normalized_dist);
-	float lacy_bubbles = smoothstep(0.56, 0.78, fbm_fine) * (0.35 + 0.65 * fbm_mid) * trail_zone * 0.56;
+	float trail_zone = (1.0 - smoothstep(0.14, 1.28, normalized_dist)) * smoothstep(0.04, 0.22, normalized_dist);
+	float lacy_bubbles = smoothstep(0.52, 0.76, fbm_fine) * (0.35 + 0.65 * fbm_mid) * trail_zone * (0.56 + storm_factor * 0.36 + tide_energy * 0.20);
 
-	// 4) Borreguitos rasgados y espuma de viento en crestas altas de mar abierto
+	// 4) Borreguitos rasgados y espuma de viento en crestas altas (suaves en calma, violentos en tormenta)
 	vec2 wind_uv = vec2(uv.x * 0.90 + uv.y * 0.42, -uv.x * 0.42 + uv.y * 0.90);
-	float wind_streaks = fbm2(vec2(wind_uv.x * 0.42, wind_uv.y * 1.55) - vec2(TIME * 0.28, TIME * 0.14));
-	float open_peak = smoothstep(0.48, 0.88, crest_frag);
-	float whitecap = open_peak * smoothstep(0.50, 0.78, wind_streaks * 0.62 + fbm_fine * 0.38) * 0.78;
+	float wind_streaks = fbm2(vec2(wind_uv.x * 0.42, wind_uv.y * 1.55) - vec2(TIME * (0.28 + storm_factor * 0.35), TIME * 0.14));
+	float open_peak = smoothstep(mix(0.56, 0.30, storm_factor), 0.86, crest_frag);
+	float whitecap = open_peak * smoothstep(mix(0.56, 0.36, storm_factor), 0.78, wind_streaks * 0.62 + fbm_fine * 0.38) * mix(0.38, 1.18, storm_factor) * mix(0.82, 1.22, tide_energy);
 
 	float contact_foam = clamp(lip_foam + roller_foam + lacy_bubbles, 0.0, 1.0);
 	float total_foam = clamp(contact_foam + whitecap, 0.0, 1.0) * (1.0 - swimmer_visibility * 0.88);

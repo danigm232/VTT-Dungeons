@@ -40,6 +40,8 @@ uniform float wave_amp = 0.085;
 uniform float speed = 1.0;
 uniform float swell_scale = 1.0;
 uniform float whitecap_strength = 1.0;
+uniform float storm_factor = 0.0;
+uniform float tide_energy = 0.5;
 uniform float base_roughness = 0.11;
 uniform float wetness = 0.0;
 uniform float snow_cover = 0.0;
@@ -88,9 +90,14 @@ void vertex() {
 	v_rock_foam = COLOR.g;
 	v_calm = COLOR.b;
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float amp = wave_amp * smoothstep(0.01, 0.22, v_depth) * mix(1.0, 0.25, v_calm);
-	float sw = sin(dot(wp.xz, vec2(0.16, 0.98)) * 0.42 - t * 1.12) * amp;
-	sw += cos(dot(wp.xz, vec2(-0.48, 0.88)) * 0.68 - t * 1.46) * (amp * 0.42);
+	float amp = wave_amp * smoothstep(0.01, 0.22, v_depth) * mix(1.0, 0.22, v_calm);
+	float p1 = dot(wp.xz, vec2(0.16, 0.98)) * 0.42 - t * 1.12;
+	float p2 = dot(wp.xz, vec2(-0.48, 0.88)) * 0.68 - t * 1.46;
+	float p3 = dot(wp.xz, vec2(0.72, 0.68)) * 1.05 + t * 1.88;
+	float sw = (sin(p1) * 0.56 + cos(p2) * 0.30 + sin(p3) * 0.14 * (0.4 + storm_factor)) * amp;
+	// Desplazamiento orbital Gerstner en tormenta/marea alta
+	float pinch = amp * mix(0.20, 0.95, storm_factor);
+	VERTEX.z += cos(p1) * pinch * 0.65;
 	VERTEX.y += sw;
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -103,42 +110,45 @@ void fragment() {
 	float hx = wave_field(sw_xz + vec2(eps, 0.0), t, v_calm);
 	float hz = wave_field(sw_xz + vec2(0.0, eps), t, v_calm);
 
-	// Smooth controlled wave slope (no harsh high-frequency zigzag aliasing!)
-	vec2 slope = vec2(h0 - hx, h0 - hz) * mix(0.88, 0.36, v_calm);
+	// Smooth controlled wave slope (stronger chop in storm & high tide)
+	vec2 slope = vec2(h0 - hx, h0 - hz) * mix(0.88, 0.36, v_calm) * mix(0.90, 1.72, storm_factor) * mix(0.88, 1.22, tide_energy);
 
 	// Organic noise-perturbed depth so shore contour is never rigid
 	float n_lace = fbm2(wpos.xz * 0.85 + vec2(sin(t * 0.22) * 0.35, -t * 0.28));
 	float n_fine = vnoise(wpos.xz * 2.65 + vec2(-t * 0.18, -t * 0.42));
-	float swash_osc = sin(t * 1.18 + wpos.x * 0.28 + n_lace * 2.4) * 0.022 * mix(1.0, 0.32, v_calm);
+	float swash_osc = sin(t * (1.18 + storm_factor * 1.05) + wpos.x * 0.28 + n_lace * 2.4) * (0.022 + 0.032 * storm_factor + 0.018 * tide_energy) * mix(1.0, 0.30, v_calm);
 	float eff_depth = max(0.0, v_depth + (n_lace - 0.5) * 0.045 + swash_osc);
 
-	// Rich coastal color gradient: clear turquoise shallows -> mid emerald-teal -> deep sapphire ocean
+	// Rich coastal color gradient: clear turquoise shallows -> mid emerald-teal -> deep sapphire ocean (darker slate in storm)
 	vec3 col = mix(shallow_col.rgb, mid_col.rgb, smoothstep(0.03, 0.34, eff_depth));
 	col = mix(col, deep_col.rgb, smoothstep(0.28, 0.88, eff_depth));
+	col = mix(col, col * vec3(0.50, 0.60, 0.72), storm_factor * 0.74);
 
 	// Subtle sunlit subsurface turquoise scatter & gentle animated underwater caustics over swimmable shelf
 	float sss = smoothstep(0.08, 0.65, h0) * (1.0 - smoothstep(0.35, 0.92, eff_depth));
 	float caust_a = vnoise(wpos.xz * 1.45 + vec2(t * 0.32, -t * 0.26));
 	float caust_b = vnoise(wpos.xz * 2.75 + vec2(-t * 0.28, t * 0.34));
-	float caustics = smoothstep(0.54, 0.86, caust_a * 0.55 + caust_b * 0.45) * (1.0 - smoothstep(0.35, 0.85, eff_depth));
+	float caustics = smoothstep(0.54, 0.86, caust_a * 0.55 + caust_b * 0.45) * (1.0 - smoothstep(0.35, 0.85, eff_depth)) * (1.0 - storm_factor * 0.75);
 	col += vec3(0.04, 0.11, 0.10) * sss + vec3(0.06, 0.16, 0.15) * caustics;
 
 	// 1) Leading breaking swash foam right along the curved waterline
-	float shore_band = (1.0 - smoothstep(0.004, 0.095, eff_depth)) * smoothstep(0.001, 0.018, eff_depth);
-	float shore_lace = shore_band * smoothstep(0.28, 0.72, n_lace * 0.62 + n_fine * 0.38);
+	float foam_reach_mul = mix(0.85, 1.55, clamp(storm_factor * 0.65 + tide_energy * 0.45, 0.0, 1.0));
+	float shore_band = (1.0 - smoothstep(0.004, 0.095 * foam_reach_mul, eff_depth)) * smoothstep(0.001, 0.018, eff_depth);
+	float shore_lace = shore_band * smoothstep(0.26, 0.72, n_lace * 0.62 + n_fine * 0.38);
 
 	// 2) Secondary rolling surf wave lines marching smoothly inward toward the curved shore
-	float wave_phase = eff_depth * 24.0 + t * 1.65 + (n_lace - 0.5) * 2.8;
-	float roller_crest = pow(max(0.0, sin(wave_phase)), 6.0) * smoothstep(0.04, 0.14, eff_depth) * (1.0 - smoothstep(0.18, 0.42, eff_depth));
-	float roller_foam = roller_crest * smoothstep(0.34, 0.76, n_lace * 0.55 + n_fine * 0.45) * mix(0.82, 0.18, v_calm);
+	float wave_phase = eff_depth * 24.0 + t * (1.65 + storm_factor * 1.25) + (n_lace - 0.5) * 2.8;
+	float roller_crest = pow(max(0.0, sin(wave_phase)), mix(6.0, 3.2, storm_factor)) * smoothstep(0.03, 0.14, eff_depth) * (1.0 - smoothstep(0.18, 0.46 * foam_reach_mul, eff_depth));
+	float roller_foam = roller_crest * smoothstep(0.30, 0.74, n_lace * 0.55 + n_fine * 0.45) * mix(0.84, 0.18, v_calm) * foam_reach_mul;
 
-	// 3) Localized churning white foam collar around reef rocks, headlands & shipwreck hull
-	float rock_ring = v_rock_foam * smoothstep(0.32, 0.78, n_lace * 0.58 + n_fine * 0.42 + sin(t * 1.4 + v_rock_foam * 6.0) * 0.10);
+	// 3) Localized churning white cliff/reef crash foam around rocks, headlands & shipwreck hull
+	float rock_pulse = 0.68 + 0.48 * pow(sin(t * (1.45 + storm_factor * 1.35) + v_rock_foam * 6.0 + n_lace * 2.0) * 0.5 + 0.5, 1.8);
+	float rock_ring = v_rock_foam * smoothstep(0.24, 0.74, n_lace * 0.58 + n_fine * 0.42 + rock_pulse * 0.28) * mix(0.70, 1.55, clamp(storm_factor * 0.72 + tide_energy * 0.45, 0.0, 1.0));
 
-	// 4) Subtle offshore whitecap flecks on deep swell peaks
-	float whitecap = smoothstep(0.72, 0.95, h0 * 0.55 + n_fine * 0.45) * smoothstep(0.38, 0.78, eff_depth) * mix(0.22, 0.0, v_calm) * whitecap_strength;
+	// 4) Offshore whitecap flecks on deep swell peaks (violent torn whitecaps in storm!)
+	float whitecap = smoothstep(mix(0.74, 0.46, storm_factor), 0.93, h0 * 0.55 + n_fine * 0.45) * smoothstep(0.30, 0.76, eff_depth) * mix(0.20, 0.0, v_calm) * whitecap_strength;
 
-	float foam = clamp(shore_lace * 0.88 + roller_foam * 0.85 + rock_ring * 0.56 + whitecap, 0.0, 0.92);
+	float foam = clamp(shore_lace * 0.92 + roller_foam * 0.90 + rock_ring * 0.72 + whitecap, 0.0, 0.96);
 	col = mix(col, foam_col.rgb, foam);
 
 	// Grazing Fresnel sky reflection (calibrated so dusk/night never look muddy or blown out)
