@@ -3612,8 +3612,8 @@ func _make_organic_tree_trunk_mesh() -> ArrayMesh:
 		var v := float(ir) / float(rings)
 		var y := lerpf(-0.78, 0.54, v)
 		# Raíces acampanadas fuertes bajo el suelo y al ras (-0.78..-0.35), luego fuste ahusado orgánico
-		var root_flare := pow(clampf(( -0.30 - y ) / 0.48, 0.0, 1.0), 1.45) * 0.68
-		var base_r := lerpf(0.76, 0.40, smoothstep(-0.50, 0.54, y)) + root_flare
+		var root_flare := pow(clampf(( -0.30 - y ) / 0.48, 0.0, 1.0), 1.45) * 0.58
+		var base_r := lerpf(0.62, 0.34, smoothstep(-0.50, 0.54, y)) + root_flare
 		var crook_x := sin(v * PI * 1.4) * 0.085
 		var crook_z := cos(v * PI * 1.1) * 0.065 - 0.03
 		var row_p: Array[Vector3] = []
@@ -3676,8 +3676,8 @@ func _make_pine_tier_mesh() -> ArrayMesh:
 		var uvs := [ta, tb, tc]
 		for i in range(3):
 			var vp: Vector3 = pts[i]
-			var dome_n := Vector3(vp.x * 0.65, maxf(0.24, vp.y - dome_center.y), vp.z * 0.65).normalized()
-			var n_blend := (dome_n * 0.72 + geo_n * 0.28).normalized()
+			var dome_n := Vector3(vp.x * 0.65, maxf(0.28, vp.y - dome_center.y), vp.z * 0.65).normalized()
+			var n_blend := (dome_n * 0.90 + geo_n * 0.10).normalized()
 			st.set_normal(n_blend)
 			st.set_color(cols[i])
 			st.set_uv(uvs[i])
@@ -3720,7 +3720,7 @@ func _make_pine_tier_mesh() -> ArrayMesh:
 		var wd := rng.randf_range(0.68, 0.88)
 		var th := rng.randf_range(0.32, 0.44)
 		var dr := rng.randf_range(0.22, 0.40)
-		add_layered_bough.call(Vector3(0.0, rng.randf_range(-0.14, 0.02), 0.0), ang, ln, wd, th, dr, Color(1.06, 1.12, 0.96), Color(0.86, 0.92, 0.82), Color(0.46, 0.56, 0.48))
+		add_layered_bough.call(Vector3(0.0, rng.randf_range(-0.14, 0.02), 0.0), ang, ln, wd, th, dr, Color(1.04, 1.10, 0.96), Color(0.94, 0.99, 0.89), Color(0.50, 0.60, 0.50))
 
 	# Anillo medio-alto: 6 subramas elevadas giradas entre huecos
 	for j in range(6):
@@ -3729,12 +3729,12 @@ func _make_pine_tier_mesh() -> ArrayMesh:
 		var wd := rng.randf_range(0.54, 0.72)
 		var th := rng.randf_range(0.28, 0.38)
 		var dr := rng.randf_range(0.06, 0.20)
-		add_layered_bough.call(Vector3(0.0, rng.randf_range(0.14, 0.28), 0.0), ang, ln, wd, th, dr, Color(1.14, 1.20, 1.02), Color(0.94, 1.00, 0.88), Color(0.56, 0.64, 0.54))
+		add_layered_bough.call(Vector3(0.0, rng.randf_range(0.14, 0.28), 0.0), ang, ln, wd, th, dr, Color(1.10, 1.16, 1.00), Color(1.00, 1.06, 0.94), Color(0.60, 0.68, 0.58))
 
 	# Corona aparasolada suave (4 ramilletes asimétricos)
 	for k in range(4):
 		var ang := (float(k) / 4.0) * TAU + 0.28 + rng.randf_range(-0.22, 0.22)
-		add_layered_bough.call(Vector3(0.0, 0.34, 0.0), ang, rng.randf_range(0.46, 0.64), 0.48, 0.34, -0.08, Color(1.20, 1.26, 1.06), Color(1.00, 1.06, 0.94), Color(0.66, 0.74, 0.62))
+		add_layered_bough.call(Vector3(0.0, 0.34, 0.0), ang, rng.randf_range(0.46, 0.64), 0.48, 0.34, -0.08, Color(1.16, 1.22, 1.04), Color(1.06, 1.12, 0.98), Color(0.68, 0.76, 0.64))
 
 	return st.commit()
 

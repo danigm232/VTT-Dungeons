@@ -26,22 +26,23 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
 
 uniform sampler2D depth_tex : hint_depth_texture, filter_linear_mipmap;
-uniform float flow_speed = 1.24;
-uniform vec3 color_shallow = vec3(0.095, 0.31, 0.295);
-uniform vec3 color_deep = vec3(0.028, 0.135, 0.185);
-uniform vec3 foam_color = vec3(0.80, 0.88, 0.91);
-uniform float foam_intensity = 0.82;
+uniform float flow_speed = 1.25;
+uniform vec3 color_shallow = vec3(0.085, 0.29, 0.275);
+uniform vec3 color_deep = vec3(0.024, 0.115, 0.165);
+uniform vec3 foam_color = vec3(0.84, 0.90, 0.93);
+uniform float foam_intensity = 0.86;
 uniform float storm_factor = 0.0;
 
 varying vec3 v_world_pos;
 
 float hash21(vec2 p) {
-	vec3 q = fract(vec3(p.xyx) * 0.1031);
-	q += dot(q, q.yzx + 33.33);
-	return fract((q.x + q.y) * q.z);
+	vec2 q = mod(p, 64.0);
+	vec3 r = fract(vec3(q.xyx) * 0.1031);
+	r += dot(r, r.yzx + 33.33);
+	return fract((r.x + r.y) * r.z);
 }
 
-float vnoise(vec2 p) {
+float pnoise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	vec2 u = f * f * (3.0 - 2.0 * f);
@@ -53,23 +54,22 @@ float vnoise(vec2 p) {
 }
 
 float fbm2(vec2 p) {
-	float v = 0.62 * vnoise(p);
-	p = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80)) * p * 2.09 + vec2(11.3, 5.1);
-	v += 0.38 * vnoise(p);
+	float v = 0.62 * pnoise(p);
+	v += 0.38 * pnoise(p * 2.0 + vec2(13.0, 7.0));
 	return v;
 }
 
-float water_h(vec2 wp, float t_flow) {
-	float a = fbm2(vec2(wp.x * 0.58, wp.y * 0.44 - t_flow * 1.10));
-	float b = vnoise(vec2(wp.x * 1.35 + a * 1.2, wp.y * 1.05 - t_flow * 1.75));
-	return a * 0.65 + b * 0.35;
+float water_h(vec2 wp, float t_wrap) {
+	float a = fbm2(vec2(wp.x * 0.62, wp.y * 0.42 - t_wrap * 0.5));
+	float b = pnoise(vec2(wp.x * 1.45 + (a - 0.5) * 1.15, wp.y * 0.92 - t_wrap * 1.0));
+	return a * 0.62 + b * 0.38;
 }
 
 void vertex() {
-	float edge_w = smoothstep(0.0, 0.24, min(UV.x, 1.0 - UV.x));
-	float spd = flow_speed * (1.0 + COLOR.g * 0.85) * (1.0 + storm_factor * 0.32);
+	float edge_w = smoothstep(0.0, 0.26, min(UV.x, 1.0 - UV.x));
+	float t_v = mod(TIME, 125.6637);
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float ripple = sin(wp.z * 1.8 - TIME * spd * 3.8 + wp.x * 1.4) * 0.025 * (0.35 + COLOR.r * 0.85) * edge_w;
+	float ripple = sin(wp.z * 1.65 - t_v * 3.5 + wp.x * 1.25) * 0.022 * (0.35 + COLOR.r * 0.80) * edge_w;
 	VERTEX.y += ripple;
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -77,58 +77,61 @@ void vertex() {
 void fragment() {
 	float edge_dist = min(UV.x, 1.0 - UV.x);
 	float edge_fade = smoothstep(0.0, 0.14, edge_dist);
-	float center_boost = mix(0.65, 1.28, smoothstep(0.0, 0.44, edge_dist));
-	float lip_accel = 1.0 + COLOR.g * 1.15;
-	float spd = flow_speed * center_boost * lip_accel * (1.0 + storm_factor * 0.38);
-	float t_flow = TIME * spd;
+	// Tiempo estrictamente uniforme y periódico (cero multiplicación de TIME por variables espaciales:
+	// inmune a aliasing/cizalladura incluso tras horas de partida!). El perfil parabólico V del cauce
+	// se logra desplazando la coordenada estática wp.y aguas abajo.
+	float t_wrap = mod(TIME * flow_speed, 256.0);
+	float chevron = smoothstep(0.0, 0.50, edge_dist) * 0.95;
+	vec2 wp = vec2(v_world_pos.x, v_world_pos.z - chevron);
 
-	// Ondulaciones isotrópicas en coordenadas de mundo XZ (cero dependencia de tangentes ni costuras de quad!)
-	vec2 wp = v_world_pos.xz;
-	float eps = 0.16;
-	float hc = water_h(wp, t_flow);
-	float hx = water_h(wp + vec2(eps, 0.0), t_flow);
-	float hz = water_h(wp + vec2(0.0, eps), t_flow);
-	float slope_amp = 0.28 + COLOR.r * 0.24 + COLOR.g * 0.18 + storm_factor * 0.14;
-	vec3 world_n = normalize(vec3((hc - hx) * (1.8 * slope_amp), 1.0, (hc - hz) * (1.8 * slope_amp)));
+	// Ondulaciones suaves e isotrópicas en mundo XZ (cero dependencia de tangentes ni costuras de quad)
+	float eps = 0.22;
+	float hc = water_h(wp, t_wrap);
+	float hx = water_h(wp + vec2(eps, 0.0), t_wrap);
+	float hz = water_h(wp + vec2(0.0, eps), t_wrap);
+	float slope_amp = 0.36 + COLOR.r * 0.22 + COLOR.g * 0.16 + storm_factor * 0.18;
+	vec3 world_n = normalize(vec3((hc - hx) * (2.1 * slope_amp), 1.0, (hc - hz) * (2.1 * slope_amp)));
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_n, 0.0)).xyz);
 
-	// Profundidad óptica real (Beer-Lambert sobre el lecho rocoso sumergido)
+	// Profundidad óptica real (Beer-Lambert sobre el lecho y espuma automática de choque contra cantos sumergidos)
 	float depth_raw = texture(depth_tex, SCREEN_UV).r;
 	float water_depth = 0.65;
 	if (depth_raw > 0.0001) {
 		vec4 view_d = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth_raw, 1.0);
 		if (abs(view_d.w) > 0.0001) {
 			view_d.xyz /= view_d.w;
-			water_depth = clamp(distance(VERTEX, view_d.xyz), 0.0, 2.8);
+			water_depth = clamp(VERTEX.z - view_d.z, 0.0, 2.8);
 		}
 	}
-	float depth_t = clamp(water_depth * 0.48 + smoothstep(0.06, 0.44, edge_dist) * 0.44, 0.0, 1.0);
+	float depth_t = clamp(water_depth * 0.62 + smoothstep(0.06, 0.44, edge_dist) * 0.42, 0.0, 1.0);
 
-	// Estelas orgánicas de corriente en mundo XZ, espuma de rápidos sobre cantos (COLOR.r), riberas y labio (COLOR.g)
-	float warp = (hc - 0.5) * 1.35;
-	float stream_a = fbm2(vec2(wp.x * 0.85 + warp, wp.y * 0.48 - t_flow * 1.32));
-	float stream_b = vnoise(vec2(wp.x * 1.95 - warp * 1.1, wp.y * 1.15 - t_flow * 2.05));
-	float filaments = smoothstep(0.58, 0.86, stream_a * 0.62 + stream_b * 0.38) * smoothstep(0.08, 0.36, edge_dist);
-	float bank_lace = (1.0 - smoothstep(0.02, 0.24, edge_dist)) * smoothstep(0.38, 0.74, stream_a * 0.64 + stream_b * 0.36);
-	float rapids_foam = smoothstep(0.16, 0.82, COLOR.r) * smoothstep(0.30, 0.72, stream_a * 0.55 + stream_b * 0.45);
-	float lip_foam = smoothstep(0.12, 0.92, COLOR.g) * smoothstep(0.24, 0.70, stream_b * 0.60 + stream_a * 0.40);
-	float foam = clamp((filaments * 0.30 + bank_lace * 0.56 + rapids_foam * 0.86 + lip_foam * 0.88) * foam_intensity, 0.0, 0.94);
+	// Estelas fluidas finas y trenzadas en mundo XZ (cero parches borrosos ni aliasing), espuma de contacto en rocas, riberas y labio
+	float warp = (hc - 0.5) * 1.15;
+	float stream_a = fbm2(vec2(wp.x * 1.85 + warp, wp.y * 0.85 - t_wrap * 0.75));
+	float stream_b = pnoise(vec2(wp.x * 3.85 - warp * 0.85, wp.y * 1.75 - t_wrap * 1.25));
+	float filaments = smoothstep(0.60, 0.84, stream_a * 0.54 + stream_b * 0.46) * smoothstep(0.06, 0.34, edge_dist);
+	float bank_lace = (1.0 - smoothstep(0.01, 0.22, edge_dist)) * smoothstep(0.38, 0.74, stream_a * 0.58 + stream_b * 0.42);
+	float rock_contact = (1.0 - smoothstep(0.0, 0.32, water_depth)) * smoothstep(0.08, 0.22, edge_dist) * (0.50 + 0.50 * stream_b);
+	float rapids_foam = smoothstep(0.22, 0.88, COLOR.r) * smoothstep(0.46, 0.78, stream_a * 0.48 + stream_b * 0.52);
+	float lip_foam = smoothstep(0.16, 0.92, COLOR.g) * smoothstep(0.34, 0.74, stream_b * 0.58 + stream_a * 0.42);
+	float storm_churn = storm_factor * smoothstep(0.54, 0.82, stream_b) * 0.28;
+	float foam = clamp((filaments * 0.36 + bank_lace * 0.58 + rock_contact * 0.84 + rapids_foam * 0.36 + lip_foam * 0.72 + storm_churn) * foam_intensity, 0.0, 0.92);
 
-	float caust = smoothstep(0.56, 0.86, stream_b * 0.55 + hc * 0.45) * (1.0 - depth_t * 0.68) * (1.0 - storm_factor * 0.55);
+	float caust = smoothstep(0.54, 0.84, stream_b * 0.55 + hc * 0.45) * (1.0 - depth_t * 0.64) * (1.0 - storm_factor * 0.55);
 	float ndotv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	float fresnel = pow(1.0 - ndotv, 3.2);
+	float fresnel = pow(1.0 - ndotv, 3.0);
 
 	vec3 water_col = mix(color_shallow, color_deep, depth_t);
-	water_col += vec3(0.06, 0.145, 0.13) * caust * 0.55;
+	water_col += vec3(0.065, 0.155, 0.14) * caust * 0.65;
 	water_col = mix(water_col, water_col * vec3(0.70, 0.77, 0.84), storm_factor * 0.55);
-	vec3 sky_tint = mix(vec3(0.38, 0.54, 0.62), vec3(0.20, 0.27, 0.34), storm_factor);
-	water_col = mix(water_col, sky_tint, fresnel * 0.38 * (1.0 - foam * 0.75));
+	vec3 sky_tint = mix(vec3(0.36, 0.52, 0.58), vec3(0.20, 0.27, 0.34), storm_factor);
+	water_col = mix(water_col, sky_tint, fresnel * 0.34 * (1.0 - foam * 0.78));
 
-	ALBEDO = mix(water_col, foam_color, smoothstep(0.20, 0.82, foam));
-	ROUGHNESS = mix(0.10, 0.72, foam);
-	METALLIC = 0.02;
-	SPECULAR = mix(0.52, 0.14, foam);
-	ALPHA = clamp(edge_fade * mix(0.62, 0.94, max(depth_t * 0.80, foam)), 0.0, 0.96);
+	ALBEDO = mix(water_col, foam_color, smoothstep(0.18, 0.80, foam));
+	ROUGHNESS = mix(0.24, 0.82, foam);
+	METALLIC = 0.01;
+	SPECULAR = mix(0.30, 0.10, foam);
+	ALPHA = clamp(edge_fade * mix(0.68, 0.94, max(depth_t * 0.78, foam)), 0.0, 0.96);
 }
 """
 	var sm := ShaderMaterial.new()
@@ -140,29 +143,32 @@ void fragment() {
 	return sm
 
 static func create_waterfall_material(_norm_tex: Texture2D, opts: Dictionary = {}) -> ShaderMaterial:
+	var is_outer := bool(opts.get("is_outer", false))
+	var depth_mode := "depth_draw_never" if is_outer else "depth_draw_opaque"
 	var sh := Shader.new()
-	sh.code = """
+	sh.code = ("""
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
+render_mode blend_mix, %s, cull_disabled, specular_schlick_ggx;
 
 uniform float flow_speed = 1.85;
-uniform vec3 color_core = vec3(0.045, 0.185, 0.245);
-uniform vec3 color_aerated = vec3(0.23, 0.46, 0.52);
+uniform vec3 color_core = vec3(0.025, 0.145, 0.205);
+uniform vec3 color_aerated = vec3(0.15, 0.37, 0.44);
 uniform vec3 foam_color = vec3(0.76, 0.84, 0.88);
-uniform float foam_intensity = 0.76;
+uniform float foam_intensity = 0.78;
 uniform float layer_opacity = 0.92;
 uniform float billow_amp = 0.22;
 uniform float ledge_v = 0.46;
-uniform float edge_softness = 0.10;
+uniform float edge_softness = 0.14;
 uniform float storm_factor = 0.0;
 
 float hash21(vec2 p) {
-	vec3 q = fract(vec3(p.xyx) * 0.1031);
-	q += dot(q, q.yzx + 33.33);
-	return fract((q.x + q.y) * q.z);
+	vec2 q = mod(p, 64.0);
+	vec3 r = fract(vec3(q.xyx) * 0.1031);
+	r += dot(r, r.yzx + 33.33);
+	return fract((r.x + r.y) * r.z);
 }
 
-float vnoise(vec2 p) {
+float pnoise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	vec2 u = f * f * (3.0 - 2.0 * f);
@@ -174,66 +180,67 @@ float vnoise(vec2 p) {
 }
 
 float fbm2(vec2 p) {
-	float v = 0.62 * vnoise(p);
-	p = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80)) * p * 2.06 + vec2(9.1, 14.3);
-	v += 0.38 * vnoise(p);
+	float v = 0.62 * pnoise(p);
+	v += 0.38 * pnoise(p * 2.0 + vec2(9.0, 15.0));
 	return v;
 }
 
 void vertex() {
-	// Ondulación física descendente potente de masa volumétrica bajo gravedad + golpe en repisa intermedia
-	float fall_mask = smoothstep(0.01, 0.14, UV.y) * smoothstep(1.0, 0.92, UV.y);
+	// Ondulación física descendente de masa volumétrica bajo gravedad + golpe en repisa intermedia
+	float fall_mask = smoothstep(0.02, 0.16, UV.y) * smoothstep(1.0, 0.92, UV.y);
 	float side_w = clamp(COLOR.r, 0.15, 1.0);
-	float spd = flow_speed * (1.0 + storm_factor * 0.34);
-	float surge_a = sin(UV.y * 10.5 - TIME * spd * 4.2 + UV.x * 4.8);
-	float surge_b = cos(UV.y * 19.0 - TIME * spd * 6.0 - UV.x * 8.6);
-	float ledge_kick = exp(-pow((UV.y - ledge_v) * 6.0, 2.0)) * 0.26 * (0.75 + 0.25 * sin(TIME * 5.2 + UV.x * 9.0));
-	float disp = ((surge_a * 0.62 + surge_b * 0.38) * billow_amp + ledge_kick) * fall_mask * side_w;
+	float t_v = mod(TIME, 125.6637);
+	float surge_a = sin(UV.y * 10.0 - t_v * 6.5 + UV.x * 5.0);
+	float surge_b = cos(UV.y * 18.0 - t_v * 9.5 - UV.x * 8.5);
+	float ledge_kick = exp(-pow((UV.y - ledge_v) * 6.2, 2.0)) * 0.24 * (0.78 + 0.22 * sin(t_v * 5.0 + UV.x * 9.0));
+	float disp = ((surge_a * 0.62 + surge_b * 0.38) * billow_amp + ledge_kick) * (1.0 + storm_factor * 0.25) * fall_mask * side_w;
 	VERTEX += NORMAL * disp;
 }
 
 void fragment() {
-	float spd = flow_speed * (1.0 + storm_factor * 0.36);
-	float grav_v = pow(max(UV.y, 0.001), 1.36) * 1.48 + UV.y * 0.32;
+	// Tiempo estrictamente uniforme y periódico (cero degradación en sesiones largas)
+	float t_wrap = mod(TIME * flow_speed, 256.0);
+	float grav_v = pow(max(UV.y, 0.001), 1.32) * 1.42 + UV.y * 0.28;
 
-	// Turbulencia rápida en 2 niveles optimizada para MX350 (contraste rico entre surcos glaciar-azulados y espuma aireada!)
-	float w_lat = (vnoise(vec2(UV.x * 4.5, grav_v * 2.4 - TIME * spd * 1.05)) - 0.5) * 0.22;
-	float ux = UV.x + w_lat * (0.40 + UV.y * 0.80);
+	// Filamentos verticales desgarrados de alta energía (cero aspecto de tubo plástico liso!)
+	float w_lat = (pnoise(vec2(UV.x * 5.0, grav_v * 1.8 - t_wrap * 0.75)) - 0.5) * 0.18;
+	float ux = UV.x + w_lat * (0.35 + UV.y * 0.75);
 
-	float edge_x = smoothstep(0.0, edge_softness, UV.x) * smoothstep(1.0, 1.0 - edge_softness, UV.x);
-	float edge_y = smoothstep(0.0, 0.03, UV.y) * smoothstep(1.0, 0.90, UV.y);
+	float mass_clumps = fbm2(vec2(ux * 9.5, grav_v * 2.1 - t_wrap * 1.0));
+	float white_roils = fbm2(vec2(ux * 20.0 + w_lat * 2.5, grav_v * 4.8 - t_wrap * 1.75));
+	float fine_streaks = pnoise(vec2(ux * 36.0, grav_v * 8.0 - t_wrap * 2.5));
 
-	float mass_clumps = fbm2(vec2(ux * 5.6, grav_v * 3.4 - TIME * spd * 1.45));
-	float white_roils = fbm2(vec2(ux * 11.8 + w_lat * 2.8, grav_v * 7.6 - TIME * spd * 2.40));
-	float fine_spray = vnoise(vec2(ux * 22.0, grav_v * 15.0 - TIME * spd * 3.30));
+	// Silueta lateral orgánicamente flecada y turbulenta (rompe bordes rectos del cilindro)
+	float ragged_pad = edge_softness * (0.55 + mass_clumps * 1.45);
+	float edge_x = smoothstep(0.0, ragged_pad, UV.x) * smoothstep(1.0, 1.0 - ragged_pad, UV.x);
+	float edge_y = smoothstep(0.0, 0.04, UV.y) * smoothstep(1.0, 0.89, UV.y);
 
-	// Aireación física selectiva (conserva surcos profundos turquesa/glaciar para relieve 3D dramático, cero blanco quemado!)
-	float density = smoothstep(0.32, 0.86, mass_clumps * 0.55 + white_roils * 0.35 + fine_spray * 0.10);
-	float lip_foam = (1.0 - smoothstep(0.0, 0.13, UV.y)) * smoothstep(0.28, 0.78, white_roils) * 0.52;
-	float ledge_explosion = exp(-pow((UV.y - ledge_v) * 5.8, 2.0)) * (0.40 + 0.60 * white_roils) * 0.78;
-	float plunge_churn = smoothstep(0.75, 0.98, UV.y) * (0.42 + 0.58 * fine_spray) * 0.74;
-	float foam = clamp((density * 0.50 + lip_foam + ledge_explosion + plunge_churn) * foam_intensity, 0.0, 0.94);
+	// Contraste dramático: surcos profundos glaciar-esmeralda vs hebras blancas aireadas en caída libre (sin quemar a mediodía!)
+	float ribbons = smoothstep(0.36, 0.80, mass_clumps * 0.42 + white_roils * 0.42 + fine_streaks * 0.16);
+	float sharp_wisps = smoothstep(0.60, 0.88, white_roils * 0.60 + fine_streaks * 0.40);
+	float lip_foam = (1.0 - smoothstep(0.0, 0.16, UV.y)) * (0.35 + 0.65 * white_roils) * 0.48;
+	float ledge_explosion = exp(-pow((UV.y - ledge_v) * 5.2, 2.0)) * (0.32 + 0.68 * white_roils) * 0.58;
+	float plunge_churn = smoothstep(0.74, 0.98, UV.y) * (0.40 + 0.60 * fine_streaks) * 0.72;
+	float storm_extra = storm_factor * 0.16;
+	float foam = clamp((ribbons * 0.48 + sharp_wisps * 0.28 + lip_foam + ledge_explosion + plunge_churn + storm_extra) * foam_intensity, 0.0, 0.90);
 
-	// Profundidad volumétrica PBR: valles de agua profunda azul-esmeralda contrastados con crestas de espuma nívea
-	vec3 body = mix(color_core * 0.72, color_aerated, smoothstep(0.24, 0.78, mass_clumps));
-	body = mix(body, body * vec3(0.74, 0.80, 0.86), storm_factor * 0.45);
-	vec3 col = mix(body, foam_color, smoothstep(0.34, 0.86, foam));
+	vec3 body = mix(color_core * 0.75, color_aerated, smoothstep(0.20, 0.76, mass_clumps));
+	body = mix(body, body * vec3(0.72, 0.79, 0.86), storm_factor * 0.45);
+	vec3 col = mix(body, foam_color, smoothstep(0.28, 0.80, foam));
 
-	// Sutil brillo húmedo en flancos curvos 3D (sin quemar a blanco)
-	float fresnel = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 2.8);
-	col = mix(col, foam_color * 0.88, fresnel * 0.24);
-
+	// PBR mate/aireado (la espuma en caída difunde la luz; elimina brillos plásticos tipo celofán!)
 	ALBEDO = col;
-	ROUGHNESS = mix(0.16, 0.78, foam);
+	ROUGHNESS = mix(0.42, 0.90, foam);
 	METALLIC = 0.0;
-	SPECULAR = mix(0.46, 0.12, foam);
-	BACKLIGHT = vec3(0.06, 0.12, 0.14) * (0.35 + 0.65 * foam);
-	float body_alpha = clamp(0.46 + density * 0.38 + foam * 0.32, 0.0, 0.96);
-	ALPHA = clamp(edge_x * edge_y * body_alpha * layer_opacity * COLOR.a, 0.0, 0.96);
+	SPECULAR = mix(0.18, 0.06, foam);
+	BACKLIGHT = vec3(0.08, 0.14, 0.16) * (0.35 + 0.65 * foam);
+	float body_alpha = clamp(0.42 + ribbons * 0.38 + foam * 0.34, 0.0, 0.95);
+	ALPHA = clamp(edge_x * edge_y * body_alpha * layer_opacity * COLOR.a, 0.0, 0.95);
 }
-"""
+""" % depth_mode)
 	var sm := ShaderMaterial.new()
 	sm.shader = sh
+	sm.render_priority = int(opts.get("render_priority", 1 if is_outer else 0))
 	if opts.has("flow_speed"): sm.set_shader_parameter("flow_speed", float(opts["flow_speed"]))
 	if opts.has("color_core"): sm.set_shader_parameter("color_core", opts["color_core"])
 	if opts.has("foam_intensity"): sm.set_shader_parameter("foam_intensity", float(opts["foam_intensity"]))
@@ -373,8 +380,9 @@ static func create_vapor_plume_material(opts: Dictionary = {}) -> ShaderMaterial
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled;
 
-uniform vec3 vapor_color : source_color = vec3(0.84, 0.90, 0.94);
-uniform float density_scale = 0.44;
+uniform sampler2D depth_tex : hint_depth_texture, filter_linear_mipmap;
+uniform vec3 vapor_color : source_color = vec3(0.86, 0.92, 0.95);
+uniform float density_scale = 0.52;
 uniform float storm_factor = 0.0;
 
 varying float v_seed;
@@ -415,13 +423,22 @@ void fragment() {
 	float r = length(p);
 	if (r >= 1.0) discard;
 
-	float t = TIME * (0.44 + storm_factor * 0.28);
+	float t = mod(TIME * 0.48, 256.0);
 	vec2 swirl = vec2(cos(v_seed), sin(v_seed)) * 1.4;
 	float n1 = vnoise(p * 2.5 + swirl + vec2(t * 0.35, -t * 0.68));
 	float n2 = vnoise(p * 5.1 - swirl + vec2(-t * 0.45 + n1 * 1.1, -t * 0.95));
-	float wisp = smoothstep(0.24, 0.78, n1 * 0.62 + n2 * 0.38);
-	float env = pow(clamp(1.0 - r, 0.0, 1.0), 1.65);
-	float alpha = env * wisp * COLOR.a * density_scale * (1.0 + storm_factor * 0.30);
+	float wisp = smoothstep(0.20, 0.76, n1 * 0.62 + n2 * 0.38);
+	float env = pow(clamp(1.0 - r, 0.0, 1.0), 1.85);
+	float soft_depth = 1.0;
+	float d_raw = texture(depth_tex, SCREEN_UV).r;
+	if (d_raw > 0.0001) {
+		vec4 vd = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d_raw, 1.0);
+		if (abs(vd.w) > 0.0001) {
+			vd.xyz /= vd.w;
+			soft_depth = clamp((VERTEX.z - vd.z) * 0.55, 0.0, 1.0);
+		}
+	}
+	float alpha = env * wisp * soft_depth * COLOR.a * density_scale * (1.0 + storm_factor * 0.34);
 	if (alpha < 0.01) discard;
 
 	ALBEDO = vapor_color * COLOR.rgb * mix(0.84, 1.06, smoothstep(0.25, 0.85, n1));
@@ -560,29 +577,31 @@ static func create_impact_vfx(parent: Node3D, base_pos: Vector3, width: float, o
 	dpm.initial_velocity_min = 2.8 if is_plunge else 2.2
 	dpm.initial_velocity_max = 6.2 if is_plunge else 4.8
 	dpm.gravity = Vector3(0.0, -11.4, 0.0)
-	dpm.scale_min = 0.09
-	dpm.scale_max = 0.25
+	dpm.scale_min = 0.26
+	dpm.scale_max = 0.64
 	var d_curve := Gradient.new()
 	d_curve.colors = PackedColorArray([
-		Color(0.95, 0.98, 1.0, 0.94),
-		Color(0.88, 0.95, 0.98, 0.68),
+		Color(0.90, 0.95, 0.98, 0.0),
+		Color(0.90, 0.96, 0.99, 0.58),
+		Color(0.84, 0.92, 0.96, 0.30),
 		Color(0.82, 0.91, 0.96, 0.0)
 	])
-	d_curve.offsets = PackedFloat32Array([0.0, 0.58, 1.0])
+	d_curve.offsets = PackedFloat32Array([0.0, 0.16, 0.62, 1.0])
 	var d_ramp := GradientTexture1D.new()
 	d_ramp.gradient = d_curve
 	dpm.color_ramp = d_ramp
 	drops.process_material = dpm
 
 	var dq := QuadMesh.new()
-	dq.size = Vector2(0.28, 0.42)
+	dq.size = Vector2(0.14, 0.56)
 	var dm := StandardMaterial3D.new()
 	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	dm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	dm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	dm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	dm.vertex_color_use_as_albedo = true
 	dm.albedo_texture = drop_tex
-	dm.albedo_color = Color(0.92, 0.97, 0.99, 0.92)
+	dm.albedo_color = Color(0.88, 0.94, 0.98, 0.58)
+	dm.roughness = 0.85
 	dm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	dq.material = dm
 	drops.draw_pass_1 = dq

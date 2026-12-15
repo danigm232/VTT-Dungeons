@@ -1988,10 +1988,15 @@ static func build_vibrant_grass_and_planters(builder: Node3D, terrain_data: Dict
 				fern_xf.append(Transform3D(fnb, Vector3(wx + rng.randf_range(-0.5, 0.5), y_avg + 0.04, wz + rng.randf_range(-0.5, 0.5))))
 				fern_col.append(fern_tones[rng.randi() % fern_tones.size()])
 
-	# B. Sembrar césped vivo sobre los techos de las cuevas y las praderas del bosque
+	# B. Sembrar césped vivo sobre los techos de las cuevas y las praderas del bosque (excluyendo el cauce abierto del río!)
+	var hydro_script := ResourceLoader.load("res://scripts/retreat_cove_hydrology.gd") as GDScript
 	var under_pts: Array = terrain_data.get("understory_points", [])
 	for u in under_pts:
 		var upos := Vector3(float(u.get("x", 0.0)), float(u.get("y", 20.0)), float(u.get("z", 0.0)))
+		if hydro_script != null and upos.z >= -8.0 and upos.z <= 59.5:
+			var rcx: float = float(hydro_script.call("eval_river_center_x", upos.z))
+			if absf(upos.x - rcx) < 6.45:
+				continue
 		for _j in range(2):
 			var gsc := rng.randf_range(0.75, 1.35)
 			var gb := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)).scaled(Vector3(gsc, gsc, gsc))

@@ -1458,6 +1458,9 @@ static func _build_nightstand_with_candle(parent: Node3D, pos: Vector3, mat_wood
 	cl.omni_range = 6.0
 	cl.omni_attenuation = 1.40
 	cl.shadow_enabled = false
+	cl.distance_fade_enabled = true
+	cl.distance_fade_begin = 22.0
+	cl.distance_fade_length = 8.0
 	cl.set_meta("always_lit", true)
 	ns.add_child(cl)
 	_add_box_collider(ns, Vector3(0.0, 0.45, 0.0), Vector3(0.68, 0.90, 0.62))
