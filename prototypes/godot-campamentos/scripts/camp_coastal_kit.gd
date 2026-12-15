@@ -253,14 +253,19 @@ void fragment() {
 	vec3 peb_tex = mix(texture(tex_pebble, uv_b * 1.45).rgb, texture(tex_pebble, uv_fine * 0.55).rgb, 0.42);
 	vec3 gravel_col = peb_tex * mix(vec3(0.56, 0.51, 0.42), vec3(0.68, 0.62, 0.51), n_grain);
 
-	// Steep upper backshore cliff/bluff sandstone slope blend
-	float slope_rock = smoothstep(0.88, 0.62, wnrm.y);
-	vec3 bluff_col = peb_tex * vec3(0.54, 0.47, 0.38);
+	// EXP01-R3 Fase 5: Stormwreck volcanic coastal basalt & pine-moss highland slopes above the flat sandy beach (wpos.y > 0.45m)!
+	// Uses true LINEAR space dark basalt & deep Stormwreck coastal moss so sunlit cliffs match El Retiro's volcanic palette (zero pale pastel!).
+	float elev_cliff = smoothstep(0.45, 2.05, wpos.y);
+	float slope_rock = max(smoothstep(0.92, 0.66, wnrm.y), elev_cliff * 0.92);
+	vec3 basalt_col = mix(vec3(0.024, 0.029, 0.034), vec3(0.062, 0.070, 0.078), n_macro * 0.55 + peb_tex.r * 0.45);
+	vec3 moss_slope = mix(vec3(0.022, 0.048, 0.020), vec3(0.048, 0.078, 0.032), n_mid) * mix(0.80, 1.15, n_macro);
+	float moss_mask = smoothstep(1.40, 4.60, wpos.y) * smoothstep(0.54, 0.86, wnrm.y);
+	vec3 bluff_col = mix(basalt_col, moss_slope, moss_mask * 0.78);
 
 	float pebble_w = clamp(COLOR.g * smoothstep(0.22, 0.78, n_mid + COLOR.g * 0.35), 0.0, 0.85);
 	vec3 alb = mix(dry_sand, camp_sand, clamp(COLOR.b * (0.65 + n_mid * 0.35), 0.0, 0.82));
-	alb = mix(alb, gravel_col, pebble_w * 0.76);
-	alb = mix(alb, bluff_col, slope_rock * 0.88);
+	alb = mix(alb, gravel_col, pebble_w * 0.76 * (1.0 - elev_cliff * 0.75));
+	alb = mix(alb, bluff_col, clamp(slope_rock * 0.98, 0.0, 1.0));
 
 	// Smooth organic moisture gradient into darker damp swash sand & submerged seabed (ZERO rectangular block!)
 	float moist_raw = COLOR.r + (n_mid - 0.5) * 0.14 + (n_macro - 0.5) * 0.08;

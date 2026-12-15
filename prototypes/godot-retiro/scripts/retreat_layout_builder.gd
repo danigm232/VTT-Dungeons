@@ -143,6 +143,9 @@ var _a5_revelation_fx: Node3D = null
 var _fauna_time: float = 0.0
 var _a1_ambient_player: AudioStreamPlayer = null
 var _a1_ambient_phase: float = 0.0
+var _waterfall_audio_3d: AudioStreamPlayer3D = null
+var _river_audio_3d: AudioStreamPlayer3D = null
+var _hydro_audio_state: Dictionary = {"wf": 0.0, "rv": 0.0, "seed": 4091}
 var _weather_system: Node3D = null
 var _prebuild_finished: bool = false
 var _current_tide_state: String = "low"
@@ -161,6 +164,10 @@ func _ready() -> void:
 		call_deferred("_settle_a1_fauna_clear_of_rocks")
 		if is_instance_valid(_a1_ambient_player) and _a1_ambient_player.is_inside_tree() and not _a1_ambient_player.playing:
 			_a1_ambient_player.play()
+		if is_instance_valid(_waterfall_audio_3d) and _waterfall_audio_3d.stream != null and _waterfall_audio_3d.is_inside_tree() and not _waterfall_audio_3d.playing:
+			_waterfall_audio_3d.play()
+		if is_instance_valid(_river_audio_3d) and _river_audio_3d.stream != null and _river_audio_3d.is_inside_tree() and not _river_audio_3d.playing:
+			_river_audio_3d.play()
 	_ensure_weather_system()
 	set_time_of_day(_time_of_day)
 	var mt := get_node_or_null("/root/MapTransition")
@@ -4300,6 +4307,7 @@ func _animate_a1_fauna_and_sound(delta: float) -> void:
 				var surf_env := 0.55 + 0.45 * sin(_a1_ambient_phase * 0.42)
 				var breeze := (sin(_a1_ambient_phase * 142.0 + sin(_a1_ambient_phase * 3.1) * 4.0) * 0.35 + cos(_a1_ambient_phase * 218.0) * 0.25) * surf_env * 0.045
 				pb.push_frame(Vector2(breeze, breeze))
+	CoveHydrology.pump_hydrology_audio(_waterfall_audio_3d, _river_audio_3d, _hydro_audio_state)
 
 # Auxiliares de geometría
 func _create_surface_slab(parent: Node, slab_name: String, pos: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
@@ -5023,6 +5031,11 @@ func _eval_cove_beach_sample(wx: float, wz: float) -> Dictionary:
 	if lagoon_bowl > 0.001:
 		var lag_target := lerpf(-0.34, -4.35, pow(lagoon_core, 0.85))
 		wy = lerpf(wy, minf(wy, lag_target), lagoon_bowl)
+	# EXP01-R3 Fase 1.3: Arroyo mareal de desagüe conectando la laguna unificada con el mar (puenteado en z=108.8)
+	var out_ch := CoveHydrology.eval_lagoon_outlet(wx, wz)
+	var out_w: float = float(out_ch["weight"])
+	if out_w > 0.005:
+		wy = lerpf(wy, minf(wy, -0.54), out_w)
 
 	var east_feather := smoothstep(23.2, 29.0, wx) * smoothstep(-0.6, 1.2, d_land) * (1.0 - smoothstep(34.0, 42.0, wx))
 	wy -= east_feather * 0.20
@@ -5274,6 +5287,7 @@ func _build_pleamar_low_coastal_cove(parent: Node, rng: RandomNumberGenerator, r
 			rope.rotation.y = atan2(np.x - pp.x, np.z - pp.z)
 			SceneEnhancer.add_segment_barrier(cove_node, pp, np, 0.24, 1.55)
 	_build_step8_pleamar_wayfinding(cove_node, arch_node, rng)
+	CoveHydrology.build_lagoon_outlet_crossing(self, cove_node, rng)
 
 	# Matorral mediterráneo natural y rocas de escollera (coníferas variadas, hierbas, brezo y detalles en _build_coastal_vegetation_and_detail)
 	var bush_tones := [Color("#2e4422"), Color("#3b522a"), Color("#485d32")]
@@ -5993,48 +6007,12 @@ void fragment() {
 		parent.add_child(mm_laps)
 
 func _build_coastal_sunbeams(parent: Node3D) -> void:
-	# 4.5 Iluminación costera de claros de sol localizados entre nubes (SpotLight3D suaves + finos haces en altura sin bordes en el suelo)
+	# EXP01-R3 Fase 10.3: Claros de sol costeros resueltos mediante iluminación direccional/focal real
+	# (SpotLight3D suaves + OmniLight3D de rebote), eliminando los 3 planos verticales artificiales SunShaft_0..2.
 	var beams := Node3D.new()
 	beams.name = "CoastalSunbeams"
 	parent.add_child(beams)
 	_coastal_sunbeams_node = beams
-
-	var beam_shader := Shader.new()
-	beam_shader.code = """
-shader_type spatial;
-render_mode blend_add, depth_draw_never, cull_disabled, unshaded, world_vertex_coords;
-
-uniform vec4 beam_color : source_color = vec4(1.0, 0.90, 0.70, 0.045);
-
-varying vec3 wpos;
-void vertex() {
-	wpos = VERTEX;
-}
-void fragment() {
-	float horiz = pow(sin(UV.x * 3.14159265), 2.4);
-	float vfade = smoothstep(3.2, 7.8, wpos.y) * smoothstep(18.0, 11.5, wpos.y);
-	ALBEDO = beam_color.rgb;
-	ALPHA = horiz * vfade * beam_color.a;
-}
-"""
-	var beam_mat := ShaderMaterial.new()
-	beam_mat.shader = beam_shader
-	var qm := QuadMesh.new()
-	qm.size = Vector2(5.6, 13.5)
-	var shaft_specs := [
-		Vector3(12.5, 9.8, 100.5),
-		Vector3(21.5, 9.8, 109.5),
-		Vector3(3.5, 9.8, 95.0)
-	]
-	for si in range(shaft_specs.size()):
-		var b_inst := MeshInstance3D.new()
-		b_inst.name = "SunShaft_%d" % si
-		b_inst.mesh = qm
-		b_inst.material_override = beam_mat
-		b_inst.position = shaft_specs[si]
-		b_inst.rotation_degrees = Vector3(14.0, -22.0, -24.0)
-		b_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		beams.add_child(b_inst)
 
 	var spot_specs := [
 		# 7.4 Jerarquía focal 1-2-3: 1) Muelle y bote, 2) Arranque escalera Z2, 3) Salida costera a Pleamar
@@ -6805,11 +6783,12 @@ func _eval_west_coast_y(wx: float, wz: float) -> float:
 	var north_blend := 1.0 - smoothstep(10.0, -14.0, wz)
 	var shore_rise := smoothstep(-6.8, 8.8, inland_d)
 	var ridge_h := lerpf(8.2, 25.5, smoothstep(78.0, 22.0, wz))
-	# Espolón moderado detrás del recodo de la senda costera (sin tapar el sendero tallado en +Z)
+	# Espolón moderado detrás del recodo de la senda costera + crestería basáltica angulosa (evita lomas redondeadas)
 	var spur := exp(-pow((wx + 37.5) / 11.5, 2.0) - pow((wz - 68.5) / 9.5, 2.0)) * 7.2
+	var crag_ridge := absf(sin(wx * 0.085 + wz * 0.062)) * 2.8 + absf(cos(wx * 0.17 - wz * 0.14)) * 1.4
 	var h := (ridge_h * shore_rise * east_join * west_taper * (0.45 + 0.55 * north_blend)) + spur * west_taper
-	h += n * 3.1 * shore_rise * east_join * west_taper
-	var terraced := _volcanic_terrace(h, 4.4, 0.34)
+	h += (n * 3.1 + crag_ridge * 0.65) * shore_rise * east_join * west_taper
+	var terraced := _volcanic_terrace(h, 3.8, 0.44)
 	var base_y := clampf(lerpf(-5.2, terraced, smoothstep(-8.8, 2.2, inland_d) * maxf(east_join, spur / 7.2) * west_taper), -5.4, 29.5)
 
 	# Tallado físico de la cornisa / senda costera roja en la ladera marítima (-112 <= wx <= -20)
@@ -6992,7 +6971,7 @@ func _build_exp01_coast_continuity(parent: Node, rng: RandomNumberGenerator, roc
 	var west_root := Node3D.new()
 	west_root.name = "WestCoastContinuity"
 	parent.add_child(west_root)
-	_build_volcanic_terrain_grid(west_root, "WestCoastVolcanicTerrain", -126.0, -14.0, -14.0, 92.0, 64, 44, Callable(self, "_eval_west_coast_y"), mat_cliff, true, 0.14)
+	_build_volcanic_terrain_grid(west_root, "WestCoastVolcanicTerrain", -134.0, -14.0, -16.0, 92.0, 68, 46, Callable(self, "_eval_west_coast_y"), mat_cliff, true, 0.14)
 
 	# Contrafuertes basálticos orgánicos incrustados bajo la cornisa de la senda (pared erosionada continua, sin bloques separados tipo escalón)
 	var west_crag_xs := [-31.0, -39.0, -47.5, -56.5, -66.5, -78.0, -90.5, -102.0]

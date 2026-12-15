@@ -114,6 +114,97 @@ static func eval_unified_lagoon(wx: float, wz: float) -> Dictionary:
 	}
 
 # ------------------------------------------------------------------------------
+# 3B. DESAGÜE COSTERA DE LA LAGUNA HACIA EL MAR (EXP01-R3 FASE 1.3)
+#     Arroyo mareal natural (1.7m de ancho) que conecta el borde SE de la laguna
+#     (27.8, 100.4) con la ensenada turquesa (30.8, 113.0), respetando el muelle
+#     (x<=27.55), la playa central (17.5, 104.5), pleamar-low y la escalera Z2.
+# ------------------------------------------------------------------------------
+static func eval_lagoon_outlet(wx: float, wz: float) -> Dictionary:
+	if wz < 99.0 or wz > 114.5 or wx < 24.5 or wx > 35.5:
+		return {"weight": 0.0, "bank": 0.0, "cx": 29.8}
+	var t := clampf((wz - 100.2) / 12.8, 0.0, 1.0)
+	var cx := lerpf(27.8, 30.8, smoothstep(0.0, 1.0, t)) + sin(t * PI * 1.6) * 0.65
+	var half_w := lerpf(1.15, 1.45, t)
+	var dist := absf(wx - cx)
+	var active := smoothstep(99.2, 101.0, wz) * (1.0 - smoothstep(112.4, 114.2, wz))
+	var w := (1.0 - smoothstep(half_w * 0.45, half_w * 1.25, dist)) * active
+	var bank := (1.0 - smoothstep(half_w * 0.90, half_w * 2.15, dist)) * active
+	return {"weight": w, "bank": bank, "cx": cx}
+
+static func build_lagoon_outlet_crossing(builder: Node3D, parent: Node3D, rng: RandomNumberGenerator) -> void:
+	var outlet_root := Node3D.new()
+	outlet_root.name = "LagoonTidalOutlet"
+	parent.add_child(outlet_root)
+
+	var tex_basalt: Texture2D = builder.call("_load_tex", "basalt-coastal-albedo-v1.webp")
+	var norm_rock: Texture2D = builder.call("_load_tex", "rock-normal-v1.png")
+	var mat_wet_stone: StandardMaterial3D = builder.call("_make_textured_mat", Color("#566064"), 0.48, 0.03, tex_basalt, 0.25, true, norm_rock, 0.78)
+	var mat_wood: Material = builder.get("mat_wood_dark")
+	var mat_plunge := _make_plunge_foam_material()
+
+	# A) Cantos húmedos y orillas pedregosas encauzando el desagüe natural
+	var rock_mesh := SceneEnhancer.make_basalt_outcrop_mesh(613)
+	var rock_xf: Array[Transform3D] = []
+	var rock_col: Array[Color] = []
+	var tones: Array[Color] = [Color("#5a6466"), Color("#4b5558"), Color("#68706e")]
+	for ri in range(14):
+		var wz := lerpf(101.2, 112.0, float(ri) / 13.0)
+		var ov := eval_lagoon_outlet(29.8, wz)
+		var cx: float = float(ov["cx"])
+		if absf(wz - 108.8) < 1.35:
+			continue
+		for side_v in [-1.0, 1.0]:
+			var side: float = float(side_v)
+			var rx := cx + side * rng.randf_range(1.25, 1.75)
+			var rsc := Vector3(rng.randf_range(0.55, 1.05), rng.randf_range(0.32, 0.62), rng.randf_range(0.50, 0.95))
+			var rbas := Basis.from_euler(Vector3(rng.randf_range(-0.1, 0.1), rng.randf_range(0.0, TAU), rng.randf_range(-0.1, 0.1))).scaled(rsc)
+			rock_xf.append(Transform3D(rbas, Vector3(rx, -0.08, wz)))
+			rock_col.append(tones[rng.randi() % tones.size()])
+	if not rock_xf.is_empty():
+		var mm_or: MultiMeshInstance3D = builder.call("_make_multimesh_batch", "MM_LagoonOutletStones", rock_mesh, mat_wet_stone, rock_xf, rock_col)
+		mm_or.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		outlet_root.add_child(mm_or)
+
+	# B) Pasarela rústica de madera desgastada y lajas sobre el arroyo en el paso Z2 <-> muelle (z=108.8)
+	#    Con colisión física caminable continua para que el tránsito por la playa sea 100% seco y fluido.
+	var ov_b := eval_lagoon_outlet(29.8, 108.8)
+	var bx: float = float(ov_b["cx"])
+	var bridge_node := Node3D.new()
+	bridge_node.name = "LagoonOutletFootbridge"
+	bridge_node.position = Vector3(bx, 0.42, 108.8)
+	outlet_root.add_child(bridge_node)
+	for ab_v in [-1.65, 1.65]:
+		var ab_x: float = float(ab_v)
+		builder.call("_create_box_prop", bridge_node, "OutletBridgeAbutment_%d" % int(ab_x > 0.0), Vector3(ab_x, -0.24, 0.0), Vector3(0.75, 0.65, 2.35), mat_wet_stone)
+	for beam_v in [-0.72, 0.0, 0.72]:
+		var beam_z: float = float(beam_v)
+		builder.call("_create_box_prop", bridge_node, "OutletBridgeStringer_%d" % int((beam_z + 1.0) * 10), Vector3(0.0, -0.05, beam_z), Vector3(3.85, 0.16, 0.22), mat_wood)
+	for pli in range(9):
+		var px := lerpf(-1.52, 1.52, float(pli) / 8.0)
+		var plank: MeshInstance3D = builder.call("_create_box_prop", bridge_node, "OutletBridgePlank_%d" % pli, Vector3(px, 0.08, 0.0), Vector3(0.32, 0.06, 2.15), mat_wood)
+		plank.rotation.y = rng.randf_range(-0.025, 0.025)
+	var b_sb := StaticBody3D.new()
+	b_sb.name = "OutletFootbridgeWalkBody"
+	var b_cs := CollisionShape3D.new()
+	var b_sh := BoxShape3D.new()
+	b_sh.size = Vector3(3.95, 0.22, 2.25)
+	b_cs.shape = b_sh
+	b_cs.position = Vector3(0.0, 0.02, 0.0)
+	b_sb.add_child(b_cs)
+	bridge_node.add_child(b_sb)
+
+	# C) Espuma mareal suave donde el desagüe de la laguna desemboca en la cala
+	var mouth_foam := MeshInstance3D.new()
+	mouth_foam.name = "LagoonOutletMouthFoam"
+	var mp := PlaneMesh.new()
+	mp.size = Vector2(4.2, 4.8)
+	mouth_foam.mesh = mp
+	mouth_foam.material_override = mat_plunge
+	mouth_foam.position = Vector3(30.8, -0.31, 112.3)
+	mouth_foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	outlet_root.add_child(mouth_foam)
+
+# ------------------------------------------------------------------------------
 # 4. CONSTRUCCIÓN DE LA SENDA COSTERA OESTE (ANOTACIÓN ROJA)
 # ------------------------------------------------------------------------------
 static func build_west_coastal_trail_details(builder: Node3D, parent: Node3D, rng: RandomNumberGenerator) -> void:
@@ -190,6 +281,8 @@ static func build_west_coastal_trail_details(builder: Node3D, parent: Node3D, rn
 	tread_mi.material_override = mat_tread
 	tread_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	trail_root.add_child(tread_mi)
+	# EXP01-R3 Fase 1.1: Colisión física real y continua en toda la senda costera (tramo jugable y cornisa)
+	tread_mi.create_trimesh_collision()
 
 	# B) Lajas planas desgastadas + bordillo rocoso marítimo + postes/cabo en el tramo inicial expuesto
 	var slab_xf: Array[Transform3D] = []
@@ -247,6 +340,7 @@ static func build_west_coastal_trail_details(builder: Node3D, parent: Node3D, rn
 		var mid_p := (prev_p + pp) * 0.5 + Vector3(0.0, 0.68, 0.0)
 		var rope: MeshInstance3D = builder.call("_create_box_prop", trail_root, "WestTrailRope_%d" % pi, mid_p, Vector3(0.045, 0.045, prev_p.distance_to(pp)), mat_rope)
 		rope.rotation.y = atan2(pp.x - prev_p.x, pp.z - prev_p.z)
+		SceneEnhancer.add_segment_barrier(trail_root, prev_p, pp, 0.22, 1.45)
 
 	# Hito de piedra (cairn) donde la senda pasa de barandilla rústica a vereda salvaje rodeando el cabo
 	var cairn_tr := eval_west_coastal_trail(-62.5)
@@ -261,6 +355,10 @@ static func build_west_coastal_trail_details(builder: Node3D, parent: Node3D, rn
 		stn.scale = Vector3(rsc, rsc * 0.62, rsc * 0.92)
 		stn.rotation.y = float(ci) * 1.15
 		trail_root.add_child(stn)
+	# Límite natural rocoso al oeste del cairn (-65.5m) para proteger el fin del tramo 3D jugable sin cortar la silueta visual
+	var end_tr := eval_west_coastal_trail(-65.5)
+	var end_pos := Vector3(-65.5, float(end_tr["y"]), float(end_tr["z"]))
+	SceneEnhancer.add_segment_barrier(trail_root, end_pos + Vector3(0.0, 0.0, -2.4), end_pos + Vector3(0.0, 0.0, 2.4), 0.35, 1.8)
 
 # ------------------------------------------------------------------------------
 # 5. RÍO DE MONTAÑA + CASCADA MULTI-CHORRO + POZA DE ESPUMA (ANOTACIÓN AZUL)
@@ -582,6 +680,78 @@ static func build_river_and_waterfall(builder: Node3D, parent: Node3D, rng: Rand
 	mid_splash.name = "WaterfallMidLedgeVFX"
 
 	WaterKit.attach_spatial_water_audio(hydro_root, Vector3(18.5, 22.8, 36.0), Vector3(19.6, 10.5, 59.2), Vector3(19.5, 0.2, 62.5))
+
+	# F) Sonido ambiental 3D localizado para la cascada y el arroyo de montaña (EXP01-R3 Fase 1.2)
+	var wf_audio := AudioStreamPlayer3D.new()
+	wf_audio.name = "WaterfallAmbientAudio3D"
+	wf_audio.position = Vector3(19.5, 4.2, 62.0)
+	wf_audio.unit_size = 11.0
+	wf_audio.max_distance = 62.0
+	wf_audio.volume_db = -12.0
+	wf_audio.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_SQUARE_DISTANCE
+	wf_audio.set_meta("audio_source_kind", "waterfall_3d")
+	var riv_audio := AudioStreamPlayer3D.new()
+	riv_audio.name = "MountainRiverAudio3D"
+	riv_audio.position = Vector3(16.5, 23.8, 34.0)
+	riv_audio.unit_size = 7.0
+	riv_audio.max_distance = 40.0
+	riv_audio.volume_db = -17.0
+	riv_audio.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_SQUARE_DISTANCE
+	riv_audio.set_meta("audio_source_kind", "river_3d")
+	if DisplayServer.get_name() != "headless" and AudioServer.get_driver_name() != "Dummy":
+		var gen_wf := AudioStreamGenerator.new()
+		gen_wf.mix_rate = 22050.0
+		gen_wf.buffer_length = 0.25
+		wf_audio.stream = gen_wf
+		var gen_rv := AudioStreamGenerator.new()
+		gen_rv.mix_rate = 22050.0
+		gen_rv.buffer_length = 0.25
+		riv_audio.stream = gen_rv
+	hydro_root.add_child(wf_audio)
+	hydro_root.add_child(riv_audio)
+	builder.set("_waterfall_audio_3d", wf_audio)
+	builder.set("_river_audio_3d", riv_audio)
+	if wf_audio.stream != null and wf_audio.is_inside_tree():
+		wf_audio.play()
+	if riv_audio.stream != null and riv_audio.is_inside_tree():
+		riv_audio.play()
+
+static func pump_hydrology_audio(wf_player: AudioStreamPlayer3D, riv_player: AudioStreamPlayer3D, phase_state: Dictionary) -> void:
+	var dt := 1.0 / 22050.0
+	var p_wf := float(phase_state.get("wf", 0.0))
+	var p_rv := float(phase_state.get("rv", 0.0))
+	var seed_v := int(phase_state.get("seed", 1337))
+	if is_instance_valid(wf_player) and wf_player.playing:
+		var pb := wf_player.get_stream_playback() as AudioStreamGeneratorPlayback
+		if pb:
+			var avail := mini(pb.get_frames_available(), 512)
+			var lp := float(phase_state.get("wf_lp", 0.0))
+			for _i in range(avail):
+				p_wf += dt
+				seed_v = int((seed_v * 1103515245 + 12345) & 0x7fffffff)
+				var wn := (float(seed_v) / 1073741824.0) - 1.0
+				lp = lp * 0.84 + wn * 0.16
+				var rumble := sin(p_wf * 92.0 + sin(p_wf * 2.1) * 2.5) * 0.14
+				var s := (lp * 0.72 + rumble) * (0.24 + 0.04 * sin(p_wf * 1.3))
+				pb.push_frame(Vector2(s, s * 0.96))
+			phase_state["wf_lp"] = lp
+	if is_instance_valid(riv_player) and riv_player.playing:
+		var pb2 := riv_player.get_stream_playback() as AudioStreamGeneratorPlayback
+		if pb2:
+			var avail2 := mini(pb2.get_frames_available(), 512)
+			var lp2 := float(phase_state.get("rv_lp", 0.0))
+			for _j in range(avail2):
+				p_rv += dt
+				seed_v = int((seed_v * 1103515245 + 12345) & 0x7fffffff)
+				var wn2 := (float(seed_v) / 1073741824.0) - 1.0
+				lp2 = lp2 * 0.72 + wn2 * 0.28
+				var babble := sin(p_rv * 480.0 + sin(p_rv * 7.4) * 3.0) * 0.08
+				var s2 := (lp2 * 0.55 + babble) * (0.14 + 0.05 * sin(p_rv * 2.7))
+				pb2.push_frame(Vector2(s2, s2))
+			phase_state["rv_lp"] = lp2
+	phase_state["wf"] = p_wf
+	phase_state["rv"] = p_rv
+	phase_state["seed"] = seed_v
 
 static func _sample_river_bed_y(builder: Node3D, wx: float, wz: float) -> float:
 	if wz <= 0.0:

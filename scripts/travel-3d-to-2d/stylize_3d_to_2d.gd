@@ -28,39 +28,101 @@ func _run() -> void:
 		out_dir = ProjectSettings.globalize_path("res://../../prototypes/godot-travel/assets/art/v4_3d2d")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 
-	# 1. RETIRO MARITIME + PIXEL-ALIGNED PIER + ALIGNED EMISSIVE MASK (SHARED UNION RECT!)
+	# 1. RETIRO MARITIME — CORRECCIÓN 03: TRUE 6-DEPTH-PLANE SHARED-UNION REGISTRATION + LINEAR 3D Z-DEPTH MAP!
 	var r_mar := _load_rgba(raw_dir.path_join("retiro_maritime_raw.png"))
 	var r_pier := _load_rgba(raw_dir.path_join("retiro_pier_3d_raw.png"))
+	var r_d1 := _load_rgba(raw_dir.path_join("retiro_d1_mountains_raw.png"))
+	var r_d2 := _load_rgba(raw_dir.path_join("retiro_d2_back_forest_raw.png"))
+	var r_d3 := _load_rgba(raw_dir.path_join("retiro_d3_mid_slopes_raw.png"))
+	var r_d6 := _load_rgba(raw_dir.path_join("retiro_d6_near_rocks_raw.png"))
+	var r_depth := _load_rgba(raw_dir.path_join("retiro_d4_depth_raw.png"))
 	if r_mar != null:
-		var rect_m := _padded_used_rect(r_mar, 12)
-		if r_pier != null and r_pier.get_size() == r_mar.get_size():
-			var rp := _padded_used_rect(r_pier, 12)
-			if rp.size.x > 4 and rp.size.y > 4:
-				rect_m = rect_m.merge(rp)
+		var rect_m := _padded_used_rect(r_mar, 14)
+		for opt_layer in [r_pier, r_d2, r_d3, r_d6]:
+			if opt_layer != null and opt_layer.get_size() == r_mar.get_size():
+				var rl := _padded_used_rect(opt_layer, 14)
+				if rl.size.x > 4 and rl.size.y > 4:
+					rect_m = rect_m.merge(rl)
+		if r_d1 != null and r_d1.get_size() == r_mar.get_size():
+			var rd1 := _padded_used_rect(r_d1, 14)
+			if rd1.size.y > 4:
+				# Include D1 summit in vertical span ONLY so D1..D6 share exact identical height & waterline Y!
+				var new_y0 := mini(rect_m.position.y, rd1.position.y)
+				var new_y1 := maxi(rect_m.end.y, rd1.end.y)
+				rect_m = Rect2i(rect_m.position.x, new_y0, rect_m.size.x, new_y1 - new_y0)
 		rect_m = rect_m.intersection(Rect2i(Vector2i.ZERO, r_mar.get_size()))
-		# High-res HD-2D maritime Retiro (1560px wide) preserving crisp temple, terraces, stairs & forest relief!
-		var out_m := _stylize_retiro_maritime_hd2d(r_mar, rect_m, 1560, 780)
-		out_m.save_png(out_dir.path_join("v4_retiro_maritime.png"))
-		print("STYLIZED v4_retiro_maritime.png ", out_m.get_size())
 
+		var sc_m := minf(1760.0 / float(maxi(1, rect_m.size.x)), 780.0 / float(maxi(1, rect_m.size.y)))
+		var nw := maxi(16, int(round(float(rect_m.size.x) * sc_m)))
+		var nh := maxi(16, int(round(float(rect_m.size.y) * sc_m)))
+		print("RETIRO_SHARED_UNION rect=", rect_m, " target=", Vector2i(nw, nh), " sc=", snappedf(sc_m, 0.0001))
+
+		# D4: Physically unified sanctuary massif (Temple A5, Cloister A1-A4, Winch A2, Stairs, Cliffs, Waterfall & Expanded Beach!)
+		var out_m := _stylize_retiro_maritime_hd2d(r_mar, rect_m, nw, nh, true)
+		if r_d3 != null and r_d3.get_size() == r_mar.get_size():
+			var d3_fill_ref := _stylize_retiro_maritime_hd2d(r_d3, rect_m, nw, nh, true)
+			_ground_observatory_balcony_from_d3(out_m, d3_fill_ref)
+		out_m.save_png(out_dir.path_join("v4_retiro_maritime.png"))
+		print("STYLIZED v4_retiro_maritime.png (D4) ", out_m.get_size())
+
+		# D4-DEPTH: Edge-dilated pixel-aligned linear 3D Z-depth map for continuous 2.5D relief parallax!
+		if r_depth != null and r_depth.get_size() == r_mar.get_size():
+			var out_depth := _build_dilated_depth_map(r_depth, out_m, rect_m, nw, nh, 10)
+			out_depth.save_png(out_dir.path_join("v4_retiro_d4_depth.png"))
+			print("GENERATED v4_retiro_d4_depth.png (D4 Z-depth) ", out_depth.get_size())
+
+		# D4-EMISSIVE: Pixel-aligned nocturnal warm lights (stays pixel-locked via twin depth shader!)
 		var e_mar := _load_rgba(raw_dir.path_join("retiro_maritime_emissive_raw.png"))
 		if e_mar != null:
-			var out_em := _extract_emissive_mask_soft(e_mar, rect_m, out_m.get_width(), out_m.get_height())
+			var out_em := _extract_emissive_mask_soft(e_mar, rect_m, nw, nh)
 			out_em.save_png(out_dir.path_join("v4_retiro_maritime_emissive.png"))
 			print("STYLIZED v4_retiro_maritime_emissive.png ", out_em.get_size())
 
+		# D4-FOAM: Dedicated cliff/beach/lagoon shoreline foam (no pier baked in!)
+		var out_foam := _generate_coastal_shore_contact(out_m, null)
+		out_foam.save_png(out_dir.path_join("v4_retiro_maritime_shore_foam.png"))
+		print("GENERATED v4_retiro_maritime_shore_foam.png (D4 only) ", out_foam.get_size())
+
+		# D5: Sunlit oak Pier Z1 + Lagoon Outlet Footbridge + dedicated pier waterline foam!
 		if r_pier != null and r_pier.get_size() == r_mar.get_size():
-			var out_p := _stylize_retiro_pier_hd2d(r_pier, rect_m, out_m.get_width(), out_m.get_height())
+			var out_p := _stylize_retiro_pier_hd2d(r_pier, rect_m, nw, nh)
 			out_p.save_png(out_dir.path_join("v4_retiro_pier_3d.png"))
-			print("STYLIZED v4_retiro_pier_3d.png (shared union) ", out_p.get_size())
-			var out_foam := _generate_coastal_shore_contact(out_m, out_p)
-			out_foam.save_png(out_dir.path_join("v4_retiro_maritime_shore_foam.png"))
-			print("GENERATED v4_retiro_maritime_shore_foam.png ", out_foam.get_size())
+			print("STYLIZED v4_retiro_pier_3d.png (D5 shared union) ", out_p.get_size())
+			var out_pfoam := _generate_pier_only_foam(out_p)
+			out_pfoam.save_png(out_dir.path_join("v4_retiro_d5_pier_foam.png"))
+			print("GENERATED v4_retiro_d5_pier_foam.png (D5 foam) ", out_pfoam.get_size())
 		elif r_pier != null:
 			var rect_p := _padded_used_rect(r_pier, 10)
 			var out_p := _stylize_crop(r_pier, rect_p, 560, 290, 1.14, 0.38)
 			out_p.save_png(out_dir.path_join("v4_retiro_pier_3d.png"))
 			print("STYLIZED v4_retiro_pier_3d.png ", out_p.get_size())
+
+		# D6: Expanded Breakwater Arc "Dragon Teeth" + WinchSeaRocks + dedicated surf wash foam!
+		if r_d6 != null and r_d6.get_size() == r_mar.get_size():
+			var out_d6 := _stylize_retiro_near_rocks_hd2d(r_d6, rect_m, nw, nh)
+			out_d6.save_png(out_dir.path_join("v4_retiro_d6_near_rocks.png"))
+			print("STYLIZED v4_retiro_d6_near_rocks.png (D6 shared union) ", out_d6.get_size())
+			var out_d6foam := _generate_coastal_shore_contact(out_d6, null)
+			out_d6foam.save_png(out_dir.path_join("v4_retiro_d6_rocks_foam.png"))
+			print("GENERATED v4_retiro_d6_rocks_foam.png (D6 foam) ", out_d6foam.get_size())
+
+		# D3: West/East coastal mid-slopes, West Coastal Trail, Upper River & Rear Rock Backing!
+		if r_d3 != null and r_d3.get_size() == r_mar.get_size():
+			var out_d3 := _stylize_retiro_depth_plane(r_d3, rect_m, nw, nh, 0.06, false)
+			out_d3.save_png(out_dir.path_join("v4_retiro_d3_mid_slopes.png"))
+			print("STYLIZED v4_retiro_d3_mid_slopes.png (D3 shared union) ", out_d3.get_size())
+
+		# D2: Back Pine Forest & High Northern Mountain Ridge (full hidden backing behind Temple A5 & Cloister!)
+		if r_d2 != null and r_d2.get_size() == r_mar.get_size():
+			var out_d2 := _stylize_retiro_depth_plane(r_d2, rect_m, nw, nh, 0.14, true)
+			out_d2.save_png(out_dir.path_join("v4_retiro_d2_back_forest.png"))
+			print("STYLIZED v4_retiro_d2_back_forest.png (D2 shared union) ", out_d2.get_size())
+
+		# D1: Stormwreck Interior Mountains centered identically on rect_m center & exact same vertical scale sc_m!
+		if r_d1 != null and r_d1.get_size() == r_mar.get_size():
+			var out_d1 := _stylize_retiro_d1_aligned(r_d1, rect_m, sc_m, nh)
+			out_d1.save_png(out_dir.path_join("v4_retiro_d1_mountains.png"))
+			print("STYLIZED v4_retiro_d1_mountains.png (D1 camera-aligned) ", out_d1.get_size())
 
 		var r_hint := _load_rgba(raw_dir.path_join("retiro_hinterland_raw.png"))
 		if r_hint != null:
@@ -366,53 +428,27 @@ func _generate_coastal_shore_contact(cliff_img: Image, pier_img: Image) -> Image
 		var vx := float(x) / float(maxi(1, w - 1))
 		var by := smooth_bot[x]
 		if by > 0.0:
-			var is_sw_cove := vx < 0.44
-			# Soft coastal shallow band (avoids sharp vertical blue teeth below isolated SW cove boulders!)
-			var shallow_depth := (18.0 if is_sw_cove else 20.0) * (0.85 + 0.15 * sin(vx * 29.0))
-			var foam_thick := (4.4 if is_sw_cove else 4.0) + 1.8 * sin(vx * 78.0 + 0.6) * cos(vx * 33.0)
-			var y_start := maxi(0, int(by) - 4)
-			var y_end := mini(h - 1, int(by + shallow_depth + 12.0))
+			# Crisp, delicate coastal surf-contact meniscus ONLY (NO tall 34px blocky grey shadow slab that
+			# jumps vertically around foreground sea rocks — lets the live animated 2D ocean shader shine!)
+			var foam_thick := 3.6 + 1.4 * sin(vx * 78.0 + 0.6) * cos(vx * 33.0)
+			var y_start := maxi(0, int(by) - 3)
+			var y_end := mini(h - 1, int(by + foam_thick + 6.0))
 			for y in range(y_start, y_end + 1):
 				var dy := float(y) - by
-				if dy < -3.0:
+				if dy < -2.5:
 					continue
-				# 1. Soft dark cliff-base broken horizontal water shadow/reflection beneath sheer basalt face
-				var sh_a := 0.0
-				if dy >= 0.0 and dy < 34.0 and not is_sw_cove:
-					var h_rip := 0.72 + 0.28 * sin(dy * 0.85 + vx * 44.0)
-					sh_a = pow(1.0 - dy / 34.0, 1.4) * 0.54 * h_rip
-				# 2. Luminous coastal turquoise shallows (strongest in SW cove like Imagen B, subtle along cliff & WinchSeaRocks)
-				var turq_a := 0.0
-				if dy >= -1.0 and dy < shallow_depth:
-					var t_env := clampf(1.0 - maxf(0.0, dy) / shallow_depth, 0.0, 1.0)
-					var cov_f := 0.28 if is_sw_cove else (0.30 if vx > 0.88 else 0.16)
-					turq_a = pow(t_env, 1.35) * cov_f * (0.82 + 0.18 * sin(vx * 42.0 + dy * 0.18))
-				# 3. Crisp broken white surf line hugging the exact rocky waterline!
+				var wave_break := 0.52 + 0.48 * sin(vx * 94.0 + 1.2) * cos(vx * 41.0 - 0.5)
 				var foam_a := 0.0
-				var wave_break := 0.58 + 0.42 * sin(vx * 94.0 + 1.2) * cos(vx * 41.0 - 0.5)
-				if dy >= -2.5 and dy <= foam_thick:
-					var f_env := 1.0 - absf(dy - 1.2) / maxf(1.5, foam_thick)
-					foam_a = clampf(pow(maxf(0.0, f_env), 1.15) * wave_break * 0.88, 0.0, 0.88)
-				# Secondary faint outer surf ripple 7..13px out from rocks
-				if dy > foam_thick + 2.0 and dy < foam_thick + 9.0:
-					var r2 := 1.0 - absf(dy - (foam_thick + 5.5)) / 3.5
-					foam_a = maxf(foam_a, clampf(r2 * wave_break * 0.32, 0.0, 0.34))
-
-				var col := Color(0.05, 0.14, 0.21, 0.0)
-				var alpha := 0.0
-				if turq_a > 0.01:
-					col = Color(0.16, 0.62, 0.68, turq_a)
-					alpha = turq_a
-				if sh_a > 0.01:
-					col = col.lerp(Color(0.03, 0.08, 0.13, 1.0), clampf(sh_a / maxf(0.01, alpha + sh_a), 0.0, 0.82))
-					alpha = clampf(alpha + sh_a * 0.65, 0.0, 0.90)
+				if dy >= -2.0 and dy <= foam_thick:
+					var f_env := 1.0 - absf(dy - 0.8) / maxf(1.5, foam_thick)
+					foam_a = clampf(pow(maxf(0.0, f_env), 1.25) * wave_break * 0.72, 0.0, 0.72)
+				if dy > foam_thick + 1.0 and dy < foam_thick + 5.5:
+					var r2 := 1.0 - absf(dy - (foam_thick + 3.2)) / 2.4
+					foam_a = maxf(foam_a, clampf(r2 * wave_break * 0.24, 0.0, 0.26))
 				if foam_a > 0.02:
-					col = col.lerp(Color(0.92, 0.97, 0.99, 1.0), clampf(foam_a * 1.15, 0.0, 1.0))
-					alpha = maxf(alpha, foam_a)
-				if alpha > 0.01:
-					# Softly fade extreme far-left 10px edge
-					var edge_f := clampf(float(x) / 10.0, 0.0, 1.0) if x < 10 else 1.0
-					out.set_pixel(x, y, Color(col.r, col.g, col.b, clampf(alpha * edge_f, 0.0, 0.94)))
+					var edge_f := clampf(float(x) / 14.0, 0.0, 1.0) * clampf(float(w - 1 - x) / 14.0, 0.0, 1.0)
+					var col := Color(0.84, 0.94, 0.96, clampf(foam_a * edge_f, 0.0, 0.74))
+					out.set_pixel(x, y, col)
 
 		# 4. Crisp little water-contact foam ripples around the wooden pier pilings!
 		if bot_pier[x] > int(h * 0.60):
@@ -483,14 +519,17 @@ func _make_ghost_variant(ship: Image) -> Image:
 				g.set_pixel(x, y, Color(0, 0, 0, 0))
 	return g
 
-func _stylize_retiro_maritime_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int) -> Image:
+func _stylize_retiro_maritime_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int, force_exact_size: bool = false) -> Image:
 	# Dedicated HD-2D maritime Retiro pass preserving 100% of real 3D geometry & perspective while
 	# clarifying terraces/stairs/architecture (P1.5), adding organic tonal variety & depth to the pine forest (P1.4),
 	# grounding the wet dark basalt waterline, and stripping stray pink coral specks below the SW cove!
 	var crop := src.get_region(rect)
-	var sc := minf(float(max_w) / float(maxi(1, rect.size.x)), float(max_h) / float(maxi(1, rect.size.y)))
-	var nw := maxi(16, int(round(float(rect.size.x) * sc)))
-	var nh := maxi(16, int(round(float(rect.size.y) * sc)))
+	var nw := max_w
+	var nh := max_h
+	if not force_exact_size:
+		var sc := minf(float(max_w) / float(maxi(1, rect.size.x)), float(max_h) / float(maxi(1, rect.size.y)))
+		nw = maxi(16, int(round(float(rect.size.x) * sc)))
+		nh = maxi(16, int(round(float(rect.size.y) * sc)))
 
 	var mid_w := maxi(16, int(round(float(nw) * 0.72)))
 	var mid_h := maxi(16, int(round(float(nh) * 0.72)))
@@ -594,13 +633,9 @@ func _stylize_retiro_maritime_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: 
 						g = lerpf(g, ink_col.g, edge * ink_w)
 						b = lerpf(b, ink_col.b, edge * ink_w)
 
-				# Softly feather extreme far-left/right edges only if touching raw border so camera NEVER shows a vertical cut!
-				var edge_a := 1.0
-				if x < 34 and rect.position.x <= 6:
-					edge_a *= smoothstep(0.0, 34.0, float(x))
-				if x > nw - 35 and rect.position.x + rect.size.x >= src.get_width() - 6:
-					edge_a *= smoothstep(0.0, 34.0, float(nw - 1 - x))
-				out.set_pixel(x, y, Color(r, g, b, clampf((a - 0.10) / 0.85, 0.0, 1.0) * edge_a))
+				# 100% solid opaque coastal peninsula silhouette down to sea level on BOTH flanks (ZERO artificial edge feathering/vertical cut!)
+				var solid_a := 1.0 if a > 0.55 else clampf((a - 0.10) / 0.45, 0.0, 1.0)
+				out.set_pixel(x, y, Color(r, g, b, solid_a))
 			else:
 				# Crisp subtle 1px silhouette outline (softer on upper forest crest, crisper on architecture/cliff)
 				var max_na := 0.0
@@ -618,7 +653,65 @@ func _stylize_retiro_maritime_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: 
 				else:
 					out.set_pixel(x, y, Color(0, 0, 0, 0))
 	out.fix_alpha_edges()
+	_strip_floating_aerial_islands(out, int(float(nh) * 0.76))
 	return out
+
+func _strip_floating_aerial_islands(im: Image, waterline_keep_y: int) -> void:
+	# Removes any disconnected floating tree/debris pixel islands above waterline_keep_y
+	# while preserving 100% of the main connected Retiro massif AND low coastal sea rocks below waterline_keep_y!
+	var w := im.get_width()
+	var h := im.get_height()
+	var visited := PackedByteArray()
+	visited.resize(w * h)
+	var comps: Array = []
+	var max_size := 0
+	var max_idx := -1
+	for sy in range(h):
+		for sx in range(w):
+			var idx := sy * w + sx
+			if visited[idx] != 0 or im.get_pixel(sx, sy).a < 0.15:
+				continue
+			var q := PackedInt32Array([idx])
+			visited[idx] = 1
+			var head := 0
+			var max_y := sy
+			while head < q.size():
+				var cur := q[head]
+				head += 1
+				var cx := cur % w
+				var cy := cur / w
+				if cy > max_y:
+					max_y = cy
+				for dy in range(-1, 2):
+					var ny := cy + dy
+					if ny < 0 or ny >= h:
+						continue
+					for dx in range(-1, 2):
+						var nx := cx + dx
+						if nx < 0 or nx >= w:
+							continue
+						var nidx := ny * w + nx
+						if visited[nidx] == 0 and im.get_pixel(nx, ny).a >= 0.15:
+							visited[nidx] = 1
+							q.append(nidx)
+			var c_idx := comps.size()
+			comps.append({"pixels": q, "max_y": max_y})
+			if q.size() > max_size:
+				max_size = q.size()
+				max_idx = c_idx
+	var stripped_cnt := 0
+	for i in range(comps.size()):
+		if i == max_idx:
+			continue
+		var c: Dictionary = comps[i]
+		# Keep sea rocks sitting along the coastal waterline; strip disconnected floating aerial trees!
+		if int(c["max_y"]) < waterline_keep_y:
+			var px_arr: PackedInt32Array = c["pixels"]
+			for p_idx in px_arr:
+				im.set_pixel(p_idx % w, p_idx / w, Color(0, 0, 0, 0))
+			stripped_cnt += 1
+	if stripped_cnt > 0:
+		print("STRIPPED_AERIAL_ISLANDS count=", stripped_cnt, " waterline_keep_y=", waterline_keep_y)
 
 func _extract_emissive_mask_soft(src: Image, rect: Rect2i, out_w: int, out_h: int) -> Image:
 	# Multi-pass diffused warm lantern/window/brazier bloom (eliminates hard solid yellow orb edges at night!)
@@ -795,64 +888,249 @@ func _feather_horizontal_coast_edges(im: Image, fade_px: int = 88) -> void:
 			im.set_pixel(x, y, Color(c.r, c.g, c.b, c.a * fx))
 
 func _stylize_camp_playa_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int) -> Image:
-	# EXP01-R2 Fase 3.3: Preserves 100% of real 3D Campamento Playa cove geometry (tent, campfire, ship wreck,
-	# stepping boulders, pines) while organically tapering the 3D diorama box flanks into natural sloping
-	# Stormwreck coastal hills and harmonizing bright dry sand with the island's volcanic slate palette.
+	# EXP01-R3 Fase 5: Preserves 100% opaque volcanic basalt headlands, pine slopes & real 3D Campamento Playa cove
+	# (ZERO ghostly translucent blurred side edges, ZERO washed-out beige floating box!).
 	var im := _stylize_retiro_maritime_hd2d(src, rect, max_w, max_h)
 	var w := im.get_width()
 	var h := im.get_height()
 	for y in range(h):
-		var vy := float(y) / float(maxi(1, h - 1))
-		# Wider organic coastal slope fade toward upper corners so the cove reads as a natural bay, not a flat box!
-		var top_taper := pow(clampf(1.0 - vy, 0.0, 1.0), 1.25)
-		var left_fade := 72.0 + top_taper * 150.0 + 16.0 * sin(vy * 11.0 + 0.5)
-		var right_fade := 72.0 + top_taper * 150.0 + 16.0 * cos(vy * 9.5 - 0.3)
 		for x in range(w):
 			var c := im.get_pixel(x, y)
-			if c.a < 0.02:
+			if c.a < 0.04:
 				continue
-			var d_left := float(x)
-			var d_right := float(w - 1 - x)
-			var fx_l := smoothstep(0.0, left_fade, d_left)
-			var fx_r := smoothstep(0.0, right_fade, d_right)
-			var fx := fx_l * fx_r
 			var r := c.r
 			var g := c.g
 			var b := c.b
 			var l := r * 0.299 + g * 0.587 + b * 0.114
 			var sat := maxf(r, maxf(g, b)) - minf(r, minf(g, b))
-			# Gently tone down over-bright raw sandy walls while keeping warm wood wreck, camp fire & green pines crisp
-			if l > 0.48 and sat < 0.24 and not (r > b * 1.38 and r - g > 0.08):
-				var sand_t := clampf((l - 0.48) / 0.38, 0.0, 1.0)
-				r = lerpf(r, r * 0.80 + 0.02, sand_t * 0.72)
-				g = lerpf(g, g * 0.82 + 0.02, sand_t * 0.72)
-				b = lerpf(b, b * 0.86 + 0.04, sand_t * 0.68)
-			# Blend cool volcanic cliff shade onto outer sloping flanks so it merges seamlessly with Stormwreck hills
-			var flank_shade := (1.0 - smoothstep(left_fade * 0.35, left_fade * 1.45, d_left)) + (1.0 - smoothstep(right_fade * 0.35, right_fade * 1.45, d_right))
-			flank_shade = clampf(flank_shade, 0.0, 1.0)
-			if flank_shade > 0.01:
-				r = lerpf(r, r * 0.62 + 0.08, flank_shade * 0.55)
-				g = lerpf(g, g * 0.68 + 0.11, flank_shade * 0.55)
-				b = lerpf(b, b * 0.76 + 0.15, flank_shade * 0.55)
-			im.set_pixel(x, y, Color(clampf(r, 0.0, 1.0), clampf(g, 0.0, 1.0), clampf(b, 0.0, 1.0), c.a * fx))
+			# Keep bright beach sand warm & natural without neon highlight blowout while keeping dark basalt & pines crisp
+			if l > 0.54 and sat < 0.24 and not (r > b * 1.38 and r - g > 0.08):
+				var sand_t := clampf((l - 0.54) / 0.36, 0.0, 1.0)
+				r = lerpf(r, r * 0.84 + 0.015, sand_t * 0.60)
+				g = lerpf(g, g * 0.85 + 0.015, sand_t * 0.60)
+				b = lerpf(b, b * 0.88 + 0.025, sand_t * 0.55)
+			# Solid opaque terrain silhouette (never see-through against sky or ocean!)
+			var solid_a := 1.0 if c.a > 0.52 else c.a
+			im.set_pixel(x, y, Color(clampf(r, 0.0, 1.0), clampf(g, 0.0, 1.0), clampf(b, 0.0, 1.0), solid_a))
 	return im
 
 func _stylize_hinterland_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int) -> Image:
-	# EXP01-R2 Fase 2.2: Distant continuous Stormwreck Island interior ridge with soft atmospheric haze & edge feathering!
-	var im := _stylize_crop(src, rect, max_w, max_h, 0.88, 0.12, false, 0.05, false)
+	# EXP01-R3 Fase 8.1 & 8.2: 100% PHYSICALLY OPAQUE Stormwreck Island mountain silhouette
+	# with naturally sculpted volcanic coastal slopes descending to sea level at both lateral ends
+	# (ZERO vertical cutoffs and ZERO translucent blurred sky bleed!).
+	var im := _stylize_crop(src, rect, max_w, max_h, 0.84, 0.10, false, 0.04, false)
 	var w := im.get_width()
 	var h := im.get_height()
+	var taper_px := float(w) * 0.17
 	for y in range(h):
 		var vy := float(y) / float(maxi(1, h - 1))
 		for x in range(w):
 			var c := im.get_pixel(x, y)
-			if c.a < 0.04:
+			if c.a < 0.12:
+				im.set_pixel(x, y, Color(0, 0, 0, 0))
 				continue
-			var haze := clampf(0.32 + (1.0 - vy) * 0.22, 0.28, 0.56)
-			var r := lerpf(clampf(c.r * 1.18, 0.0, 1.0), 0.48, haze)
-			var g := lerpf(clampf(c.g * 1.22, 0.0, 1.0), 0.58, haze)
-			var b := lerpf(clampf(c.b * 1.26, 0.0, 1.0), 0.67, haze)
-			var edge_x := smoothstep(0.0, 64.0, float(x)) * smoothstep(0.0, 64.0, float(w - 1 - x))
-			var edge_bot := smoothstep(0.0, 16.0, float(h - 1 - y))
-			im.set_pixel(x, y, Color(r, g, b, c.a * edge_x * edge_bot))
+			# Sculpt opaque volcanic cape slope down to sea level (y = h - 1) on extreme left/right flanks
+			var edge_d := minf(float(x), float(w - 1 - x))
+			if edge_d < taper_px:
+				var et := edge_d / maxf(1.0, taper_px) # 0 at outer edge -> 1 inside massif
+				var organic := sin(float(x) * 0.045) * 0.035 + cos(float(x) * 0.11) * 0.018
+				var slope_top_vy := clampf(1.0 - smoothstep(0.0, 1.0, et) * 0.96 + organic * (1.0 - et), 0.0, 0.995)
+				if vy < slope_top_vy:
+					im.set_pixel(x, y, Color(0, 0, 0, 0))
+					continue
+			# Smooth atmospheric perspective color grading (cool blue-slate mist lift, zero translucent clouds bleeding through!)
+			var haze := clampf(0.36 + (1.0 - vy) * 0.18, 0.30, 0.58)
+			var r := lerpf(clampf(c.r * 1.08, 0.0, 1.0), 0.42, haze)
+			var g := lerpf(clampf(c.g * 1.12, 0.0, 1.0), 0.52, haze)
+			var b := lerpf(clampf(c.b * 1.18, 0.0, 1.0), 0.62, haze)
+			var solid_a := 1.0 if c.a > 0.38 else smoothstep(0.12, 0.38, c.a)
+			im.set_pixel(x, y, Color(r, g, b, solid_a))
 	return im
+
+func _trim_d2_stalactites(im: Image) -> void:
+	## Cleans thin vertical dangling triangle tails along the lower clipped skirt of D2 back forest,
+	## removes the duplicate upper-river cyan patch (which belongs exclusively to D3!), and trims
+	## the 1 stray polygonal rock corner above the NE tree canopy so D2's skyline is pure organic pines.
+	var w := im.get_width()
+	var h := im.get_height()
+	# 1. Strip duplicate cyan MountainRiverStream patch on left edge of D2 (river lives exclusively in D3!)
+	for y in range(int(float(h) * 0.40), int(float(h) * 0.62)):
+		for x in range(int(float(w) * 0.34), int(float(w) * 0.42)):
+			var c := im.get_pixel(x, y)
+			if c.a > 0.02 and (c.b > c.r * 1.12 or (c.b > 0.50 and c.g > 0.55)):
+				im.set_pixel(x, y, Color(0, 0, 0, 0))
+	# 2. Trim stray sharp grey rock polygon spike poking above pine canopy at top-right (x=70..73%, y=18..27%)
+	for y in range(int(float(h) * 0.17), int(float(h) * 0.27)):
+		for x in range(int(float(w) * 0.70), int(float(w) * 0.735)):
+			var c := im.get_pixel(x, y)
+			if c.a > 0.02 and c.g <= c.r * 1.08:
+				im.set_pixel(x, y, Color(0, 0, 0, 0))
+	# 3. Clean thin dangling vertical skirt tails below main solid mountain backing
+	var y_start := int(float(h) * 0.62)
+	for y in range(y_start, h):
+		var x := 0
+		while x < w:
+			if im.get_pixel(x, y).a < 0.02:
+				x += 1
+				continue
+			var x0 := x
+			while x < w and im.get_pixel(x, y).a >= 0.02:
+				x += 1
+			var run_len := x - x0
+			if run_len < 36:
+				for cx in range(x0, x):
+					im.set_pixel(cx, y, Color(0, 0, 0, 0))
+
+func _ground_observatory_balcony_from_d3(out_m: Image, d3_ref: Image) -> void:
+	## Guarantees zero transparent gap underneath the upper Observatory stair balcony (x = 62..74% of D4)
+	## by filling strictly under-balcony enclosed pockets from the exact camera-aligned 3D hillside (D3).
+	var w := out_m.get_width()
+	var h := out_m.get_height()
+	var x_min := int(float(w) * 0.62)
+	var x_max := int(float(w) * 0.74)
+	var y_min := int(float(h) * 0.28)
+	var y_max := int(float(h) * 0.56)
+	for x in range(x_min, x_max):
+		var top_solid := -1
+		for y in range(y_min, y_max):
+			if out_m.get_pixel(x, y).a > 0.65:
+				top_solid = y
+				break
+		if top_solid < 0:
+			continue
+		for y in range(top_solid + 1, y_max):
+			var cur := out_m.get_pixel(x, y)
+			if cur.a < 0.85:
+				var fill_c := d3_ref.get_pixel(x, y)
+				if fill_c.a > 0.35:
+					out_m.set_pixel(x, y, Color(fill_c.r, fill_c.g, fill_c.b, 1.0))
+
+func _stylize_retiro_depth_plane(src: Image, rect: Rect2i, out_w: int, out_h: int, atm_haze: float, is_d2_forest: bool) -> Image:
+	## HD-2D stylization for Retiro D2 (back pine forest) & D3 (West/East coastal mid-slopes & coastal trail):
+	## preserves exact shared-rect registration, 100% opaque landmasses, and subtle depth-graded coastal air!
+	var im := _stylize_retiro_maritime_hd2d(src, rect, out_w, out_h, true)
+	if is_d2_forest:
+		_trim_d2_stalactites(im)
+		_strip_floating_aerial_islands(im, out_h)
+	var haze_col := Color(0.50, 0.62, 0.72, 1.0)
+	for y in range(out_h):
+		var vy := float(y) / float(maxi(1, out_h - 1))
+		for x in range(out_w):
+			var c := im.get_pixel(x, y)
+			if c.a < 0.08:
+				continue
+			var h_mix := clampf(atm_haze + (1.0 - vy) * atm_haze * 0.45, 0.0, 0.34)
+			var r := lerpf(c.r, haze_col.r, h_mix)
+			var g := lerpf(c.g, haze_col.g, h_mix)
+			var b := lerpf(c.b, haze_col.b, h_mix)
+			var solid_a := 1.0 if c.a > 0.48 else c.a
+			im.set_pixel(x, y, Color(clampf(r, 0.0, 1.0), clampf(g, 0.0, 1.0), clampf(b, 0.0, 1.0), solid_a))
+	return im
+
+func _stylize_retiro_d1_aligned(src: Image, rect_m: Rect2i, sc_m: float, out_h: int) -> Image:
+	## Builds D1 Interior Mountains with EXACT same vertical framing (y0..y1 -> out_h) and horizontal center cx_m
+	## as D2..D6 while keeping full wide tapered Stormwreck mountain flanks so panning never clips an edge!
+	var src_w := src.get_width()
+	var cx_m := float(rect_m.position.x) + float(rect_m.size.x) * 0.5
+	var half_span := int(ceil(maxf(cx_m, float(src_w) - cx_m)))
+	var canvas_w := half_span * 2
+	var canvas_h := rect_m.size.y
+	var canvas := Image.create(canvas_w, canvas_h, false, Image.FORMAT_RGBA8)
+	var dst_x0 := half_span - int(round(cx_m))
+	canvas.blit_rect(src, Rect2i(0, rect_m.position.y, src_w, canvas_h), Vector2i(dst_x0, 0))
+	var out_w := maxi(32, int(round(float(canvas_w) * sc_m)))
+	var im := _stylize_crop(canvas, Rect2i(0, 0, canvas_w, canvas_h), out_w, out_h, 0.88, 0.14, true, 0.02, false)
+	var haze_col := Color(0.45, 0.56, 0.67, 1.0)
+	for y in range(out_h):
+		var vy := float(y) / float(maxi(1, out_h - 1))
+		for x in range(out_w):
+			var c := im.get_pixel(x, y)
+			if c.a < 0.12:
+				im.set_pixel(x, y, Color(0, 0, 0, 0))
+				continue
+			var haze := clampf(0.28 + (1.0 - vy) * 0.16, 0.24, 0.46)
+			var r := lerpf(c.r, haze_col.r, haze)
+			var g := lerpf(c.g, haze_col.g, haze)
+			var b := lerpf(c.b, haze_col.b, haze)
+			var solid_a := 1.0 if c.a > 0.36 else smoothstep(0.12, 0.36, c.a)
+			im.set_pixel(x, y, Color(r, g, b, solid_a))
+	return im
+
+func _stylize_retiro_near_rocks_hd2d(src: Image, rect: Rect2i, out_w: int, out_h: int) -> Image:
+	## Dedicated HD-2D pass for D6 near coastal breakwater rocks ("Dragon Teeth" + WinchSeaRocks):
+	## sunlit cool basalt facets + wet dark brine/algae base + crisp silhouette ink.
+	var im := _stylize_crop(src, rect, out_w, out_h, 1.08, 0.28, true, 0.02, false)
+	_apply_waterline_wetness(im, 10, true)
+	return im
+
+func _generate_pier_only_foam(pier_img: Image) -> Image:
+	var w := pier_img.get_width()
+	var h := pier_img.get_height()
+	var out := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for x in range(w):
+		var by := -1
+		for y in range(h - 1, -1, -1):
+			if pier_img.get_pixel(x, y).a > 0.32:
+				by = y
+				break
+		if by < int(float(h) * 0.55):
+			continue
+		for dy_i in range(-2, 7):
+			var yy := clampi(by + dy_i, 0, h - 1)
+			var ring := clampf((1.0 - absf(float(dy_i) - 1.0) / 4.5) * 0.72, 0.0, 0.72)
+			if ring > 0.03:
+				out.set_pixel(x, yy, Color(0.90, 0.96, 0.98, ring))
+	return out
+
+func _build_dilated_depth_map(depth_raw: Image, alpha_mask_img: Image, rect: Rect2i, out_w: int, out_h: int, dilate_iters: int = 10) -> Image:
+	## Converts raw linear 3D world-Z depth render into a smooth edge-dilated grayscale depth map
+	## aligned pixel-for-pixel with `v4_retiro_maritime.png` so the 2.5D shader never reads 0 near edges!
+	var crop := depth_raw.get_region(rect)
+	crop.resize(out_w, out_h, Image.INTERPOLATE_BILINEAR)
+	var cur := PackedFloat32Array()
+	var nxt := PackedFloat32Array()
+	cur.resize(out_w * out_h)
+	nxt.resize(out_w * out_h)
+	for y in range(out_h):
+		for x in range(out_w):
+			var ma := alpha_mask_img.get_pixel(x, y).a
+			var dc := crop.get_pixel(x, y)
+			if ma > 0.16 and dc.a > 0.12:
+				cur[y * out_w + x] = clampf((dc.r + dc.g + dc.b) / 3.0, 0.04, 1.0)
+			else:
+				cur[y * out_w + x] = 0.0
+	for _it in range(dilate_iters):
+		for y in range(out_h):
+			var row := y * out_w
+			for x in range(out_w):
+				var v := cur[row + x]
+				if v > 0.01:
+					nxt[row + x] = v
+					continue
+				var best := 0.0
+				for dy in range(-1, 2):
+					var ny := y + dy
+					if ny < 0 or ny >= out_h:
+						continue
+					var nrow := ny * out_w
+					for dx in range(-1, 2):
+						var nx := x + dx
+						if nx < 0 or nx >= out_w:
+							continue
+						var nv := cur[nrow + nx]
+						if nv > best:
+							best = nv
+				nxt[row + x] = best
+		var tmp := cur
+		cur = nxt
+		nxt = tmp
+	var out := Image.create(out_w, out_h, false, Image.FORMAT_RGBA8)
+	for y in range(out_h):
+		var row := y * out_w
+		for x in range(out_w):
+			var v := cur[row + x]
+			if v > 0.01:
+				out.set_pixel(x, y, Color(v, v, v, 1.0))
+			else:
+				out.set_pixel(x, y, Color(0.55, 0.55, 0.55, 1.0))
+	return out
