@@ -46,6 +46,7 @@ func setup(table: Node) -> void:
 	demo.add_theme_font_size_override("font_size", 18)
 	demo.pressed.connect(table.open_diorama)
 	box.add_child(demo)
+	table.add_lab_button(box)
 	status.add_theme_color_override("font_color", Kit.COL_DANGER_TEXT)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.hide()

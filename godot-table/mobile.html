@@ -216,8 +216,22 @@ body.solo-mando .stance-row button { min-height: 44px; font-size: 13px; }
 /* Dice Drawer Overlay */
 #dice-backdrop { position: fixed; inset: 0; z-index: 44; background: rgba(3, 10, 12, .76); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 14px 12px calc(var(--nav-h) + 12px); }
 .dice-modal { width: min(100%, 420px); background: radial-gradient(circle at 50% 25%, #152e34 0%, #09171a 82%); border: 1.5px solid var(--gold); border-radius: 18px; padding: 14px; box-shadow: 0 18px 46px rgba(0,0,0,.74); display: flex; flex-direction: column; gap: 10px; max-height: 75dvh; overflow-y: auto; }
+#lab {touch-action:pan-y;position:fixed;inset:0;z-index:150;background:#071115;color:#e7e0d0;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 30px}
+#lab .card {max-width:740px;margin:0 auto 10px}
+#lab h2 {margin:3px 0;color:var(--gold-bright);font-size:18px}
+#lab-img {display:block;width:100%;min-height:80px;touch-action:manipulation}
+#lab .lab-buttons {display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;margin:8px 0}
+#lab button {font-size:14px;min-height:44px}
+#lab .chosen {background:#624a22;color:#fff4cc;border-color:var(--gold)}
+#lab input {width:86px;padding:12px}
+#lab-note {color:#ffd182}
 </style>
-
+<section hidden id="lab">
+  <div class="card"><h2 id="lab-title"></h2><div id="lab-stats"></div>
+  <img id="lab-img" alt="Tablero táctico público. Toca una casilla para previsualizar.">
+  <div id="lab-note" role="status"></div></div>
+  <div class="card" id="lab-orders"></div>
+</section>
 <div class="app">
   <p id="status" role="status"></p>
 
@@ -594,6 +608,7 @@ async function cmd(event, payload = {}, msg = '') {
 }
 
 function showJoin() {
+  byId('lab').hidden = true;
   state = null;
   document.body.classList.remove('tab-mando', 'solo-mando');
   byId('join').hidden = false;
@@ -615,8 +630,98 @@ function setTab(tab) {
   }
 }
 
+function renderLab(data) {
+  byId('lab-title').textContent = data.title;
+  byId('lab-stats').textContent = data.own
+    ? 'Trinity · ' + data.hp + '/' + data.max + ' PG · ' + data.movement + ' m · ' + data.ammo.arrow + ' flechas · ' + data.ammo.dagger + ' dagas'
+    : 'Vista pública · combate de Trinity';
+  const actions = byId('lab-orders');
+  actions.replaceChildren();
+  function line(text) {
+    const p = document.createElement('div');
+    p.textContent = text;
+    actions.append(p);
+    return p;
+  }
+  function group() {
+    const node = line('');
+    node.className = 'lab-buttons';
+    return node;
+  }
+  function add(row,text,op,arg=null,active=false) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    if (active) b.className = 'chosen';
+    b.onclick = () => labCommand(op,op === 'aim' ? arg : {arg: typeof arg === 'function' ? arg() : arg});
+    row.append(b);
+    return b;
+  }
+  byId('lab-note').textContent = data.detail || '';
+  if (data.own) {
+    line(['Acción','Adicional','Reacción'].map((t,i) => t + ([data.action,data.bonus,data.reaction][i] ? ' ✓' : ' –')).join('  ·  '));
+    if (data.status) line(data.status);
+    if (data.roll) line(data.roll);
+    if (data.initiative || data.pending) {
+      line(data.initiative ? 'Iniciativa · total con +3' : data.prompt);
+      if (data.pending === 'withdraw' || data.pending === 'guided') line('Esperando confirmación del DM');
+      else {
+        const d = document.createElement('input');
+        d.type = 'number';
+        d.inputMode = 'numeric';
+        d.placeholder = 'Dado';
+        actions.append(d);
+        const dice = group();
+        add(dice,'Registrar',data.initiative ? 'initiative' : 'roll',()=>Number(d.value));
+        if (!data.initiative) add(dice,'Tirar dados','roll',0,true);
+        line('Afortunada · si sacas 1 natural, repite el d20 físico una vez antes de registrar.');
+      }
+      if (data.cancel) add(group(),'Cancelar','cancel');
+    } else if (data.opportunity) {
+      line('Ataque de oportunidad');
+      const g = group();
+      add(g,'Reaccionar','react',null,true);
+      add(g,'Pasar','pass');
+    } else if (data.turn) {
+      const weapons = group();
+      for (const [k,v] of Object.entries(data.actions)) add(weapons,v,'select',k,k===data.selection);
+      line('Toca una casilla del tablero o elige objetivo');
+      const targets = group();
+      for (const t of data.targets) add(targets,t.name,'aim',{x:t.x,z:t.z});
+      add(group(),'Confirmar','confirm',null,true).disabled = !data.can_confirm;
+      const basics = group();
+      for (const [k,v] of Object.entries({dash:'Correr',dodge:'Esquivar',disengage:'Destrabarse',hide:'Esconderse',withdraw:'Retirada',end:'Fin de turno'})) add(basics,v,k);
+    } else line(data.result || 'Esperando turno');
+  }
+  add(group(),'Salir del mando','leave');
+}
+async function labCommand(op,fields={}) {
+  if (pendingCmd || !state?.lab) return;
+  pendingCmd = true;
+  try {
+    if (op === 'leave') {
+      await send('leave');
+      token = '';
+      sessionStorage.removeItem(KEY);
+      showJoin();
+    } else await send('tactical',{op,revision:state.lab.revision,command_id:Date.now()+'-'+Math.random(),...fields});
+  } catch(e) { byId('lab-note').textContent = e.message; }
+  finally { pendingCmd = false; }
+}
+byId('lab-img').onclick = ev => {
+  const box = ev.target.getBoundingClientRect();
+  if (state?.lab?.turn && !state.lab.pending) void labCommand('aim',{u:(ev.clientX-box.left)/box.width,v:(ev.clientY-box.top)/box.height});
+};
 function render(next) {
+  if (next.lab && state?.epoch === next.epoch && state.lab?.revision >= next.lab.revision) return;
+  byId('lab').hidden = !next.lab;
   state = next;
+  if (next.lab) {
+    byId('join').hidden = byId('play').hidden = byId('bottom-nav').hidden = true;
+    renderLab(next.lab);
+    schedulePov(45);
+    return;
+  }
   byId('join').hidden = true;
   byId('play').hidden = false;
   byId('bottom-nav').hidden = false;
@@ -1016,23 +1121,28 @@ function triggerWheelItem(item) {
 let povTimer = 0;
 function schedulePov(delayMs = 55) {
   clearTimeout(povTimer);
-  if (!token || !povEnabled || soloMando || activeTab !== 'mando' || document.hidden) return;
+  if (!token || (!state?.lab && (!povEnabled || soloMando || activeTab !== 'mando')) || document.hidden) return;
   povTimer = setTimeout(() => { void refreshPov(); }, delayMs);
 }
 async function refreshPov() {
-  if (!token || !povEnabled || soloMando || activeTab !== 'mando' || !state?.ready || document.hidden || povInFlight) {
+  if (!token || (!state?.lab && (!povEnabled || soloMando || activeTab !== 'mando')) || !state?.ready || document.hidden || povInFlight) {
     schedulePov(140);
     return;
   }
   povInFlight = true;
+  const requestedEpoch = state.epoch, requestedRevision = state.lab?.revision;
   let nextDelay = pointer !== null ? 45 : 100;
   try {
     const res = await fetch(`/view?token=${encodeURIComponent(token)}&z=${povZoom}`, { cache: 'no-store', signal: timedSignal(2500) });
     if (res.status === 200) {
       const blob = await res.blob();
+      if (requestedEpoch !== state?.epoch || requestedRevision !== state?.lab?.revision) {
+        nextDelay = 35;
+        return;
+      }
       if (blob.size > 200) {
         const nextUrl = URL.createObjectURL(blob);
-        const pImg = byId('pov-img');
+        const pImg = byId(state?.lab ? 'lab-img' : 'pov-img');
         const oldUrl = povObjectUrl;
         povObjectUrl = nextUrl;
         pImg.src = nextUrl;
@@ -1048,7 +1158,7 @@ async function refreshPov() {
     nextDelay = 300;
   } finally {
     povInFlight = false;
-    schedulePov(nextDelay);
+    schedulePov(state?.lab && nextDelay !== 35 ? 290 : nextDelay);
   }
 }
 

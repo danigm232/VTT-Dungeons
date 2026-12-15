@@ -1,0 +1,222 @@
+extends Node3D
+const Sprites = preload("res://scripts/character_sprite_catalog.gd")
+const Facing = preload("res://sprites/sprite_facing.gd")
+const NPC = preload("res://sprites/npc_sprite_library.gd")
+const Cues = preload("res://combat/combat_cues.gd")
+const Catalog = preload("res://combat/combat_catalogue.gd")
+var cues := Cues.new()
+var cast := {}
+var encounter
+var audio
+var busy := 0.0
+var muted := false
+var sounds := {}
+var queue := []
+var slash_mat := StandardMaterial3D.new()
+
+func setup(e,director) -> void:
+	encounter = e
+	audio = director
+	add_child(cues)
+	slash_mat.vertex_color_use_as_albedo = true
+	slash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	slash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	slash_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for a in e.rules.actors.values():
+		var sprite := Sprite3D.new()
+		sprite.name = a.id
+		sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+		sprite.shaded = false
+		add_child(sprite)
+		var profile := Sprites.get_character_clips(a.skin) if NPC.supports(a.skin) else Catalog.sprite_profile(a.skin,[
+			"combat-idle","moving","attack","attack-arrow","attack-throw","attack-unarmed",
+			"hit","stand","fall","prone","defeated","dodge","stealth","ready",
+			"moving-n","moving-s","moving-w","moving-e","moving-nw","moving-ne","moving-sw","moving-se",
+			"attack-n","attack-s","attack-w","attack-e","attack-nw","attack-ne","attack-sw","attack-se"])
+		var badge := Label3D.new()
+		badge.text = a.name
+		badge.font_size = 34
+		badge.outline_size = 9
+		badge.pixel_size = .008
+		badge.modulate = Color("ffe4ac") if a.kind=="player" else Color("f6c6b7")
+		badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		add_child(badge)
+		cast[a.id] = {"sprite":sprite,"badge":badge,"profile":profile,"feet":a.position,
+			"pose":"","elapsed":0.0,"duration":0.0,"dir":"e" if a.kind=="player" else "w"}
+	e.cue.connect(receive)
+	_process(0)
+
+func sound(path: String,pitch:=1.0,db:=-10.0) -> void:
+	if muted: return
+	if path.begins_with("sfx-"):
+		audio.play_sfx(path,null,.5)
+		return
+	if not sounds.has(path): sounds[path] = load(path)
+	var voice := AudioStreamPlayer.new()
+	voice.stream = sounds[path]
+	voice.volume_db = db
+	voice.pitch_scale = pitch
+	add_child(voice)
+	voice.finished.connect(voice.queue_free)
+	voice.play()
+
+func pose(id: String,key: String,seconds: float) -> void:
+	var item: Dictionary = cast[id]
+	item.pose = key
+	item.duration = seconds
+	item.elapsed = 0.0
+
+func clip_for(item: Dictionary,key: String) -> Dictionary:
+	var profile: Dictionary = item.profile
+	var dir := Facing.view_direction(item.sprite,item.dir)
+	if key in ["attack","walk"] and profile["dir_"+key].has(dir): return profile["dir_"+key][dir]
+	if profile.get("dir_states",{}).get(key,{}).has(dir): return profile.dir_states[key][dir]
+	return profile.clips.get(key,profile.clips.get("combat_idle",{}))
+
+func _process(delta: float) -> void:
+	busy = maxf(0,busy-delta)
+	if busy==0 and not queue.is_empty(): play(queue.pop_front())
+	for id in cast:
+		var a: Dictionary = encounter.rules.actors[id]
+		var item: Dictionary = cast[id]
+		item.elapsed += delta
+		var active: bool = item.elapsed<item.duration
+		var key: String = item.pose if active else "defeated" if a.defeated and not item.get("waiting",false) else "prone" if "derribada" in a.conditions else "stealth" if a.get("hidden",false) else "combat_idle"
+		var clip := clip_for(item,key)
+		if clip.is_empty(): continue
+		var count: int = clip.frames.size()
+		var index := floori(item.elapsed*clip.fps)
+		if active and key!="walk": index = floori(count*item.elapsed/item.duration)
+		var f: Dictionary = clip.frames[index%count if clip.loop else mini(count-1,index)]
+		var sprite: Sprite3D = item.sprite
+		sprite.texture = f.tex
+		sprite.flip_h = f.get("flip_h",false) or clip.get("flip_h",false)
+		if key in ["attack_arrow","attack_throw","attack_unarmed"] and Facing.view_direction(sprite,item.dir) in ["w","nw","sw"]:
+			sprite.flip_h = not sprite.flip_h
+		var h: float = a.height*f.height_scale
+		sprite.pixel_size = h/maxf(1,f.tex.get_height())
+		sprite.position = item.feet+Vector3.UP*h*(.5+f.get("floor_offset",0))
+		item.badge.position = item.feet+Vector3.UP*(a.height+.38)
+		item.badge.visible = not a.defeated
+
+func receive(event: Dictionary) -> void:
+	if event.type=="dice":
+		sound("sfx-dice-roll")
+		return
+	if busy>0 and event.type!="area": queue.append(event)
+	else: play(event)
+
+func play(event: Dictionary) -> void:
+	match event.type:
+		"move":
+			var item: Dictionary = cast[event.actor]
+			busy = .22*(event.path.size()-1)
+			pose(event.actor,"walk",busy)
+			var tween := create_tween()
+			for i in range(1,event.path.size()):
+				var step: Vector3 = event.path[i]
+				var prev: Vector3 = event.path[i-1]
+				tween.tween_callback(func():
+					item.dir = Facing.world_octant(step-prev)
+					sound("res://pecio/assets/audio/pecio/deck-step-a.ogg",1.14,-17)
+					sparks(prev,Color("d4c6a9"),.22))
+				tween.tween_method(func(t): item.feet = prev.lerp(step,t),0.0,1.0,.22)
+		"stand":
+			pose(event.actor,"stand",.72)
+			busy = .72
+		"basic":
+			if event.action.id=="dodge": pose(event.actor,"dodge",.56)
+		"end": sound("res://combat/audio/spell.ogg",.78)
+		"area": contact(event)
+		"action":
+			var a: Dictionary = encounter.rules.actors[event.actor]
+			var t: Dictionary = encounter.rules.actors[event.target]
+			var item: Dictionary = cast[a.id]
+			cast[t.id].waiting = true
+			item.dir = Facing.world_octant(t.position-a.position)
+			var key: String = NPC.action_pose(event.action)
+			if key=="":
+				key = {"arrow":"attack_arrow","thrownWeapon":"attack_throw"}.get(event.action.animationType,"attack")
+			if event.action.id=="unarmed": key = "attack_unarmed"
+			var clip := clip_for(item,key)
+			var length := clampf(clip.frames.size()/float(clip.fps),.42,1.1)
+			var release: float = length*floorf(clip.frames.size()*.55)/clip.frames.size()
+			var start: Vector3 = a.position+Vector3.UP*a.eye
+			var finish: Vector3 = t.position+Vector3.UP*t.eye
+			var flight := clampf(start.distance_to(finish)/23,.13,.65) if cues.has_projectile(event.action.animationType) else 0.0
+			busy = maxf(length,release+flight+.62)
+			pose(a.id,key,length)
+			if a.get("voice","")=="undead": sound("res://pecio/assets/audio/pecio/zombie-moaning.ogg")
+			var tween := create_tween()
+			tween.tween_interval(release)
+			tween.tween_callback(func():
+				sound("res://combat/audio/weapon.ogg",1.14 if flight else .96)
+				if flight:
+					cues.launch(event.action,start,finish,flight,false,contact.bind(event))
+				else:
+					slash(start,finish,event.hit)
+					contact(event))
+
+func slash(start: Vector3,finish: Vector3,hit: bool) -> void:
+	var axis := (finish-start).normalized()
+	var side := (axis.cross(Vector3.UP)+Vector3.UP*.43).normalized()
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 16:
+		for v in [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]:
+			var t: float = (i+v[0])/16.0
+			var angle := (t-.5)*1.65
+			var offset := cos(angle)*axis+sin(angle)*side
+			var color := Color("ffe6aa") if hit else Color("94adbc")
+			surface.set_color(Color(color,sin(t*PI)*(.85 if hit else .42)))
+			surface.add_vertex(offset*(.92-v[1]*.135*sin(t*PI)))
+	var arc := MeshInstance3D.new()
+	arc.mesh = surface.commit()
+	arc.position = finish-axis*.92
+	arc.material_override = slash_mat.duplicate()
+	arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(arc)
+	var tween := arc.create_tween()
+	tween.tween_property(arc.material_override,"albedo_color:a",0.0,.22)
+	tween.tween_callback(arc.queue_free)
+
+func sparks(point: Vector3,color: Color,scale_m: float) -> void:
+	for i in 6:
+		var mote := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(.06,.1,.04)*scale_m
+		mote.mesh = box
+		mote.material_override = cues._material(color)
+		mote.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mote)
+		mote.position = point
+		var d := Vector3(cos(i),1.2,sin(i))*scale_m
+		var tween := mote.create_tween().set_parallel()
+		tween.tween_property(mote,"position",point+d,.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(mote,"scale",Vector3.ZERO,.38)
+		tween.chain().tween_callback(mote.queue_free)
+
+func contact(event: Dictionary) -> void:
+	var a: Dictionary = encounter.rules.actors[event.target]
+	var hit: bool = event.get("hit",true)
+	var critical: bool = event.get("critical",false)
+	cast[a.id].waiting = false
+	pose(a.id,("fall" if a.defeated else "hit") if hit else "dodge",.58)
+	var label := Label3D.new()
+	label.text = (("¡Crítico!  " if critical else "")+"−%d"%event.amount) if hit else "Fallo"
+	label.modulate = Color("ffd579") if critical else Color("ffac8c") if hit else Color("b8deee")
+	label.font_size = 60 if critical else 46
+	label.outline_size = 10
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.pixel_size = .011
+	add_child(label)
+	label.position = a.position+Vector3.UP*(a.height+.75)
+	if hit:
+		sparks(a.position+Vector3.UP*a.eye,label.modulate,.88 if critical else .54)
+		sound("res://combat/audio/weapon.ogg",.65 if critical else .84,-14)
+	var tween := label.create_tween().set_parallel()
+	tween.tween_property(label,"position:y",label.position.y+.9,.85)
+	tween.tween_property(label,"modulate:a",0.0,.44).set_delay(.43)
+	tween.chain().tween_callback(label.queue_free)

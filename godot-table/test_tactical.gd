@@ -92,5 +92,60 @@ func test() -> void:
 			else: e.command("end")
 		elif not e.automatic(): break
 	check(e.result=="Derrota","loss after %d commands"%n)
+	reset()
+	e.rules.actors.zombie.position = g.cells[Vector2i(3,5)]
+	e.command("select","dagger")
+	e.command("aim",Vector2i(3,5))
+	e.override_mode = 1
+	e.command("confirm")
+	check(e.rules.pending.roll_mode==1 and e.rules.pending.options.sneak,"eligible sneak")
+	e.command("roll",14)
+	e.command("roll",8)
+	check(e.rules.actors.zombie.hp==11 and e.actions(e.current()).has("offhand"),"sneak and light")
+	e.command("select","offhand")
+	e.command("aim",Vector2i(3,5))
+	e.command("confirm")
+	check(not e.rules.pending.options.get("sneak",false),"no second sneak")
+	e.command("roll",15)
+	e.command("roll",4)
+	check(e.current().bonus_used and e.rules.actors.zombie.hp==7,"bonus without positive modifier")
+	reset()
+	e.command("select","thrown-dagger")
+	e.command("aim",Vector2i(8,5))
+	e.command("confirm")
+	check(e.rules.pending.roll_mode==-1,"disadvantage")
+	e.command("roll",1)
+	check(e.current().ammunition.dagger==1,"miss expends item")
+	reset()
+	e.rules.sight_check = func(_id,_target): return {"blocked":true}
+	check(not e.rules.declare(e.player,"shortbow","zombie"),"map obstruction")
+	e.rules.sight_check = func(_id,_target): return {"cover":2}
+	e.rules.declare(e.player,"shortbow","zombie")
+	e.command("roll",4)
+	check(e.rules.pending.is_empty(),"cover turns hit into miss")
+	reset(3)
+	var rounds := 0
+	while e.rules.active and rounds<140:
+		rounds += 1
+		if not e.rules.pending.is_empty():
+			var p := e.rules.pending
+			var value := 2
+			if p.owner==e.player: value = 20 if p.kind=="attack" else 12
+			if not e.command("roll",value): break
+		elif e.owner()!=e.player:
+			if not e.automatic(): break
+		elif e.current().action_used: e.command("end")
+		else:
+			var found := false
+			for enemy in e.rules.actors.values():
+				if enemy.kind!="enemy" or enemy.defeated: continue
+				var c := g.cell(enemy.position)
+				if not e.preview(c,"shortbow").ok: continue
+				e.command("select","shortbow")
+				e.command("aim",c)
+				found = e.command("confirm")
+				break
+			if not found: e.command("end")
+	check(e.result=="Victoria" and e.rules.round_number>=6,"three enemies, AI, complete victory")
 	print("TACTICAL checks=",checks," failures=",failures," commands=",n)
 	quit(1 if failures else 0)

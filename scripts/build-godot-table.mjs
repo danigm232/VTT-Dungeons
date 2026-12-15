@@ -142,6 +142,12 @@ for (const [map, prefix] of maps) {
         /(^|\/)(?:test_|capture_|audit_|verify_|benchmark_).*\.(?:gd|uid)$/.test(file) ||
         (prefix && file.endsWith('.gd.uid'))) continue;
     if (scriptsOnly && !file.endsWith('.gd')) continue;
+    // The historical .png alias is the very same JPEG. Godot selects its decoder
+    // by extension. Keep the referenced .jpg and leave both source files intact.
+    if (map === 'campamentos' && /^assets\/textures\/a1-cliff-rugged-v8\.png(?:\.import)?$/.test(file)) {
+      const stem = path.join(root, base, 'assets/textures/a1-cliff-rugged-v8');
+      if (fs.readFileSync(stem + '.jpg').equals(fs.readFileSync(stem + '.png'))) continue;
+    }
     const sourcePath = path.join(root, base, file);
     if (!textFiles.test(file)) {
       emitBinary(prefix + file, sourcePath);

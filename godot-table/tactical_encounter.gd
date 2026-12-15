@@ -172,10 +172,15 @@ func details(view: Dictionary) -> String:
 		if view.ray.blocked: reason = "Bloqueado"
 		elif view.ray.cover: reason += " · cobertura +2"
 		if view.long: reason += " · alcance largo" if view.meters<=view.spec.limit else " · fuera de alcance"
-		reason += " · %.1f m"%view.spec.normal
-		if view.spec.limit>view.spec.normal: reason += " / %.1f m"%view.spec.limit
-		if view.area: reason += " · lanzamiento %.1f m · %s %.1f m"%[cast,"longitud" if selection in ["cone","line"] else "semilado" if selection in ["cube","square"] else "radio",radius]
-	return "%s · %.1f m · %.1f casillas  %s"%[reason,view.meters,view.meters/Grid.STEP,", ".join(names)]
+		if not view.area:
+			reason += " · alcance %.1f m"%view.spec.normal
+			if view.spec.limit>view.spec.normal: reason += " / %.1f m"%view.spec.limit
+		if view.area:
+			reason += " · lanzamiento %.1f m"%cast
+			if selection!="mask":
+				reason += " · %s %.1f m"%["longitud" if selection in ["cone","line"] else "semilado" if selection in ["cube","square"] else "radio",radius]
+			else: reason += " · %d casillas de plantilla"%template.size()
+	return "%s · distancia %.1f m (%.1f casillas)  %s"%[reason,view.meters,view.meters/Grid.STEP,", ".join(names)]
 
 func die(a: Dictionary) -> int:
 	var n := rng.randi_range(1,20)
@@ -362,7 +367,12 @@ func command(op: String,arg: Variant=null,seat: String="") -> bool:
 		if ok: rules._auto_end()
 	elif not rules.pending.is_empty():
 		if op=="roll": ok = roll_pending(int(arg))
-		elif op=="cancel": ok = rules.cancel()
+		elif op=="cancel":
+			var reactor: String = rules.pending.get("actor","") if rules.pending.get("options",{}).get("trigger","")=="opportunity" else ""
+			ok = rules.cancel()
+			if ok and reactor!="":
+				threats.erase("")
+				threats.push_front(reactor)
 	elif not threats.is_empty():
 		if op in ["react","pass"]:
 			var b: Dictionary = rules.actors[threats.front()]
