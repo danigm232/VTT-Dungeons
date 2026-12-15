@@ -24,6 +24,7 @@ uniform float lantern_screen_x : hint_range(0.0, 1.0) = 0.50;
 uniform float lantern_screen_y : hint_range(0.0, 1.0) = 0.48;
 uniform float lantern_glow : hint_range(0.0, 1.5) = 0.0;
 uniform vec4 lantern_color : source_color = vec4(1.0, 0.72, 0.34, 1.0);
+uniform float depth_ratio : hint_range(0.0, 1.0) = 0.0;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(127.1, 311.7));
@@ -58,7 +59,8 @@ void fragment() {
 	float persp = pow(max(y, 0.001), 0.56);
 
 	// True perspective wave coordinates: dense fine ripples near horizon, broad tactile swells near camera
-	float row_y = log(1.0 + y * 30.0) * 5.6;
+	// EXP01-R3 Fase 9.2: Progressive forward perspective shift as the boat turns 90 deg and rows into depth!
+	float row_y = log(1.0 + y * mix(30.0, 40.0, depth_ratio)) * mix(5.6, 6.4, depth_ratio) - depth_ratio * 3.8;
 	float col_x = (UV.x - 0.5) * mix(24.0, 6.2, persp) + world_scroll_x * (0.00038 * (0.28 + y * 1.42));
 
 	// Three-zone marine depth palette:

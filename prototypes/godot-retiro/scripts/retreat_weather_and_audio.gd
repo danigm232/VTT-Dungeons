@@ -7,6 +7,7 @@ extends Node3D
 ## llueva dentro de A1, A2, A3, A4 ni A5 al abrir cutaways.
 
 const VALID_WEATHER := ["clear", "rain", "storm", "fog"]
+const WOOD_CREAK := "res://assets/audio/sfx/wood-creak.ogg"
 
 var weather: String = "clear"
 var reduced_effects: bool = false
@@ -30,6 +31,7 @@ var channel_volumes: Dictionary = {
 }
 var _ambient_player: AudioStreamPlayer = null
 var _sfx_player: AudioStreamPlayer = null
+var _wood_creak_player: AudioStreamPlayer = null
 var _audio_phase: float = 0.0
 var _pink_b0: float = 0.0
 var _pink_b1: float = 0.0
@@ -72,6 +74,18 @@ func set_channel_volume(channel_id: String, value_0_100: float) -> void:
 func play_dm_sfx(sfx_id: String) -> void:
 	if DisplayServer.get_name() == "headless" or AudioServer.get_driver_name() == "Dummy":
 		return
+	var low_id := sfx_id.to_lower()
+	if "cabrestante" in low_id or "madera" in low_id or "crujido" in low_id:
+		if not _wood_creak_player:
+			_wood_creak_player = AudioStreamPlayer.new()
+			if ResourceLoader.exists(WOOD_CREAK):
+				_wood_creak_player.stream = load(WOOD_CREAK) as AudioStream
+			elif FileAccess.file_exists(WOOD_CREAK):
+				_wood_creak_player.stream = AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path(WOOD_CREAK))
+			add_child(_wood_creak_player)
+		if _wood_creak_player.stream:
+			_wood_creak_player.play()
+		return
 	if not is_instance_valid(_sfx_player) or not _sfx_player.is_inside_tree():
 		return
 	_sfx_player.play()
@@ -80,7 +94,6 @@ func play_dm_sfx(sfx_id: String) -> void:
 		return
 	var sr := 22050.0
 	var frames := mini(pb.get_frames_available(), 18000)
-	var low_id := sfx_id.to_lower()
 	for i in range(frames):
 		var tm := float(i) / sr
 		var sample := 0.0
@@ -95,10 +108,6 @@ func play_dm_sfx(sfx_id: String) -> void:
 			var env := exp(-tm * 1.45) * (0.65 + 0.35 * sin(tm * 9.5))
 			var rumble := sin(tm * (44.0 + sin(tm * 6.0) * 8.0) * TAU) * 0.55 + _audio_rng.randf_range(-0.45, 0.45)
 			sample = rumble * env * 0.34
-		elif "cabrestante" in low_id or "madera" in low_id or "crujido" in low_id:
-			var env := exp(-tm * 3.8)
-			var creak := sin(tm * lerpf(140.0, 210.0, clampf(tm / 0.4, 0.0, 1.0)) * TAU + sin(tm * 32.0) * 2.2)
-			sample = creak * env * 0.25
 		else:
 			# Tirada de dados / choque de aceros
 			var env := exp(-tm * 6.5)

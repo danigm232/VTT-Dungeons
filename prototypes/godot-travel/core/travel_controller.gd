@@ -12,8 +12,15 @@ signal state_changed(snapshot: Dictionary)
 signal role_changed(new_role: String)
 
 const PX_PER_KM := 960.0
+const R1_PX_PER_KM := 1440.0 ## Expanded geographic spacing for R1 continuous coastline (Retiro <-> Campamento Playa <-> Pecio)
 const TACTICAL_PX_PER_M := 16.0 ## 15 m configurable default separation = 240 px on screen (independent of macro km compression!)
 const MANUAL_LANE_SPEED_PX := 88.0
+const MaritimeNav25D = preload("maritime_perspective_25d.gd")
+
+func get_route_px_per_km() -> float:
+	if route != null and route.id == "R1":
+		return R1_PX_PER_KM
+	return PX_PER_KM
 
 @onready var main_camera: Camera2D = get_node_or_null("MainCamera") as Camera2D
 var environment: TravelEnvironment = null
@@ -28,6 +35,7 @@ var rules := TravelRules5e.new()
 var formation := TravelFormation.new()
 var persistence := TravelPersistence.new()
 var presentation := TravelPresentation.new()
+var maritime_nav = MaritimeNav25D.new()
 
 var party_node: TravelParty = null
 var vehicle_node: Node2D = null
@@ -193,9 +201,12 @@ func _auto_boot_default() -> void:
 		var table_cfg: Dictionary = tbl.consume_pending_travel_config()
 		if not table_cfg.is_empty():
 			cfg = table_cfg
-		elif not cfg.has("role") and "active_role" in tbl:
-			cfg["role"] = String(tbl.get("active_role"))
-			cfg["projector_ready"] = bool(tbl.get("active_projector_ready"))
+		else:
+			if not cfg.has("role") and "active_role" in tbl:
+				cfg["role"] = String(tbl.get("active_role"))
+				cfg["projector_ready"] = bool(tbl.get("active_projector_ready"))
+			if not cfg.has("weather") and "env_weather" in tbl:
+				cfg["weather"] = String(tbl.get("env_weather"))
 	setup_session(cfg)
 
 func _normalize_role(raw: String) -> String:
@@ -342,7 +353,7 @@ func setup_session(cfg: Dictionary) -> void:
 	if route.requires_rowboat:
 		persistence.set_rowboat_location("in_transit", route.id)
 
-	environment.build_scenery_for_route(route, PX_PER_KM, persistence)
+	environment.build_scenery_for_route(route, get_route_px_per_km(), persistence)
 	party_node.rebuild_party(rules.marching_order)
 	var default_auto := bool(cfg.get("default_auto_march", not enable_prep))
 	var is_r1_boat := (route != null and route.id == "R1")
@@ -363,17 +374,27 @@ func setup_session(cfg: Dictionary) -> void:
 	_desktop_boat_key_held = false
 	_r1_departed_origin = (progress.direction == TravelTypes.Direction.OUTBOUND and progress.outbound_km > 0.15)
 	_last_synced_progress_km = progress.outbound_km
+	maritime_nav.configure_for_route(route.id if route else "", get_route_px_per_km(), boat_facing)
+	if not resume_snap.is_empty() and resume_snap.has("maritime_nav") and typeof(resume_snap["maritime_nav"]) == TYPE_DICTIONARY:
+		maritime_nav.apply_dict(resume_snap["maritime_nav"])
+	if cfg.has("maritime_pose") and typeof(cfg["maritime_pose"]) == TYPE_DICTIONARY:
+		var mp: Dictionary = cfg["maritime_pose"]
+		maritime_nav.set_explicit_pose(String(mp.get("dest_id", "")), float(mp.get("heading_deg", 0.0)), float(mp.get("depth_ratio", 0.0)))
 	split_exit_warning = ""
 	last_interaction_notice = ""
 	_sync_actor_world_positions()
 	_last_eval_tide = tide.evaluate(clock, progress.current_segment)
 	var init_anchor := _current_world_anchor()
+	presentation.maritime_depth_mods = maritime_nav.compute_camera_depth_modifiers() if (route != null and route.transport_mode == TravelTypes.TransportMode.BOAT) else {}
 	presentation.update_camera_for_group(main_camera, 1.0, actor_states, environment, progress.direction, false, route.transport_mode == TravelTypes.TransportMode.BOAT, weather.get_wave_choppiness(), progress.current_segment.id if progress.current_segment else "", environment.world_length_px, -1.0, weather.reduced_effects, TACTICAL_PX_PER_M)
+	if environment != null and environment.has_method("update_maritime_25d_projections") and route != null and route.transport_mode == TravelTypes.TransportMode.BOAT:
+		environment.call("update_maritime_25d_projections", maritime_nav, init_anchor.x)
 	var initial_visuals := environment.update_visuals(0.016, main_camera.position, progress.current_segment, clock, weather, tide, presentation)
 
 	if vehicle_node != null and vehicle_node.has_method("configure_for_route"):
 		vehicle_node.call("configure_for_route", route, boat_facing, rules.marching_order, clock)
-		vehicle_node.call("update_vessel", init_anchor, boat_facing, weather, clock, tide, false, 0.0, initial_visuals, _compute_dock_calm_factor())
+		var init_bproj: Dictionary = maritime_nav.compute_boat_projection(init_anchor.x, tide.water_height_norm) if (route != null and route.transport_mode == TravelTypes.TransportMode.BOAT) else {}
+		vehicle_node.call("update_vessel", init_anchor, boat_facing, weather, clock, tide, false, 0.0, initial_visuals, _compute_dock_calm_factor(), init_bproj)
 	if audio_node != null and audio_node.has_method("sync_segment"):
 		audio_node.call("sync_segment", progress.current_segment, weather, clock)
 	if encounter_ctrl != null and encounter_ctrl.has_method("prepare_route"):
@@ -388,7 +409,7 @@ func setup_session(cfg: Dictionary) -> void:
 	emit_snapshot()
 
 func _current_world_anchor() -> Vector2:
-	var x := clampf(progress.outbound_km * PX_PER_KM, 180.0, maxf(400.0, environment.world_length_px - 180.0))
+	var x := clampf(progress.outbound_km * get_route_px_per_km(), 180.0, maxf(400.0, environment.world_length_px - 180.0))
 	if route != null and route.transport_mode != TravelTypes.TransportMode.BOAT and not actor_states.is_empty():
 		var sum_x := 0.0
 		var cnt := 0
@@ -413,7 +434,7 @@ func _formation_offset_for_slot(idx: int, total: int, dir: int) -> Vector2:
 
 func _init_actor_states_from_formation(anchor_km: float, preserve_existing: bool = false, default_auto: bool = false) -> void:
 	var active := formation.get_active_participants()
-	var base_x := clampf(anchor_km * PX_PER_KM, 180.0, maxf(400.0, environment.world_length_px - 180.0))
+	var base_x := clampf(anchor_km * get_route_px_per_km(), 180.0, maxf(400.0, environment.world_length_px - 180.0))
 	var next_states: Dictionary = {}
 	var total := active.size()
 	for i in range(total):
@@ -434,7 +455,7 @@ func _init_actor_states_from_formation(anchor_km: float, preserve_existing: bool
 			var wx := clampf(base_x + off.x, 120.0, maxf(400.0, environment.world_length_px - 120.0))
 			var bounds := environment.get_walkable_lane_bounds(wx) if environment != null else Vector2(-22.0, 24.0)
 			var ly := clampf(off.y, bounds.x, bounds.y)
-			var akm := clampf(wx / PX_PER_KM, 0.0, route.total_km if route != null else 10.5)
+			var akm := clampf(wx / get_route_px_per_km(), 0.0, route.total_km if route != null else 10.5)
 			var seg_id := ""
 			if route != null:
 				var seg := route.get_segment_at_outbound_km(akm)
@@ -491,7 +512,7 @@ func _sync_actor_states_to_progress_jump() -> void:
 	var delta_km := progress.outbound_km - _last_synced_progress_km
 	if absf(delta_km) <= 0.0001:
 		return
-	var delta_px := delta_km * PX_PER_KM
+	var delta_px := delta_km * get_route_px_per_km()
 	var max_x := maxf(400.0, environment.world_length_px - 120.0) if environment != null else 9600.0
 	for mid in actor_states:
 		var st: Dictionary = actor_states[mid]
@@ -499,7 +520,7 @@ func _sync_actor_states_to_progress_jump() -> void:
 			continue
 		var nx := clampf(float(st["world_x"]) + delta_px, 120.0, max_x)
 		st["world_x"] = nx
-		st["outbound_km"] = clampf(nx / PX_PER_KM, 0.0, route.total_km)
+		st["outbound_km"] = clampf(nx / get_route_px_per_km(), 0.0, route.total_km)
 		var seg := route.get_segment_at_outbound_km(float(st["outbound_km"]))
 		st["segment_id"] = seg.id if seg != null else ""
 		st["distance_walked_km"] = float(st.get("distance_walked_km", 0.0)) + absf(delta_km)
@@ -551,7 +572,8 @@ func _sync_actor_world_positions(dt: float = 0.016, vis_env: Dictionary = {}, is
 			party_node.layout_formation(environment, anchor.x)
 	if vehicle_node != null and vehicle_node.has_method("update_vessel") and not vis_env.is_empty():
 		var dock_calm := _compute_dock_calm_factor()
-		vehicle_node.call("update_vessel", Vector2(anchor.x, anchor.y + boat_lane_y), boat_facing, weather, clock, tide, is_rowing, dt, vis_env, dock_calm)
+		var boat_proj: Dictionary = maritime_nav.compute_boat_projection(anchor.x, tide.water_height_norm) if is_boat else {}
+		vehicle_node.call("update_vessel", Vector2(anchor.x, anchor.y + boat_lane_y), boat_facing, weather, clock, tide, is_rowing, dt, vis_env, dock_calm, boat_proj)
 		if is_boat and environment != null and environment.has_method("set_boat_lantern_water_glow"):
 			var lglow := float(vehicle_node.get("last_lantern_glow")) if ("last_lantern_glow" in vehicle_node) else 0.0
 			var lnode: Node2D = vehicle_node.get("lantern_light") as Node2D if ("lantern_light" in vehicle_node) else null
@@ -922,7 +944,7 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 	var now_ms := Time.get_ticks_msec()
 	var is_boat := (route.transport_mode == TravelTypes.TransportMode.BOAT)
 	var sign_dir := -1.0 if progress.direction == TravelTypes.Direction.RETURN else 1.0
-	var max_x := maxf(400.0, environment.world_length_px - 140.0) if environment != null else (route.total_km * PX_PER_KM)
+	var max_x := maxf(400.0, environment.world_length_px - 140.0) if environment != null else (route.total_km * get_route_px_per_km())
 	var diff_terrain := bool(_last_eval_tide.get("difficult_terrain", false))
 	var tide_blocked := bool(_last_eval_tide.get("blocked", false))
 	var base_game_min := (dt * progress.playback_speed * TravelTypes.TIME_COMPRESSION_RATIO) / 60.0
@@ -939,20 +961,51 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 				dir_y = clampf(boat_manual_input.y, -1.0, 1.0)
 		elif boat_auto_sail and not progress.manual_mode and not expedition_manual:
 			dir_x = sign_dir
-		if absf(dir_x) <= 0.05 and absf(dir_y) <= 0.05:
+
+		# EXP01-R3 Fases 2 & 3: Reusable 2.5D maritime 90-degree turn & depth approach state machine!
+		var mult := rules.get_effective_speed_multiplier(route.transport_mode, weather.current_kind, false)
+		var nav_step: Dictionary = maritime_nav.step_navigation(dt, progress.outbound_km, Vector2(dir_x, dir_y), mult, _r1_departed_origin or progress.direction == TravelTypes.Direction.RETURN)
+		if maritime_nav.heading_deg > 0.5 and nav_step.has("turn_facing"):
+			boat_facing = int(nav_step["turn_facing"])
+		var mooring_dest_id := String(nav_step.get("mooring_dest_id", ""))
+		if not mooring_dest_id.is_empty():
+			if mooring_dest_id == "camp_playa":
+				request_camp_detour()
+			elif mooring_dest_id == "retiro_pier":
+				progress.outbound_km = 0.0
+				progress.has_arrived = true
+				_on_progress_arrived(route.get_target_for_direction(TravelTypes.Direction.RETURN))
+			elif mooring_dest_id == "pecio_south":
+				persistence.pecio_state["entry_choice"] = "c1_shrouds"
+				progress.outbound_km = route.total_km
+				progress.has_arrived = true
+				_on_progress_arrived(route.get_target_for_direction(TravelTypes.Direction.OUTBOUND))
+			else:
+				progress.has_arrived = true
+				_on_progress_arrived(route.get_target_for_direction(progress.direction))
+			res["any_moving"] = true
+			res["is_rowing"] = true
+			return res
+
+		var allow_lat := bool(nav_step.get("allow_lateral_x", true))
+		var lat_scale := float(nav_step.get("lateral_scale", 1.0))
+		var nav_rowing := bool(nav_step.get("is_rowing", false))
+		if absf(dir_x) <= 0.05 and absf(dir_y) <= 0.05 and not nav_rowing:
 			for mid in actor_states:
 				(actor_states[mid] as Dictionary)["is_moving"] = false
 			return res
-		if absf(dir_y) > 0.05:
+		if absf(dir_y) > 0.05 and maritime_nav.stage <= MaritimeNav25D.ApproachStage.SIGHTING:
 			boat_lane_y = clampf(boat_lane_y + dir_y * 28.0 * dt, -18.0, 18.0)
-		if absf(dir_x) > 0.05 and base_game_min > 0.0:
+		if allow_lat and absf(dir_x) > 0.05 and base_game_min > 0.0:
 			var seg := progress.current_segment
 			var base_km_per_min := (seg.km / maxf(0.1, seg.base_minutes)) if seg != null else (TravelTypes.BOAT_BASE_SPEED_KMH / 60.0)
-			var mult := rules.get_effective_speed_multiplier(route.transport_mode, weather.current_kind, false)
-			var km_step := base_game_min * base_km_per_min * mult
+			var km_step := base_game_min * base_km_per_min * mult * clampf(lat_scale, 0.15, 1.0)
 			var next_km := clampf(progress.outbound_km + dir_x * km_step, 0.0, route.total_km)
 			var moved_km := absf(next_km - progress.outbound_km)
-			boat_facing = TravelTypes.Direction.RETURN if dir_x < 0.0 else TravelTypes.Direction.OUTBOUND
+			if maritime_nav.heading_deg <= 0.5:
+				boat_facing = TravelTypes.Direction.RETURN if dir_x < 0.0 else TravelTypes.Direction.OUTBOUND
+				maritime_nav.lateral_facing = boat_facing
+				maritime_nav.turn_facing = boat_facing
 			if moved_km > 0.00001:
 				var old_seg := progress.current_segment
 				progress.outbound_km = next_km
@@ -964,7 +1017,7 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 				if route.id == "R1" and progress.current_segment != null and progress.current_segment.id == "R1.2":
 					persistence.discover_waypoint("camp_playa")
 				_last_synced_progress_km = progress.outbound_km
-				var bx := clampf(progress.outbound_km * PX_PER_KM, 180.0, max_x)
+				var bx := clampf(progress.outbound_km * get_route_px_per_km(), 180.0, max_x)
 				for mid in actor_states:
 					var st: Dictionary = actor_states[mid]
 					st["world_x"] = bx
@@ -993,9 +1046,16 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 				elif returned_to_origin:
 					progress.has_arrived = true
 					_on_progress_arrived(route.get_target_for_direction(TravelTypes.Direction.RETURN))
-		elif absf(dir_y) > 0.05:
+		elif nav_rowing or absf(dir_y) > 0.05:
+			# Advance global clock gently during 90-degree turn / depth approach rowing!
+			if base_game_min > 0.0:
+				clock.advance_game_minutes(base_game_min * 0.5)
+				weather.advance_minutes(base_game_min * 0.5)
+			for mid in actor_states:
+				(actor_states[mid] as Dictionary)["is_moving"] = true
 			res["any_moving"] = true
 			res["is_rowing"] = true
+			res["clock_minutes"] = base_game_min * 0.5
 		return res
 
 	# On foot: independent per-actor movement (manual + optional auto-march + real-walk regrouping)
@@ -1157,7 +1217,10 @@ func _process(dt: float) -> void:
 	var is_rowing := bool(step_res.get("is_rowing", false))
 	var seg_id := progress.current_segment.id if progress.current_segment != null else ""
 	var enc_focus_x := encounter_ctrl.get_focus_world_x() if (encounter_ctrl != null and encounter_ctrl.is_active()) else -1.0
+	presentation.maritime_depth_mods = maritime_nav.compute_camera_depth_modifiers() if is_boat else {}
 	presentation.update_camera_for_group(main_camera, dt, actor_states, environment, progress.direction, is_moving, is_boat, weather.get_wave_choppiness(), seg_id, environment.world_length_px if environment != null else 0.0, enc_focus_x, weather.reduced_effects, TACTICAL_PX_PER_M)
+	if is_boat and environment != null and environment.has_method("update_maritime_25d_projections"):
+		environment.call("update_maritime_25d_projections", maritime_nav, _current_world_anchor().x)
 	var vis := environment.update_visuals(dt, main_camera.position, progress.current_segment, clock, weather, tide, presentation, is_moving)
 	_sync_actor_world_positions(dt, vis, is_rowing)
 	if party_node:
@@ -1244,7 +1307,7 @@ func execute_tide_tactical_choice(choice_id: String, actor_id: String = "", allo
 					"actor_id": chosen_actor,
 					"success": bool(roll["success"]),
 				})
-				environment.build_scenery_for_route(route, PX_PER_KM, persistence)
+				environment.build_scenery_for_route(route, get_route_px_per_km(), persistence)
 				_sync_actor_world_positions()
 				if roll["success"]:
 					_last_tide_outcome = "%s asciende %d m (%s → %s, %d min)." % [roll["actor_name"], int(link.get("elevation_m", 60)), String(link["from_segment"]), String(link["to_segment"]), int(climb_min)]
@@ -1413,6 +1476,7 @@ func export_snapshot() -> Dictionary:
 		"expedition_manual": expedition_manual,
 		"boat_facing": boat_facing,
 		"boat_lane_y": boat_lane_y,
+		"maritime_nav": maritime_nav.to_dict(),
 		"discovered_waypoints": persistence.discovered_waypoints.duplicate(),
 		"expedition_split_policy": persistence.expedition_split_policy,
 		"dm_focus_actor_id": presentation.dm_focus_actor_id,
@@ -1657,7 +1721,7 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 			if wp_id == "retiro_pier":
 				progress.jump_to_outbound_km(0.0)
 			elif wp_id == "camp_playa":
-				progress.jump_to_outbound_km(1.65)
+				progress.jump_to_outbound_km(2.04)
 			elif wp_id == "pecio_south":
 				progress.jump_to_outbound_km(route.total_km if route else 4.0)
 			boat_auto_sail = false
@@ -1725,7 +1789,9 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 		"set_pecio_state":
 			persistence.set_pecio_narrative_state(String(cmd.get("value", "discovered_intact")), clock.day_count)
 			if route and route.id == "R1":
-				environment.build_scenery_for_route(route, PX_PER_KM, persistence)
+				environment.build_scenery_for_route(route, get_route_px_per_km(), persistence)
+				if environment.has_method("update_maritime_25d_projections"):
+					environment.call("update_maritime_25d_projections", maritime_nav, _current_world_anchor().x)
 		"set_pecio_entry":
 			persistence.pecio_state["entry_choice"] = String(cmd.get("value", "c1_shrouds"))
 		"toggle_reduced_effects":

@@ -9,6 +9,7 @@ const VIEWPORT_W := 1600.0
 const VIEWPORT_H := 900.0
 const HORIZON_Y := 385.0
 const PATH_Y := 655.0
+const CoastalStripScript = preload("travel_coastal_strip.gd")
 
 const BIOME_GRADIENTS := {
 	"retiro_cliffs": {
@@ -158,6 +159,18 @@ var _water_level_px: float = 0.0
 var _last_horizon_y: float = HORIZON_Y
 var _last_darkness: float = 0.0
 var _last_fog_density: float = 0.0
+var _maritime_landmarks: Dictionary = {} ## dest_id -> {anchor_x, sprites, foam_sprites, reflections, base_scale}
+var _maritime_depth_ratio: float = 0.0
+var _maritime_heading_deg: float = 0.0
+var _coastal_strip: Node2D = null
+var _retiro_depth_rig: Array[Dictionary] = [] ## CORRECCIÓN 03: 6-plane physical depth rig (D1..D6 + foams)
+var _retiro_depth_mat: ShaderMaterial = null
+var _retiro_emissive_depth_mat: ShaderMaterial = null
+var _retiro_rig_anchor_x: float = 317.0
+var _retiro_rig_anchor_y: float = 608.0
+var _retiro_rig_scale: float = 0.82
+var _retiro_rig_tint: Color = Color.WHITE
+var _last_cam_x: float = 317.0
 var _sign_font: Font = null
 static var _warm_halo_tex: Texture2D = null
 static var _soft_puff_tex: Texture2D = null
@@ -546,12 +559,13 @@ func _populate_sky_clouds() -> void:
 func _populate_far_skyline() -> void:
 	for ch in far_islands_container.get_children():
 		ch.queue_free()
-	# Non-repeating distant volcanic archipelago silhouettes separated by genuine open-sea horizons!
+	# EXP01-R3 Fase 8.1: 100% PHYSICALLY OPAQUE distant volcanic silhouettes (alpha = 1.0, NO cloud_mat transparency!).
+	# Atmospheric depth is achieved purely via cool hazy value/contrast grading, NEVER see-through opacity.
 	var islands := [
-		{"tex": "v3_far_bluff.png",       "x": -340.0, "sc": Vector2(0.82, 0.76), "alpha": 0.68, "flip": false},
-		{"tex": "v3_far_island_peak.png", "x":  660.0, "sc": Vector2(0.95, 0.92), "alpha": 0.74, "flip": false},
-		{"tex": "v3_far_seastacks.png",   "x": 1520.0, "sc": Vector2(0.86, 0.84), "alpha": 0.66, "flip": false},
-		{"tex": "v3_far_bluff.png",       "x": 2360.0, "sc": Vector2(0.76, 0.70), "alpha": 0.62, "flip": true},
+		{"tex": "v3_far_bluff.png",       "x": -340.0, "sc": Vector2(0.82, 0.76), "tint": Color(0.82, 0.88, 0.94, 1.0), "flip": false},
+		{"tex": "v3_far_island_peak.png", "x":  660.0, "sc": Vector2(0.95, 0.92), "tint": Color(0.86, 0.91, 0.96, 1.0), "flip": false},
+		{"tex": "v3_far_seastacks.png",   "x": 1520.0, "sc": Vector2(0.86, 0.84), "tint": Color(0.80, 0.87, 0.93, 1.0), "flip": false},
+		{"tex": "v3_far_bluff.png",       "x": 2360.0, "sc": Vector2(0.76, 0.70), "tint": Color(0.78, 0.85, 0.92, 1.0), "flip": true},
 	]
 	for item in islands:
 		var tex := _load_art_v3(String(item["tex"]))
@@ -560,15 +574,14 @@ func _populate_far_skyline() -> void:
 		var sp := Sprite2D.new()
 		sp.texture = tex
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		if cloud_mat != null:
-			sp.material = cloud_mat
+		sp.material = null
 		sp.centered = true
 		sp.flip_h = bool(item["flip"])
 		sp.scale = item["sc"] as Vector2
 		# Bottom-align strictly onto horizon line (y = 0 in far_islands_container)
 		sp.offset = Vector2(0.0, -float(tex.get_height()) * 0.48)
 		sp.position = Vector2(float(item["x"]), 4.0)
-		sp.modulate = Color(1.0, 1.0, 1.0, float(item["alpha"]))
+		sp.modulate = item["tint"] as Color
 		far_islands_container.add_child(sp)
 	far_islands_container.position = Vector2(0.0, HORIZON_Y)
 
@@ -906,6 +919,13 @@ func clear_route_props() -> void:
 	_terrain_mats.clear()
 	_tidal_walkway_mats.clear()
 	_emissive_overlays.clear()
+	_maritime_landmarks.clear()
+	_maritime_depth_ratio = 0.0
+	_maritime_heading_deg = 0.0
+	_coastal_strip = null
+	_retiro_depth_rig.clear()
+	_retiro_depth_mat = null
+	_retiro_emissive_depth_mat = null
 	if living_world != null:
 		living_world.clear_all()
 
@@ -1270,54 +1290,132 @@ func _spawn_camp_cluster(parent: Node2D, world_x: float, ground_y: float, sc: fl
 # BOAT ROUTES SEA BASE (RETIRO MARITIME 3D->2D SANCTUARY + 3D PIER)
 # ==============================================================================
 func _build_continuous_boat_harbor_and_sea(route: TravelRoute, px_per_km: float) -> void:
-	# EXP01-R2 Fase 2: Faithful 3D->2D Retiro del Dragón embedded in continuous Stormwreck Island!
-	# Continuous distant volcanic Stormwreck Island mountain ridge on mid_landscape_container (parallax 0.48)
-	# + faithful perspective Retiro maritime sanctuary (WestCoastContinuity -> A5 -> A1/A3/A4 -> A2 -> EastCoastContinuity)
-	# + pixel-exact shared-union 3D wooden pier on props_container (distinct containers for B4-04, ZERO floating islet!).
-	var retiro_x := 340.0
-	var retiro_y := 664.0
-	var retiro_sc := Vector2(1.00, 1.00)
+	# EXP01-R3 Continuous Coastal Strip Architecture (100% OPAQUE, shared world coordinates, ZERO isolated cutouts!):
+	# - Retiro del Dragon (km 0.22) and Campamento Playa (km 2.04 -> >2600px away!) sit seamlessly inside ONE
+	#   continuous volcanic Stormwreck Isle coastline (`TravelCoastalStrip`) with intermediate basalt cliffs,
+	#   coastal pine forests, rocky slopes, small natural coves, basalt sea-arch & natural cape taper into open sea!
+	# - Behind the cape & northern volcanic islet chain lies genuine OPEN SEA (matching the official Stormwreck map!).
+	var is_r1 := (route != null and route.id == "R1")
+	var retiro_x := 0.22 * px_per_km if is_r1 else 340.0
+	var playa_x := 2.04 * px_per_km
+	var retiro_y := 608.0
+	var retiro_sc := Vector2(0.82, 0.82)
 
-	# Continuous Stormwreck Island interior volcanic horizon behind Retiro & extending west/east (eliminates isolated islet!)
-	# NOTE: z_index = -14 inside layer_mid_landscape (-45) -> effective Z = -59, ABOVE layer_ocean_far (-65) so zero horizon cut!
-	var hinter_main := _spawn_v4_grounded(
-		mid_landscape_container,
-		"v4_retiro_hinterland.png",
-		280.0,
-		478.0,
-		0.02,
-		Vector2(1.24, 0.92),
-		-14,
+	if is_r1:
+		# 1. Single continuous 100% OPAQUE coastal terrain strip from west coast -> Retiro -> intermediate coast ->
+		#    Campamento Playa natural coastal depression -> northern cape sloping smoothly into open sea!
+		_coastal_strip = CoastalStripScript.new()
+		_coastal_strip.name = "StormwreckContinuousCoastalStrip"
+		trail_backdrop_container.add_child(_coastal_strip)
+		_coastal_strip.call("build_r1_continuous_coast", px_per_km, retiro_x, playa_x, retiro_y, self, foliage_mat, reflection_mat)
+
+		# 2. Distant Stormwreck main-island mountain massif strictly on the WESTERN / LEFT flank behind the peninsula (100% OPAQUE!)
+		var main_island_w := _spawn_v4_grounded(
+			mid_landscape_container,
+			"v4_retiro_hinterland.png",
+			-860.0,
+			482.0,
+			0.02,
+			Vector2(0.76, 0.70),
+			-16,
+			null,
+			true,
+			Color(0.74, 0.82, 0.89, 1.0)
+		)
+		if main_island_w:
+			main_island_w.name = "StormwreckMainIslandWest"
+	else:
+		var hinter_main := _spawn_v4_grounded(
+			mid_landscape_container,
+			"v4_retiro_hinterland.png",
+			220.0,
+			484.0,
+			0.02,
+			Vector2(1.18, 0.90),
+			-14,
+			null,
+			false,
+			Color(0.84, 0.90, 0.95, 1.0)
+		)
+		if hinter_main:
+			hinter_main.name = "StormwreckIslandHinterlandMain"
+
+	# CORRECCIÓN 03: True 6-Depth-Plane Maritime Retiro del Dragón + Continuous 3D Z-Depth Relief Shader!
+	# All 6 planes (D1..D6) were captured from ONE shared 3D perspective camera with full hidden backing behind
+	# foreground structures so panning smoothly separates depth WITHOUT ever detaching temple/stairs/terraces!
+	_retiro_depth_rig.clear()
+	_retiro_depth_mat = null
+	_retiro_emissive_depth_mat = null
+	_retiro_rig_anchor_x = retiro_x
+	_retiro_rig_anchor_y = retiro_y
+	_retiro_rig_scale = retiro_sc.x
+	_retiro_rig_tint = Color.WHITE
+	_last_cam_x = retiro_x
+
+	# D1 — Montañas interiores (scroll_eff = 0.68, behind coastal strip back ridge, 100% opaque hidden backing)
+	var d1_mountains := _spawn_v4_grounded(
+		trail_backdrop_container,
+		"v4_retiro_d1_mountains.png",
+		retiro_x,
+		retiro_y,
+		0.0,
+		retiro_sc,
+		-21,
 		null,
 		false,
-		Color(0.84, 0.90, 0.95, 0.90)
+		Color(0.95, 0.97, 1.0, 1.0)
 	)
-	if hinter_main:
-		hinter_main.name = "StormwreckIslandHinterlandMain"
-	_spawn_v4_grounded(
-		mid_landscape_container,
-		"v4_retiro_hinterland.png",
-		-680.0,
-		472.0,
-		0.02,
-		Vector2(0.98, 0.70),
-		-16,
+	if d1_mountains != null:
+		d1_mountains.name = "RetiroInteriorMountains"
+		_retiro_depth_rig.append({"node": d1_mountains, "scroll_eff": 0.68, "y_offset": 0.0, "is_foam": false, "tint_bias": Color(0.95, 0.97, 1.0, 1.0)})
+
+	# D2 — Bosque posterior y cresta norte (scroll_eff = 0.80, full hidden pine forest behind Temple A5 & Cloister!)
+	var d2_forest := _spawn_v4_grounded(
+		trail_backdrop_container,
+		"v4_retiro_d2_back_forest.png",
+		retiro_x,
+		retiro_y,
+		0.0,
+		retiro_sc,
+		-19,
 		null,
-		true,
-		Color(0.76, 0.84, 0.92, 0.78)
+		false,
+		Color(0.97, 0.98, 1.0, 1.0)
 	)
-	_spawn_v4_grounded(
-		mid_landscape_container,
-		"v4_retiro_hinterland.png",
-		1220.0,
-		474.0,
-		0.02,
-		Vector2(0.94, 0.66),
-		-16,
+	if d2_forest != null:
+		d2_forest.name = "RetiroBackForest"
+		_retiro_depth_rig.append({"node": d2_forest, "scroll_eff": 0.80, "y_offset": 0.0, "is_foam": false, "tint_bias": Color(0.97, 0.98, 1.0, 1.0)})
+
+	# D3 — Laderas y relieve intermedio (scroll_eff = 0.91: West headland + locked coastal trail, East headland, upper river & rear rock backing!)
+	var d3_slopes := _spawn_v4_grounded(
+		trail_backdrop_container,
+		"v4_retiro_d3_mid_slopes.png",
+		retiro_x,
+		retiro_y,
+		0.0,
+		retiro_sc,
+		-17,
 		null,
-		true,
-		Color(0.76, 0.84, 0.92, 0.76)
+		false,
+		Color(0.98, 0.99, 1.0, 1.0)
 	)
+	if d3_slopes != null:
+		d3_slopes.name = "RetiroMidSlopes"
+		_retiro_depth_rig.append({"node": d3_slopes, "scroll_eff": 0.91, "y_offset": 0.0, "is_foam": false, "tint_bias": Color(0.98, 0.99, 1.0, 1.0)})
+
+	# D4 — Templo A5, terrazas A1-A4, cabrestante A2, escaleras, acantilados, cascada, laguna y playa ampliada
+	#      (scroll_eff = 0.96 + continuous real-3D Z-depth relief shader so stairs/temple NEVER detach!)
+	var d4_depth_tex := _load_art_v4("v4_retiro_d4_depth.png")
+	var d4_depth_sh := _load_shader("travel_retiro_depth_25d.gdshader")
+	if d4_depth_tex != null and d4_depth_sh != null:
+		_retiro_depth_mat = ShaderMaterial.new()
+		_retiro_depth_mat.shader = d4_depth_sh
+		_retiro_depth_mat.set_shader_parameter("depth_tex", d4_depth_tex)
+		_retiro_depth_mat.set_shader_parameter("cam_parallax_uv", 0.0)
+		_retiro_depth_mat.set_shader_parameter("depth_pivot", 0.62)
+		_retiro_depth_mat.set_shader_parameter("relief_strength", 1.0)
+		_retiro_depth_mat.set_shader_parameter("haze_amount", 0.14)
+		_retiro_depth_mat.set_shader_parameter("waterfall_anim_strength", 0.34)
 
 	var retiro_sea := _spawn_v4_grounded(
 		trail_backdrop_container,
@@ -1326,25 +1424,37 @@ func _build_continuous_boat_harbor_and_sea(route: TravelRoute, px_per_km: float)
 		retiro_y,
 		0.0,
 		retiro_sc,
-		-16,
-		null,
+		-15,
+		_retiro_depth_mat,
 		false,
-		Color(0.98, 0.99, 1.0),
+		Color(0.99, 0.995, 1.0, 1.0),
 		"v4_retiro_maritime_emissive.png",
 		"warm_building"
 	)
+	var shore_foam: Sprite2D = null
 	if retiro_sea:
 		retiro_sea.name = "RetiroMaritimeSanctuary"
-		_attach_point_light(retiro_sea, Vector2(40.0, -165.0), Color("#ff9838"), 2.4, "campfire", 0.56, retiro_x, 380.0, false)
-		# Pixel-exact shoreline turquoise shallows, cliff-base shadow & animated coastal surf foam!
-		var shore_foam := _spawn_v4_grounded(
+		# Pixel-lock nocturnal EmissiveOverlay to the exact same 3D Z-depth parallax warp as D4!
+		var em_node := retiro_sea.get_node_or_null("EmissiveOverlay") as Sprite2D
+		var em_depth_sh := _load_shader("travel_retiro_emissive_depth_25d.gdshader")
+		if em_node != null and d4_depth_tex != null and em_depth_sh != null:
+			_retiro_emissive_depth_mat = ShaderMaterial.new()
+			_retiro_emissive_depth_mat.shader = em_depth_sh
+			_retiro_emissive_depth_mat.set_shader_parameter("depth_tex", d4_depth_tex)
+			_retiro_emissive_depth_mat.set_shader_parameter("cam_parallax_uv", 0.0)
+			_retiro_emissive_depth_mat.set_shader_parameter("depth_pivot", 0.62)
+			_retiro_emissive_depth_mat.set_shader_parameter("relief_strength", 1.0)
+			em_node.material = _retiro_emissive_depth_mat
+		_attach_point_light(retiro_sea, Vector2(40.0, -140.0), Color("#ff9838"), 2.4, "campfire", 0.56, retiro_x, 380.0, false)
+		_retiro_depth_rig.append({"node": retiro_sea, "scroll_eff": 0.96, "y_offset": 0.0, "is_foam": false, "tint_bias": Color(0.99, 0.995, 1.0, 1.0)})
+		shore_foam = _spawn_v4_grounded(
 			trail_backdrop_container,
 			"v4_retiro_maritime_shore_foam.png",
 			retiro_x,
 			retiro_y + 4.0,
 			0.0,
 			retiro_sc,
-			-17,
+			-16,
 			shore_foam_mat,
 			false,
 			Color.WHITE
@@ -1352,6 +1462,25 @@ func _build_continuous_boat_harbor_and_sea(route: TravelRoute, px_per_km: float)
 		if shore_foam:
 			shore_foam.name = "RetiroMaritimeShoreFoam"
 			shore_foam.set_meta("env_motion_class", "dynamic")
+			_retiro_depth_rig.append({"node": shore_foam, "scroll_eff": 0.96, "y_offset": 4.0, "is_foam": true, "tint_bias": Color.WHITE})
+
+	# D5 — Muelle de madera Z1 y pasarela de la laguna (scroll_eff = 1.00, distinct parent props_container)
+	var pier_foam := _spawn_v4_grounded(
+		props_container,
+		"v4_retiro_d5_pier_foam.png",
+		retiro_x,
+		retiro_y + 3.0,
+		0.0,
+		retiro_sc,
+		3,
+		shore_foam_mat,
+		false,
+		Color.WHITE
+	)
+	if pier_foam != null:
+		pier_foam.name = "RetiroPierShoreFoam"
+		pier_foam.set_meta("env_motion_class", "dynamic")
+		_retiro_depth_rig.append({"node": pier_foam, "scroll_eff": 1.00, "y_offset": 3.0, "is_foam": true, "tint_bias": Color.WHITE})
 
 	var pier := _spawn_v4_grounded(
 		props_container,
@@ -1366,21 +1495,82 @@ func _build_continuous_boat_harbor_and_sea(route: TravelRoute, px_per_km: float)
 		pier.name = "RetiroPierOrigin"
 		var pier_halo := Sprite2D.new()
 		pier_halo.texture = _get_warm_halo_tex()
-		# SW pier lantern exact offset inside the shared union rect
-		pier_halo.position = Vector2(-438.0, -76.0)
+		pier_halo.position = Vector2(-210.0, -56.0)
 		pier_halo.scale = Vector2(0.82, 0.82)
 		pier_halo.modulate.a = 0.0
 		pier.add_child(pier_halo)
 		_lantern_halos.append(pier_halo)
-		_attach_point_light(pier, Vector2(-438.0, -76.0), Color("#ff9c3a"), 0.92, "lantern", 0.42, retiro_x - 438.0, 280.0, false)
+		_attach_point_light(pier, Vector2(-210.0, -56.0), Color("#ff9c3a"), 0.92, "lantern", 0.42, retiro_x - 210.0, 280.0, false)
+		_retiro_depth_rig.append({"node": pier, "scroll_eff": 1.00, "y_offset": 0.0, "is_foam": false, "tint_bias": Color.WHITE})
 
-	# Keep detached far-archipelago sprites clear behind Retiro (replaced by continuous StormwreckIslandHinterlandMain!)
+	# D6 — Rocas costeras próximas y escollera ampliada "Dragon Teeth" + WinchSeaRocks (scroll_eff = 1.09, cleanly behind boat z=18!)
+	var rocks_foam := _spawn_v4_grounded(
+		props_container,
+		"v4_retiro_d6_rocks_foam.png",
+		retiro_x,
+		retiro_y + 3.0,
+		0.0,
+		retiro_sc,
+		8,
+		shore_foam_mat,
+		false,
+		Color.WHITE
+	)
+	if rocks_foam != null:
+		rocks_foam.name = "RetiroNearRocksFoam"
+		rocks_foam.set_meta("env_motion_class", "dynamic")
+		_retiro_depth_rig.append({"node": rocks_foam, "scroll_eff": 1.09, "y_offset": 3.0, "is_foam": true, "tint_bias": Color.WHITE})
+
+	var near_rocks := _spawn_v4_grounded(
+		props_container,
+		"v4_retiro_d6_near_rocks.png",
+		retiro_x,
+		retiro_y,
+		0.0,
+		retiro_sc,
+		9
+	)
+	if near_rocks != null:
+		near_rocks.name = "RetiroNearCoastalRocks"
+		_retiro_depth_rig.append({"node": near_rocks, "scroll_eff": 1.09, "y_offset": 0.0, "is_foam": false, "tint_bias": Color.WHITE})
+
+	var ret_sprites: Array[Sprite2D] = []
+	for sp_r in [d1_mountains, d2_forest, d3_slopes, retiro_sea, pier, near_rocks]:
+		if sp_r != null:
+			ret_sprites.append(sp_r)
+	var ret_foam: Array[Dictionary] = []
+	if shore_foam != null:
+		ret_foam.append({"node": shore_foam, "y_offset": 4.0})
+	if pier_foam != null:
+		ret_foam.append({"node": pier_foam, "y_offset": 3.0})
+	if rocks_foam != null:
+		ret_foam.append({"node": rocks_foam, "y_offset": 3.0})
+	_maritime_landmarks["retiro_pier"] = {
+		"anchor_x": retiro_x,
+		"sprites": ret_sprites,
+		"foam_sprites": ret_foam,
+		"reflections": [],
+		"uses_depth_rig": true,
+	}
+
+	# Configure far_islands_container honestly for R1: OPEN NORTHERN SEA behind the peninsula & islet chain,
+	# showing ONLY the lone tiny remote NE islet from the top-right corner of the official Stormwreck map!
 	if far_islands_container != null:
 		for ch in far_islands_container.get_children():
 			if ch is Sprite2D:
 				var sp := ch as Sprite2D
-				if sp.position.x > -720.0 and sp.position.x < 1320.0:
-					sp.visible = false
+				if is_r1:
+					if sp.position.x > 400.0 and sp.position.x < 900.0:
+						sp.visible = true
+						sp.scale = Vector2(0.32, 0.26)
+						sp.position = Vector2(780.0, 4.0)
+						sp.modulate = Color(0.76, 0.84, 0.91, 1.0)
+						sp.name = "StormwreckRemoteNEIslet"
+					else:
+						sp.visible = false
+				else:
+					if sp.position.x > -760.0 and sp.position.x < 1760.0:
+						sp.visible = false
 
 	# Subtle low dark foreground coastal shoal rocks in extreme bottom corners to sell 4-plane depth (NEVER side walls!)
 	var fg_rock_r := _spawn_v3_grounded(foreground_container, "v3_flora_boulders.png", 1090.0, 912.0, 0.08, Vector2(0.84, 0.56), 52, null, false, Color(0.54, 0.62, 0.70, 0.96))
@@ -1857,44 +2047,87 @@ func _populate_p3_segment(seg: TravelSegment, x0: float, x1: float) -> void:
 		if b1_p3 != null:
 			b1_p3.name = "PleamarB1Headland"
 			_attach_point_light(b1_p3, Vector2(0.0, -96.0), Color("#46f2de"), 3.8, "biolum", 0.95, x1 - 240.0, 0.0, false)
+			_maritime_landmarks["pleamar_b1"] = {
+				"anchor_x": x1 - 240.0,
+				"sprites": [b1_p3],
+				"foam_sprites": [],
+				"reflections": [],
+			}
 
 # ------------------------------------------------------------------------------
 # R1 — TRAVESÍA MARINA NORTE AL PECIO DEL ROSA DE LOS VIENTOS (km 0.0 .. 4.0)
-# Progressive 3D->2D cinematic approach: Retiro Harbor -> Floating Debris & Distant Reefs ->
-# Outer Clyssavar Spine & Spires -> Pixel-Exact Stacked 3D Pecio + Dragon Bones + Basalt Reefs!
+# EXP01-R3 Official Map Redesign (PDF p.5 Stormwreck Isle):
+# Complete unclipped Dragon's Rest peninsula (with main Stormwreck Isle ONLY on the far-left/west flank) ->
+# Open northern sea + official NW Volcanic Islet Chain -> Campamento Playa cove islet (km 1.88) ->
+# Outer rocky islets & clean Clyssavar bone spires -> Monumental 2.5D Z-stacked Pecio + Dragon Skull in open sea!
 # ------------------------------------------------------------------------------
+func _spawn_r1_volcanic_islet(parent: Node2D, node_name: String, tex_name: String, world_x: float, y_pos: float, sc: Vector2, z_idx: int, flip_h: bool, tint: Color, is_v4: bool = true, with_reflection: bool = true) -> Sprite2D:
+	var sp: Sprite2D = _spawn_v4_grounded(parent, tex_name, world_x, y_pos, 0.08, sc, z_idx, null, flip_h, tint) if is_v4 else _spawn_v3_grounded(parent, tex_name, world_x, y_pos, 0.08, sc, z_idx, null, flip_h, tint)
+	if sp != null:
+		sp.name = node_name
+		if with_reflection:
+			var refl := _spawn_v4_grounded(parent, tex_name, world_x, y_pos + 38.0 * sc.y, 0.08, Vector2(sc.x, -sc.y * 0.34), z_idx - 1, reflection_mat, flip_h, Color(tint.r, tint.g, tint.b, 0.26)) if is_v4 else _spawn_v3_grounded(parent, tex_name, world_x, y_pos + 38.0 * sc.y, 0.08, Vector2(sc.x, -sc.y * 0.34), z_idx - 1, reflection_mat, flip_h, Color(tint.r, tint.g, tint.b, 0.26))
+			if refl != null:
+				refl.name = node_name + "_Refl"
+	return sp
+
 func _populate_r1_segment(seg: TravelSegment, x0: float, x1: float, persistence: TravelPersistence) -> void:
-	# EXP01-R2 Fases 2, 3, 4 & 8: Continuous Stormwreck coastline -> real 3D Campamento Playa cove ->
-	# emergent basalt shoals & partial Clyssavar spires -> pixel-exact perspective Z-stacked Pecio!
-	var mist_tint := Color(0.78, 0.86, 0.92, 0.88)
+	var islet_tint_near := Color(0.66, 0.75, 0.78, 1.0) # Cool dark volcanic Stormwreck coastal basalt, 100% opaque
+	var islet_tint_mid := Color(0.75, 0.83, 0.90, 1.0)  # Atmospheric sea-horizon islet, 100% opaque
 	if seg.id == "R1.1":
-		# Receding coastal shoulder of Stormwreck Island connecting Retiro bay smoothly toward Playa cove
-		_spawn_v4_grounded(mid_landscape_container, "v4_retiro_hinterland.png", lerpf(x0, x1, 0.72), 472.0, 0.02, Vector2(0.84, 0.58), -15, null, false, Color(0.76, 0.84, 0.91, 0.78))
+		# Continuous coastline between Retiro & Campamento Playa is rendered seamlessly by StormwreckContinuousCoastalStrip!
+		# Keep distant sea horizon clean & open (only subtle remote islet far out in the northern bay).
+		_spawn_r1_volcanic_islet(mid_landscape_container, "StormwreckIsletChain_01", "v3_far_island_peak.png", 920.0, 480.0, Vector2(0.22, 0.18), -14, false, islet_tint_mid, false, false)
 	elif seg.id == "R1.2":
-		# Real 3D->2D Campamento Playa sandy cove (camp_wreck_beach.tscn) on 1.0x coastal plane (centered in R1.2, clear of R1.1!)
-		_spawn_v4_grounded(mid_landscape_container, "v4_retiro_hinterland.png", lerpf(x0, x1, 0.45), 468.0, 0.02, Vector2(0.76, 0.52), -15, null, true, Color(0.74, 0.82, 0.90, 0.72))
-		var playa_x := lerpf(x0, x1, 0.68)
-		var playa_y := 604.0
-		var playa_sc := Vector2(0.74, 0.70)
-		var cove_headland := _spawn_v4_grounded(trail_backdrop_container, "v4_camp_playa_cove.png", playa_x, playa_y, 0.04, playa_sc, -14, null, false, Color(0.80, 0.85, 0.90, 0.95))
+		# Campamento Playa integrated directly inside the natural concave depression of StormwreckContinuousCoastalStrip at km 2.04!
+		var playa_x := 2.04 * active_px_per_km
+		var playa_y := 648.0
+		var playa_sc := Vector2(0.62, 0.62)
+		var playa_refl := _spawn_v4_grounded(trail_backdrop_container, "v4_camp_playa_cove.png", playa_x, playa_y + 52.0, 0.04, Vector2(playa_sc.x, -playa_sc.y * 0.34), -16, reflection_mat, false, Color(0.82, 0.88, 0.92, 0.28))
+		if playa_refl != null:
+			playa_refl.name = "R1PlayaCoveReflection"
+		var playa_foam := _spawn_v4_grounded(trail_backdrop_container, "v4_camp_playa_foam.png", playa_x, playa_y + 2.0, 0.04, playa_sc, -15, shore_foam_mat, false, Color.WHITE)
+		if playa_foam != null:
+			playa_foam.name = "R1PlayaCoveShoreFoam"
+			playa_foam.set_meta("env_motion_class", "dynamic")
+		var cove_headland := _spawn_v4_grounded(trail_backdrop_container, "v4_camp_playa_cove.png", playa_x, playa_y, 0.04, playa_sc, -14, null, false, Color.WHITE)
 		if cove_headland != null:
 			cove_headland.name = "R1PlayaCoveLandmark"
-		# Distant misty reef hint signaling the treacherous northern shoals ahead (above ocean!)
-		_spawn_v4_grounded(mid_landscape_container, "v4_pecio_reefs.png", lerpf(x0, x1, 0.92), 494.0, 0.08, Vector2(0.38, 0.38), -10, null, false, Color(0.70, 0.78, 0.86, 0.72))
+		var p_sprites: Array[Sprite2D] = []
+		if cove_headland != null:
+			p_sprites.append(cove_headland)
+		var p_foams: Array[Dictionary] = []
+		if playa_foam != null:
+			p_foams.append({"node": playa_foam, "y_offset": 2.0})
+		var p_refls: Array[Dictionary] = []
+		if playa_refl != null:
+			p_refls.append({"node": playa_refl, "y_offset_mult": 92.0, "scale_y_mult": -0.34})
+		_maritime_landmarks["camp_playa"] = {
+			"anchor_x": playa_x,
+			"sprites": p_sprites,
+			"foam_sprites": p_foams,
+			"reflections": p_refls,
+		}
 	elif seg.id == "R1.3":
-		# Real 3D->2D emergent basalt shoals & partial weathered Clyssavar skeletal spires (ZERO floating full spine!)
-		_spawn_v4_grounded(mid_landscape_container, "v4_pecio_reefs.png", lerpf(x0, x1, 0.34), 520.0, 0.08, Vector2(0.56, 0.54), -10, null, false, mist_tint)
-		var app_bones := _spawn_v4_grounded(props_container, "v4_pecio_approach_bones.png", lerpf(x0, x1, 0.32), 656.0, 0.06, Vector2(0.80, 0.80), 4, null, false, Color.WHITE)
+		# Official Stormwreck Map: Beyond the northern cape (x ~ 3920), the volcanic islet chain leads into open sea toward the Wreck!
+		_spawn_r1_volcanic_islet(trail_backdrop_container, "StormwreckIsletChain_02", "v4_pleamar_islet.png", 4090.0, 594.0, Vector2(0.38, 0.30), -15, false, islet_tint_near, true, true)
+		_spawn_r1_volcanic_islet(trail_backdrop_container, "StormwreckIsletChain_03", "v4_pleamar_islet.png", 4460.0, 588.0, Vector2(0.30, 0.24), -15, true, islet_tint_near, true, true)
+		_spawn_r1_volcanic_islet(trail_backdrop_container, "StormwreckIsletChain_05", "v3_cliff_seastack.png", 4790.0, 606.0, Vector2(0.28, 0.22), -15, false, islet_tint_near, false, true)
+		_spawn_r1_volcanic_islet(mid_landscape_container, "StormwreckIsletChain_04", "v3_far_seastacks.png", 2180.0, 478.0, Vector2(0.30, 0.26), -14, false, islet_tint_mid, false, false)
+		# Subtle half-submerged ancient bone spire rooted beside the outer basalt sea-stack (preserves B4 contract without floating mid-channel arch)
+		var app_bones := _spawn_v4_grounded(props_container, "v4_pecio_approach_bones.png", 4825.0, 636.0, 0.14, Vector2(0.22, 0.18), 4, null, false, Color(0.74, 0.79, 0.82, 1.0))
 		if app_bones != null:
 			app_bones.name = "PecioApproachDragonBones"
 	elif seg.id == "R1.4":
-		# Pixel-exact Z-stacked real 3D->2D Perspective Pecio composition (all passes share exact 1440xH union rect!)
+		# Pixel-exact Z-stacked real 3D->2D Perspective Pecio composition aligned to pecio_south (km 3.74)!
+		# CORRECCIÓN 01: Fixed 3D-calibrated baseline (base_scale=0.76, anchor_y=540 -> hull waterline 522.7px).
+		# The rowboat advances into depth and shrinks to 0.28x beside this monumental 61.5m galleon — ZERO sprite zoom!
 		var n_state := String(persistence.pecio_state.get("narrative_state", "undiscovered"))
-		var wx := x1 - 310.0
-		var wy := 674.0
-		var wsc := Vector2(0.92, 0.92)
+		var wx := 3.74 * active_px_per_km
+		var wy := 540.0
+		var wsc := Vector2(0.76, 0.76)
 
-		var pfoam := _spawn_v4_grounded(props_container, "v4_pecio_water_foam.png", wx, wy + 3.0, 0.06, wsc, 1, shore_foam_mat, false, Color.WHITE)
+		var pfoam := _spawn_v4_grounded(props_container, "v4_pecio_water_foam.png", wx, wy, 0.06, wsc, 1, shore_foam_mat, false, Color.WHITE)
 		if pfoam != null:
 			pfoam.name = "PecioWaterFoamSprite"
 			pfoam.set_meta("env_motion_class", "dynamic")
@@ -1907,18 +2140,123 @@ func _populate_r1_segment(seg: TravelSegment, x0: float, x1: float, persistence:
 		if bones_back != null:
 			bones_back.name = "PecioDragonBonesBackSprite"
 
+		var refl: Sprite2D = null
+		var wreck: Sprite2D = null
 		if n_state != "vanished_forever":
 			var wreck_tex_name := "v4_pecio_ship_ghost.png" if n_state == "curse_broken_mist" else "v4_pecio_ship.png"
-			var refl := _spawn_v4_grounded(props_container, wreck_tex_name, wx, wy + 132.0, 0.06, Vector2(wsc.x, -wsc.y * 0.42), 4, reflection_mat, false, Color(1.0, 1.0, 1.0, 0.40))
+			refl = _spawn_v4_grounded(props_container, wreck_tex_name, wx, wy + 80.0, 0.06, Vector2(wsc.x, -wsc.y * 0.40), 4, reflection_mat, false, Color(1.0, 1.0, 1.0, 0.38))
 			if refl != null:
 				refl.name = "CompassRoseWreckReflection"
-			var wreck := _spawn_v4_grounded(props_container, wreck_tex_name, wx, wy, 0.06, wsc, 5, null, false, Color.WHITE)
+			wreck = _spawn_v4_grounded(props_container, wreck_tex_name, wx, wy, 0.06, wsc, 5, null, false, Color.WHITE)
 			if wreck != null:
 				wreck.name = "CompassRoseWreckSprite"
 
 		var bones := _spawn_v4_grounded(props_container, "v4_pecio_bones.png", wx, wy, 0.06, wsc, 7, null, false, Color.WHITE)
 		if bones != null:
 			bones.name = "PecioDragonBonesSprite"
+
+		var pecio_sprites: Array[Sprite2D] = []
+		for sp in [pfoam, reefs, bones_back, wreck, bones]:
+			if sp != null:
+				pecio_sprites.append(sp)
+		var pecio_refls: Array[Dictionary] = []
+		if refl != null:
+			pecio_refls.append({"node": refl, "y_offset_mult": 128.0, "scale_y_mult": -0.40})
+		_maritime_landmarks["pecio_south"] = {
+			"anchor_x": wx,
+			"sprites": pecio_sprites,
+			"foam_sprites": [],
+			"reflections": pecio_refls,
+		}
+
+func update_maritime_25d_projections(nav: Variant, boat_world_x: float) -> void:
+	## CORRECCIÓN 01: Enforces strict geometric stability for the continuous coastline and all
+	## registered maritime landmarks (Retiro, Campamento Playa, Pecio, Pleamar):
+	##  - ZERO artificial landmark scaling during lateral sailing or fixed-camera approach.
+	##  - Continuous coastal strip remains locked at 1.0x (never distorted independently!).
+	##  - Ocean forward perspective shift follows ONLY the restrained Phase-2 camera dolly (never Phase-1 fixed camera).
+	if nav == null or not boat_mode:
+		return
+	var cam_mods: Dictionary = nav.compute_camera_depth_modifiers() if nav.has_method("compute_camera_depth_modifiers") else {}
+	_maritime_depth_ratio = float(cam_mods.get("dolly_t", 0.0)) * 0.22
+	_maritime_heading_deg = nav.heading_deg
+	if _coastal_strip != null and is_instance_valid(_coastal_strip) and _coastal_strip.has_method("apply_depth_transform"):
+		_coastal_strip.call("apply_depth_transform", boat_world_x, 1.0, 608.0)
+	for dest_id in _maritime_landmarks.keys():
+		var entry: Dictionary = _maritime_landmarks[dest_id]
+		var proj: Dictionary = nav.compute_landmark_projection(String(dest_id), boat_world_x)
+		var sc := float(proj.get("scale", 1.0))
+		var ay := float(proj.get("anchor_y", 608.0))
+		var mist_f := float(proj.get("mist_factor", 0.0))
+		var optic_t := float(proj.get("optic_t", 0.0))
+		var ax := float(entry.get("anchor_x", proj.get("world_x", 0.0)))
+		# Opaque atmospheric perspective ONLY (contrast/value tint toward coastal haze; alpha STRICTLY 1.0!)
+		var haze_w := clampf(mist_f * (1.0 - optic_t * 0.70) * 0.28, 0.0, 0.22)
+		var opaque_tint := Color.WHITE.lerp(Color(0.80, 0.87, 0.93, 1.0), haze_w)
+		opaque_tint.a = 1.0
+		if bool(entry.get("uses_depth_rig", false)):
+			_retiro_rig_anchor_x = ax
+			_retiro_rig_anchor_y = ay
+			_retiro_rig_scale = sc
+			_retiro_rig_tint = opaque_tint
+			_update_retiro_depth_rig()
+			continue
+		var sprites: Array = entry.get("sprites", [])
+		for sp_any in sprites:
+			if sp_any is Sprite2D and is_instance_valid(sp_any):
+				var sp := sp_any as Sprite2D
+				sp.position = Vector2(ax, ay)
+				sp.scale = Vector2(sc, sc)
+				sp.modulate = opaque_tint
+		var foams: Array = entry.get("foam_sprites", [])
+		for fi in foams:
+			var fnode = fi.get("node")
+			if fnode is Sprite2D and is_instance_valid(fnode):
+				var fsp := fnode as Sprite2D
+				fsp.position = Vector2(ax, ay + float(fi.get("y_offset", 3.0)) * sc)
+				fsp.scale = Vector2(sc, sc)
+		var refls: Array = entry.get("reflections", [])
+		for ri in refls:
+			var rnode = ri.get("node")
+			if rnode is Sprite2D and is_instance_valid(rnode):
+				var rsp := rnode as Sprite2D
+				rsp.position = Vector2(ax, ay + float(ri.get("y_offset_mult", 120.0)) * sc)
+				rsp.scale = Vector2(sc, sc * float(ri.get("scale_y_mult", -0.40)))
+
+func _update_retiro_depth_rig() -> void:
+	## CORRECCIÓN 03: Camera-driven 6-plane bounded spatial parallax + continuous 3D Z-depth relief
+	## for the maritime Retiro del Dragón. At cam_x == retiro_x all 6 planes register 0.00px;
+	## panning laterally glides D1..D6 in exact 3D depth order with ZERO floating stairs/temple!
+	if _retiro_depth_rig.is_empty():
+		return
+	var raw_dx := _last_cam_x - _retiro_rig_anchor_x
+	var eff_dx := tanh(raw_dx / 880.0) * 880.0
+	var cam_parallax_uv := clampf((eff_dx / 880.0) * 0.0145, -0.016, 0.016)
+	if _retiro_depth_mat != null:
+		_retiro_depth_mat.set_shader_parameter("cam_parallax_uv", cam_parallax_uv)
+		_retiro_depth_mat.set_shader_parameter("darkness", _last_darkness)
+	if _retiro_emissive_depth_mat != null:
+		_retiro_emissive_depth_mat.set_shader_parameter("cam_parallax_uv", cam_parallax_uv)
+	for item in _retiro_depth_rig:
+		var node = item.get("node")
+		if not (node is Sprite2D) or not is_instance_valid(node):
+			continue
+		var sp := node as Sprite2D
+		var scroll_eff := float(item.get("scroll_eff", 1.0))
+		var y_off := float(item.get("y_offset", 0.0))
+		var is_foam := bool(item.get("is_foam", false))
+		var tint_bias: Color = item.get("tint_bias", Color.WHITE)
+		var dx_layer := eff_dx * (1.0 - scroll_eff)
+		# +12px waterline seating compensates the shared-union 14px transparent bottom margin so cliffs, beach, pier & rocks sit directly on live ocean!
+		sp.position = Vector2(_retiro_rig_anchor_x + dx_layer, _retiro_rig_anchor_y + 12.0 + y_off * _retiro_rig_scale)
+		sp.scale = Vector2(_retiro_rig_scale, _retiro_rig_scale)
+		if not is_foam:
+			sp.modulate = Color(
+				_retiro_rig_tint.r * tint_bias.r,
+				_retiro_rig_tint.g * tint_bias.g,
+				_retiro_rig_tint.b * tint_bias.b,
+				1.0
+			)
 
 func _place_grounded_tree(world_x: float, tex_name: String, sc: float, z_idx: int, flip_h: bool = false, y_bias: float = -24.0) -> Sprite2D:
 	var gy := sample_ground_y(world_x) + y_bias
@@ -2182,6 +2520,12 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 	var darkness := clock.get_ambient_darkness()
 	_last_darkness = darkness
 	_last_fog_density = weather.fog_density
+	_last_cam_x = cam_pos.x
+	if boat_mode and not _retiro_depth_rig.is_empty():
+		if _retiro_depth_mat != null:
+			var haze_c := (grad["horizon_day"] as Color).lerp(Color("#1e324a"), darkness * 0.72)
+			_retiro_depth_mat.set_shader_parameter("haze_color", Color(haze_c.r, haze_c.g, haze_c.b))
+		_update_retiro_depth_rig()
 	var phase := clock.get_day_phase()
 	var hour_f := clock.get_hour_float()
 	var pl := _compute_phase_lighting(hour_f, grad)
@@ -2265,6 +2609,7 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 		ocean_mat.set_shader_parameter("mist_amount", clampf(weather.fog_density + (seg.mist_density if seg else 0.14), 0.12, 0.85))
 		ocean_mat.set_shader_parameter("shore_foam_amount", 0.0 if boat_mode else (0.55 if (seg and seg.tidal_risk) else 0.15))
 		ocean_mat.set_shader_parameter("storm_flash", flash)
+		ocean_mat.set_shader_parameter("depth_ratio", _maritime_depth_ratio if boat_mode else 0.0)
 	if shore_foam_mat:
 		shore_foam_mat.set_shader_parameter("choppiness", weather.get_wave_choppiness())
 		shore_foam_mat.set_shader_parameter("darkness", darkness)
@@ -2297,9 +2642,11 @@ func update_visuals(dt: float, cam_pos: Vector2, seg: TravelSegment, clock: Trav
 
 	if far_islands_container:
 		var far_col := hor.lerp(mid_sky, 0.36).lerp(Color("#121f36"), darkness * 0.64).lerp(fog_scatter_col, fog_depth_w * 0.65)
-		far_islands_container.modulate = Color(far_col.r, far_col.g, far_col.b, 0.92)
+		# EXP01-R3 Fase 8.1: STRICTLY 1.0 opaque alpha! Never let sky/clouds bleed through distant mountains!
+		far_islands_container.modulate = Color(far_col.r, far_col.g, far_col.b, 1.0)
 	if mid_landscape_container:
-		mid_landscape_container.modulate = world_grade.lerp(hor, 0.34).lerp(fog_scatter_col, fog_depth_w * 0.44)
+		var mid_col := world_grade.lerp(hor, 0.34).lerp(fog_scatter_col, fog_depth_w * 0.44)
+		mid_landscape_container.modulate = Color(mid_col.r, mid_col.g, mid_col.b, 1.0)
 	if cliffs_trees_container:
 		cliffs_trees_container.modulate = world_grade.lerp(hor, 0.11).lerp(fog_scatter_col, fog_depth_w * 0.26)
 	if trail_backdrop_container:
