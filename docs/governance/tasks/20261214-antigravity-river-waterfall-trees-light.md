@@ -1,6 +1,6 @@
 # RETIRO-AAA-4OBJ-20261214 · Antigravity · feat/retiro-aaa-river-waterfall-trees-light-20261214 · worktree `tmp/integracion-20261213`
 
-**Estado:** Completada y validada técnicamente y visualmente (15/12/2026). Lista para fusión en `feat/godot-camps-redesign` junto a `e0d53aee` (`INICIO-PNJ-20261214`) y reconstrucción de `runtime/godot-table`.  
+**Estado:** Completada, validada e integrada en `feat/godot-camps-redesign` (15/12/2026): instantánea Pass 2 incorporada por Codex en `d0fa53c1` y delta final Pass 3–4 (`cf030170..1002755d`) aplicado sobre `8e4ea836` conservando `EXP01-R3` (`30dd429c`), `INICIO-PNJ` (`e0d53aee`) y diorama P1 (`8e4ea836`).
 **Evidencia:** [`docs/evidence/RETIRO_AAA_4OBJ_20261214.md`](../../evidence/RETIRO_AAA_4OBJ_20261214.md).
 
 ## Alcance

@@ -1,6 +1,6 @@
 # Retiro del Dragón y Personajes Globales · 4 mejoras AAA (Río, Cascada, Árboles e Iluminación Adaptativa) · 14–15/12/2026
 
-> **Rama de trabajo:** `feat/retiro-aaa-river-waterfall-trees-light-20261214` (worktree aislado `tmp/integracion-20261213`, base `58c08342`) → integrada en `feat/godot-camps-redesign` junto a `e0d53aee` (`INICIO-PNJ-20261214`).  
+> **Rama de trabajo:** `feat/retiro-aaa-river-waterfall-trees-light-20261214` (worktree aislado `tmp/integracion-20261213`, base `58c08342`, commits `4a4c46b0`..`1002755d`). Codex integró la instantánea Pass 2 en `d0fa53c1` (junto a `30dd429c` `EXP01-R3` y `8e4ea836` diorama P1), y sobre `8e4ea836` se aplicó limpiamente el delta final Pass 3–4 en `feat/godot-camps-redesign` (conservando íntegros `build_lagoon_outlet_crossing` y `WaterKit.create_plunge_foam_material()`).
 > **Informe visual interactivo (Antes ↔ Después, misma cámara, `1440×810` Forward+, SHA-256):** [`output/retiro-aaa-river-waterfall-trees-light-20261214/index.html`](../../output/retiro-aaa-river-waterfall-trees-light-20261214/index.html) *(generado localmente en `/output/`, ignorado por Git).*  
 > **Dependencias y activos externos nuevos:** **0** (todo se construye procedimentalmente reutilizando texturas y shaders existentes del repositorio).
 
@@ -44,7 +44,7 @@ Motor: `Godot_v4.7.2-stable_win64_console.exe` · GPU: `NVIDIA GeForce MX350` (F
 
 Medición consecutiva en igualdad de condiciones conectada a corriente eléctrica (`BatteryStatus = 2`, 40 % cargando, vista panorámica inicial `pos=(60.84, 67.59, 339.61)`, tras 45 fotogramas de calentamiento, media de 30 fotogramas con VSync a 60 Hz):
 
-| Métrica | Línea base raíz (`e0d53aee`) | Candidata (4 objetivos AAA) | Diferencia |
+| Métrica | Referencia raíz (`8e4ea836`, incluye Pass 2 + `EXP01-R3`) | Candidata Pass 4 (`1002755d`, 4 objetivos AAA) | Diferencia |
 | --- | ---: | ---: | ---: |
 | Frametime medio (`wall`) | `16,54 ms` (`60,5 fps`) | `16,67 ms` (`60,0 fps`) | `+0,13 ms` (limitado por VSync 60 Hz) |
 | Tiempo `process` medio | `20,78 ms` | `16,50 ms` | `-4,28 ms` |

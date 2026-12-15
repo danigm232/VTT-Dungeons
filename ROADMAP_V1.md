@@ -231,6 +231,8 @@ Los archivos bajo `docs/archive/`, `docs/audits/archive/` y `docs/ROADMAP_V1_REV
 
 ## 2. Líneas actuales y siguiente paso
 
+**15/12/2026 · Retiro y personajes globales (4 objetivos AAA).** [Río abierto, cascada volumétrica 3D, árboles HD-2D e iluminación adaptativa](docs/evidence/RETIRO_AAA_4OBJ_20261214.md) integrados en `feat/godot-camps-redesign` (`d0fa53c1` + delta Pass 3–4 sobre `8e4ea836`). Pendiente de aceptación visual del usuario y prueba física en mesa.
+
 **14/12/2026 · Mesa local.** [Selector inicial y colocación de PNJ](docs/evidence/INICIO_PNJ_20261214.md) en candidata local de Godot. Pendiente de revisión en mesa física.
 
 ### Unificación de Stormwreck en Godot · 28/11/2026

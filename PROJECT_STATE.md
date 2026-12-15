@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## Retiro del Dragón y Personajes Globales · Río, Cascada Volumétrica, Árboles HD-2D e Iluminación Adaptativa · 15/12/2026
+
+Integrado en `feat/godot-camps-redesign` (base Pass 2 recogida en `d0fa53c1` + delta final Pass 3–4 aplicado sobre `8e4ea836` conservando `EXP01-R3` y diorama P1) y ensamblado en `runtime/godot-table`: cañón abierto del río sin lámina fina de piedra ni hierba flotante, shader fluvial periódico sin aliasing ni rendijas de 1 px, cascada volumétrica 3D semielíptica con rebote en repisa media, domo de ebullición y vapor FBM con `soft_depth`, árboles HD-2D con normales en bóveda, troncos con 5 raíces acampanadas y vaivén por viento, e iluminación adaptativa dinámica global para todos los PJ y PNJ (Retiro, Campamentos y `actor_surface.gdshader` del Pecio) más `NightstandCandleLight` con `distance_fade` en A1. `0` fallos nuevos en `>3.940` comprobaciones y `60,0 fps` (`16,67 ms`, VSync 60 Hz, `1.541` draw calls) en MX350 conectada a corriente. [Evidencia, pruebas y límites](docs/evidence/RETIRO_AAA_4OBJ_20261214.md) · [Informe visual local](output/retiro-aaa-river-waterfall-trees-light-20261214/index.html).
+
 ## Inicio y PNJ de mesa · 14/12/2026
 
 La candidata local permite elegir mapa y rol antes de cargar, buscar y colocar miniaturas en mapas 3D desde PNJ y sincronizar la visibilidad desde el menú contextual. [Pruebas, alcance y límites](docs/evidence/INICIO_PNJ_20261214.md).
