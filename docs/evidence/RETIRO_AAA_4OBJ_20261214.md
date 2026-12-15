@@ -30,7 +30,7 @@ Motor: `Godot_v4.7.2-stable_win64_console.exe` · GPU: `NVIDIA GeForce MX350` (F
 | Retiro · `scripts/test_map_exits.gd` | **130 PASS / 0 FAIL** | 164,6 s | Mareas y retornos de Pleamar intactos. |
 | Retiro · `scripts/test_camera_contract.gd` | **49 PASS / 0 FAIL** | 2,9 s | — |
 | Retiro · `scripts/test_retreat_aquatic.gd` | **36 PASS / 0 FAIL** | 51,0 s | Nado y buceo en laguna interior intactos. |
-| Retiro · `scripts/test_retreat_walkable.gd` | **21 PASS / 0 FAIL** | 50,2 s | `1140` celdas transitables (antes `1138`). |
+| Retiro · `scripts/test_retreat_walkable.gd` | **21 PASS / 0 FAIL** | 50,2 s | `1140` celdas transitables en worktree (`1138` en raíz tras `30dd429c` `EXP01-R3`, igual que `8e4ea836`). |
 | Retiro · `scripts/test_retreat_routines.gd` | **483 PASS / 0 FAIL** | 152,1 s | `72` contactos, cooperación intacta. |
 | Retiro · `scripts/test_retreat_residents.gd` | **202 PASS / 8 FAIL** *(preexistentes)* | 251,0 s | Los 8 fallos son únicamente la escala `Featured.HEIGHTS` de 8 kobolds (ver P3). |
 | Campamentos · `scripts/test_a1_canonical_parity.gd` | **122 PASS / 0 FAIL** | 40,3 s | Paridad A1 tras `NightstandCandleLight` y `CampfireLight`. |
@@ -39,6 +39,11 @@ Motor: `Godot_v4.7.2-stable_win64_console.exe` · GPU: `NVIDIA GeForce MX350` (F
 | Pecio · `scripts/test_ship_environment.gd` | **2241 PASS / 0 FAIL** | 71,5 s | — |
 | Pecio · `scripts/test_pecio_integrity.gd` | **OK (`RC=0`)** | 53,4 s | — |
 | Pecio · `sprites/test_npc_regressions.gd` | **110 PASS / 0 FAIL** | 7,9 s | — |
+| **Post-integración raíz** · `scripts/start-godot-table.ps1 -ImportOnly` | **OK (`RC=0`)** | — | `runtime/godot-table` ensamblada (`21.826` archivos) y sellada (`77C3C630A1365485…`). |
+| **Post-integración mesa** · `table/test_table.gd` (`--table-test --table-test-lan --table-dm-integration`) | **60 PASS / 0 FAIL** | 180,0 s | Puerto `47949`. |
+| **Post-integración mesa** · `table/test_start_npcs.gd` (`--table-test --loading-reduced`) | **16 PASS / 0 FAIL** | 51,0 s | Selector, búsqueda y colocación DM sobre Retiro. |
+| **Post-integración mesa** · `table/test_diorama_menu.gd` | **PASS (`RC=0`)** | 5,0 s | Menú P1, 3 caminantes, `F5` y `Esc`. |
+| **Post-integración raíz** · `test_retreat_layout.gd` + `test_retreat_aquatic.gd` | **152/0** + **36/0** | 63,8 s + 55,1 s | Verificada la convivencia con `build_lagoon_outlet_crossing` y `WaterKit.create_plunge_foam_material()`. |
 
 ## 3. Comparativa de rendimiento (NVIDIA GeForce MX350 · `1440×810` Forward+)
 
@@ -58,7 +63,7 @@ Medición consecutiva en igualdad de condiciones conectada a corriente eléctric
 ## 4. Estado separado de madurez
 
 - **Construido:** Sí (4 objetivos completos en código y shaders compartidos).
-- **Verificado técnicamente:** Sí (`0` fallos nuevos en `>3.940` comprobaciones + compilación Vulkan Forward+ + comparativa MX350 en corriente eléctrica; pendiente completar `table/test_table.gd` y `table/test_start_npcs.gd` tras ensamblar `runtime/godot-table` en raíz).
+- **Verificado técnicamente:** Sí (`0` fallos nuevos en `>4.200` comprobaciones entre worktree, compilación Vulkan Forward+, comparativa MX350 en corriente eléctrica y suite post-integración de `runtime/godot-table` en raíz; `8` fallos preexistentes en `test_retreat_residents.gd` por `Featured.HEIGHTS`).
 - **Revisado visualmente:** Sí (4 pasadas iterativas Forward+ `1440×810` inspeccionadas; informe interactivo HTML con hashes SHA-256 generado).
 - **Aceptación del usuario:** Pendiente de revisión del informe y del juego por parte del usuario.
 - **Prueba física en mesa / proyector / LAN:** Pendiente.
