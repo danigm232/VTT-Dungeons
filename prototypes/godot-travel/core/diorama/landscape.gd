@@ -1,5 +1,9 @@
 extends Node2D
 const Surface = preload("res://core/diorama/surface.gd")
+static func camp_texture(file: String) -> String:
+	var folder := "res:" + "//campamentos/assets/textures/" if TravelResourceResolver.is_unified_table() else "res://../godot-campamentos/assets/textures/"
+	return ProjectSettings.globalize_path(folder + file)
+
 var surface: Surface
 var ground: ShaderMaterial
 var occluders: Array[Dictionary] = []
@@ -77,7 +81,7 @@ func _build_mesh() -> void:
 	ground.set_shader_parameter("wall_art",tex("terrain_basalt"))
 	for id in ["dirt","rock","roots"]:
 		var file: String = {"dirt":"path.jpg","rock":"basalt-coastal-albedo-v1.webp","roots":"moss.jpg"}[id]
-		var src := ProjectSettings.globalize_path("res://../godot-campamentos/assets/textures/"+file)
+		var src := camp_texture(file)
 		ground.set_shader_parameter(id,TravelResourceResolver.load_image_texture_safe(src))
 	# Tiras de malla estáticas. Solo se dibujan las visibles.
 	for block in range(-12,int(surface.end)+12,12):
@@ -153,7 +157,7 @@ func _occluder(id: String,p: Vector2,h: float,tint: Color) -> void:
 
 func _draw() -> void:
 	if not surface: return
-	var stream := TravelResourceResolver.load_image_texture_safe(ProjectSettings.globalize_path("res://../godot-campamentos/assets/textures/stream.jpg"))
+	var stream := TravelResourceResolver.load_image_texture_safe(camp_texture("stream.jpg"))
 	var left := PackedVector2Array()
 	var right := PackedVector2Array()
 	for sample in surface.river:

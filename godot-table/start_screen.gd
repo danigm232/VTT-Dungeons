@@ -38,6 +38,14 @@ func setup(table: Node) -> void:
 		control.add_theme_font_size_override("font_size", 20)
 	enter.text = "Entrar en la mesa"
 	box.add_child(enter)
+	var demo := Button.new()
+	demo.name = "DioramaP1"
+	demo.text = "Probar diorama 2D · Retiro → Pleamar"
+	demo.tooltip_text = "Recorrido local independiente · Esc para volver al inicio"
+	Kit.style_button(demo, "secondary", 8, 14, 8)
+	demo.add_theme_font_size_override("font_size", 18)
+	demo.pressed.connect(table.open_diorama)
+	box.add_child(demo)
 	status.add_theme_color_override("font_color", Kit.COL_DANGER_TEXT)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.hide()

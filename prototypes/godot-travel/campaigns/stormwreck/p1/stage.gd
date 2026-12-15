@@ -1,5 +1,7 @@
 extends Node2D
 
+signal exit_requested
+
 const Surface = preload("res://core/diorama/surface.gd")
 const Landscape = preload("res://core/diorama/landscape.gd")
 const Walker = preload("res://core/diorama/walker.gd")
@@ -117,7 +119,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_HOME: spawn(Vector2(2,0))
 		KEY_F5,KEY_F6,KEY_F7,KEY_F8,KEY_F9,KEY_F10:
 			spawn(surface.point(JUMPS[1+event.keycode-KEY_F5]))
-		KEY_ESCAPE: get_tree().quit()
+		KEY_ESCAPE:
+			if exit_requested.has_connections():
+				get_viewport().set_input_as_handled()
+				exit_requested.emit()
+			else:
+				get_tree().quit()
 
 func set_debug(show: bool) -> void:
 	landscape.debug = show

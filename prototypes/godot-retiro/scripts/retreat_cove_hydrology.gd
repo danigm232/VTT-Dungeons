@@ -140,7 +140,7 @@ static func build_lagoon_outlet_crossing(builder: Node3D, parent: Node3D, rng: R
 	var norm_rock: Texture2D = builder.call("_load_tex", "rock-normal-v1.png")
 	var mat_wet_stone: StandardMaterial3D = builder.call("_make_textured_mat", Color("#566064"), 0.48, 0.03, tex_basalt, 0.25, true, norm_rock, 0.78)
 	var mat_wood: Material = builder.get("mat_wood_dark")
-	var mat_plunge := _make_plunge_foam_material()
+	var mat_plunge := WaterKit.create_plunge_foam_material()
 
 	# A) Cantos húmedos y orillas pedregosas encauzando el desagüe natural
 	var rock_mesh := SceneEnhancer.make_basalt_outcrop_mesh(613)

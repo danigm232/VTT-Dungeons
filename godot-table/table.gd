@@ -89,6 +89,27 @@ var _last_cam_xform := Transform3D()
 var _last_cam_size := -1.0
 
 var start_screen: Control
+var diorama: Node2D
+
+func open_diorama() -> void:
+	if not is_instance_valid(start_screen) or not start_screen.visible or is_instance_valid(diorama): return
+	var packed := load("res://travel/scenes/p1_diorama.tscn") as PackedScene
+	if not packed:
+		start_screen.retry()
+		return
+	diorama = packed.instantiate()
+	diorama.exit_requested.connect(close_diorama)
+	start_screen.hide()
+	get_tree().root.add_child(diorama)
+	diorama.notify("Diorama P1 · Prueba local · Esc para volver al inicio")
+
+func close_diorama() -> void:
+	if not is_instance_valid(diorama): return
+	diorama.queue_free()
+	diorama = null
+	start_screen.show()
+	start_screen.destination.grab_focus()
+
 
 func _ready() -> void:
 	layer = 190
