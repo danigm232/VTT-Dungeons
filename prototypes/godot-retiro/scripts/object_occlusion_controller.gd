@@ -45,9 +45,11 @@ uniform vec3 focus_world_0 = vec3(-9999.0);
 uniform vec3 focus_world_1 = vec3(-9999.0);
 uniform vec3 cam_to_eye = vec3(0.0, 0.5, 0.866);
 uniform float dissolve_radius = 3.25;
+uniform float wind_strength = 0.085;
 
 varying vec3 v_world_pos;
 varying vec3 v_albedo_col;
+varying float v_canopy_tip;
 
 float bayer4x4(vec2 frag_xy) {
 	int x = int(mod(frag_xy.x, 4.0));
@@ -75,6 +77,17 @@ float ray_occlude_factor(vec3 frag_w, vec3 tok_w, vec3 eye_dir, float rad) {
 }
 
 void vertex() {
+	vec3 inst_origin = MODEL_MATRIX[3].xyz;
+	float tip_w = clamp(length(VERTEX.xz) * 0.85 + max(VERTEX.y, 0.0) * 0.35, 0.0, 1.35);
+	v_canopy_tip = tip_w;
+	// Vaivén botánico orgánico desfasado por árbol y ráfagas suaves (sin vibración artificial en el tronco)
+	float phase = inst_origin.x * 0.27 + inst_origin.z * 0.21 + inst_origin.y * 0.13;
+	float gust = sin(TIME * 1.35 + phase) * 0.65 + sin(TIME * 2.45 + phase * 1.7 + VERTEX.x * 1.4) * 0.35;
+	float cross_sway = cos(TIME * 1.65 - phase * 0.8 + VERTEX.z * 1.2) * 0.45;
+	VERTEX.x += gust * wind_strength * tip_w;
+	VERTEX.z += cross_sway * wind_strength * 0.72 * tip_w;
+	VERTEX.y += abs(gust) * wind_strength * 0.18 * tip_w;
+
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 col = base_tint.rgb;
 	if (use_vertex_color) {
@@ -96,10 +109,14 @@ void fragment() {
 			discard;
 		}
 	}
-	ALBEDO = v_albedo_col;
+	// Grano pictórico ligero de follaje (ultra rápido para MX350, elimina aspecto plástico uniforme)
+	float dapple = 0.5 + 0.5 * (sin(v_world_pos.x * 3.8 + v_world_pos.z * 2.5 + v_world_pos.y * 2.1) * cos(v_world_pos.z * 4.3 - v_world_pos.x * 2.2));
+	float leaf_var = mix(0.90, 1.12, dapple);
+	ALBEDO = v_albedo_col * leaf_var;
 	ROUGHNESS = roughness_val;
 	METALLIC = 0.0;
-	BACKLIGHT = backlight_tint;
+	SPECULAR = 0.14;
+	BACKLIGHT = backlight_tint * (0.85 + 0.45 * clamp(v_canopy_tip, 0.0, 1.0));
 }
 """
 		_canopy_shader_res = sh
@@ -227,6 +244,12 @@ void fragment() {
 		_stone_shaders = _stone_shaders.filter(func(m): return is_instance_valid(m))
 	_stone_shaders.append(mat)
 	return mat
+
+static func set_canopy_wind_strength(storm_factor: float) -> void:
+	var w := lerpf(0.08, 0.24, clampf(storm_factor, 0.0, 1.0))
+	for sh_mat in _canopy_shaders:
+		if is_instance_valid(sh_mat):
+			sh_mat.set_shader_parameter("wind_strength", w)
 
 static func update(scene_root: Node, delta: float) -> void:
 	if scene_root == null or not scene_root.is_inside_tree():

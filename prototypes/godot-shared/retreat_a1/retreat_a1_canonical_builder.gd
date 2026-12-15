@@ -93,10 +93,11 @@ static func build_a1_plaza_details(builder: Node3D) -> Node3D:
 
 	var fire_light := OmniLight3D.new()
 	fire_light.name = "CampfireLight"
-	fire_light.position = Vector3(0.0, 1.65, 0.0)
-	fire_light.light_color = Color(1.0, 0.58, 0.22)
-	fire_light.light_energy = 3.1
-	fire_light.omni_range = 17.5
+	fire_light.position = Vector3(0.0, 1.45, 0.0)
+	fire_light.light_color = Color(1.0, 0.54, 0.18)
+	fire_light.light_energy = 3.55
+	fire_light.omni_range = 16.5
+	fire_light.omni_attenuation = 1.25
 	camp_node.add_child(fire_light)
 	if builder.has_method("register_flame_fx"):
 		builder.call("register_flame_fx", cf_flame, fire_light, true)
@@ -1441,11 +1442,24 @@ static func _build_guest_bedroll(parent: Node3D, pos: Vector3, yaw: float, mat_m
 static func _build_nightstand_with_candle(parent: Node3D, pos: Vector3, mat_wood: Material, mat_brass: Material, mat_flame: Material) -> void:
 	var ns := Node3D.new()
 	ns.position = pos
+	ns.set_meta("always_lit", true)
 	parent.add_child(ns)
 	_box(ns, Vector3(0.0, 0.38, 0.0), Vector3(0.62, 0.76, 0.56), mat_wood)
 	_box(ns, Vector3(0.0, 0.78, 0.0), Vector3(0.68, 0.06, 0.62), mat_wood)
 	_cyl(ns, Vector3(0.0, 0.84, 0.0), 0.09, 0.06, mat_brass)
-	_cyl(ns, Vector3(0.0, 0.94, 0.0), 0.035, 0.16, mat_flame)
+	var fl := _cyl(ns, Vector3(0.0, 0.94, 0.0), 0.035, 0.16, mat_flame)
+	fl.name = "NightstandCandleFlame"
+	fl.set_meta("always_lit", true)
+	var cl := OmniLight3D.new()
+	cl.name = "NightstandCandleLight"
+	cl.position = Vector3(0.0, 1.12, 0.0)
+	cl.light_color = Color(1.0, 0.68, 0.28)
+	cl.light_energy = 1.65
+	cl.omni_range = 6.0
+	cl.omni_attenuation = 1.40
+	cl.shadow_enabled = false
+	cl.set_meta("always_lit", true)
+	ns.add_child(cl)
 	_add_box_collider(ns, Vector3(0.0, 0.45, 0.0), Vector3(0.68, 0.90, 0.62))
 
 static func _build_monastic_desk_and_chair(parent: Node3D, pos: Vector3, yaw: float, mat_wood: Material, mat_dark: Material, mat_paper: Material, mat_brass: Material, ip_script: Script) -> void:

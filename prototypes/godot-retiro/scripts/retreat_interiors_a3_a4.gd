@@ -137,12 +137,14 @@ static func _add_wall_sconce(builder: Node3D, parent: Node3D, pos: Vector3, yaw:
 	_cyl(sc, Vector3(0.0, 0.13, 0.23), 0.038, 0.14, mat_brass, 8, false)
 	var flm := _cyl(sc, Vector3(0.0, 0.24, 0.23), 0.055, 0.14, mat_flame, 7, false)
 	flm.add_to_group("night_flame")
+	flm.set_meta("always_lit", true)
 	if add_light:
 		var ol := OmniLight3D.new()
 		ol.position = Vector3(0.0, 0.30, 0.42)
 		ol.light_color = light_color
 		ol.light_energy = light_energy
 		ol.omni_range = light_range
+		ol.set_meta("always_lit", true)
 		sc.add_child(ol)
 		if builder.has_method("register_flame_fx"):
 			builder.register_flame_fx(flm, ol, false)
