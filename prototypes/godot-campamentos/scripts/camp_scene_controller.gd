@@ -127,6 +127,9 @@ func _finish_camp_setup() -> void:
 			camera.set_follow_mode("follow")
 	role_ui = RoleUiScript.new()
 	role_ui.name = "VttRoleUi"
+	var table := get_node_or_null("/root/StormwreckTable")
+	if table:
+		role_ui.configure_initial(table.active_role, table.active_projector_ready, true)
 	add_child(role_ui)
 	var mt := get_node_or_null("/root/MapTransition")
 	if mt and str(mt.get("pending_role")) != "" and role_ui.has_method("set_role"):

@@ -501,6 +501,12 @@ func toggle_enemy_revealed(enemy_id: String) -> void:
 			var tok: Node3D = tokens_by_node.get(e.get("node_name", ""), null)
 			if tok:
 				tok.visible = e["revealed"]
+				if tok.has_meta("npc_reinforcement_visible"):
+					tok.set_meta("npc_reinforcement_visible", tok.visible)
+					var active := tok.visible and not bool(tok.get("is_defeated"))
+					tok.set_physics_process(active)
+					var collider: CollisionShape3D = tok.get("collision")
+					if collider: collider.set_deferred("disabled", not active)
 			refresh_all()
 			return
 

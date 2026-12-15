@@ -169,7 +169,9 @@ func _ready() -> void:
 
 	var resolve_src: String = token_name if not token_name.is_empty() else String(name)
 	var defer_hidden_npc: bool = is_npc and not visible and get_script() == preload("res://scripts/player_token.gd")
-	if not defer_hidden_npc:
+	if not char_profile.is_empty():
+		anim_clips = char_profile
+	elif not defer_hidden_npc:
 		_load_character_profile(resolve_src)
 	else:
 		char_key = Catalog.resolve_character_key(resolve_src)

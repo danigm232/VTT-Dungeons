@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## Inicio y PNJ de mesa · 14/12/2026
+
+La candidata local permite elegir mapa y rol antes de cargar, buscar y colocar miniaturas en mapas 3D desde PNJ y sincronizar la visibilidad desde el menú contextual. [Pruebas, alcance y límites](docs/evidence/INICIO_PNJ_20261214.md).
+
 ## Retiro del Dragón · 11 mejoras AAA, Agua/Mar/DM global e integración unificada · 14/12/2026
 
 Integrados en `feat/godot-camps-redesign` (`ac08bec5`, `150e8d3b`) y ensamblados en la mesa unificada `runtime/godot-table` (`21.731` archivos, lista para `JUGAR-MESA-GODOT.cmd`) los **11 puntos AAA solicitados por el usuario** junto con todo el trabajo finalizado de Codex (`PECIO-DM-AUDIO-20261213`, `pisadas-clima`, fauna compartida de gaviotas, `stormwreck-sprites-integracion`, `trinity-sprite-studio`, `pecio-audio`, `retiro-integral` y `P1-DIORAMA-20261213`):

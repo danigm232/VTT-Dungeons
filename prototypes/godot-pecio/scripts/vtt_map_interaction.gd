@@ -169,7 +169,12 @@ func _choose(id: int) -> void:
 		3: selected = null
 		4: _undo_place()
 		5:
-			if is_instance_valid(selected): selected.visible = not selected.visible
+			if not is_instance_valid(selected): return
+			for enemy in ui.enemies:
+				if ui.tokens_by_node.get(enemy.node_name) == selected:
+					ui.toggle_enemy_revealed(enemy.id)
+					return
+			selected.visible = not selected.visible
 		6,7: _explore_layer(id == 7)
 		8:
 			var tok = ui.get_active_token_node() as CharacterBody3D
@@ -186,20 +191,25 @@ func place_selected(point: Vector3) -> bool:
 		ui.notify_mesa("Espera a que termine el acceso antes de trasladar la ficha.")
 		return false
 	var destination := point+Vector3.UP*0.12
-	for shape: CollisionShape3D in selected.find_children("*","CollisionShape3D",true,false):
-		if shape.get_parent() != selected or not shape.shape: continue
-		var query := PhysicsShapeQueryParameters3D.new()
-		query.shape = shape.shape
-		query.transform = shape.global_transform
-		query.transform.origin += destination-selected.global_position
-		query.exclude = [selected.get_rid()]
-		query.margin = 0.01
-		if not camera.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
-			ui.notify_mesa("Ese destino está ocupado o bloqueado.")
-			return false
+	if not can_place(selected, destination):
+		ui.notify_mesa("Ese destino está ocupado o bloqueado.")
+		return false
 	_push_undo([{"token":selected,"position":selected.global_position}])
 	_relocate(selected,destination)
 	ui.notify_mesa("Ficha colocada · Ctrl+Z para deshacer")
+	return true
+
+func can_place(body: CharacterBody3D, destination: Vector3) -> bool:
+	for shape: CollisionShape3D in body.find_children("*","CollisionShape3D",true,false):
+		if shape.get_parent() != body or not shape.shape: continue
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = shape.shape
+		query.transform = shape.global_transform
+		query.transform.origin += destination-body.global_position
+		query.exclude = [body.get_rid()]
+		query.margin = 0.01
+		if not camera.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
+			return false
 	return true
 
 func resolve_surface_point(target: Vector3, max_up: float = 1.6) -> Vector3:

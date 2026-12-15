@@ -88,6 +88,8 @@ var _last_lan_version := -1
 var _last_cam_xform := Transform3D()
 var _last_cam_size := -1.0
 
+var start_screen: Control
+
 func _ready() -> void:
 	layer = 190
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -105,7 +107,13 @@ func _ready() -> void:
 	loader.map_entered.connect(_sync_audio_scene)
 	_build_menu()
 	if not "--table-test" in OS.get_cmdline_user_args():
-		switch_map.call_deferred("retiro")
+		show_start_screen()
+
+func show_start_screen() -> void:
+	sync_active_role("player")
+	start_screen = preload("res://table/start_screen.gd").new()
+	add_child(start_screen)
+	start_screen.setup(self)
 
 func sync_active_role(new_role: String, proj_ready: bool = false) -> void:
 	var norm := new_role.strip_edges().to_lower()
@@ -411,6 +419,8 @@ func _capture_map(map: Node) -> void:
 		if node.has_method("toggle_door") and "is_open" in node:
 			doors[str(map.get_path_to(node))] = [node.is_open, node.get("has_bar_removed")]
 	scene_states[map.scene_file_path] = {"positions": positions, "doors": doors}
+	var library = ui.map_interaction.get_node_or_null("NpcLibrary")
+	if library: scene_states[map.scene_file_path]["added_npcs"] = library.snapshot()
 	if map.has_method("export_camp_state"):
 		var camp: Dictionary = map.export_camp_state()
 		for field in ["clock_seconds", "actors_hp", "active_party_idx"]: camp.erase(field)
@@ -423,6 +433,9 @@ func _capture_map(map: Node) -> void:
 		projector_status.show()
 
 func _entered_map(scene_path: String) -> void:
+	if is_instance_valid(start_screen):
+		start_screen.queue_free()
+		start_screen = null
 	active_map = loader.loaded_map
 	scene_id = scene_path
 	for id in MAPS:
@@ -511,11 +524,15 @@ func _entered_map(scene_path: String) -> void:
 			if saved[1] != null: door.has_bar_removed = saved[1]
 			door.update_door_state(true)
 	ui.select_player_character(selected_actor)
+	var library = preload("res://table/npc_library.gd").new()
+	ui.map_interaction.add_child(library)
+	library.setup(ui, state.get("added_npcs", []))
 	_bind_inventory()
 	ui.refresh_all()
 	if is_instance_valid(projector_status): projector_status.hide()
 
 func _load_failed(_path: String) -> void:
+	if is_instance_valid(start_screen): start_screen.retry()
 	_travel_arrival_map = ""
 	if not _pre_travel_rowboat_backup.is_empty() and get_rowboat_location() == "in_transit":
 		travel_world_state["rowboat_state"] = _pre_travel_rowboat_backup.duplicate(true)

@@ -101,6 +101,10 @@ func _ready() -> void:
 	var enable_vtt_ui: bool = (not has_audit_flag) and (mode == "normal" or mode == "capture_ui_roles")
 	vtt_ui = VttRoleUi.new()
 	vtt_ui.name = "VttRoleUi"
+	var table := get_node_or_null("/root/StormwreckTable")
+	if table:
+		initial_role = table.active_role
+		initial_projector_ready = table.active_projector_ready
 	vtt_ui.configure_initial(initial_role, initial_projector_ready, enable_vtt_ui)
 	add_child(vtt_ui)
 

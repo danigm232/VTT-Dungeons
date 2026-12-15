@@ -231,6 +231,8 @@ Los archivos bajo `docs/archive/`, `docs/audits/archive/` y `docs/ROADMAP_V1_REV
 
 ## 2. Líneas actuales y siguiente paso
 
+**14/12/2026 · Mesa local.** [Selector inicial y colocación de PNJ](docs/evidence/INICIO_PNJ_20261214.md) en candidata local de Godot. Pendiente de revisión en mesa física.
+
 ### Unificación de Stormwreck en Godot · 28/11/2026
 
 **Candidata local.** La mesa nativa y el mando LAN se preparan con `JUGAR-MESA-GODOT.cmd`. Se reutilizan los tres proyectos como fuentes de un mismo arranque. El mando de estas entregas conecta al anfitrión Godot. La integración con el servicio de campaña web queda para el trabajo de persistencia. [Implementación, uso y resultados](docs/evidence/GODOT_UNIFIED_TABLE_20261128.md).

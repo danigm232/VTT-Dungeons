@@ -506,6 +506,12 @@ func toggle_enemy_revealed(enemy_id: String) -> void:
 					tok.set_meta("adventure_present", e["revealed"])
 					world_state.set_harpy_present(e["revealed"])
 				tok.visible = e["revealed"]
+				if tok.has_meta("npc_reinforcement_visible"):
+					tok.set_meta("npc_reinforcement_visible", tok.visible)
+					var active := tok.visible and not bool(tok.get("is_defeated"))
+					tok.set_physics_process(active)
+					var collider: CollisionShape3D = tok.get("collision")
+					if collider: collider.set_deferred("disabled", not active)
 			refresh_all()
 			return
 

@@ -159,12 +159,14 @@ func _ready() -> void:
 	if global_position.is_equal_approx(Vector3.ZERO):
 		global_position = Structure.LANDMARKS["spawn"]["world_pos"]
 
-	var resolve_src: String = token_name if not token_name.is_empty() else String(name)
-	char_key = Catalog.resolve_character_key(resolve_src)
-	preload("res://sprites/character_stature.gd").apply(self,char_key)
-	anim_clips = Catalog.get_character_clips(char_key)
-	char_profile = anim_clips
-
+	if char_profile.is_empty():
+		var resolve_src: String = token_name if not token_name.is_empty() else String(name)
+		char_key = Catalog.resolve_character_key(resolve_src)
+		preload("res://sprites/character_stature.gd").apply(self,char_key)
+		anim_clips = Catalog.get_character_clips(char_key)
+		char_profile = anim_clips
+	else:
+		anim_clips = char_profile
 	setup_sprite_visuals()
 	build_contact_shadow()
 	build_selection_ring()

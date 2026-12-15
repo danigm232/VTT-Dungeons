@@ -148,9 +148,10 @@ func _ready() -> void:
 	floor_stop_on_slope = true
 	wall_min_slide_angle = deg_to_rad(10.0)
 
-	char_key = CharacterSpriteCatalog.resolve_character_key(token_name)
-	preload("res://sprites/character_stature.gd").apply(self,char_key)
-	load_character_animations()
+	if char_profile.is_empty():
+		char_key = CharacterSpriteCatalog.resolve_character_key(token_name)
+		preload("res://sprites/character_stature.gd").apply(self,char_key)
+		load_character_animations()
 	setup_sprite_visuals()
 	build_contact_shadow()
 	build_selection_ring()
