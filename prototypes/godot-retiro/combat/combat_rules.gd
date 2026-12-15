@@ -20,6 +20,7 @@ var visual_queue: Array[Dictionary]=[]
 var last_error := ""
 var serial := 0
 var completed: Dictionary = {}
+var sight_check: Callable
 var blunt_knockout := true # Explicit table convention from the existing game.
 
 func register(source: Dictionary, actions: Array = [], profile: Dictionary = {}) -> void:
@@ -209,6 +210,11 @@ func declare(id: String, action_id: String, target_id: String="", options: Dicti
 		action.actionCost="reaction"
 	var issue := availability(id,action,str(options.get("trigger","")))
 	if not issue.is_empty(): return error(issue)
+	if active and sight_check.is_valid() and actors.has(target_id) and Targeting.mode(action)=="enemy":
+		var ray: Dictionary = sight_check.call(id,target_id)
+		if ray.get("blocked",false): return error("Línea de visión bloqueada.")
+		options = options.duplicate(true)
+		options.cover = ray.get("cover",0)
 	var point: Vector3=options.get("point",Vector3.ZERO)
 	var range_point: Vector3=options.get("range_point",point)
 	var target_mode:=Targeting.mode(action)
@@ -255,10 +261,13 @@ func declare(id: String, action_id: String, target_id: String="", options: Dicti
 		if range_data.get("kind","")=="ranged":
 			for other in actors:
 				if other!=id and actors[other].kind!=a.kind and not actors[other].defeated and distance(id,other)<=1.5: disadvantage=true
+		disadvantage = disadvantage or options.get("disadvantage",false)
+		pending.roll_mode = int(advantage)-int(disadvantage)
+		pending.cover = clampi(int(options.get("cover",0)),0,5)
 		var roll_note: String="(ventaja: el mayor de 2d20)" if advantage and not disadvantage else "(desventaja: el menor de 2d20)" if disadvantage and not advantage else "(ventaja y desventaja se anulan)" if advantage and disadvantage else ""
 		if options.get("sneak",false) and disadvantage and not advantage:
 			pending.clear(); return error("No se puede aplicar ataque furtivo con desventaja.")
-		pending.label="Ataque · d20 natural %s %+d contra CA %d" % [roll_note,int(action.get("attackBonus",0)),int(target.ac)]
+		pending.label="Ataque · d20 natural %s %+d contra CA %d" % [roll_note,int(action.get("attackBonus",0)),int(target.ac)+pending.cover]
 	changed.emit(); return true
 
 func react(id: String,action_id: String,target_id: String,event: String,options: Dictionary={}) -> bool:
@@ -296,7 +305,7 @@ func submit(value: int, owner: String, command_id: String) -> bool:
 	elif kind in ["attack","save","concentration","death","fortitude"] and (value<1 or value>20): return error("Introduce un d20 natural entre 1 y 20.")
 	if kind=="attack":
 		var action: Dictionary=pending.action
-		var hit: bool=value==20 or value!=1 and value+int(action.get("attackBonus",0))>=int(actors[pending.target].ac)
+		var hit: bool=value==20 or value!=1 and value+int(action.get("attackBonus",0))>=int(actors[pending.target].ac)+int(pending.get("cover",0))
 		pending.critical=value==20 or hit and distance(str(pending.actor),str(pending.target))<=1.5 and ("paralizada" in actors[pending.target].conditions or "inconsciente" in actors[pending.target].conditions); pending.committed=true
 		pending.natural=value
 		if hit:
@@ -355,6 +364,7 @@ func submit(value: int, owner: String, command_id: String) -> bool:
 		if int(a.death_success)>=3: a.stable=true; a.death_success=0; a.death_failure=0
 		pending.clear()
 		_next_followup()
+		_auto_end()
 	completed[command_id]=true
 	changed.emit(); return true
 
@@ -406,7 +416,7 @@ func _commit_result(amount: int,hit: bool) -> void:
 		_restore_interruption()
 		var original: Dictionary=pending.get("action",{})
 		var target: Dictionary=actors.get(pending.get("target",""),{})
-		if pending.get("kind","")=="damage" and (original.get("id","")=="magic-missile" and target.get("shield_active",false) or pending.get("natural",20)!=20 and int(pending.get("natural",20))+int(original.get("attackBonus",0))<int(target.get("ac",0))):
+		if pending.get("kind","")=="damage" and (original.get("id","")=="magic-missile" and target.get("shield_active",false) or pending.get("natural",20)!=20 and int(pending.get("natural",20))+int(original.get("attackBonus",0))<int(target.get("ac",0))+int(pending.get("cover",0))):
 			_commit_result(0,false)
 		elif pending.is_empty(): _next_followup()
 	else: _next_followup()

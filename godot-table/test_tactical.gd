@@ -1,0 +1,96 @@
+extends SceneTree
+const Encounter = preload("res://table/tactical_encounter.gd")
+const Roster = preload("res://table/retreat_encounter.gd")
+const Grid = preload("res://table/tactical_grid.gd")
+var e := Encounter.new()
+var g := Grid.new()
+var checks := 0
+var failures := 0
+
+func check(condition: bool,label: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		printerr("FAIL ",label)
+
+func reset(count:=1) -> void:
+	e.setup(Roster.roster(count),g)
+	e.rng.seed = 111
+	e.ai = true
+	e.command("initiative",30,e.player)
+	e.command("all")
+
+func _initialize() -> void:
+	test.call_deferred()
+
+func test() -> void:
+	g.greybox()
+	reset(3)
+	check(e.current().id==e.player and e.rules.order.size()==4,"roster")
+	check(not e.command("select","cone",e.player),"private tools")
+	check(not e.command("edit",{},e.player),"private changes")
+	check(not e.movement().paths.has(Vector2i(5,4)),"wall")
+	check(not e.preview(Vector2i(10,2),"shortbow").ok,"occlusion")
+	check(e.preview(Vector2i(8,5),"thrown-dagger").long,"long range")
+	check(e.preview(Vector2i(8,5),"shortbow").ok,"bow")
+	check(not e.preview(Vector2i(8,5),"dagger").ok,"melee")
+	check(g.sight(Vector3(0,.84,9),Vector3(9,1,9)).cover==2,"half cover")
+	for key in Grid.AREAS:
+		var v := e.preview(Vector2i(4,5),key)
+		check(v.ok and v.footprint.size()>0,key)
+		for id in v.affected: check(g.cell(e.rules.actors[id].position) in v.footprint,"geometry "+key)
+	e.command("select","circle")
+	e.command("aim",Vector2i(3,5))
+	check(e.player in e.preview(e.aim).affected,"friendly fire")
+	check(e.command("confirm") and e.current().hp<9,"area applied")
+	check(e.undo() and e.current().hp==9,"undo area")
+	reset()
+	e.command("select","shortbow")
+	e.command("aim",Vector2i(8,5))
+	check(e.command("confirm"),"attack")
+	check(e.command("roll",20) and e.rules.pending.critical,"crit")
+	check(e.command("roll",12) and e.rules.actors.zombie.hp==7,"crit damage")
+	check(e.current().ammunition.arrow==19,"ammo")
+	check(not e.command("confirm"),"spent action")
+	check(e.undo() and e.current().ammunition.arrow==20,"undo hit")
+	e.command("roll",12)
+	e.command("end")
+	check(not e.command("end",null,e.player),"out of turn")
+	reset()
+	e.rules.actors.zombie.hp = 3
+	e.command("select","shortbow")
+	e.command("aim",Vector2i(8,5))
+	e.command("confirm")
+	e.command("roll",14)
+	e.command("roll",3)
+	check(e.rules.pending.get("kind")=="fortitude","fortitude")
+	e.command("roll",20)
+	check(e.rules.actors.zombie.hp==1,"stand up")
+	e.undo()
+	e.command("roll",1)
+	check(e.result=="Victoria","win")
+	reset()
+	e.command("withdraw")
+	check(not e.command("roll",1,e.player),"DM only")
+	e.command("roll",1)
+	check(e.result=="Retirada","leave")
+	reset()
+	e.rules.actors.zombie.position=g.cells[Vector2i(3,5)]
+	e.command("aim",Vector2i(1,5))
+	e.command("confirm")
+	check(e.owner()=="zombie" and e.current().position.x==3.0,"interrupt")
+	check(e.automatic(),"AI reaction")
+	e.command("roll",1)
+	check(e.current().position.x==1.5 and e.rules.actors.zombie.reaction_used,"resume")
+	reset(3)
+	var n := 0
+	while e.rules.active and n<150:
+		n += 1
+		if e.owner()==e.player:
+			if not e.rules.pending.is_empty(): e.command("roll",0)
+			elif not e.threats.is_empty(): e.command("pass")
+			else: e.command("end")
+		elif not e.automatic(): break
+	check(e.result=="Derrota","loss after %d commands"%n)
+	print("TACTICAL checks=",checks," failures=",failures," commands=",n)
+	quit(1 if failures else 0)
