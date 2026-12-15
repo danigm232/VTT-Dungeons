@@ -214,6 +214,11 @@ func apply_sea_state() -> void:
 				var rmat := (rf as MeshInstance3D).material_override
 				if rmat is ShaderMaterial:
 					(rmat as ShaderMaterial).set_shader_parameter("storm_factor", storm_f)
+			elif rf is GPUParticles3D:
+				var gp := rf as GPUParticles3D
+				if gp.draw_pass_1 and gp.draw_pass_1.material is ShaderMaterial:
+					(gp.draw_pass_1.material as ShaderMaterial).set_shader_parameter("storm_factor", storm_f)
+		OcclusionCtrl.set_canopy_wind_strength(storm_f)
 		for cs in get_tree().get_nodes_in_group("cliff_wave_spray"):
 			if cs is GPUParticles3D:
 				var sp := cs as GPUParticles3D
@@ -356,17 +361,20 @@ func set_time_of_day(time_id: String) -> void:
 		var fn: Node3D = entry.get("node")
 		if is_instance_valid(fn):
 			var manual := bool(_node_or_parent_meta(fn, "manually_lit", false))
+			var always_on := bool(_node_or_parent_meta(fn, "always_lit", false))
 			var manual_off := bool(_node_or_parent_meta(fn, "manually_extinguished", false))
-			fn.visible = (fires_lit or manual) and not manual_off
+			fn.visible = (fires_lit or manual or always_on) and not manual_off
 	for le in _flame_lights:
 		var ln: Light3D = le.get("light")
 		if is_instance_valid(ln):
 			var manual := bool(_node_or_parent_meta(ln, "manually_lit", false))
+			var always_on := bool(_node_or_parent_meta(ln, "always_lit", false))
 			var manual_off := bool(_node_or_parent_meta(ln, "manually_extinguished", false))
-			var lit_now := (fires_lit or manual) and not manual_off
+			var lit_now := (fires_lit or manual or always_on) and not manual_off
 			ln.visible = lit_now
 			var boost := float(_node_or_parent_meta(ln, "stoked_boost", 1.0))
-			var e_mult := maxf(energy_mult, 0.85 if manual else 0.0)
+			var day_floor := 0.85 if manual else (0.68 if always_on else 0.0)
+			var e_mult := maxf(energy_mult, day_floor)
 			ln.light_energy = float(le.get("base_energy", 1.5)) * e_mult * boost if lit_now else 0.0
 	for gn in _night_glb_nodes:
 		if is_instance_valid(gn):
@@ -2453,8 +2461,8 @@ static func _aabb_intersects(a: AABB, min_x: float, min_y: float, min_z: float, 
 func _should_run_custom_trim_for_mesh(aabb: AABB, low: String) -> bool:
 	if (low == "r3land__a1_dark-oak-v5" or low == "v4__a1_plaza-v6" or low == "v4__wood_oiled_used" or low == "r3land__a1_oak-v5" or low == "v4__hemp_rope_used" or low == "r3land__r3_rope") and (_aabb_intersects(aabb, 78.5, 17.8, 62.6, 134.0, 20.6, 65.65) or _aabb_intersects(aabb, 76.0, 18.0, 58.0, 80.5, 19.6, 64.6) or _aabb_intersects(aabb, 48.0, 26.2, 62.8, 53.2, 29.8, 69.2) or _aabb_intersects(aabb, 14.5, 20.5, 41.5, 55.0, 38.5, 50.0)):
 		return true
-	if low in ["sal1__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "r3land__a1_coastal-cliff-v10", "r3land__a1_earth-v6", "geo12__a1_coastal-cliff-v10", "stones3__stonecontact_a1_coastal-cliff-v10", "p3terrain__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6"]:
-		if _aabb_intersects(aabb, 14.5, 20.5, 39.5, 54.8, 39.5, 50.2) or _aabb_intersects(aabb, 138.0, 17.5, 19.5, 149.2, 39.5, 53.2) or _aabb_intersects(aabb, 145.6, 8.6, 65.8, 157.2, 18.6, 92.6):
+	if low in ["sal1__a1_coastal-cliff-v10", "sal1__a1_earth-v6", "sal1__a1_painted-foliage-v6", "sal3__a1_earth-v6", "sal3__a1_coastal-cliff-v10", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "r3paths__a1_plaza-v6", "r3land__a1_coastal-cliff-v10", "r3land__a1_earth-v6", "r3land__r3_sage", "r3land__r3_grass", "r3land__r3_grass_light", "r3land__r3_flower_cream", "r3land__r3_lavender", "geo12__a1_coastal-cliff-v10", "stones3__stonecontact_a1_coastal-cliff-v10", "p3terrain__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6"]:
+		if _aabb_intersects(aabb, 7.5, 17.0, 8.0, 36.5, 42.0, 58.2) or _aabb_intersects(aabb, 14.5, 20.5, 39.5, 54.8, 39.5, 50.2) or _aabb_intersects(aabb, 138.0, 17.5, 19.5, 149.2, 39.5, 53.2) or _aabb_intersects(aabb, 145.6, 8.6, 65.8, 157.2, 18.6, 92.6):
 			return true
 	# EXP01-R2 Fase 1: recortar losas planas rectangulares heredadas de Babylon (SAL4 oeste/norte y SAL3 corte este/norte) y árboles flotantes altos en SAL2R
 	if low in ["sal4__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal3__a1_coastal-cliff-v10", "sal2r__a1_dark-oak-v5", "sal2r__a1_painted-foliage-sage-v6"]:
@@ -2537,6 +2545,28 @@ func _should_drop_custom_glb_tri(v0: Vector3, v1: Vector3, v2: Vector3, low: Str
 				return true
 			if low == "v4__a1_plaza-v6" and v.x >= 151.3 and v.x <= 156.6 and v.z >= 65.5 and v.z <= 94.8 and v.y >= 8.6 and v.y <= 16.2:
 				return true
+	# Rediseño AAA Cañón del Río (zero-allocation): tallar el corredor abierto completo (z=8..58) eliminando
+	# la lámina fina diagonal de piedra sobre el río (z=24..42.4), el labio colgante al norte de A5RidgeW y el tapón bajo el puente (z=46.8..57.8)
+	if low in ["sal1__a1_coastal-cliff-v10", "sal1__a1_earth-v6", "sal1__a1_painted-foliage-v6", "sal3__a1_earth-v6", "sal3__a1_coastal-cliff-v10", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "r3paths__a1_plaza-v6", "r3land__a1_coastal-cliff-v10", "r3land__a1_earth-v6", "r3land__r3_sage", "r3land__r3_grass", "r3land__r3_grass_light", "r3land__r3_flower_cream", "r3land__r3_lavender", "geo12__a1_coastal-cliff-v10", "stones3__stonecontact_a1_coastal-cliff-v10", "p3terrain__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6"]:
+		var rtx_min := minf(v0.x, minf(v1.x, v2.x))
+		var rtx_max := maxf(v0.x, maxf(v1.x, v2.x))
+		var rtz_min := minf(v0.z, minf(v1.z, v2.z))
+		var rtz_max := maxf(v0.z, maxf(v1.z, v2.z))
+		var rty_min := minf(v0.y, minf(v1.y, v2.y))
+		var rty_max := maxf(v0.y, maxf(v1.y, v2.y))
+		if rtz_max >= 8.0 and rtz_min <= 58.0 and rtx_max >= 7.5 and rtx_min <= 36.5 and rty_max >= 17.5:
+			var rcz := (v0.z + v1.z + v2.z) * 0.3333333
+			var rcx := (v0.x + v1.x + v2.x) * 0.3333333
+			if rcz >= 8.0 and rcz <= 57.8:
+				var riv_x := CoveHydrology.eval_river_center_x(rcz)
+				var riv_y_approx := lerpf(26.2, 19.4, clampf(rcz / 56.2, 0.0, 1.0))
+				var ghw := 3.75 if (rcz >= 41.2 and rcz <= 46.8) else (5.65 if rcz > 46.8 else 5.85)
+				if rty_max >= riv_y_approx - 1.35:
+					if absf(rcx - riv_x) <= ghw or absf(v0.x - riv_x) <= ghw * 0.85 or absf(v1.x - riv_x) <= ghw * 0.85 or absf(v2.x - riv_x) <= ghw * 0.85:
+						return true
+				# Eliminar el filo de losa diagonal flotante al norte de RusticStair_A5RidgeW (sustituido por A5RidgeNorthEmbankment)
+				if rcz >= 30.0 and rcz <= 43.2 and rcx >= riv_x and rcx <= 36.0 and rty_min >= 20.8:
+					return true
 	# Despejar bultos rocosos heredados que sepultaban el cruce A5North / A5RidgeW / Cementerio de Brastos
 	if low in ["sal1__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "r3land__a1_coastal-cliff-v10", "geo12__a1_coastal-cliff-v10", "stones3__stonecontact_a1_coastal-cliff-v10"]:
 		for v in [v0, v1, v2]:
@@ -2789,7 +2819,7 @@ func _trim_babylon_mesh_extremities(m_inst: MeshInstance3D) -> void:
 		or low == "a5__stone_bahamut_quiet_limestone" or low == "shore__a1_coastal-cliff-v10"
 		or low == "conn__a1_plaza-v6" or low == "shore__a1_plaza-v6" or low == "geo14__a1_coastal-cliff-v10" or low == "conn__a1_coastal-cliff-v10"
 		or low == "stones3__stonecontact_a1_coastal-cliff-v10" or low == "p3terrain__a1_coastal-cliff-v10"
-		or low in ["sal1__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6", "r3land__r3_sage"]
+		or low in ["sal1__a1_coastal-cliff-v10", "sal1__a1_earth-v6", "sal1__a1_painted-foliage-v6", "sal3__a1_earth-v6", "sal3__a1_coastal-cliff-v10", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6", "r3land__r3_sage"]
 		or ((low.begins_with("a1room__") or low.begins_with("p1__") or low.begins_with("a1fin__") or low.begins_with("v4__") or low.begins_with("a1bedrock__") or low.begins_with("a1ctx__") or low.begins_with("p3terrain__") or low.begins_with("stones3__") or low.begins_with("r3land__") or low.begins_with("p5__") or low.begins_with("conn__") or low.begins_with("shore__")) and ("carved-cliff" in low or "coastal-cliff" in low or "earth" in low or "wood" in low or "oak" in low or "rope" in low or "plaza" in low or "limestone" in low))
 	)
 	if not check_sw and not check_ne_fence and not check_c6_cavity and not check_custom_trim:
@@ -3349,12 +3379,12 @@ func _build_lush_mountain_forest(terrain_data: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261114
 
-	# Fase 5.4: Paleta de pinos y encinas costeros mediterráneos coherente con los estratos de basalto y tejados musgosos
+	# Fase 5.4: Paleta mediterránea rica y luminosa de pinos y encinas costeros (legible al sol y en sombra fresca)
 	var pine_greens: Array[Color] = [
-		Color("#213524"), Color("#2a402b"), Color("#344b32"), Color("#3f5438")
+		Color("#2e4b30"), Color("#375838"), Color("#436640"), Color("#4e7047")
 	]
 	var oak_greens: Array[Color] = [
-		Color("#374a30"), Color("#435739"), Color("#4e6141"), Color("#304129")
+		Color("#3e5435"), Color("#4b623f"), Color("#566d47"), Color("#364a2e")
 	]
 	var pleamar_high_clear_pts := [
 		Vector2(21.6, 50.2), Vector2(18.6, 48.2), Vector2(15.6, 46.2), Vector2(13.2, 44.5),
@@ -3366,7 +3396,7 @@ func _build_lush_mountain_forest(terrain_data: Dictionary) -> void:
 	var slope_replacements := [
 		# Ladera norte detrás del Templo A5 y corredor de montaña (asentados en ladera firme z=54..60)
 		{"x": 25.4, "y": 25.6, "z": 58.6, "s": 1.22, "k": "pine"},
-		{"x": 28.6, "y": 26.5, "z": 54.4, "s": 1.10, "k": "oak"},
+		{"x": 31.2, "y": 26.8, "z": 56.8, "s": 1.12, "k": "oak"},
 		{"x": 34.4, "y": 27.3, "z": 56.2, "s": 1.18, "k": "pine"},
 		{"x": 40.2, "y": 28.1, "z": 55.4, "s": 1.22, "k": "cypress"},
 		{"x": 46.4, "y": 27.5, "z": 56.8, "s": 1.14, "k": "pine"},
@@ -3424,7 +3454,11 @@ func _build_lush_mountain_forest(terrain_data: Dictionary) -> void:
 		if blocks_pleamar_high:
 			continue
 		var rv_chk := CoveHydrology.eval_river_channel_factor(pos.x, pos.z)
-		if float(rv_chk["weight"]) > 0.08 or (pos.z > 49.0 and pos.z < 64.5 and pos.x > 13.0 and pos.x < 26.0):
+		var r_cx_t := CoveHydrology.eval_river_center_x(pos.z) if (pos.z >= 4.0 and pos.z <= 60.0) else -999.0
+		if float(rv_chk["weight"]) > 0.04 or (r_cx_t > -500.0 and absf(pos.x - r_cx_t) < 5.75) or (pos.z > 48.0 and pos.z < 64.5 and pos.x > 12.5 and pos.x < 26.5):
+			continue
+		# Evitar árboles colgados en el borde del talud escarpado justo frente a RusticStair_A5RidgeW
+		if pos.x >= 23.0 and pos.x <= 35.5 and pos.z >= 36.0 and pos.z <= 52.5:
 			continue
 		var sc := float(pt.get("s", 1.0))
 		var kind := str(pt.get("k", "pine"))
@@ -3478,6 +3512,11 @@ func _build_lush_mountain_forest(terrain_data: Dictionary) -> void:
 		var upos := Vector3(float(u.get("x", 0.0)), float(u.get("y", 20.0)) - 0.08, float(u.get("z", 0.0)))
 		if upos.x < 18.0 and upos.z > 84.0 and upos.y < 9.0:
 			continue
+		# Prohibir matorrales flotando sobre el cañón abierto del río, el puente y el talud norte de A5RidgeW
+		if upos.z >= 6.0 and upos.z <= 59.5 and absf(upos.x - CoveHydrology.eval_river_center_x(upos.z)) < 5.85:
+			continue
+		if upos.x >= 14.0 and upos.x <= 38.0 and upos.z >= 32.0 and upos.z <= 48.5:
+			continue
 		var blocks_under := false
 		for cp in pleamar_high_clear_pts:
 			if Vector2(upos.x, upos.z).distance_to(cp) < 3.9:
@@ -3499,15 +3538,12 @@ func _build_lush_mountain_forest(terrain_data: Dictionary) -> void:
 	var fl_mat := _make_mat(Color.WHITE, 0.74, 0.0)
 	fl_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
-	var trunk_mesh := CylinderMesh.new()
-	trunk_mesh.top_radius = 0.45
-	trunk_mesh.bottom_radius = 0.72
-	trunk_mesh.height = 1.0
-	trunk_mesh.radial_segments = 7
+	var trunk_mesh := _make_organic_tree_trunk_mesh()
+	var bark_mat := _get_tree_bark_material()
 
-	forest_node.add_child(_make_multimesh_batch("MM_ForestTrunks", trunk_mesh, mat_wood_dark, trunk_xf, []))
+	forest_node.add_child(_make_multimesh_batch("MM_ForestTrunks", trunk_mesh, bark_mat, trunk_xf, []))
 	if not root_xf.is_empty():
-		var mm_roots := _make_multimesh_batch("MM_ForestTreeRoots", _make_gnarled_root_mesh(), mat_wood_dark, root_xf, [])
+		var mm_roots := _make_multimesh_batch("MM_ForestTreeRoots", _make_gnarled_root_mesh(), bark_mat, root_xf, [])
 		mm_roots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		forest_node.add_child(mm_roots)
 	if not trunk_xf.is_empty():
@@ -3530,66 +3566,169 @@ func _build_lush_mountain_forest(terrain_data: Dictionary) -> void:
 	forest_node.add_child(_make_multimesh_batch("MM_UnderstoryBushes", SceneEnhancer.make_botanical_shrub_mesh(), crown_mat, bush_xf, bush_col))
 	forest_node.add_child(_make_multimesh_batch("MM_ForestFlowers", SceneEnhancer.make_blossom_cluster_mesh(), fl_mat, fl_xf, fl_col))
 
-func _make_pine_tier_mesh() -> ArrayMesh:
-	# Copa orgánica pictórica de pino mediterráneo costero (smooth_group = -1 para mechones de acículas facetados):
-	# 8 ramas anchas asimétricas + 6 subramas escalonadas + 4 penachos irregulares en corona (cero cono rígido!)
+var _cached_organic_trunk_mesh: ArrayMesh = null
+var _cached_tree_bark_mat: StandardMaterial3D = null
+
+func _get_tree_bark_material() -> StandardMaterial3D:
+	if _cached_tree_bark_mat != null:
+		return _cached_tree_bark_mat
+	var tex_bark := _load_tex("a1-dark-oak-v5.png")
+	var norm_bark := _load_tex("rock-normal-v1.png")
+	var m := _make_textured_mat(Color("#735e4b"), 0.94, 0.0, tex_bark, 1.0, false, norm_bark, 0.72)
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.uv1_scale = Vector3(1.8, 3.2, 1.0)
+	_cached_tree_bark_mat = m
+	return m
+
+func _make_graveyard_canopy_material() -> ShaderMaterial:
+	return OcclusionCtrl.make_canopy_dissolve_material(Color.WHITE, 0.88, Color(0.10, 0.16, 0.07), true)
+
+func _make_organic_tree_trunk_mesh() -> ArrayMesh:
+	if _cached_organic_trunk_mesh != null:
+		return _cached_organic_trunk_mesh
+	# Tronco orgánico esculpido AAA con 5 raíces acampanadas (-0.78..+0.54 en Y para jamás flotar en laderas),
+	# fuste nudoso acanalado con leve curvatura natural y horquilla superior oculta en la copa.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
+	var rings := 8
+	var segs := 10
+	var grid: Array = []
+	var col_grid: Array = []
+	var uv_grid: Array = []
+	var c_moss_root := Color("#4e533d")
+	var c_bark_low := Color("#746250")
+	var c_bark_mid := Color("#8e7965")
+	var c_bark_top := Color("#655342")
+
+	for ir in range(rings + 1):
+		var v := float(ir) / float(rings)
+		var y := lerpf(-0.78, 0.54, v)
+		# Raíces acampanadas fuertes bajo el suelo y al ras (-0.78..-0.35), luego fuste ahusado orgánico
+		var root_flare := pow(clampf(( -0.30 - y ) / 0.48, 0.0, 1.0), 1.45) * 0.68
+		var base_r := lerpf(0.76, 0.40, smoothstep(-0.50, 0.54, y)) + root_flare
+		var crook_x := sin(v * PI * 1.4) * 0.085
+		var crook_z := cos(v * PI * 1.1) * 0.065 - 0.03
+		var row_p: Array[Vector3] = []
+		var row_c: Array[Color] = []
+		var row_uv: Array[Vector2] = []
+		for iseg in range(segs + 1):
+			var u := float(iseg) / float(segs)
+			var ang := u * TAU
+			var buttress := maxf(0.0, cos(ang * 5.0 + 0.35)) * root_flare * 0.52
+			var bark_ridge := sin(ang * 7.0 + y * 4.5) * 0.045 * base_r
+			var r_here := base_r + buttress + bark_ridge
+			row_p.append(Vector3(crook_x + cos(ang) * r_here, y, crook_z + sin(ang) * r_here))
+			var col_v := c_moss_root.lerp(c_bark_low, smoothstep(-0.62, -0.28, y)).lerp(c_bark_mid, smoothstep(-0.20, 0.25, y)).lerp(c_bark_top, smoothstep(0.28, 0.54, y))
+			row_c.append(col_v)
+			row_uv.append(Vector2(u, v))
+		grid.append(row_p)
+		col_grid.append(row_c)
+		uv_grid.append(row_uv)
+
+	for ir in range(rings):
+		for iseg in range(segs):
+			var p0: Vector3 = grid[ir][iseg]
+			var p1: Vector3 = grid[ir][iseg + 1]
+			var p2: Vector3 = grid[ir + 1][iseg + 1]
+			var p3: Vector3 = grid[ir + 1][iseg]
+			# Winding CW desde el exterior (verificado: (p2-p0)x(p1-p0) = +outward!)
+			st.set_uv(uv_grid[ir][iseg]); st.set_color(col_grid[ir][iseg]); st.add_vertex(p0)
+			st.set_uv(uv_grid[ir][iseg + 1]); st.set_color(col_grid[ir][iseg + 1]); st.add_vertex(p1)
+			st.set_uv(uv_grid[ir + 1][iseg + 1]); st.set_color(col_grid[ir + 1][iseg + 1]); st.add_vertex(p2)
+			st.set_uv(uv_grid[ir][iseg]); st.set_color(col_grid[ir][iseg]); st.add_vertex(p0)
+			st.set_uv(uv_grid[ir + 1][iseg + 1]); st.set_color(col_grid[ir + 1][iseg + 1]); st.add_vertex(p2)
+			st.set_uv(uv_grid[ir + 1][iseg]); st.set_color(col_grid[ir + 1][iseg]); st.add_vertex(p3)
+
+	st.generate_normals()
+	_cached_organic_trunk_mesh = st.commit()
+	return _cached_organic_trunk_mesh
+
+func _make_pine_tier_mesh() -> ArrayMesh:
+	# Copa HD-2D AAA de pino mediterráneo costero (216 tris = mismo coste que baseline, 0 regresión MX350!):
+	# 18 frondas asimétricas con winding CW verificado hacia fuera y normales suavizadas en bóveda esférica.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 202611235
+	var dome_center := Vector3(0.0, -0.35, 0.0)
 
-	var add_bough_tuft := func(origin: Vector3, dir_ang: float, length: float, width: float, thick: float, droop: float, c_top: Color, c_mid: Color, c_bot: Color) -> void:
+	var emit_tri_smooth := func(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color, ua: Vector2, ub: Vector2, uc: Vector2, expect_dir: Vector3) -> void:
+		var va := a; var vb := b; var vc := c
+		var ka := ca; var kb := cb; var kc := cc
+		var ta := ua; var tb := ub; var tc := uc
+		var geo_n := (vc - va).cross(vb - va)
+		if geo_n.dot(expect_dir) < 0.0:
+			var tmp_v := vb; vb = vc; vc = tmp_v
+			var tmp_c := kb; kb = kc; kc = tmp_c
+			var tmp_u := tb; tb = tc; tc = tmp_u
+			geo_n = -geo_n
+		geo_n = geo_n.normalized() if geo_n.length_squared() > 0.00001 else expect_dir.normalized()
+		var pts := [va, vb, vc]
+		var cols := [ka, kb, kc]
+		var uvs := [ta, tb, tc]
+		for i in range(3):
+			var vp: Vector3 = pts[i]
+			var dome_n := Vector3(vp.x * 0.65, maxf(0.24, vp.y - dome_center.y), vp.z * 0.65).normalized()
+			var n_blend := (dome_n * 0.72 + geo_n * 0.28).normalized()
+			st.set_normal(n_blend)
+			st.set_color(cols[i])
+			st.set_uv(uvs[i])
+			st.add_vertex(vp)
+
+	var add_layered_bough := func(origin: Vector3, dir_ang: float, length: float, width: float, thick: float, droop: float, c_top: Color, c_mid: Color, c_bot: Color) -> void:
 		var fwd := Vector3(cos(dir_ang), 0.0, sin(dir_ang))
 		var right := Vector3(-fwd.z, 0.0, fwd.x)
 		var p_root := origin
-		var p_mid_top := origin + fwd * (length * 0.46) + Vector3(0.0, thick * 0.64 - droop * 0.16, 0.0)
-		var p_mid_l := origin + fwd * (length * 0.50) - right * (width * 0.62) + Vector3(0.0, -droop * 0.24, 0.0)
-		var p_mid_r := origin + fwd * (length * 0.50) + right * (width * 0.62) + Vector3(0.0, -droop * 0.24, 0.0)
-		var p_mid_bot := origin + fwd * (length * 0.44) + Vector3(0.0, -thick * 0.48 - droop * 0.34, 0.0)
-		var p_tip_l := origin + fwd * (length * 0.88) - right * (width * 0.32) + Vector3(0.0, -droop * 0.70, 0.0)
-		var p_tip_r := origin + fwd * (length * 0.88) + right * (width * 0.32) + Vector3(0.0, -droop * 0.70, 0.0)
-		var p_tip := origin + fwd * length + Vector3(0.0, -droop * 0.82 + thick * 0.18, 0.0)
+		var p_mid_top := origin + fwd * (length * 0.48) + Vector3(0.0, thick * 0.68 - droop * 0.14, 0.0)
+		var p_mid_l := origin + fwd * (length * 0.50) - right * (width * 0.64) + Vector3(0.0, -droop * 0.22, 0.0)
+		var p_mid_r := origin + fwd * (length * 0.50) + right * (width * 0.64) + Vector3(0.0, -droop * 0.22, 0.0)
+		var p_mid_bot := origin + fwd * (length * 0.46) + Vector3(0.0, -thick * 0.44 - droop * 0.34, 0.0)
+		var p_tip_l := origin + fwd * (length * 0.88) - right * (width * 0.34) + Vector3(0.0, -droop * 0.66, 0.0)
+		var p_tip_r := origin + fwd * (length * 0.88) + right * (width * 0.34) + Vector3(0.0, -droop * 0.66, 0.0)
+		var p_tip := origin + fwd * length + Vector3(0.0, -droop * 0.76 + thick * 0.16, 0.0)
+		var c_tip := c_top.lerp(Color(1.20, 1.24, 1.02), 0.22)
+		var up_d := Vector3(0.0, 1.0, 0.0)
+		var dn_d := Vector3(0.0, -1.0, 0.0)
 
-		# Cara superior soleada del ramillete de acículas
-		st.set_color(c_mid); st.add_vertex(p_root); st.set_color(c_top); st.add_vertex(p_mid_top); st.set_color(c_mid); st.add_vertex(p_mid_l)
-		st.set_color(c_mid); st.add_vertex(p_root); st.set_color(c_mid); st.add_vertex(p_mid_r); st.set_color(c_top); st.add_vertex(p_mid_top)
-		st.set_color(c_top); st.add_vertex(p_mid_top); st.set_color(c_top); st.add_vertex(p_tip_l); st.set_color(c_mid); st.add_vertex(p_mid_l)
-		st.set_color(c_top); st.add_vertex(p_mid_top); st.set_color(c_mid); st.add_vertex(p_mid_r); st.set_color(c_top); st.add_vertex(p_tip_r)
-		st.set_color(c_top); st.add_vertex(p_mid_top); st.set_color(c_top); st.add_vertex(p_tip); st.set_color(c_top); st.add_vertex(p_tip_l)
-		st.set_color(c_top); st.add_vertex(p_mid_top); st.set_color(c_top); st.add_vertex(p_tip_r); st.set_color(c_top); st.add_vertex(p_tip)
-		# Cara inferior en sombra profunda (da volumen 3D real a la copa)
-		st.set_color(c_bot); st.add_vertex(p_root); st.set_color(c_bot); st.add_vertex(p_mid_l); st.set_color(c_bot); st.add_vertex(p_mid_bot)
-		st.set_color(c_bot); st.add_vertex(p_root); st.set_color(c_bot); st.add_vertex(p_mid_bot); st.set_color(c_bot); st.add_vertex(p_mid_r)
-		st.set_color(c_bot); st.add_vertex(p_mid_bot); st.set_color(c_bot); st.add_vertex(p_mid_l); st.set_color(c_bot); st.add_vertex(p_tip_l)
-		st.set_color(c_bot); st.add_vertex(p_mid_bot); st.set_color(c_bot); st.add_vertex(p_tip_r); st.set_color(c_bot); st.add_vertex(p_mid_r)
-		st.set_color(c_bot); st.add_vertex(p_mid_bot); st.set_color(c_bot); st.add_vertex(p_tip_l); st.set_color(c_bot); st.add_vertex(p_tip)
-		st.set_color(c_bot); st.add_vertex(p_mid_bot); st.set_color(c_bot); st.add_vertex(p_tip); st.set_color(c_bot); st.add_vertex(p_tip_r)
+		# Cara superior soleada (winding garantizado +Y hacia arriba!)
+		emit_tri_smooth.call(p_root, p_mid_l, p_mid_top, c_mid, c_mid, c_top, Vector2(0.5, 0.0), Vector2(0.0, 0.5), Vector2(0.5, 0.5), up_d)
+		emit_tri_smooth.call(p_root, p_mid_top, p_mid_r, c_mid, c_top, c_mid, Vector2(0.5, 0.0), Vector2(0.5, 0.5), Vector2(1.0, 0.5), up_d)
+		emit_tri_smooth.call(p_mid_top, p_mid_l, p_tip_l, c_top, c_mid, c_top, Vector2(0.5, 0.5), Vector2(0.0, 0.5), Vector2(0.2, 0.9), up_d)
+		emit_tri_smooth.call(p_mid_top, p_tip_r, p_mid_r, c_top, c_top, c_mid, Vector2(0.5, 0.5), Vector2(0.8, 0.9), Vector2(1.0, 0.5), up_d)
+		emit_tri_smooth.call(p_mid_top, p_tip_l, p_tip, c_top, c_top, c_tip, Vector2(0.5, 0.5), Vector2(0.2, 0.9), Vector2(0.5, 1.0), up_d)
+		emit_tri_smooth.call(p_mid_top, p_tip, p_tip_r, c_top, c_tip, c_top, Vector2(0.5, 0.5), Vector2(0.5, 1.0), Vector2(0.8, 0.9), up_d)
+		# Cara inferior en sombra suave (winding garantizado -Y hacia abajo!)
+		emit_tri_smooth.call(p_root, p_mid_bot, p_mid_l, c_bot, c_bot, c_bot, Vector2(0.5, 0.0), Vector2(0.5, 0.5), Vector2(0.0, 0.5), dn_d)
+		emit_tri_smooth.call(p_root, p_mid_r, p_mid_bot, c_bot, c_bot, c_bot, Vector2(0.5, 0.0), Vector2(1.0, 0.5), Vector2(0.5, 0.5), dn_d)
+		emit_tri_smooth.call(p_mid_bot, p_tip_l, p_mid_l, c_bot, c_bot, c_bot, Vector2(0.5, 0.5), Vector2(0.2, 0.9), Vector2(0.0, 0.5), dn_d)
+		emit_tri_smooth.call(p_mid_bot, p_mid_r, p_tip_r, c_bot, c_bot, c_bot, Vector2(0.5, 0.5), Vector2(1.0, 0.5), Vector2(0.8, 0.9), dn_d)
+		emit_tri_smooth.call(p_mid_bot, p_tip, p_tip_l, c_bot, c_mid, c_bot, Vector2(0.5, 0.5), Vector2(0.5, 1.0), Vector2(0.2, 0.9), dn_d)
+		emit_tri_smooth.call(p_mid_bot, p_tip_r, p_tip, c_bot, c_bot, c_mid, Vector2(0.5, 0.5), Vector2(0.8, 0.9), Vector2(0.5, 1.0), dn_d)
 
-	# Anillo inferior: 8 ramas anchas de pino mediterráneo con porte tendido e irregular
+	# Anillo inferior: 8 ramas anchas onduladas
 	for i in range(8):
-		var ang := (float(i) / 8.0) * TAU + rng.randf_range(-0.20, 0.20)
+		var ang := (float(i) / 8.0) * TAU + rng.randf_range(-0.18, 0.18)
 		var ln := rng.randf_range(0.98, 1.34)
-		var wd := rng.randf_range(0.68, 0.90)
+		var wd := rng.randf_range(0.68, 0.88)
 		var th := rng.randf_range(0.32, 0.44)
-		var dr := rng.randf_range(0.20, 0.40)
-		add_bough_tuft.call(Vector3(0.0, rng.randf_range(-0.14, 0.02), 0.0), ang, ln, wd, th, dr, Color(1.06, 1.10, 0.95), Color(0.86, 0.90, 0.80), Color(0.48, 0.55, 0.46))
+		var dr := rng.randf_range(0.22, 0.40)
+		add_layered_bough.call(Vector3(0.0, rng.randf_range(-0.14, 0.02), 0.0), ang, ln, wd, th, dr, Color(1.06, 1.12, 0.96), Color(0.86, 0.92, 0.82), Color(0.46, 0.56, 0.48))
 
 	# Anillo medio-alto: 6 subramas elevadas giradas entre huecos
 	for j in range(6):
-		var ang := (float(j) / 6.0) * TAU + 0.42 + rng.randf_range(-0.22, 0.22)
+		var ang := (float(j) / 6.0) * TAU + 0.42 + rng.randf_range(-0.20, 0.20)
 		var ln := rng.randf_range(0.70, 0.98)
 		var wd := rng.randf_range(0.54, 0.72)
 		var th := rng.randf_range(0.28, 0.38)
 		var dr := rng.randf_range(0.06, 0.20)
-		add_bough_tuft.call(Vector3(0.0, rng.randf_range(0.14, 0.28), 0.0), ang, ln, wd, th, dr, Color(1.16, 1.20, 1.02), Color(0.95, 0.99, 0.88), Color(0.58, 0.64, 0.54))
+		add_layered_bough.call(Vector3(0.0, rng.randf_range(0.14, 0.28), 0.0), ang, ln, wd, th, dr, Color(1.14, 1.20, 1.02), Color(0.94, 1.00, 0.88), Color(0.56, 0.64, 0.54))
 
-	# Corona irregular aparasolada (4 ramilletes asimétricos, nunca un cono puntiagudo)
+	# Corona aparasolada suave (4 ramilletes asimétricos)
 	for k in range(4):
-		var ang := (float(k) / 4.0) * TAU + 0.28 + rng.randf_range(-0.24, 0.24)
-		add_bough_tuft.call(Vector3(0.0, 0.34, 0.0), ang, rng.randf_range(0.46, 0.64), 0.48, 0.34, -0.10, Color(1.22, 1.26, 1.06), Color(1.02, 1.06, 0.94), Color(0.68, 0.74, 0.62))
+		var ang := (float(k) / 4.0) * TAU + 0.28 + rng.randf_range(-0.22, 0.22)
+		add_layered_bough.call(Vector3(0.0, 0.34, 0.0), ang, rng.randf_range(0.46, 0.64), 0.48, 0.34, -0.08, Color(1.20, 1.26, 1.06), Color(1.00, 1.06, 0.94), Color(0.66, 0.74, 0.62))
 
-	st.generate_normals()
 	return st.commit()
 
 func _make_bush_mesh() -> Mesh:
@@ -4638,12 +4777,9 @@ func _build_scenic_transition_paths() -> void:
 	if not trail_trunks_xf.is_empty():
 		var cone_mesh := _make_pine_tier_mesh()
 		var crown_mat := OcclusionCtrl.make_canopy_dissolve_material(Color.WHITE, 0.90, Color(0.09, 0.14, 0.06), true)
-		var trunk_mesh := CylinderMesh.new()
-		trunk_mesh.top_radius = 0.45
-		trunk_mesh.bottom_radius = 0.72
-		trunk_mesh.height = 1.0
-		trunk_mesh.radial_segments = 7
-		root.add_child(_make_multimesh_batch("MM_TrailTrunks", trunk_mesh, mat_wood_dark, trail_trunks_xf, []))
+		var trunk_mesh := _make_organic_tree_trunk_mesh()
+		var bark_mat := _get_tree_bark_material()
+		root.add_child(_make_multimesh_batch("MM_TrailTrunks", trunk_mesh, bark_mat, trail_trunks_xf, []))
 		var tr_trunk_body := StaticBody3D.new()
 		tr_trunk_body.name = "TrailTrunkColliders"
 		root.add_child(tr_trunk_body)
@@ -6185,9 +6321,8 @@ func _build_coastal_vegetation_and_detail(cove_node: Node3D, rng: RandomNumberGe
 			pine_crowns_col.append(p_tone.lightened(frac * 0.14))
 
 	if not pine_trunks_xf.is_empty():
-		var tr_mesh := CylinderMesh.new()
-		tr_mesh.top_radius = 0.42; tr_mesh.bottom_radius = 0.76; tr_mesh.height = 1.0; tr_mesh.radial_segments = 7
-		var mm_tr := _make_multimesh_batch("MM_CoastalPineTrunks", tr_mesh, mat_wood_dark, pine_trunks_xf, [])
+		var tr_mesh := _make_organic_tree_trunk_mesh()
+		var mm_tr := _make_multimesh_batch("MM_CoastalPineTrunks", tr_mesh, _get_tree_bark_material(), pine_trunks_xf, [])
 		cove_node.add_child(mm_tr)
 		var c_trunk_body := StaticBody3D.new()
 		c_trunk_body.name = "CoastalPineTrunkColliders"
@@ -6603,6 +6738,8 @@ func _populate_trail_framing(parent: Node, pts: Array[Vector3], cfg: Dictionary,
 				var bdist := half_w + rng.randf_range(0.65, 1.65)
 				var bpos: Vector3 = p + right * (side * bdist) + Vector3(0.0, rng.randf_range(0.02, 0.18), 0.0)
 				if is_obs_coast and bpos.x > 160.6:
+					continue
+				if bpos.z >= 6.0 and bpos.z <= 59.5 and absf(bpos.x - CoveHydrology.eval_river_center_x(bpos.z)) < 5.8:
 					continue
 				if _is_near_any_trail_pt(bpos, pts, half_w + 0.55):
 					continue

@@ -216,6 +216,7 @@ func setup_sprite_visuals() -> void:
 		sprite.shaded = true
 		sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 		sprite.render_priority = 10
+		preload("res://characters/adaptive_character_lighting.gd").attach(self)
 		if sprite.texture == null and token_texture:
 			sprite.texture = token_texture
 			_update_sprite_scale_from_tex(token_texture, 1.0)

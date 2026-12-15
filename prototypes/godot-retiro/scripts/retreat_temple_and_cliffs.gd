@@ -1665,10 +1665,10 @@ static func build_z7_terraced_gardens(builder: Node3D, parent: Node3D) -> void:
 	z7_root.add_child(mm_iv)
 
 	if not trunk_xf.is_empty():
-		var tr_m := CylinderMesh.new()
-		tr_m.top_radius = 0.42; tr_m.bottom_radius = 0.78; tr_m.height = 1.0; tr_m.radial_segments = 7
+		var tr_m: Mesh = builder.call("_make_organic_tree_trunk_mesh")
+		var tr_mat: Material = builder.call("_get_tree_bark_material")
 		var empty_tr: Array[Color] = []
-		var mm_tr: MultiMeshInstance3D = builder.call("_make_multimesh_batch", "MM_Z7GardenTrunks", tr_m, mat_wood_dark, trunk_xf, empty_tr)
+		var mm_tr: MultiMeshInstance3D = builder.call("_make_multimesh_batch", "MM_Z7GardenTrunks", tr_m, tr_mat, trunk_xf, empty_tr)
 		mm_tr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		z7_root.add_child(mm_tr)
 	if not oak_xf.is_empty():
@@ -1893,17 +1893,13 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 		gy_tree_canopies.append(Transform3D((tb * Basis.from_euler(Vector3(0.0, 1.2, 0.0))) * Basis.from_scale(Vector3(0.92 * tsc, 1.25 * tsc, 0.90 * tsc)), tp + Vector3(0.08 * tsc, 3.45 * tsc, -0.05 * tsc)))
 		gy_tree_cols.append(Color("#3a543a"))
 		SceneEnhancer.add_cyl_collider(gy_root, tp + Vector3(0.0, 1.4, 0.0), 0.28, 2.8)
-	var tr_cyl := CylinderMesh.new()
-	tr_cyl.top_radius = 0.42; tr_cyl.bottom_radius = 0.78; tr_cyl.height = 1.0; tr_cyl.radial_segments = 7
+	var tr_cyl: Mesh = builder.call("_make_organic_tree_trunk_mesh")
+	var tr_mat: Material = builder.call("_get_tree_bark_material")
 	var empty_tr_c: Array[Color] = []
-	var mm_gtr: MultiMeshInstance3D = builder.call("_make_multimesh_batch", "MM_GraveyardPineTrunks", tr_cyl, mat_wood_dark if mat_wood_dark else mat_plank_b, gy_tree_trunks, empty_tr_c)
+	var mm_gtr: MultiMeshInstance3D = builder.call("_make_multimesh_batch", "MM_GraveyardPineTrunks", tr_cyl, tr_mat, gy_tree_trunks, empty_tr_c)
 	mm_gtr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	gy_root.add_child(mm_gtr)
-	var gy_canopy_mat := StandardMaterial3D.new()
-	gy_canopy_mat.vertex_color_use_as_albedo = true
-	gy_canopy_mat.vertex_color_is_srgb = true
-	gy_canopy_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	gy_canopy_mat.roughness = 0.88
+	var gy_canopy_mat: Material = builder.call("_make_graveyard_canopy_material")
 	var mm_gcn: MultiMeshInstance3D = builder.call("_make_multimesh_batch", "MM_GraveyardPineCanopies", pine_mesh, gy_canopy_mat, gy_tree_canopies, gy_tree_cols)
 	mm_gcn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	gy_root.add_child(mm_gcn)

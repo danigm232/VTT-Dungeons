@@ -2069,28 +2069,30 @@ static func make_fern_cluster_mesh() -> ArrayMesh:
 	return st.commit()
 
 static func make_lush_canopy_cluster_mesh() -> ArrayMesh:
-	# Copa mediterránea pictórica de encina/olivo: 11 ramilletes poligonales facetados (smooth_group = -1)
-	# con asimetría orgánica y gradiente solar cálido-oliva (elimina aspecto de globo/chupa-chups liso)
+	# Copa mediterránea HD-2D AAA (encina / olivo costero): 18 racimos foliares asimétricos con normales
+	# suavizadas en bóveda esférica (técnica BotW/Octopath II) y oclusión ambiental interna -> puntas soleadas.
+	# Elimina por completo las facetas poligonales duras y el aspecto de bloque/esfera.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 202611239
 
 	var tufts := [
-		{"pos": Vector3(0.02, 0.24, -0.02), "rx": 0.44, "ry": 0.30, "rz": 0.42, "tint": 1.08},
-		{"pos": Vector3(0.32, 0.08, 0.22), "rx": 0.36, "ry": 0.24, "rz": 0.34, "tint": 1.02},
-		{"pos": Vector3(-0.34, 0.11, 0.18), "rx": 0.38, "ry": 0.25, "rz": 0.34, "tint": 1.04},
-		{"pos": Vector3(0.24, 0.10, -0.32), "rx": 0.35, "ry": 0.25, "rz": 0.36, "tint": 1.00},
-		{"pos": Vector3(-0.26, 0.06, -0.28), "rx": 0.36, "ry": 0.24, "rz": 0.35, "tint": 0.96},
-		{"pos": Vector3(0.48, -0.08, -0.06), "rx": 0.30, "ry": 0.20, "rz": 0.28, "tint": 0.90},
-		{"pos": Vector3(-0.46, -0.10, -0.04), "rx": 0.32, "ry": 0.20, "rz": 0.30, "tint": 0.88},
-		{"pos": Vector3(0.06, -0.08, 0.46), "rx": 0.32, "ry": 0.19, "rz": 0.28, "tint": 0.92},
-		{"pos": Vector3(-0.08, -0.09, -0.46), "rx": 0.30, "ry": 0.20, "rz": 0.28, "tint": 0.86},
-		{"pos": Vector3(0.18, 0.36, 0.10), "rx": 0.28, "ry": 0.20, "rz": 0.26, "tint": 1.14},
-		{"pos": Vector3(-0.18, 0.34, -0.10), "rx": 0.26, "ry": 0.19, "rz": 0.26, "tint": 1.12},
+		{"pos": Vector3(0.02, 0.25, -0.02), "rx": 0.48, "ry": 0.34, "rz": 0.45, "tint": 1.08},
+		{"pos": Vector3(0.20, 0.38, 0.12), "rx": 0.32, "ry": 0.24, "rz": 0.30, "tint": 1.16},
+		{"pos": Vector3(-0.22, 0.36, -0.10), "rx": 0.30, "ry": 0.23, "rz": 0.30, "tint": 1.14},
+		{"pos": Vector3(0.36, 0.10, 0.24), "rx": 0.38, "ry": 0.25, "rz": 0.36, "tint": 1.04},
+		{"pos": Vector3(-0.38, 0.12, 0.20), "rx": 0.40, "ry": 0.26, "rz": 0.36, "tint": 1.04},
+		{"pos": Vector3(0.28, 0.12, -0.34), "rx": 0.38, "ry": 0.26, "rz": 0.38, "tint": 1.00},
+		{"pos": Vector3(-0.30, 0.08, -0.30), "rx": 0.38, "ry": 0.25, "rz": 0.37, "tint": 0.96},
+		{"pos": Vector3(0.48, -0.02, -0.06), "rx": 0.34, "ry": 0.22, "rz": 0.32, "tint": 0.94},
+		{"pos": Vector3(-0.48, -0.04, -0.04), "rx": 0.35, "ry": 0.22, "rz": 0.33, "tint": 0.92},
+		{"pos": Vector3(0.06, -0.04, 0.48), "rx": 0.34, "ry": 0.21, "rz": 0.30, "tint": 0.94},
+		{"pos": Vector3(-0.08, -0.06, -0.48), "rx": 0.33, "ry": 0.21, "rz": 0.30, "tint": 0.90},
+		{"pos": Vector3(0.0, -0.14, 0.0), "rx": 0.44, "ry": 0.22, "rz": 0.42, "tint": 0.74},
 	]
-	var segs := 6
+	var dome_center := Vector3(0.0, -0.16, 0.0)
+	var segs := 7
 	var rings := 3
 	for lb in tufts:
 		var c: Vector3 = lb["pos"]
@@ -2101,16 +2103,12 @@ static func make_lush_canopy_cluster_mesh() -> ArrayMesh:
 		var ang_off := rng.randf_range(0.0, TAU)
 		var rad_j: Array[float] = []
 		for sj in range(segs):
-			rad_j.append(rng.randf_range(0.84, 1.18))
+			rad_j.append(rng.randf_range(0.86, 1.16))
 		for r in range(rings):
 			var v0 := float(r) / float(rings) * PI
 			var v1 := float(r + 1) / float(rings) * PI
 			var t0 := clampf(cos(v0) * 0.5 + 0.5, 0.0, 1.0)
 			var t1 := clampf(cos(v1) * 0.5 + 0.5, 0.0, 1.0)
-			var col0 := Color(0.50, 0.60, 0.46).lerp(Color(1.06, 1.08, 0.88), t0) * tint
-			var col1 := Color(0.50, 0.60, 0.46).lerp(Color(1.06, 1.08, 0.88), t1) * tint
-			col0 = Color(clampf(col0.r, 0.32, 1.18), clampf(col0.g, 0.38, 1.22), clampf(col0.b, 0.30, 1.05))
-			col1 = Color(clampf(col1.r, 0.32, 1.18), clampf(col1.g, 0.38, 1.22), clampf(col1.b, 0.30, 1.05))
 			for s in range(segs):
 				var ns := (s + 1) % segs
 				var u0 := ang_off + float(s) / float(segs) * TAU
@@ -2121,8 +2119,23 @@ static func make_lush_canopy_cluster_mesh() -> ArrayMesh:
 				var p10 := c + Vector3(sin(v0) * cos(u1) * rx * j1, cos(v0) * ry, sin(v0) * sin(u1) * rz * j1)
 				var p11 := c + Vector3(sin(v1) * cos(u1) * rx * j1, cos(v1) * ry, sin(v1) * sin(u1) * rz * j1)
 				var p01 := c + Vector3(sin(v1) * cos(u0) * rx * j0, cos(v1) * ry, sin(v1) * sin(u0) * rz * j0)
-				_emit_quad_cw(st, p00, p10, p11, p01, col0, col0, col1, col1)
-	st.generate_normals()
+				var pts_q := [p00, p01, p11, p00, p11, p10]
+				var ts_q := [t0, t1, t1, t0, t1, t0]
+				for qi in range(6):
+					var vp: Vector3 = pts_q[qi]
+					var tv: float = float(ts_q[qi])
+					# Normal pictórica suavizada en cúpula + ligero detalle local del racimo (0 facetas duras!)
+					var n_dome := (vp - dome_center)
+					n_dome.y = maxf(n_dome.y, -0.18)
+					var n_loc := (vp - c)
+					var n_fin := (n_dome.normalized() * 0.72 + n_loc.normalized() * 0.28).normalized()
+					var ao := clampf(smoothstep(-0.34, 0.44, vp.y) * 0.65 + tv * 0.35, 0.0, 1.0)
+					var col := Color(0.36, 0.45, 0.39).lerp(Color(1.08, 1.12, 0.90), ao) * tint
+					col = Color(clampf(col.r, 0.26, 1.18), clampf(col.g, 0.32, 1.22), clampf(col.b, 0.26, 1.02))
+					st.set_normal(n_fin)
+					st.set_color(col)
+					st.set_uv(Vector2(vp.x * 0.8 + 0.5, vp.z * 0.8 + 0.5))
+					st.add_vertex(vp)
 	return st.commit()
 
 static func _emit_quad_grid_xz(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c0: Color, c1: Color, c2: Color, c3: Color) -> void:
