@@ -81,5 +81,14 @@
     "vfx": "independent",
     "bodyWetness": "depth-and-weather",
     "dedicatedSwimmingSpeed": false
+  },
+  "tacticalMotionReuse": {
+    "scope": "godot-table/tactical_performance.gd",
+    "melee": "rogue-attack, 8 directions x 8 frames",
+    "evade": "rogue-actions, stealth row, 8 frames",
+    "ground": "Original Maria 07 and 12 trimmed at 0.50 and 0.38, death holds fall frame 4",
+    "exception": "Retain bow 6, throw 3, unarmed 4, hit 3 and fall/rise 4 from combat catalogue. Side actions mirror where needed.",
+    "equipment": "Existing painted gear only",
+    "review": "Sampled candidate, acceptance pending. See docs/evidence/COMBATE_20261215.md"
   }
 }

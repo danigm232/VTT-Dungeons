@@ -10,6 +10,7 @@ static func roster(count: int) -> Array:
 		var profile := Book.profile(actor.id)
 		profile.ruleTraits.merge({"nimble":true,"lucky":true,"naturallyStealthy":true})
 		actor.merge({"kind":"player","skin":"rogue","height":1.02,"eye":.86,"spawn":Vector2i(2,5),
+			"ground_scale":{"prone":.50,"defeated":.38},
 			"saves":{"dex":5,"int":3},"stealth":7,"ammunition":{"arrow":20,"dagger":2},
 			"loadout":actions,"profile":profile,"light":"dagger","thrown":"thrown-dagger"})
 		result.append(actor)

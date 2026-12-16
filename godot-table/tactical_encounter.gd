@@ -220,7 +220,7 @@ func roll_pending(value: int=0) -> bool:
 	elif kind=="guided" and rules.actors.has(victim):
 		rules.add_condition(victim,"apresada")
 	elif kind=="fortitude" or kind=="death":
-		if was_down and not a.defeated: cue.emit({"type":"stand","actor":move_owner})
+		if was_down and not a.defeated: cue.emit({"type":"fortitude" if kind=="fortitude" else "stand","actor":move_owner})
 	if kind not in ["withdraw","guided"]:
 		last_die = "%s · %s%s%d"%[a.name,{"attack":"Ataque ","damage":"Daño ","death":"Muerte ","fortitude":"Fortaleza "}.get(kind,"Dado "),display,value]
 		cue.emit({"type":"dice"})
@@ -347,6 +347,7 @@ func command(op: String,arg: Variant=null,seat: String="") -> bool:
 					rules.turn_index = rules.order.find(keep)
 				ok = true
 		elif arg.key=="hp":
+			var was_down: bool = t.defeated
 			t.hp = clampi(int(arg.value),0,t.hp_max)
 			t.dead = t.hp==0 and t.kind=="enemy"
 			t.defeated = t.hp==0
@@ -356,6 +357,7 @@ func command(op: String,arg: Variant=null,seat: String="") -> bool:
 				if rules.pending.get("owner","")==t.id and rules.pending.kind in ["death","fortitude"]:
 					rules.pending.clear()
 					rules._next_followup()
+			if was_down!=t.defeated: cue.emit({"type":"fall" if t.defeated else "stand","actor":t.id})
 			ok = true
 		elif arg.key in ["ac","movement","speed"]:
 			t[arg.key] = clampf(arg.value,0,99)

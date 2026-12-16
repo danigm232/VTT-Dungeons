@@ -4,6 +4,8 @@ const Facing = preload("res://sprites/sprite_facing.gd")
 const NPC = preload("res://sprites/npc_sprite_library.gd")
 const Cues = preload("res://combat/combat_cues.gd")
 const Catalog = preload("res://combat/combat_catalogue.gd")
+const Library = preload("res://sprites/sprite_library.gd")
+const STEP_SECONDS := .26
 var cues := Cues.new()
 var cast := {}
 var encounter
@@ -30,11 +32,7 @@ func setup(e,director) -> void:
 		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
 		sprite.shaded = false
 		add_child(sprite)
-		var profile := Sprites.get_character_clips(a.skin) if NPC.supports(a.skin) else Catalog.sprite_profile(a.skin,[
-			"combat-idle","moving","attack","attack-arrow","attack-throw","attack-unarmed",
-			"hit","stand","fall","prone","defeated","dodge","stealth","ready",
-			"moving-n","moving-s","moving-w","moving-e","moving-nw","moving-ne","moving-sw","moving-se",
-			"attack-n","attack-s","attack-w","attack-e","attack-nw","attack-ne","attack-sw","attack-se"])
+		var profile := motion_profile(a.skin,a.get("ground_scale",{}))
 		var badge := Label3D.new()
 		badge.text = a.name
 		badge.font_size = 34
@@ -47,6 +45,47 @@ func setup(e,director) -> void:
 			"pose":"","elapsed":0.0,"duration":0.0,"dir":"e" if a.kind=="player" else "w"}
 	e.cue.connect(receive)
 	_process(0)
+
+static func motion_profile(skin: String,ground_scale: Dictionary) -> Dictionary:
+	# Keep the cached map profiles untouched, sharing textures but not clip aliases.
+	var profile: Dictionary
+	if NPC.supports(skin):
+		profile = Sprites.get_character_clips(skin).duplicate(true)
+		var clips: Dictionary = profile.clips
+		if clips.has("fortitude"):
+			# Duck below the blow and return to guard. No impact or idle loop.
+			var down: Array = clips.fall.frames
+			var up: Array = clips.fortitude.frames
+			clips.dodge = {"fps":14.0,"loop":false,"frames":[down[0],down[1],down[2],up[2],up[3],up[4],up[5],up[7]]}
+			clips.fortitude = clips.fortitude.duplicate()
+			clips.fortitude.frames = clips.stand.frames.slice(0,4)+up
+	else:
+		var states := ["combat-idle","attack-arrow","attack-throw","attack-unarmed","hit","stand","fall"]
+		for dir in Library.DIRECTIONS:
+			states.append("moving-"+dir)
+		profile = Catalog.sprite_profile(skin,states)
+		for index in Library.DIRECTIONS.size():
+			var attack := Library._row(skin+"-attack",index,10,false)
+			if not attack.is_empty(): profile.dir_attack[Library.DIRECTIONS[index]] = attack
+		var hidden := Library._row(skin+"-actions",Library.ACTIONS.find("stealth"),9,true)
+		if not hidden.is_empty():
+			profile.clips.stealth = hidden
+			profile.clips.dodge = hidden.duplicate()
+			profile.clips.dodge.loop = false
+		for key in ["prone","defeated"]:
+			var frames: Array = Catalog.load_data().frames[skin].get(key,{}).get("frames",[])
+			if frames.is_empty(): continue
+			var ground: Dictionary = Sprites._load_trimmed_single(frames[0].url,ground_scale.get(key,1.0))
+			if not ground.is_empty(): profile.clips[key] = {"frames":[ground],"fps":1,"loop":false}
+	if profile.clips.has("fall"):
+		profile.clips.death = {"frames":[profile.clips.fall.frames[-1]],"fps":1,"loop":false}
+	return profile
+
+static func action_pose(action: Dictionary) -> String:
+	var npc := NPC.action_pose(action)
+	if npc!="": return npc
+	if action.id=="unarmed": return "attack_unarmed"
+	return {"arrow":"attack_arrow","thrownWeapon":"attack_throw"}.get(action.animationType,"attack")
 
 func sound(path: String,pitch:=1.0,db:=-10.0) -> void:
 	if muted: return
@@ -71,7 +110,7 @@ func pose(id: String,key: String,seconds: float) -> void:
 func clip_for(item: Dictionary,key: String) -> Dictionary:
 	var profile: Dictionary = item.profile
 	var dir := Facing.view_direction(item.sprite,item.dir)
-	if key in ["attack","walk"] and profile["dir_"+key].has(dir): return profile["dir_"+key][dir]
+	if key in ["attack","walk"] and profile.get("dir_"+key,{}).has(dir): return profile["dir_"+key][dir]
 	if profile.get("dir_states",{}).get(key,{}).has(dir): return profile.dir_states[key][dir]
 	return profile.clips.get(key,profile.clips.get("combat_idle",{}))
 
@@ -83,23 +122,36 @@ func _process(delta: float) -> void:
 		var item: Dictionary = cast[id]
 		item.elapsed += delta
 		var active: bool = item.elapsed<item.duration
-		var key: String = item.pose if active else "defeated" if a.defeated and not item.get("waiting",false) else "prone" if "derribada" in a.conditions else "stealth" if a.get("hidden",false) else "combat_idle"
+		var pending: Dictionary = encounter.rules.pending
+		var preparing: bool = not active and pending.get("actor","")==id and pending.kind in ["attack","damage"]
+		var key: String = "combat_idle"
+		if active: key = item.pose
+		elif preparing:
+			item.dir = Facing.world_octant(encounter.rules.actors[pending.target].position-a.position)
+			key = action_pose(pending.action)
+		elif not item.get("waiting",false):
+			if a.dead: key = "death"
+			elif a.defeated or "inconsciente" in a.conditions: key = "defeated"
+			elif "derribada" in a.conditions: key = "prone"
+			elif a.get("hidden",false): key = "stealth"
 		var clip := clip_for(item,key)
 		if clip.is_empty(): continue
 		var count: int = clip.frames.size()
 		var index := floori(item.elapsed*clip.fps)
-		if active and key!="walk": index = floori(count*item.elapsed/item.duration)
+		if preparing: index = 0
+		elif active and key=="walk": index = floori(count*item.elapsed/(2*STEP_SECONDS))
+		elif active: index = floori(count*item.elapsed/item.duration)
 		var f: Dictionary = clip.frames[index%count if clip.loop else mini(count-1,index)]
 		var sprite: Sprite3D = item.sprite
 		sprite.texture = f.tex
 		sprite.flip_h = f.get("flip_h",false) or clip.get("flip_h",false)
-		if key in ["attack_arrow","attack_throw","attack_unarmed"] and Facing.view_direction(sprite,item.dir) in ["w","nw","sw"]:
+		if key in ["attack_arrow","attack_throw","attack_unarmed","dodge","stealth","hit","stand","fortitude","fall","prone","defeated","death"] and Facing.view_direction(sprite,item.dir) in ["w","nw","sw"]:
 			sprite.flip_h = not sprite.flip_h
 		var h: float = a.height*f.height_scale
 		sprite.pixel_size = h/maxf(1,f.tex.get_height())
 		sprite.position = item.feet+Vector3.UP*h*(.5+f.get("floor_offset",0))
 		item.badge.position = item.feet+Vector3.UP*(a.height+.38)
-		item.badge.visible = not a.defeated
+		item.badge.visible = not a.defeated or item.get("waiting",false)
 
 func receive(event: Dictionary) -> void:
 	if event.type=="dice":
@@ -112,7 +164,7 @@ func play(event: Dictionary) -> void:
 	match event.type:
 		"move":
 			var item: Dictionary = cast[event.actor]
-			busy = .22*(event.path.size()-1)
+			busy = STEP_SECONDS*(event.path.size()-1)
 			pose(event.actor,"walk",busy)
 			var tween := create_tween()
 			for i in range(1,event.path.size()):
@@ -122,9 +174,12 @@ func play(event: Dictionary) -> void:
 					item.dir = Facing.world_octant(step-prev)
 					sound("res://pecio/assets/audio/pecio/deck-step-a.ogg",1.14,-17)
 					sparks(prev,Color("d4c6a9"),.22))
-				tween.tween_method(func(t): item.feet = prev.lerp(step,t),0.0,1.0,.22)
-		"stand":
-			pose(event.actor,"stand",.72)
+				tween.tween_method(func(t): item.feet = prev.lerp(step,t),0.0,1.0,STEP_SECONDS)
+		"fortitude":
+			pose(event.actor,"fortitude",1.04)
+			busy = 1.04
+		"stand","fall":
+			pose(event.actor,event.type,.72)
 			busy = .72
 		"basic":
 			if event.action.id=="dodge": pose(event.actor,"dodge",.56)
@@ -136,13 +191,12 @@ func play(event: Dictionary) -> void:
 			var item: Dictionary = cast[a.id]
 			cast[t.id].waiting = true
 			item.dir = Facing.world_octant(t.position-a.position)
-			var key: String = NPC.action_pose(event.action)
-			if key=="":
-				key = {"arrow":"attack_arrow","thrownWeapon":"attack_throw"}.get(event.action.animationType,"attack")
-			if event.action.id=="unarmed": key = "attack_unarmed"
+			var key := action_pose(event.action)
 			var clip := clip_for(item,key)
 			var length := clampf(clip.frames.size()/float(clip.fps),.42,1.1)
-			var release: float = length*floorf(clip.frames.size()*.55)/clip.frames.size()
+			# First frame showing the release, indexed from zero.
+			var impact: int = {"attack_arrow":3,"attack_throw":2}.get(key,clip.frames.size()>>1)
+			var release: float = length*mini(impact,clip.frames.size()-1)/clip.frames.size()
 			var start: Vector3 = a.position+Vector3.UP*a.eye
 			var finish: Vector3 = t.position+Vector3.UP*t.eye
 			var flight := clampf(start.distance_to(finish)/23,.13,.65) if cues.has_projectile(event.action.animationType) else 0.0
