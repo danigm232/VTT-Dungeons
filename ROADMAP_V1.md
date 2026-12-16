@@ -231,6 +231,8 @@ Los archivos bajo `docs/archive/`, `docs/audits/archive/` y `docs/ROADMAP_V1_REV
 
 ## 2. Líneas actuales y siguiente paso
 
+**16/12/2026 · Combate.** [Laboratorio jugable y pruebas del Retiro](docs/evidence/COMBATE_20261215.md) en rama separada. Siguiente validación en mesa con mando físico, proyector y audio. El DM conserva en campaña la adjudicación de áreas.
+
 **14/12/2026 · Mesa local.** [Selector inicial y colocación de PNJ](docs/evidence/INICIO_PNJ_20261214.md) en candidata local de Godot. Pendiente de revisión en mesa física.
 
 ### Unificación de Stormwreck en Godot · 28/11/2026

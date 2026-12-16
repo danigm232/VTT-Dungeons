@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## Combate táctico · 16/12/2026
+
+Candidata de desarrollo en la rama codex/combate-20261215. [Greybox de Trinity y los marineros](docs/evidence/COMBATE_20261215.md) con IA opcional, mando móvil, proyector y revisión de poses. En mapas se conserva el control nativo y se integra el trazado 3D. Pendientes la sesión física, la importación limpia y la aceptación visual.
+
 ## Inicio y PNJ de mesa · 14/12/2026
 
 La candidata local permite elegir mapa y rol antes de cargar, buscar y colocar miniaturas en mapas 3D desde PNJ y sincronizar la visibilidad desde el menú contextual. [Pruebas, alcance y límites](docs/evidence/INICIO_PNJ_20261214.md).
