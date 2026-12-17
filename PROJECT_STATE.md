@@ -1,5 +1,10 @@
 # Estado del proyecto
 
+## Trinity en combate · 17/12/2026
+
+En la rama `codex/combate-20261215`, [Trinity](docs/evidence/TRINITY_COMBATE_20261217.md) incorpora diez secuencias nuevas, 80 fotogramas y un visor privado de 43 entradas en **Gestos**. Verificados taller, laboratorio y red local. El DM conserva el arbitraje de efectos contextuales. Pendientes aceptación artística y sesión física.
+
+
 ## Combate táctico · 16/12/2026
 
 Candidata de desarrollo en la rama codex/combate-20261215. [Greybox de Trinity y los marineros](docs/evidence/COMBATE_20261215.md) con IA opcional, mando móvil, proyector y revisión de poses. En mapas se conserva el control nativo y se integra el trazado 3D. Pendientes la sesión física, la importación limpia y la aceptación visual.

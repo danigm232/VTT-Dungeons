@@ -1,5 +1,10 @@
 # Licencias y créditos
 
+## Trinity · 16–17/12/2026
+
+Arte base aportado por el proyecto Dungeons, `campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png`. Derivados con ImageGen de OpenAI bajo dirección del proyecto. [Diez hojas, instrucciones y 80 fotogramas](prototypes/godot-shared/characters/sources/trinity-combat/), extraídos e importados para uso interno con las condiciones del original. Sin licencia externa nueva ni autorización adicional de redistribución. [Registro técnico](docs/evidence/TRINITY_COMBATE_20261217.md).
+
+
 ## Laboratorio táctico · 15/12/2026
 
 - El laboratorio usa las imágenes de Trinity y los atlas individuales de marineros ya presentes en Stormwreck. Procedencia en [el catálogo original](prototypes/godot-shared/combat/asset-provenance.json) y el registro de sprites. Sin edición de píxeles, nuevas prendas ni cambio de licencia. El uso privado de la mesa no autoriza distribuir las imágenes por separado.

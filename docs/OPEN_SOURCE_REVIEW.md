@@ -1,5 +1,10 @@
 # Revisión open source y reutilización — actualizado 2026-09-22
 
+## Trinity · 16–17/12/2026
+
+Se reutilizaron los dibujos de Dungeons para desplazamientos, arco, daga, reacciones e interacción. Para preservar la identidad del personaje se usó directamente el original de Trinity como referencia de diez hojas derivadas con ImageGen de OpenAI. Se conservaron las condiciones del arte aportado por el proyecto. El taller y la biblioteca del repositorio resuelven la reproducción sin dependencias ni paquetes de arte externos. [Procedencia](../LICENSES_AND_CREDITS.md) · [IDs y pruebas](evidence/TRINITY_COMBATE_20261217.md).
+
+
 ## Laboratorio de combate · 15/12/2026
 
 **ADAPT.** Se mantienen CombatRules, CombatCatalogue, la cuadrícula física de cada mapa, los atlas de personajes, el director de audio, CombatCues y el protocolo LAN. El laboratorio necesita resolver alcance y cobertura en las mismas coordenadas que su geometría de prueba. Se añadieron superficies, rutas por coste y presentación de resultados. La búsqueda no introdujo paquetes, dependencias transitivas, ejecutables, descargas de arte ni telemetría.
