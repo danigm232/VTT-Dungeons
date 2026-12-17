@@ -220,7 +220,7 @@ func trigger_collapse(tok: PlayerToken) -> void:
 		if inv and inv.has_method("show_notification"):
 			inv.show_notification(msg)
 
-	var dest := Vector3(clampf(trap_x, -24.0, 22.0), -3.22, clampf(trap_z, -4.5, 4.5))
+	var dest := WreckStructure.get_world_pos(clampf(trap_x, -24.0, 22.0), -3.22, clampf(trap_z, -4.5, 4.5))
 	tok.is_transitioning = true
 	if tok.collision:
 		tok.collision.set_deferred("disabled", true)
@@ -241,7 +241,17 @@ func trigger_collapse(tok: PlayerToken) -> void:
 		return
 
 	var tw := create_tween()
+	tw.set_parallel(true)
 	tw.tween_property(tok, "position", dest, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# Abrir el recorte de cubierta a mitad de caída (~0.14 s) para acompañar visualmente la caída a C8
+	tw.tween_callback(func():
+		if not is_inside_tree():
+			return
+		var cutout_mid := get_tree().root.find_child("RoofCutout", true, false)
+		if cutout_mid and cutout_mid.has_method("set_interior_mode"):
+			cutout_mid.set("lock_override_mode", false)
+			cutout_mid.call("set_interior_mode", "lower_c8_bilge", false)
+	).set_delay(0.14)
 	tw.finished.connect(func():
 		if is_instance_valid(tok):
 			tok.position = dest

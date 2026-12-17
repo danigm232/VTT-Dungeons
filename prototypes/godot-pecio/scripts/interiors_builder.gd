@@ -1884,7 +1884,7 @@ func build_lower_deck_c8() -> void:
 	c8_node.name = "LowerDeck_C8"
 	add_child(c8_node)
 
-	var mat_c8_wet_floor := PbrMaterialKit.create_wet_wreck_wood_pbr("#866d53", 0.34, 0.44, 0.40)
+	var mat_c8_wet_floor := PbrMaterialKit.create_wet_wreck_wood_pbr("#b09476", 0.34, 0.62, 0.18)
 	var st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_material(mat_c8_wet_floor)
@@ -1972,26 +1972,28 @@ func build_lower_deck_c8() -> void:
 	# Brazola rota del pozo vertical P13/P14 también en cubierta C8 + puntales y vigas maestras
 	build_hole_rim(c8_node, WreckStructure.get_world_pos(-17.5, -3.35, -3.2), 0.82)
 	c8_node.get_child(c8_node.get_child_count() - 1).name = "BreachP13Coaming_C8"
-	var mat_c8_stanchion := PbrMaterialKit.create_oak_furniture_pbr("#6f563e", 0.46)
+	var mat_c8_stanchion := PbrMaterialKit.create_oak_furniture_pbr("#82674b", 0.46)
 	_build_stanchions_and_beams(c8_node, "HullLowerStanchions_C8", [-11.5, -5.5, 1.5, 8.5], [-2.8, 2.6], -3.45, -0.15, mat_c8_stanchion)
 
 	# Lámina de agua inundada canónica al nivel del mar (-3.05m -> 45cm babor / 15cm estribor) sin grietas en bordes
 	_build_contoured_water_plane(c8_node, "C8_FloodWater", WreckStructure.C8_FLOOD_START, WreckStructure.C8_FLOOD_END, WreckStructure.SEA_HEIGHT, WreckStructure.C8_FLOOD_BEAM, mat_flood_water)
 
-	# Iluminación de sentina en penumbra interior real (legible de día con haces cenitales, tenebrosa de noche)
+	# Iluminación de sentina difusa pura (light_size = 0, light_specular = 0: cero esferas especulares duras en el agua)
 	var c8_light = OmniLight3D.new()
 	c8_light.name = "C8_WaterGlimmer"
-	c8_light.position = Vector3(-1.5, -1.25, 0.8)
-	c8_light.light_color = Color("#84b8b2")
-	c8_light.light_energy = 2.65
-	c8_light.omni_range = 28.0
-	c8_light.omni_attenuation = 1.04
+	c8_light.position = Vector3(-1.5, -1.15, 0.8)
+	c8_light.light_color = Color("#9cc8be")
+	c8_light.light_energy = 4.6
+	c8_light.omni_range = 32.0
+	c8_light.omni_attenuation = 0.94
+	c8_light.light_size = 0.0
+	c8_light.light_specular = 0.0
 	c8_node.add_child(c8_light)
 
 	for fill_cfg in [
-		{"name": "C8_AftFill",  "pos": Vector3(-18.5, -1.10, -0.4), "col": "#7ca89e", "energy": 2.45, "range": 25.0},
-		{"name": "C8_ForeFill", "pos": Vector3(15.5, -1.10, 0.2),   "col": "#82b0a5", "energy": 2.50, "range": 25.0},
-		{"name": "C8_BowFill",  "pos": Vector3(22.5, -1.25, -0.4),  "col": "#86b2a6", "energy": 1.95, "range": 18.0},
+		{"name": "C8_AftFill",  "pos": Vector3(-18.5, -1.00, -0.2), "col": "#98beb2", "energy": 4.2, "range": 28.0},
+		{"name": "C8_ForeFill", "pos": Vector3(15.0, -1.00, 0.2),   "col": "#9cc2b6", "energy": 4.3, "range": 28.0},
+		{"name": "C8_BowFill",  "pos": Vector3(22.0, -1.15, 0.2),   "col": "#a0c6b8", "energy": 3.6, "range": 24.0},
 	]:
 		var fill := OmniLight3D.new()
 		fill.name = fill_cfg["name"]
@@ -1999,7 +2001,9 @@ func build_lower_deck_c8() -> void:
 		fill.light_color = Color(fill_cfg["col"])
 		fill.light_energy = fill_cfg["energy"]
 		fill.omni_range = fill_cfg["range"]
-		fill.omni_attenuation = 1.15
+		fill.omni_attenuation = 0.98
+		fill.light_size = 0.0
+		fill.light_specular = 0.0
 		fill.shadow_enabled = false
 		c8_node.add_child(fill)
 
@@ -2034,8 +2038,8 @@ func build_lower_deck_c8() -> void:
 	trans_p14_down.trigger_radius = 1.65
 	c8_node.add_child(trans_p14_down)
 
-	# Farol secundario de mamparo amarrado al puntal popel (-11.5, -1.40, -2.8) para iluminar la zona de popa y la brecha P13
-	build_wall_lantern(c8_node, WreckStructure.get_world_pos(-11.5, -1.40, -2.42), "Lantern_C8_Aft", "wall")
+	# Farol secundario de mamparo amarrado con aplique real al puntal popel (-11.5, -1.40, -2.66)
+	build_wall_lantern(c8_node, WreckStructure.get_world_pos(-11.5, -1.40, -2.40), "Lantern_C8_Aft", "wall_bracket_port")
 
 	# Maderos rotos, bombas de sentina, estiba inundada en bahías laterales y rollo de cabo en C8 (pasillos libres)
 	var c8_stave_st := ShipGeometry.begin(mat_furniture_trim)
@@ -2181,7 +2185,7 @@ func build_hold_c9() -> void:
 	c9_node.name = "SubmergedHold_C9"
 	add_child(c9_node)
 
-	var mat_c9_sub_floor := PbrMaterialKit.create_wet_wreck_wood_pbr("#4e6462", 0.32, 0.50, 0.36)
+	var mat_c9_sub_floor := PbrMaterialKit.create_wet_wreck_wood_pbr("#5c7470", 0.32, 0.58, 0.26)
 	var st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_material(mat_c9_sub_floor)
@@ -2314,7 +2318,8 @@ func build_hold_c9() -> void:
 	_build_hull_interior_lining(c9_node, "HullInner_C9_Port", WreckStructure.STERN_X, 27.5, -6.45, -3.35, -1.0, 0.72, 0.88)
 	_build_hull_interior_lining(c9_node, "HullInner_C9_Front", WreckStructure.STERN_X, 27.5, -6.45, -3.35, 1.0, 0.72, 0.88)
 	_build_contoured_water_plane(c9_node, "C9_WaterSurface", WreckStructure.STERN_X, 27.5, WreckStructure.SEA_HEIGHT, 0.84, mat_hold_water)
-	_build_contoured_water_plane(c9_node, "C9_CausticsOverlay", WreckStructure.STERN_X, 27.5, -6.34, 0.81, mat_caustics)
+	# follow_list = true para acompañar la escora real de Deck_C9 (evita corte recto en estribor y flotación en babor)
+	_build_contoured_water_plane(c9_node, "C9_CausticsOverlay", WreckStructure.STERN_X, 27.5, -6.375, 0.81, mat_caustics, true)
 
 	# Tonel hundido con aros y ánforas de terracota junto al lastre de C9 (sin invadir pasillo central)
 	var c9_barrel_res = load("res://assets/models/barrel.glb")
@@ -2357,55 +2362,45 @@ func build_hold_c9() -> void:
 		shaft.rotation_degrees = sh_cfg["rot"]
 		c9_node.add_child(shaft)
 
-	# Ánforas de terracota hundidas y cadena de ancla oxidada en bahías laterales de C9 (pasillo central libre)
-	var mat_amphora := PbrMaterialKit.create_oak_furniture_pbr("#8c533b", 0.65)
-	mat_amphora.roughness = 0.72
-	for amp_cfg in [
-		{"pos": Vector3(-16.0, -6.18, -2.95), "rot": Vector3(24.0, 18.0, -62.0)},
-		{"pos": Vector3(-15.3, -6.14, -3.20), "rot": Vector3(-12.0, 42.0, 18.0)},
-		{"pos": Vector3(-8.2, -6.16, 2.95),   "rot": Vector3(68.0, -35.0, 12.0)},
-	]:
-		var amp := MeshInstance3D.new()
-		var am_cyl := CylinderMesh.new()
-		am_cyl.top_radius = 0.08; am_cyl.bottom_radius = 0.16; am_cyl.height = 0.54; am_cyl.radial_segments = 10
-		amp.mesh = am_cyl
-		amp.material_override = mat_amphora
-		amp.position = amp_cfg["pos"]
-		amp.rotation_degrees = amp_cfg["rot"]
-		c9_node.add_child(amp)
-
 	# Escalera inferior física en C9 para subir de vuelta a C8 sin teletransporte
+	# (Las ánforas esculpidas con asas se construyen en PecioLowerDecksAAA)
 	# Escalera visual idéntica en capa C9 sin collider duplicado (la rampa física única vive en Stairs_C8_C9)
 	HullBuilder.build_physical_stair_flight(c9_node, "Stairs_C9_ExitRamp", 12.75, 18.75, -3.28, -6.40, 2.25, 0.72, 16, mat_floor_cabin, mat_furniture, false)
-	var mat_c9_stanchion := PbrMaterialKit.create_waterlogged_wood_pbr("#4e635c")
+	var mat_c9_stanchion := PbrMaterialKit.create_waterlogged_wood_pbr("#5a726a")
 	_build_stanchions_and_beams(c9_node, "HullHoldStanchions_C9", [-23.0, -13.0, -5.5, 3.0, 9.5], [-2.0, 1.8], -6.42, -3.42, mat_c9_stanchion)
 
 	var breach_glow = OmniLight3D.new()
 	breach_glow.name = "C9_SternBreachGlow"
 	breach_glow.position = Vector3(-28.0, -4.6, 0.5)
-	breach_glow.light_color = Color("#6ee4f8")
-	breach_glow.light_energy = 4.5
-	breach_glow.omni_range = 31.0
-	breach_glow.omni_attenuation = 0.96
+	breach_glow.light_color = Color("#6ee6fa")
+	breach_glow.light_energy = 5.2
+	breach_glow.omni_range = 33.0
+	breach_glow.omni_attenuation = 0.94
+	breach_glow.light_size = 0.0
+	breach_glow.light_specular = 0.14
 	c9_node.add_child(breach_glow)
 
-	# Filtración natural legible de luz marina a través del boquete y de la escotilla de C8 (sin neón artificial)
+	# Filtración natural legible de luz marina difusa pura (sin esferas especulares duras)
 	var mid_breach_spill = OmniLight3D.new()
 	mid_breach_spill.name = "HoldBreachWater_Glow"
 	mid_breach_spill.position = Vector3(-8.0, -4.25, 1.2)
-	mid_breach_spill.light_color = Color("#62d4e8")
-	mid_breach_spill.light_energy = 3.95
-	mid_breach_spill.omni_range = 32.0
-	mid_breach_spill.omni_attenuation = 0.98
+	mid_breach_spill.light_color = Color("#68d8ec")
+	mid_breach_spill.light_energy = 4.8
+	mid_breach_spill.omni_range = 34.0
+	mid_breach_spill.omni_attenuation = 0.96
+	mid_breach_spill.light_size = 0.0
+	mid_breach_spill.light_specular = 0.0
 	c9_node.add_child(mid_breach_spill)
 
 	var stair_spill = OmniLight3D.new()
 	stair_spill.name = "HoldStairHatch_Glow"
 	stair_spill.position = Vector3(11.5, -4.05, -0.5)
-	stair_spill.light_color = Color("#68d4e8")
-	stair_spill.light_energy = 3.60
-	stair_spill.omni_range = 28.0
-	stair_spill.omni_attenuation = 1.00
+	stair_spill.light_color = Color("#6ed8ec")
+	stair_spill.light_energy = 4.5
+	stair_spill.omni_range = 30.0
+	stair_spill.omni_attenuation = 0.98
+	stair_spill.light_size = 0.0
+	stair_spill.light_specular = 0.0
 	c9_node.add_child(stair_spill)
 
 	# 3. Luz de profundidad submarina (Depth Glimmer)
@@ -2449,9 +2444,9 @@ func _build_c8_overhead_light_shafts(c8_node: Node3D) -> void:
 		mat_c8_shaft.set_shader_parameter("speed", 0.22)
 
 	var permanent_shafts := [
-		{"name": "C8LightShaft_P11Stair", "pos": Vector3(1.5, -1.68, 5.15),   "r_top": 0.72, "r_bot": 1.95, "h": 3.55, "rot": Vector3(6.0, 0.0, -8.0),  "energy": 2.45, "visible": true},
-		{"name": "C8LightShaft_P12Hatch", "pos": Vector3(-4.5, -1.68, -5.65), "r_top": 0.62, "r_bot": 1.65, "h": 3.55, "rot": Vector3(-8.0, 0.0, 7.0),  "energy": 2.10, "visible": true},
-		{"name": "C8LightShaft_P13Hole",  "pos": Vector3(-17.5, -1.68, -3.2), "r_top": 0.60, "r_bot": 1.75, "h": 3.55, "rot": Vector3(5.0, 0.0, 11.0),  "energy": 2.35, "visible": true},
+		{"name": "C8LightShaft_P11Stair", "pos": Vector3(1.5, -1.68, 5.15),   "r_top": 0.72, "r_bot": 1.95, "h": 3.55, "rot": Vector3(6.0, 0.0, -8.0),  "energy": 3.3, "visible": true},
+		{"name": "C8LightShaft_P12Hatch", "pos": Vector3(-4.5, -1.68, -5.65), "r_top": 0.62, "r_bot": 1.65, "h": 3.55, "rot": Vector3(-8.0, 0.0, 7.0),  "energy": 2.9, "visible": true},
+		{"name": "C8LightShaft_P13Hole",  "pos": Vector3(-17.5, -1.68, -3.2), "r_top": 0.60, "r_bot": 1.75, "h": 3.55, "rot": Vector3(5.0, 0.0, 11.0),  "energy": 3.2, "visible": true},
 		# 4 haces ocultos que se revelan automáticamente cuando el jugador rompe las trampas de tablones en C1
 		{"name": "C8TrapLightShaft_c1_weak_plank_1", "pos": Vector3(-4.2, -1.68, -1.6), "r_top": 0.48, "r_bot": 1.40, "h": 3.55, "rot": Vector3(4.0, 0.0, -6.0), "energy": 1.15, "visible": false},
 		{"name": "C8TrapLightShaft_c1_weak_plank_2", "pos": Vector3(5.2, -1.68, 1.0),   "r_top": 0.48, "r_bot": 1.40, "h": 3.55, "rot": Vector3(4.0, 0.0, -6.0), "energy": 1.15, "visible": false},
@@ -2480,14 +2475,51 @@ func _build_c8_overhead_light_shafts(c8_node: Node3D) -> void:
 		ray.rotation_degrees = sh["rot"]
 		holder.add_child(ray)
 
+		var pool_grad := Gradient.new()
+		pool_grad.set_color(0, Color(1.0, 1.0, 1.0, 0.85))
+		pool_grad.add_point(0.45, Color(1.0, 1.0, 1.0, 0.36))
+		pool_grad.set_color(2, Color(1.0, 1.0, 1.0, 0.0))
+		var pool_tex := GradientTexture2D.new()
+		pool_tex.gradient = pool_grad
+		pool_tex.fill = GradientTexture2D.FILL_RADIAL
+		pool_tex.fill_from = Vector2(0.5, 0.5)
+		pool_tex.fill_to = Vector2(0.5, 0.0)
+		pool_tex.width = 64
+		pool_tex.height = 64
+		var pool_mat := StandardMaterial3D.new()
+		pool_mat.albedo_texture = pool_tex
+		pool_mat.albedo_color = Color(0.78, 0.94, 0.90, 0.24)
+		pool_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		pool_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		pool_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pool_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		pool_mat.render_priority = 4
+		if c8_node.has_meta("_shared_c8_pool_mat"):
+			pool_mat = c8_node.get_meta("_shared_c8_pool_mat") as StandardMaterial3D
+		else:
+			c8_node.set_meta("_shared_c8_pool_mat", pool_mat)
+
+		var pool_decal := MeshInstance3D.new()
+		pool_decal.name = "ShaftPoolDecal"
+		var pd_pl := PlaneMesh.new()
+		var r_pool := float(sh["r_bot"]) * 1.95
+		pd_pl.size = Vector2(r_pool, r_pool)
+		pool_decal.mesh = pd_pl
+		pool_decal.material_override = pool_mat
+		pool_decal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pool_decal.position = Vector3(0.0, -3.025 - (sh["pos"] as Vector3).y, 0.0)
+		holder.add_child(pool_decal)
+
 		var pool_light := OmniLight3D.new()
 		pool_light.name = "C8_ShaftLight_" + str(sh["name"])
 		pool_light.position = Vector3(0.0, 0.25, 0.0)
-		pool_light.light_color = Color("#b4d8dc")
+		pool_light.light_color = Color("#d6ebe4")
 		pool_light.light_energy = float(sh["energy"])
 		pool_light.set_meta("c8_shaft_base_energy", float(sh["energy"]))
-		pool_light.omni_range = 10.5
-		pool_light.omni_attenuation = 1.12
+		pool_light.omni_range = 13.5
+		pool_light.omni_attenuation = 1.02
+		pool_light.light_size = 0.0
+		pool_light.light_specular = 0.0
 		pool_light.shadow_enabled = false
 		holder.add_child(pool_light)
 
@@ -3301,7 +3333,7 @@ func _update_c9_fish(delta: float) -> void:
 # HELPERS CONSTRUCTIVOS
 # ==============================================================================
 func _build_contoured_cabin_floor(parent: Node3D, floor_name: String, x_start: float, x_end: float, has_p13_hole: bool = false) -> void:
-	var mat_c8_wet_floor := PbrMaterialKit.create_wet_wreck_wood_pbr("#866d53", 0.34, 0.44, 0.40)
+	var mat_c8_wet_floor := PbrMaterialKit.create_wet_wreck_wood_pbr("#b09476", 0.34, 0.62, 0.18)
 	var st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_material(mat_c8_wet_floor)
@@ -3514,7 +3546,7 @@ func _build_hull_interior_lining(parent: Node3D, node_name: String, x_start: flo
 	ShipGeometry.commit(mi, "LiningFramesAndKnees", ribs)
 	return mi
 
-func _build_contoured_water_plane(parent: Node3D, node_name: String, x_start: float, x_end: float, y_level: float, beam_factor: float, mat: Material) -> MeshInstance3D:
+func _build_contoured_water_plane(parent: Node3D, node_name: String, x_start: float, x_end: float, y_level: float, beam_factor: float, mat: Material, follow_list: bool = false) -> MeshInstance3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_material(mat)
@@ -3524,10 +3556,10 @@ func _build_contoured_water_plane(parent: Node3D, node_name: String, x_start: fl
 		var nx := minf(x_end, x + step_x)
 		var b0 := WreckStructure.get_beam_at(x) * beam_factor
 		var b1 := WreckStructure.get_beam_at(nx) * beam_factor
-		var p0 := Vector3(x, y_level, -b0)
-		var p1 := Vector3(nx, y_level, -b1)
-		var p2 := Vector3(nx, y_level, b1)
-		var p3 := Vector3(x, y_level, b0)
+		var p0 := WreckStructure.get_world_pos(x, y_level, -b0) if follow_list else Vector3(x, y_level, -b0)
+		var p1 := WreckStructure.get_world_pos(nx, y_level, -b1) if follow_list else Vector3(nx, y_level, -b1)
+		var p2 := WreckStructure.get_world_pos(nx, y_level, b1) if follow_list else Vector3(nx, y_level, b1)
+		var p3 := WreckStructure.get_world_pos(x, y_level, b0) if follow_list else Vector3(x, y_level, b0)
 		st.set_uv(Vector2(x / 4.0, -b0 / 4.0)); st.add_vertex(p0)
 		st.set_uv(Vector2(nx / 4.0, -b1 / 4.0)); st.add_vertex(p1)
 		st.set_uv(Vector2(nx / 4.0, b1 / 4.0)); st.add_vertex(p2)

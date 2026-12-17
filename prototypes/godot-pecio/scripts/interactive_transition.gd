@@ -9,6 +9,8 @@ extends Node3D
 # - Brecha P14/P16 C8 <--> Bodega Sumergida C9 (-6.4 m)
 # - Escala de obenques P10 C1 <--> Cofa del Mástil C10 (+15.2 m)
 
+const ThemeKit = preload("res://scripts/vtt_ui_theme.gd")
+
 signal transitioned(target_pos: Vector3)
 
 @export var prompt_label: String = "Subir Escalera (+3 m)"
@@ -24,9 +26,23 @@ var trigger_area: Area3D
 var is_player_nearby: bool = false
 var nearby_player: PlayerToken
 var marker_torus: MeshInstance3D
+var _indicator_root: Node3D
+var _chevron_mesh: MeshInstance3D
+var _prompt_label_3d: Label3D
+var _ring_mat: StandardMaterial3D
+var _chevron_mat: StandardMaterial3D
+var _ring_base_y: float = 0.03
+var _travel_dir: int = 0 # 1 = subir, -1 = bajar, 0 = lateral
+var _indicator_alpha: float = 0.0
+var _anim_time: float = 0.0
+var _dm_highlighted: bool = false
 var _was_prompt_active: bool = false
+var _cached_vessel: Node3D = null
+var _cached_inv: Node = null
+var _cached_role_ui: Node = null
 
 func _ready() -> void:
+	add_to_group("interactive_transitions")
 	build_trigger()
 	if visual_marker:
 		build_visual_marker()
@@ -46,60 +62,136 @@ func build_trigger() -> void:
 	add_child(trigger_area)
 
 func get_marker_color() -> Color:
-	match transition_mode:
-		"stairs":
-			return Color(0.96, 0.82, 0.28, 0.85) # Ámbar dorado brillante
-		"hatch":
-			return Color(0.18, 0.86, 0.65, 0.85) # Verde esmeralda de escotilla marina
-		"swim":
-			return Color(0.22, 0.72, 0.98, 0.85) # Azul agua profunda
-		"climb":
-			return Color(0.98, 0.58, 0.22, 0.85) # Cobre de jarcia
-		_:
-			return Color(0.40, 0.80, 0.95, 0.85)
+	# Paleta cálida en latón/pergamino coherente con MapExit y el HUD VTT (sin aros neón ni competir con el anillo de selección)
+	return Color(0.89, 0.84, 0.70, 0.42)
+
+func _compute_travel_dir() -> int:
+	var dy := destination.y - position.y
+	if dy > 0.5:
+		return 1
+	if dy < -0.5:
+		return -1
+	return 0
+
+func _format_world_label() -> String:
+	var arrow := "↑ " if _travel_dir > 0 else ("↓ " if _travel_dir < 0 else "⇄ ")
+	return arrow + "[T] " + prompt_label
+
+func set_dm_highlighted(enabled: bool) -> void:
+	_dm_highlighted = enabled
+
+func _build_chevron_mesh(dir: int) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var s := float(dir)
+	var pts := [
+		# Brazo izquierdo y derecho de cheurón fino (^ / v)
+		[Vector3(-0.13, -0.04 * s, 0.0), Vector3(-0.10, -0.08 * s, 0.0), Vector3(0.0, 0.025 * s, 0.0)],
+		[Vector3(-0.13, -0.04 * s, 0.0), Vector3(0.0, 0.025 * s, 0.0), Vector3(0.0, 0.075 * s, 0.0)],
+		[Vector3(0.13, -0.04 * s, 0.0), Vector3(0.0, 0.075 * s, 0.0), Vector3(0.0, 0.025 * s, 0.0)],
+		[Vector3(0.13, -0.04 * s, 0.0), Vector3(0.0, 0.025 * s, 0.0), Vector3(0.10, -0.08 * s, 0.0)],
+	]
+	for tri in pts:
+		for v in tri:
+			st.set_normal(Vector3(0.0, 0.0, 1.0))
+			st.add_vertex(v)
+	return st.commit()
 
 func build_visual_marker() -> void:
-	var col = get_marker_color()
-	
-	# Marcador diegético sutil en bronce envejecido / halo discreto (sin aro neón plano)
+	var col := get_marker_color()
+	_travel_dir = _compute_travel_dir()
+	_ring_base_y = 0.08 if (position.y < -2.8 and position.y > -3.5) else 0.03
+
+	# Indicador discreto de proximidad (oculto por defecto; nunca visible en Proyector)
+	_indicator_root = Node3D.new()
+	_indicator_root.name = "TransitionIndicator"
+	_indicator_root.visible = false
+	add_child(_indicator_root)
+
 	marker_torus = MeshInstance3D.new()
 	marker_torus.name = "VerticalMarker"
-	var torus = TorusMesh.new()
-	torus.inner_radius = 0.28
-	torus.outer_radius = 0.34
-	torus.rings = 24
-	torus.ring_segments = 10
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.37
+	torus.outer_radius = 0.398
+	torus.rings = 28
+	torus.ring_segments = 6
 
-	var mat = StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(col.r, col.g, col.b, 0.42)
-	mat.roughness = 0.38
-	mat.metallic = 0.45
-	mat.emission_enabled = true
-	mat.emission = col
-	mat.emission_energy_multiplier = 0.36
+	_ring_mat = StandardMaterial3D.new()
+	_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_ring_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	_ring_mat.render_priority = 4
+	_ring_mat.albedo_color = Color(col.r, col.g, col.b, 0.0)
 
 	marker_torus.mesh = torus
-	marker_torus.material_override = mat
-	marker_torus.position = Vector3(0, 0.03, 0)
-	add_child(marker_torus)
+	marker_torus.material_override = _ring_mat
+	marker_torus.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker_torus.position = Vector3(0.0, _ring_base_y, 0.0)
+	marker_torus.scale = Vector3(1.0, 0.10, 1.0)
+	_indicator_root.add_child(marker_torus)
 
-	# Glifo central discreto
-	var inner_disc = MeshInstance3D.new()
-	inner_disc.name = "MarkerDisc"
-	var cyl = CylinderMesh.new()
-	cyl.top_radius = 0.16
-	cyl.bottom_radius = 0.16
-	cyl.height = 0.015
-	inner_disc.mesh = cyl
-	
-	var mat_inner = StandardMaterial3D.new()
-	mat_inner.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat_inner.albedo_color = Color(col.r, col.g, col.b, 0.20)
-	mat_inner.roughness = 0.45
-	inner_disc.material_override = mat_inner
-	inner_disc.position = Vector3(0, 0.02, 0)
-	add_child(inner_disc)
+	if _travel_dir != 0:
+		_chevron_mesh = MeshInstance3D.new()
+		_chevron_mesh.name = "DirectionChevron"
+		_chevron_mat = StandardMaterial3D.new()
+		_chevron_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_chevron_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_chevron_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_chevron_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		_chevron_mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+		_chevron_mat.no_depth_test = true
+		_chevron_mat.render_priority = 6
+		_chevron_mat.albedo_color = Color(0.98, 0.90, 0.68, 0.0)
+		_chevron_mesh.mesh = _build_chevron_mesh(_travel_dir)
+		_chevron_mesh.material_override = _chevron_mat
+		_chevron_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_chevron_mesh.position = Vector3(0.0, _ring_base_y + 1.44, 0.0)
+		_indicator_root.add_child(_chevron_mesh)
+
+	_prompt_label_3d = Label3D.new()
+	_prompt_label_3d.name = "TransitionPromptLabel"
+	_prompt_label_3d.text = _format_world_label()
+	_prompt_label_3d.font = ThemeKit.get_title_font()
+	_prompt_label_3d.font_size = 22
+	_prompt_label_3d.pixel_size = 0.0072
+	_prompt_label_3d.width = 480.0
+	_prompt_label_3d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_prompt_label_3d.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_prompt_label_3d.no_depth_test = true
+	_prompt_label_3d.render_priority = 8
+	_prompt_label_3d.modulate = Color(1.0, 0.953, 0.839, 0.0)
+	_prompt_label_3d.outline_modulate = Color(0.04, 0.08, 0.11, 0.0)
+	_prompt_label_3d.outline_size = 9
+	_prompt_label_3d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_label_3d.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_prompt_label_3d.position = Vector3(0.0, _ring_base_y + 1.66, 0.0)
+	_indicator_root.add_child(_prompt_label_3d)
+
+func _get_vessel() -> Node3D:
+	if not is_instance_valid(_cached_vessel) and is_inside_tree():
+		_cached_vessel = get_tree().root.find_child("ShipVessel", true, false) as Node3D
+	return _cached_vessel
+
+func _get_inventory() -> Node:
+	if not is_instance_valid(_cached_inv) and is_inside_tree():
+		_cached_inv = get_tree().root.find_child("InventoryManager", true, false)
+	return _cached_inv
+
+func _get_role_ui() -> Node:
+	if not is_instance_valid(_cached_role_ui) and is_inside_tree():
+		_cached_role_ui = get_tree().root.find_child("VttRoleUi", true, false)
+	return _cached_role_ui
+
+func _can_show_indicator() -> bool:
+	var ui := _get_role_ui()
+	if ui:
+		if str(ui.get("current_role")) == "projector":
+			return false
+		var prefs = ui.get("preferences")
+		if prefs != null and "values" in prefs and prefs.values.has("showMovementHints"):
+			if not bool(prefs.values["showMovementHints"]):
+				return false
+	return true
 
 func _is_eligible_player(body: Node) -> bool:
 	if not is_inside_tree() or not (body is PlayerToken):
@@ -113,7 +205,7 @@ func _is_eligible_player(body: Node) -> bool:
 		return false
 	if tok.in_boat and allow_from_boat:
 		return tok.global_position.distance_to(global_position) <= maxf(trigger_radius, 5.5)
-	var vessel := get_tree().root.find_child("ShipVessel", true, false) as Node3D
+	var vessel := _get_vessel()
 	var loc_y := vessel.to_local(tok.global_position).y if vessel else tok.global_position.y
 	if require_water_or_below_y < 900.0:
 		return tok.in_open_ocean or tok.in_water or loc_y <= require_water_or_below_y
@@ -133,7 +225,66 @@ func _has_closer_rowboat(tok: PlayerToken) -> bool:
 			return true
 	return false
 
-func _sync_nearby_state(force_prompt: bool = false) -> void:
+func _has_closer_transition(tok: PlayerToken) -> bool:
+	if not tok or not is_inside_tree():
+		return false
+	var my_vis := is_visible_in_tree()
+	var my_dist := tok.global_position.distance_squared_to(global_position)
+	for node in get_tree().get_nodes_in_group("interactive_transitions"):
+		if node == self or not (node is InteractiveTransition):
+			continue
+		var other := node as InteractiveTransition
+		if not is_instance_valid(other) or not other.is_player_nearby or other.nearby_player != tok:
+			continue
+		var other_vis := other.is_visible_in_tree()
+		if other_vis != my_vis:
+			if other_vis:
+				return true
+			continue
+		var other_dist := tok.global_position.distance_squared_to(other.global_position)
+		if other_dist + 0.0025 < my_dist:
+			return true
+		if absf(other_dist - my_dist) <= 0.0025 and other.get_instance_id() < get_instance_id():
+			return true
+	return false
+
+func _is_any_transition_prompt(text: String) -> bool:
+	if text == "" or not is_inside_tree():
+		return false
+	for node in get_tree().get_nodes_in_group("interactive_transitions"):
+		if node is InteractiveTransition and text == "[T] " + (node as InteractiveTransition).prompt_label:
+			return true
+	return false
+
+func _update_indicator(delta: float, active_closest: bool) -> void:
+	if not _indicator_root:
+		return
+	var want_show: bool = visual_marker and is_visible_in_tree() and (active_closest or _dm_highlighted) and _can_show_indicator()
+	var target_alpha := 1.0 if want_show else 0.0
+	if delta > 0.0:
+		_indicator_alpha = move_toward(_indicator_alpha, target_alpha, delta * 8.0)
+	else:
+		_indicator_alpha = target_alpha
+	if _indicator_alpha <= 0.001:
+		_indicator_root.visible = false
+		return
+	_indicator_root.visible = true
+	_anim_time += delta
+	var a := _indicator_alpha
+	var col := get_marker_color()
+	if _ring_mat:
+		_ring_mat.albedo_color = Color(col.r, col.g, col.b, col.a * a)
+	if _chevron_mesh and _chevron_mat:
+		_chevron_mesh.position.y = _ring_base_y + 1.44 + sin(_anim_time * 3.0) * 0.045 * float(_travel_dir)
+		_chevron_mat.albedo_color = Color(0.98, 0.90, 0.68, 0.86 * a)
+	if _prompt_label_3d:
+		var lbl := _format_world_label()
+		if _prompt_label_3d.text != lbl:
+			_prompt_label_3d.text = lbl
+		_prompt_label_3d.modulate = Color(1.0, 0.953, 0.839, a)
+		_prompt_label_3d.outline_modulate = Color(0.04, 0.08, 0.11, 0.96 * a)
+
+func _sync_nearby_state(force_prompt: bool = false, delta: float = 0.0) -> void:
 	var candidate: PlayerToken = null
 	if trigger_area and is_inside_tree():
 		for body in trigger_area.get_overlapping_bodies():
@@ -147,22 +298,29 @@ func _sync_nearby_state(force_prompt: bool = false) -> void:
 				break
 	nearby_player = candidate
 	is_player_nearby = candidate != null
-	var inv := get_tree().root.find_child("InventoryManager", true, false) if is_inside_tree() else null
+	var is_active_closest: bool = (
+		is_player_nearby
+		and not nearby_player.is_transitioning
+		and not _has_closer_rowboat(nearby_player)
+		and not _has_closer_transition(nearby_player)
+	)
+	_update_indicator(delta, is_active_closest)
+	var inv := _get_inventory()
 	if not inv:
-		_was_prompt_active = is_player_nearby
+		_was_prompt_active = is_active_closest
 		return
 	var prompt_str := "[T] " + prompt_label
-	if is_player_nearby and not nearby_player.is_transitioning:
-		if not _has_closer_rowboat(nearby_player):
-			if force_prompt or not _was_prompt_active or str(inv.prompt_text) == "":
-				inv.show_prompt(prompt_str)
-	elif _was_prompt_active and not is_player_nearby:
-		if str(inv.prompt_text) == prompt_str:
+	var cur_prompt := str(inv.prompt_text)
+	if is_active_closest:
+		if force_prompt or not _was_prompt_active or cur_prompt == "" or (cur_prompt != prompt_str and _is_any_transition_prompt(cur_prompt)):
+			inv.show_prompt(prompt_str)
+	elif _was_prompt_active and not is_active_closest:
+		if cur_prompt == prompt_str:
 			inv.hide_prompt()
-	_was_prompt_active = is_player_nearby
+	_was_prompt_active = is_active_closest
 
-func _process(_delta: float) -> void:
-	_sync_nearby_state(false)
+func _process(delta: float) -> void:
+	_sync_nearby_state(false, delta)
 
 func _on_body_entered(body: Node) -> void:
 	if _is_eligible_player(body):
@@ -184,6 +342,7 @@ func execute_transition() -> void:
 	if target_player.in_boat and is_instance_valid(target_player.current_boat) and target_player.current_boat.has_method("disembark"):
 		target_player.current_boat.call("disembark", target_player)
 	target_player.is_transitioning = true
+	_update_indicator(0.0, false)
 	if target_player.collision:
 		target_player.collision.disabled = true
 
@@ -278,6 +437,6 @@ func execute_transition() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if is_player_nearby and nearby_player and not nearby_player.is_transitioning and (not nearby_player.in_boat or allow_from_boat):
 		if event is InputEventKey and event.is_pressed() and not event.is_echo() and not event.ctrl_pressed and not event.alt_pressed:
-			if event.keycode == KEY_T and (allow_from_boat or not _has_closer_rowboat(nearby_player)):
+			if event.keycode == KEY_T and (allow_from_boat or not _has_closer_rowboat(nearby_player)) and not _has_closer_transition(nearby_player):
 				execute_transition()
 				get_viewport().set_input_as_handled()

@@ -1,6 +1,8 @@
 class_name RoofCutoutController
 extends Node3D
 
+const WreckStructure = preload("res://scripts/wreck_structure.gd")
+
 # Controlador de Recorte Cenital / Desvanecimiento de Techos y Mamparos Canónico (Fase 5)
 # Cumple fielmente la arquitectura de recorte de Babylon en coordenadas locales del barco escorado:
 # - engine/client/wreck-interior.ts: cutSide = +1 oculta techos y mamparos frontales (+Z -> -Z)
@@ -338,6 +340,8 @@ func set_interior_mode(new_mode: String, lock_mode: bool = false) -> void:
 			_set_vis(bulwark_waist_front, false); _set_vis(bulwark_waist_port, false); _set_vis(hull_core_occ, false)
 			_set_vis(c2_brow, false); _set_vis(c3_brow, false); _set_vis(bow_beak, false); _set_vis(bowsprit, false); _set_vis(transom, false)
 			_set_vis(hull_lower_front, false); _set_vis(barnacles_front, false); _set_vis(kelp_front, false); _set_vis(rust_front, false); _set_vis(rust_port, false)
+			# Ocultar también el forro exterior de babor (capa 1, sin luz de C8) para evitar que atraviese HullInner_C8_Port sin iluminar
+			_set_vis(hull_lower_port, false); _set_vis(barnacles_port, false); _set_vis(kelp_port, false)
 			_set_vis(hull_inner_c8_front, false); _set_vis(hull_inner_c9_front, false)
 			_set_vis(dressing_c1, false); _set_vis(dressing_c2, false); _set_vis(dressing_c3, false); _set_vis(dressing_c10, false)
 			_set_vis(lantern_c1, false); _set_vis(lantern_c2, false)
@@ -385,8 +389,8 @@ func _sync_entity_visibility(mode: String) -> void:
 			continue
 		var lp: Vector3 = ship_vessel.to_local(tok.global_position)
 		var is_upper_castle := (lp.y >= 2.2) # C2, C3, C10
-		var is_main_or_cabin := (lp.y > -1.2 and lp.y < 2.2)
-		var is_c8 := (lp.y <= -1.2 and lp.y >= -4.15)
+		var is_main_or_cabin := (lp.y > -0.65 and lp.y < 2.2)
+		var is_c8 := (lp.y <= -0.65 and lp.y >= -4.15)
 		var is_c9 := (lp.y < -4.15)
 		match mode:
 			"exterior":
@@ -423,21 +427,24 @@ func check_exit_to_exterior() -> void:
 		active_tok = camera.target
 	elif main_ctrl and "party" in main_ctrl and main_ctrl.party.size() > 0:
 		active_tok = main_ctrl.party[main_ctrl.active_party_index]
-	elif camera and camera.target:
-		active_tok = camera.target
 
 	if active_tok:
 		if active_tok.get("in_boat") or active_tok.get("in_open_ocean"):
 			set_interior_mode("exterior")
 			_sync_entity_visibility(current_interior_state)
 			return
-		# Convertir a coordenadas locales del navío (imprescindible por la escora de 9.5°)
+		# Convertir a coordenadas locales del navío (imprescindible por la escora)
 		var pos = ship_vessel.to_local(active_tok.global_position) if ship_vessel else active_tok.position
-		if pos.y < -4.15:
+		var clamped_x := clampf(pos.x, WreckStructure.STERN_X, WreckStructure.BOW_X)
+		var in_hull_footprint: bool = absf(pos.x) <= 30.8 and absf(pos.z) <= WreckStructure.get_beam_at(clamped_x) + 0.55
+		# Histéresis suave (±0.16 m) para evitar parpadeos al detenerse justo en un peldaño de escalera
+		var c9_thresh := -3.99 if current_interior_state == "lower_c9_hold" else -4.15
+		var c8_thresh := -0.49 if current_interior_state in ["lower_c8_bilge", "lower_c8_c9"] else -0.65
+		if in_hull_footprint and pos.y < c9_thresh:
 			set_interior_mode("lower_c9_hold")
 			_sync_entity_visibility(current_interior_state)
 			return
-		elif pos.y < -0.65:
+		elif in_hull_footprint and pos.y < c8_thresh:
 			set_interior_mode("lower_c8_bilge")
 			_sync_entity_visibility(current_interior_state)
 			return

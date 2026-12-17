@@ -99,6 +99,10 @@ for (const [map, prefix] of maps) {
     base + 'assets/audio/pecio/hull-creak-cue.ogg', base + 'assets/audio/pecio/deck-step-a.ogg',
     base + 'assets/audio/pecio/deck-step-b.ogg') : map === 'retiro' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
     base + 'assets/audio/sfx/wood-creak.ogg') : [];
+  const localPecioShaders = map === 'pecio' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'shaders/pecio_air_pocket.gdshader', base + 'shaders/pecio_air_pocket.gdshader.uid',
+    base + 'shaders/pecio_kelp_sway.gdshader', base + 'shaders/pecio_kelp_sway.gdshader.uid',
+    base + 'shaders/pecio_portal_glow.gdshader', base + 'shaders/pecio_portal_glow.gdshader.uid') : [];
   const hasRowboat = ['retiro', 'pecio'].includes(map);
   const rowboatScripts = hasRowboat ? ['rowboat_model.gd', 'rowboat_motion.gd'].map(name => base + 'scripts/' + name) : [];
   const rowingArt = !hasRowboat ? [] : git('ls-files', '-z', '--others', '--exclude-standard', '--',
@@ -125,7 +129,7 @@ for (const [map, prefix] of maps) {
   const localTravel = map === 'travel' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
     ...['assets/', 'campaigns/', 'core/', 'scenes/', 'shaders/'].map(directory => base + directory)) : [];
   const files = [...new Set([
-    ...git('ls-files', '-z', '--', base), ...localUi, ...localFauna, ...localDeckAudio,
+    ...git('ls-files', '-z', '--', base), ...localUi, ...localFauna, ...localDeckAudio, ...localPecioShaders,
     ...rowboatScripts, ...rowingArt, ...runaraTransformation, ...retreatSpriteDetail, ...localTravel,
   ])]
     .map(file => file.slice(base.length));
