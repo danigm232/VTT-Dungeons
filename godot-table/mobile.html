@@ -664,7 +664,7 @@ function renderLab(data) {
     if (data.roll) line(data.roll);
     if (data.initiative || data.pending) {
       line(data.initiative ? 'Iniciativa · total con +3' : data.prompt);
-      if (data.pending === 'withdraw' || data.pending === 'guided') line('Esperando confirmación del DM');
+      if (['withdraw','guided','basic'].includes(data.pending)) line('Esperando confirmación del DM');
       else {
         const d = document.createElement('input');
         d.type = 'number';
@@ -691,6 +691,12 @@ function renderLab(data) {
       add(group(),'Confirmar','confirm',null,true).disabled = !data.can_confirm;
       const basics = group();
       for (const [k,v] of Object.entries({dash:'Correr',dodge:'Esquivar',disengage:'Destrabarse',hide:'Esconderse',withdraw:'Retirada',end:'Fin de turno'})) add(basics,v,k);
+      add(basics,data.down?'Levantarse':'Tumbarse','posture');
+      if (Object.keys(data.maneuvers||{}).length) {
+        line('Maniobras · señala el objetivo o elige el arma y pide la aprobación del DM');
+        const options = group();
+        for (const [key,label] of Object.entries(data.maneuvers)) add(options,label,'maneuver',key);
+      }
     } else line(data.result || 'Esperando turno');
   }
   add(group(),'Salir del mando','leave');

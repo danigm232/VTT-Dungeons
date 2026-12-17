@@ -5,6 +5,9 @@ const Grid = preload("res://table/tactical_grid.gd")
 const FIELDS := ["actors","order","active","initiative_pending","round_number","turn_index",
 	"turn_serial","pending","effects","followups","sequence","interrupted","visual_queue","serial","completed"]
 const BASIC := {"dash":"Correr","disengage":"Destrabarse","dodge":"Esquivar","hide":"Esconderse"}
+const GUIDED := {"ready":"Preparar arma","grapple":"Agarrar","shove":"Empujar","drink-potion":"Beber poción",
+	"search":"Buscar","study":"Estudiar","use-object":"Usar objeto","pick-lock":"Cerradura",
+	"disarm-trap":"Desarmar trampa","influence":"Influir","improvise":"Improvisar"}
 signal cue(event: Dictionary)
 var rules := Rules.new()
 var grid := Grid.new()
@@ -71,6 +74,8 @@ func _touch() -> void:
 func _resolved(e: Dictionary) -> void:
 	if e.type=="end":
 		result = "Retirada" if "Retirada" in e.label else "Victoria" if "enemigos" in e.label else "Derrota"
+	elif e.type=="basic" and e.action.id=="dash":
+		rules.actors[e.actor].dash_turn = rules.turn_serial
 	elif e.type=="action":
 		var a: Dictionary = rules.actors[e.actor]
 		a.hidden = false
@@ -128,6 +133,7 @@ func weapon(a: Dictionary,key: String) -> Dictionary:
 	if key!="offhand": return rules.action_for(a.id,key)
 	var item: Dictionary = rules.action_for(a.id,a.light).duplicate(true)
 	item.id = "offhand"
+	item.dual = a.ammunition.dagger>=2
 	item.label = "Segunda daga"
 	item.actionCost = "bonus"
 	item.damageBonus = mini(0,item.damageBonus)
@@ -198,7 +204,7 @@ func roll_pending(value: int=0) -> bool:
 	var a: Dictionary = rules.actors[p.owner]
 	var kind: String = p.kind
 	var display := ""
-	if kind in ["guided","withdraw"]: value = 1
+	if kind in ["guided","withdraw","basic"]: value = 1
 	elif value==0:
 		if kind=="damage":
 			var crit := bool(p.get("critical",false))
@@ -216,12 +222,15 @@ func roll_pending(value: int=0) -> bool:
 	var move_owner: String = p.owner
 	if not rules.submit(value,p.owner,"lab-%d-%d"%[revision,rules.completed.size()]): return false
 	if kind=="withdraw":
+		cue.emit({"type":"basic","actor":move_owner,"action":{"id":"withdraw"}})
 		if rules.active: rules.finish("Retirada")
+	elif kind=="basic":
+		message = "Maniobra confirmada. El DM aplica los efectos de mesa."
 	elif kind=="guided" and rules.actors.has(victim):
 		rules.add_condition(victim,"apresada")
 	elif kind=="fortitude" or kind=="death":
 		if was_down and not a.defeated: cue.emit({"type":"fortitude" if kind=="fortitude" else "stand","actor":move_owner})
-	if kind not in ["withdraw","guided"]:
+	if kind not in ["withdraw","guided","basic"]:
 		last_die = "%s · %s%s%d"%[a.name,{"attack":"Ataque ","damage":"Daño ","death":"Muerte ","fortitude":"Fortaleza "}.get(kind,"Dado "),display,value]
 		cue.emit({"type":"dice"})
 	return true
@@ -274,6 +283,10 @@ func opportunity(a: Dictionary,c: Vector2i) -> Array:
 func walk() -> void:
 	var a := current()
 	var path := [a.position]
+	var gait := "walk"
+	if "derribada" in a.conditions: gait = "crawl"
+	elif a.get("hidden",false): gait = "stealth"
+	elif a.get("dash_turn",-1)==rules.turn_serial: gait = "run"
 	while not route.is_empty() and can_act(a):
 		var c: Vector2i = route.front()
 		if threats.is_empty(): threats = opportunity(a,c)
@@ -287,7 +300,7 @@ func walk() -> void:
 		a.position = grid.cells[c]
 		a.hidden = false
 		path.append(a.position)
-	if path.size()>1: cue.emit({"type":"move","actor":a.id,"path":path})
+	if path.size()>1: cue.emit({"type":"move","actor":a.id,"path":path,"gait":gait})
 
 func settle() -> void:
 	if not rules.pending.is_empty() or not rules.active or rules.initiative_pending: return
@@ -310,14 +323,46 @@ func owner() -> String:
 	if not threats.is_empty() and threats.front()!="": return threats.front()
 	return rules.current_id()
 
+func request_maneuver(a: Dictionary,key: String) -> bool:
+	if a.id!=player or not GUIDED.has(key) or not can_act(a): return false
+	var context := {}
+	var prep := ""
+	var label: String = GUIDED[key]
+	if key=="ready":
+		if selection=="move" or selection=="offhand" or not actions(a).has(selection):
+			return rules.error("Primero selecciona el arma que quieres preparar.")
+		prep = selection
+		label += " · "+actions(a)[selection]
+	elif key in ["grapple","shove","influence"]:
+		var id: String = grid.occupants(rules.actors).get(aim,"")
+		if id=="" or id==a.id or rules.actors[id].defeated: return rules.error("Elige un objetivo en el tablero.")
+		var t: Dictionary = rules.actors[id]
+		if grid.sight(a.position+Vector3.UP*a.eye,t.position+Vector3.UP*t.eye).blocked: return rules.error("Hay un obstáculo.")
+		context.target = id
+		label += " · "+t.name
+	elif key in ["search","use-object","pick-lock","disarm-trap"]:
+		if not grid.cells.has(aim): return rules.error("Señala la casilla de la prueba.")
+		context.point = grid.cells[aim]
+		if key!="search" and Grid.distance(a.position,context.point)>Grid.STEP: return rules.error("Elige una casilla al alcance.")
+		context.object_label = "Objeto de prueba "+str(aim)
+	return rules.request_basic(a.id,key,label,prep,context)
+
+func trigger_ready(id: String) -> bool:
+	var a: Dictionary = rules.actors[player]
+	if a.stance!="ready" or a.readied_action=="" or not rules.actors.has(id) or not can_act(a): return false
+	var key: String = a.readied_action
+	var v := grid.preview(a,rules.actors,spec(a,key),grid.cell(rules.actors[id].position))
+	if not v.get("ok",false): return rules.error("Objetivo fuera de alcance o sin visión.")
+	return rules.react(a.id,key,id,"ready",{"cover":v.ray.cover})
+
 func command(op: String,arg: Variant=null,seat: String="") -> bool:
 	rules.last_error = ""
 	if not seat.is_empty():
 		if seat!=player or (seat!=owner() and op!="initiative"): return false
-		if op not in ["initiative","select","aim","confirm","roll","cancel","end","dash","hide","dodge","disengage","withdraw","react","pass"]: return false
+		if op not in ["initiative","select","aim","confirm","roll","cancel","end","dash","hide","dodge","disengage","withdraw","react","pass","maneuver","posture"]: return false
 		if op=="select" and Grid.AREAS.has(str(arg)): return false
 		if op=="confirm" and Grid.AREAS.has(selection): return false
-		if op=="roll" and rules.pending.get("kind","") in ["guided","withdraw"]: return false
+		if op=="roll" and rules.pending.get("kind","") in ["guided","withdraw","basic"]: return false
 	if op=="undo": return undo()
 	if op=="restart": return false
 	if op=="ai":
@@ -385,6 +430,20 @@ func command(op: String,arg: Variant=null,seat: String="") -> bool:
 				if threats.is_empty(): threats.append("")
 	elif not a.is_empty():
 		match op:
+			"maneuver": ok = arg is String and request_maneuver(a,arg)
+			"trigger": ok = arg is String and trigger_ready(arg)
+			"posture":
+				if not can_act(a) or a.id!=player: return false
+				if "derribada" in a.conditions:
+					var speed := rules.effective_speed(a.id)
+					if speed<=0 or a.movement<speed*.5: return rules.error("Necesitas la mitad de tu velocidad para levantarte.")
+					a.movement -= speed*.5
+					a.conditions.erase("derribada")
+					cue.emit({"type":"stand","actor":a.id})
+				else:
+					rules.add_condition(a.id,"derribada")
+					cue.emit({"type":"fall","actor":a.id})
+				ok = true
 			"end": ok = rules.next_turn(a.id)
 			"withdraw": ok = rules.request_withdraw(a.id)
 			"select":
@@ -433,7 +492,7 @@ func automatic() -> bool:
 	var id := owner()
 	if id=="" or rules.actors[id].kind!="enemy": return false
 	if not rules.pending.is_empty():
-		return auto_dice and not rules.pending.kind in ["guided","withdraw"] and command("roll",0)
+		return auto_dice and not rules.pending.kind in ["guided","withdraw","basic"] and command("roll",0)
 	if not threats.is_empty(): return command("react")
 	var a := current()
 	if not can_act(a) or a.action_used: return command("end")

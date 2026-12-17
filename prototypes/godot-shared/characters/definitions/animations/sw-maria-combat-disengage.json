@@ -1,0 +1,100 @@
+{
+  "action": "disengage",
+  "anatomy": "humanoid-small",
+  "campaign": "stormwreck-isle",
+  "character": "maria",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "nw": true,
+    "s": false,
+    "se": false,
+    "sw": true,
+    "w": true
+  },
+  "fps": 12.0,
+  "frames": [
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/01.png",
+      "pivot": [
+        0.457142857142857,
+        0.923828125
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/02.png",
+      "pivot": [
+        0.430939226519337,
+        0.931640625
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/03.png",
+      "pivot": [
+        0.481081081081081,
+        0.921875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/04.png",
+      "pivot": [
+        0.5,
+        0.919921875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/05.png",
+      "pivot": [
+        0.5,
+        0.935546875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/06.png",
+      "pivot": [
+        0.5,
+        0.931640625
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/07.png",
+      "pivot": [
+        0.5,
+        0.9375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/08.png",
+      "pivot": [
+        0.5,
+        0.947265625
+      ]
+    }
+  ],
+  "id": "sw-maria-combat-disengage",
+  "kind": "animation",
+  "loop": false,
+  "pivot": [
+    0.5,
+    0.94
+  ],
+  "production": {
+    "method": "ImageGen reference, lossless Godot cell extraction",
+    "original": "prototypes/godot-shared/characters/sources/trinity-combat/disengage.png",
+    "originalSha256": "be1191769bb8866b13c455e01e37946d21d9d4b96d3e319f9e0f3cc8e7271765",
+    "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. Tactical backward footwork avoiding enemy reach while keeping guard, one compact silver dagger in the right hand in every pose. Top row: wide guard, pivots shoulders sideways, tucks elbows protecting face, loads weight on front foot. Bottom row: backsteps quickly to the left still facing right, rear boot lands, pulls forward boot back, recovers in narrow alert defensive stance. Clear changing feet and arms. No roll, no duck to ground, no effects.  Dark transparent background. Preserve all clear areas as fully transparent alpha. Warm brown invisible RGB outside cutout. Isolated game assets with crisp dark outlines, no haze. Maintain the same black hair, white collar, cream boots, and angled combat perspective in every single pose.",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+  },
+  "referenceHeight": 456,
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  },
+  "version": 1
+}

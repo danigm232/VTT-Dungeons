@@ -1,0 +1,100 @@
+{
+  "action": "attack_offhand",
+  "anatomy": "humanoid-small",
+  "campaign": "stormwreck-isle",
+  "character": "maria",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "nw": true,
+    "s": false,
+    "se": false,
+    "sw": true,
+    "w": true
+  },
+  "fps": 13.0,
+  "frames": [
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/01.png",
+      "pivot": [
+        0.5,
+        0.890625
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/02.png",
+      "pivot": [
+        0.5,
+        0.890625
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/03.png",
+      "pivot": [
+        0.5,
+        0.890625
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/04.png",
+      "pivot": [
+        0.5,
+        0.890625
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/05.png",
+      "pivot": [
+        0.461538461538462,
+        0.85546875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/06.png",
+      "pivot": [
+        0.425531914893617,
+        0.857421875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/07.png",
+      "pivot": [
+        0.466666666666667,
+        0.859375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/08.png",
+      "pivot": [
+        0.5,
+        0.859375
+      ]
+    }
+  ],
+  "id": "sw-maria-combat-offhand",
+  "kind": "animation",
+  "loop": false,
+  "pivot": [
+    0.5,
+    0.94
+  ],
+  "production": {
+    "method": "ImageGen reference, lossless Godot cell extraction",
+    "original": "prototypes/godot-shared/characters/sources/trinity-combat/offhand.png",
+    "originalSha256": "a0cb1d6c1a4192b1d2541ca3b852a54c7557be38806a0554be161977115ca436",
+    "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. In every frame she has two small matching silver fantasy daggers, one per hand, and she executes a fluid left-hand follow-up in the air, nobody else present. Top row: ready, raises offhand, coils torso, starts sweeping the left arm outward. Bottom row: dynamic low lunge with her left arm and its dagger fully extended to the right while keeping right arm back, then follows through, recoils and settles back to a steady two-dagger stance. Clear readable silhouettes. Keep both dagger tips fully inside each cell. No trails, glow or marks. Make her smaller in the cell with very generous blank space and entirely CLEAR alpha 0 around each figure. No white background or translucent overlay. Strong brown-black palette like the reference.",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+  },
+  "referenceHeight": 385,
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  },
+  "version": 1
+}

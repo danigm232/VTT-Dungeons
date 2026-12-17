@@ -180,6 +180,8 @@ func _play_now(event: Dictionary) -> float:
 	var reduced := _reduced_motion()
 	var projectile: bool = is_instance_valid(target) and target != actor and cues.has_projectile(animation) and action.id not in ["burning-hands", "sacred-flame"]
 	var release := clampf(duration * .38, .12, .62)
+	if actor.char_profile.get("combat_gestures",false) and pose in ["attack_throw","attack_arrow","attack_unarmed","attack"]:
+		release = duration*.5
 	var flight := 0.0
 	if projectile and not reduced: flight = clampf(actor.global_position.distance_to(target.global_position) / 22.0, .16, .36)
 	if (projectile or animation in ["spell", "fireProjectile", "magicalProjectile", "radiantArrow"]) and actor.action_vfx_sprite:
@@ -247,7 +249,10 @@ func _contact(event: Dictionary, actor: Node3D, target: Node3D, pose: String, re
 	if event.get("kind", "") == "blocked" or action.id in ["shield", "shield-of-faith"]:
 		cues.flash(center, Color("88c8ff") if event.get("kind", "") == "blocked" else color, 1.35, reduced, "CombatWard")
 		return
-	if not event.get("hit", false): return
+	if not event.get("hit", false):
+		if not reduced and target!=actor and not target.is_defeated and target.char_profile.get("combat_gestures",false):
+			target.play_action_animation("dodge",.57)
+		return
 	if action.get("healing", false):
 		cues.flash(center, color, 1.65, reduced, "CombatHealing")
 	elif int(event.get("amount", 0)) > 0 and action.get("damageType", "") not in controller.rules.actors.get(str(event.target), {}).get("immunities", []):

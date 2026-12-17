@@ -24,6 +24,7 @@ var elapsed := 0.0
 var muted := false
 var focus_id := ""
 var tab := 0
+var viewer_state := {}
 var dice_input: SpinBox
 
 func label(parent: Node,s: String,size:=19,col:=Kit.COL_INK) -> Label:
@@ -109,8 +110,8 @@ func setup(owner_table: Node) -> void:
 	lane.add_child(column)
 	label(column,"Dirección de juego",24,Kit.COL_HEADING)
 	var tabs := row(column)
-	for i in 3:
-		button(tabs,["Encuentro","Fichas","Áreas"][i],change_tab.bind(i))
+	for i in 4:
+		button(tabs,["Encuentro","Fichas","Áreas","Gestos"][i],change_tab.bind(i))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -257,7 +258,7 @@ func refresh() -> void:
 	elif not e.rules.pending.is_empty():
 		var p := e.rules.pending
 		label(bar,e.rules.actors[p.owner].name+" · "+p.label,18)
-		if p.kind in ["guided","withdraw"]:
+		if p.kind in ["guided","withdraw","basic"]:
 			button(bar,"Aprobar",issue.bind("roll",1),true)
 		else:
 			dice_input = number(bar,1,1,120)
@@ -296,7 +297,9 @@ func draw_tools() -> void:
 	var toggles := row(tools)
 	button(toggles,"IA activa" if e.ai else "Control DM",issue.bind("ai"),e.ai)
 	button(toggles,"Deshacer",issue.bind("undo")).disabled = e.history.is_empty()
-	if tab==0:
+	if tab==3:
+		gestures()
+	elif tab==0:
 		var bar := row(tools)
 		label(bar,"Marineros",18)
 		var n := number(bar,count,1,8)
@@ -379,3 +382,25 @@ func focus_actor(id: String) -> void:
 
 func edit_value(key: String,field: SpinBox) -> void:
 	issue("edit",{"id":focus_id,"key":key,"value":field.value})
+
+func gestures() -> void:
+	var hero: Dictionary = e.rules.actors[e.player]
+	var free: bool = e.rules.active and not e.rules.initiative_pending and e.rules.pending.is_empty() and e.threats.is_empty()
+	var turn: bool = free and e.rules.current_id()==e.player and e.can_act(hero)
+	if hero.stance=="ready" and not hero.reaction_used and free:
+		label(tools,"Disparador confirmado por el DM",17,Kit.COL_GOLD)
+		for target in e.rules.actors.values():
+			if target.kind!=hero.kind and not target.defeated:
+				button(tools,"Reacción · "+target.name,issue.bind("trigger",target.id))
+	button(tools,"Levantarse · media velocidad" if "derribada" in hero.conditions else "Tumbarse",issue.bind("posture")).disabled = not turn
+	label(tools,"Maniobras de Trinity",18,Kit.COL_GOLD)
+	label(tools,"Elige un arma para preparar o señala una casilla o criatura. El DM confirma y aplica el efecto.",16,Kit.COL_MUTED)
+	var list := GridContainer.new()
+	list.columns = 2
+	tools.add_child(list)
+	for key in Session.GUIDED:
+		button(list,Session.GUIDED[key],issue.bind("maneuver",key)).disabled = not turn or hero.action_used
+	label(tools,"Visor privado · no consume turno",18,Kit.COL_GOLD)
+	var viewer = preload("res://table/combat_sprite_viewer.gd").new()
+	tools.add_child(viewer)
+	viewer.setup(actors.cast[e.player].profile,viewer_state)

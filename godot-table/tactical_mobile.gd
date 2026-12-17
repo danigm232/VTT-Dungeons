@@ -10,7 +10,8 @@ static func state(lab,id: String) -> Dictionary:
 		"action":not hero.action_used,"bonus":not hero.bonus_used,"reaction":not hero.reaction_used,
 		"initiative":e.rules.initiative_pending and hero.init==null,"turn":e.owner()==id,"selection":e.selection,
 		"status":" · ".join(hero.conditions),"result":e.result,"detail":e.details(e.preview(e.aim)),
-		"actions":e.actions(hero),"can_confirm":e.preview(e.aim).get("ok",false),"targets":[]})
+		"actions":e.actions(hero),"can_confirm":e.preview(e.aim).get("ok",false),"targets":[],
+		"maneuvers":e.GUIDED if not hero.action_used else {},"down":"derribada" in hero.conditions})
 	for a in e.rules.actors.values():
 		if a.kind=="enemy" and not a.dead: data.targets.append({"name":a.name,"x":e.grid.cell(a.position).x,"z":e.grid.cell(a.position).y})
 	if p.is_empty():

@@ -23,6 +23,11 @@ func setup(ui) -> void:
 			previous = node
 			break
 	combat.rules.sight_check = trace
+	var motion = preload("res://table/combat_motion.gd")
+	for id in motion.data().characters:
+		var actor = combat.token(id)
+		if is_instance_valid(actor) and actor.char_key==motion.data().characters[id].source.key:
+			motion.install(actor.char_profile,actor.char_key)
 	mat.vertex_color_use_as_albedo = true
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED

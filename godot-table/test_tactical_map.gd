@@ -57,5 +57,18 @@ func run() -> void:
 		printerr("No floor projection")
 		quit(1)
 		return
-	print("PASS map, DM drawer, suspension, return, 3 sailors, world projection, verified cells=",ui.grid_node.verified_cells.size())
+	var rogue = ctrl.token("maria")
+	if not rogue.char_profile.get("combat_gestures",false):
+		printerr("No campaign gestures")
+		quit(1)
+		return
+	if not ctrl.rules.request_basic("maria","drink-potion","Poción") or not ctrl.rules.submit(1,"maria","test-potion"):
+		printerr("Cannot confirm gesture ",ctrl.rules.last_error)
+		quit(1)
+		return
+	if rogue.action_anim_name!="drink_potion" or rogue.active_clip_frames.size()!=8:
+		printerr("Wrong map clip ",rogue.action_anim_name)
+		quit(1)
+		return
+	print("PASS map, DM drawer, suspension, return, 3 sailors, world projection, 8 frames in campaign, verified cells=",ui.grid_node.verified_cells.size())
 	quit()

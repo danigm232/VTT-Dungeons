@@ -15,6 +15,43 @@ func test() -> void:
 		return
 	lab.issue("initiative",30)
 	lab.issue("all")
+	lab.change_tab(3)
+	await process_frame
+	var viewer = lab.tools.find_child("SpriteViewer",true,false)
+	if viewer==null:
+		printerr("Missing viewer")
+		quit(1)
+		return
+	for i in viewer.menu.item_count:
+		viewer.frame.texture = null
+		viewer.menu.select(i)
+		viewer.reset(i)
+		if viewer.frame.texture==null:
+			printerr("No clip ",viewer.menu.get_item_text(i))
+			quit(1)
+			return
+	print("PASS private viewer ",viewer.menu.item_count)
+	viewer.menu.select(0)
+	viewer.reset(0)
+	viewer.pause.button_pressed = true
+	viewer.index = 4
+	viewer.render()
+	lab.tools.get_parent().scroll_vertical = 1500
+	await process_frame
+	if DisplayServer.get_name()!="headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("user://gestures.png")
+	lab.issue("aim",Vector2i(3,5))
+	lab.issue("maneuver","pick-lock")
+	lab.issue("roll",1)
+	if lab.actors.cast.maria.pose!="thieves_tools":
+		printerr("No tool gesture")
+		quit(1)
+		return
+	lab.change_tab(0)
+	lab.restart()
+	lab.issue("initiative",30)
+	lab.issue("all")
 	lab.issue("select","shortbow")
 	lab.issue("aim",Vector2i(8,5))
 	var board = lab.board

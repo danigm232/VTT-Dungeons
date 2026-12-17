@@ -186,6 +186,19 @@ if (!scriptsOnly) {
   }
 }
 
+// Install the reviewed gestures once. All three native maps and the lab share them.
+const gestures = 'characters/scopes/trinity-combat.json';
+const pack = fs.readFileSync(path.join(root, 'prototypes/godot-shared', gestures));
+emit(gestures, pack);
+for (const clip of Object.values(JSON.parse(pack).animations)) {
+  for (const frame of clip.runtimeFrames) {
+    const file = frame.file.slice('res://'.length);
+    if (!/^characters\/imported\/sw-maria-combat-[a-z]+\/\d+-\d+\.png$/.test(file))
+      throw new Error('Invalid gesture frame ' + file);
+    emitBinary(file, path.join(root, 'prototypes/godot-shared', file));
+  }
+}
+
 const integration = path.join(root, 'godot-table');
 for (const file of fs.readdirSync(integration)) {
   emit(`table/${file}`, fs.readFileSync(path.join(integration, file)));

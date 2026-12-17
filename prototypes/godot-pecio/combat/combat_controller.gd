@@ -1132,7 +1132,16 @@ func _resolved(event: Dictionary) -> void:
 		if body:
 			if body.get("char_key") == "sw-ghoul" and event.action.id == "dash":
 				body.set_meta("ghoul_dash_turn", rules.turn_serial)
-			body.play_action_animation({"ready":"combat_idle","dash":"run","hide":"stealth","disengage":"disengage","dodge":"dodge","help":"help","influence":"influence","use-object":"interact"}.get(event.action.id,"interact"),.65)
+			var poses: Dictionary = body.char_profile.get("combat_basic",{})
+			var key: String = poses.get(event.action.id,{"ready":"combat_idle","dash":"run","hide":"stealth","disengage":"disengage","dodge":"dodge","help":"help","influence":"influence","use-object":"interact"}.get(event.action.id,"interact"))
+			var other := token(str(event.get("target","")))
+			var goal: Vector3 = other.global_position if other else event.get("point",body.global_position)
+			var delta: Vector3 = goal-body.global_position
+			if not poses.is_empty() and event.action.id in ["help","stabilize","grapple","shove","influence","search","pick-lock","disarm-trap","climb","swim","use-object"] and delta.length_squared()>.001:
+				body.facing_dir = body._dir_from_vector(Vector2(delta.x,delta.z))
+			var clip: Dictionary = body.char_profile.clips.get(key,{})
+			var duration := .65 if clip.is_empty() or poses.is_empty() else clampf(clip.frames.size()/float(clip.fps),.42,1.2)
+			body.play_action_animation(key,duration)
 	ui.refresh_all(); refresh()
 
 func ghoul_motion_for_turn(body: Node3D) -> String:
