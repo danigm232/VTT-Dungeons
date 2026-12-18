@@ -52,5 +52,14 @@
     "body": "reused",
     "overlays": "current-frame alpha adapter",
     "equipment": "deferred by user; no slots enabled"
+  },
+  "tacticalMotionReuse": {
+    "scope": "godot-table/tactical_performance.gd",
+    "reactions": "zombie-2-reactions",
+    "evade": "Duck and rise using fall then fortitude, 8 frames",
+    "recovery": "Stand lead-in and fortitude, 12 frames",
+    "ground": "Retain the terminal fall for downed and dead",
+    "equipment": "Existing painted gear only",
+    "review": "Sampled candidate, acceptance pending. See docs/evidence/COMBATE_20261215.md"
   }
 }

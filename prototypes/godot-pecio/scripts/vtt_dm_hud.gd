@@ -853,6 +853,9 @@ func _rebuild_drawer() -> void:
 		drawer_body.add_child(ThemeKit.make_label("La mezcla está disponible en Jugar Mesa Godot.", 13, ThemeKit.COL_MUTED))
 
 	elif drawer_tab == "connection":
+		var tactical_table = ui.get_node_or_null("/root/StormwreckTable")
+		if tactical_table and tactical_table.has_method("add_lab_button"):
+			tactical_table.add_lab_button(drawer_body)
 		appearance.build_connection_drawer(drawer_body, _rebuild_drawer)
 
 	elif drawer_tab == "settings":

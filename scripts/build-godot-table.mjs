@@ -146,6 +146,12 @@ for (const [map, prefix] of maps) {
         /(^|\/)(?:test_|capture_|audit_|verify_|benchmark_).*\.(?:gd|uid)$/.test(file) ||
         (prefix && file.endsWith('.gd.uid'))) continue;
     if (scriptsOnly && !file.endsWith('.gd')) continue;
+    // The historical .png alias is the very same JPEG. Godot selects its decoder
+    // by extension. Keep the referenced .jpg and leave both source files intact.
+    if (map === 'campamentos' && /^assets\/textures\/a1-cliff-rugged-v8\.png(?:\.import)?$/.test(file)) {
+      const stem = path.join(root, base, 'assets/textures/a1-cliff-rugged-v8');
+      if (fs.readFileSync(stem + '.jpg').equals(fs.readFileSync(stem + '.png'))) continue;
+    }
     const sourcePath = path.join(root, base, file);
     if (!textFiles.test(file)) {
       emitBinary(prefix + file, sourcePath);
@@ -181,6 +187,19 @@ if (!scriptsOnly) {
   const swimmingScope = relocate(JSON.stringify({ revision: scope.revision, animations }), 'pecio/');
   for (const prefix of ['', 'campamentos/']) {
     emit(`${prefix}characters/scopes/stormwreck-swimming.json`, swimmingScope);
+  }
+}
+
+// Install the reviewed gestures once. All three native maps and the lab share them.
+const gestures = 'characters/scopes/trinity-combat.json';
+const pack = fs.readFileSync(path.join(root, 'prototypes/godot-shared', gestures));
+emit(gestures, pack);
+for (const clip of Object.values(JSON.parse(pack).animations)) {
+  for (const frame of clip.runtimeFrames) {
+    const file = frame.file.slice('res://'.length);
+    if (!/^characters\/imported\/sw-maria-combat-[a-z]+\/\d+-\d+\.png$/.test(file))
+      throw new Error('Invalid gesture frame ' + file);
+    emitBinary(file, path.join(root, 'prototypes/godot-shared', file));
   }
 }
 

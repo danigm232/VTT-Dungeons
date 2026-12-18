@@ -1,0 +1,100 @@
+{
+  "action": "stabilize",
+  "anatomy": "humanoid-small",
+  "campaign": "stormwreck-isle",
+  "character": "maria",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "nw": true,
+    "s": false,
+    "se": false,
+    "sw": true,
+    "w": true
+  },
+  "fps": 9.0,
+  "frames": [
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/01.png",
+      "pivot": [
+        0.5,
+        0.9453125
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/02.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/03.png",
+      "pivot": [
+        0.5,
+        0.94140625
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/04.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/05.png",
+      "pivot": [
+        0.5,
+        0.931640625
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/06.png",
+      "pivot": [
+        0.5,
+        0.93359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/07.png",
+      "pivot": [
+        0.5,
+        0.93359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/08.png",
+      "pivot": [
+        0.5,
+        0.93359375
+      ]
+    }
+  ],
+  "id": "sw-maria-combat-stabilize",
+  "kind": "animation",
+  "loop": false,
+  "pivot": [
+    0.5,
+    0.94
+  ],
+  "production": {
+    "method": "ImageGen reference, lossless Godot cell extraction",
+    "original": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize.png",
+    "originalSha256": "537b0424e042ba9b2709ca1a66404cb1c91fcba464c2fafec524267856c0a4a0",
+    "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. Empty hands, daggers sheathed. She kneels and gives first aid using a small cream cloth bandage. No other character. Top row: standing alert, bends to one knee, pulls rolled bandage from belt, unrolls it with two hands while kneeling. Bottom row: presses it down to the ground to the right, wraps it with a decisive gesture, puts remaining cloth away, starts rising. No blood, no injuries. Leave generous empty space above the kneeling poses.",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+  },
+  "referenceHeight": 462,
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  },
+  "version": 1
+}

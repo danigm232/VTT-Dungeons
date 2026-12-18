@@ -1,0 +1,11 @@
+# Tarea COMBATE-20261215
+- Agente responsable · Codex
+- Rama y worktree · codex/combate-20261215 · combate-20261215/Dungeons
+- Objetivo · combate táctico, Greybox y tres vistas.
+- Archivos y sistemas afectados · godot-table, reglas compartidas, definiciones de reutilización, ensamblador y documentación.
+- Estado · LISTA PARA REVISIÓN
+- Dependencias · Godot 4.7.2, catálogo de fichas, sprites, mesa LAN.
+- Bloqueos · sin P0 observado.
+- Último commit · implementación 6ae89d80 sobre 6cce3c5c y ce1c0ff8
+- Fecha de actualización · 2026-12-16
+- Siguiente paso · [Revisión en mesa y arranque limpio](../../evidence/COMBATE_20261215.md).

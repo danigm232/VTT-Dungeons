@@ -231,6 +231,10 @@ Los archivos bajo `docs/archive/`, `docs/audits/archive/` y `docs/ROADMAP_V1_REV
 
 ## 2. Líneas actuales y siguiente paso
 
+**Trinity · 17/12/2026.** [Repertorio de combate](docs/evidence/TRINITY_COMBATE_20261217.md) integrado en la mesa. Revisar las diez secuencias en Gestos y validar en mesa el lanzamiento, la segunda daga y las maniobras guiadas.
+
+**16/12/2026 · Combate.** [Laboratorio jugable y pruebas del Retiro](docs/evidence/COMBATE_20261215.md) integrados en la mesa. Siguiente validación en mesa con mando físico, proyector y audio. El DM conserva en campaña la adjudicación de áreas.
+
 **15/12/2026 · Retiro y personajes globales (4 objetivos AAA).** [Río abierto, cascada volumétrica 3D, árboles HD-2D e iluminación adaptativa](docs/evidence/RETIRO_AAA_4OBJ_20261214.md) integrados en `feat/godot-camps-redesign` (`d0fa53c1` + delta Pass 3–4 sobre `8e4ea836`). Pendiente de aceptación visual del usuario y prueba física en mesa.
 
 **14/12/2026 · Mesa local.** [Selector inicial y colocación de PNJ](docs/evidence/INICIO_PNJ_20261214.md) en candidata local de Godot. Pendiente de revisión en mesa física.

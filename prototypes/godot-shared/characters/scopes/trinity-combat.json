@@ -1,0 +1,3527 @@
+{
+  "version": 1,
+  "status": "reviewed-candidate",
+  "revision": "aa53e5d92aa30276afc19e8e6be9a5858ed2d54c0174839cd52db08b0c1f900a",
+  "characters": {
+    "maria": {
+      "version": 1,
+      "visualStyle": "existing painted D&D character art; coherent map lighting",
+      "orientation": "camera-relative eight directions where authored",
+      "scale": "character_stature.json or explicit source setting; never pose-envelope normalisation",
+      "pivot": "logical feet; preserve source frame floor offset",
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "dependencies": [],
+      "review": {
+        "technical": "pending current run",
+        "visual": "sample review pending",
+        "userAcceptance": "pending",
+        "evidence": []
+      },
+      "kind": "character",
+      "id": "maria",
+      "name": "Trinity · María Pies Ligeros",
+      "anatomy": "humanoid-small",
+      "source": {
+        "kind": "legacy-profile",
+        "key": "rogue"
+      },
+      "aliases": [
+        "maria",
+        "Trinity",
+        "María Pies Ligeros",
+        "Maria Piesligeros"
+      ],
+      "statureRef": "rogue",
+      "embeddedSlots": [
+        "clothing",
+        "main_hand",
+        "off_hand",
+        "waist"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "swim",
+        "dive",
+        "open_door",
+        "open_chest",
+        "dive_chest",
+        "stow_item"
+      ],
+      "combatMotionReuse": {
+        "catalogue": "prototypes/godot-shared/combat/catalogue.json#frames.rogue",
+        "source": "tokens/generated-20261004/rogue-rise.png",
+        "actions": [
+          "fall",
+          "stand"
+        ],
+        "framesPerAction": 4,
+        "compatibility": "Legacy painted clothing and equipment, logical feet unchanged. Existing recovery and fall sequences, no new atlas or fitted equipment.",
+        "exception": "Existing four-frame sequences are retained through the legacy adapter. This is not a newly drawn Stormwreck cycle."
+      },
+      "limitations": [
+        "Compatibility adapter: existing animations are retained; anatomical seeds are editable and are not approved equipment fitting.",
+        "Combat gestures replace full frames only, no fitted equipment."
+      ],
+      "compatibility": "legacy body preserved; modular candidate",
+      "frameOverrides": {},
+      "equipmentPoseOverrides": {},
+      "migration": {
+        "body": "reused",
+        "overlays": "current-frame alpha adapter",
+        "equipment": "deferred by user; no slots enabled"
+      },
+      "aquaticCompatibility": {
+        "campaign": "stormwreck-isle",
+        "vfx": "independent",
+        "bodyWetness": "depth-and-weather",
+        "dedicatedSwimmingSpeed": false
+      },
+      "combatGestures": {
+        "campaign": "stormwreck-isle",
+        "source": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png",
+        "actions": [
+          "drink_potion",
+          "shove",
+          "grapple",
+          "attack_offhand",
+          "stabilize",
+          "thieves_tools",
+          "dodge",
+          "attack_throw",
+          "disengage",
+          "attack_unarmed"
+        ],
+        "orientation": "Right-facing action sheets mirrored at runtime, logical feet",
+        "equipment": "No new slots. Full-body gesture replaces the frame, no overlay on painted hands.",
+        "review": "See trinity-combat scope, native report and docs/evidence/TRINITY_COMBATE_20261217.md"
+      },
+      "tacticalMotionReuse": {
+        "scope": "godot-table/tactical_performance.gd",
+        "melee": "rogue-attack, 8 directions x 8 frames",
+        "evade": "sw-maria-combat-dodge and sw-maria-combat-disengage, 8 frames each",
+        "ground": "Original Maria 07 and 12 trimmed at 0.50 and 0.38, death holds fall frame 4",
+        "exception": "Retain bow 6, hit and fall/rise 4 from combat catalogue. Side actions mirror where needed.",
+        "equipment": "Existing painted gear only",
+        "review": "Sampled candidate, acceptance pending. See docs/evidence/COMBATE_20261215.md"
+      }
+    }
+  },
+  "variants": {},
+  "equipment": {},
+  "animations": {
+    "sw-maria-combat-disengage": {
+      "action": "disengage",
+      "anatomy": "humanoid-small",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "overlay": "none",
+        "preservesAppearance": true
+      },
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "nw": true,
+        "s": false,
+        "se": false,
+        "sw": true,
+        "w": true
+      },
+      "fps": 12,
+      "frames": [
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/01.png",
+          "pivot": [
+            0.457142857142857,
+            0.923828125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/02.png",
+          "pivot": [
+            0.430939226519337,
+            0.931640625
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/03.png",
+          "pivot": [
+            0.481081081081081,
+            0.921875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/04.png",
+          "pivot": [
+            0.5,
+            0.919921875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/05.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/06.png",
+          "pivot": [
+            0.5,
+            0.931640625
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/07.png",
+          "pivot": [
+            0.5,
+            0.9375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/08.png",
+          "pivot": [
+            0.5,
+            0.947265625
+          ]
+        }
+      ],
+      "id": "sw-maria-combat-disengage",
+      "kind": "animation",
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "production": {
+        "method": "ImageGen reference, lossless Godot cell extraction",
+        "original": "prototypes/godot-shared/characters/sources/trinity-combat/disengage.png",
+        "originalSha256": "be1191769bb8866b13c455e01e37946d21d9d4b96d3e319f9e0f3cc8e7271765",
+        "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. Tactical backward footwork avoiding enemy reach while keeping guard, one compact silver dagger in the right hand in every pose. Top row: wide guard, pivots shoulders sideways, tucks elbows protecting face, loads weight on front foot. Bottom row: backsteps quickly to the left still facing right, rear boot lands, pulls forward boot back, recovers in narrow alert defensive stance. Clear changing feet and arms. No roll, no duck to ground, no effects.  Dark transparent background. Preserve all clear areas as fully transparent alpha. Warm brown invisible RGB outside cutout. Isolated game assets with crisp dark outlines, no haze. Maintain the same black hair, white collar, cream boots, and angled combat perspective in every single pose.",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+      },
+      "referenceHeight": 456,
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "version": 1,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-combat-disengage/00-01.png",
+          "pivot": [
+            0.457142857142857,
+            0.923828125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-disengage/01-02.png",
+          "pivot": [
+            0.430939226519337,
+            0.931640625
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-disengage/02-03.png",
+          "pivot": [
+            0.481081081081081,
+            0.921875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-disengage/03-04.png",
+          "pivot": [
+            0.5,
+            0.919921875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-disengage/04-05.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-disengage/05-06.png",
+          "pivot": [
+            0.5,
+            0.931640625
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-disengage/06-07.png",
+          "pivot": [
+            0.5,
+            0.9375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-disengage/07-08.png",
+          "pivot": [
+            0.5,
+            0.947265625
+          ]
+        }
+      ]
+    },
+    "sw-maria-combat-dodge": {
+      "action": "dodge",
+      "anatomy": "humanoid-small",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "overlay": "none",
+        "preservesAppearance": true
+      },
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "nw": true,
+        "s": false,
+        "se": false,
+        "sw": true,
+        "w": true
+      },
+      "fps": 14,
+      "frames": [
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/01.png",
+          "pivot": [
+            0.5,
+            0.939453125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/02.png",
+          "pivot": [
+            0.5,
+            0.939453125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/03.png",
+          "pivot": [
+            0.5,
+            0.939453125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/04.png",
+          "pivot": [
+            0.5,
+            0.939453125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/05.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/06.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/07.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/08.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        }
+      ],
+      "id": "sw-maria-combat-dodge",
+      "kind": "animation",
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "production": {
+        "method": "ImageGen reference, lossless Godot cell extraction",
+        "original": "prototypes/godot-shared/characters/sources/trinity-combat/dodge.png",
+        "originalSha256": "471edfaceb1bae64090c3a42bc2f5fa71da2bdad73dc00422993431e78c43b0e",
+        "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. A single continuous evasive sidestep and duck. With one small dagger held low in right hand as in reference. Faces right even while dodging. Top row: watchful guard, shoulders draw back, bends knees, ducks suddenly, moving her weight over her back foot. Bottom row: deep low duck with head down below the imaginary blow, pivots aside keeping the defensive pose, rises from crouch, settles into a ready stance. The boot baseline and body scale stay constant, leave substantial empty space ABOVE her as she ducks. No other character. No streaks.",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+      },
+      "referenceHeight": 413,
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "version": 1,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-combat-dodge/00-01.png",
+          "pivot": [
+            0.5,
+            0.939453125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-dodge/01-02.png",
+          "pivot": [
+            0.5,
+            0.939453125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-dodge/02-03.png",
+          "pivot": [
+            0.5,
+            0.939453125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-dodge/03-04.png",
+          "pivot": [
+            0.5,
+            0.939453125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-dodge/04-05.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-dodge/05-06.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-dodge/06-07.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-dodge/07-08.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        }
+      ]
+    },
+    "sw-maria-combat-grapple": {
+      "action": "grapple",
+      "anatomy": "humanoid-small",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "overlay": "none",
+        "preservesAppearance": true
+      },
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "nw": true,
+        "s": false,
+        "se": false,
+        "sw": true,
+        "w": true
+      },
+      "fps": 11,
+      "frames": [
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/01.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/02.png",
+          "pivot": [
+            0.5,
+            0.93359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/03.png",
+          "pivot": [
+            0.5,
+            0.93359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/04.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/05.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/06.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/07.png",
+          "pivot": [
+            0.5,
+            0.9375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/08.png",
+          "pivot": [
+            0.5,
+            0.9375
+          ]
+        }
+      ],
+      "id": "sw-maria-combat-grapple",
+      "kind": "animation",
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "production": {
+        "method": "ImageGen reference, lossless Godot cell extraction",
+        "original": "prototypes/godot-shared/characters/sources/trinity-combat/grapple.png",
+        "originalSha256": "d74fc51222497aff733f21e3cf61b1db19f8738c77aa917424d2f18d42350e90",
+        "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. Empty hands, daggers sheathed. A continuous sequence of seizing an imaginary opponent and pulling inward with both hands. The other character is invisible, only Trinity in the drawing. Frames 1-4: crouched guard, shifts weight forward, reaches with both open hands, then closes fingers firmly in mid-air at chest height in front of her. Frames 5-8: bends elbows gripping imaginary cloth with clenched fingers, pulls back with a determined face, leans back, then releases and returns to a wide stance. No tools, ropes, effects or enemy.",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+      },
+      "referenceHeight": 451,
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "version": 1,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-combat-grapple/00-01.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-grapple/01-02.png",
+          "pivot": [
+            0.5,
+            0.93359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-grapple/02-03.png",
+          "pivot": [
+            0.5,
+            0.93359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-grapple/03-04.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-grapple/04-05.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-grapple/05-06.png",
+          "pivot": [
+            0.5,
+            0.935546875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-grapple/06-07.png",
+          "pivot": [
+            0.5,
+            0.9375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-grapple/07-08.png",
+          "pivot": [
+            0.5,
+            0.9375
+          ]
+        }
+      ]
+    },
+    "sw-maria-combat-offhand": {
+      "action": "attack_offhand",
+      "anatomy": "humanoid-small",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "overlay": "none",
+        "preservesAppearance": true
+      },
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "nw": true,
+        "s": false,
+        "se": false,
+        "sw": true,
+        "w": true
+      },
+      "fps": 13,
+      "frames": [
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/01.png",
+          "pivot": [
+            0.5,
+            0.890625
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/02.png",
+          "pivot": [
+            0.5,
+            0.890625
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/03.png",
+          "pivot": [
+            0.5,
+            0.890625
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/04.png",
+          "pivot": [
+            0.5,
+            0.890625
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/05.png",
+          "pivot": [
+            0.461538461538462,
+            0.85546875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/06.png",
+          "pivot": [
+            0.425531914893617,
+            0.857421875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/07.png",
+          "pivot": [
+            0.466666666666667,
+            0.859375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/08.png",
+          "pivot": [
+            0.5,
+            0.859375
+          ]
+        }
+      ],
+      "id": "sw-maria-combat-offhand",
+      "kind": "animation",
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "production": {
+        "method": "ImageGen reference, lossless Godot cell extraction",
+        "original": "prototypes/godot-shared/characters/sources/trinity-combat/offhand.png",
+        "originalSha256": "a0cb1d6c1a4192b1d2541ca3b852a54c7557be38806a0554be161977115ca436",
+        "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. In every frame she has two small matching silver fantasy daggers, one per hand, and she executes a fluid left-hand follow-up in the air, nobody else present. Top row: ready, raises offhand, coils torso, starts sweeping the left arm outward. Bottom row: dynamic low lunge with her left arm and its dagger fully extended to the right while keeping right arm back, then follows through, recoils and settles back to a steady two-dagger stance. Clear readable silhouettes. Keep both dagger tips fully inside each cell. No trails, glow or marks. Make her smaller in the cell with very generous blank space and entirely CLEAR alpha 0 around each figure. No white background or translucent overlay. Strong brown-black palette like the reference.",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+      },
+      "referenceHeight": 385,
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "version": 1,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-combat-offhand/00-01.png",
+          "pivot": [
+            0.5,
+            0.890625
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-offhand/01-02.png",
+          "pivot": [
+            0.5,
+            0.890625
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-offhand/02-03.png",
+          "pivot": [
+            0.5,
+            0.890625
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-offhand/03-04.png",
+          "pivot": [
+            0.5,
+            0.890625
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-offhand/04-05.png",
+          "pivot": [
+            0.461538461538462,
+            0.85546875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-offhand/05-06.png",
+          "pivot": [
+            0.425531914893617,
+            0.857421875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-offhand/06-07.png",
+          "pivot": [
+            0.466666666666667,
+            0.859375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-offhand/07-08.png",
+          "pivot": [
+            0.5,
+            0.859375
+          ]
+        }
+      ]
+    },
+    "sw-maria-combat-potion": {
+      "action": "drink_potion",
+      "anatomy": "humanoid-small",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "overlay": "none",
+        "preservesAppearance": true
+      },
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "nw": true,
+        "s": false,
+        "se": false,
+        "sw": true,
+        "w": true
+      },
+      "fps": 9,
+      "frames": [
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/01.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/02.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/03.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/04.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/05.png",
+          "pivot": [
+            0.5,
+            0.9453125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/06.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/07.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/08.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        }
+      ],
+      "id": "sw-maria-combat-potion",
+      "kind": "animation",
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "production": {
+        "method": "ImageGen reference, lossless Godot cell extraction",
+        "original": "prototypes/godot-shared/characters/sources/trinity-combat/potion.png",
+        "originalSha256": "f6b974f944e599a2fcefe0d22b595df1c60ce1f4cd65a0eac15b61769fc2d4ab",
+        "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. She sheathes both daggers for the whole sequence. One cycle of drinking a small ruby-red potion flask, no other props. Top row: hand on belt pouch, pulls out flask, brings flask up to chest, raises it to lips. Bottom row: tips head and flask back drinking, lowers flask with relieved expression, replaces it at waist, settles into guard with empty hands.",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+      },
+      "referenceHeight": 475,
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "version": 1,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-combat-potion/00-01.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-potion/01-02.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-potion/02-03.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-potion/03-04.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-potion/04-05.png",
+          "pivot": [
+            0.5,
+            0.9453125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-potion/05-06.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-potion/06-07.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-potion/07-08.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        }
+      ]
+    },
+    "sw-maria-combat-shove": {
+      "action": "shove",
+      "anatomy": "humanoid-small",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "overlay": "none",
+        "preservesAppearance": true
+      },
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "nw": true,
+        "s": false,
+        "se": false,
+        "sw": true,
+        "w": true
+      },
+      "fps": 11,
+      "frames": [
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/shove/01.png",
+          "pivot": [
+            0.5,
+            0.923828125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/shove/02.png",
+          "pivot": [
+            0.5,
+            0.923828125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/shove/03.png",
+          "pivot": [
+            0.5,
+            0.923828125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/shove/04.png",
+          "pivot": [
+            0.5,
+            0.923828125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/shove/05.png",
+          "pivot": [
+            0.5,
+            0.931640625
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/shove/06.png",
+          "pivot": [
+            0.5,
+            0.919921875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/shove/07.png",
+          "pivot": [
+            0.5,
+            0.92578125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/shove/08.png",
+          "pivot": [
+            0.5,
+            0.92578125
+          ]
+        }
+      ],
+      "id": "sw-maria-combat-shove",
+      "kind": "animation",
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "production": {
+        "method": "ImageGen reference, lossless Godot cell extraction",
+        "original": "prototypes/godot-shared/characters/sources/trinity-combat/shove.png",
+        "originalSha256": "e8cc5d6cea7fecd65a085fc813f21002b067a02cda4d8224f26460f5814bf2c9",
+        "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. Empty hands, daggers sheathed. One continuous two-handed push against empty air to the right, no other character. Frames 1-4: hands low, heels brace, shoulders coil back and hands rise open near torso, then stride into push. Frames 5-8: both arms extend fully with open palms outward in a dynamic forward lunge, follow-through with forward weight, hands lower and retract, feet settle back into a braced guard. Keep extended palms fully inside each cell. No effects or objects.",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+      },
+      "referenceHeight": 445,
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "version": 1,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-combat-shove/00-01.png",
+          "pivot": [
+            0.5,
+            0.923828125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-shove/01-02.png",
+          "pivot": [
+            0.5,
+            0.923828125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-shove/02-03.png",
+          "pivot": [
+            0.5,
+            0.923828125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-shove/03-04.png",
+          "pivot": [
+            0.5,
+            0.923828125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-shove/04-05.png",
+          "pivot": [
+            0.5,
+            0.931640625
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-shove/05-06.png",
+          "pivot": [
+            0.5,
+            0.919921875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-shove/06-07.png",
+          "pivot": [
+            0.5,
+            0.92578125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-shove/07-08.png",
+          "pivot": [
+            0.5,
+            0.92578125
+          ]
+        }
+      ]
+    },
+    "sw-maria-combat-stabilize": {
+      "action": "stabilize",
+      "anatomy": "humanoid-small",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "overlay": "none",
+        "preservesAppearance": true
+      },
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "nw": true,
+        "s": false,
+        "se": false,
+        "sw": true,
+        "w": true
+      },
+      "fps": 9,
+      "frames": [
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/01.png",
+          "pivot": [
+            0.5,
+            0.9453125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/02.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/03.png",
+          "pivot": [
+            0.5,
+            0.94140625
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/04.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/05.png",
+          "pivot": [
+            0.5,
+            0.931640625
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/06.png",
+          "pivot": [
+            0.5,
+            0.93359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/07.png",
+          "pivot": [
+            0.5,
+            0.93359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/08.png",
+          "pivot": [
+            0.5,
+            0.93359375
+          ]
+        }
+      ],
+      "id": "sw-maria-combat-stabilize",
+      "kind": "animation",
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "production": {
+        "method": "ImageGen reference, lossless Godot cell extraction",
+        "original": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize.png",
+        "originalSha256": "537b0424e042ba9b2709ca1a66404cb1c91fcba464c2fafec524267856c0a4a0",
+        "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. Empty hands, daggers sheathed. She kneels and gives first aid using a small cream cloth bandage. No other character. Top row: standing alert, bends to one knee, pulls rolled bandage from belt, unrolls it with two hands while kneeling. Bottom row: presses it down to the ground to the right, wraps it with a decisive gesture, puts remaining cloth away, starts rising. No blood, no injuries. Leave generous empty space above the kneeling poses.",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+      },
+      "referenceHeight": 462,
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "version": 1,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-combat-stabilize/00-01.png",
+          "pivot": [
+            0.5,
+            0.9453125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-stabilize/01-02.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-stabilize/02-03.png",
+          "pivot": [
+            0.5,
+            0.94140625
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-stabilize/03-04.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-stabilize/04-05.png",
+          "pivot": [
+            0.5,
+            0.931640625
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-stabilize/05-06.png",
+          "pivot": [
+            0.5,
+            0.93359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-stabilize/06-07.png",
+          "pivot": [
+            0.5,
+            0.93359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-stabilize/07-08.png",
+          "pivot": [
+            0.5,
+            0.93359375
+          ]
+        }
+      ]
+    },
+    "sw-maria-combat-throw": {
+      "action": "attack_throw",
+      "anatomy": "humanoid-small",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "overlay": "none",
+        "preservesAppearance": true
+      },
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "nw": true,
+        "s": false,
+        "se": false,
+        "sw": true,
+        "w": true
+      },
+      "fps": 12,
+      "frames": [
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/01.png",
+          "pivot": [
+            0.5,
+            0.88671875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/02.png",
+          "pivot": [
+            0.5,
+            0.88671875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/03.png",
+          "pivot": [
+            0.5,
+            0.88671875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/04.png",
+          "pivot": [
+            0.5,
+            0.88671875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/05.png",
+          "pivot": [
+            0.5,
+            0.876953125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/06.png",
+          "pivot": [
+            0.5,
+            0.876953125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/07.png",
+          "pivot": [
+            0.5,
+            0.87890625
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/08.png",
+          "pivot": [
+            0.5,
+            0.880859375
+          ]
+        }
+      ],
+      "id": "sw-maria-combat-throw",
+      "kind": "animation",
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "production": {
+        "method": "ImageGen reference, lossless Godot cell extraction",
+        "original": "prototypes/godot-shared/characters/sources/trinity-combat/throw.png",
+        "originalSha256": "a0a0bd43794d9a78d02b6bb14091f12f96e1e6c92d3e63da3f314ec321d53e8e",
+        "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. Throwing ONE small silver knife overhand to the right, no other weapons visible. Top row: holding knife low, bends arm, cocks arm up by shoulder, coils torso with knife raised above and behind head. Bottom row: lunges powerfully to right, EMPTY hand outstretched releasing the knife, continues swing down with open empty hand, rocks back, finishes in empty-handed guard. Do NOT draw the flying knife, it is rendered separately in our engine. There is NO knife at all in the bottom row. Make her smaller in the cell with very generous blank space and entirely CLEAR alpha 0 around each figure. No white background or translucent overlay. Strong brown-black palette like the reference.",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+      },
+      "referenceHeight": 378,
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "version": 1,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-combat-throw/00-01.png",
+          "pivot": [
+            0.5,
+            0.88671875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-throw/01-02.png",
+          "pivot": [
+            0.5,
+            0.88671875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-throw/02-03.png",
+          "pivot": [
+            0.5,
+            0.88671875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-throw/03-04.png",
+          "pivot": [
+            0.5,
+            0.88671875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-throw/04-05.png",
+          "pivot": [
+            0.5,
+            0.876953125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-throw/05-06.png",
+          "pivot": [
+            0.5,
+            0.876953125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-throw/06-07.png",
+          "pivot": [
+            0.5,
+            0.87890625
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-throw/07-08.png",
+          "pivot": [
+            0.5,
+            0.880859375
+          ]
+        }
+      ]
+    },
+    "sw-maria-combat-tools": {
+      "action": "thieves_tools",
+      "anatomy": "humanoid-small",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "overlay": "none",
+        "preservesAppearance": true
+      },
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "nw": true,
+        "s": false,
+        "se": false,
+        "sw": true,
+        "w": true
+      },
+      "fps": 9,
+      "frames": [
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/01.png",
+          "pivot": [
+            0.5,
+            0.953125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/02.png",
+          "pivot": [
+            0.5,
+            0.94921875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/03.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/04.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/05.png",
+          "pivot": [
+            0.5,
+            0.9453125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/06.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/07.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/08.png",
+          "pivot": [
+            0.5,
+            0.9453125
+          ]
+        }
+      ],
+      "id": "sw-maria-combat-tools",
+      "kind": "animation",
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "production": {
+        "method": "ImageGen reference, lossless Godot cell extraction",
+        "original": "prototypes/godot-shared/characters/sources/trinity-combat/tools.png",
+        "originalSha256": "ebacd5b79913c64dc63a40d39441d304a307932309a805b794b231b6fbb62701",
+        "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. Daggers sheathed. Using tiny precision brass tools at knee height for an RPG thief skill action, facing right, focused on her hands. No object or other person drawn, just the rogue and the two fine tools. Top row: takes tools from belt, bends to one knee, positions hands in front of her while kneeling, leans close. Bottom row: turns wrist and angles the tools, adjusts them, smiles, packs up the tools. Keep constant scale, leave empty space above kneeling poses.",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+      },
+      "referenceHeight": 470,
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "version": 1,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-combat-tools/00-01.png",
+          "pivot": [
+            0.5,
+            0.953125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-tools/01-02.png",
+          "pivot": [
+            0.5,
+            0.94921875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-tools/02-03.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-tools/03-04.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-tools/04-05.png",
+          "pivot": [
+            0.5,
+            0.9453125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-tools/05-06.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-tools/06-07.png",
+          "pivot": [
+            0.5,
+            0.943359375
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-tools/07-08.png",
+          "pivot": [
+            0.5,
+            0.9453125
+          ]
+        }
+      ]
+    },
+    "sw-maria-combat-unarmed": {
+      "action": "attack_unarmed",
+      "anatomy": "humanoid-small",
+      "campaign": "stormwreck-isle",
+      "character": "maria",
+      "compatibility": {
+        "embeddedSlotsRetained": true,
+        "overlay": "none",
+        "preservesAppearance": true
+      },
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "nw": true,
+        "s": false,
+        "se": false,
+        "sw": true,
+        "w": true
+      },
+      "fps": 14,
+      "frames": [
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/01.png",
+          "pivot": [
+            0.5,
+            0.89453125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/02.png",
+          "pivot": [
+            0.5,
+            0.892578125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/03.png",
+          "pivot": [
+            0.5,
+            0.89453125
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/04.png",
+          "pivot": [
+            0.5,
+            0.87890625
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/05.png",
+          "pivot": [
+            0.5,
+            0.888671875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/06.png",
+          "pivot": [
+            0.5,
+            0.88671875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/07.png",
+          "pivot": [
+            0.5,
+            0.888671875
+          ]
+        },
+        {
+          "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/08.png",
+          "pivot": [
+            0.5,
+            0.890625
+          ]
+        }
+      ],
+      "id": "sw-maria-combat-unarmed",
+      "kind": "animation",
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "production": {
+        "method": "ImageGen reference, lossless Godot cell extraction",
+        "original": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed.png",
+        "originalSha256": "366fab2a033e27a89d511ea83b81bf2ac1aa20451e85d685c0c33eb3905150c4",
+        "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. A bare handed martial arts jab with black fingerless gloves. Daggers sheathed and completely invisible in every cell. Top row: boxing guard, looks right fists up, coils shoulders, takes short step starting punch. Bottom row: dynamic full forward punch thrust toward the right with one closed fist, leans into the blow, draws fist back to guard, settles into fighting stance. No weapons, no opponent, no trails, no effects. Make her smaller in the cell with very generous blank space and entirely CLEAR alpha 0 around each figure. No white background or translucent overlay. Strong brown-black palette like the reference.",
+        "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+      },
+      "referenceHeight": 381,
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "version": 1,
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-maria-combat-unarmed/00-01.png",
+          "pivot": [
+            0.5,
+            0.89453125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-unarmed/01-02.png",
+          "pivot": [
+            0.5,
+            0.892578125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-unarmed/02-03.png",
+          "pivot": [
+            0.5,
+            0.89453125
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-unarmed/03-04.png",
+          "pivot": [
+            0.5,
+            0.87890625
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-unarmed/04-05.png",
+          "pivot": [
+            0.5,
+            0.888671875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-unarmed/05-06.png",
+          "pivot": [
+            0.5,
+            0.88671875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-unarmed/06-07.png",
+          "pivot": [
+            0.5,
+            0.888671875
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-maria-combat-unarmed/07-08.png",
+          "pivot": [
+            0.5,
+            0.890625
+          ]
+        }
+      ]
+    }
+  },
+  "overlays": {},
+  "bindings": {},
+  "anatomies": {
+    "cephalopod": {
+      "version": 1,
+      "id": "cephalopod",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.23
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "mantle": [
+          0.5,
+          0.28
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "arm_1": [
+          0.12,
+          0.64
+        ],
+        "arm_2": [
+          0.2,
+          0.82
+        ],
+        "arm_3": [
+          0.35,
+          0.94
+        ],
+        "arm_4": [
+          0.48,
+          0.98
+        ],
+        "arm_5": [
+          0.62,
+          0.94
+        ],
+        "arm_6": [
+          0.77,
+          0.82
+        ],
+        "arm_7": [
+          0.88,
+          0.64
+        ],
+        "arm_8": [
+          0.82,
+          0.44
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "mantle",
+        "root",
+        "arm_1",
+        "arm_2",
+        "arm_3",
+        "arm_4",
+        "arm_5",
+        "arm_6",
+        "arm_7",
+        "arm_8"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "dragon-quadruped": {
+      "version": 1,
+      "id": "dragon-quadruped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.35,
+          0.35
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ],
+        "jaw": [
+          0.22,
+          0.35
+        ],
+        "wing_left": [
+          0.22,
+          0.2
+        ],
+        "wing_right": [
+          0.78,
+          0.2
+        ],
+        "tail_root": [
+          0.72,
+          0.55
+        ],
+        "tail_tip": [
+          0.96,
+          0.84
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "fungal-biped": {
+      "version": 1,
+      "id": "fungal-biped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "crown": [
+          0.5,
+          0.15
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "humanoid-dwarf": {
+      "id": "humanoid-dwarf",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-small": {
+      "id": "humanoid-small",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-tall": {
+      "id": "humanoid-tall",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "limbless-winged": {
+      "version": 1,
+      "id": "limbless-winged",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "wing_left": [
+          0.13,
+          0.29
+        ],
+        "wing_right": [
+          0.86,
+          0.29
+        ],
+        "tail_root": [
+          0.63,
+          0.66
+        ],
+        "tail_tip": [
+          0.83,
+          0.88
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "plant": {
+      "id": "plant",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "crown": [
+          0.5,
+          0.18
+        ],
+        "stem": [
+          0.5,
+          0.5
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "branch_left": [
+          0.2,
+          0.45
+        ],
+        "branch_right": [
+          0.8,
+          0.45
+        ]
+      },
+      "requiredAnchors": [
+        "crown",
+        "stem",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "quadruped": {
+      "id": "quadruped",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.7,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [
+        "back",
+        "waist"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "reptilian-small": {
+      "version": 1,
+      "id": "reptilian-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "reptilian-winged-small": {
+      "version": 1,
+      "id": "reptilian-winged-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ],
+        "wing_left": [
+          0.16,
+          0.35
+        ],
+        "wing_right": [
+          0.84,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "serpentine": {
+      "version": 1,
+      "id": "serpentine",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.18
+        ],
+        "neck": [
+          0.45,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.56
+        ],
+        "tail_root": [
+          0.61,
+          0.7
+        ],
+        "tail_tip": [
+          0.86,
+          0.9
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "neck",
+        "torso",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged-insect": {
+      "version": 1,
+      "id": "winged-insect",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.26
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "proboscis": [
+          0.5,
+          0.76
+        ],
+        "wing_left": [
+          0.15,
+          0.34
+        ],
+        "wing_right": [
+          0.85,
+          0.34
+        ],
+        "leg_1": [
+          0.28,
+          0.6
+        ],
+        "leg_2": [
+          0.3,
+          0.73
+        ],
+        "leg_3": [
+          0.36,
+          0.87
+        ],
+        "leg_4": [
+          0.72,
+          0.6
+        ],
+        "leg_5": [
+          0.7,
+          0.73
+        ],
+        "leg_6": [
+          0.64,
+          0.87
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "proboscis",
+        "wing_left",
+        "wing_right",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4",
+        "leg_5",
+        "leg_6",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged": {
+      "id": "winged",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "wing_left": [
+          0.15,
+          0.35
+        ],
+        "wing_right": [
+          0.85,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    }
+  },
+  "provenance": [
+    {
+      "id": "sw-maria-combat-disengage",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-disengage/00-01.png",
+      "sha256": "7bf9af3d797f736cf9218108cdf3dd5288b4bb99d7816e42f790fc9e18ea9af4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-disengage",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-disengage/01-02.png",
+      "sha256": "ba3537cd2cf364659028ba0f83c57a8d15e34ff214b09405836c06c9924c9973",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-disengage",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-disengage/02-03.png",
+      "sha256": "973678f089abbad96054b1b15d13d59618d32d7aac884f4f6487d22a72dee8d5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-disengage",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-disengage/03-04.png",
+      "sha256": "072b7356a7a31b9226fb250cdb759fa32c968280e96b536124c66a752aa865a1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-disengage",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-disengage/04-05.png",
+      "sha256": "330946ed194424c3eed955d5429d939d492f53cdc8dbad00ae392bcc0e5e3747",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-disengage",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-disengage/05-06.png",
+      "sha256": "8136f4473cdce2156912f13a9fe672fa736d9ac672088d110d2f4cd49dffcba2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-disengage",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-disengage/06-07.png",
+      "sha256": "d167bbc2586d242223e5ce661da903dbc2a2f239b13faaa60697bf64fee63607",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-disengage",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/disengage/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-disengage/07-08.png",
+      "sha256": "ad52afdbc92218cad6e8e87c2677cd2e5896705f626bacaeb39b853f90b884be",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-disengage",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-combat-disengage.json",
+      "sha256": "7e368dd508ad364e8a7b7decc94aa7c636ad548c2101f1446bfd853955622f0f"
+    },
+    {
+      "id": "sw-maria-combat-dodge",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-dodge/00-01.png",
+      "sha256": "7105188bf717bb7363449a0e21475876923c0f56c6d915598f24f0afc30f5f54",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-dodge",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-dodge/01-02.png",
+      "sha256": "970a14bc365650d417e925ec42f440c91a33ca31abf3a86a51ae8479656da361",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-dodge",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-dodge/02-03.png",
+      "sha256": "7cb3351c5f0955a8c65813e009be40a3a79094d728ea6843a0da8a59e8c5dfa3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-dodge",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-dodge/03-04.png",
+      "sha256": "1e16caed6a9d7a479dcfcb31ddb62ca553d78d119ebae7839f42d77d3f91f934",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-dodge",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-dodge/04-05.png",
+      "sha256": "1cb0d5bbbdd8ca5b5f1b3c4bac4152d67043c79f37b0b78e1a895ee587983a5a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-dodge",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-dodge/05-06.png",
+      "sha256": "691c28c90472a392516de3f4de8ecc0954577144377256155b4f55c33cd9aaa5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-dodge",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-dodge/06-07.png",
+      "sha256": "9643f57fb0c462b6e7cd098ebaf3ee5773e39c652de39e9fcda70461e08d76fe",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-dodge",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/dodge/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-dodge/07-08.png",
+      "sha256": "dc9dbefbdb0c8a3dac77c72b45843427f9551bce967b889e4fbca291ee11e895",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-dodge",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-combat-dodge.json",
+      "sha256": "30c77626eb7cec1cd916c0abf10773566750336f46b39d0e3c8c7c0690eb8d37"
+    },
+    {
+      "id": "sw-maria-combat-grapple",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-grapple/00-01.png",
+      "sha256": "78f548afff91ba6ffcc84887850ab371e8b3b177b0dd61a41cc605fbf027980d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-grapple",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-grapple/01-02.png",
+      "sha256": "2ee0840426615f6d9ba5f5e6bee018594ffb6727bc0615e8c6060b9f60c37280",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-grapple",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-grapple/02-03.png",
+      "sha256": "f2bf815fae1a82acd7d73d5b7738ed5786721f5626503ee78cb487aa2bdf0631",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-grapple",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-grapple/03-04.png",
+      "sha256": "d9715472c8fef6311c414405a66719591d6b385c64529bcd36f0695dab208a33",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-grapple",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-grapple/04-05.png",
+      "sha256": "39a41510ec65d9142deeaee2ba8d97e1a9358714ebf3b44bc87a090ff4c5cd25",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-grapple",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-grapple/05-06.png",
+      "sha256": "20a238f676a42ef8bd2a8fe40759b28e3d4f22fac6d835f5897d046de7466f5b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-grapple",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-grapple/06-07.png",
+      "sha256": "c0c54112a428821a0b0ce1b94a29bd41fdcfc46ae9ec50f561959750a016f7c2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-grapple",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/grapple/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-grapple/07-08.png",
+      "sha256": "ad124a86e2748c0019b0ab7577534c67a59f23398955681c2df57ec1192c9329",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-grapple",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-combat-grapple.json",
+      "sha256": "8581dc62ff2b5ba4fd714719da2586ce1a9b1712f9710183a766fe648d707a6a"
+    },
+    {
+      "id": "sw-maria-combat-offhand",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-offhand/00-01.png",
+      "sha256": "66dc6ce0e8d52881b9fb5b31367ffeb8076ba21cec1ee4b4cedd58bc011aa3e9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-offhand",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-offhand/01-02.png",
+      "sha256": "3fb27efecf09af86ba953a75116aa469e845d20559cfa098c81faf68ed68bfdd",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-offhand",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-offhand/02-03.png",
+      "sha256": "676b73ae287f2300610efa237e02210418e98324ed25d8ba62aba224facd925d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-offhand",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-offhand/03-04.png",
+      "sha256": "19127d54c21185ff2e8cfebff06741631933cf0bb796a8f9d876a088dd576174",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-offhand",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-offhand/04-05.png",
+      "sha256": "1f83876446aebe545fdce8217139e1606c546485478f4e4771fee89bd11860d1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-offhand",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-offhand/05-06.png",
+      "sha256": "76947e3e964db7f4038f2b0d773d180030d27e161bc77358ac47206752dd1ca9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-offhand",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-offhand/06-07.png",
+      "sha256": "3653ddca18bdeb9c28f68a33b3d2c8e1624a39b3f31ae54bb8fa261ec636e66a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-offhand",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/offhand/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-offhand/07-08.png",
+      "sha256": "36d90d27766d205330f334476118dc6cdae781d09fce823ebb3c9679c3307c2b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-offhand",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-combat-offhand.json",
+      "sha256": "db41a0bee80740d7066db574ede952eb080b916b5f2cbca22e9d28f8eecf29fd"
+    },
+    {
+      "id": "sw-maria-combat-potion",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/potion/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-potion/00-01.png",
+      "sha256": "6bb76d320b96b8cb9485037d87fd65d2d0ba5cb7e7d45959ad9eebc18d235619",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-potion",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/potion/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-potion/01-02.png",
+      "sha256": "2b7481abf13e8ab86d99f48de200ed63f07c9b2f1a5d3de103b66bfc12709512",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-potion",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/potion/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-potion/02-03.png",
+      "sha256": "0eb6c13f09fc51bc6077003f8e00db97198f266f1e91acfa7bbac2af195e8ace",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-potion",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/potion/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-potion/03-04.png",
+      "sha256": "b840088dccfc0aac0c322856fd5fb7220896c4438b9a886f83d9352c1e4cc4fd",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-potion",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/potion/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-potion/04-05.png",
+      "sha256": "908fdb98d7725b9d3a3b83b8d96826feb57aecaeeae2467227ef4ccc46ddc8b9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-potion",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/potion/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-potion/05-06.png",
+      "sha256": "9b87f2b8c2258bfd5955ef018d6bc7c6f97afcad814003acd0cb3a44101e4d03",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-potion",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/potion/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-potion/06-07.png",
+      "sha256": "57551e38ebe6556f7464dc30a9dddec025faa03a8d72332f58a8971ece5d8255",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-potion",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/potion/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-potion/07-08.png",
+      "sha256": "81b009ac5194a248ba703c311a2bcd50817c87a432c024b0e511df32fa5f86dd",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-potion",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-combat-potion.json",
+      "sha256": "f70b903d281afe2a990758511821c1d92ab541220baf3bb409a3adb710452eb0"
+    },
+    {
+      "id": "sw-maria-combat-shove",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/shove/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-shove/00-01.png",
+      "sha256": "c536b7c8370d1d9ee4a777e10e28b848785073801dca5f9895d7560dda9ba5ec",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-shove",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/shove/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-shove/01-02.png",
+      "sha256": "63a4dbb21583eea027a04ea885979c1e405f17701a117b2fdb6083ff273571fb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-shove",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/shove/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-shove/02-03.png",
+      "sha256": "d60c0e940731efecdc430c6d600d3ad9645947d9c525331086424bb5e029280d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-shove",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/shove/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-shove/03-04.png",
+      "sha256": "4c18dfe664d3880f971af14614f2325ba69a1baed12519955e5b6f16dcdd4fad",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-shove",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/shove/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-shove/04-05.png",
+      "sha256": "5c3089cd3f8a0dca35db862853bb2f41c93abbd9f41ff0e754822795e7081634",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-shove",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/shove/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-shove/05-06.png",
+      "sha256": "c83e39885fa1e2d2bc0f91287955d47e4c1f0da80a8eea096be621e3b9eafdcf",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-shove",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/shove/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-shove/06-07.png",
+      "sha256": "4668edd3859a19459296eb17c074cbc57aa00f9a0c9c566ce18b8026fba92487",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-shove",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/shove/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-shove/07-08.png",
+      "sha256": "fe45ecb1bfa9e16c6c316ab4dfa814461f8180aafef0a022c078bde4abf3981b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-shove",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-combat-shove.json",
+      "sha256": "e94ea0948e3426e964b82045a059d35920cc1baae9d3a38d0290b171dc93d5b7"
+    },
+    {
+      "id": "sw-maria-combat-stabilize",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-stabilize/00-01.png",
+      "sha256": "0ed9273993ab3fe160f72b946459611471a1bb5b8082e772688128928f6d9fa6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-stabilize",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-stabilize/01-02.png",
+      "sha256": "0e6b51a5a2c3fcbf19511ce74ea70fde2f3cd6c08a062da7907f3b649e14f838",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-stabilize",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-stabilize/02-03.png",
+      "sha256": "47befba2f2bcdbd59b5bcec5a675725905742e8a575c552e4277f5d3ac57f891",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-stabilize",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-stabilize/03-04.png",
+      "sha256": "1034c1a6b1b5b802aa7e25c614c0078389aa038d9a82ac4c5713cec0f7d984b9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-stabilize",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-stabilize/04-05.png",
+      "sha256": "ff9bfeaf485c7ad0776119bc30cc0be7edbc3f00a9915c98c1d0fd0fe6b9ba9c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-stabilize",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-stabilize/05-06.png",
+      "sha256": "4526d673c820fc4f80419bd88c62392f33d6582f6e5ce128581ec3de68460499",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-stabilize",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-stabilize/06-07.png",
+      "sha256": "78db87dba8ebfacce1f25101356d231f34371d5e063279a83defcfdf863c67a4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-stabilize",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/stabilize/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-stabilize/07-08.png",
+      "sha256": "c680a32557e839b9ecc1bfa28bdfa7f72d68446bf6196ea19c01939f2cb2d733",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-stabilize",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-combat-stabilize.json",
+      "sha256": "e89a041fa00e235ccccd53eda89dab1986012f6c51751a0f08c23ce73b42b186"
+    },
+    {
+      "id": "sw-maria-combat-throw",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/throw/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-throw/00-01.png",
+      "sha256": "84f227d460c0296379c9745328da5f171c1e729af524ec1cd5d6365ff625d57e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-throw",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/throw/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-throw/01-02.png",
+      "sha256": "d29eb33fd8f3b21452729660edc89ecd8e41d92132160e80f720ef7166c1b03b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-throw",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/throw/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-throw/02-03.png",
+      "sha256": "7bcc29b73805f5c0cb81050182851f1f721dbeb48ccea1fea496c8c9ebc58468",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-throw",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/throw/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-throw/03-04.png",
+      "sha256": "58cebe05ad042d5f87c7273e8fe7194937a1263935beb81992ab14afdd103133",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-throw",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/throw/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-throw/04-05.png",
+      "sha256": "78b20c0fe574c8480f05ab0e426e7337ec4a2a606985774dd84996d2e5c9155f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-throw",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/throw/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-throw/05-06.png",
+      "sha256": "5083a5e162a14d3495201d3d45a08f16dd05d3d7c904ec6c598d975f6ca8c518",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-throw",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/throw/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-throw/06-07.png",
+      "sha256": "dcce8333fc7bb96bf5d5fb24f2d5275d794bc0df23edf666e679d3a2e655539a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-throw",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/throw/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-throw/07-08.png",
+      "sha256": "2d4cb8a9a26ff0eac2ca9a5e88c86fe6470db052163b365112ffcbe277e0a639",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-throw",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-combat-throw.json",
+      "sha256": "f7718be594e6cf1bdaaf6e81598bde588f5d4ad876a0644b0da643e36b506dbd"
+    },
+    {
+      "id": "sw-maria-combat-tools",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/tools/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-tools/00-01.png",
+      "sha256": "18baec3347a16533e41afa31a4a81fcfbbfe262f15bcacda1537b3525a2ea838",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-tools",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/tools/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-tools/01-02.png",
+      "sha256": "9271ee0f12151a4d9997fdb76a702939db65b1942a66eabce7f39e281cf65d3c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-tools",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/tools/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-tools/02-03.png",
+      "sha256": "ee008cfc139d57eece116a79d4865c873f72c724765d41c245b48918475f1469",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-tools",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/tools/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-tools/03-04.png",
+      "sha256": "45050f1baed69cc4f0592b5b3e642629868735d265c5d11a698e641d0e9dcfd9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-tools",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/tools/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-tools/04-05.png",
+      "sha256": "0a0b071674db064c0653b4aa42b2046d862ea4e76ce5665609c2a584b6bb12e5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-tools",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/tools/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-tools/05-06.png",
+      "sha256": "910d56958ee9ad68e1d50f321224eb61d55fbb93f35b4a8b1dfdf52509b90b08",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-tools",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/tools/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-tools/06-07.png",
+      "sha256": "622665dea641daa088ff9f8304e042ba0068b675ec4c4be763f3789f7e97e6be",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-tools",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/tools/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-tools/07-08.png",
+      "sha256": "6e7d1c22f3c117851dc636150fa1f1c5995570528ecb3505f7b673cc182b0f5a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-tools",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-combat-tools.json",
+      "sha256": "7e11ff3a1d85138ef31c3f12bd05fa54b089056eefe76f626170106868f4cb4c"
+    },
+    {
+      "id": "sw-maria-combat-unarmed",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-unarmed/00-01.png",
+      "sha256": "26d68511d4cc0c3f203954f3c7790b347e767dceec8222b566d81878658bff78",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-unarmed",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-unarmed/01-02.png",
+      "sha256": "58962973f89ed3f3b8f8e703865c37ae99ab0b41d7b9735a20e2705f4c7129fd",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-unarmed",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-unarmed/02-03.png",
+      "sha256": "bdfe4d29a6da44cd2272013fa481193bb62d6d00817e53a6b72a39a55663642e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-unarmed",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-unarmed/03-04.png",
+      "sha256": "6c589239440880ec073d6f7239e9aeb5cd1733f379c1861a8018e5e4fd332cca",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-unarmed",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-unarmed/04-05.png",
+      "sha256": "788a265f3b55c6a92d881e6e7524e6f8e690b7061cd08195d5c9d367b0dba2dc",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-unarmed",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-unarmed/05-06.png",
+      "sha256": "25aff04bfd7c95ab0429da2e698cc51c200d99fd3c3a9baf6bcc94d8081df43e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-unarmed",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-unarmed/06-07.png",
+      "sha256": "89786990678a30f2ca47712947106467e429553ed72ac2fef7db0ca8cc4c07fb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-unarmed",
+      "source": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-maria-combat-unarmed/07-08.png",
+      "sha256": "ac9752b2ece9498405cea655f8da599012905a03c198ea0195489530a96ccdfd",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-maria-combat-unarmed",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-maria-combat-unarmed.json",
+      "sha256": "5eea73daea407273e9d06fe47187cd4b77a97dcbe0acec28d2edf1aace08a52b"
+    },
+    {
+      "id": "maria",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/maria.json",
+      "sha256": "3e6115c85b4d36fc2117d733a65d07a6db227a401f92899ad539e69944d7c50a"
+    }
+  ],
+  "review": {
+    "revision": "aa53e5d92aa30276afc19e8e6be9a5858ed2d54c0174839cd52db08b0c1f900a",
+    "technical": "passed",
+    "visual": "reviewed",
+    "scope": "trinity-combat",
+    "evidence": [
+      "docs/evidence/trinity-combat-20261217/poses.png"
+    ],
+    "nativeReport": "docs/evidence/trinity-combat-20261217/native.json",
+    "userAcceptance": "pending"
+  },
+  "scope": {
+    "name": "trinity-combat",
+    "ids": [
+      "maria",
+      "sw-maria-combat-potion",
+      "sw-maria-combat-shove",
+      "sw-maria-combat-grapple",
+      "sw-maria-combat-offhand",
+      "sw-maria-combat-stabilize",
+      "sw-maria-combat-tools",
+      "sw-maria-combat-dodge",
+      "sw-maria-combat-disengage",
+      "sw-maria-combat-throw",
+      "sw-maria-combat-unarmed"
+    ]
+  }
+}

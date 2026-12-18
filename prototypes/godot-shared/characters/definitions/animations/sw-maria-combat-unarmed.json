@@ -1,0 +1,100 @@
+{
+  "action": "attack_unarmed",
+  "anatomy": "humanoid-small",
+  "campaign": "stormwreck-isle",
+  "character": "maria",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "nw": true,
+    "s": false,
+    "se": false,
+    "sw": true,
+    "w": true
+  },
+  "fps": 14.0,
+  "frames": [
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/01.png",
+      "pivot": [
+        0.5,
+        0.89453125
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/02.png",
+      "pivot": [
+        0.5,
+        0.892578125
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/03.png",
+      "pivot": [
+        0.5,
+        0.89453125
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/04.png",
+      "pivot": [
+        0.5,
+        0.87890625
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/05.png",
+      "pivot": [
+        0.5,
+        0.888671875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/06.png",
+      "pivot": [
+        0.5,
+        0.88671875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/07.png",
+      "pivot": [
+        0.5,
+        0.888671875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed/08.png",
+      "pivot": [
+        0.5,
+        0.890625
+      ]
+    }
+  ],
+  "id": "sw-maria-combat-unarmed",
+  "kind": "animation",
+  "loop": false,
+  "pivot": [
+    0.5,
+    0.94
+  ],
+  "production": {
+    "method": "ImageGen reference, lossless Godot cell extraction",
+    "original": "prototypes/godot-shared/characters/sources/trinity-combat/unarmed.png",
+    "originalSha256": "366fab2a033e27a89d511ea83b81bf2ac1aa20451e85d685c0c33eb3905150c4",
+    "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. A bare handed martial arts jab with black fingerless gloves. Daggers sheathed and completely invisible in every cell. Top row: boxing guard, looks right fists up, coils shoulders, takes short step starting punch. Bottom row: dynamic full forward punch thrust toward the right with one closed fist, leans into the blow, draws fist back to guard, settles into fighting stance. No weapons, no opponent, no trails, no effects. Make her smaller in the cell with very generous blank space and entirely CLEAR alpha 0 around each figure. No white background or translucent overlay. Strong brown-black palette like the reference.",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+  },
+  "referenceHeight": 381,
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  },
+  "version": 1
+}

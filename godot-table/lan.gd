@@ -1,5 +1,26 @@
 extends "res://loading/loading_http.gd"
 
+const TacticalMobile = preload("res://table/tactical_mobile.gd")
+var lab_frame := PackedByteArray()
+var frame_time := -1000
+var frame_epoch := -1
+var frame_revision := -1
+
+func _lab_image() -> PackedByteArray:
+	var now := Time.get_ticks_msec()
+	if frame_epoch!=table.epoch or frame_revision!=table.lab.e.revision or now-frame_time>=220:
+		var texture: Texture2D = table.lab.stage.get_texture()
+		if not texture or DisplayServer.get_name()=="headless": return PackedByteArray()
+		var frame := texture.get_image()
+		if not frame or frame.is_empty(): return PackedByteArray()
+		if frame.get_width()>840:
+			frame.resize(840,roundi(840.0*frame.get_height()/frame.get_width()))
+		lab_frame = frame.save_jpg_to_buffer(.77)
+		frame_time = now
+		frame_epoch = table.epoch
+		frame_revision = table.lab.e.revision
+	return lab_frame
+
 const LEASE_MS := 120000
 const DICE := [4, 6, 8, 10, 12, 20, 100]
 const ALLOWED_TRAVEL_DM_ACTIONS := [
@@ -83,6 +104,9 @@ func instructions() -> String:
 	return "Mando móvil no disponible."
 
 func _route_request(socket: StreamPeerTCP, method: String, path: String, body: String, headers: Dictionary) -> void:
+	if is_instance_valid(table.lab) and path in ["/api/dm/command","/api/travel/dm"]:
+		_reply(socket,409,{"error":"Laboratorio en curso"})
+		return
 	if path in ["/api/dm/state", "/api/dm/command"]:
 		var auth := str(headers.get("authorization", ""))
 		if auth.is_empty() or auth != "Bearer " + dm_token or dm_token.is_empty():
@@ -153,7 +177,7 @@ func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -
 		var seat: Dictionary = seats[qtok]
 		seat.seen = Time.get_ticks_msec()
 		var z := float(query.get("z", "15.0"))
-		var jpg: PackedByteArray = table.mobile.request_pov(table, str(seat.actor), z)
+		var jpg: PackedByteArray = _lab_image() if is_instance_valid(table.lab) else table.mobile.request_pov(table, str(seat.actor), z)
 		if jpg.is_empty():
 			_reply(socket, 202, "", "text/plain")
 		else:
@@ -218,6 +242,23 @@ func _route(socket: StreamPeerTCP, method: String, path: String, body: String) -
 		seats.erase(token)
 		bump_version()
 		_reply(socket, 200, {"left": true})
+		return
+	if is_instance_valid(table.lab) and event not in ["join","state"]:
+		if event!="tactical" or int(payload.get("epoch",-1))!=table.epoch:
+			_reply(socket,409,{"error":"Ha cambiado el encuentro","state":_state(seat.actor)})
+			return
+		var cid := str(payload.get("command_id",""))
+		if cid.is_empty() or cid.length()>80:
+			_reply(socket,400,{"error":"Falta identificador"})
+			return
+		if cid not in seat.command_ids:
+			var issue := TacticalMobile.execute(table.lab,seat.actor,payload)
+			if not issue.is_empty():
+				_reply(socket,409,{"error":issue,"state":_state(seat.actor)})
+				return
+			seat.command_ids.append(cid)
+			if seat.command_ids.size()>32: seat.command_ids.pop_front()
+		_reply(socket,200,{"token":token,"state":_state(seat.actor)})
 		return
 	var player_actions := [
 		"move", "interact", "roll", "stance", "jump_to", "torch", "dive", "hp_delta",
@@ -353,6 +394,8 @@ func _sanitize_travel_snapshot(snap: Dictionary) -> Dictionary:
 	return safe
 
 func _state(id: String) -> Dictionary:
+	if is_instance_valid(table.lab):
+		return {"ready":true,"epoch":table.epoch,"lab":TacticalMobile.state(table.lab,id)}
 	var recent: Array = []
 	for item in table.rolls:
 		if item.actor == id: recent.append(item)

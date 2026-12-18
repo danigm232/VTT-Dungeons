@@ -90,6 +90,46 @@ var _last_cam_size := -1.0
 
 var start_screen: Control
 var diorama: Node2D
+var lab: CanvasLayer
+var previous_map_mode := Node.PROCESS_MODE_INHERIT
+var restore_projection := false
+
+func add_lab_button(parent: Node) -> void:
+	var b := Button.new()
+	b.name = "CombatLab"
+	b.text = "Laboratorio de combate · Greybox"
+	preload("res://scripts/vtt_ui_theme.gd").style_button(b,"secondary",8,14,8)
+	b.add_theme_font_size_override("font_size",18)
+	b.pressed.connect(open_lab)
+	parent.add_child(b)
+
+func open_lab() -> void:
+	if is_instance_valid(lab) or is_instance_valid(diorama) or loader.map_pending: return
+	if is_instance_valid(active_map):
+		if active_role!="dm" or scene_id=="travel": return
+		if is_instance_valid(ui) and is_instance_valid(ui.combat_controller) and ui.combat_controller.rules.active:
+			ui.notify_mesa("Termina el combate actual antes de abrir el laboratorio.")
+			return
+		previous_map_mode = active_map.process_mode
+		active_map.process_mode = Node.PROCESS_MODE_DISABLED
+	if is_instance_valid(start_screen): start_screen.hide()
+	restore_projection = is_instance_valid(projector) and projector.visible
+	if restore_projection: projector.hide()
+	menu.hide()
+	epoch += 1
+	lab = preload("res://table/combat_lab.gd").new()
+	add_child(lab)
+	lab.setup(self)
+
+func close_lab() -> void:
+	if not is_instance_valid(lab): return
+	epoch += 1
+	lab.queue_free()
+	lab = null
+	if is_instance_valid(active_map): active_map.process_mode = previous_map_mode
+	elif is_instance_valid(start_screen): start_screen.show()
+	if restore_projection and is_instance_valid(projector): projector.show()
+
 
 func open_diorama() -> void:
 	if not is_instance_valid(start_screen) or not start_screen.visible or is_instance_valid(diorama): return
@@ -129,6 +169,7 @@ func _ready() -> void:
 	_build_menu()
 	if not "--table-test" in OS.get_cmdline_user_args():
 		show_start_screen()
+		if OS.get_environment("DUNGEONS_COMBAT_LAB")=="1": open_lab.call_deferred()
 
 func show_start_screen() -> void:
 	sync_active_role("player")
@@ -168,6 +209,7 @@ func _capture_current_role() -> void:
 		loader.role = active_role
 
 func switch_map(id: String) -> bool:
+	if is_instance_valid(lab): return false
 	var aliases := {
 		"retiro_main": "retiro",
 		"pleamar_coves": "pleamar",
@@ -548,6 +590,9 @@ func _entered_map(scene_path: String) -> void:
 	var library = preload("res://table/npc_library.gd").new()
 	ui.map_interaction.add_child(library)
 	library.setup(ui, state.get("added_npcs", []))
+	var projection_overlay = preload("res://table/map_targeting.gd").new()
+	active_map.add_child(projection_overlay)
+	projection_overlay.setup(ui)
 	_bind_inventory()
 	ui.refresh_all()
 	if is_instance_valid(projector_status): projector_status.hide()
@@ -600,6 +645,7 @@ func _build_menu() -> void:
 	projection.text = "Abrir ventana de proyector"
 	projection.pressed.connect(_open_projector)
 	box.add_child(projection)
+	add_lab_button(box)
 	message = Label.new()
 	message.text = lan.instructions()
 	message.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -639,6 +685,7 @@ func _build_menu() -> void:
 	_refresh_rolls()
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if is_instance_valid(lab): return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6:
 		if is_instance_valid(ui) and ui.current_role == "dm":
 			if ui.dm_hud and ui.dm_hud.has_method("toggle_connection_drawer"):
@@ -793,6 +840,7 @@ func _sync_projector_mode() -> void:
 			projector_camera.make_current()
 
 func _process(delta: float) -> void:
+	if is_instance_valid(lab): return
 	var weather: String = ui.get_env_weather() if is_instance_valid(ui) else env_weather
 	if weather != _audio_weather:
 		_audio_weather = weather

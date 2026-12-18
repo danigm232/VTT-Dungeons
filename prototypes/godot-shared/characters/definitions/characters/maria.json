@@ -66,7 +66,7 @@
   },
   "limitations": [
     "Compatibility adapter: existing animations are retained; anatomical seeds are editable and are not approved equipment fitting.",
-    "No newly authored animation or clothing is implied."
+    "Combat gestures replace full frames only, no fitted equipment."
   ],
   "compatibility": "legacy body preserved; modular candidate",
   "frameOverrides": {},
@@ -81,5 +81,33 @@
     "vfx": "independent",
     "bodyWetness": "depth-and-weather",
     "dedicatedSwimmingSpeed": false
+  },
+  "combatGestures": {
+    "campaign": "stormwreck-isle",
+    "source": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png",
+    "actions": [
+      "drink_potion",
+      "shove",
+      "grapple",
+      "attack_offhand",
+      "stabilize",
+      "thieves_tools",
+      "dodge",
+      "attack_throw",
+      "disengage",
+      "attack_unarmed"
+    ],
+    "orientation": "Right-facing action sheets mirrored at runtime, logical feet",
+    "equipment": "No new slots. Full-body gesture replaces the frame, no overlay on painted hands.",
+    "review": "See trinity-combat scope, native report and docs/evidence/TRINITY_COMBATE_20261217.md"
+  },
+  "tacticalMotionReuse": {
+    "scope": "godot-table/tactical_performance.gd",
+    "melee": "rogue-attack, 8 directions x 8 frames",
+    "evade": "sw-maria-combat-dodge and sw-maria-combat-disengage, 8 frames each",
+    "ground": "Original Maria 07 and 12 trimmed at 0.50 and 0.38, death holds fall frame 4",
+    "exception": "Retain bow 6, hit and fall/rise 4 from combat catalogue. Side actions mirror where needed.",
+    "equipment": "Existing painted gear only",
+    "review": "Sampled candidate, acceptance pending. See docs/evidence/COMBATE_20261215.md"
   }
 }

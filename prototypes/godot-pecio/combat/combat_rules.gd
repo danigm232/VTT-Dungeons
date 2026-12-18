@@ -21,6 +21,7 @@ var visual_queue: Array[Dictionary]=[]
 var last_error := ""
 var serial := 0
 var completed: Dictionary = {}
+var sight_check: Callable
 var blunt_knockout := true # Explicit table convention from the existing game.
 
 func register(source: Dictionary, actions: Array = [], profile: Dictionary = {}) -> void:
@@ -211,6 +212,11 @@ func declare(id: String, action_id: String, target_id: String="", options: Dicti
 		action.actionCost="reaction"
 	var issue := availability(id,action,str(options.get("trigger","")))
 	if not issue.is_empty(): return error(issue)
+	if active and sight_check.is_valid() and actors.has(target_id) and Targeting.mode(action)=="enemy":
+		var ray: Dictionary = sight_check.call(id,target_id)
+		if ray.get("blocked",false): return error("Línea de visión bloqueada.")
+		options = options.duplicate(true)
+		options.cover = ray.get("cover",0)
 	var point: Vector3=options.get("point",Vector3.ZERO)
 	var range_point: Vector3=options.get("range_point",point)
 	var target_mode:=Targeting.mode(action)
@@ -265,10 +271,13 @@ func declare(id: String, action_id: String, target_id: String="", options: Dicti
 		if range_data.get("kind","")=="ranged":
 			for other in actors:
 				if other!=id and actors[other].kind!=a.kind and not actors[other].defeated and distance(id,other)<=1.5: disadvantage=true
+		disadvantage = disadvantage or options.get("disadvantage",false)
+		pending.roll_mode = int(advantage)-int(disadvantage)
+		pending.cover = clampi(int(options.get("cover",0)),0,5)
 		var roll_note: String="(ventaja: el mayor de 2d20)" if advantage and not disadvantage else "(desventaja: el menor de 2d20)" if disadvantage and not advantage else "(ventaja y desventaja se anulan)" if advantage and disadvantage else ""
 		if options.get("sneak",false) and disadvantage and not advantage:
 			pending.clear(); return error("No se puede aplicar ataque furtivo con desventaja.")
-		pending.label="Ataque · d20 natural %s %+d contra CA %d" % [roll_note,_attack_modifier(id, action),int(target.ac)]
+		pending.label="Ataque · d20 natural %s %+d contra CA %d" % [roll_note,_attack_modifier(id, action),int(target.ac)+pending.cover]
 	changed.emit(); return true
 
 func react(id: String,action_id: String,target_id: String,event: String,options: Dictionary={}) -> bool:
@@ -306,7 +315,7 @@ func submit(value: int, owner: String, command_id: String) -> bool:
 	elif kind in ["attack","save","concentration","death","fortitude"] and (value<1 or value>20): return error("Introduce un d20 natural entre 1 y 20.")
 	if kind=="attack":
 		var action: Dictionary=pending.action
-		var hit: bool=value==20 or value!=1 and value+_attack_modifier(str(pending.actor), action)>=int(actors[pending.target].ac)
+		var hit: bool=value==20 or value!=1 and value+_attack_modifier(str(pending.actor), action)>=int(actors[pending.target].ac)+int(pending.get("cover",0))
 		pending.critical=value==20 or hit and distance(str(pending.actor),str(pending.target))<=1.5 and ("paralizada" in actors[pending.target].conditions or "inconsciente" in actors[pending.target].conditions); pending.committed=true
 		pending.natural=value
 		if hit:
@@ -416,7 +425,7 @@ func _commit_result(amount: int,hit: bool) -> void:
 		_restore_interruption()
 		var original: Dictionary=pending.get("action",{})
 		var target: Dictionary=actors.get(pending.get("target",""),{})
-		if pending.get("kind","")=="damage" and (original.get("id","")=="magic-missile" and target.get("shield_active",false) or pending.get("natural",20)!=20 and int(pending.get("natural",20))+_attack_modifier(str(pending.actor), original)<int(target.get("ac",0))):
+		if pending.get("kind","")=="damage" and (original.get("id","")=="magic-missile" and target.get("shield_active",false) or pending.get("natural",20)!=20 and int(pending.get("natural",20))+_attack_modifier(str(pending.actor), original)<int(target.get("ac",0))+int(pending.get("cover",0))):
 			_commit_result(0,false)
 		elif pending.is_empty(): _next_followup()
 	else: _next_followup()
@@ -491,8 +500,8 @@ func basic(id: String,kind: String,extra: Dictionary={}) -> bool:
 	var action := {"id":kind,"label":kind,"actionCost":extra.get("actionCost","action")}
 	var issue := availability(id,action)
 	if not issue.is_empty(): return error(issue)
-	if kind not in ["dash","disengage","dodge","help","hide","ready","search","study","influence","use-object","improvise"]: return error("Acción desconocida.")
-	if kind in ["help","hide","ready","search","study","influence","use-object","improvise"] and not extra.get("dm_confirmed",false): return error("Esta acción requiere descripción y resolución del DM; no todas necesitan objetivo.")
+	if kind not in ["dash","disengage","dodge","help","hide","ready","search","study","influence","use-object","improvise","grapple","shove","stabilize","drink-potion","pick-lock","disarm-trap","climb","swim","short-rest"]: return error("Acción desconocida.")
+	if kind not in ["dash","disengage","dodge"] and not extra.get("dm_confirmed",false): return error("Acción sujeta a confirmación del DM.")
 	if not _valid_basic_context(id,kind,extra): return false
 	if kind=="ready":
 		var selected: Dictionary=action_for(id,str(extra.get("prepared_action",""))).duplicate(true)
@@ -506,10 +515,18 @@ func basic(id: String,kind: String,extra: Dictionary={}) -> bool:
 	else: _spend(id,action)
 	if kind=="dash": actors[id].movement+=effective_speed(id)
 	else: actors[id].stance=kind
-	resolved.emit({"type":"basic","actor":id,"action":action}); changed.emit(); return true
+	resolved.emit({"type":"basic","actor":id,"action":action,"target":extra.get("target",""),"point":extra.get("point",actors[id].position)}); changed.emit(); return true
 
 func _valid_basic_context(id: String,kind: String,context: Dictionary) -> bool:
-	if kind=="search" and not context.has("point"): return error("Marca la zona que quieres examinar.")
+	if kind=="short-rest" and active: return error("El descanso corto requiere salir del combate.")
+	if kind in ["climb","swim","search"] and not context.has("point"): return error("Marca una casilla.")
+	if kind in ["pick-lock","disarm-trap"] and str(context.get("object_label","")).strip_edges().is_empty(): return error("Selecciona el objeto.")
+	if kind in ["grapple","shove","stabilize"]:
+		var other := str(context.get("target",""))
+		if other==id or not actors.has(other) or actors[other].dead: return error("Selecciona otra criatura viva.")
+		if distance(id,other)>1.65: return error("Elige una criatura adyacente.")
+		if sight_check.is_valid() and sight_check.call(id,other).get("blocked",false): return error("Hay un obstáculo.")
+		if kind=="stabilize" and (actors[other].kind!=actors[id].kind or actors[other].hp>0 or actors[other].stable): return error("Elige un aliado a 0 PG sin estabilizar.")
 	if kind in ["help","influence"]:
 		var target:=str(context.get("target",""))
 		if not Targeting.accepts({"id":kind},actors[id],actors.get(target,{})) or target==id: return error("Elige otra criatura válida para "+kind+".")

@@ -1,0 +1,7 @@
+# Integración local de combate · 18/12/2026
+
+- Responsable · Codex. Fusión autorizada de los seis commits de `codex/combate-20261215` hasta `95424013` sobre `49d72384`, compartido con main. Se preservan los cambios de Retiro y Pecio. Los tres conflictos de documentación se resolvieron conservando ambos registros. Las tres eliminaciones locales ajenas quedan fuera.
+- Acceso · `PROBAR-COMBATE.cmd` abre el encuentro en el puerto 48967. También se puede elegir el laboratorio desde el menú de `JUGAR-MESA-GODOT.cmd`. El combate de campaña conserva el control del DM. Véanse [reglas](../../evidence/COMBATE_20261215.md) y [gestos](../../evidence/TRINITY_COMBATE_20261217.md).
+- Nivel A · proyecto ensamblado con 21.924 archivos. Godot 4.7.2, datos de prueba aislados. Pruebas tácticas 105/105, LAN local 27/27. El laboratorio pasó con 43 entradas privadas, 15 cámaras, proyección, disparo, deshacer, reinicio y regreso. Muestra de 120 fotogramas en la MX350 a 61,63 FPS medios y 607,17 MiB de memoria gráfica. Captura de revisión local `lab.png` SHA-256 `dad2109cc4ab86d8332d627f2900edfec6defd422a30da7b94ffba6b9178bfe6`.
+- Retiro · Verificados el panel del DM, la suspensión y el regreso, tres marineros, proyección 3D, ocho fotogramas de la poción en campaña y 1.138 casillas. Persiste el aviso de nueve instancias ObjectDB al cerrar.
+- P2 · Se reutilizó la caché local. Pendiente comprobar una instalación limpia, los dispositivos físicos y la aceptación del arte. La prueba de render usó audio simulado.

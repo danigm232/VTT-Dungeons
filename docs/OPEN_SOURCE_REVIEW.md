@@ -1,5 +1,24 @@
 # Revisión open source y reutilización — actualizado 2026-09-22
 
+## Trinity · 16–17/12/2026
+
+Se reutilizaron los dibujos de Dungeons para desplazamientos, arco, daga, reacciones e interacción. Para preservar la identidad del personaje se usó directamente el original de Trinity como referencia de diez hojas derivadas con ImageGen de OpenAI. Se conservaron las condiciones del arte aportado por el proyecto. El taller y la biblioteca del repositorio resuelven la reproducción sin dependencias ni paquetes de arte externos. [Procedencia](../LICENSES_AND_CREDITS.md) · [IDs y pruebas](evidence/TRINITY_COMBATE_20261217.md).
+
+
+## Laboratorio de combate · 15/12/2026
+
+**ADAPT.** Se mantienen CombatRules, CombatCatalogue, la cuadrícula física de cada mapa, los atlas de personajes, el director de audio, CombatCues y el protocolo LAN. El laboratorio necesita resolver alcance y cobertura en las mismas coordenadas que su geometría de prueba. Se añadieron superficies, rutas por coste y presentación de resultados. La búsqueda no introdujo paquetes, dependencias transitivas, ejecutables, descargas de arte ni telemetría.
+
+| Candidato estudiado | Evaluación y decisión |
+| --- | --- |
+| [Grid Tactics Foundation, MeshLabDev](https://github.com/MeshLabDev/Grid-Tactics-Foundation), MIT | STUDY. Movimiento sobre rejilla en Godot 4. No aporta la resolución de ataques, cobertura o iniciativa de nuestra mesa. Integrarlo supondría otro modelo de movimiento. |
+| [Stylized 2D VFX Lite, REEBO0](https://godotengine.org/asset-library/asset/5564), MIT | STUDY. Los arcos y destellos se orientan al lienzo 2D. La proyección 3D con profundidad, los billboards y los proyectiles existentes cubren mejor la rotación de cámara. |
+| [Impact Sounds, Kenney](https://kenney.nl/assets/impact-sounds), CC0 | STUDY. Hay variedad de golpes, pero el catálogo local ya dispone de muestras y voces con procedencia registrada. Se evita importar el paquete de 130 archivos. |
+
+También se revisaron las estelas de [celyk en Godot Shaders](https://godotshaders.com/shader/particle-based-trail/), [la discusión de resaltado en Reddit](https://www.reddit.com/r/godot/comments/1tkh8y5/godot_46_tilebased_movement_tutorial_keyboard/), [Zombie groan de gustavoasilveira en OpenGameArt](https://opengameart.org/content/zombie-groan) (CC BY 3.0), [OwNathan en Freesound](https://freesound.org/people/OwNathan/sounds/754438/), [el catálogo de Pixabay](https://pixabay.com/sound-effects/search/zombie%20groan/) y [Sword Slash de Skulitom en itch.io](https://skulitom.itch.io/sword-slash-pixel-fx/). Son referencias de investigación, sin importación ni autorización implícita de redistribución. No se midió el rendimiento de terceros. Solo se ensayó la selección instalada en Godot 4.7.2 Forward+.
+
+La intervención abarca scripts, definiciones de reutilización y documentación. Las fuentes, riesgos y pruebas de la candidata están en [la evidencia](evidence/COMBATE_20261215.md).
+
 ## Audio de madera del Pecio · 13/12/2026
 
 La mesa Godot consume tres derivados de dos grabaciones de Pixabay para ambiente y efectos puntuales. Las publicaciones originales en Freesound están bajo CC0. [Fuentes, autores, licencias y rutas](../campaigns/stormwreck-isle/public/STORMWRECK_AUDIO_CREDITS.md#madera-del-pecio-en-la-mesa-godot--13122026).

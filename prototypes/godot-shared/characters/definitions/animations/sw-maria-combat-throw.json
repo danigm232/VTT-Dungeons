@@ -1,0 +1,100 @@
+{
+  "action": "attack_throw",
+  "anatomy": "humanoid-small",
+  "campaign": "stormwreck-isle",
+  "character": "maria",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "nw": true,
+    "s": false,
+    "se": false,
+    "sw": true,
+    "w": true
+  },
+  "fps": 12.0,
+  "frames": [
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/01.png",
+      "pivot": [
+        0.5,
+        0.88671875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/02.png",
+      "pivot": [
+        0.5,
+        0.88671875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/03.png",
+      "pivot": [
+        0.5,
+        0.88671875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/04.png",
+      "pivot": [
+        0.5,
+        0.88671875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/05.png",
+      "pivot": [
+        0.5,
+        0.876953125
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/06.png",
+      "pivot": [
+        0.5,
+        0.876953125
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/07.png",
+      "pivot": [
+        0.5,
+        0.87890625
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/throw/08.png",
+      "pivot": [
+        0.5,
+        0.880859375
+      ]
+    }
+  ],
+  "id": "sw-maria-combat-throw",
+  "kind": "animation",
+  "loop": false,
+  "pivot": [
+    0.5,
+    0.94
+  ],
+  "production": {
+    "method": "ImageGen reference, lossless Godot cell extraction",
+    "original": "prototypes/godot-shared/characters/sources/trinity-combat/throw.png",
+    "originalSha256": "a0a0bd43794d9a78d02b6bb14091f12f96e1e6c92d3e63da3f314ec321d53e8e",
+    "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. Throwing ONE small silver knife overhand to the right, no other weapons visible. Top row: holding knife low, bends arm, cocks arm up by shoulder, coils torso with knife raised above and behind head. Bottom row: lunges powerfully to right, EMPTY hand outstretched releasing the knife, continues swing down with open empty hand, rocks back, finishes in empty-handed guard. Do NOT draw the flying knife, it is rendered separately in our engine. There is NO knife at all in the bottom row. Make her smaller in the cell with very generous blank space and entirely CLEAR alpha 0 around each figure. No white background or translucent overlay. Strong brown-black palette like the reference.",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+  },
+  "referenceHeight": 378,
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  },
+  "version": 1
+}

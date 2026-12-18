@@ -1,0 +1,100 @@
+{
+  "action": "drink_potion",
+  "anatomy": "humanoid-small",
+  "campaign": "stormwreck-isle",
+  "character": "maria",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "nw": true,
+    "s": false,
+    "se": false,
+    "sw": true,
+    "w": true
+  },
+  "fps": 9.0,
+  "frames": [
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/01.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/02.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/03.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/04.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/05.png",
+      "pivot": [
+        0.5,
+        0.9453125
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/06.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/07.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/potion/08.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    }
+  ],
+  "id": "sw-maria-combat-potion",
+  "kind": "animation",
+  "loop": false,
+  "pivot": [
+    0.5,
+    0.94
+  ],
+  "production": {
+    "method": "ImageGen reference, lossless Godot cell extraction",
+    "original": "prototypes/godot-shared/characters/sources/trinity-combat/potion.png",
+    "originalSha256": "f6b974f944e599a2fcefe0d22b595df1c60ce1f4cd65a0eac15b61769fc2d4ab",
+    "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. She sheathes both daggers for the whole sequence. One cycle of drinking a small ruby-red potion flask, no other props. Top row: hand on belt pouch, pulls out flask, brings flask up to chest, raises it to lips. Bottom row: tips head and flask back drinking, lowers flask with relieved expression, replaces it at waist, settles into guard with empty hands.",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+  },
+  "referenceHeight": 475,
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  },
+  "version": 1
+}

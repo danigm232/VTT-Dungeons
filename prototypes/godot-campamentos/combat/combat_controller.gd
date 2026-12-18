@@ -1124,7 +1124,17 @@ func _resolved(event: Dictionary) -> void:
 		ui.notify_mesa("%s · %s%s" % [rules.actors[event.actor].name,str(event.action.label).split("·")[0]," · %d" % event.amount if int(event.amount)>0 else ""])
 	elif event.get("type","")=="basic":
 		var body:=token(str(event.actor))
-		if body: body.play_action_animation({"ready":"combat_idle","dash":"run","hide":"stealth","disengage":"disengage","dodge":"dodge","help":"help","influence":"influence","use-object":"interact"}.get(event.action.id,"interact"),.65)
+		if body:
+			var poses: Dictionary = body.char_profile.get("combat_basic",{})
+			var key: String = poses.get(event.action.id,{"ready":"combat_idle","dash":"run","hide":"stealth","disengage":"disengage","dodge":"dodge","help":"help","influence":"influence","use-object":"interact"}.get(event.action.id,"interact"))
+			var other := token(str(event.get("target","")))
+			var goal: Vector3 = other.global_position if other else event.get("point",body.global_position)
+			var delta: Vector3 = goal-body.global_position
+			if not poses.is_empty() and event.action.id in ["help","stabilize","grapple","shove","influence","search","pick-lock","disarm-trap","climb","swim","use-object"] and delta.length_squared()>.001:
+				body.facing_dir = body._dir_from_vector(Vector2(delta.x,delta.z))
+			var clip: Dictionary = body.char_profile.clips.get(key,{})
+			var duration := .65 if clip.is_empty() or poses.is_empty() else clampf(clip.frames.size()/float(clip.fps),.42,1.2)
+			body.play_action_animation(key,duration)
 	ui.refresh_all(); refresh()
 
 func _process(delta: float) -> void:

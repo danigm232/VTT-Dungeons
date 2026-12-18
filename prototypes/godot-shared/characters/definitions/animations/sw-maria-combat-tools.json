@@ -1,0 +1,100 @@
+{
+  "action": "thieves_tools",
+  "anatomy": "humanoid-small",
+  "campaign": "stormwreck-isle",
+  "character": "maria",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "nw": true,
+    "s": false,
+    "se": false,
+    "sw": true,
+    "w": true
+  },
+  "fps": 9.0,
+  "frames": [
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/01.png",
+      "pivot": [
+        0.5,
+        0.953125
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/02.png",
+      "pivot": [
+        0.5,
+        0.94921875
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/03.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/04.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/05.png",
+      "pivot": [
+        0.5,
+        0.9453125
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/06.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/07.png",
+      "pivot": [
+        0.5,
+        0.943359375
+      ]
+    },
+    {
+      "file": "prototypes/godot-shared/characters/sources/trinity-combat/tools/08.png",
+      "pivot": [
+        0.5,
+        0.9453125
+      ]
+    }
+  ],
+  "id": "sw-maria-combat-tools",
+  "kind": "animation",
+  "loop": false,
+  "pivot": [
+    0.5,
+    0.94
+  ],
+  "production": {
+    "method": "ImageGen reference, lossless Godot cell extraction",
+    "original": "prototypes/godot-shared/characters/sources/trinity-combat/tools.png",
+    "originalSha256": "ebacd5b79913c64dc63a40d39441d304a307932309a805b794b231b6fbb62701",
+    "prompt": "Use the provided original drawing of our game character Trinity as the exact identity, body proportions and outfit reference. Produce a production sprite sheet, transparent RGBA PNG, wide landscape ratio 3:2, EXACTLY EIGHT separate isolated full-body drawings in a regular 4-column by 2-row grid with clear transparent gutters between ALL of them. One identical-scale centered character per equal cell, both boots entirely visible, at least 8% margin around each. No background, no marks, no floor, no shadow, no fx, no lettering. Match her adult halfling build, short tousled black curly hair, freckles, cream shearling collar, dark chocolate leather layers, tan pouches, ivory leather tunic, white boots and dark gloves. Same detailed, crisp hand-painted small HD-2D RPG sprites, no chibi redesign. Same elevated camera, THREE QUARTER RIGHT view, facing to the right in every cell. Each of the 8 drawings must show a distinct successive key pose, read left to right then top to bottom. Hold ground under her feet level. Daggers sheathed. Using tiny precision brass tools at knee height for an RPG thief skill action, facing right, focused on her hands. No object or other person drawn, just the rogue and the two fine tools. Top row: takes tools from belt, bends to one knee, positions hands in front of her while kneeling, leans close. Bottom row: turns wrist and angles the tools, adjusts them, smiles, packs up the tools. Keep constant scale, leave empty space above kneeling poses.",
+    "reference": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png"
+  },
+  "referenceHeight": 470,
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  },
+  "version": 1
+}

@@ -1,5 +1,16 @@
 # Licencias y créditos
 
+## Trinity · 16–17/12/2026
+
+Arte base aportado por el proyecto Dungeons, `campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png`. Derivados con ImageGen de OpenAI bajo dirección del proyecto. [Diez hojas, instrucciones y 80 fotogramas](prototypes/godot-shared/characters/sources/trinity-combat/), extraídos e importados para uso interno con las condiciones del original. Sin licencia externa nueva ni autorización adicional de redistribución. [Registro técnico](docs/evidence/TRINITY_COMBATE_20261217.md).
+
+
+## Laboratorio táctico · 15/12/2026
+
+- El laboratorio usa las imágenes de Trinity y los atlas individuales de marineros ya presentes en Stormwreck. Procedencia en [el catálogo original](prototypes/godot-shared/combat/asset-provenance.json) y el registro de sprites. Sin edición de píxeles, nuevas prendas ni cambio de licencia. El uso privado de la mesa no autoriza distribuir las imágenes por separado.
+- Sonidos de arma y transición en `combat/audio/weapon.ogg` y `spell.ogg` de artisticdude y JaggedStone, CC0, con sus [créditos originales](campaigns/one-shot/public/D8_NIGHT_ASSET_CREDITS.md). Gemido de saturn91, [Zomby sfx pack](https://opengameart.org/content/zomby-sfx-pack), CC0, derivado instalado en `assets/audio/pecio/zombie-moaning.ogg`. Paso corto `deck-step-a.ogg` de la familia de [pisadas de TheBuilder15](campaigns/stormwreck-isle/public/STORMWRECK_AUDIO_CREDITS.md#madera-del-pecio-en-la-mesa-godot--13122026). Se conserva la licencia de contenido de Pixabay del corte de proyecto. Se modifican tono y volumen en reproducción. El dado se sintetiza en el director de audio.
+- Código propio sobre Godot 4.7.2 para huellas, cintas de trayectoria, arco de golpe, polvo y texto. Se reutilizan las fuentes OFL del VTT. [Evaluación de alternativas sin importación](docs/OPEN_SOURCE_REVIEW.md).
+
 ## Madera del Pecio en Godot · 13/12/2026
 
 Grabaciones de laft2k y TheBuilder15 obtenidas de Pixabay bajo Pixabay Content License. Sus publicaciones originales en Freesound están bajo CC0. [Fuentes, rutas, licencia y edición de cada recurso](campaigns/stormwreck-isle/public/STORMWRECK_AUDIO_CREDITS.md#madera-del-pecio-en-la-mesa-godot--13122026).
