@@ -231,6 +231,8 @@ Los archivos bajo `docs/archive/`, `docs/audits/archive/` y `docs/ROADMAP_V1_REV
 
 ## 2. Líneas actuales y siguiente paso
 
+**19/12/2026 · Combate.** [Guardia y grupo](docs/evidence/GUARDIA_GRUPO_20261219.md) en la copia local. Se han probado los ciclos de 48 fases de Mike y Mía y cuatro conjuros en Godot. Validar las nuevas poses y la partida en grupo con mandos y proyector físicos.
+
 **Trinity · 17/12/2026.** [Repertorio de combate](docs/evidence/TRINITY_COMBATE_20261217.md) integrado en la mesa. Revisar las diez secuencias en Gestos y validar en mesa el lanzamiento, la segunda daga y las maniobras guiadas.
 
 **16/12/2026 · Combate.** [Laboratorio jugable y pruebas del Retiro](docs/evidence/COMBATE_20261215.md) integrados en la mesa. Siguiente validación en mesa con mando físico, proyector y audio. El DM conserva en campaña la adjudicación de áreas.

@@ -28,6 +28,14 @@ func setup(ui) -> void:
 		var actor = combat.token(id)
 		if is_instance_valid(actor) and actor.char_key==motion.data().characters[id].source.key:
 			motion.install(actor.char_profile,actor.char_key)
+	for id in combat.rules.actors:
+		var actor = combat.token(id)
+		if not is_instance_valid(actor): continue
+		# Hidden sailors load their profile in the token's visibility_changed handler.
+		if actor.char_profile.is_empty():
+			actor.visibility_changed.connect(_install_idle.bind(actor))
+		else:
+			_install_idle(actor)
 	mat.vertex_color_use_as_albedo = true
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -51,6 +59,12 @@ func trace(id: String,target: String) -> Dictionary:
 	query.to = end-Vector3.UP*.66
 	var cover := 2 if hit.is_empty() and not space.intersect_ray(query).is_empty() else 0
 	return {"blocked":not hit.is_empty(),"cover":cover,"start":start,"end":hit.get("position",end)}
+
+func _install_idle(actor) -> void:
+	if not actor.char_profile.has("clips") or actor.char_profile.get("idle_hd",false): return
+	preload("res://table/idle_motion.gd").install(actor.char_profile,actor.char_key)
+	if actor.char_profile.get("idle_hd",false) and actor.current_anim in ["idle","combat_idle"]:
+		actor._resolve_and_apply_clip(actor.current_anim,actor.facing_dir,true)
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(combat) or not is_instance_valid(grid): return

@@ -1,0 +1,13 @@
+{
+  "revision": "a15b6cbfbd8b84af4b629bbcb75ca705d778f906b3a5004871a3d1228751ed99",
+  "technical": "passed",
+  "visual": "reviewed",
+  "scope": "idle-hd",
+  "nativeReport": "docs/evidence/idle-hd-20261219/idle-native.json",
+  "evidence": [
+    "docs/evidence/idle-hd-20261219/idle-hd-2.png",
+    "docs/evidence/idle-hd-20261219/idle-hd.png",
+    "docs/evidence/idle-hd-20261219/idle-workshop.png"
+  ],
+  "userAcceptance": "pending"
+}

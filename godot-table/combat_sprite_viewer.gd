@@ -7,7 +7,7 @@ const TITLES := {
 	"attack_arrow":"Arco corto","attack_throw":"Lanzamiento","attack_unarmed":"Golpe sin armas",
 	"sneak_attack":"Furtivo · daga","sneak_attack_arrow":"Furtivo · arco","sneak_attack_throw":"Furtivo · lanzar",
 	"sneak_attack_offhand":"Furtivo · segunda daga","sneak_attack_second":"Furtivo · daga restante",
-	"combat_idle":"Guardia","guard":"Preparar","walk":"Marcha","run":"Carrera y retirada",
+	"combat_idle":"Guardia HD","idle":"Reposo HD","guard":"Preparar","walk":"Marcha","run":"Carrera y retirada",
 	"stealth":"Sigilo","crawl":"Arrastre","climb":"Trepa","jump":"Salto","swim":"Nado",
 	"dodge":"Esquiva","disengage":"Destrabarse","grapple":"Agarre","shove":"Empuje",
 	"hit_physical":"Impacto físico","hit_fire":"Fuego","hit_arcane":"Magia","fall":"Caída","prone":"Derribada",
@@ -16,6 +16,7 @@ const TITLES := {
 	"influence":"Influir","thieves_tools":"Herramientas","disarm_trap":"Desarmar trampa","use_torch":"Antorcha","sit":"Sentarse"
 }
 var profile: Dictionary
+var options := []
 var menu := OptionButton.new()
 var direction := OptionButton.new()
 var frame := TextureRect.new()
@@ -28,7 +29,7 @@ var state := {}
 var speed := OptionButton.new()
 var rail := HSlider.new()
 
-func setup(data: Dictionary,memory: Dictionary={}) -> void:
+func setup(data: Dictionary,memory: Dictionary={},party: Dictionary={}) -> void:
 	profile = data
 	state = memory
 	name = "SpriteViewer"
@@ -36,11 +37,19 @@ func setup(data: Dictionary,memory: Dictionary={}) -> void:
 	add_child(bar)
 	bar.add_child(menu)
 	menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for key in TITLES: menu.add_item(TITLES[key])
+	for key in TITLES:
+		menu.add_item(TITLES[key])
+		options.append([profile,key])
+	var labels := {"combat_idle":"Guardia","idle":"Reposo","spell":"Conjuro","hit":"Impacto","attack":"Ataque"}
+	for id in ["mia","mike"]:
+		if not party.has(id): continue
+		for key in labels:
+			menu.add_item(("Mía" if id=="mia" else "Mike")+" · "+labels[key])
+			options.append([party[id].profile,key])
 	bar.add_child(direction)
 	for dir in Library.DIRECTIONS: direction.add_item(dir.to_upper())
 	direction.select(state.get("dir",2))
-	menu.select(state.get("menu",0))
+	menu.select(state.get("menu",0) if state.get("menu",0)<menu.item_count else 0)
 	menu.item_selected.connect(reset)
 	direction.item_selected.connect(func(_i): render())
 	var stage := ColorRect.new()
@@ -94,10 +103,14 @@ func reset(_i: int) -> void:
 	render()
 
 func render() -> void:
-	var key: String = TITLES.keys()[menu.selected]
+	profile = options[menu.selected][0]
+	var key: String = options[menu.selected][1]
 	var dir: String = Library.DIRECTIONS[direction.selected]
 	var views: Dictionary = profile.get("dir_"+key,profile.dir_states.get(key,{}))
 	var clip: Dictionary = views.get(dir,profile.clips.get(key,{}))
+	if key=="idle" and profile.get("idle_hd",false):
+		clip = profile.clips.idle
+		views = {}
 	if clip.is_empty(): return
 	index = posmod(index,clip.frames.size())
 	state.frame = index
@@ -122,5 +135,12 @@ func _process(delta: float) -> void:
 	if pause.button_pressed: return
 	timer -= delta*rate
 	if timer<=0:
+		# Carry over partial frames at non-integral display refresh rates.
+		var overdue := -timer
 		index += 1
 		render()
+		if timer>0:
+			if overdue>=timer:
+				index += floori(overdue/timer)
+				render()
+			timer -= fmod(overdue,timer)

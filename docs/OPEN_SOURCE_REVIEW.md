@@ -1,5 +1,10 @@
 # Revisión open source y reutilización — actualizado 2026-09-22
 
+## Grupo del Retiro · 19/12/2026
+
+Se reutilizaron ilustraciones, atlas y efectos del proyecto Dungeons. Los originales m3 preservan más detalle que las miniaturas. Se reutilizaron los PNG base-v1 de Mike y Mía para sus 240 fotogramas y se añadieron trazos de luz nativos de Godot. Sin paquetes ni licencias nuevas. [Registro](evidence/GUARDIA_GRUPO_20261219.md).
+
+
 ## Trinity · 16–17/12/2026
 
 Se reutilizaron los dibujos de Dungeons para desplazamientos, arco, daga, reacciones e interacción. Para preservar la identidad del personaje se usó directamente el original de Trinity como referencia de diez hojas derivadas con ImageGen de OpenAI. Se conservaron las condiciones del arte aportado por el proyecto. El taller y la biblioteca del repositorio resuelven la reproducción sin dependencias ni paquetes de arte externos. [Procedencia](../LICENSES_AND_CREDITS.md) · [IDs y pruebas](evidence/TRINITY_COMBATE_20261217.md).

@@ -122,6 +122,7 @@ for (const [map, prefix] of maps) {
     `:(glob)${base}characters/imported/sw-runara-transformation/*.png`,
     `:(glob)${base}characters/imported/sw-runara-transformation/*.png.import`);
   const retreatSpriteDetail = map === 'retiro' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'scripts/retreat_zombie_routines.gd', base + 'scripts/retreat_zombie_routines.gd.uid',
     base + 'scripts/retreat_kobold_contour.gd', base + 'scripts/retreat_kobold_contour.gd.uid',
     base + 'characters/scopes/retreat-sprite-detail.candidate.json',
     `:(glob)${base}characters/imported/retreat-sprite-detail/**/*.png`,
@@ -191,15 +192,23 @@ if (!scriptsOnly) {
 }
 
 // Install the reviewed gestures once. All three native maps and the lab share them.
-const gestures = 'characters/scopes/trinity-combat.json';
-const pack = fs.readFileSync(path.join(root, 'prototypes/godot-shared', gestures));
-emit(gestures, pack);
-for (const clip of Object.values(JSON.parse(pack).animations)) {
-  for (const frame of clip.runtimeFrames) {
-    const file = frame.file.slice('res://'.length);
-    if (!/^characters\/imported\/sw-maria-combat-[a-z]+\/\d+-\d+\.png$/.test(file))
-      throw new Error('Invalid gesture frame ' + file);
-    emitBinary(file, path.join(root, 'prototypes/godot-shared', file));
+for (const [scope, validFrame] of [
+  ['trinity-combat', /^characters\/imported\/sw-maria-combat-[a-z]+\/\d+-\d+\.png$/],
+  ['idle-hd', /^characters\/imported\/sw-hd-(?:maria-(?:guard|rest)|(?:mia|mike)-(?:guard|rest|spell|hit)|zombie(?:-[234])?)\/\d+-\d+\.webp$/],
+]) {
+  const relative = 'characters/scopes/' + scope + '.json';
+  const packPath = path.join(root, 'prototypes/godot-shared', relative);
+  const pack = fs.readFileSync(packPath);
+  const data = JSON.parse(pack);
+  if (data.status !== 'reviewed-candidate' || data.revision !== data.review?.revision)
+    throw new Error('Pending sprite review for ' + scope);
+  emit(relative, pack);
+  for (const clip of Object.values(data.animations)) {
+    for (const frame of clip.runtimeFrames) {
+      const file = frame.file.slice('res://'.length);
+      if (!validFrame.test(file)) throw new Error('Invalid gesture frame ' + file);
+      emitBinary(file, path.join(root, 'prototypes/godot-shared', file));
+    }
   }
 }
 

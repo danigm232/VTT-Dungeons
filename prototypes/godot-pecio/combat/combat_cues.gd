@@ -79,6 +79,13 @@ func launch(action: Dictionary, start: Vector3, finish: Vector3, flight: float, 
 	if not profiles.projectiles.has(animation) or start.distance_squared_to(finish) < .02 or reduced:
 		contact.call()
 		return
+	var id := str(action.get("id","")).trim_suffix("-exploration")
+	if id in ["ray-of-frost","magic-missile"]:
+		_bolt(id,start,finish,flight)
+		var pulse := create_tween()
+		pulse.tween_interval(flight)
+		pulse.tween_callback(contact)
+		return
 	var model := _projectile(animation, color_for(action), reduced)
 	model.global_position = start
 	var direction := (finish - start).normalized()
@@ -87,6 +94,115 @@ func launch(action: Dictionary, start: Vector3, finish: Vector3, flight: float, 
 	tween.tween_property(model, "global_position", finish, flight)
 	tween.tween_callback(contact)
 	tween.tween_callback(model.queue_free)
+
+# A single translucent mesh per effect, with a moving front and tapered tail.
+# UV.x is distance along a stroke and UV.y is signed distance from its centre.
+static var stroke_shader: Shader
+
+func _stroke(surface: SurfaceTool, path: PackedVector3Array, width: float, color: Color) -> void:
+	var eye := get_viewport().get_camera_3d()
+	var normal := eye.global_basis.z if eye else Vector3(0, .6, .8)
+	var previous := Vector3.ZERO
+	for i in range(1,path.size()):
+		var side := (path[mini(i+1,path.size()-1)]-path[i-1]).cross(normal).normalized()
+		if i==1: previous = side
+		for corner in [0,1,2,2,1,3]:
+			var index: int = i-1+(corner>>1)
+			var edge := -1.0 if corner%2==0 else 1.0
+			surface.set_uv(Vector2(float(index)/(path.size()-1),edge))
+			surface.set_color(color)
+			surface.add_vertex(path[index]+(side if index==i else previous)*width*edge)
+		previous = side
+
+func _trace(surface: SurfaceTool, origin: Vector3, id: String, seconds: float, tail: float) -> void:
+	if not stroke_shader:
+		stroke_shader = Shader.new()
+		stroke_shader.code = """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+uniform float progress = 0.0;
+uniform float tail = 0.5;
+void fragment() {
+	float age = (progress - UV.x) / tail;
+	float wave = smoothstep(-0.09,0.0,age) * (1.0 - smoothstep(0.0,1.0,age));
+	float edge = abs(UV.y);
+	float core = 1.0 - smoothstep(0.02,0.34,edge);
+	ALBEDO = mix(COLOR.rgb,vec3(1.0),core * 0.68);
+	ALPHA = COLOR.a * wave * (core * 0.72 + pow(max(0.0,1.0-edge),2.0) * 0.68);
+}"""
+	var ink := ShaderMaterial.new()
+	ink.shader = stroke_shader
+	ink.set_shader_parameter("tail",tail)
+	var stroke := MeshInstance3D.new()
+	stroke.name = "Spell_"+id
+	stroke.set_meta("spell",id)
+	stroke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	stroke.mesh = surface.commit()
+	stroke.material_override = ink
+	add_child(stroke)
+	stroke.global_position = origin
+	var tween := stroke.create_tween()
+	tween.tween_method(func(t): ink.set_shader_parameter("progress",t),0.0,1.0+tail,seconds*(1.0+tail))
+	tween.tween_callback(stroke.queue_free)
+
+func _bolt(id: String, start: Vector3, finish: Vector3, flight: float) -> void:
+	var mesh := SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var delta := finish-start
+	var side := delta.cross(Vector3.UP).normalized()
+	var up := side.cross(delta).normalized()
+	var ice := id=="ray-of-frost"
+	var strength := minf(1.0,delta.length()/4.0)
+	for strand in 3:
+		var path := PackedVector3Array()
+		for i in 41:
+			var t := i/40.0
+			var wave := sin(PI*t)*strength
+			var p := delta*t
+			if not ice: p += (up*.72+side*.36)*wave
+			if strand:
+				var phase := (TAU*t*(4.0 if ice else 2.0))+strand*PI
+				p += (up*cos(phase)+side*sin(phase))*wave*(.091 if ice else .22)
+			path.append(p)
+		var tint := Color("40cfff") if ice else Color("7d41ff")
+		_stroke(mesh,path,.065 if strand else .165 if ice else .22,tint if strand or ice else Color("cf65ff"))
+	_trace(mesh,start,id,flight,1.05 if ice else .38)
+
+func spell_impact(action: Dictionary, feet: Vector3, center: Vector3, reduced: bool) -> void:
+	if reduced: return
+	var id := str(action.get("id","")).trim_suffix("-exploration")
+	if id not in ["sacred-flame","healing-word","ray-of-frost","magic-missile"]: return
+	var mesh := SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var heal := id=="healing-word"
+	if heal or id=="sacred-flame":
+		# Braided rising ribbons for healing, a converging shaft and corona for radiance.
+		for j in (3 if heal else 9):
+			var path := PackedVector3Array()
+			for i in 33:
+				var t := i/32.0
+				var angle := TAU*(j/3.0+t*.85) if heal else TAU*j/8.0+.45*t
+				var radius := (.34+.21*sin(PI*t)) if heal else (.18+.34*t) if j else 0.0
+				var y := .1+t*1.95 if heal else .12+3.0*(1-t)
+				path.append(Vector3(cos(angle)*radius,y,sin(angle)*radius))
+			var tint := Color("65ffd2") if heal else Color("ffac34") if j else Color("fff3b7")
+			_stroke(mesh,path,.104 if heal else .069 if j else .42,tint)
+		_trace(mesh,feet,id,.52 if heal else .22,.64 if heal else 1.42)
+	else:
+		var ice := id=="ray-of-frost"
+		var count := 6 if ice else 10
+		for i in count:
+			var angle := TAU*i/count
+			var axis := Vector3(cos(angle),sin(angle),0)
+			var camera := get_viewport().get_camera_3d()
+			if camera: axis = camera.global_basis*axis
+			var tint := Color("60dfff") if ice else Color("d498ff")
+			_stroke(mesh,[axis*.08,axis*(.88 if ice or i%2 else .56)],.092,tint)
+			if ice:
+				for sign_dir in [-1,1]:
+					var normal := camera.global_basis.z if camera else Vector3.BACK
+					_stroke(mesh,[axis*.45,axis*.65+axis.cross(normal)*.19*sign_dir],.062,tint)
+		_trace(mesh,center,id,.17,1.16)
 
 func has_projectile(animation: String) -> bool:
 	return profiles.projectiles.has(animation)

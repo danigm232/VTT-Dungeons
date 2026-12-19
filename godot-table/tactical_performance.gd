@@ -6,6 +6,7 @@ const Cues = preload("res://combat/combat_cues.gd")
 const Catalog = preload("res://combat/combat_catalogue.gd")
 const Library = preload("res://sprites/sprite_library.gd")
 const STEP_SECONDS := .26
+const Party = preload("res://table/party_motion.gd")
 const Motion = preload("res://table/combat_motion.gd")
 var cues := Cues.new()
 var cast := {}
@@ -43,14 +44,16 @@ func setup(e,director) -> void:
 		badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		add_child(badge)
 		cast[a.id] = {"sprite":sprite,"badge":badge,"profile":profile,"feet":a.position,
-			"pose":"","elapsed":0.0,"duration":0.0,"dir":"e" if a.kind=="player" else "w"}
+			"rest_time":fposmod(cast.size()*.813,3.8),"pose":"","elapsed":0.0,"duration":0.0,"dir":"e" if a.kind=="player" else "w"}
 	e.cue.connect(receive)
 	_process(0)
 
 static func motion_profile(skin: String,ground_scale: Dictionary) -> Dictionary:
 	# Keep the cached map profiles untouched, sharing textures but not clip aliases.
 	var profile: Dictionary
-	if NPC.supports(skin):
+	if skin in ["cleric","wizard"]:
+		profile = Party.caster(skin)
+	elif NPC.supports(skin):
 		profile = Sprites.get_character_clips(skin).duplicate(true)
 		var clips: Dictionary = profile.clips
 		if clips.has("fortitude"):
@@ -74,11 +77,14 @@ static func motion_profile(skin: String,ground_scale: Dictionary) -> Dictionary:
 			if frames.is_empty(): continue
 			var ground: Dictionary = Sprites._load_trimmed_single(frames[0].url,ground_scale.get(key,1.0))
 			if not ground.is_empty(): profile.clips[key] = {"frames":[ground],"fps":1,"loop":false}
+	preload("res://table/idle_motion.gd").install(profile,skin)
+	if skin=="rogue" and profile.get("idle_hd",false): Party.rogue(profile)
 	if profile.clips.has("fall"):
 		profile.clips.death = {"frames":[profile.clips.fall.frames[-1]],"fps":1,"loop":false}
 	return profile
 
 static func action_pose(action: Dictionary) -> String:
+	if action.get("magical",false) or action.get("healing",false) or action.get("animationType","")=="magicalProjectile": return "spell"
 	var npc := NPC.action_pose(action)
 	if npc!="": return npc
 	if action.id=="unarmed": return "attack_unarmed"
@@ -124,6 +130,8 @@ func _process(delta: float) -> void:
 		var a: Dictionary = encounter.rules.actors[id]
 		var item: Dictionary = cast[id]
 		item.elapsed += delta
+		# Continue independent breathing through turn changes and attacks.
+		item.rest_time += delta
 		var active: bool = item.elapsed<item.duration
 		var pending: Dictionary = encounter.rules.pending
 		var preparing: bool = not active and pending.get("actor","")==id and pending.kind in ["attack","damage"]
@@ -144,7 +152,8 @@ func _process(delta: float) -> void:
 		if clip.is_empty(): continue
 		var count: int = clip.frames.size()
 		var index := floori(item.elapsed*clip.fps)
-		if preparing: index = 0
+		if key=="combat_idle" and not active: index = floori(item.rest_time*clip.fps)
+		elif preparing: index = 0
 		elif active and item.get("stride",0.0)>0: index = floori(count*item.elapsed/(2*item.stride))
 		elif active: index = floori(count*item.elapsed/item.duration)
 		var f: Dictionary = clip.frames[index%count if clip.loop else mini(count-1,index)]
@@ -219,9 +228,12 @@ func play(event: Dictionary) -> void:
 			var release: float = length*mini(impact,clip.frames.size()-1)/clip.frames.size()
 			var start: Vector3 = a.position+Vector3.UP*a.eye
 			var finish: Vector3 = t.position+Vector3.UP*t.eye
+			if key=="spell":
+				start.y -= a.eye*.29
+				start += (finish-start).normalized()*.32
 			if key.ends_with("attack_throw"):
 				start += (finish-start).normalized()*.41
-			var flight := clampf(start.distance_to(finish)/23,.13,.65) if cues.has_projectile(event.action.animationType) else 0.0
+			var flight := clampf(start.distance_to(finish)/23,.13,.65) if event.action.id!="sacred-flame" and cues.has_projectile(event.action.animationType) else 0.0
 			busy = maxf(length,release+flight+.62)
 			pose(a.id,key,length)
 			if a.get("voice","")=="undead": sound("res://pecio/assets/audio/pecio/zombie-moaning.ogg")
@@ -229,11 +241,14 @@ func play(event: Dictionary) -> void:
 			var tween := create_tween()
 			tween.tween_interval(release)
 			tween.tween_callback(func():
-				sound("res://combat/audio/weapon.ogg",1.14 if flight else .96)
+				if key=="spell":
+					halo(start,cues.color_for(event.action),1.0)
+					sound("res://combat/audio/spell.ogg",1.18)
+				else: sound("res://combat/audio/weapon.ogg",1.14 if flight else .96)
 				if flight:
 					cues.launch(event.action,start,finish,flight,false,contact.bind(event))
 				else:
-					slash(start,finish,event.hit)
+					if key!="spell": slash(start,finish,event.hit)
 					contact(event))
 
 func slash(start: Vector3,finish: Vector3,hit: bool) -> void:
@@ -256,23 +271,69 @@ func slash(start: Vector3,finish: Vector3,hit: bool) -> void:
 	arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(arc)
 	var tween := arc.create_tween()
+	arc.rotate(axis,-.31)
+	tween.set_parallel()
+	tween.tween_property(arc,"quaternion",Quaternion(axis,.45),.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(arc.material_override,"albedo_color:a",0.0,.22)
+	tween.chain()
 	tween.tween_callback(arc.queue_free)
 
-func sparks(point: Vector3,color: Color,scale_m: float) -> void:
-	for i in 6:
+func halo(at: Vector3,tint: Color,diameter: float) -> void:
+	if cues.soft==null:
+		var texture := GradientTexture2D.new()
+		texture.width = 96
+		texture.height = 96
+		texture.fill = GradientTexture2D.FILL_RADIAL
+		texture.fill_from = Vector2(.5,.5)
+		texture.fill_to = Vector2(1,.5)
+		texture.gradient = Gradient.new()
+		texture.gradient.offsets = PackedFloat32Array([0,.16,.42,1])
+		texture.gradient.colors = PackedColorArray([Color.WHITE,Color(1,1,1,.75),Color(1,1,1,.24),Color(1,1,1,0)])
+		cues.soft = texture
+	cues.flash(at,tint,diameter,false,"ImpactGlow")
+
+func ripple(at: Vector3,tint: Color,healing: bool) -> void:
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = .49
+	torus.outer_radius = .525
+	torus.rings = 40
+	torus.ring_segments = 5
+	ring.mesh = torus
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var material := cues._material(tint).duplicate() as StandardMaterial3D
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	ring.material_override = material
+	add_child(ring)
+	ring.position = at
+	ring.scale = Vector3.ONE*.28
+	var tween := ring.create_tween().set_parallel()
+	var seconds := .55 if healing else .27
+	tween.tween_property(ring,"scale",Vector3.ONE*(1.25 if healing else 1.8),seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if healing: tween.tween_property(ring,"position:y",at.y+1.03,seconds)
+	tween.tween_property(material,"albedo_color:a",0.0,seconds)
+	tween.chain().tween_callback(ring.queue_free)
+
+func sparks(point: Vector3,color: Color,scale_m: float,rising:=false) -> void:
+	var dust := scale_m<.3
+	var shard := PrismMesh.new()
+	shard.size = Vector3(.076,.26,.055)*scale_m
+	for i in (4 if dust else 10):
 		var mote := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(.06,.1,.04)*scale_m
-		mote.mesh = box
-		mote.material_override = cues._material(color)
+		mote.mesh = shard
+		mote.material_override = cues._material(color.lightened(.48) if i%3==0 else color)
 		mote.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mote)
-		mote.position = point
-		var d := Vector3(cos(i),1.2,sin(i))*scale_m
+		var theta := i*2.39996
+		var radial := Vector3(cos(theta),0,sin(theta))
+		var d := (radial*(.46 if rising else 1.1)+Vector3.UP*(.35+.3*(i%4)))*scale_m
+		mote.position = point+radial*(.26 if rising else .03)
+		mote.rotation = Vector3(.15,theta,0 if rising else -.88)
+		var duration := (.54 if rising else .24)+.033*(i%4)
 		var tween := mote.create_tween().set_parallel()
-		tween.tween_property(mote,"position",point+d,.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_property(mote,"scale",Vector3.ZERO,.38)
+		tween.tween_property(mote,"position",mote.position+d,duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(mote,"scale",Vector3.ZERO,duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tween.chain().tween_callback(mote.queue_free)
 
 func contact(event: Dictionary) -> void:
@@ -280,16 +341,20 @@ func contact(event: Dictionary) -> void:
 	var hit: bool = event.get("hit",true)
 	var critical: bool = event.get("critical",false)
 	cast[a.id].waiting = false
+	var healing: bool = event.get("action",{}).get("healing",false)
 	var reaction := "hit"
 	if cast[a.id].profile.get("combat_gestures",false):
 		var action: Dictionary = event.get("action",{})
 		reaction = "hit_fire" if action.get("damageType","")=="fuego" or event.type=="area" else "hit_arcane" if action.get("magical",false) else "hit_physical"
 	if a.defeated: reaction = "fall"
 	elif not hit: reaction = "dodge"
-	pose(a.id,reaction,.58)
+	if not healing: pose(a.id,reaction,.58)
 	var label := Label3D.new()
 	label.text = (("¡Crítico!  " if critical else "")+"−%d"%event.amount) if hit else "Fallo"
 	label.modulate = Color("ffd579") if critical else Color("ffac8c") if hit else Color("b8deee")
+	if healing:
+		label.text = "+%d"%event.amount
+		label.modulate = Color("7bf6bc")
 	label.font_size = 60 if critical else 46
 	label.outline_size = 10
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -297,8 +362,15 @@ func contact(event: Dictionary) -> void:
 	add_child(label)
 	label.position = a.position+Vector3.UP*(a.height+.75)
 	if hit:
-		sparks(a.position+Vector3.UP*a.eye,label.modulate,.88 if critical else .54)
-		sound("res://combat/audio/weapon.ogg",.65 if critical else .84,-14)
+		var effect: Dictionary = event.get("action",{})
+		var tint := Color("78ffce") if healing else Color("ff9f45") if event.type=="area" else cues.color_for(effect)
+		var point: Vector3 = a.position+Vector3.UP*(a.eye*.74)
+		cues.spell_impact(effect,a.position,point,false)
+		halo(point,tint,1.65 if critical else 1.06)
+		if effect.get("magical",false) or effect.get("animationType","")=="magicalProjectile" or critical or event.type=="area" or healing:
+			ripple(a.position+Vector3.UP*.13,tint,healing)
+		sparks(a.position+Vector3.UP*.25 if healing else point,tint,.95 if critical or healing else .66,healing)
+		if not healing: sound("res://combat/audio/weapon.ogg",.65 if critical else .84,-14)
 	var tween := label.create_tween().set_parallel()
 	tween.tween_property(label,"position:y",label.position.y+.9,.85)
 	tween.tween_property(label,"modulate:a",0.0,.44).set_delay(.43)

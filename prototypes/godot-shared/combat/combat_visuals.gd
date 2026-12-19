@@ -177,6 +177,7 @@ func _play_now(event: Dictionary) -> float:
 	var release := clampf(duration * .38, .12, .62)
 	if actor.char_profile.get("combat_gestures",false) and pose in ["attack_throw","attack_arrow","attack_unarmed","attack"]:
 		release = duration*.5
+	if pose=="spell" and actor.char_profile.get("idle_hd",false): release = duration*.5
 	var flight := 0.0
 	if projectile and not reduced: flight = clampf(actor.global_position.distance_to(target.global_position) / 22.0, .16, .36)
 	if (projectile or animation in ["spell", "fireProjectile", "magicalProjectile", "radiantArrow"]) and actor.action_vfx_sprite:
@@ -246,8 +247,10 @@ func _contact(event: Dictionary, actor: Node3D, target: Node3D, pose: String, re
 			target.play_action_animation("dodge",.57)
 		return
 	if action.get("healing", false):
+		cues.spell_impact(action,target.global_position,center,reduced)
 		cues.flash(center, color, 1.65, reduced, "CombatHealing")
 	elif int(event.get("amount", 0)) > 0 and action.get("damageType", "") not in controller.rules.actors.get(str(event.target), {}).get("immunities", []):
+		cues.spell_impact(action,target.global_position,center,reduced)
 		cues.flash(center, color, .95, reduced, "CombatImpact")
 		if target != actor and not target.is_defeated:
 			var hit_pose := "hit_fire" if action.get("damageType", "") == "fuego" else "hit_arcane" if action.get("magical", false) or pose.begins_with("spell") else "hit_physical"

@@ -135,7 +135,10 @@ func preview(actor: Dictionary,actors: Dictionary,spec: Dictionary,c: Vector2i) 
 		for a in actors.values():
 			if not a.dead and cell(a.position) in footprint: affected.append(a.id)
 	else:
-		ok = ok and target!="" and target!=actor.id and actors[target].kind!=actor.kind and not actors[target].defeated
+		if spec.get("ally",false):
+			ok = ok and target!="" and actors[target].kind==actor.kind and not actors[target].dead
+		else:
+			ok = ok and target!="" and target!=actor.id and actors[target].kind!=actor.kind and not actors[target].defeated
 		if ok:
 			affected.append(target)
 			footprint.append(c)

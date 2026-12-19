@@ -20,6 +20,7 @@ var status: Label
 var tools := VBoxContainer.new()
 var actions := VBoxContainer.new()
 var count := 3
+var party := false
 var elapsed := 0.0
 var muted := false
 var focus_id := ""
@@ -144,7 +145,7 @@ func change_tab(i: int) -> void:
 	draw_tools()
 
 func restart() -> void:
-	e.setup(Roster.roster(count),e.grid)
+	e.setup(Roster.roster(count,party),e.grid)
 	focus_id = e.player
 	rebuild()
 	actors.sound("res://combat/audio/spell.ogg",1.24)
@@ -271,12 +272,15 @@ func refresh() -> void:
 		button(bar,"Dejar pasar",issue.bind("pass"))
 	else:
 		var items := e.actions(a)
-		for key in items: button(bar,items[key],issue.bind("select",key),key==e.selection)
+		for key in items:
+			if bar.get_child_count()==3 and items.size()>4: bar = row(actions)
+			button(bar,items[key],issue.bind("select",key),key==e.selection)
 		button(bar,"Confirmar",issue.bind("confirm"),true).disabled = not v.get("ok",false)
 		if e.selection!="move" and not Grid.AREAS.has(e.selection):
 			var targets := row(actions)
+			var healing: bool = e.weapon(a,e.selection).get("healing",false)
 			for other in e.rules.actors.values():
-				if other.kind==a.kind or other.defeated: continue
+				if other.dead or (other.kind==a.kind)!=healing or (other.defeated and not healing): continue
 				var cell := e.grid.cell(other.position)
 				var target := button(targets,other.name,issue.bind("aim",cell),cell==e.aim)
 				target.tooltip_text = e.details(e.preview(cell))
@@ -293,7 +297,8 @@ func draw_tools() -> void:
 	if not a.is_empty():
 		label(tools,"%s    ·    %d / %d PG    ·    CA %d"%[a.name,a.hp,a.hp_max,a.ac],21,Kit.COL_GOLD_BRIGHT)
 		label(tools,"%.1f m   ·   Acción %s   ·   Adicional %s   ·   Reacción %s"%[a.movement,"–" if a.action_used else "✓","–" if a.bonus_used else "✓","–" if a.reaction_used else "✓"],17)
-		if a.has("ammunition"): label(tools,"%d flechas   ·   %d dagas   ·   Furtivo 1d6"%[a.ammunition.arrow,a.ammunition.dagger],17,Kit.COL_MUTED)
+		if a.resources.has("spell-slot-1"): label(tools,"Espacios de nivel 1 · %d / 2"%a.resources["spell-slot-1"].current,17,Kit.COL_MUTED)
+		if a.get("ammunition",{}).has("arrow"): label(tools,"%d flechas   ·   %d dagas   ·   Furtivo 1d6"%[a.ammunition.arrow,a.ammunition.dagger],17,Kit.COL_MUTED)
 	var toggles := row(tools)
 	button(toggles,"IA activa" if e.ai else "Control DM",issue.bind("ai"),e.ai)
 	button(toggles,"Deshacer",issue.bind("undo")).disabled = e.history.is_empty()
@@ -305,6 +310,9 @@ func draw_tools() -> void:
 		var n := number(bar,count,1,8)
 		n.value_changed.connect(func(value): count = int(value))
 		button(bar,"Reiniciar",restart)
+		button(tools,("Solo Trinity" if party else "Añadir a Mike y Mía")+(" · reiniciar" if not e.rules.initiative_pending else ""),func():
+			party = not party
+			restart())
 		button(tools,"IA · "+("perseguir y correr" if e.aggressive else "avance normal"),func():
 			e.aggressive = not e.aggressive
 			draw_tools())
@@ -384,23 +392,24 @@ func edit_value(key: String,field: SpinBox) -> void:
 	issue("edit",{"id":focus_id,"key":key,"value":field.value})
 
 func gestures() -> void:
-	var hero: Dictionary = e.rules.actors[e.player]
+	var hero: Dictionary = e.current() if e.is_hero(e.rules.current_id()) else e.rules.actors[e.player]
 	var free: bool = e.rules.active and not e.rules.initiative_pending and e.rules.pending.is_empty() and e.threats.is_empty()
-	var turn: bool = free and e.rules.current_id()==e.player and e.can_act(hero)
-	if hero.stance=="ready" and not hero.reaction_used and free:
+	var turn: bool = free and e.rules.current_id()==hero.id and e.can_act(hero)
+	for source in e.rules.actors.values():
+		if not free or source.kind!="player" or source.stance!="ready" or source.reaction_used: continue
 		label(tools,"Disparador confirmado por el DM",17,Kit.COL_GOLD)
 		for target in e.rules.actors.values():
 			if target.kind!=hero.kind and not target.defeated:
-				button(tools,"Reacción · "+target.name,issue.bind("trigger",target.id))
+				button(tools,source.name+" → "+target.name,issue.bind("trigger",{"actor":source.id,"target":target.id}))
 	button(tools,"Levantarse · media velocidad" if "derribada" in hero.conditions else "Tumbarse",issue.bind("posture")).disabled = not turn
-	label(tools,"Maniobras de Trinity",18,Kit.COL_GOLD)
+	label(tools,"Maniobras de "+hero.name,18,Kit.COL_GOLD)
 	label(tools,"Elige un arma para preparar o señala una casilla o criatura. El DM confirma y aplica el efecto.",16,Kit.COL_MUTED)
 	var list := GridContainer.new()
 	list.columns = 2
 	tools.add_child(list)
 	for key in Session.GUIDED:
 		button(list,Session.GUIDED[key],issue.bind("maneuver",key)).disabled = not turn or hero.action_used
-	label(tools,"Visor privado · no consume turno",18,Kit.COL_GOLD)
+	label(tools,"Visor del grupo · privado" if party else "Visor de Trinity · privado",18,Kit.COL_GOLD)
 	var viewer = preload("res://table/combat_sprite_viewer.gd").new()
 	tools.add_child(viewer)
-	viewer.setup(actors.cast[e.player].profile,viewer_state)
+	viewer.setup(actors.cast[e.player].profile,viewer_state,actors.cast if party else {})

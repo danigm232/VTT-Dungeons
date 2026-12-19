@@ -633,8 +633,8 @@ function setTab(tab) {
 function renderLab(data) {
   byId('lab-title').textContent = data.title;
   byId('lab-stats').textContent = data.own
-    ? 'Trinity · ' + data.hp + '/' + data.max + ' PG · ' + data.movement + ' m · ' + data.ammo.arrow + ' flechas · ' + data.ammo.dagger + ' dagas'
-    : 'Vista pública · combate de Trinity';
+    ? data.name + ' · ' + data.hp + '/' + data.max + ' PG · ' + data.movement + ' m · ' + (data.slots >= 0 ? data.slots + ' / 2 espacios de conjuro' : data.ammo.arrow + ' flechas · ' + data.ammo.dagger + ' dagas')
+    : 'Vista pública · combate';
   const actions = byId('lab-orders');
   actions.replaceChildren();
   function line(text) {
@@ -663,7 +663,7 @@ function renderLab(data) {
     if (data.status) line(data.status);
     if (data.roll) line(data.roll);
     if (data.initiative || data.pending) {
-      line(data.initiative ? 'Iniciativa · total con +3' : data.prompt);
+      line(data.initiative ? 'Iniciativa · total con ' + (data.bonusInit>=0?'+':'') + data.bonusInit : data.prompt);
       if (['withdraw','guided','basic'].includes(data.pending)) line('Esperando confirmación del DM');
       else {
         const d = document.createElement('input');
@@ -674,7 +674,7 @@ function renderLab(data) {
         const dice = group();
         add(dice,'Registrar',data.initiative ? 'initiative' : 'roll',()=>Number(d.value));
         if (!data.initiative) add(dice,'Tirar dados','roll',0,true);
-        line('Afortunada · si sacas 1 natural, repite el d20 físico una vez antes de registrar.');
+        if (data.ammo.dagger !== undefined) line('Afortunada · si sacas 1 natural, repite el d20 físico una vez antes de registrar.');
       }
       if (data.cancel) add(group(),'Cancelar','cancel');
     } else if (data.opportunity) {

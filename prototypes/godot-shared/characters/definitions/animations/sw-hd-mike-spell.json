@@ -1,0 +1,57 @@
+{
+  "action": "spell",
+  "anatomy": "humanoid-tall",
+  "campaign": "stormwreck-isle",
+  "character": "mike",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "nw": true,
+    "s": false,
+    "se": false,
+    "sw": true,
+    "w": true
+  },
+  "fps": 14.0,
+  "frames": [
+    "prototypes/godot-shared/characters/sources/idle-hd/mike-spell/01.webp",
+    "prototypes/godot-shared/characters/sources/idle-hd/mike-spell/02.webp",
+    "prototypes/godot-shared/characters/sources/idle-hd/mike-spell/03.webp",
+    "prototypes/godot-shared/characters/sources/idle-hd/mike-spell/04.webp",
+    "prototypes/godot-shared/characters/sources/idle-hd/mike-spell/05.webp",
+    "prototypes/godot-shared/characters/sources/idle-hd/mike-spell/06.webp",
+    "prototypes/godot-shared/characters/sources/idle-hd/mike-spell/07.webp",
+    "prototypes/godot-shared/characters/sources/idle-hd/mike-spell/08.webp",
+    "prototypes/godot-shared/characters/sources/idle-hd/mike-spell/09.webp",
+    "prototypes/godot-shared/characters/sources/idle-hd/mike-spell/10.webp",
+    "prototypes/godot-shared/characters/sources/idle-hd/mike-spell/11.webp",
+    "prototypes/godot-shared/characters/sources/idle-hd/mike-spell/12.webp"
+  ],
+  "id": "sw-hd-mike-spell",
+  "kind": "animation",
+  "loop": false,
+  "minimumDistinctFrames": 12,
+  "pivot": [
+    0.5,
+    0.959134615384615
+  ],
+  "production": {
+    "method": "Godot joint animation, offline orthographic sprite bake",
+    "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mike/idle-05.png",
+    "originalSha256": "5b9aaa618689504be383ffead7417faef978b0338f66ad5544d070a4e4c95c32",
+    "preserveNativeResolution": true,
+    "rig": "scripts/bake-idle-hd.gd"
+  },
+  "referenceHeight": 368,
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  },
+  "version": 1
+}

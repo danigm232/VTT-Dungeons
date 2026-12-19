@@ -41,11 +41,27 @@ func run() -> void:
 		quit(1)
 		return
 	var ids := ["maria","zombie","zombie-2","zombie-3"]
-	for id in ids:
+	for id in ids+["mia","mike"]:
 		if not ctrl.rules.actors.has(id) or not is_instance_valid(ctrl.token(id)):
 			printerr("Missing encounter token ",id)
 			quit(1)
 			return
+		# Reveal only in this isolated test, exercising the native lazy-loading path.
+		if ctrl.token(id).char_profile.is_empty():
+			ctrl.token(id).show()
+			await process_frame
+		var profile: Dictionary = ctrl.token(id).char_profile
+		if not profile.get("idle_hd",false) or profile.clips.combat_idle.frames.size()!=48 or profile.dir_states.idle.se.frames.size()!=48:
+			printerr("No HD stance ",id)
+			quit(1)
+			return
+		if id in ["mia","mike"]:
+			var token = ctrl.token(id)
+			for key in ["spell","hit"]:
+				if token._pick_clip_from_profile(key,"se").frames.size()!=12:
+					printerr("No campaign animation ",id," ",key)
+					quit(1)
+					return
 	ctrl.rules.start(ids)
 	for i in ids.size(): ctrl.rules.submit_initiative(ids[i],20-i)
 	ctrl.armed = ctrl.rules.action_for("maria","shortbow")

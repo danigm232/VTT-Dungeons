@@ -1,5 +1,10 @@
 # Licencias y créditos
 
+## Reposo y guardia · 18–19/12/2026
+
+Dungeons, arte original m3 y atlas de los PJ y marineros ya aportados al proyecto. Derivación con Godot 4.7.2, 528 fases de reposo, guardia, lanzamiento y reacción a partir de m3 y base-v1, montaje de poses, efectos geométricos y luz. Se conservan las condiciones originales de uso. [Fuentes, IDs y modificaciones](docs/evidence/GUARDIA_GRUPO_20261219.md).
+
+
 ## Trinity · 16–17/12/2026
 
 Arte base aportado por el proyecto Dungeons, `campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png`. Derivados con ImageGen de OpenAI bajo dirección del proyecto. [Diez hojas, instrucciones y 80 fotogramas](prototypes/godot-shared/characters/sources/trinity-combat/), extraídos e importados para uso interno con las condiciones del original. Sin licencia externa nueva ni autorización adicional de redistribución. [Registro técnico](docs/evidence/TRINITY_COMBATE_20261217.md).

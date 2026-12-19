@@ -82,6 +82,25 @@ func run() -> void:
 	await create_timer(1.6).timeout
 	await post(packet("end"))
 	await post(packet("end"),409)
+	lab.party = true
+	lab.restart()
+	await process_frame
+	await create_timer(.5).timeout
+	var mage := await post({"event":"join","actor":"mike"})
+	if not mage.has("token"):
+		quit(1)
+		return
+	token = mage.token
+	check(mage.state.lab.name=="Mike" and mage.state.lab.slots==2 and mage.state.lab.ammo.is_empty(),"wizard seat")
+	await post(packet("initiative",30))
+	token = other.token
+	var cleric := await post(packet("initiative",29))
+	check(cleric.state.lab.name=="Mía" and cleric.state.lab.hp==lab.e.rules.actors.mia.hp,"cleric seat")
+	lab.issue("all")
+	await post(packet("select","healing-word"),409)
+	token = mage.token
+	await post(packet("select","ray-of-frost"))
+	check(lab.e.selection=="ray-of-frost","active caster")
 	table.close_lab()
 	await process_frame
 	print("LAN checks=",checks," failures=",failures)

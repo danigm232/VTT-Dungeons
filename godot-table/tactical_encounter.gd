@@ -37,6 +37,7 @@ func setup(roster: Array,terrain) -> void:
 	grid = terrain
 	rules = Rules.new()
 	rules.resolved.connect(_resolved)
+	player = ""
 	for entry in roster:
 		var actor: Dictionary = entry.duplicate(true)
 		actor.position = grid.cells[actor.spawn]
@@ -44,7 +45,7 @@ func setup(roster: Array,terrain) -> void:
 		var actions = actor.loadout
 		actor.erase("profile")
 		actor.erase("loadout")
-		if actor.kind=="player": player = actor.id
+		if actor.kind=="player" and player=="": player = actor.id
 		rules.register(actor,actions,profile)
 	rules.start(rules.actors.keys())
 	history.clear()
@@ -78,12 +79,17 @@ func _resolved(e: Dictionary) -> void:
 		rules.actors[e.actor].dash_turn = rules.turn_serial
 	elif e.type=="action":
 		var a: Dictionary = rules.actors[e.actor]
+		if e.actor==rules.current_id(): aim = Vector2i(-1,-1)
 		a.hidden = false
 		if e.action.id in [a.get("light",""),a.get("thrown","")] and e.actor==rules.current_id() and e.action.get("actionCost","action")=="action":
 			a.dual_turn = rules.turn_serial
 			a.dual_required = 1 if e.action.id==a.get("thrown","") else 2
 		var t: Dictionary = rules.actors.get(e.target,{})
 		if not t.is_empty():
+			if e.action.get("healing",false):
+				message = "%s · %s · +%d PG"%[a.name,t.name,e.amount]
+				cue.emit(e)
+				return
 			if e.action.damageType in t.immunities: e.amount = 0
 			elif e.action.damageType in t.resistances: e.amount = floori(e.amount/2.0)
 			message = "%s · %s · %s"%[a.name,t.name,("−%d PG"%e.amount if e.hit else "Fallo")]
@@ -116,6 +122,9 @@ func undo() -> bool:
 func current() -> Dictionary:
 	return rules.actors.get(rules.current_id(),{})
 
+func is_hero(id: String) -> bool:
+	return rules.actors.has(id) and rules.actors[id].kind=="player"
+
 func can_act(a: Dictionary) -> bool:
 	return not a.is_empty() and not a.defeated and not a.dead and not rules._incapacitated(a)
 
@@ -145,7 +154,7 @@ func spec(a: Dictionary,key: String) -> Dictionary:
 	var attack := weapon(a,key)
 	var data: Dictionary = attack.get("range",{})
 	var normal := float(data.get("normalMeters",0))
-	return {"shape":data.get("kind","melee"),"normal":normal,"limit":data.get("longMeters",normal)}
+	return {"shape":data.get("kind","melee"),"normal":normal,"limit":data.get("longMeters",normal),"ally":attack.get("healing",false)}
 
 func movement() -> Dictionary:
 	var a := current()
@@ -203,6 +212,7 @@ func roll_pending(value: int=0) -> bool:
 	if p.is_empty(): return false
 	var a: Dictionary = rules.actors[p.owner]
 	var kind: String = p.kind
+	var healing: bool = p.get("action",{}).get("healing",false)
 	var display := ""
 	if kind in ["guided","withdraw","basic"]: value = 1
 	elif value==0:
@@ -231,7 +241,7 @@ func roll_pending(value: int=0) -> bool:
 	elif kind=="fortitude" or kind=="death":
 		if was_down and not a.defeated: cue.emit({"type":"fortitude" if kind=="fortitude" else "stand","actor":move_owner})
 	if kind not in ["withdraw","guided","basic"]:
-		last_die = "%s · %s%s%d"%[a.name,{"attack":"Ataque ","damage":"Daño ","death":"Muerte ","fortitude":"Fortaleza "}.get(kind,"Dado "),display,value]
+		last_die = "%s · %s%s%d"%[a.name,{"attack":"Ataque ", "damage":"Curación " if healing else "Daño ","death":"Muerte ","fortitude":"Fortaleza "}.get(kind,"Dado "),display,value]
 		cue.emit({"type":"dice"})
 	return true
 
@@ -304,8 +314,7 @@ func walk() -> void:
 
 func settle() -> void:
 	if not rules.pending.is_empty() or not rules.active or rules.initiative_pending: return
-	var hero: Dictionary = rules.actors[player]
-	if hero.dead or (hero.defeated and hero.stable):
+	if not rules.actors.values().any(func(h): return h.kind=="player" and not h.dead and not (h.defeated and h.stable)):
 		rules.finish("Derrota")
 		return
 	if not can_act(current()):
@@ -324,7 +333,7 @@ func owner() -> String:
 	return rules.current_id()
 
 func request_maneuver(a: Dictionary,key: String) -> bool:
-	if a.id!=player or not GUIDED.has(key) or not can_act(a): return false
+	if not is_hero(a.id) or not GUIDED.has(key) or not can_act(a): return false
 	var context := {}
 	var prep := ""
 	var label: String = GUIDED[key]
@@ -347,8 +356,9 @@ func request_maneuver(a: Dictionary,key: String) -> bool:
 		context.object_label = "Objeto de prueba "+str(aim)
 	return rules.request_basic(a.id,key,label,prep,context)
 
-func trigger_ready(id: String) -> bool:
-	var a: Dictionary = rules.actors[player]
+func trigger_ready(id: String,source: String=player) -> bool:
+	if not is_hero(source): return false
+	var a: Dictionary = rules.actors[source]
 	if a.stance!="ready" or a.readied_action=="" or not rules.actors.has(id) or not can_act(a): return false
 	var key: String = a.readied_action
 	var v := grid.preview(a,rules.actors,spec(a,key),grid.cell(rules.actors[id].position))
@@ -358,7 +368,7 @@ func trigger_ready(id: String) -> bool:
 func command(op: String,arg: Variant=null,seat: String="") -> bool:
 	rules.last_error = ""
 	if not seat.is_empty():
-		if seat!=player or (seat!=owner() and op!="initiative"): return false
+		if not is_hero(seat) or (seat!=owner() and op!="initiative"): return false
 		if op not in ["initiative","select","aim","confirm","roll","cancel","end","dash","hide","dodge","disengage","withdraw","react","pass","maneuver","posture"]: return false
 		if op=="select" and Grid.AREAS.has(str(arg)): return false
 		if op=="confirm" and Grid.AREAS.has(selection): return false
@@ -374,7 +384,7 @@ func command(op: String,arg: Variant=null,seat: String="") -> bool:
 	var snap := checkpoint()
 	var ok := false
 	if op=="initiative" and rules.initiative_pending:
-		ok = initiative(player,int(arg))
+		ok = initiative(player if seat.is_empty() else seat,int(arg))
 	elif op=="all" and rules.initiative_pending:
 		for id in rules.order.duplicate():
 			if rules.actors[id].init==null: ok = initiative(id)
@@ -431,9 +441,9 @@ func command(op: String,arg: Variant=null,seat: String="") -> bool:
 	elif not a.is_empty():
 		match op:
 			"maneuver": ok = arg is String and request_maneuver(a,arg)
-			"trigger": ok = arg is String and trigger_ready(arg)
+			"trigger": ok = trigger_ready(arg.target,arg.actor) if arg is Dictionary else arg is String and trigger_ready(arg)
 			"posture":
-				if not can_act(a) or a.id!=player: return false
+				if not can_act(a) or not is_hero(a.id): return false
 				if "derribada" in a.conditions:
 					var speed := rules.effective_speed(a.id)
 					if speed<=0 or a.movement<speed*.5: return rules.error("Necesitas la mitad de tu velocidad para levantarte.")
@@ -496,7 +506,15 @@ func automatic() -> bool:
 	if not threats.is_empty(): return command("react")
 	var a := current()
 	if not can_act(a) or a.action_used: return command("end")
-	var goal: Dictionary = rules.actors[player]
+	var goal := {}
+	var nearest := INF
+	for hero in rules.actors.values():
+		if hero.kind!="player" or hero.defeated or hero.dead: continue
+		var distance := Grid.distance(a.position,hero.position)
+		if distance<nearest:
+			nearest = distance
+			goal = hero
+	if goal.is_empty(): return command("end")
 	var key := melee(a)
 	if key!="" and preview(grid.cell(goal.position),key).get("ok",false):
 		selection = key

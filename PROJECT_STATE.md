@@ -1,5 +1,10 @@
 # Estado del proyecto
 
+## Combate en grupo · 19/12/2026
+
+Integración local de [guardias HD, efectos y grupo](docs/evidence/GUARDIA_GRUPO_20261219.md). Desde Encuentro, añadir a Mike y Mía antes de tirar iniciativas. El cambio inicia un encuentro nuevo. Gestos permite revisar los ciclos separados de 48 fases de Mike y Mía y sus 12 fases de lanzamiento y reacción. Taller, grupo, LAN y Retiro comprobados. P2 pendiente al cerrar el mapa.
+
+
 ## Trinity en combate · 17/12/2026
 
 En la mesa integrada, [Trinity](docs/evidence/TRINITY_COMBATE_20261217.md) incorpora diez secuencias nuevas, 80 fotogramas y un visor privado de 43 entradas en **Gestos**. Verificados taller, laboratorio y red local. El DM conserva el arbitraje de efectos contextuales. Pendientes aceptación artística y sesión física.
