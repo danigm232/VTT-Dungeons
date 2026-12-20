@@ -839,7 +839,12 @@ func get_nearby_interactables(actor_id: String = "") -> Array[Dictionary]:
 		return out
 	var seg := route.get_segment_at_outbound_km(akm)
 	if seg != null and not seg.allow_camp_id.is_empty():
-		out.append({"id": "camp_detour", "label": "Desvío a campamento (%s)" % seg.display_name, "kind": "camp", "km": akm})
+		var camp_label := "Desvío a Campamento Playa" if seg.allow_camp_id == "camp-playa" else (
+			"Desvío al Campamento del Bosque" if seg.allow_camp_id == "camp-bosque" else (
+				"Desvío al Refugio Costero" if seg.allow_camp_id == "camp-refugio" else ("Desvío a campamento (%s)" % seg.display_name)
+			)
+		)
+		out.append({"id": "camp_detour", "label": camp_label, "kind": "camp", "km": akm})
 	if route.id == "P1":
 		if absf(akm - 0.80) <= 0.35:
 			out.append({"id": "sign_p1_exit", "label": "Leer señal · Pleamar Acantilados", "kind": "sign", "km": 0.80})

@@ -1,5 +1,12 @@
 # Estado del proyecto
 
+## Ruta marítima R1 (Expedición 01) · Auditoría cada 500 m, Diorama Retiro Pass 3–4 y Acabado HD-2D AAA · 20/12/2026
+
+Integrado desde el worktree `feat/exp01-r1` (`91495fcc`) sobre `feat/godot-camps-redesign` y desplegado en `runtime/godot-table` preservando el diorama P1 y el trabajo concurrente:
+- **Diorama 2.5D del Retiro del Dragón (Corrección 03 Pass 3–4):** 6 planos físicos de profundidad (`D1..D6`) con *Steep POM* en 3D Z-depth (`v4_retiro_d{1..4}_depth.png` sin pérdida `compress/mode=0`), rayos volumétricos, brumas de valle/cascada, reflejos sincronizados y soldadura continua con la costa oeste y este de la Isla de las Tempestades.
+- **Auditoría cada 500 m (`-0.25..4.00 km`) y acabado AAA (`EXP01-R3`):** atmósfera continua sin salto `km 0.74→0.76`, nubes marítimas frías al mediodía, reflejos anclados a línea de agua (`scale.y > 0`) coherentes de noche, cresta continua detrás de Campamento Playa con domos volcánicos esculpidos (`travel_camp_cove_integration.gdshader`), cabo norte sin cuña gris, rocas e islotes `R1.3` armonizados (`travel_coastal_rock_prop.gdshader`), 6 maderas flotantes HD-2D, `PecioApproachDragonBones` arraigado en arrecife, Pecio HD-2D (`travel_pecio_hd2d.gdshader` + `PecioFrontWaterlineFoam` `z=8` + `PecioReefMistLow` `z=6`) y HUD sin truncado.
+- **Validación:** 9/9 suites Travel (`656/656 PASS`, `0 FAIL`), `0 Node3D`, `57.8 FPS` (normal) / `60.1 FPS` (proyector limpio) en MX350 `1280×720` Forward+. [Evidencia](docs/evidence/EXPEDICION_01_AAA_500M_20261220.md). Pendientes aceptación del usuario, ensayo físico en mesa y `git push`.
+
 ## Combate en grupo · 19/12/2026
 
 Integración local de [guardias HD, efectos y grupo](docs/evidence/GUARDIA_GRUPO_20261219.md). Desde Encuentro, añadir a Mike y Mía antes de tirar iniciativas. El cambio inicia un encuentro nuevo. Gestos permite revisar los ciclos separados de 48 fases de Mike y Mía y sus 12 fases de lanzamiento y reacción. Taller, grupo, LAN y Retiro comprobados. P2 pendiente al cerrar el mapa.

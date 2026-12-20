@@ -52,13 +52,14 @@
 - **Última auditoría profunda relevante (Nivel B / limpieza equivalente):**
   - Espacio/dependencias/limpieza: `2026-11-15` ([`docs/evidence/WORKSPACE_CLEANUP_20261115.md`](../evidence/WORKSPACE_CLEANUP_20261115.md))
   - Tamaño unificación Godot inventariado: `2026-11-28` ([`ROADMAP_V1.md`](../../ROADMAP_V1.md) §2: 2.278 grupos duplicados / ~1,86 GiB entre los 3 prototipos antes de consolidar distribución)
-- **Bloques importantes registrados desde la última auditoría Nivel B:** `32` *(+1 Mike y Mía HD, +2 reposo y grupo, +1 integración local 18/12, +1 Trinity, +1 combate, +1 RETIRO-AAA-4OBJ-20261214, +1 INICIO-PNJ-20261214, +2 de `P1-DIORAMA-20261213` integrados junto a Retiro AAA 11 puntos + Agua/Mar/DM global 14/12, Retiro Integral 13/12, Pecio audio/pisadas/fauna +6 de Codex 13/12, sprites integrados 12/12, rutinas 07/12, Audio Pecio y monstruos 06/12, Mesa unificada Godot 28/11 y bloques previos).* La auditoría profunda de distribución (Nivel B, deduplicación de activos compartidos para bajar Pecio <2 GB VRAM en MX350) sigue pendiente en `ROADMAP_V1.md` §2.
+- **Bloques importantes registrados desde la última auditoría Nivel B:** `33` *(+1 EXP01-R3 auditoría 500 m AAA y diorama Retiro Pass 3–4 20/12, +1 Mike y Mía HD, +2 reposo y grupo, +1 integración local 18/12, +1 Trinity, +1 combate, +1 RETIRO-AAA-4OBJ-20261214, +1 INICIO-PNJ-20261214, +2 de `P1-DIORAMA-20261213` integrados junto a Retiro AAA 11 puntos + Agua/Mar/DM global 14/12, Retiro Integral 13/12, Pecio audio/pisadas/fauna +6 de Codex 13/12, sprites integrados 12/12, rutinas 07/12, Audio Pecio y monstruos 06/12, Mesa unificada Godot 28/11 y bloques previos).* La auditoría profunda de distribución (Nivel B, deduplicación de activos compartidos para bajar Pecio <2 GB VRAM en MX350) sigue pendiente en `ROADMAP_V1.md` §2.
 - **Umbral objetivo para próxima auditoría Nivel B:** al completar el bloque `3-5` de la mesa unificada Godot o antes de empaquetar distribución jugable (lo que ocurra antes).
 
 ### Registro de revisiones Nivel A / Nivel B
 
 | Fecha | Nivel | Bloque evaluado | Comprobaciones realizadas | Ahorro / hallazgo / deuda registrada | Evidencia |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-20 | Nivel A | EXP01-R3 Auditoría 500 m AAA + Retiro Pass 3–4 (+1) | 9/9 suites Travel (656/656 PASS), P1 diorama, MX350 57.8/60.1 FPS, comparativa 500 m SHA-256, arranque Forward+ | Cero `Node3D`, sin regresiones P1/P2/P3/R1, `.import` depth sin pérdida verificados. Pendiente aceptación y prueba física. | [Evidencia](../evidence/EXPEDICION_01_AAA_500M_20261220.md) |
 | 2026-12-19 | Nivel A | Mike y Mía HD (+1) | 528 imágenes cotejadas, 4 conjuros, mapa y LAN | P2 al salir de Retiro | [Pruebas](../evidence/GUARDIA_GRUPO_20261219.md) |
 | 2026-12-19 | Nivel A | Reposo y grupo (+2) | Taller, laboratorio y Retiro | Pendiente sesión física | [Pruebas](../evidence/GUARDIA_GRUPO_20261219.md) |
 | 2026-12-18 | Nivel A | Integración de combate | Mesa y Retiro | Conservados Retiro AAA y Pecio | [Validación](tasks/20261218-integracion-combate.md) |

@@ -568,7 +568,8 @@ func _set_retiro_maritime_visibility(main: Node3D, visuals: Array[Node3D], mode:
 			v.visible = (mode == "d4_sanctuary_cliffs" or mode == "no_pier")
 			continue
 		if is_upper_river:
-			v.visible = (mode == "d3_mid_slopes")
+			# Keep upper river lip strictly fused onto D4 waterfall crest so panning never detaches river from waterfall!
+			v.visible = (mode == "d4_sanctuary_cliffs" or mode == "no_pier")
 			continue
 
 		var excl := false
@@ -691,6 +692,30 @@ func _restore_sliced_meshes(visuals: Array[Node3D], orig_meshes: Dictionary) -> 
 			if orig_meshes.has(mid):
 				(v as MeshInstance3D).mesh = orig_meshes[mid]
 
+func _capture_plane_depth_z(visuals: Array[Node3D], orig_mats: Dictionary, sea_holdout: MeshInstance3D, we: WorldEnvironment, z_far: float, z_near: float, out_path: String) -> void:
+	var prev_tm: Environment.ToneMapper = Environment.TONE_MAPPER_FILMIC
+	var prev_exp: float = 1.07
+	if we and we.environment:
+		prev_tm = we.environment.tonemap_mode
+		prev_exp = we.environment.tonemap_exposure
+		we.environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		we.environment.tonemap_exposure = 1.0
+	var depth_z_mat: ShaderMaterial = _make_depth_z_mat(z_far, z_near)
+	var prev_sea_mat: Material = sea_holdout.material_override
+	for v in visuals:
+		if v.visible and v is GeometryInstance3D:
+			(v as GeometryInstance3D).material_override = depth_z_mat
+	sea_holdout.material_override = _make_holdout_mat()
+	sea_holdout.visible = true
+	await _snap(out_path)
+	if we and we.environment:
+		we.environment.tonemap_mode = prev_tm
+		we.environment.tonemap_exposure = prev_exp
+	for v in visuals:
+		if v is GeometryInstance3D and orig_mats.has(v.get_instance_id()):
+			(v as GeometryInstance3D).material_override = orig_mats[v.get_instance_id()]
+	sea_holdout.material_override = prev_sea_mat
+
 func _capture_retiro_maritime_faithful(main: Node3D, cam: Camera3D, we: WorldEnvironment, dlight: DirectionalLight3D, raw_dir: String, ref_dir: String) -> void:
 	# CORRECCIÓN 03: True 6-Depth-Plane 3D->2D Maritime Retiro Capture + Real Linear 3D Z-Depth Map!
 	# Uses ONE shared South->North perspective camera framing the entire peninsula with clean sea margins on both sides.
@@ -737,6 +762,7 @@ func _capture_retiro_maritime_faithful(main: Node3D, cam: Camera3D, we: WorldEnv
 	_set_retiro_maritime_visibility(main, visuals, "d1_mountains")
 	sea_holdout.visible = true
 	await _snap(raw_dir.path_join("retiro_d1_mountains_raw.png"))
+	await _capture_plane_depth_z(visuals, orig_mats, sea_holdout, we, -260.0, 60.0, raw_dir.path_join("retiro_d1_depth_raw.png"))
 	var d1_dup := Image.load_from_file(raw_dir.path_join("retiro_d1_mountains_raw.png"))
 	if d1_dup != null:
 		d1_dup.save_png(raw_dir.path_join("retiro_hinterland_raw.png"))
@@ -751,6 +777,7 @@ func _capture_retiro_maritime_faithful(main: Node3D, cam: Camera3D, we: WorldEnv
 				_slice_terrain_mesh_by_world_band(v as MeshInstance3D, -80.0, 60.0, 13.5, orig_meshes)
 	sea_holdout.visible = true
 	await _snap(raw_dir.path_join("retiro_d2_back_forest_raw.png"))
+	await _capture_plane_depth_z(visuals, orig_mats, sea_holdout, we, -80.0, 62.0, raw_dir.path_join("retiro_d2_depth_raw.png"))
 
 	# D3: Mid Slopes, West Coastal Trail, East Headland, Upper River Valley & Rear Rock Backing (Z <= 74m -> solid backing behind waterfall & A2, ZERO A1 front cells!)
 	_restore_sliced_meshes(visuals, orig_meshes)
@@ -762,6 +789,7 @@ func _capture_retiro_maritime_faithful(main: Node3D, cam: Camera3D, we: WorldEnv
 				_slice_terrain_mesh_by_world_band(v as MeshInstance3D, -40.0, 74.0, -2.0, orig_meshes)
 	sea_holdout.visible = true
 	await _snap(raw_dir.path_join("retiro_d3_mid_slopes_raw.png"))
+	await _capture_plane_depth_z(visuals, orig_mats, sea_holdout, we, -25.0, 114.0, raw_dir.path_join("retiro_d3_depth_raw.png"))
 
 	# D4: Physically Unified Sanctuary Massif (Temple A5, Terraces A1-A4, Winch A2, Stairs, Front Cliffs,
 	#     Waterfall & Restored Expanded Beach/Lagoon — excluding D1/D2 back hill Z<50m, D3 West/East flanks, D5 Pier & D6 Near Reefs!)

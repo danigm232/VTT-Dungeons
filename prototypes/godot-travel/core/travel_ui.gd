@@ -1020,7 +1020,14 @@ func _update_player_controls_and_formation(snap: Dictionary, order: Array) -> vo
 					boat_seat_opt.selected = si
 				break
 	var nearby: Array = snap.get("nearby_interactables", [])
-	interact_btn.text = ("Interactuar: %s [E]" % String(nearby[0].get("label", "")).left(24)) if not nearby.is_empty() else "Observar [E]"
+	if not nearby.is_empty():
+		var raw_lbl := String(nearby[0].get("label", "")).strip_edges()
+		if raw_lbl.length() > 48:
+			var cut_idx := raw_lbl.rfind(" ", 47)
+			raw_lbl = (raw_lbl.left(cut_idx) if cut_idx > 18 else raw_lbl.left(47)).strip_edges() + "…"
+		interact_btn.text = "Interactuar: %s [E]" % raw_lbl
+	else:
+		interact_btn.text = "Observar [E]"
 	player_notice_lbl.text = String(snap.get("last_interaction_notice", ""))
 
 	var form: Dictionary = snap.get("formation", {})

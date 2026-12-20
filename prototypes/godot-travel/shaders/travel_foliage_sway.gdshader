@@ -13,12 +13,21 @@ uniform float gust_strength : hint_range(0.0, 1.5) = 0.0;
 uniform float wind_dir : hint_range(-1.0, 1.0) = 1.0;
 uniform int foliage_kind : hint_range(0, 1) = 0; // 0 = tree/pine, 1 = shrub/fern/grass
 instance uniform float phase_offset = 0.0;
+uniform float shadow_lift : hint_range(0.0, 1.0) = 0.0;
+uniform float coastal_haze : hint_range(0.0, 0.92) = 0.0;
+uniform vec3 coastal_haze_color : source_color = vec3(0.56, 0.70, 0.80);
 uniform vec4 env_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 rim_color : source_color = vec4(1.0, 0.84, 0.58, 1.0);
 uniform float rim_strength : hint_range(0.0, 1.0) = 0.0;
 uniform float light_dir_x : hint_range(-1.0, 1.0) = 0.0;
 uniform float darkness : hint_range(0.0, 1.0) = 0.0;
 uniform float storm_flash : hint_range(0.0, 1.0) = 0.0;
+
+varying vec4 v_modulate;
+
+void vertex() {
+	v_modulate = COLOR;
+}
 
 void fragment() {
 	// Effective wind clamped so even storm gusts never turn foliage into jelly
@@ -69,7 +78,25 @@ void fragment() {
 		tex.a = 0.0;
 	}
 
-	vec3 col = tex.rgb * COLOR.rgb * env_tint.rgb;
+	vec3 col;
+	float out_a;
+	if (shadow_lift > 0.001 || coastal_haze > 0.001) {
+		// Unsquared canvas_item path using pure vertex/parent v_modulate (no double-multiplication of tex.rgb!)
+		vec3 base_rgb = tex.rgb;
+		if (shadow_lift > 0.001) {
+			vec3 lifted = base_rgb * vec3(0.84, 0.92, 0.80) + vec3(0.17, 0.24, 0.14);
+			base_rgb = mix(base_rgb, clamp(lifted, vec3(0.0), vec3(1.0)), clamp(shadow_lift, 0.0, 1.0));
+		}
+		if (coastal_haze > 0.001) {
+			vec3 haze_col = mix(vec3(0.35, 0.46, 0.56), coastal_haze_color, 0.44);
+			base_rgb = mix(base_rgb, haze_col, clamp(coastal_haze, 0.0, 0.90) * (1.0 - darkness * 0.25));
+		}
+		col = base_rgb * v_modulate.rgb * env_tint.rgb;
+		out_a = tex.a * v_modulate.a * env_tint.a;
+	} else {
+		col = tex.rgb * COLOR.rgb * env_tint.rgb;
+		out_a = tex.a * COLOR.a * env_tint.a;
+	}
 	// Nocturnal silhouette deepening on pines & coastal shrubs
 	col = mix(col, col * vec3(0.32, 0.38, 0.56), darkness * 0.58);
 	// Localized grazing dawn/sunset/moon crown highlight on foliage facing the light source
@@ -82,5 +109,5 @@ void fragment() {
 	if (storm_flash > 0.02) {
 		col += vec3(0.55, 0.68, 0.92) * storm_flash * (1.0 - UV.y) * 0.25;
 	}
-	COLOR = vec4(clamp(col, 0.0, 1.0), tex.a * COLOR.a * env_tint.a);
+	COLOR = vec4(clamp(col, 0.0, 1.0), out_a);
 }

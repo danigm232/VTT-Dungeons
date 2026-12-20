@@ -486,6 +486,64 @@ func _run_all() -> void:
 	_check(em_mat_ok and em_sync_ok and opaque_scale_ok,
 		"R3-10c EmissiveOverlay pixel-locked via twin Z-depth shader, 100% opaque D1..D6 landforms & invariant 0.82x scale")
 
+	# --------------------------------------------------------------------------
+	# R3-11. AAA 500M AUDIT — CONTINUOUS ATMOSPHERE, WATERLINE REFLECTIONS, HUD & PECIO FOAM
+	# --------------------------------------------------------------------------
+	# R3-11a: Continuous atmosphere across R1.1->R1.2 segment boundary (km 0.74 -> 0.76, ZERO 1-frame sky/cloud snap!)
+	ctrl.clock.set_clock((12 * 60 + 20) * 60)
+	ctrl.weather.set_weather(TravelTypes.WeatherKind.CLEAR, true)
+	var seg_r11: TravelSegment = ctrl.route.get_segment_by_id("R1.1")
+	var seg_r12: TravelSegment = ctrl.route.get_segment_by_id("R1.2")
+	var v74: Dictionary = env.update_visuals(0.016, Vector2(0.74 * ppk, 450.0), seg_r11, ctrl.clock, ctrl.weather, ctrl.tide, ctrl.presentation, false)
+	var hor74: Color = v74["horizon_color"]
+	var cloud74_a: float = float((env._cloud_items[0]["node"] as Sprite2D).modulate.a) if not env._cloud_items.is_empty() else 1.0
+	var v76: Dictionary = env.update_visuals(0.016, Vector2(0.76 * ppk, 450.0), seg_r12, ctrl.clock, ctrl.weather, ctrl.tide, ctrl.presentation, false)
+	var hor76: Color = v76["horizon_color"]
+	var cloud76_a: float = float((env._cloud_items[0]["node"] as Sprite2D).modulate.a) if not env._cloud_items.is_empty() else 1.0
+	var hor_delta: float = absf(hor76.r - hor74.r) + absf(hor76.g - hor74.g) + absf(hor76.b - hor74.b)
+	var cloud_delta: float = absf(cloud76_a - cloud74_a)
+	_check(hor_delta < 0.05 and cloud_delta < 0.05,
+		"R3-11a Continuous R1 atmosphere across km 0.74->0.76 (zero sky/cloud snap)",
+		"hor_d=%.4f cloud_d=%.4f" % [hor_delta, cloud_delta])
+
+	# R3-11b: Positive-scale.y waterline-anchored reflections on Campamento Playa, R1.3 islets & Pecio (zero double-flip!)
+	var islet2_refl := env.trail_backdrop_container.get_node_or_null("StormwreckIsletChain_02_Refl") as Sprite2D
+	var wreck_refl := env.props_container.get_node_or_null("CompassRoseWreckReflection") as Sprite2D
+	var refl_pos_ok: bool = (
+		playa_refl != null and playa_refl.scale.y > 0.0
+		and islet2_refl != null and islet2_refl.scale.y > 0.0
+		and wreck_refl != null and wreck_refl.scale.y > 0.0
+	)
+	_check(refl_pos_ok,
+		"R3-11b Waterline-anchored reflections use positive scale.y (zero double-flip detached blobs)",
+		"playa=%.3f islet=%.3f wreck=%.3f" % [
+			playa_refl.scale.y if playa_refl else -1.0,
+			islet2_refl.scale.y if islet2_refl else -1.0,
+			wreck_refl.scale.y if wreck_refl else -1.0,
+		])
+
+	# R3-11c: Non-truncated Campamento Playa HUD interaction prompt
+	ctrl.progress.jump_to_outbound_km(2.04)
+	nav.set_explicit_pose("camp_playa", 90.0, 0.96, TravelTypes.Direction.OUTBOUND)
+	await process_frame
+	await process_frame
+	ctrl.call("emit_snapshot")
+	var hud_btn_txt: String = ctrl.ui_node.interact_btn.text if (ctrl.ui_node != null and ctrl.ui_node.interact_btn != null) else ""
+	_check(hud_btn_txt.contains("Campamento Playa") and not hud_btn_txt.contains("..."),
+		"R3-11c Campamento Playa HUD prompt shows full clean destination label without mid-word truncation",
+		"txt='%s'" % hud_btn_txt)
+
+	# R3-11d: PecioFrontWaterlineFoam pixel-locked to CompassRoseWreckSprite at z=8 + PecioReefMistLow present
+	var pecio_ff := env.props_container.get_node_or_null("PecioFrontWaterlineFoam") as Sprite2D
+	var pecio_mist := env.props_container.get_node_or_null("PecioReefMistLow") as ColorRect
+	var ff_locked: bool = (
+		pecio_ff != null and wreck_sp != null and pecio_mist != null
+		and pecio_ff.z_index == 8
+		and pecio_ff.position.distance_to(wreck_sp.position) < 0.01
+		and absf(pecio_ff.scale.x - wreck_sp.scale.x) < 0.001
+	)
+	_check(ff_locked, "R3-11d PecioFrontWaterlineFoam (z=8) pixel-locked to CompassRoseWreckSprite + PecioReefMistLow active")
+
 	ctrl.queue_free()
 	await process_frame
 	print("=== EXP01-R3 SUMMARY: %d PASS, %d FAIL ===" % [_pass_count, _fail_count])

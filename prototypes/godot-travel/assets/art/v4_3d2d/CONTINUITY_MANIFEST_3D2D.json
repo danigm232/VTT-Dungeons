@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T22:02:27.003Z",
+  "generated_at": "2026-12-17T21:38:40.128Z",
   "pipeline_version": "3D-to-2D-V3",
   "expedition_baseline": "EXP01-R3",
   "runtime_3d_dependency": false,
@@ -130,14 +130,14 @@
         "prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd": "9c8358f643f91815b7919016f2a15d9c4333520e9869cf9cbcd3703ae2f79c44",
         "prototypes/godot-retiro/scripts/retreat_aquatic_builder.gd": "8dfc176a7a78168e761ab53ecc574a4daa2fc9cde6d743893eb5f0683ba744f5"
       },
-      "raw_sha256": "04206c4e73279fb57e7c9142ebd93f93b280092aa6e719a390ae5396f719636e",
-      "derived_sha256": "55055e8160b9b9f519eff9f8251f99a366a62677369dc6e0da21371e6de55819",
-      "derived_bytes": 398981,
-      "depth_map_sha256": "4643fbdc79ff5c8966669ab983bf67eef38aab1ea7e7accde70c5f28b54f4fa8",
+      "raw_sha256": "889b1393fe586d0b01b35aeb588237dce3d05b837c3a4877b1f8a7c1c558178b",
+      "derived_sha256": "5f913aed902258e945c12cc2eb79bf317c6e6b505191ed43dc4ea4c4d36dc737",
+      "derived_bytes": 405187,
+      "depth_map_sha256": "9031fcf49cb6f38be5630b12fb790a1c62f0429e9f24175886bc99e19d1ac6d7",
       "emissive_sha256": "714ca8219817c08869cd4c723c34caf26ce49843e2bf41e41bb3f06a23a51688",
       "ghost_sha256": null,
-      "foam_sha256": "b99135496740043ec90f4a4d9adfe6e57a0c6261b20e012c4e9b410735fbd514",
-      "ref_3d_sha256": "7a216731db31d302196f99901b8ba04d31b9371380798f734dc6a9089a8edfc2"
+      "foam_sha256": "f184699f440934e15efe9f5b520522a3b87057ceabd5c10c1114e7a3d4ddc5c0",
+      "ref_3d_sha256": "315f87e17095c45e239dc83147bc50ae87f289e82dd89191eb7fbf57a67dcaa3"
     },
     {
       "id": "retiro_d1_mountains_v3",
@@ -146,9 +146,10 @@
         "prototypes/godot-retiro/scripts/retreat_layout_builder.gd"
       ],
       "camera": "PERSPECTIVE shared camera fov=38 pos=(62,24.5,428) look=(62,14.5,68) mode=d1_mountains",
-      "orientation": "D1 interior Stormwreck volcanic mountains & 280 rooted pines (scroll_eff=0.68, full hidden backing behind Retiro)",
+      "orientation": "D1 interior Stormwreck volcanic mountains & 280 rooted pines (scroll_eff=0.46, real 3D Z-depth map, full hidden backing behind Retiro)",
       "raw": "retiro_d1_mountains_raw.png",
       "derived": "v4_retiro_d1_mountains.png",
+      "depth_map": "v4_retiro_d1_depth.png",
       "emissive": null,
       "ref_3d": "retiro_3d_ref_maritime.png",
       "source_scene_sha256": "5d43554e2c5f7767398af7ffa3ba2077b6e301afd884a09f19a274af9164d43d",
@@ -156,13 +157,13 @@
         "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "3f1639c8bfa8cf76088266d8e93557cdc3b8de322a6523e52ad74fe7912cc75d"
       },
       "raw_sha256": "10750dcff878f5546fd47f2e3358e702e7c383627a8110f5c19a8746ec1cc84c",
-      "derived_sha256": "eabd97a06ff89af2c323886d9ed9ea631a581dabd2cbb44ed4feb3bf964003ef",
-      "derived_bytes": 585857,
-      "depth_map_sha256": null,
+      "derived_sha256": "354315c9527c7f8450be75a22564c30d6e9830b063f8ffedc5edcd31267e4326",
+      "derived_bytes": 388251,
+      "depth_map_sha256": "1f5558845c9730058bee4e2df60d7456bf779d5b11a6afa6790bdca4c70ddac0",
       "emissive_sha256": null,
       "ghost_sha256": null,
       "foam_sha256": null,
-      "ref_3d_sha256": "7a216731db31d302196f99901b8ba04d31b9371380798f734dc6a9089a8edfc2"
+      "ref_3d_sha256": "315f87e17095c45e239dc83147bc50ae87f289e82dd89191eb7fbf57a67dcaa3"
     },
     {
       "id": "retiro_d2_back_forest_v3",
@@ -171,23 +172,24 @@
         "prototypes/godot-retiro/scripts/retreat_layout_builder.gd"
       ],
       "camera": "PERSPECTIVE shared camera fov=38 pos=(62,24.5,428) look=(62,14.5,68) mode=d2_back_forest z<=60m y>=13.5m",
-      "orientation": "D2 back pine forest & high northern ridge (scroll_eff=0.80, full hidden forest backing behind Temple A5 & Cloister)",
+      "orientation": "D2 back pine forest & high northern ridge (scroll_eff=0.68, real 3D Z-depth map, full hidden forest backing behind Temple A5 & Cloister)",
       "raw": "retiro_d2_back_forest_raw.png",
       "derived": "v4_retiro_d2_back_forest.png",
+      "depth_map": "v4_retiro_d2_depth.png",
       "emissive": null,
       "ref_3d": "retiro_3d_ref_maritime.png",
       "source_scene_sha256": "5d43554e2c5f7767398af7ffa3ba2077b6e301afd884a09f19a274af9164d43d",
       "source_script_hashes": {
         "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "3f1639c8bfa8cf76088266d8e93557cdc3b8de322a6523e52ad74fe7912cc75d"
       },
-      "raw_sha256": "ffeea5a872f802c2f5ea199c7bbca9e2a953e5427d39ff61ade421f85bc2e192",
-      "derived_sha256": "3bd68cda26829c70c4bdfdebe1825caac981db273c6b35693a488adaab21624f",
-      "derived_bytes": 255805,
-      "depth_map_sha256": null,
+      "raw_sha256": "5ba6b86d5544d8a6bba673a62a494c63492a14dd83a6498260841059b748ea48",
+      "derived_sha256": "eb3e1cd61ec40587e18c357541b114d01b0b2a9dc715ca1fd078d11fc54ed41a",
+      "derived_bytes": 264075,
+      "depth_map_sha256": "b16c7d26380db7e3d46678ba84a5f03b328d293edb8a50620101bd63c82959b8",
       "emissive_sha256": null,
       "ghost_sha256": null,
       "foam_sha256": null,
-      "ref_3d_sha256": "7a216731db31d302196f99901b8ba04d31b9371380798f734dc6a9089a8edfc2"
+      "ref_3d_sha256": "315f87e17095c45e239dc83147bc50ae87f289e82dd89191eb7fbf57a67dcaa3"
     },
     {
       "id": "retiro_d3_mid_slopes_v3",
@@ -197,9 +199,11 @@
         "prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd"
       ],
       "camera": "PERSPECTIVE shared camera fov=38 pos=(62,24.5,428) look=(62,14.5,68) mode=d3_mid_slopes z<=74m",
-      "orientation": "D3 WestCoast headland + locked West Coastal Trail, EastCoast headland, upper mountain river & solid rear cliff backing (scroll_eff=0.91)",
+      "orientation": "D3 WestCoast headland + locked West Coastal Trail, EastCoast headland & solid rear cliff backing (scroll_eff=0.88, real 3D Z-depth map) + dedicated surf foam",
       "raw": "retiro_d3_mid_slopes_raw.png",
       "derived": "v4_retiro_d3_mid_slopes.png",
+      "depth_map": "v4_retiro_d3_depth.png",
+      "shore_foam": "v4_retiro_d3_shore_foam.png",
       "emissive": null,
       "ref_3d": "retiro_3d_ref_maritime.png",
       "source_scene_sha256": "5d43554e2c5f7767398af7ffa3ba2077b6e301afd884a09f19a274af9164d43d",
@@ -207,14 +211,14 @@
         "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "3f1639c8bfa8cf76088266d8e93557cdc3b8de322a6523e52ad74fe7912cc75d",
         "prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd": "9c8358f643f91815b7919016f2a15d9c4333520e9869cf9cbcd3703ae2f79c44"
       },
-      "raw_sha256": "3a4c9f6a0ca7c2d5c01546f5a1c129e17631e6ea4a7116f1e9bab00e63787e0d",
-      "derived_sha256": "a1277592755e37f56d07f1816b6862e6b1d27ea1cb51fdff30e24881e53f6373",
-      "derived_bytes": 543533,
-      "depth_map_sha256": null,
+      "raw_sha256": "682b90397df97cbe1ee4f28dd0f879aa6c0363e8a9196f9b47effae19ae329f1",
+      "derived_sha256": "a3bb06afe91ec9ad5113611e56578039a8172e06e51ea8ba0b68bd2a177afc09",
+      "derived_bytes": 554113,
+      "depth_map_sha256": "678eca30e889881a8ddaa948b41862c44271c40f3a26c6854468b2d088b28ce0",
       "emissive_sha256": null,
       "ghost_sha256": null,
-      "foam_sha256": null,
-      "ref_3d_sha256": "7a216731db31d302196f99901b8ba04d31b9371380798f734dc6a9089a8edfc2"
+      "foam_sha256": "d0e27ccae1090ea04a2ca7e653e3b8b773a247aa3ff393edde22d326dd8eeb52",
+      "ref_3d_sha256": "315f87e17095c45e239dc83147bc50ae87f289e82dd89191eb7fbf57a67dcaa3"
     },
     {
       "id": "retiro_hinterland_v2",
@@ -239,7 +243,7 @@
       "emissive_sha256": null,
       "ghost_sha256": null,
       "foam_sha256": null,
-      "ref_3d_sha256": "7a216731db31d302196f99901b8ba04d31b9371380798f734dc6a9089a8edfc2"
+      "ref_3d_sha256": "315f87e17095c45e239dc83147bc50ae87f289e82dd89191eb7fbf57a67dcaa3"
     },
     {
       "id": "retiro_pier_3d",
@@ -266,8 +270,8 @@
       "depth_map_sha256": null,
       "emissive_sha256": null,
       "ghost_sha256": null,
-      "foam_sha256": "0ca26c90fb845e1e9134e55e95c8a577b99ae0bb41c89e9e685ccae627b44c1f",
-      "ref_3d_sha256": "7a216731db31d302196f99901b8ba04d31b9371380798f734dc6a9089a8edfc2"
+      "foam_sha256": "aa324439ac75bef5fbf41fccc8182646daf5f0f59987a6d8f4c14af2b4dd3a5d",
+      "ref_3d_sha256": "315f87e17095c45e239dc83147bc50ae87f289e82dd89191eb7fbf57a67dcaa3"
     },
     {
       "id": "retiro_d6_near_rocks_v3",
@@ -289,13 +293,13 @@
         "prototypes/godot-retiro/scripts/retreat_aquatic_builder.gd": "8dfc176a7a78168e761ab53ecc574a4daa2fc9cde6d743893eb5f0683ba744f5"
       },
       "raw_sha256": "0fe6ac0958d4dd0fa9318d7d3b1f4eb5e1c55fca09d2bad8bf0c50d01f4873c3",
-      "derived_sha256": "29bcac519a06d1eaabc066b1212346f8c5df95f8cc891c867a3d3ae8c54d19ae",
-      "derived_bytes": 23178,
+      "derived_sha256": "ecb9974aacafa86d542e538cf5f544a781e04bf3af187487955bdbf065f31ee3",
+      "derived_bytes": 23286,
       "depth_map_sha256": null,
       "emissive_sha256": null,
       "ghost_sha256": null,
-      "foam_sha256": "20ee3600aea1bb00461cc52a0a3f45a5cf33b7f0e36ba051299329e5fb82b68f",
-      "ref_3d_sha256": "7a216731db31d302196f99901b8ba04d31b9371380798f734dc6a9089a8edfc2"
+      "foam_sha256": "99f65d092572bdca03c5a995a67573c87b1d8a314f51c535f5086bc9a26f9886",
+      "ref_3d_sha256": "315f87e17095c45e239dc83147bc50ae87f289e82dd89191eb7fbf57a67dcaa3"
     },
     {
       "id": "camp_playa_cove_3d",
