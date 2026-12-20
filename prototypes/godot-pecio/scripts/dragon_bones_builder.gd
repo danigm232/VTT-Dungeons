@@ -42,11 +42,13 @@ func setup_materials() -> void:
 	mat_socket.roughness = 0.95
 
 func build_dragon_skull() -> void:
-	# Cráneo mastodóntico del Dragón de Oro posado sobre la cresta del arrecife suroeste
+	# EXP01-R3 Fase 7: Cráneo mastodóntico del Dragón de Oro Clyssavar orientado en perfil 3/4 marítimo
+	# sobre el arrecife suroeste para que hocico alargado, fauces abiertas con colmillos, cuencas oculares
+	# y cuernos arqueados se lean inequívocamente tanto desde las cámaras 3D como desde la aproximación 2D.
 	_skull_root = Node3D.new()
 	_skull_root.name = "GoldDragonSkull"
-	_skull_root.position = Vector3(-23.2, 3.65, 15.1)
-	_skull_root.rotation_degrees = Vector3(-4, 126, 12)
+	_skull_root.position = Vector3(-23.0, 4.35, 15.6)
+	_skull_root.rotation_degrees = Vector3(-6.0, -24.0, 10.0)
 	add_child(_skull_root)
 
 	var skull_inst := MeshInstance3D.new()
@@ -67,12 +69,12 @@ func _refine_skull_visual(instance: MeshInstance3D) -> void:
 		Vector4(-4.15, 0.34, 0.24, 0.28),
 		Vector4(-3.70, 0.42, 0.56, 0.72),
 		Vector4(-3.05, 0.58, 0.92, 1.24),
-		Vector4(-2.25, 1.02, 1.26, 1.72),
-		Vector4(-1.05, 1.06, 1.44, 1.68),
-		Vector4(0.18, 0.78, 1.02, 1.78),
-		Vector4(1.12, 0.42, 0.76, 1.44),
-		Vector4(2.35, 0.20, 0.54, 0.98),
-		Vector4(3.98, -0.14, 0.34, 0.48),
+		Vector4(-2.25, 1.02, 1.26, 1.66),
+		Vector4(-1.05, 1.12, 1.46, 1.62),
+		Vector4(0.18, 0.86, 1.06, 1.64),
+		Vector4(1.32, 0.48, 0.76, 1.30),
+		Vector4(2.75, 0.24, 0.54, 0.92),
+		Vector4(4.55, -0.06, 0.36, 0.46),
 	]
 	const RING_SIDES := 16
 	var rings: Array = []
@@ -133,61 +135,63 @@ func _refine_skull_visual(instance: MeshInstance3D) -> void:
 			Vector3(1.55, 0.85, side * 1.24),
 		], 0.24, 0.20, 0.14, 0.12, 8, false, true)
 
-		# Mandíbula inferior maciza desencajada en rugido
+		# Mandíbula inferior maciza desencajada en rugido (fauces bien abiertas para lectura instantánea)
 		add_flanged_bone_tube(shell, [
-			Vector3(-2.45, -0.62, side * 2.02),
-			Vector3(-1.05, -1.54, side * 1.72),
-			Vector3(0.95, -2.08, side * 1.12),
-			Vector3(3.38, -2.32, side * 0.30),
+			Vector3(-2.45, -0.62, side * 1.92),
+			Vector3(-0.95, -1.78, side * 1.62),
+			Vector3(1.25, -2.42, side * 1.06),
+			Vector3(4.05, -2.68, side * 0.30),
 		], 0.30, 0.36, 0.20, 0.24, 8, true, true)
 
-		# Colmillos superiores curvados
-		for tooth_x in [3.22, 1.76, 0.20]:
+		# Colmillos superiores curvados con contraste de silueta
+		for tooth_x in [4.02, 3.08, 2.02, 0.95, -0.05]:
 			for section_i in range(sections.size() - 1):
 				if tooth_x >= sections[section_i].x and tooth_x <= sections[section_i + 1].x:
 					var t: float = (tooth_x - sections[section_i].x) / (sections[section_i + 1].x - sections[section_i].x)
 					var section := sections[section_i].lerp(sections[section_i + 1], t)
 					var base := Vector3(tooth_x, section.y - section.z * 0.68, side * section.w * 0.74)
-					var mid := base + Vector3(-0.10, -0.48, -side * 0.04)
-					var tip := base + Vector3(-0.24, -0.98, -side * 0.06)
-					add_flanged_bone_tube(shell, [base, mid, tip], 0.24, 0.20, 0.04, 0.04, 8, false, true)
+					var fang_len := 1.18 if tooth_x > 2.8 else 0.86
+					var mid := base + Vector3(-0.10, -fang_len * 0.50, -side * 0.04)
+					var tip := base + Vector3(-0.24, -fang_len, -side * 0.06)
+					add_flanged_bone_tube(shell, [base, mid, tip], 0.23, 0.19, 0.035, 0.035, 8, false, true)
 					break
 
-		# Dientes inferiores
-		for tooth_x in [0.42, 1.25, 2.15, 2.95]:
-			var t: float = clampf((tooth_x - 0.95) / 2.43, 0.0, 1.0)
-			var z: float = lerpf(1.12, 0.30, t) if tooth_x >= 0.95 else lerpf(1.72, 1.12, (tooth_x + 1.05) / 2.0)
-			var y: float = lerpf(-2.08, -2.32, t)
+		# Dientes inferiores en arco
+		for tooth_x in [0.52, 1.42, 2.32, 3.22, 3.88]:
+			var t: float = clampf((tooth_x - 1.25) / 2.80, 0.0, 1.0)
+			var z: float = lerpf(1.06, 0.30, t) if tooth_x >= 1.25 else lerpf(1.62, 1.06, (tooth_x + 0.95) / 2.2)
+			var y: float = lerpf(-2.42, -2.68, t)
 			var b := Vector3(tooth_x, y + 0.10, side * z)
-			add_flanged_bone_tube(shell, [b, b + Vector3(0.12, 0.72, -side * 0.03)], 0.14, 0.12, 0.03, 0.03, 7, false, true)
+			var lf_h := 0.86 if tooth_x > 3.0 else 0.68
+			add_flanged_bone_tube(shell, [b, b + Vector3(0.12, lf_h, -side * 0.03)], 0.15, 0.13, 0.03, 0.03, 7, false, true)
 
 		# Barbillones óseos del mentón (Gold Dragon Chin Barbels)
 		add_flanged_bone_tube(shell, [
-			Vector3(3.05, -2.42, side * 0.46),
-			Vector3(2.85, -3.15, side * 0.64),
-			Vector3(2.55, -3.88, side * 0.78),
+			Vector3(3.65, -2.74, side * 0.44),
+			Vector3(3.40, -3.45, side * 0.62),
+			Vector3(3.05, -4.12, side * 0.76),
 		], 0.21, 0.20, 0.04, 0.04, 8, true, true)
 
-		# Cuernos Mayores retorcidos hacia atrás (~9.5 metros)
+		# Cuernos Mayores retorcidos hacia atrás y arriba (~10.5 metros, silueta dracónica monumental)
 		add_flanged_bone_tube(shell, [
-			Vector3(-1.55, 2.08, side * 0.86),
-			Vector3(-3.35, 3.45, side * 1.48),
-			Vector3(-6.10, 3.18, side * 2.25),
-			Vector3(-8.85, 1.72, side * 2.75),
-		], 0.64, 0.56, 0.09, 0.09, 10, true, true, 0.25)
+			Vector3(-1.55, 2.12, side * 0.86),
+			Vector3(-3.65, 3.85, side * 1.48),
+			Vector3(-6.75, 3.92, side * 2.25),
+			Vector3(-9.85, 2.65, side * 2.68),
+		], 0.68, 0.58, 0.09, 0.09, 10, true, true, 0.25)
 
 		# Cuernos secundarios de la corona
 		add_flanged_bone_tube(shell, [
-			Vector3(-2.30, 2.25, side * 0.54),
-			Vector3(-3.95, 3.75, side * 0.94),
-			Vector3(-5.85, 3.35, side * 1.18),
-		], 0.40, 0.36, 0.06, 0.06, 9, true, true)
+			Vector3(-2.30, 2.32, side * 0.52),
+			Vector3(-4.25, 4.15, side * 0.90),
+			Vector3(-6.45, 3.95, side * 1.14),
+		], 0.42, 0.36, 0.06, 0.06, 9, true, true)
 
 	# Sínfisis del mentón uniendo ambas ramas mandibulares
 	add_flanged_bone_tube(shell, [
-		Vector3(3.38, -2.32, -0.32),
-		Vector3(3.62, -2.38, 0.0),
-		Vector3(3.38, -2.32, 0.32),
+		Vector3(4.05, -2.68, -0.32),
+		Vector3(4.32, -2.74, 0.0),
+		Vector3(4.05, -2.68, 0.32),
 	], 0.23, 0.26, 0.23, 0.26, 8, false, false)
 
 	# Cresta nasal serrada dorsal y espolones de corona para romper silueta en cuña
@@ -232,14 +236,14 @@ func build_titanic_ribs() -> void:
 	# 10 costillas monumentales de estribor (popa y cintura): las posteriores perforan la brecha de popa (x < -19)
 	# y las de cintura acunan el pantoque exterior sin invadir la cubierta transitable ni la zona del bote (x=2.5, z=14.8).
 	var rib_cradle_configs := [
-		{"root": Vector3(-29.2, -4.6, 15.8), "mid": Vector3(-28.4, 2.6, 12.2), "tip": Vector3(-27.2, -1.2, 6.2), "r_base": 0.84, "r_tip": 0.20},
-		{"root": Vector3(-26.2, -4.5, 16.6), "mid": Vector3(-25.4, 3.1, 12.6), "tip": Vector3(-24.2, -1.0, 6.0), "r_base": 0.88, "r_tip": 0.22},
-		{"root": Vector3(-23.2, -4.4, 16.8), "mid": Vector3(-22.5, 3.4, 12.8), "tip": Vector3(-21.2, -0.8, 6.4), "r_base": 0.86, "r_tip": 0.22},
-		{"root": Vector3(-20.0, -4.4, 16.4), "mid": Vector3(-19.5, 3.2, 12.5), "tip": Vector3(-18.6, -0.5, 7.6), "r_base": 0.82, "r_tip": 0.20},
-		{"root": Vector3(-16.8, -4.6, 15.8), "mid": Vector3(-16.2, 2.9, 12.2), "tip": Vector3(-15.5, 0.8, 9.5), "r_base": 0.78, "r_tip": 0.18},
-		{"root": Vector3(-13.8, -4.8, 15.2), "mid": Vector3(-13.2, 2.5, 11.8), "tip": Vector3(-12.8, 1.3, 9.6), "r_base": 0.74, "r_tip": 0.18},
-		{"root": Vector3(-10.8, -4.9, 14.6), "mid": Vector3(-10.2, 1.25, 11.4), "tip": Vector3(-10.0, -0.35, 9.6), "r_base": 0.68, "r_tip": 0.16},
-		{"root": Vector3(-7.8,  -5.0, 14.0), "mid": Vector3(-7.4,  0.95, 11.0), "tip": Vector3(-7.2,  -0.55, 9.5), "r_base": 0.62, "r_tip": 0.16},
+		{"root": Vector3(-29.2, -4.6, 15.8), "mid": Vector3(-28.4, 3.2, 12.2), "tip": Vector3(-27.2, -0.6, 6.2), "r_base": 0.86, "r_tip": 0.22},
+		{"root": Vector3(-26.2, -4.5, 16.6), "mid": Vector3(-25.4, 3.8, 12.6), "tip": Vector3(-24.2, -0.4, 6.0), "r_base": 0.90, "r_tip": 0.22},
+		{"root": Vector3(-23.2, -4.4, 16.8), "mid": Vector3(-22.5, 4.1, 12.8), "tip": Vector3(-21.2, -0.2, 6.4), "r_base": 0.88, "r_tip": 0.22},
+		{"root": Vector3(-20.0, -4.4, 16.4), "mid": Vector3(-19.5, 3.8, 12.5), "tip": Vector3(-18.6, -0.1, 7.6), "r_base": 0.84, "r_tip": 0.20},
+		{"root": Vector3(-16.8, -4.6, 15.8), "mid": Vector3(-16.2, 3.4, 12.2), "tip": Vector3(-15.5, 1.0, 9.5), "r_base": 0.80, "r_tip": 0.19},
+		{"root": Vector3(-13.8, -4.8, 15.2), "mid": Vector3(-13.2, 2.9, 11.8), "tip": Vector3(-12.8, 1.5, 9.6), "r_base": 0.76, "r_tip": 0.18},
+		{"root": Vector3(-10.8, -4.9, 14.6), "mid": Vector3(-10.2, 1.65, 11.4), "tip": Vector3(-10.0, -0.15, 9.6), "r_base": 0.70, "r_tip": 0.17},
+		{"root": Vector3(-7.8,  -5.0, 14.0), "mid": Vector3(-7.4,  1.25, 11.0), "tip": Vector3(-7.2,  -0.35, 9.5), "r_base": 0.64, "r_tip": 0.16},
 		# Contracostillas rotas mordiendo el forro exterior de babor-popa sin invadir suelo C4
 		{"root": Vector3(-32.5, -4.8, -11.4), "mid": Vector3(-31.2, 1.8, -9.6), "tip": Vector3(-29.8, -0.25, -7.2), "r_base": 0.74, "r_tip": 0.18},
 		{"root": Vector3(-28.5, -4.8, -11.2), "mid": Vector3(-27.6, 1.5, -10.1), "tip": Vector3(-26.8, -0.45, -8.8), "r_base": 0.66, "r_tip": 0.16},
@@ -268,18 +272,17 @@ func build_spine_vertebrae() -> void:
 	var st_gold := Geometry.begin(mat_bone_gold)
 	var st_dark := Geometry.begin(mat_bone_dark)
 
-	# Punto anatómico exacto del cóndilo occipital en espacio mundo para soldar el cuello al cráneo
+	# Punto anatómico exacto del cóndilo occipital en espacio mundo para soldar el cuello al cráneo (perfil 3/4 marítimo)
 	var neck_anchor := _skull_root.transform * Vector3(-3.65, 0.36, 0.0)
 	var spine_curve := _sample_catmull([
 		neck_anchor,
-		neck_anchor + Vector3(0.75, -0.55, 1.15),
-		Vector3(-20.4, 1.10, 18.0),
-		Vector3(-24.8, -0.45, 17.8),
-		Vector3(-29.8, -1.65, 16.0),
-		Vector3(-34.8, 0.65, 13.8),
-		Vector3(-39.8, -1.45, 11.4),
-		Vector3(-44.8, 0.15, 8.6),
-		Vector3(-50.0, -3.40, 5.2),
+		neck_anchor + Vector3(-1.45, -1.15, 0.65),
+		Vector3(-29.6, 0.45, 15.6),
+		Vector3(-33.4, -0.85, 14.6),
+		Vector3(-37.8, 0.75, 12.6),
+		Vector3(-42.2, -1.25, 10.2),
+		Vector3(-46.4, 0.25, 7.8),
+		Vector3(-50.4, -3.20, 5.2),
 	], 24)
 
 	# Núcleo espinal articulado que se estrecha hacia la cola y se sumerge en las olas

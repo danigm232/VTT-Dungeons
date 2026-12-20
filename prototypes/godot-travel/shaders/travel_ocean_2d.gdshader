@@ -24,6 +24,8 @@ uniform float lantern_screen_x : hint_range(0.0, 1.0) = 0.50;
 uniform float lantern_screen_y : hint_range(0.0, 1.0) = 0.48;
 uniform float lantern_glow : hint_range(0.0, 1.5) = 0.0;
 uniform vec4 lantern_color : source_color = vec4(1.0, 0.72, 0.34, 1.0);
+uniform float depth_ratio : hint_range(0.0, 1.0) = 0.0;
+uniform float open_sea_exposure : hint_range(0.0, 1.0) = 0.0;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(127.1, 311.7));
@@ -58,8 +60,11 @@ void fragment() {
 	float persp = pow(max(y, 0.001), 0.56);
 
 	// True perspective wave coordinates: dense fine ripples near horizon, broad tactile swells near camera
-	float row_y = log(1.0 + y * 30.0) * 5.6;
-	float col_x = (UV.x - 0.5) * mix(24.0, 6.2, persp) + world_scroll_x * (0.00038 * (0.28 + y * 1.42));
+	// EXP01-R3 Fase 9.2: Progressive forward perspective shift as the boat turns 90 deg and rows into depth!
+	float row_y = log(1.0 + y * mix(30.0, 40.0, depth_ratio)) * mix(5.6, 6.4, depth_ratio) - depth_ratio * 3.8;
+	// Zero-shear true 3D projective horizontal scroll: horizon waves drift ~0.31x, pier ~0.68x, boat ~1.04x, bottom ~1.35x!
+	float span_scale = mix(3.2, 0.74, pow(max(y, 0.001), 0.28));
+	float col_x = (world_scroll_x + (UV.x - 0.5) * 2800.0 * span_scale) * 0.0027;
 
 	// Three-zone marine depth palette:
 	// 1) Far open-sea atmospheric slate-blue (0.00..0.24)
@@ -97,11 +102,11 @@ void fragment() {
 	float crest_mask = smoothstep(0.56 - choppiness * 0.10, 0.84, wave_h);
 	float trough_mask = smoothstep(0.44, 0.16, wave_h);
 
-	// Crisp shadowed wave troughs & sky-reflecting wave backs (stronger relief in mid & foreground)
+	// Crisp shadowed wave troughs & sky-reflecting wave backs (stronger relief in mid & foreground + open sea swells)
 	float relief_scale = smoothstep(0.02, 0.28, y);
-	sea = mix(sea, deep_color.rgb * 0.58, trough_mask * (0.36 + y * 0.22) * relief_scale);
-	vec3 sky_facet = mix(shallow_color.rgb * 1.18, horizon_mist_color.rgb, 0.42 + (1.0 - y) * 0.22);
-	sea = mix(sea, sky_facet, crest_mask * (0.24 + choppiness * 0.24) * relief_scale);
+	sea = mix(sea, deep_color.rgb * 0.56, trough_mask * (0.36 + y * 0.22 + open_sea_exposure * 0.09) * relief_scale);
+	vec3 sky_facet = mix(shallow_color.rgb * 1.18, horizon_mist_color.rgb, 0.42 + (1.0 - y) * 0.22 + open_sea_exposure * 0.08);
+	sea = mix(sea, sky_facet, crest_mask * (0.24 + choppiness * 0.24 + open_sea_exposure * 0.06) * relief_scale);
 
 	// Subtle underwater turquoise caustic shimmer in foreground clear shallow-mid water
 	float caustic = smoothstep(0.68, 0.92, ripple_fine * 0.52 + ripple_micro * 0.48) * smoothstep(0.45, 0.92, y) * (1.0 - mist_amount * 0.6);
@@ -126,8 +131,8 @@ void fragment() {
 		sea += lantern_color.rgb * l_falloff * l_ripple * lantern_glow * 0.52;
 	}
 
-	// Organic foam wisps & whitecaps (more natural lacy broken crests) + optional coastal surf
-	float whitecap = smoothstep(0.78 - choppiness * 0.14, 0.93, wave_h + (ripple_micro - 0.5) * 0.12) * smoothstep(0.12, 0.82, y) * (0.12 + choppiness * 0.38);
+	// Organic foam wisps & whitecaps (more natural lacy broken crests, richer out in open northern sea!)
+	float whitecap = smoothstep(0.78 - choppiness * 0.14 - open_sea_exposure * 0.04, 0.93, wave_h + (ripple_micro - 0.5) * 0.12) * smoothstep(0.12, 0.82, y) * (0.12 + choppiness * 0.38 + open_sea_exposure * 0.07);
 	float surf_wave = sin(row_y * 4.2 - TIME * 1.45 + swell_broad * 3.1) * 0.5 + 0.5;
 	float surf_shore = shore_foam_amount * smoothstep(0.84 - tide_height * 0.10, 0.98, y + (swell_broad - 0.5) * 0.045) * (0.46 + surf_wave * 0.44);
 	sea = mix(sea, foam_color.rgb, clamp(whitecap + surf_shore * 0.72, 0.0, 0.82));

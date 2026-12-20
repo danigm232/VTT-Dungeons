@@ -18,8 +18,9 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(process.cwd());
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GODOT =
   process.env.GODOT_BIN ||
   'C:\\Users\\User\\AppData\\Local\\Microsoft\\WinGet\\Packages\\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\\Godot_v4.7.2-stable_win64_console.exe';
@@ -64,9 +65,10 @@ function runGodot(projectRel, res, scriptAbs, extraArgs) {
 }
 
 const skipCapture = process.argv.includes('--skip-capture');
+const retiroMaritimeOnly = process.argv.includes('--retiro-maritime-only');
 const skipRetiro = skipCapture || process.argv.includes('--skip-retiro');
-const skipPecio = skipCapture || process.argv.includes('--skip-pecio');
-const skipPlaya = skipCapture || process.argv.includes('--skip-playa');
+const skipPecio = skipCapture || retiroMaritimeOnly || process.argv.includes('--skip-pecio');
+const skipPlaya = skipCapture || retiroMaritimeOnly || process.argv.includes('--skip-playa');
 
 if (!skipRetiro) {
   console.log('=== STAGE A1: CAPTURE REAL 3D RETIRO DEL DRAGON (MARITIME + HINTERLAND + PIER) ===');
@@ -96,20 +98,27 @@ if (!skipPlaya) {
 }
 
 console.log('=== STAGE B: HD-2D PAINTERLY / INK STYLIZATION & SHARED-RECT REGISTRATION ===');
-execFileSync(
-  GODOT,
-  [
-    '--headless',
-    '--path',
-    path.join(ROOT, 'prototypes', 'godot-travel'),
-    '--script',
-    STYLIZE_SCRIPT,
-    '--',
-    `--raw-dir=${RAW_DIR}`,
-    `--out-dir=${OUT_DIR}`,
-  ],
-  { stdio: 'inherit', timeout: 120000 },
-);
+const stylizeArgs = [
+  '--headless',
+  '--path',
+  path.join(ROOT, 'prototypes', 'godot-travel'),
+  '--script',
+  STYLIZE_SCRIPT,
+  '--',
+  `--raw-dir=${RAW_DIR}`,
+  `--out-dir=${OUT_DIR}`,
+];
+if (retiroMaritimeOnly) stylizeArgs.push('--retiro-maritime-only');
+execFileSync(GODOT, stylizeArgs, { stdio: 'inherit', timeout: 120000 });
+
+const manifestPath = path.join(OUT_DIR, 'CONTINUITY_MANIFEST_3D2D.json');
+const prevById = new Map();
+if (fs.existsSync(manifestPath)) {
+  try {
+    const prev = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    for (const pe of prev.entries || []) prevById.set(pe.id, pe);
+  } catch {}
+}
 
 const entries = [
   {
@@ -135,20 +144,61 @@ const entries = [
       'prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd',
       'prototypes/godot-retiro/scripts/retreat_aquatic_builder.gd',
     ],
-    camera: 'PERSPECTIVE fov=38 far=960 pos=(84,21.5,298) look=(84,15.5,68) sea_holdout=-0.30m',
-    orientation: 'South(+Z)->North(-Z) looking onto Retiro cliffs, WestCoastContinuity (coastal trail), River/Waterfall, Unified Lagoon, Expanded Breakwater, EastCoastContinuity & IslandHinterlandContinuity',
+    camera: 'PERSPECTIVE fov=38 far=1120 pos=(62,24.5,428) look=(62,14.5,68) mode=d4_sanctuary_cliffs z>=50m sea_holdout=-0.30m',
+    orientation: 'D4 physically unified sanctuary massif (Temple A5, Cloister A1-A4, Winch A2, Stairs, Front Cliffs, Waterfall & Restored Expanded Beach/Lagoon) + linear 3D Z-depth map',
     raw: 'retiro_maritime_raw.png',
     derived: 'v4_retiro_maritime.png',
+    depth_map: 'v4_retiro_d4_depth.png',
     emissive: 'v4_retiro_maritime_emissive.png',
     shore_foam: 'v4_retiro_maritime_shore_foam.png',
+    ref_3d: 'retiro_3d_ref_maritime.png',
+  },
+  {
+    id: 'retiro_d1_mountains_v3',
+    source_scene: 'prototypes/godot-retiro/scenes/main.tscn',
+    source_scripts: ['prototypes/godot-retiro/scripts/retreat_layout_builder.gd'],
+    camera: 'PERSPECTIVE shared camera fov=38 pos=(62,24.5,428) look=(62,14.5,68) mode=d1_mountains',
+    orientation: 'D1 interior Stormwreck volcanic mountains & 280 rooted pines (scroll_eff=0.46, real 3D Z-depth map, full hidden backing behind Retiro)',
+    raw: 'retiro_d1_mountains_raw.png',
+    derived: 'v4_retiro_d1_mountains.png',
+    depth_map: 'v4_retiro_d1_depth.png',
+    emissive: null,
+    ref_3d: 'retiro_3d_ref_maritime.png',
+  },
+  {
+    id: 'retiro_d2_back_forest_v3',
+    source_scene: 'prototypes/godot-retiro/scenes/main.tscn',
+    source_scripts: ['prototypes/godot-retiro/scripts/retreat_layout_builder.gd'],
+    camera: 'PERSPECTIVE shared camera fov=38 pos=(62,24.5,428) look=(62,14.5,68) mode=d2_back_forest z<=60m y>=13.5m',
+    orientation: 'D2 back pine forest & high northern ridge (scroll_eff=0.68, real 3D Z-depth map, full hidden forest backing behind Temple A5 & Cloister)',
+    raw: 'retiro_d2_back_forest_raw.png',
+    derived: 'v4_retiro_d2_back_forest.png',
+    depth_map: 'v4_retiro_d2_depth.png',
+    emissive: null,
+    ref_3d: 'retiro_3d_ref_maritime.png',
+  },
+  {
+    id: 'retiro_d3_mid_slopes_v3',
+    source_scene: 'prototypes/godot-retiro/scenes/main.tscn',
+    source_scripts: [
+      'prototypes/godot-retiro/scripts/retreat_layout_builder.gd',
+      'prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd',
+    ],
+    camera: 'PERSPECTIVE shared camera fov=38 pos=(62,24.5,428) look=(62,14.5,68) mode=d3_mid_slopes z<=74m',
+    orientation: 'D3 WestCoast headland + locked West Coastal Trail, EastCoast headland & solid rear cliff backing (scroll_eff=0.88, real 3D Z-depth map) + dedicated surf foam',
+    raw: 'retiro_d3_mid_slopes_raw.png',
+    derived: 'v4_retiro_d3_mid_slopes.png',
+    depth_map: 'v4_retiro_d3_depth.png',
+    shore_foam: 'v4_retiro_d3_shore_foam.png',
+    emissive: null,
     ref_3d: 'retiro_3d_ref_maritime.png',
   },
   {
     id: 'retiro_hinterland_v2',
     source_scene: 'prototypes/godot-retiro/scenes/main.tscn',
     source_scripts: ['prototypes/godot-retiro/scripts/retreat_layout_builder.gd'],
-    camera: 'PERSPECTIVE fov=38 far=960 pos=(84,21.5,298) look=(84,15.5,68) IslandHinterlandContinuity isolated',
-    orientation: 'Stormwreck Island continuous volcanic mountain interior behind Retiro (parallax 0.48)',
+    camera: 'PERSPECTIVE shared camera fov=38 pos=(62,24.5,428) look=(62,14.5,68) IslandHinterlandContinuity isolated',
+    orientation: 'Stormwreck Island continuous volcanic mountain interior for western flank & non-R1 routes',
     raw: 'retiro_hinterland_raw.png',
     derived: 'v4_retiro_hinterland.png',
     emissive: null,
@@ -157,11 +207,30 @@ const entries = [
   {
     id: 'retiro_pier_3d',
     source_scene: 'prototypes/godot-retiro/scenes/main.tscn',
-    source_scripts: ['prototypes/godot-retiro/scripts/retreat_layout_builder.gd'],
-    camera: 'PERSPECTIVE shared union with retiro_sea_south_v2 (South->North)',
-    orientation: 'SW Z1 RicketyWoodenPier pixel-locked to Retiro cove',
+    source_scripts: [
+      'prototypes/godot-retiro/scripts/retreat_layout_builder.gd',
+      'prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd',
+    ],
+    camera: 'PERSPECTIVE shared union with retiro_sea_south_v2 (South->North) mode=d5_beach_pier',
+    orientation: 'D5 sunlit oak Z1 RicketyWoodenPier + LagoonOutletFootbridge (scroll_eff=1.00) + dedicated pier foam',
     raw: 'retiro_pier_3d_raw.png',
     derived: 'v4_retiro_pier_3d.png',
+    shore_foam: 'v4_retiro_d5_pier_foam.png',
+    emissive: null,
+    ref_3d: 'retiro_3d_ref_maritime.png',
+  },
+  {
+    id: 'retiro_d6_near_rocks_v3',
+    source_scene: 'prototypes/godot-retiro/scenes/main.tscn',
+    source_scripts: [
+      'prototypes/godot-retiro/scripts/retreat_layout_builder.gd',
+      'prototypes/godot-retiro/scripts/retreat_aquatic_builder.gd',
+    ],
+    camera: 'PERSPECTIVE shared union with retiro_sea_south_v2 (South->North) mode=d6_near_rocks',
+    orientation: 'D6 near coastal breakwater arc (DragonTeethReefPerimeter) + WinchSeaRocks + offshore crags (scroll_eff=1.09) + dedicated surf foam',
+    raw: 'retiro_d6_near_rocks_raw.png',
+    derived: 'v4_retiro_d6_near_rocks.png',
+    shore_foam: 'v4_retiro_d6_rocks_foam.png',
     emissive: null,
     ref_3d: 'retiro_3d_ref_maritime.png',
   },
@@ -283,29 +352,43 @@ const entries = [
 
 const manifest = {
   generated_at: new Date().toISOString(),
-  pipeline_version: '3D-to-2D-V2',
-  expedition_baseline: 'EXP01-R2',
+  pipeline_version: '3D-to-2D-V3',
+  expedition_baseline: 'EXP01-R3',
   runtime_3d_dependency: false,
-  geographic_contract: {
-    pdf_references: ['p.5 Stormwreck Island Map', 'p.10-11 Dragon Rest', 'p.23 Compass Rose Approach', 'p.25 Compass Rose Decks'],
-    retiro_axes: { west: '-X (Pleamar/WestCoastContinuity)', east: '+X (A2/Observatory/EastCoastContinuity)', north: '-Z (IslandHinterlandContinuity)', south: '+Z (Harbor Sea/Pier)' },
-    pecio_axes: { stern_sw: '-X (C3/C4/C5/C9 breach + Clyssavar skull)', bow_ne: '+X (C2/C6/C7/bowsprit)', starboard_approach: '+Z (South sea approach)', sea_level_y: -3.05 },
-    travel_2d_route_r1: { origin: 'retiro_pier (km 0.0)', lateral_cove: 'camp_playa (R1.2 km 1.45)', shoals: 'R1.3 km 2.4', destination: 'pecio_south (R1.4 km 4.0)' },
+  metric_scale_contract: {
+    measured_from: ['prototypes/godot-retiro/scenes/main.tscn', 'prototypes/godot-pecio/scenes/main.tscn', 'prototypes/godot-campamentos/scenes/camp_wreck_beach.tscn'],
+    heroes_m: { tall: 1.78, dwarf: 1.32, halfling: 0.96 },
+    rowboat_m: { length: 4.60, beam: 1.68, rail_height: 0.60 },
+    pecio_m: { hull_length: 61.50, total_length: 71.54, beam: 20.60, main_freeboard: 3.05, crow_height_above_sea: 18.05, mast_total_above_sea: 26.51, ratio_to_rowboat: 13.37 },
+    dragon_remains_m: { skull_span: 12.82, skull_height: 10.79, skeleton_span: 89.25 },
+    retiro_m: { cloister_width: 151.86, temple_summit_height: 40.02, pier_length: 9.25, hinterland_width: 535.29, hinterland_height: 61.36, river_length: 184.67 },
+    camp_playa_m: { cove_width: 129.50, playable_beach_width: 37.50, cliff_height: 13.63, pine_height: 9.60 },
   },
-  entries: entries.map((e) => ({
-    ...e,
-    source_scene_sha256: sha256(path.join(ROOT, e.source_scene)),
-    source_script_hashes: Object.fromEntries(e.source_scripts.map((s) => [s, sha256(path.join(ROOT, s))])),
-    raw_sha256: e.raw ? sha256(path.join(RAW_DIR, e.raw)) : null,
-    derived_sha256: sha256(path.join(OUT_DIR, e.derived)),
-    derived_bytes: fs.existsSync(path.join(OUT_DIR, e.derived)) ? fs.statSync(path.join(OUT_DIR, e.derived)).size : 0,
-    emissive_sha256: e.emissive ? sha256(path.join(OUT_DIR, e.emissive)) : null,
-    ghost_sha256: e.ghost_derived ? sha256(path.join(OUT_DIR, e.ghost_derived)) : null,
-    foam_sha256: (e.shore_foam || e.water_foam) ? sha256(path.join(OUT_DIR, e.shore_foam || e.water_foam)) : null,
-    ref_3d_sha256: e.ref_3d ? sha256(path.join(REF_DIR, e.ref_3d)) : null,
-  })),
+  geographic_contract: {
+    pdf_references: ['p.5 Stormwreck Island Map', 'p.10-11 Dragon Rest', 'p.14 & p.17 Island Exploration', 'p.23 Compass Rose Approach', 'p.25 Compass Rose Decks'],
+    retiro_axes: { west: '-X (Pleamar/WestCoastContinuity)', east: '+X (A2/Observatory/EastCoastContinuity)', north: '-Z (IslandHinterlandContinuity)', south: '+Z (Harbor Sea/Pier)' },
+    pecio_axes: { stern_sw: '-X (C3/C4/C5/C9 breach + Clyssavar skull 3/4 sea profile)', bow_ne: '+X (C2/C6/C7/bowsprit)', starboard_approach: '+Z (South sea approach)', sea_level_y: -3.05 },
+    travel_2d_route_r1: { px_per_km: 1440, total_world_px: 5760, continuous_coastal_strip: 'x=-1320..3940 (100% opaque)', origin: 'retiro_pier (km 0.22, x=317px, offshore 88m)', lateral_cove: 'camp_playa (R1.2 km 2.04, x=2938px, sep=2621px, offshore 96m)', cape_and_islets: 'R1.3 cape x=3940px + NW volcanic islet chain', destination: 'pecio_south (R1.4 km 3.74-4.00, x=5386px, offshore 132m)' },
+  },
+  entries: entries.map((e) => {
+    const prev = prevById.get(e.id) || {};
+    const rawHash = e.raw ? (sha256(path.join(RAW_DIR, e.raw)) || prev.raw_sha256 || null) : null;
+    const refHash = e.ref_3d ? (sha256(path.join(REF_DIR, e.ref_3d)) || prev.ref_3d_sha256 || null) : null;
+    return {
+      ...e,
+      source_scene_sha256: sha256(path.join(ROOT, e.source_scene)),
+      source_script_hashes: Object.fromEntries(e.source_scripts.map((s) => [s, sha256(path.join(ROOT, s))])),
+      raw_sha256: rawHash,
+      derived_sha256: sha256(path.join(OUT_DIR, e.derived)),
+      derived_bytes: fs.existsSync(path.join(OUT_DIR, e.derived)) ? fs.statSync(path.join(OUT_DIR, e.derived)).size : 0,
+      depth_map_sha256: e.depth_map ? sha256(path.join(OUT_DIR, e.depth_map)) : null,
+      emissive_sha256: e.emissive ? sha256(path.join(OUT_DIR, e.emissive)) : null,
+      ghost_sha256: e.ghost_derived ? sha256(path.join(OUT_DIR, e.ghost_derived)) : null,
+      foam_sha256: (e.shore_foam || e.water_foam) ? sha256(path.join(OUT_DIR, e.shore_foam || e.water_foam)) : null,
+      ref_3d_sha256: refHash,
+    };
+  }),
 };
 
-const manifestPath = path.join(OUT_DIR, 'CONTINUITY_MANIFEST_3D2D.json');
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
-console.log(`\n3D2D_PIPELINE_COMPLETE version=3D-to-2D-V2 manifest=${manifestPath} entries=${manifest.entries.length}`);
+console.log(`\n3D2D_PIPELINE_COMPLETE version=3D-to-2D-V3 manifest=${manifestPath} entries=${manifest.entries.length}`);

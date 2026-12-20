@@ -152,20 +152,28 @@ func _eval_beach_height(wx: float, wz: float, width_m: float, depth_m: float) ->
 			var reef_shelf := (1.0 - smoothstep(2.5, 9.0, wreck_d)) * 0.48
 			h = wy_d + reef_shelf + sin(wx * 0.28) * cos(wz * 0.26) * 0.08
 	else:
-		# Sculpted asymmetric northern sandstone bluffs & dunes starting cleanly OUTSIDE northern walkable rows (wz < 4.4)!
+		# Sculpted asymmetric northern Stormwreck volcanic cliffs & flanking headlands outside walkable rows (wz < 4.4)!
 		var north_d := maxf(0.0, 4.4 - wz)
 		var west_d := maxf(0.0, 1.6 - wx)
 		var east_d := maxf(0.0, wx - (width_m - 1.6))
-		var nw_bias := lerpf(1.36, 0.88, clampf(wx / maxf(1.0, width_m), 0.0, 1.0))
+		var nw_bias := lerpf(1.42, 1.06, clampf(wx / maxf(1.0, width_m), 0.0, 1.0))
 		var rim := sqrt(north_d * north_d * 1.18 + west_d * west_d * 0.92 + east_d * east_d * 0.88)
+		# Natural coastal taper into the sea well inside the maritime camera frame (x<-16 & x>width_m+16) so both flanking headlands slope down to sea level with ZERO vertical cutoffs!
+		var coast_taper := smoothstep(-21.0, -3.5, wx) * (1.0 - smoothstep(width_m + 3.5, width_m + 21.0, wx))
 		if rim > 0.15:
-			var bluff_rise := minf(6.4, pow(rim, 1.12) * 0.31 * nw_bias)
-			var crag_n := sin(wx * 0.31 + wz * 0.22) * 0.44 + cos(wx * 0.62 - wz * 0.48) * 0.20
-			h += bluff_rise + crag_n * smoothstep(0.5, 5.5, rim)
-		# Keep western headland rising gently seaward of x<1.8
+			var bluff_rise := minf(11.6, pow(rim, 1.12) * 0.38 * nw_bias)
+			var back_ridge := smoothstep(2.0, -14.0, wz) * (4.8 + 2.4 * sin(wx * 0.095 + 0.5))
+			var crag_n := sin(wx * 0.31 + wz * 0.22) * 0.52 + cos(wx * 0.62 - wz * 0.48) * 0.24
+			h += (bluff_rise + back_ridge + crag_n * smoothstep(0.5, 5.5, rim)) * coast_taper
+		# Keep western & eastern volcanic headlands rising organically seaward and tapering smoothly down to sea level
 		if wx < 2.2 and wz > 12.0 and wz < shore_z + 2.0:
-			var hw := smoothstep(2.2, -5.5, wx) * (1.0 - smoothstep(shore_z - 2.0, shore_z + 3.0, wz))
-			h += hw * 2.2 + sin(wz * 0.45) * 0.20 * hw
+			var hw := smoothstep(2.2, -5.0, wx) * (1.0 - smoothstep(shore_z - 2.0, shore_z + 3.0, wz)) * smoothstep(-18.5, -5.0, wx)
+			h += hw * 2.8 + sin(wz * 0.45) * 0.22 * hw
+		if wx > width_m - 2.2 and wz > 10.0 and wz < shore_z + 1.5:
+			var he := smoothstep(width_m - 2.2, width_m + 5.5, wx) * (1.0 - smoothstep(shore_z - 2.5, shore_z + 2.0, wz)) * (1.0 - smoothstep(width_m + 5.5, width_m + 18.5, wx))
+			h += he * 2.6 + cos(wz * 0.42) * 0.20 * he
+		if coast_taper < 0.48:
+			h = lerpf(BEACH_WATER_Y - 1.5, h, smoothstep(0.0, 0.48, coast_taper))
 	return h
 
 func _eval_beach_vertex_color(wx: float, wz: float, h: float) -> Color:
@@ -2698,10 +2706,10 @@ func _spawn_fauna_actor(glb_path: String, node_name: String, scale_val: float, w
 # Camp 03: Playa del pecio (AAA Coastal Cove, Reef Shipwreck & Sail-Tarp Bivouac)
 # ------------------------------------------------------------------------------
 func _build_beach_details(scene_def: Dictionary, fx: CampAtmosphereFx, width_m: float, depth_m: float) -> void:
-	# Bright weathered coastal sandstone + warm limestone bluffs + tide-slick wet reef rocks
-	var mat_sand_rock := CoastalKit.make_multimesh_rock_mat("a1-cliff-organic-v7.png", Color("#dcd0b8"), 0.86, 0.38, true)
-	var mat_bluff_rock := CoastalKit.make_multimesh_rock_mat("limestone-v3.webp", Color("#cfc1a6"), 0.88, 0.34, true)
-	var mat_wet_rock := CoastalKit.make_multimesh_rock_mat("basalt-coastal-albedo-v1.webp", Color("#768286"), 0.44, 0.36, true)
+	# Stormwreck Island unified coastal geology: dark weathered basalt flanking headlands & cliffs + warm coastal rocks on sand + tide-slick wet reef rocks
+	var mat_sand_rock := CoastalKit.make_multimesh_rock_mat("a1-cliff-organic-v7.png", Color("#9a9284"), 0.88, 0.42, true)
+	var mat_bluff_rock := CoastalKit.make_multimesh_rock_mat("basalt-coastal-albedo-v1.webp", Color("#5c6668"), 0.86, 0.46, true)
+	var mat_wet_rock := CoastalKit.make_multimesh_rock_mat("basalt-coastal-albedo-v1.webp", Color("#4e5a5f"), 0.44, 0.40, true)
 	var mat_dune_grass := _env_kit.make_alpha_foliage_mat("beach_grass", Color("#6a7a42"))
 	var mat_coastal_shrub := MatKit.create_foliage_wind_shader_material("foliage.webp", Color("#567040"), 0.045, Color("#88a85c"), false, 2.2, true)
 	var mat_drift := MatKit.make_wood_mat(Color("#a89b84"), true)
@@ -2779,26 +2787,42 @@ func _build_beach_details(scene_def: Dictionary, fx: CampAtmosphereFx, width_m: 
 		if bp2.y > 20.0:
 			foam_sources.append(Vector3(bp2.x, bp2.y, bsc.x * 0.72))
 
-	# Upper distant cliff backdrop ridges beyond northern bluffs (closes pitch=5° sky horizon naturally!)
-	for ui in range(14):
-		var ux := lerpf(-34.0, width_m + 34.0, float(ui) / 13.0)
-		var uz := -9.5 - fmod(float(ui) * 2.9, 9.5)
-		var uy := _eval_beach_height(ux, uz, width_m, depth_m)
-		var usc := Vector3(rng.randf_range(5.2, 8.4), rng.randf_range(3.6, 6.2), rng.randf_range(4.4, 6.8))
-		CoastalKit.append_rock_cluster_mm(_env_kit, bluff_keys, Vector3(ux, uy + usc.y * 0.18, uz), usc, rng.randf() * TAU, float(ui) * 3.1, 3, Color(0.92, 0.90, 0.86))
-
-	# Few wind-sculpted coastal scrub pines perched high atop the NW & NE upper rocky bluffs (outside playable sand!)
-	var bluff_tree_spots := [
-		[Vector2(3.8, -1.2), 0.78], [Vector2(10.8, -2.8), 0.72], [Vector2(29.8, -1.8), 0.82],
-		[Vector2(-6.5, 4.2), 0.85], [Vector2(39.2, 4.8), 0.80],
+	# Upper asymmetric volcanic Stormwreck backdrop ridges & tapering coastal shoulders (integrates cove into the island!)
+	var ridge_specs := [
+		[Vector2(-28.0, 6.5),  Vector3(8.5, 4.2, 6.8),  Color(0.68, 0.74, 0.76)],
+		[Vector2(-20.0, 1.5),  Vector3(9.4, 6.8, 7.6),  Color(0.72, 0.76, 0.78)],
+		[Vector2(-11.5, -5.5), Vector3(10.8, 9.6, 8.6), Color(0.74, 0.78, 0.78)],
+		[Vector2(-1.5, -10.5), Vector3(11.6, 11.4, 9.2), Color(0.76, 0.80, 0.80)],
+		[Vector2(10.5, -12.5), Vector3(12.2, 12.2, 9.8), Color(0.78, 0.82, 0.80)],
+		[Vector2(22.5, -11.0), Vector3(11.4, 10.6, 9.2), Color(0.74, 0.78, 0.78)],
+		[Vector2(34.5, -8.5),  Vector3(10.8, 9.8, 8.8),  Color(0.72, 0.76, 0.78)],
+		[Vector2(46.0, -3.5),  Vector3(10.2, 8.0, 8.2),  Color(0.70, 0.74, 0.76)],
+		[Vector2(56.5, 3.0),   Vector3(9.2, 5.4, 7.4),   Color(0.68, 0.73, 0.76)],
+		[Vector2(65.0, 10.5),  Vector3(7.6, 3.2, 6.2),   Color(0.64, 0.70, 0.74)],
 	]
-	var mat_c_trunk := MatKit.make_wood_mat(Color("#6b5540"), true)
+	for ui in range(ridge_specs.size()):
+		var rs: Array = ridge_specs[ui]
+		var rp2: Vector2 = rs[0]
+		var usc: Vector3 = rs[1]
+		var uy := _eval_beach_height(rp2.x, rp2.y, width_m, depth_m)
+		CoastalKit.append_rock_cluster_mm(_env_kit, bluff_keys, Vector3(rp2.x, uy + usc.y * 0.16, rp2.y), usc, float(ui) * 0.72, float(ui) * 3.1, 4, rs[2])
+
+	# Stormwreck coastal pine stands perched organically across the dark volcanic cliffs behind & flanking the sandy cove!
+	var bluff_tree_spots := [
+		[Vector2(-18.5, 1.5), 1.05], [Vector2(-13.2, -3.2), 1.18], [Vector2(-6.5, 4.2), 0.92],
+		[Vector2(-3.2, -5.8), 1.24], [Vector2(3.8, -1.8), 0.95], [Vector2(7.4, -7.8), 1.28],
+		[Vector2(10.8, -3.2), 0.88], [Vector2(15.2, -8.6), 1.32], [Vector2(21.4, -7.4), 1.16],
+		[Vector2(26.8, -5.2), 1.08], [Vector2(29.8, -1.8), 0.94], [Vector2(35.4, -5.8), 1.22],
+		[Vector2(39.2, 4.8), 0.88], [Vector2(43.5, -2.5), 1.14], [Vector2(49.2, 1.8), 1.02],
+		[Vector2(54.8, 6.2), 0.86],
+	]
+	var mat_c_trunk := MatKit.make_wood_mat(Color("#544334"), true)
 	for bti in range(bluff_tree_spots.size()):
 		var bt: Array = bluff_tree_spots[bti]
 		var btp: Vector2 = bt[0]
 		var btsc: float = float(bt[1])
 		var bty := _eval_beach_height(btp.x, btp.y, width_m, depth_m)
-		_env_kit.build_organic_tree(_grp_vegetation, "oak" if bti % 2 == 0 else "pine", Vector3(btp.x, bty - 0.12, btp.y), btsc, mat_c_trunk, mat_coastal_shrub, null, float(bti) * 2.7 + 1.3)
+		_env_kit.build_organic_tree(_grp_vegetation, "pine" if bti % 4 != 1 else "oak", Vector3(btp.x, bty - 0.16, btp.y), btsc, mat_c_trunk, mat_coastal_shrub, null, float(bti) * 2.7 + 1.3)
 
 	# 2. Playable Coastal Boulders along obstacle slots (warm dry sandstone up-beach, dark wet stones at surf)
 	var r_idx := 0

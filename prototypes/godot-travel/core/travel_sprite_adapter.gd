@@ -81,7 +81,7 @@ static func _append_atlas_row(sf: SpriteFrames, anim_name: String, atlas_id: Str
 		sf.add_frame(anim_name, at)
 	return true
 
-static func _append_imported_folder(sf: SpriteFrames, anim_name: String, folder_name: String, fps: float, loop: bool = true) -> bool:
+static func _append_imported_folder(sf: SpriteFrames, anim_name: String, folder_name: String, fps: float, loop: bool = true, max_frames: int = -1) -> bool:
 	var dir_path := TravelResourceResolver.resolve_character_dir(folder_name)
 	if dir_path.is_empty():
 		return false
@@ -92,6 +92,8 @@ static func _append_imported_folder(sf: SpriteFrames, anim_name: String, folder_
 	files.sort()
 	if files.is_empty():
 		return false
+	if max_frames > 0 and files.size() > max_frames:
+		files = files.slice(0, max_frames)
 	if not sf.has_animation(anim_name):
 		sf.add_animation(anim_name)
 	sf.set_animation_speed(anim_name, fps)
@@ -153,17 +155,25 @@ static func build_hero_sprite_frames(actor_id: String) -> SpriteFrames:
 	if not _append_imported_folder(sf, "idle_w", "sw-%s-idle8" % imp, 7.0, true):
 		_append_atlas_row(sf, "idle_w", walk_atlas, "w", 1.0, true)
 
-	# Seated poses in rowboat (East & West)
-	_append_imported_folder(sf, "seat_e", "sw-%s-seat-e" % imp, 1.0, false)
-	_append_imported_folder(sf, "seat_w", "sw-%s-seat-w" % imp, 1.0, false)
-	if TravelResourceResolver.resolve_character_dir("sw-%s-row-e" % imp) != "":
-		_append_imported_folder(sf, "row_e", "sw-%s-row-e" % imp, 8.0, false)
-	if TravelResourceResolver.resolve_character_dir("sw-%s-row-w" % imp) != "":
-		_append_imported_folder(sf, "row_w", "sw-%s-row-w" % imp, 8.0, false)
+	# Authentic 8-direction seated & rowing animations from original Stormwreck character sheets (ZERO walking fallback / ZERO blind mirroring!)
+	for sdir in DIRECTIONS:
+		_append_imported_folder(sf, "seat_" + sdir, "sw-%s-seat-%s" % [imp, sdir], 1.0, false, 1)
+		if TravelResourceResolver.resolve_character_dir("sw-%s-row-%s" % [imp, sdir]) != "":
+			_append_imported_folder(sf, "row_" + sdir, "sw-%s-row-%s" % [imp, sdir], 8.0, false)
 	if not sf.has_animation("seat_e") or sf.get_frame_count("seat_e") == 0:
 		_append_imported_folder(sf, "seat_e", "sw-%s-idle8" % imp, 2.0, true)
 	if not sf.has_animation("seat_w") or sf.get_frame_count("seat_w") == 0:
 		_append_imported_folder(sf, "seat_w", "sw-%s-idle8" % imp, 2.0, true)
+	# Legacy aliases kept pointing to real seated frames for backward compatibility with older tests
+	for bdir in ["n", "ne", "nw", "s", "se", "sw"]:
+		if sf.has_animation("seat_" + bdir) and sf.get_frame_count("seat_" + bdir) > 0:
+			if not sf.has_animation("boat_" + bdir):
+				sf.add_animation("boat_" + bdir)
+			sf.set_animation_speed("boat_" + bdir, 1.0)
+			sf.set_animation_loop("boat_" + bdir, false)
+			sf.add_frame("boat_" + bdir, sf.get_frame_texture("seat_" + bdir, 0))
+		else:
+			_append_atlas_row(sf, "boat_" + bdir, walk_atlas, bdir, 6.0, true)
 
 	_sprite_frames_cache["hero:" + hero] = sf
 	return sf

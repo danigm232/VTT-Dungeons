@@ -83,24 +83,24 @@ const CINEMATIC_CATALOG := {
 	"cin_dragon_bones": {
 		"title": "Huesos del Dragón Dorado",
 		"duration": 6.5,
-		"zoom": 0.92,
-		"look_y": -44.0,
-		"look_x_bias": 80.0,
+		"zoom": 0.96,
+		"look_y": 0.0,
+		"look_x_bias": 65.0,
 		"caption": "Costillas colosales emergen del arrecife entre bruma helada y silencio marino.",
 	},
 	"cin_compass_rose_reveal": {
 		"title": "El Pecio del Rosa de los Vientos",
 		"duration": 7.0,
-		"zoom": 0.88,
-		"look_y": -40.0,
-		"look_x_bias": 95.0,
+		"zoom": 0.96,
+		"look_y": 0.0,
+		"look_x_bias": 75.0,
 		"caption": "La silueta escorada del galeón maldito se recorta sobre las olas grises al norte de la isla.",
 	},
 	"cin_curse_mist": {
 		"title": "Bruma de la Maldición Disipada",
 		"duration": 6.5,
-		"zoom": 0.94,
-		"look_y": -24.0,
+		"zoom": 0.96,
+		"look_y": 0.0,
 		"look_x_bias": -45.0,
 		"caption": "Un suspiro del viento envuelve al Rosa de los Vientos en niebla blanca mientras os alejáis.",
 	},
@@ -143,6 +143,10 @@ var dm_focus_actor_id: String = "" ## "" = automatic group framing, or specific 
 var offscreen_indicators: Array[Dictionary] = [] ## [{actor_id, name, side: "left"|"right", distance_m}]
 var framing_state: String = "compact" ## compact | moderate_spread | wide_split | dm_focus
 var _deadzone_anchor_x: float = -99999.0
+var maritime_depth_mods: Dictionary = {} ## Optional 2.5D depth zoom/look/focus modifiers from MaritimePerspective25D
+var _maritime_cam_locked: bool = false
+var _maritime_locked_x: float = -99999.0
+var _maritime_locked_y: float = 450.0
 
 func trigger_cinematic(cinematic_id: String, force: bool = false) -> bool:
 	if not CINEMATIC_CATALOG.has(cinematic_id):
@@ -189,40 +193,87 @@ func update_camera(cam: Camera2D, dt: float, world_x: float, base_y: float, faci
 	var desired_ly := 0.0
 	var desired_lx := dir_sign * (115.0 if is_moving else 42.0)
 
-	# Natural non-rigid POI breathing according to segment composition
-	if seg_id == "P1.3" or seg_id == "R1.4":
-		desired_zoom = 0.95
-		desired_ly = -16.0
-	elif seg_id == "P1.2":
-		desired_zoom = 1.03
-		desired_ly = -4.0
-	elif seg_id == "P1.4":
-		desired_zoom = 0.98
-		desired_ly = 22.0 if facing_dir == TravelTypes.Direction.OUTBOUND else -14.0
-	elif boat_mode:
-		desired_zoom = 0.97
+	# CORRECCIÓN 01: Strict maritime lateral stability & two-phase approach camera!
+	# - Lateral sailing: constant stable zoom (0.96) across ALL maritime segments (ZERO segment zoom jumps).
+	# - Phase 1 (fixed_approach): camera LOCKS strictly at entry anchor (ZERO zoom/pan while boat sails into depth!).
+	# - Phase 2 (coherent_follow): smooth whole-scene Camera2D dolly from locked anchor toward mooring corridor.
+	var lock_maritime := boat_mode and bool(maritime_depth_mods.get("lock_camera", false))
+	var dolly_t := float(maritime_depth_mods.get("dolly_t", 0.0)) if lock_maritime else 0.0
+	if boat_mode:
+		desired_zoom = 0.96
+		desired_ly = 0.0
+	else:
+		if seg_id == "P1.3":
+			desired_zoom = 0.95
+			desired_ly = -16.0
+		elif seg_id == "P1.2":
+			desired_zoom = 1.03
+			desired_ly = -4.0
+		elif seg_id == "P1.4":
+			desired_zoom = 0.98
+			desired_ly = 22.0 if facing_dir == TravelTypes.Direction.OUTBOUND else -14.0
 
-	# Non-repetitive subtle pulse when passing previously visited landmarks
+	if lock_maritime:
+		if not _maritime_cam_locked or absf(world_x - _maritime_locked_x) > 520.0:
+			_maritime_cam_locked = true
+			var init_x := smooth_cam_x if (smooth_cam_x > -90000.0 and absf(world_x - smooth_cam_x) <= 520.0) else (world_x + look_ahead_x)
+			if world_length_px > 1800.0:
+				init_x = clampf(init_x, 340.0, world_length_px - 320.0)
+			_maritime_locked_x = init_x
+			_maritime_locked_y = smooth_base_y if smooth_base_y > 0.0 else base_y
+		var dz := float(maritime_depth_mods.get("zoom_delta", 0.0))
+		var dly := float(maritime_depth_mods.get("look_y_delta", 0.0))
+		var fwx := float(maritime_depth_mods.get("focus_world_x", _maritime_locked_x))
+		var fw := float(maritime_depth_mods.get("focus_weight", 0.0))
+		var target_cam_x := lerpf(_maritime_locked_x, fwx, fw) if (fwx > -90000.0 and fw > 0.001) else _maritime_locked_x
+		if world_length_px > 1800.0:
+			target_cam_x = clampf(target_cam_x, 340.0, world_length_px - 320.0)
+		var target_cam_y := _maritime_locked_y + dly
+		target_zoom = desired_zoom + dz
+		if dolly_t <= 0.001:
+			# Phase 1: strictly fixed tripod camera! Zero zoom creep, zero lateral drift!
+			current_zoom = desired_zoom
+			smooth_cam_x = _maritime_locked_x
+			smooth_base_y = _maritime_locked_y
+			current_look_y = 0.0
+		else:
+			# Phase 2: smooth coherent whole-scene Camera2D dolly toward the mooring point
+			var rate := clampf(dt * 4.5, 0.08, 1.0)
+			current_zoom = lerpf(current_zoom, target_zoom, rate)
+			smooth_cam_x = lerpf(smooth_cam_x, target_cam_x, rate)
+			smooth_base_y = lerpf(smooth_base_y, _maritime_locked_y, rate)
+			current_look_y = lerpf(current_look_y, dly, rate)
+		letterbox_ratio = lerpf(letterbox_ratio, 0.0, clampf(dt * 5.0, 0.0, 1.0))
+		cam.position = Vector2(smooth_cam_x, smooth_base_y + current_look_y)
+		cam.zoom = Vector2(current_zoom, current_zoom)
+		return
+	else:
+		_maritime_cam_locked = false
+
+	# Non-repetitive subtle pulse when passing previously visited landmarks (terrestrial only; maritime stays scale-stable!)
 	if _poi_pulse_timer > 0.0:
 		_poi_pulse_timer = maxf(0.0, _poi_pulse_timer - dt)
-		var p_env := clampf(_poi_pulse_timer / 1.0, 0.0, 1.0)
-		desired_zoom += _poi_pulse_zoom * p_env
-		desired_ly += _poi_pulse_ly * p_env
+		if not boat_mode:
+			var p_env := clampf(_poi_pulse_timer / 1.0, 0.0, 1.0)
+			desired_zoom += _poi_pulse_zoom * p_env
+			desired_ly += _poi_pulse_ly * p_env
 
 	# Non-spoiler encounter framing: frame heroes + visible creatures together smoothly
 	var anchor_target_x := world_x
 	if encounter_focus_x >= 0.0 and not is_cinematic_active():
 		anchor_target_x = lerpf(world_x, encounter_focus_x, 0.36)
 		desired_lx = 0.0
-		desired_zoom = maxf(desired_zoom, 1.05)
+		if not boat_mode:
+			desired_zoom = maxf(desired_zoom, 1.05)
 
 	if is_cinematic_active():
 		var cfg: Dictionary = CINEMATIC_CATALOG.get(active_cinematic_id, {})
-		desired_zoom = float(cfg.get("zoom", 1.0))
-		desired_ly = float(cfg.get("look_y", -20.0))
-		if cfg.has("look_x_bias"):
+		if not boat_mode:
+			desired_zoom = float(cfg.get("zoom", 1.0))
+			desired_ly = float(cfg.get("look_y", -20.0))
+		if cfg.has("look_x_bias") and not boat_mode:
 			desired_lx = float(cfg["look_x_bias"])
-		letterbox_ratio = lerpf(letterbox_ratio, 1.0, clampf(dt * 4.0, 0.0, 1.0))
+		letterbox_ratio = lerpf(letterbox_ratio, 0.0 if boat_mode else 1.0, clampf(dt * 4.0, 0.0, 1.0))
 		if not paused:
 			active_timer += dt
 			if active_timer >= active_duration:
