@@ -225,7 +225,9 @@ const address = process.env.DUNGEONS_TABLE_ADDRESS ||
   adapters[0]?.address || '127.0.0.1';
 const port = Number(process.env.DUNGEONS_TABLE_PORT || 47930);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Puerto de mesa no válido');
-emit('table/network.json', JSON.stringify({ address, port }));
+let commit = 'local';
+try { commit = git('rev-parse', 'HEAD')[0].trim(); } catch { /* instalación sin .git */ }
+emit('table/network.json', JSON.stringify({ address, port, commit }));
 try {
   const { default: qr } = await import('qrcode');
   emit('table/join-qr.png', await qr.toBuffer(`http://${address}:${port}`, { width: 230 }));

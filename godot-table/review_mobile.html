@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:#141522;color:#f6f5ff;font:16px system-ui;margin:12px}
+button,input,select{background:#272938;color:inherit;padding:11px;border:1px solid #414357;border-radius:10px;font:inherit;min-height:44px;min-width:0}
+button:active,.primary{background:#6651cb}nav,section{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+input{flex:1}canvas{touch-action:none;width:100%;border-radius:8px}article{padding:14px;background:#1f2131;border-radius:12px;margin:10px 0;overflow-wrap:anywhere}
+img{width:100%;display:block;border-radius:8px}p{color:#d2ccef}h2{font-size:20px;margin:0}figure{position:relative;margin:0}figure img+img{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+</style>
+<h2>Dungeons Review</h2>
+<nav><button class="primary" id="new">＋ Capturar</button><button id="all">Galería</button></nav>
+<p role="status"></p><main></main>
+<script>
+const main=document.querySelector('main'), msg=document.querySelector('p');
+const headers={Authorization:'Bearer '+sessionStorage.getItem('stormwreck.dm.key')};
+const urls=[];
+function clear(){main.replaceChildren();urls.splice(0).forEach(url=>URL.revokeObjectURL(url));msg.textContent=''}
+async function api(path,body){
+ const res=await fetch('/api/dm/review/'+path,{headers:{...headers,'Content-Type':'application/json'},cache:'no-store',...(body?{method:'POST',body:JSON.stringify(body)}:{})});
+ if(!res.ok){
+   if([401,403].includes(res.status))clear();
+   throw Error(res.status===403?'Acceso DM caducado.':'Comprueba el rol, el QR, la cámara o la revisión y actualiza.');
+ }
+ if(res.headers.get('content-type').includes('image')){
+   const url=URL.createObjectURL(await res.blob());urls.push(url);return url
+ }
+ return res.json()
+}
+function run(fn){return async()=>{try{await fn()}catch(err){msg.textContent=err.message}}}
+function el(tag,parent,text=''){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
+function button(parent,text,fn){const b=el('button',parent,text);b.onclick=run(fn);return b}
+async function capture(){
+ msg.textContent='Capturando…';
+ const shot=await api('frame'),image=new Image();image.src='data:image/jpeg;base64,'+shot.jpg;await image.decode();
+ clear();
+ const nav=el('nav',main), tool=el('select',nav), marks=[],redo=[];
+ for(const name of ['Pin','Zona','Flecha','Trazo','Luz','Objeto'])el('option',tool,name);
+ button(nav,'↶',()=>{if(marks.length)redo.push(marks.pop());draw()});
+ button(nav,'↷',()=>{if(redo.length)marks.push(redo.pop());draw()});
+ let hidden=false;
+ button(nav,'Ocultar',()=>{hidden=!hidden;draw()});
+ const canvas=el('canvas',main),ctx=canvas.getContext('2d');canvas.width=image.width;canvas.height=image.height;
+ const row=el('section',main),input=el('input',row);input.placeholder='¿Qué cambiarías?';input.maxLength=1000;
+ async function save(){
+   const data={comment:input.value,marks};
+   if(new Blob([JSON.stringify(data)]).size>8100)throw Error('Demasiados trazos. Deshaz el último y guarda por partes.');
+   await api('save/'+shot.id,data);await list()
+ }
+ button(row,'Guardar',save).className='primary';
+ input.onkeydown=e=>{if(e.key==='Enter')run(save)()};
+ function draw(){
+   const w=canvas.width,h=canvas.height;
+   ctx.drawImage(image,0,0);if(hidden)return;
+   ctx.strokeStyle='#ffce58';ctx.lineWidth=4;ctx.font='bold 22px system-ui';ctx.textAlign='center';
+   marks.forEach(({kind,points},i)=>{
+     const x=points[0][0]*w,y=points[0][1]*h,a=points.at(-1)[0]*w,b=points.at(-1)[1]*h;
+     ctx.beginPath();ctx.moveTo(x,y);
+     if(kind==='Pin'||kind==='Objeto'){ctx.fillStyle='#ffce58';ctx.arc(x,y,21,0,2*Math.PI);ctx.fill();ctx.fillStyle='#131422';ctx.fillText(String(i+1),x,y+8)}
+     else if(kind==='Trazo'){for(const [u,v] of points)ctx.lineTo(u*w,v*h);ctx.stroke()}
+     else if(kind==='Flecha'){ctx.lineTo(a,b);for(const d of [-.5,.5]){const angle=Math.atan2(b-y,a-x)+d;ctx.moveTo(a,b);ctx.lineTo(a-26*Math.cos(angle),b-26*Math.sin(angle))}ctx.stroke()}
+     else{ctx.strokeRect(x,y,a-x,b-y);if(kind==='Luz'){ctx.fillStyle='#ffce5855';ctx.fillRect(x,y,a-x,b-y)}}
+   })
+ }
+ const point=e=>[e.offsetX/canvas.clientWidth,e.offsetY/canvas.clientHeight].map(n=>Math.max(0,Math.min(1,+n.toFixed(4))));
+ canvas.onpointerdown=e=>{if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);hidden=false;redo.length=0;marks.push({kind:tool.value,points:[point(e)]});draw()};
+ canvas.onpointermove=e=>{if(!canvas.hasPointerCapture(e.pointerId))return;const m=marks.at(-1);if(['Pin','Objeto'].includes(m.kind))return;if(m.kind==='Trazo')m.points.push(point(e));else m.points[1]=point(e);draw()};
+ draw()
+}
+async function list(){
+ const {items}=await api('list');clear();
+ msg.textContent=items.filter(d=>['Pendiente','Reabierto'].includes(d.state)).length+' pendientes';
+ for(const d of items){
+   const card=el('article',main);el('strong',card,d.map+' · '+d.priority+' · '+d.state);
+   el('p',card,d.comment);const fig=el('figure',card),img=el('img',fig);img.alt='Captura anotada';
+   img.src=await api('thumb/'+d.id);
+   button(card,'Ver detalle',async()=>{
+     img.src=await api((d.after?'original/':'annotated/')+d.id);
+     if(d.after&&fig.children.length===1){
+       const after=el('img',fig);after.src=await api('after/'+d.id);
+       const slider=el('input',card);slider.type='range';slider.style.width='100%';slider.setAttribute('aria-label','Antes y después');
+       slider.oninput=()=>after.style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)';
+     }
+   });
+   button(card,'Visitar',async()=>{await api('visit/'+d.id,{revision:d.revision});msg.textContent='Abierto en la mesa'});
+   if(d.result)el('p',card,d.result);
+   if(['Para validar','Aprobado'].includes(d.state)){
+     const row=el('section',card),note=el('input',row);note.placeholder='Observaciones';
+     const decide=action=>async()=>{await api(action+'/'+d.id,{note:note.value,revision:d.revision});await list()};
+     if(d.state==='Para validar')button(row,'Aprobar',decide('approve'));
+     button(row,'Reabrir',decide('reopen'))
+   }
+ }
+}
+document.getElementById('new').onclick=run(capture);
+document.getElementById('all').onclick=run(list);
+run(list)();
+</script></html>

@@ -1,0 +1,69 @@
+import fs from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { join, relative, resolve, isAbsolute } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const dir = join(root, '.dungeons-review');
+const [action = 'list', id, priority, explanation, ...args] = process.argv.slice(2);
+const valid = name => /^[a-f0-9]{32}$/.test(name);
+const read = name => JSON.parse(fs.readFileSync(join(dir,name,'review.json'),'utf8'));
+const hash = data => createHash('sha256').update(data).digest('hex');
+
+function dimensions(data) {
+  if (data.readUInt16BE() !== 0xffd8 || data.readUInt16BE(data.length-2)!==0xffd9) throw Error('Se requiere JPEG');
+  for(let i=2; i<data.length-9 && data[i]===255;){
+    const type=data[i+1], length=data.readUInt16BE(i+2);
+    if([192,193,194].includes(type))return data.subarray(i+5,i+9).toString('hex');
+    if(length<2)break;
+    i+=length+2;
+  }
+  throw Error('JPEG inválido');
+}
+
+function write(file,data){
+  const temp=file+'.'+randomUUID()+'.part';
+  fs.writeFileSync(temp,data,{flag:'wx',flush:true});
+  fs.renameSync(temp,file);
+}
+
+if(action==='list'){
+  for(const name of fs.existsSync(dir)?fs.readdirSync(dir).filter(valid):[]){
+    if(!fs.existsSync(join(dir,name,'review.json')))continue;
+    const r=read(name);
+    if(!r.draft)console.log(JSON.stringify({id:r.id,state:r.state,priority:r.priority,map:r.map,comment:r.comment}));
+  }
+}else{
+  if(!valid(id)||!['start','ready'].includes(action)||!/^P[0-3]$/.test(priority)||!explanation?.trim())
+    throw Error('Uso: start|ready ID P0–P3 "nota" [resultado.jpg para ready] archivos...');
+  const path=join(dir,id), r=read(id), revision=r.revision;
+  if(r.id!==id||r.draft||!['Pendiente','Reabierto','En desarrollo'].includes(r.state))throw Error('Estado incompatible');
+  let image;
+  if(action==='ready'){
+    if(r.state!=='En desarrollo')throw Error('Primero usa start');
+    image=fs.readFileSync(args.shift());
+    const before=fs.readFileSync(join(path,'original.jpg'));
+    if(hash(before)!==r.original_sha256||dimensions(before)!==dimensions(image))throw Error('Comprueba original y resolución');
+    r.result=explanation;
+    r.after_sha256=hash(image);
+  }
+  r.files=args.map(file=>{
+    const local=relative(root,resolve(file)).replaceAll('\\','/');
+    if(!local||isAbsolute(local)||local.startsWith('..')||/^(data|\.git|\.dungeons-review)\/|\/private\//i.test(local))throw Error('Ruta inválida');
+    return local;
+  });
+  r.priority=priority;
+  r.state=image?'Para validar':'En desarrollo';
+  r.revision++;
+  r.updated=new Date().toISOString();
+  r.history.push({at:r.updated,state:r.state,note:explanation,files:r.files,...(image?{sha256:r.after_sha256}:{})});
+  const json=JSON.stringify(r,null,2);
+  const md='# '+id+' · '+priority+' · '+r.state+'\n\n'+r.comment+'\n\n'+r.map+' · '+r.category+'\n'+r.history.map(h=>'\n- '+h.at+' · '+h.state+' · '+h.note).join('');
+  const used=fs.readdirSync(dir).filter(valid).reduce((sum,name)=>sum+fs.readdirSync(join(dir,name)).reduce((n,f)=>n+fs.statSync(join(dir,name,f)).size,0),0);
+  if(used+Buffer.byteLength(json+md)+(image?.length??0)>1048576*(Number(process.env.DUNGEONS_REVIEW_MB)||512))throw Error('Límite de almacenamiento');
+  if(read(id).revision!==revision)throw Error('Revisión modificada');
+  if(image)write(join(path,'after.jpg'),image);
+  write(join(path,'review.md'),md);
+  write(join(path,'review.json'),json);
+  console.log(id,r.state);
+}
