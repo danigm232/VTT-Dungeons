@@ -33,8 +33,11 @@ func serve(socket,method,path,body,auth):
 		lan._reply(socket,200,{"items":items})
 		return
 	if method=="GET" and route=="frame":
+		if review.ctx.loading():
+			lan._reply(socket,409,{})
+			return
 		var image = await review.capture()
-		if not image or auth!="Bearer "+lan.dm_token or not review.visible:
+		if not image or auth!="Bearer "+lan.dm_token or not review.visible or review.ctx.loading():
 			lan._reply(socket,409,{})
 			return
 		frame = image

@@ -31,7 +31,8 @@ if(action==='list'){
   for(const name of fs.existsSync(dir)?fs.readdirSync(dir).filter(valid):[]){
     if(!fs.existsSync(join(dir,name,'review.json')))continue;
     const r=read(name);
-    if(!r.draft)console.log(JSON.stringify({id:r.id,state:r.state,priority:r.priority,map:r.map,comment:r.comment}));
+    if(!r.draft)console.log(JSON.stringify({id:r.id,state:r.state,priority:r.priority,map:r.map,
+      skill:r.loading?.skill,destination:r.loading?.destination,comment:r.comment}));
   }
 }else{
   if(!valid(id)||!['start','ready'].includes(action)||!/^P[0-3]$/.test(priority)||!explanation?.trim())
@@ -58,7 +59,8 @@ if(action==='list'){
   r.updated=new Date().toISOString();
   r.history.push({at:r.updated,state:r.state,note:explanation,files:r.files,...(image?{sha256:r.after_sha256}:{})});
   const json=JSON.stringify(r,null,2);
-  const md='# '+id+' · '+priority+' · '+r.state+'\n\n'+r.comment+'\n\n'+r.map+' · '+r.category+'\n'+r.history.map(h=>'\n- '+h.at+' · '+h.state+' · '+h.note).join('');
+  const context=r.loading?'\n'+(r.loading.name||r.loading.skill)+' · '+r.location+' · '+r.loading.elapsed_ms+' ms\n':'';
+  const md='# '+id+' · '+priority+' · '+r.state+'\n\n'+r.comment+'\n\n'+r.map+' · '+r.category+'\n'+context+r.history.map(h=>'\n- '+h.at+' · '+h.state+' · '+h.note).join('');
   const used=fs.readdirSync(dir).filter(valid).reduce((sum,name)=>sum+fs.readdirSync(join(dir,name)).reduce((n,f)=>n+fs.statSync(join(dir,name,f)).size,0),0);
   if(used+Buffer.byteLength(json+md)+(image?.length??0)>1048576*(Number(process.env.DUNGEONS_REVIEW_MB)||512))throw Error('Límite de almacenamiento');
   if(read(id).revision!==revision)throw Error('Revisión modificada');

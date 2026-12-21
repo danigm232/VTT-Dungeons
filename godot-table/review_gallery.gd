@@ -81,7 +81,7 @@ func refresh():
 	var count := 0
 	for data in review.store.all():
 		if data.state in ["Pendiente","Reabierto"] and not data.draft: count += 1
-		if not query.text.is_empty() and not (data.comment+data.id+str(data.marks)).to_lower().contains(query.text.to_lower()): continue
+		if not query.text.is_empty() and not (data.comment+data.id+str(data.marks)+str(data.get("loading",{}))+str(data.location)).to_lower().contains(query.text.to_lower()): continue
 		var include := true
 		for i in filters.size():
 			if filters[i].selected and filters[i].text!=data[["map","category","priority","state"][i]]: include = false
@@ -117,8 +117,9 @@ func detail(i: int):
 	review.button(row,"‹ Volver",refresh)
 	review.button(row,"←",detail.bind(current-1),"Anterior")
 	review.button(row,"→",detail.bind(current+1),"Siguiente")
-	review.button(row,"Visitar",func():
-		if not review.visit(data): info.text = "Viaje bloqueado por la mesa")
+	if not data.has("loading"):
+		review.button(row,"Visitar",func():
+			if not review.visit(data): info.text = "Viaje bloqueado por la mesa")
 	if data.state in ["Pendiente","Reabierto"]:
 		review.button(row,"Editar",func():
 			var original = texture(data.id,"original.jpg")
@@ -137,6 +138,8 @@ func detail(i: int):
 	var title := Label.new()
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.text = "%s  ·  %s  ·  %s  /  %s\n%s" % [data.map,data.priority,data.state,data.comment,data.get("result","")]
+	if data.has("loading"):
+		title.text += "Carga · %s · %s · %.1f s" % [data.loading.get("name",data.loading.skill),data.location,data.loading.elapsed_ms/1000.0]
 	col.add_child(title)
 	var image := TextureRect.new()
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

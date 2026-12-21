@@ -71,6 +71,8 @@ func save(item: Dictionary, media := {}, event := "") -> bool:
 	if DirAccess.make_dir_recursive_absolute(dir) != OK: return false
 	var bytes := JSON.stringify(next,"  ").to_utf8_buffer()
 	var md := "# %s · %s · %s\n\n%s\n\n%s · %s\n" % [id,next.priority,next.state,next.comment,next.map,next.category]
+	if next.has("loading"):
+		md += "\n%s · %s · %d ms\n" % [next.loading.get("name",next.loading.skill),next.location,next.loading.elapsed_ms]
 	for h in next.history: md += "\n- %s · %s · %s" % [h.at,h.state,h.note]
 	var size := bytes.size() + md.to_utf8_buffer().size()
 	for value in media.values(): size += value.size()

@@ -8,7 +8,17 @@
 - Bloqueos · ninguno
 - Último commit funcional 9962f323 sobre e2d586f1
 - Fecha de actualización 2026-12-21
-- Siguiente paso · aceptación del usuario con móvil, micrófono y proyector reales antes de integrar.
+- Siguiente paso · revisión del usuario en el ordenador. El móvil es opcional por indicación posterior del usuario.
+
+## Ampliación de escritorio
+
+F8 y Revisar admiten la pantalla de carga en la vista privada del DM. La ficha conserva la captura de interfaz aunque la transición termine, con destino, habilidad, variante y tiempo. En el mapa vuelve a estar disponible la selección 3D. Las capturas de carga se consultan en la galería sin repetir la transición.
+
+Prueba en Godot 4.7.2 Forward+ a 1280 × 720 con `--table-test --table-local-only`, sin mando. Pasaron 52 comprobaciones sobre las cinco cargas, sus cinco campamentos (bosque, playa, acantilados, refugio y A1), filtro y detalle. La prueba dejó el editor abierto hasta entrar en cada mapa y verificó el guardado separado. Godot volvió a avisar de 8 instancias ObjectDB al salir. Consulta del listado y actualización de Markdown probadas con una copia aislada de la ficha del bosque.
+
+Auditoría de escritorio · La barra superior ocultaba el título durante la carga. Se desplazó abajo solo en esa vista. Evidencia local final `tmp/review-camps/loading-camp-bosque.jpg`, SHA-256 `AD9AE7DD836059FB88CD226E008CBC7B6CE17D2123FB4994CA39B101581C31BF`. Mantenimiento A, un bloque desde la revisión anterior. No se modifican escenas ni recursos de los campamentos.
+
+Repetición final en bosque con 15 comprobaciones correctas, incluidas la identificación de Religión, la protección de la entrada del mapa durante la edición y la restauración de controles al guardar.
 
 ## Evidencia local y mantenimiento
 

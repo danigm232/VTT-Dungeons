@@ -46,6 +46,8 @@ func _ready():
 	layer = 1200
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	ctx = Context.new(table,self)
+	if table.loader is Node:
+		table.loader.map_entered.connect(_after_load)
 	remote = Remote.new(self)
 	launch = button(self,"◆  Revisar",toggle,"Dungeons Review · F8")
 	launch.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
@@ -118,7 +120,8 @@ func full(node,parent):
 	return node
 
 func safe_frame() -> bool:
-	if not visible or table.active_role!="dm" or table.loader.map_pending: return false
+	if not visible or table.active_role!="dm": return false
+	if ctx.loading() and table.loader.role!="dm": return false
 	for node in get_viewport().find_children("*","TextureRect",true,false):
 		if node.texture and node.texture==table.dm_qr_texture and node.is_visible_in_tree(): return false
 	# A regenerated QR may still have the previous texture for one frame.
@@ -167,7 +170,7 @@ func toggle():
 		launch.text = "◆  Revisar"
 	var image = await capture()
 	if image: edit(snapshot(),image)
-	elif visible: launch.text = "Cierra QR / carga"
+	elif visible: launch.text = "Cierra QR privado"
 
 func edit(data: Dictionary,image: Image):
 	lock_map()
@@ -199,6 +202,10 @@ func edit(data: Dictionary,image: Image):
 		var b := button(row,["● Pin","▣ Zona","↗ Flecha","✎ Trazo","◩ Luz","◎ Objeto"][i],choose.bind(i),TOOLS[i]+" · "+str(i+1))
 		b.name = "Tool"+str(i)
 	scope = options(row,["Auto","UI","Mundo"])
+	if item.has("loading"):
+		scope.select(1)
+		scope.disabled = true
+		scope.tooltip_text = "Carga · "+str(item.loading.get("name",item.loading.skill))+" · "+str(item.location)
 	button(row,"−",remove_mark,"Eliminar última marca · clic derecho elimina la más cercana")
 	button(row,"↶",undo,"Deshacer · Ctrl+Z")
 	button(row,"↷",again,"Rehacer · Ctrl+Y")
@@ -229,6 +236,8 @@ func edit(data: Dictionary,image: Image):
 	if clip.size(): status.text = "Clip adjunto · %d fotogramas" % clip.size()
 	bar.reset_size()
 	bar.position = Vector2((screen.size.x-bar.size.x)/2,22).max(Vector2.ZERO)
+	if data.has("loading"):
+		bar.position.y = maxf(0,screen.size.y-bar.size.y-74)
 	if data.draft and not data.has("revision"):
 		original = image.save_jpg_to_buffer(.9)
 		item.original_sha256 = hash_bytes(original)
@@ -271,7 +280,10 @@ func pointer(e):
 		if drawing:
 			undo_stack.append(item.marks.duplicate())
 			var m := {"points":[xy],"kind":TOOLS[tool]}
-			ctx.anchor(m,scope.text)
+			if item.has("loading"):
+				m.space = "UI"
+			else:
+				ctx.anchor(m,scope.text)
 			item.marks.append(m)
 			redo.clear()
 			status.text = str(m.space)+"  ·  "+str(m.get("node",m.get("world","Pantalla"))).left(90)
@@ -362,7 +374,12 @@ func render_save(data: Dictionary,texture: Texture2D,media: Dictionary) -> bool:
 	media["thumb.jpg"] = image.save_jpg_to_buffer(.78)
 	return store.save(data,media,"Guardado DM")
 
+func _after_load(_path):
+	if is_instance_valid(screen) or is_instance_valid(gallery):
+		lock_map()
+
 func lock_map():
+	if ctx.loading(): return
 	if is_instance_valid(table.active_map) and not is_instance_valid(locked_map):
 		locked_map = table.active_map
 		previous_mode = locked_map.process_mode
@@ -400,7 +417,7 @@ func browse():
 
 func _input(e):
 	if not visible or not e is InputEventKey or not e.pressed or e.echo: return
-	if e.keycode==KEY_F8 and not table.loader.map_pending and not e.shift_pressed:
+	if e.keycode==KEY_F8 and not e.shift_pressed:
 		get_viewport().set_input_as_handled()
 		toggle()
 	elif is_instance_valid(screen) or is_instance_valid(gallery):
@@ -449,7 +466,7 @@ func dictate():
 	set_process(true)
 
 func visit(data: Dictionary) -> bool:
-	if not visible: return false
+	if not visible or data.has("loading") or ctx.loading(): return false
 	if data.map != table.scene_id:
 		if not table.switch_map(data.map): return false
 		close()

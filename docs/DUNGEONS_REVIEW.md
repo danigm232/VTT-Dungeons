@@ -5,14 +5,20 @@
 En la mesa unificada, selecciona **DM**. Pulsa **F8** o **Revisar**, señala, escribe y pulsa **Intro**. Para una captura sin marcas pulsa **Guardar**. No hace falta rellenar los metadatos. La barra se mueve desde el asa junto a REVIEW. La edición congela el fotograma y suspende el procesamiento normal del mapa activo hasta salir. No la dejes abierta durante una acción en curso. El resto de la mesa y el servicio LAN siguen activos.
 
 - Usa **1–6** fuera del campo de texto para elegir pin, zona, flecha, trazo, luz u objeto. Mezcla las marcas en la misma ficha. El selector Auto intenta distinguir controles y escenario. Usa UI o Mundo para forzar la elección.
-- **Ctrl+Z**, **Ctrl+Y**, **−** y clic derecho cerca del origen permiten corregir o quitar marcas. **H** alterna la capa, **G** abre la galería y **Esc** sale. Durante una carga se respeta el control del cargador. **Mayús+F8** deja pasar F8 al juego.
+- **Ctrl+Z**, **Ctrl+Y**, **−** y clic derecho cerca del origen permiten corregir o quitar marcas. **H** alterna la capa, **G** abre la galería y **Esc** sale. **Mayús+F8** deja pasar F8 al juego.
 - Los borradores nuevos se guardan tras 650 ms de inactividad o al cerrar. Recupéralos en **Galería → Editar**. Guarda explícitamente las modificaciones de una ficha ya publicada. Una captura vacía descartada no crea ficha.
 - **Galería** permite buscar, filtrar, cambiar de tarjeta a fila y recorrer resultados. **Visitar** utiliza el cambio de mapa de la mesa y sus bloqueos de combate. Puede cambiar la escena compartida. Restaura la cámara cuando es compatible y mantiene visibles los anclajes hasta pulsar F8. No rebobina la partida, el progreso de viaje, los diálogos ni los turnos.
 - **Dictar** solicita al reconocedor local de Windows una frase. Requiere micrófono y un idioma de reconocimiento instalado. Si no está disponible, utiliza el dictado del teclado. El audio no se guarda.
 - **Clip** graba hasta 30 s. **Últimos 10 s** activa un búfer circular hasta la siguiente pulsación de F8. Empieza desde una captura nueva. F8 detiene la grabación y adjunta los fotogramas. No se puede recuperar tiempo anterior a la activación. MJPEG sin audio, ancho 800, hasta 5 fps, con tiempos reales en JSON. La reproducción está en el detalle nativo.
 - Cierra el QR privado de conexión antes de capturar. La herramienta se desactiva al perder el rol DM. No se replica en las cámaras de jugador o proyector. No dupliques físicamente la pantalla privada mediante el sistema operativo.
 
-## Mando
+## Campamentos y pantallas de carga en el ordenador
+
+Todo el flujo de revisión se puede completar desde la vista DM del ordenador, sin conectar un móvil. En la mesa unificada, F8 y Revisar están disponibles tanto en las habitaciones A1 como en el bosque, la playa, los acantilados y el refugio costero. Dentro del campamento funcionan los anclajes del mundo y de interfaz.
+
+Pulsa F8 mientras se muestra una pantalla de carga para conservar ese fotograma. La barra se abre abajo para dejar visible el título. La carga continúa mientras escribes y puedes guardar después de que termine. Las marcas quedan en la captura 2D. Busca **Carga** en el filtro de mapa o escribe el nombre de la habilidad o el destino en el buscador. El detalle conserva la fase y el tiempo de captura. Abrir la ficha no repite el viaje ni la tirada. Cierra la revisión y vuelve a pulsar F8 para anotar el mapa recién cargado.
+
+## Mando opcional
 
 Desde el QR privado existente abre **Dungeons Review** en la consola DM. **Capturar** obtiene la vista del DM, incluso si es distinta de la proyectada. Toca o arrastra, escribe y guarda. La galería móvil permite ver detalle, comparar resultados, visitar, aprobar y reabrir. Usa la mesa para los filtros completos, el historial y los clips. Mantén estable la cámara, la escena y la clave durante la anotación. Si cambian, vuelve a capturar. El relay admite 8192 bytes por orden. La pantalla móvil muestra el error si hay que reducir el trazo. Solo hay una captura móvil pendiente por mesa.
 
@@ -43,5 +49,7 @@ El ciclo es **Pendiente → En desarrollo → Para validar → Aprobado**. Una r
 ## Verificación reproducible
 
 Usa una copia de pruebas de la mesa ya importada con una configuración de red de prueba. En Godot 4.7.2 ejecuta `--path runtime/godot-table --script res://table/test_review.gd -- --table-test --table-test-lan --table-test-port=49721`. Añade `--review-camp` para limitar a A1. La evidencia queda en `tmp/review-proof/`. La comparación en el test usa la anotada como resultado sintético para verificar el control, sin afirmar una mejora del escenario.
+
+Para probar exclusivamente el ordenador usa `--path runtime/godot-table --script res://table/test_review_camps.gd -- --table-test --table-local-only` en una copia preparada. Recorre los cinco campamentos, anota durante cada carga y guarda al entrar en el mapa. Añade `--one-camp` para limitar la prueba al bosque. Las capturas privadas se guardan en `tmp/review-camps/`.
 
 Para la prueba pequeña crea un proyecto temporal vacío fuera de la mesa, copia `godot-table/` como `table/` y el `loading/loading_http.gd` generado. Ejecuta `--script res://table/test_review_fixture.gd` en ese proyecto. Para el navegador añade `-- --review-browser-test` y ejecuta `node scripts/test-dungeons-review-mobile.mjs` con Playwright disponible y Chromium instalado. La prueba usa solo loopback 49723 durante 90 s, una clave sintética y un estado simulado para el panel de sonido. Los endpoints de Review son reales. No actives ese modo en la mesa viva.

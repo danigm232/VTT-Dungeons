@@ -14,8 +14,13 @@ func camera():
 	var cam = viewport.get_camera_3d()
 	return cam if cam else viewport.get_camera_2d()
 
+func loading() -> bool:
+	var loader = table.loader
+	return "panel" in loader and is_instance_valid(loader.panel) and loader.panel.is_visible_in_tree()
+
 func snapshot() -> Dictionary:
-	var cam = camera()
+	var on_load := loading()
+	var cam = null if on_load else camera()
 	var view := {}
 	if cam is Camera3D:
 		view = {"type":"3D","position":array3(cam.global_position),"rotation":array3(cam.global_rotation),
@@ -28,8 +33,8 @@ func snapshot() -> Dictionary:
 	elif cam is Camera2D:
 		view = {"type":"2D","position":array2(cam.global_position),"rotation":cam.global_rotation,
 			"zoom":array2(cam.zoom),"offset":array2(cam.offset)}
-	var map = table.active_map
-	var ui = table.ui
+	var map = null if on_load else table.active_map
+	var ui = null if on_load else table.ui
 	var combat: bool = is_instance_valid(ui) and is_instance_valid(ui.combat_controller) and ui.combat_controller.rules.active
 	var characters := []
 	if is_instance_valid(ui) and "tokens_by_node" in ui:
@@ -38,7 +43,7 @@ func snapshot() -> Dictionary:
 				characters.append({"node":str(token.get_path()),"character":str(token.name),
 					"animation":token.current_anim,"frame":token.anim_frame_idx,
 					"position":array3(token.global_position)})
-	return {"map":table.scene_id,"scene":map.scene_file_path if is_instance_valid(map) else "",
+	var data := {"map":table.scene_id,"scene":map.scene_file_path if is_instance_valid(map) else "",
 		"characters":characters,
 		"location":table.last_arrival_spawn_id,"camera":view,"actor":table.selected_actor,
 		"combat":combat,"clock":table.clock,"epoch":table.epoch,"viewport":array2(viewport.get_visible_rect().size),
@@ -46,6 +51,21 @@ func snapshot() -> Dictionary:
 		"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"engine":Engine.get_version_info().string,"commit":table.lan.review_version,
 		"created":Time.get_datetime_string_from_system(true)+"Z"}
+	if on_load:
+		var loader = table.loader
+		var entry: Dictionary = loader.session.entry
+		data.map = "Carga"
+		data.scene = loader.get_script().resource_path
+		data.location = entry.get("destination","")
+		data.loading = {"destination":loader.loading_path,"skill":entry.get("skill",""),
+			"variant":entry.get("variant",""),"mode":entry.get("mode",""),
+			"elapsed_ms":Time.get_ticks_msec()-int(entry.get("started",Time.get_ticks_msec())),
+			"pending":loader.map_pending,"phase":loader.attach_phase_text}
+		for scene in loader.catalog.scenes:
+			if scene.id==data.loading.skill:
+				data.loading.name = scene.name
+				break
+	return data
 
 func restore(view: Dictionary) -> void:
 	var cam = camera()
