@@ -1,0 +1,30 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+try {
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  page.setDefaultTimeout(7500);
+  await page.route('**/api/dm/state',route=>route.fulfill({status:200,json:{}}));
+  await page.goto('http://127.0.0.1:49723/dm#key='+'a'.repeat(48));
+  await page.locator('#reviewOpen').tap();
+  const app=page.frameLocator('iframe');
+  await app.locator('#new').tap();
+  const canvas=app.locator('canvas');
+  await canvas.tap({position:{x:120,y:84}});
+  await app.locator('input').fill('Revisión móvil');
+  await page.screenshot({path:'tmp/mobile-review.jpg'});
+  await app.getByText('Guardar').tap();
+  await app.getByText('Revisión móvil').waitFor();
+  await app.getByText('Ver detalle').first().tap();
+  assert.ok(await app.locator('article').count()>=2);
+  await page.screenshot({path:'tmp/mobile-gallery.jpg'});
+  const pending=app.locator('article').filter({hasText:'Para validar'}).first();
+  await pending.getByText('Ver detalle').tap();
+  await pending.locator('input[type=range]').fill('35');
+  await pending.getByText('Aprobar').tap();
+  const approved=app.locator('article').filter({hasText:'Aprobado'}).first();
+  await approved.getByText('Reabrir').tap();
+  await app.getByText(/Reabierto/).waitFor();
+  console.log('PASS DM mobile');
+} finally { await browser.close(); }
