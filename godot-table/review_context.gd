@@ -205,4 +205,4 @@ func project(m: Dictionary):
 		return viewport.get_canvas_transform()*v2(m.world)
 	if node is Control and node.is_visible_in_tree(): return node.get_global_transform_with_canvas()*v2(m.local)
 	if m.has("node"): return null
-	return v2(m.points[0])*viewport.get_visible_rect().size
+	return v2(m.points[-1] if m.get("tip_anchor",false) else m.points[0])*viewport.get_visible_rect().size

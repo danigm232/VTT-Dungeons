@@ -5,7 +5,16 @@ const Marks = preload("res://table/review_marks.gd")
 const Context = preload("res://table/review_context.gd")
 const Gallery = preload("res://table/review_gallery.gd")
 const Remote = preload("res://table/review_remote.gd")
-const TOOLS = ["Pin","Zona","Flecha","Trazo","Luz","Objeto"]
+const TOOLS = ["Pin","Zona","Flecha","Trazo","Luz","Objeto","Borrar"]
+const COLORS = ["ffce58","ff596c","49e5eb","f7f8ff"]
+var ink := "ffce58"
+var thickness := 6
+var swatches := []
+var eye: Button
+var extra: HBoxContainer
+var counter: Label
+var undo_button: Button
+var redo_button: Button
 var store := Store.new()
 var logbook = preload("res://table/review_log.gd").new()
 var table
@@ -212,62 +221,132 @@ func edit(data: Dictionary,image: Image):
 	for i in item.marks.size(): undo_stack.append(item.marks.slice(0,i))
 	surface.gui_input.connect(pointer)
 	bar = PanelContainer.new()
-	bar.add_theme_stylebox_override("panel",style("151723fa"))
+	var panel := style("131621fc")
+	panel.shadow_color = Color(0,0,0,.4)
+	panel.shadow_size = 12
+	panel.set_border_width_all(1)
+	panel.border_color = Color("494960")
+	bar.add_theme_stylebox_override("panel",panel)
 	screen.add_child(bar)
 	var stack := VBoxContainer.new()
 	bar.add_child(stack)
 	var row := HBoxContainer.new()
 	stack.add_child(row)
 	var handle := Label.new()
-	handle.text = " ⠿  REVIEW  "
+	handle.text = " ⠿  REVIEW "
+	handle.add_theme_color_override("font_color",Color("c4b8ff"))
+	handle.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	handle.mouse_filter = Control.MOUSE_FILTER_STOP
 	handle.tooltip_text = "Arrastrar barra"
 	handle.gui_input.connect(move_bar)
 	row.add_child(handle)
 	for i in TOOLS.size():
-		var b := button(row,["● Pin","▣ Zona","↗ Flecha","✎ Trazo","◩ Luz","◎ Objeto"][i],choose.bind(i),TOOLS[i]+" · "+str(i+1))
+		var b := button(row,["● Pin","▣ Zona","↗ Flecha","✎ Pintar","◩ Resaltar","◎ Objeto","Borrar"][i],choose.bind(i),TOOLS[i]+" · "+str(i+1))
 		b.name = "Tool"+str(i)
-	scope = options(row,["Auto","UI","Mundo"])
-	if item.has("loading"):
-		scope.select(1)
-		scope.disabled = true
-		scope.tooltip_text = "Carga · "+str(item.loading.get("name",item.loading.skill))+" · "+str(item.location)
-	button(row,"−",remove_mark,"Eliminar última marca · clic derecho elimina la más cercana")
-	button(row,"↶",undo,"Deshacer · Ctrl+Z")
-	button(row,"↷",again,"Rehacer · Ctrl+Y")
-	button(row,"◉",func(): surface.visible = not surface.visible,"Mostrar u ocultar marcas · H")
+	row.add_child(VSeparator.new())
+	undo_button = button(row,"↶",undo,"Deshacer · Ctrl+Z")
+	redo_button = button(row,"↷",again,"Rehacer · Ctrl+Y")
+	eye = button(row,"Ocultar",toggle_marks,"Mostrar u ocultar marcas · H")
 	button(row,"Galería",browse,"Todas las revisiones · G")
 	button(row,"×",close,"Cerrar · Esc")
 	var bottom := HBoxContainer.new()
 	stack.add_child(bottom)
+	swatches.clear()
+	for i in COLORS.size():
+		var swatch := button(bottom,"●",select_color.bind(i),["Ámbar","Coral","Turquesa","Blanco"][i])
+		swatch.custom_minimum_size.x = 34
+		swatch.add_theme_font_size_override("font_size",19)
+		for state in ["font_color","font_hover_color","font_pressed_color"]:
+			swatch.add_theme_color_override(state,Color(COLORS[i]))
+		swatches.append(swatch)
+	select_color(COLORS.find(ink))
+	var width := options(bottom,["Fino","Medio","Grueso"],[3,6,10].find(thickness))
+	width.tooltip_text = "Grosor del trazo"
+	width.item_selected.connect(func(i): thickness = [3,6,10][i])
 	input = LineEdit.new()
-	input.placeholder_text = "¿Qué ves y qué cambiarías?"
+	input.placeholder_text = "¿Qué cambiarías aquí?"
 	input.text = data.comment
 	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	input.add_theme_stylebox_override("normal",style("222534"))
 	input.text_submitted.connect(func(_value): commit())
 	input.text_changed.connect(func(_value): changed())
 	bottom.add_child(input)
-	button(bottom,"Dictar",dictate,"Reconocimiento local de Windows")
-	var cat := options(bottom,Store.CATEGORIES,Store.CATEGORIES.find(item.category))
+	button(bottom,"Más…",toggle_extra,"Categoría, prioridad, coordenadas, voz y vídeo")
+	button(bottom,"Guardar  ↵",commit,"Guardar · Intro",true)
+	extra = HBoxContainer.new()
+	stack.add_child(extra)
+	extra.hide()
+	scope = options(extra,["Auto","UI","Mundo"])
+	if item.has("loading"):
+		scope.select(1)
+		scope.disabled = true
+		scope.tooltip_text = "Carga · "+str(item.loading.get("name",item.loading.skill))+" · "+str(item.location)
+	var cat := options(extra,Store.CATEGORIES,Store.CATEGORIES.find(item.category))
 	cat.item_selected.connect(func(i): item.category = Store.CATEGORIES[i]; changed())
-	var priority := options(bottom,Store.PRIORITIES,Store.PRIORITIES.find(item.priority))
+	var priority := options(extra,Store.PRIORITIES,Store.PRIORITIES.find(item.priority))
 	priority.item_selected.connect(func(i): item.priority = Store.PRIORITIES[i]; changed())
-	button(bottom,"Clip",record.bind(false),"Grabar hasta 30 s · F8 para terminar")
-	button(bottom,"Últimos 10 s",record.bind(true),"Activar búfer hasta pulsar F8")
-	button(bottom,"Guardar",commit,"Guardar · Intro",true)
+	button(extra,"Dictar",dictate,"Reconocimiento local de Windows")
+	button(extra,"Clip",record.bind(false),"Grabar hasta 30 s · F8 para terminar")
+	button(extra,"Últimos 10 s",record.bind(true),"Activar búfer hasta pulsar F8")
+	button(extra,"Limpiar",clear_marks,"Quitar todas las marcas · se puede deshacer")
+	var footer := HBoxContainer.new()
+	stack.add_child(footer)
 	status = Label.new()
+	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status.clip_text = true
 	status.add_theme_color_override("font_color",Color("c4bfdc"))
-	stack.add_child(status)
+	footer.add_child(status)
+	counter = Label.new()
+	counter.add_theme_color_override("font_color",Color("b8adff"))
+	footer.add_child(counter)
+	update_history()
 	choose(0)
 	if clip.size(): status.text = "Clip adjunto · %d fotogramas" % clip.size()
 	bar.reset_size()
-	bar.position = Vector2((screen.size.x-bar.size.x)/2,22).max(Vector2.ZERO)
+	screen.resized.connect(fit_bar)
+	fit_bar()
+	bar.position = Vector2((screen.size.x-bar.size.x*bar.scale.x)/2,22).max(Vector2.ZERO)
 	if data.has("loading"):
-		bar.position.y = maxf(0,screen.size.y-bar.size.y-74)
+		bar.position.y = maxf(0,screen.size.y-bar.size.y*bar.scale.y-74)
 	if data.draft and not data.has("revision"):
 		original = image.save_jpg_to_buffer(.9)
 		item.original_sha256 = hash_bytes(original)
 	if not clip.is_empty(): changed()
+
+func fit_bar():
+	bar.scale = Vector2.ONE*minf(1.0,(screen.size.x-16)/maxf(bar.size.x,1))
+	bar.position = bar.position.clamp(Vector2.ZERO,(screen.size-bar.size*bar.scale).max(Vector2.ZERO))
+
+func toggle_extra():
+	extra.visible = not extra.visible
+	bar.reset_size()
+	fit_bar()
+
+func select_color(i):
+	ink = COLORS[i]
+	for j in swatches.size():
+		var box := style("3c4054" if i==j else "212433")
+		box.set_content_margin_all(5)
+		box.set_border_width_all(2 if i==j else 0)
+		box.border_color = Color(ink)
+		swatches[j].add_theme_stylebox_override("normal",box)
+
+func toggle_marks():
+	if drawing: return
+	surface.visible = not surface.visible
+	eye.text = "Ocultar" if surface.visible else "Mostrar"
+
+func update_history():
+	undo_button.disabled = undo_stack.is_empty()
+	redo_button.disabled = redo.is_empty()
+	counter.text = "1 marca" if item.marks.size()==1 else "%d marcas" % item.marks.size()
+
+func clear_marks():
+	if item.marks.is_empty(): return
+	undo_stack.append(item.marks.duplicate())
+	item.marks.clear()
+	redo.clear()
+	changed()
 
 func hash_bytes(bytes: PackedByteArray) -> String:
 	var hash_ctx := HashingContext.new()
@@ -278,62 +357,99 @@ func hash_bytes(bytes: PackedByteArray) -> String:
 func move_bar(e):
 	if e is InputEventMouseButton: drag = e.pressed
 	if drag and e is InputEventMouseMotion:
-		bar.position = (bar.position+e.relative).clamp(Vector2.ZERO,(screen.size-bar.size).max(Vector2.ZERO))
+		bar.position += e.relative*bar.scale
+		fit_bar()
 
 func choose(i):
+	if not surface.visible: toggle_marks()
+	surface.mouse_default_cursor_shape = Control.CURSOR_CROSS
 	tool = i
 	for index in TOOLS.size():
 		var b = bar.find_child("Tool"+str(index),true,false)
 		b.add_theme_stylebox_override("normal",style("6651cb" if index==tool else "252836"))
-	status.text = TOOLS[i]+"  ·  Señala en la imagen y escribe   /   1–6 herramientas   ·   Ctrl+Z deshacer   ·   Esc cerrar"
+	status.text = ["Haz clic para colocar un pin y escribe tu comentario","Arrastra para delimitar una zona","Arrastra hacia el objetivo · Mayús para ajustar la dirección","Mantén pulsado y mueve el ratón para pintar","Arrastra para resaltar una zona","Haz clic en el objeto que quieres revisar","Haz clic en una marca para quitarla · Ctrl+Z para recuperar"][i]
 	input.release_focus()
+
+func erase_at(p: Vector2):
+	for i in range(item.marks.size()-1,-1,-1):
+		var m = item.marks[i]
+		var start: Vector2 = ctx.v2(m.points[0])*surface.size
+		var end: Vector2 = ctx.v2(m.points[-1])*surface.size
+		var hit := p.distance_to(start)<20
+		if m.kind in ["Zona","Luz"]:
+			hit = Rect2(start,end-start).abs().grow(8).has_point(p)
+		elif m.kind in ["Flecha","Trazo"]:
+			var prev := start
+			for xy in m.points:
+				var next: Vector2 = ctx.v2(xy)*surface.size
+				if p.distance_to(Geometry2D.get_closest_point_to_segment(p,prev,next))<12:
+					hit = true
+					break
+				prev = next
+		if hit:
+			remove_mark(i)
+			return
+
+func anchor_mark(m):
+	var xy = m.points[-1] if m.kind=="Flecha" else m.points[0]
+	if m.kind=="Flecha": m.tip_anchor = true
+	if item.has("loading"):
+		var matches := []
+		for actor in item.characters:
+			if not actor.has("bounds"): continue
+			var box = actor.bounds
+			if Rect2(box[0],box[1],box[2],box[3]).has_point(ctx.v2(xy)): matches.append(actor)
+		if matches.size()==1: m.target = matches[0]
+		elif matches.size()>1: m.candidates = matches
+	else:
+		var anchor := {"points":[xy],"kind":m.kind}
+		ctx.anchor(anchor,scope.text)
+		anchor.erase("points")
+		m.merge(anchor,true)
+	status.text = str(m.space)+"  ·  "+str(m.get("node",m.get("world","Pantalla"))).left(90)
+	if m.has("target"):
+		status.text = "%s  ·  %s  ·  fotograma %d" % [m.target.label,m.target.animation,m.target.frame+1]
+	elif m.has("candidates"): status.text = "Personajes superpuestos · indica a cuál te refieres"
 
 func pointer(e):
 	if not surface.visible or busy: return
 	if not (e is InputEventMouseButton or e is InputEventMouseMotion): return
-	var xy: Array = ctx.array2((e.position/surface.size).clamp(Vector2.ZERO,Vector2.ONE))
-	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_RIGHT and e.pressed:
-		var nearest := 36.0
-		var index := -1
-		for i in item.marks.size():
-			var distance: float = e.position.distance_to(ctx.v2(item.marks[i].points[0])*surface.size)
-			if distance < nearest:
-				nearest = distance
-				index = i
-		if index >= 0: remove_mark(index)
-	elif e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
-		drawing = e.pressed
-		if drawing:
-			undo_stack.append(item.marks.duplicate())
-			var m := {"points":[xy],"kind":TOOLS[tool]}
-			if item.has("loading"):
-				m.space = "UI"
-				var matches := []
-				for actor in item.characters:
-					var box = actor.bounds
-					if Rect2(box[0],box[1],box[2],box[3]).has_point(ctx.v2(xy)):
-						matches.append(actor)
-				if matches.size()==1:
-					m.target = matches[0]
-				elif matches.size()>1:
-					m.candidates = matches
-			else:
-				ctx.anchor(m,scope.text)
-			item.marks.append(m)
-			redo.clear()
-			status.text = str(m.space)+"  ·  "+str(m.get("node",m.get("world","Pantalla"))).left(90)
-			if m.has("target"):
-				status.text = "%s  ·  %s  ·  fotograma %d" % [m.target.label,m.target.animation,m.target.frame+1]
-			elif m.has("candidates"):
-				status.text = "Personajes superpuestos · indica a cuál te refieres"
-		elif item.marks.size():
-			changed()
-			input.grab_focus()
-	elif drawing and e is InputEventMouseMotion and item.marks.size() and tool in [1,2,3,4]:
-		var points: Array = item.marks[-1].points
-		if tool!=3 and points.size()>1: points.pop_back()
-		points.append(xy)
+	var p: Vector2 = e.position.clamp(Vector2.ZERO,surface.size)
+	if e is InputEventMouseButton and e.pressed:
+		if e.button_index==MOUSE_BUTTON_RIGHT or (tool==6 and e.button_index==1):
+			if not drawing: erase_at(p)
+			return
+		if e.button_index!=1: return
+		timer.stop()
+		input.release_focus()
+		drawing = true
+		undo_stack.append(item.marks.duplicate())
+		item.marks.append({"points":[ctx.array2(p/surface.size)],"kind":TOOLS[tool],"ink":ink,"width":thickness,"space":"UI"})
+		redo.clear()
+		surface.queue_redraw()
+		return
+	if not drawing or item.marks.is_empty(): return
+	if e is InputEventMouseButton and e.button_index!=1: return
+	var m = item.marks[-1]
+	var points: Array = m.points
+	if m.kind=="Trazo":
+		if p.distance_to(ctx.v2(points[-1])*surface.size)>=1: points.append(ctx.array2(p/surface.size))
+	elif m.kind in ["Zona","Flecha","Luz"]:
+		if m.kind=="Flecha" and e.shift_pressed:
+			var start: Vector2 = ctx.v2(points[0])*surface.size
+			var offset := p-start
+			p = (start+Vector2.from_angle(snappedf(offset.angle(),PI/4))*offset.length()).clamp(Vector2.ZERO,surface.size)
+		if points.size()>1: points.pop_back()
+		points.append(ctx.array2(p/surface.size))
 	surface.queue_redraw()
+	if e is InputEventMouseButton:
+		drawing = false
+		if m.kind=="Flecha" and p.distance_to(ctx.v2(points[0])*surface.size)<5:
+			var tail := p+Vector2(100 if p.x<120 else -100,70 if p.y<90 else -70)
+			points[0] = ctx.array2(tail/surface.size)
+		anchor_mark(m)
+		changed()
+		if tool in [0,5]: input.grab_focus()
 
 func remove_mark(index := -1):
 	if item.marks.size():
@@ -343,6 +459,7 @@ func remove_mark(index := -1):
 		changed()
 
 func undo():
+	if drawing: return
 	if undo_stack.size():
 		redo.append(item.marks.duplicate())
 		item.marks.assign(undo_stack.pop_back())
@@ -356,6 +473,7 @@ func again():
 
 func changed():
 	dirty = true
+	update_history()
 	surface.queue_redraw()
 	timer.start()
 
@@ -374,7 +492,7 @@ func autosave():
 	else: status.text = store.error
 
 func commit():
-	if busy or not is_instance_valid(screen): return
+	if busy or drawing or not is_instance_valid(screen): return
 	timer.stop()
 	item.comment = input.text
 	busy = true
@@ -403,6 +521,10 @@ func render_save(data: Dictionary,texture: Texture2D,media: Dictionary) -> bool:
 	bg.texture = texture
 	var ink = full(Marks.new(),canvas)
 	ink.marks = data.marks
+	if data.has("viewport"):
+		ink.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		ink.size = ctx.v2(data.viewport)
+		ink.scale = Vector2(canvas.size)/ink.size
 	await RenderingServer.frame_post_draw
 	var image := canvas.get_texture().get_image()
 	canvas.queue_free()
@@ -468,12 +590,14 @@ func _input(e):
 		if busy: return
 		if e.keycode==KEY_ESCAPE: close()
 		elif not is_instance_valid(screen): return
+		elif e.ctrl_pressed and e.keycode==KEY_Z and e.shift_pressed: again()
 		elif e.ctrl_pressed and e.keycode==KEY_Z: undo()
 		elif e.ctrl_pressed and e.keycode==KEY_Y: again()
 		elif input.has_focus(): return
-		elif e.keycode>=KEY_1 and e.keycode<=KEY_6: choose(e.keycode-KEY_1)
+		elif e.keycode>=KEY_1 and e.keycode<=KEY_7: choose(e.keycode-KEY_1)
 		elif e.keycode==KEY_G: browse()
-		elif e.keycode==KEY_H: surface.visible = not surface.visible
+		elif e.keycode==KEY_H: toggle_marks()
+		elif e.keycode==KEY_DELETE: remove_mark()
 		elif e.keycode==KEY_ENTER: commit()
 		else: return
 		get_viewport().set_input_as_handled()

@@ -10,6 +10,10 @@
 - Fecha de actualización 2026-12-21
 - Siguiente paso · revisión del usuario en el ordenador. El móvil es opcional por indicación posterior del usuario.
 
+## Dibujo y barra de escritorio
+
+P1 corregido en `review_store.gd`. El autoguardado sustituía el array de marcas y la superficie seguía dibujando la referencia anterior. La prueba `test_review_draw.gd` reprodujo tres fallos de visibilidad, deshacer y rehacer antes del cambio. Tras corregirlo pasaron 14 comprobaciones en Godot Forward+ y 30 de roles. Incluyen dos autoguardados, selección por la punta, borrado intermedio y lectura de píxel del JPEG. Evidencia local `tmp/review-draw/f6dc8394b0e663193b0690031eaf1c15.jpg`, SHA-256 `3949124CC299DE3EFACAB710B90432DB046FD962CB54E2FF45453636EB051207`. Revisión visual a 1280 × 720, sin hardware táctil ni proyector físico. Mantenimiento local de tercer bloque con revisión de estado, persistencia, duplicados, roles y archivos ignorados. Sin recursos externos.
+
 ## Acceso desde cualquier rol de escritorio
 
 Por petición del usuario, F8 y el botón violeta del borde derecho funcionan también en Jugador y Proyector desde el inicio. Esta decisión sustituye la restricción anterior de la herramienta al DM. Las galerías de Jugador y Proyector se filtran por rol. El DM conserva la vista global y la API móvil sigue requiriendo su rol y clave. Las fichas anteriores sin rol permanecen privadas. La segunda ventana captura su propio viewport, sin tomar la imagen de la mesa principal.

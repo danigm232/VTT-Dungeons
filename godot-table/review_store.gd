@@ -88,7 +88,10 @@ func save(item: Dictionary, media := {}, event := "") -> bool:
 		if name != name.get_file() or not atomic(dir.path_join(name),media[name]): return false
 	if not atomic(dir.path_join("review.md"),md.to_utf8_buffer()): return false
 	if not atomic(dir.path_join("review.json"),bytes): return false
-	item.merge(next,true)
+	# Keep the array shared with the drawing surface across autosaves.
+	item.updated = next.updated
+	item.revision = next.revision
+	item.history = next.history
 	error = ""
 	return true
 
