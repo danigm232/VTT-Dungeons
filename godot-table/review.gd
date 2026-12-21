@@ -40,16 +40,23 @@ var clip := []
 var speech := {}
 var pending := {}
 var logger_active := false
+const LAUNCH_TEXT := "F8 · Revisar"
+var role := ""
+var second_window := false
+var role_epoch := 0
+var captured_actors := []
 
 func _ready():
-	table = get_parent()
+	second_window = get_parent() is Window
+	table = get_parent().get_parent() if second_window else get_parent()
 	layer = 1200
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	ctx = Context.new(table,self)
 	if table.loader is Node:
 		table.loader.map_entered.connect(_after_load)
 	remote = Remote.new(self)
-	launch = button(self,"◆  Revisar",toggle,"Dungeons Review · F8")
+	launch = button(self,LAUNCH_TEXT,toggle,"Dungeons Review · F8",true)
+	launch.reset_size()
 	launch.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	launch.position.x -= 14
 	timer = Timer.new()
@@ -60,8 +67,9 @@ func _ready():
 	role_changed()
 
 func role_changed():
-	visible = table.active_role == "dm"
-	if not visible:
+	var next_role: String = "projector" if second_window else table.active_role
+	if role != next_role:
+		role_epoch += 1
 		close()
 		stop_live()
 		frames.clear()
@@ -70,9 +78,9 @@ func role_changed():
 		remote.reset()
 		recording = false
 		buffering = false
-		set_process(false)
-	else:
-		set_process(recording or buffering or is_instance_valid(live) or not speech.is_empty())
+		role = next_role
+	visible = role in ["dm","player","projector"]
+	set_process(recording or buffering or is_instance_valid(live) or not speech.is_empty())
 	set_process_input(visible)
 	if visible and not logger_active:
 		OS.add_logger(logbook)
@@ -82,7 +90,14 @@ func role_changed():
 		logger_active = false
 
 func _exit_tree():
+	if is_instance_valid(screen): autosave()
 	if logger_active: OS.remove_logger(logbook)
+
+func can_read(data: Dictionary) -> bool:
+	return role=="dm" or data.get("role","dm")==role
+
+func records() -> Array:
+	return store.all().filter(can_read)
 
 func style(color: String) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
@@ -120,8 +135,8 @@ func full(node,parent):
 	return node
 
 func safe_frame() -> bool:
-	if not visible or table.active_role!="dm": return false
-	if ctx.loading() and table.loader.role!="dm": return false
+	if not visible or (not second_window and table.active_role!=role): return false
+	if ctx.loading() and not second_window and table.loader.role!=role: return false
 	for node in get_viewport().find_children("*","TextureRect",true,false):
 		if node.texture and node.texture==table.dm_qr_texture and node.is_visible_in_tree(): return false
 	# A regenerated QR may still have the previous texture for one frame.
@@ -131,6 +146,10 @@ func safe_frame() -> bool:
 
 func snapshot() -> Dictionary:
 	var data: Dictionary = ctx.snapshot()
+	if data.has("loading"):
+		data.characters = captured_actors.duplicate(true)
+		data.loading.renderer = "res://loading/loading_stage.gd"
+	data.role = role
 	data.errors = logbook.snapshot()
 	data.merge({"id":store.new_id(),"comment":"","history":[],"state":"Pendiente","draft":true,
 		"priority":"P2","category":"General","marks":[],"files":[],"attachments":[]})
@@ -139,11 +158,18 @@ func snapshot() -> Dictionary:
 func capture() -> Image:
 	if not safe_frame() or is_instance_valid(screen) or is_instance_valid(gallery) or busy: return null
 	busy = true
+	var epoch := role_epoch
+	captured_actors = []
+	var stage = table.loader.stage if ctx.loading() and not second_window else null
+	if is_instance_valid(stage):
+		stage.set_meta("review_actors",captured_actors)
+		stage.queue_redraw()
 	launch.hide()
 	if is_instance_valid(live): live.hide()
 	await RenderingServer.frame_post_draw
+	if is_instance_valid(stage): stage.remove_meta("review_actors")
 	var image: Image
-	if safe_frame() and DisplayServer.get_name()!="headless":
+	if epoch==role_epoch and safe_frame() and DisplayServer.get_name()!="headless":
 		image = get_viewport().get_texture().get_image()
 		if image and image.get_width()>1920: image.resize(1920,roundi(image.get_height()*1920.0/image.get_width()))
 	launch.show()
@@ -167,10 +193,10 @@ func toggle():
 		frames.clear()
 		recording = false
 		buffering = false
-		launch.text = "◆  Revisar"
+		launch.text = LAUNCH_TEXT
 	var image = await capture()
 	if image: edit(snapshot(),image)
-	elif visible: launch.text = "Cierra QR privado"
+	elif visible: launch.text = "F8 · Cierra QR privado"
 
 func edit(data: Dictionary,image: Image):
 	lock_map()
@@ -215,7 +241,7 @@ func edit(data: Dictionary,image: Image):
 	var bottom := HBoxContainer.new()
 	stack.add_child(bottom)
 	input = LineEdit.new()
-	input.placeholder_text = "¿Qué cambiarías aquí?"
+	input.placeholder_text = "¿Qué ves y qué cambiarías?"
 	input.text = data.comment
 	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	input.text_submitted.connect(func(_value): commit())
@@ -282,11 +308,24 @@ func pointer(e):
 			var m := {"points":[xy],"kind":TOOLS[tool]}
 			if item.has("loading"):
 				m.space = "UI"
+				var matches := []
+				for actor in item.characters:
+					var box = actor.bounds
+					if Rect2(box[0],box[1],box[2],box[3]).has_point(ctx.v2(xy)):
+						matches.append(actor)
+				if matches.size()==1:
+					m.target = matches[0]
+				elif matches.size()>1:
+					m.candidates = matches
 			else:
 				ctx.anchor(m,scope.text)
 			item.marks.append(m)
 			redo.clear()
 			status.text = str(m.space)+"  ·  "+str(m.get("node",m.get("world","Pantalla"))).left(90)
+			if m.has("target"):
+				status.text = "%s  ·  %s  ·  fotograma %d" % [m.target.label,m.target.animation,m.target.frame+1]
+			elif m.has("candidates"):
+				status.text = "Personajes superpuestos · indica a cuál te refieres"
 		elif item.marks.size():
 			changed()
 			input.grab_focus()
@@ -372,14 +411,14 @@ func render_save(data: Dictionary,texture: Texture2D,media: Dictionary) -> bool:
 	data.annotated_sha256 = hash_bytes(media["annotated.jpg"])
 	image.resize(320,maxi(1,roundi(image.get_height()*320.0/image.get_width())))
 	media["thumb.jpg"] = image.save_jpg_to_buffer(.78)
-	return store.save(data,media,"Guardado DM")
+	return store.save(data,media,"Guardado · "+str(data.get("role","dm")))
 
 func _after_load(_path):
 	if is_instance_valid(screen) or is_instance_valid(gallery):
 		lock_map()
 
 func lock_map():
-	if ctx.loading(): return
+	if second_window or ctx.loading(): return
 	if is_instance_valid(table.active_map) and not is_instance_valid(locked_map):
 		locked_map = table.active_map
 		previous_mode = locked_map.process_mode
@@ -416,6 +455,11 @@ func browse():
 	gallery.setup(self)
 
 func _input(e):
+	if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+		if launch.is_visible_in_tree() and launch.get_global_rect().has_point(e.position):
+			get_viewport().set_input_as_handled()
+			toggle()
+		return
 	if not visible or not e is InputEventKey or not e.pressed or e.echo: return
 	if e.keycode==KEY_F8 and not e.shift_pressed:
 		get_viewport().set_input_as_handled()
@@ -466,8 +510,9 @@ func dictate():
 	set_process(true)
 
 func visit(data: Dictionary) -> bool:
-	if not visible or data.has("loading") or ctx.loading(): return false
+	if not visible or not can_read(data) or data.has("loading") or ctx.loading(): return false
 	if data.map != table.scene_id:
+		if role!="dm": return false
 		if not table.switch_map(data.map): return false
 		close()
 		pending = data
@@ -484,7 +529,7 @@ func arrived(_path):
 func show_live(data):
 	close()
 	stop_live()
-	ctx.restore(data.camera)
+	if not second_window: ctx.restore(data.camera)
 	live = full(Marks.new(),self)
 	live.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	live.marks = data.marks
@@ -497,7 +542,7 @@ func stop_live():
 	if is_instance_valid(live):
 		live.queue_free()
 		live = null
-	launch.text = "◆  Revisar"
+	launch.text = LAUNCH_TEXT
 
 func _process(_delta):
 	if speech and not OS.is_process_running(speech.pid):

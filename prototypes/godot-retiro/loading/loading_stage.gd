@@ -188,6 +188,18 @@ func _actor(character: String, pos: Vector2, motion: Dictionary, selected: Dicti
 			_shadow(Vector2(sprite_pos.x, pos.y), height * 0.36, draw_opacity)
 	_transform(sprite_pos, float(motion.tilt), sprite_size)
 	_frame(id, scale, false, Color(1, 1, 1, draw_opacity))
+	if has_meta("review_actors") and draw_opacity > 0.001:
+		var frame: Dictionary = data.frames[id]
+		var bounds := Rect2(-Vector2(frame.pivot,frame.floor)*scale,Vector2(frame.width,frame.height)*scale)
+		var box: Rect2 = get_global_transform_with_canvas()*current*bounds
+		var screen_size := get_viewport_rect().size
+		var actors: Array = get_meta("review_actors")
+		actors.append({"character":character,"label":data.actors[character].label,
+			"animation":str(choice.role),"phase":phase,"clip":int(choice.clip),"frame":index,
+			"frame_id":id,"atlas":int(frame.atlas),"region":frame.region,
+			"resource":atlases[int(frame.atlas)].resource_path,
+			"bounds":[box.position.x/screen_size.x,box.position.y/screen_size.y,
+				box.size.x/screen_size.x,box.size.y/screen_size.y]})
 	if selected.is_empty():
 		var f: Dictionary = data.frames[id]
 		last_debug_info["hero"] = {"id": id, "atlas": int(f.atlas), "clip": int(choice.clip), "role": str(choice.role), "scale": scale, "pos": sprite_pos}
@@ -261,6 +273,7 @@ func _draw_musical_note(origin: Vector2, note_scale: float, alpha: float, beamed
 		]), col, 1.7 * note_scale, true)
 
 func _draw() -> void:
+	if has_meta("review_actors"): get_meta("review_actors").clear()
 	if data.is_empty() or session.entry.is_empty() or atlases.is_empty(): return
 	last_debug_info = {"props": []}
 	var entry = session.entry

@@ -35,9 +35,9 @@ func run():
 	DirAccess.make_dir_recursive_absolute(out)
 	review.store.root = out+review.store.new_id()+"/"
 	table.sync_active_role("projector")
-	check(not review.visible and not review.is_processing(),"projector")
+	check(review.visible and review.role=="projector" and not review.is_processing(),"projector")
 	table.sync_active_role("player")
-	check(not review.visible,"player")
+	check(review.visible and review.role=="player","player")
 	table.sync_active_role("dm")
 	check(not review.is_processing(),"idle")
 	if table.lan.available:

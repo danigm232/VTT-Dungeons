@@ -16,7 +16,7 @@ func reset():
 
 func serve(socket,method,path,body,auth):
 	var lan = review.table.lan
-	if not review.visible or auth!="Bearer "+lan.dm_token or lan.dm_token.is_empty():
+	if not review.visible or review.role!="dm" or auth!="Bearer "+lan.dm_token or lan.dm_token.is_empty():
 		lan._reply(socket,403,{})
 		return
 	var route: String = path.trim_prefix("/api/dm/review/")
@@ -37,7 +37,7 @@ func serve(socket,method,path,body,auth):
 			lan._reply(socket,409,{})
 			return
 		var image = await review.capture()
-		if not image or auth!="Bearer "+lan.dm_token or not review.visible or review.ctx.loading():
+		if not image or auth!="Bearer "+lan.dm_token or review.role!="dm" or not review.visible or review.ctx.loading():
 			lan._reply(socket,409,{})
 			return
 		frame = image

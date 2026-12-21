@@ -817,6 +817,9 @@ func _open_projector() -> void:
 	projector.add_child(projector_status)
 	projector_status.position = Vector2(20, 20)
 	projector_status.visible = not is_instance_valid(ui) and scene_id != "travel"
+	var projector_review = preload("res://table/review.gd").new()
+	projector_review.name = "ProjectorReview"
+	projector.add_child(projector_review)
 	projector.close_requested.connect(close_projector_window)
 	projector.tree_exited.connect(func():
 		var main_vp := get_viewport()

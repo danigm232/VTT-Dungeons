@@ -7,7 +7,7 @@ var viewport: Viewport
 func _init(owner,overlay):
 	table = owner
 	layer = overlay
-	viewport = owner.get_viewport()
+	viewport = overlay.get_viewport()
 
 func camera():
 	if table.scene_id == "travel": return viewport.get_camera_2d()

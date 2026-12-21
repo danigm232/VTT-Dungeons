@@ -1,7 +1,7 @@
 extends RefCounted
 
 const STATES = ["Pendiente", "En desarrollo", "Para validar", "Aprobado", "Reabierto"]
-const CATEGORIES = ["General", "Arte", "Cámara", "Interfaz", "Animación", "Rendimiento", "Juego"]
+const CATEGORIES = ["General", "Arte", "Sprites", "Animación", "Ambiente", "Construcción del mundo", "Interfaz", "Fallo visual", "Cámara", "Rendimiento", "Juego"]
 const PRIORITIES = ["P0","P1","P2","P3"]
 var root := ProjectSettings.globalize_path("res://../../.dungeons-review/").simplify_path()
 var limit := 512 * 1048576
@@ -73,6 +73,11 @@ func save(item: Dictionary, media := {}, event := "") -> bool:
 	var md := "# %s · %s · %s\n\n%s\n\n%s · %s\n" % [id,next.priority,next.state,next.comment,next.map,next.category]
 	if next.has("loading"):
 		md += "\n%s · %s · %d ms\n" % [next.loading.get("name",next.loading.skill),next.location,next.loading.elapsed_ms]
+		for i in next.marks.size():
+			var mark = next.marks[i]
+			if mark.has("target"):
+				md += "\nMarca %d · %s · %s · clip %d · fotograma %d\n" % [i+1,mark.target.label,mark.target.animation,mark.target.clip,mark.target.frame+1]
+			elif mark.has("candidates"): md += "\nMarca %d · varios personajes superpuestos\n" % [i+1]
 	for h in next.history: md += "\n- %s · %s · %s" % [h.at,h.state,h.note]
 	var size := bytes.size() + md.to_utf8_buffer().size()
 	for value in media.values(): size += value.size()
@@ -91,6 +96,6 @@ func decide(item: Dictionary, approve: bool, note: String) -> bool:
 	if item.state != "Para validar" and (approve or item.state != "Aprobado"): return false
 	var next := item.duplicate(true)
 	next.state = "Aprobado" if approve else "Reabierto"
-	if not save(next,{},("Aprobación DM" if approve else "Reapertura DM") + " · " + note.left(2000)): return false
+	if not save(next,{},("Aprobación" if approve else "Reapertura") + " · " + note.left(2000)): return false
 	item.merge(next,true)
 	return true

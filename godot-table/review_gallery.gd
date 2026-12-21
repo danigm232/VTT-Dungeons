@@ -40,7 +40,7 @@ func setup(owner_node):
 	query.text_changed.connect(func(_value): refresh())
 	row.add_child(query)
 	var maps := []
-	for data in review.store.all():
+	for data in review.records():
 		if not data.map in maps: maps.append(data.map)
 	for values in [["Mapa"]+maps,["Categoría"]+review.Store.CATEGORIES,["Prioridad"]+review.Store.PRIORITIES,["Estado"]+review.Store.STATES]:
 		var filter = review.options(row,values)
@@ -79,7 +79,7 @@ func refresh():
 	body.add_child(grid)
 	results.clear()
 	var count := 0
-	for data in review.store.all():
+	for data in review.records():
 		if data.state in ["Pendiente","Reabierto"] and not data.draft: count += 1
 		if not query.text.is_empty() and not (data.comment+data.id+str(data.marks)+str(data.get("loading",{}))+str(data.location)).to_lower().contains(query.text.to_lower()): continue
 		var include := true
@@ -108,7 +108,7 @@ func detail(i: int):
 	clear()
 	current = posmod(i,results.size())
 	var data: Dictionary = review.store.read(results[current].id)
-	if not data: return
+	if not data or not review.can_read(data): return
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = SIZE_EXPAND_FILL
 	body.add_child(col)
@@ -117,10 +117,10 @@ func detail(i: int):
 	review.button(row,"‹ Volver",refresh)
 	review.button(row,"←",detail.bind(current-1),"Anterior")
 	review.button(row,"→",detail.bind(current+1),"Siguiente")
-	if not data.has("loading"):
+	if not data.has("loading") and (review.role=="dm" or data.map==review.table.scene_id):
 		review.button(row,"Visitar",func():
 			if not review.visit(data): info.text = "Viaje bloqueado por la mesa")
-	if data.state in ["Pendiente","Reabierto"]:
+	if data.state in ["Pendiente","Reabierto"] and data.get("role","dm")==review.role:
 		review.button(row,"Editar",func():
 			var original = texture(data.id,"original.jpg")
 			if original:
@@ -132,7 +132,7 @@ func detail(i: int):
 	note.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(note)
 	if data.state=="Para validar":
-		review.button(row,"Aprobar",func(): decide(data,true,note.text),"Aprobación definitiva del DM",true)
+		review.button(row,"Aprobar",func(): decide(data,true,note.text),"Aprobación definitiva del usuario",true)
 	if data.state in ["Para validar","Aprobado"]:
 		review.button(row,"Reabrir",func(): decide(data,false,note.text))
 	var title := Label.new()

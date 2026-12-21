@@ -1,7 +1,7 @@
 # Dungeons Review
 - Agente responsable Codex
 - Rama y worktree codex/dungeons-review · tmp/dungeons-review
-- Objetivo y alcance · revisión privada en mesa Godot y mando DM
+- Objetivo y alcance · revisión en escritorio para Jugador, DM y Proyector. Mando opcional de DM.
 - Archivos y sistemas afectados · godot-table, scripts de construcción y relay, guía de agentes
 - Estado LISTA PARA REVISIÓN
 - Dependencias · rol DM, LAN existente, viewport principal
@@ -9,6 +9,21 @@
 - Último commit funcional 9962f323 sobre e2d586f1
 - Fecha de actualización 2026-12-21
 - Siguiente paso · revisión del usuario en el ordenador. El móvil es opcional por indicación posterior del usuario.
+
+## Acceso desde cualquier rol de escritorio
+
+Por petición del usuario, F8 y el botón violeta del borde derecho funcionan también en Jugador y Proyector desde el inicio. Esta decisión sustituye la restricción anterior de la herramienta al DM. Las galerías de Jugador y Proyector se filtran por rol. El DM conserva la vista global y la API móvil sigue requiriendo su rol y clave. Las fichas anteriores sin rol permanecen privadas. La segunda ventana captura su propio viewport, sin tomar la imagen de la mesa principal.
+
+Godot 4.7.2 Forward+ · 21 comprobaciones correctas en `test_review_roles.gd`, incluidas activación por clic y tecla en Jugador, registro de carga en los tres roles, separación de fichas y ventana secundaria. Se corrigió la detección de clic en el botón. Prueba real de inicio en Jugador sin red, sin activar DM. Capturas locales de control a 1280 × 720 con SHA-256
+
+- `tmp/review-camps/player-loading.jpg` · `C1AE9D40A428039D5A7236393FB53B185E7D56B262E818280E363C52AAB0AE55`
+- `tmp/review-roles/window.jpg` · `31E22A24BD7D444C0E17952B84F7B7D8B47CE00C1DC1F296A30FD006B08FEE53`
+
+Mantenimiento A, segundo bloque desde la revisión anterior. Ventana comprobada por software, sin proyector físico.
+
+## Identificación visual en carga
+
+La repetición de roles con identificación de personajes pasó 30 comprobaciones. Se verificaron también el inicio por defecto como Jugador y la transición completa al bosque con guardado de carga y mapa. La captura de prueba `tmp/review-roles/player-edit.jpg` tiene SHA-256 `6480AEAC40ADDBEAC42D66772C3563DC77A8EA543988C04B67FF0D00359D33A9`. El pin coincidió con Trinity en Interpretación. La CLI mostró `idle_play`, clip 149 y atlas 8 y conservó la identificación al actualizar el estado de una copia de prueba. La instrumentación solo lee las dimensiones y la transformación del dibujo solicitado. No se modifican los sprites, el arte ni las animaciones. Se mantienen los límites de selección por rectángulos y de lectura local documentados en la guía.
 
 ## Ampliación de escritorio
 

@@ -43,13 +43,22 @@ func run():
 	out = ProjectSettings.globalize_path("res://../../tmp/review-camps").simplify_path()+"/"
 	DirAccess.make_dir_recursive_absolute(out)
 	review.store.root = out+review.store.new_id()
-	table.sync_active_role("dm")
+	if "--review-player" in OS.get_cmdline_user_args():
+		table.show_start_screen()
+		table.start_screen.destination.select(table.MAPS.keys().find("camp-bosque"))
+		table.start_screen.enter.pressed.emit()
+	else:
+		table.sync_active_role("dm")
 	for dest in ["camp-bosque","camp-playa","camp-acantilado","camp-refugio","camp-a1"]:
-		if not table.switch_map(dest):
+		var player := "--review-player" in OS.get_cmdline_user_args()
+		if not player and not table.switch_map(dest):
 			check(false,"switch "+dest)
 			break
 		await create_timer(.45).timeout
 		check(table.loader.map_pending,"loading "+dest)
+		if player:
+			check(review.role=="player" and review.launch.is_visible_in_tree(),"player default")
+			await shot("player-loading")
 		if dest=="camp-playa":
 			review.launch.pressed.emit()
 			await RenderingServer.frame_post_draw
@@ -91,7 +100,7 @@ func run():
 		await review.commit()
 		check(review.store.read(id).get("map")==dest,"save "+dest)
 		await process_frame
-		if "--one-camp" in OS.get_cmdline_user_args(): break
+		if player or "--one-camp" in OS.get_cmdline_user_args(): break
 	review.browse()
 	review.gallery.query.text = "habilidad"
 	review.gallery.refresh()
