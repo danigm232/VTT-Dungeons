@@ -127,11 +127,13 @@ for (const [map, prefix] of maps) {
     base + 'characters/scopes/retreat-sprite-detail.candidate.json',
     `:(glob)${base}characters/imported/retreat-sprite-detail/**/*.png`,
     `:(glob)${base}characters/imported/retreat-sprite-detail/**/*.png.import`) : [];
+  const localCamp = map === 'campamentos' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'scripts/camp_shipwreck_builder.gd') : [];
   const localTravel = map === 'travel' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
     ...['assets/', 'campaigns/', 'core/', 'scenes/', 'shaders/'].map(directory => base + directory)) : [];
   const files = [...new Set([
     ...git('ls-files', '-z', '--', base), ...localUi, ...localFauna, ...localDeckAudio, ...localPecioShaders,
-    ...rowboatScripts, ...rowingArt, ...runaraTransformation, ...retreatSpriteDetail, ...localTravel,
+    ...rowboatScripts, ...rowingArt, ...runaraTransformation, ...retreatSpriteDetail, ...localCamp, ...localTravel,
   ])]
     .map(file => file.slice(base.length));
   const classes = new Map();

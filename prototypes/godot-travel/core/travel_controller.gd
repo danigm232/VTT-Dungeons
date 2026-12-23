@@ -499,6 +499,7 @@ func _restore_actor_states(saved: Dictionary) -> void:
 		dst["facing"] = int(src.get("facing", dst["facing"]))
 		dst["auto_march"] = bool(src.get("auto_march", dst["auto_march"]))
 		dst["regrouping"] = bool(src.get("regrouping", false))
+		dst["running"] = bool(src.get("running",false))
 		dst["segment_id"] = String(src.get("segment_id", dst["segment_id"]))
 		dst["distance_walked_km"] = float(src.get("distance_walked_km", 0.0))
 		dst["active_march_minutes"] = float(src.get("active_march_minutes", 0.0))
@@ -706,6 +707,14 @@ func _poll_desktop_keyboard_input() -> void:
 		_desktop_boat_key_held = false
 		boat_manual_input = Vector2.ZERO
 		boat_manual_until_ms = 0
+
+func toggle_running(actor_id: String) -> void:
+	var cid:=TravelRules5e.canonical_actor_id(actor_id)
+	if current_role!="player" or not route or route.transport_mode!=TravelTypes.TransportMode.FOOT: return
+	if not actor_states.has(cid) or not formation.can_requester_edit(cid,"",false): return
+	var state: Dictionary=actor_states[cid]
+	state.running=not state.get("running",false)
+	emit_snapshot()
 
 func set_actor_manual_input(actor_id: String, input_vec: Vector2, is_dm: bool = false, requester_seat: String = "") -> Dictionary:
 	var cid := TravelRules5e.canonical_actor_id(actor_id)
@@ -969,6 +978,14 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 
 		# EXP01-R3 Fases 2 & 3: Reusable 2.5D maritime 90-degree turn & depth approach state machine!
 		var mult := rules.get_effective_speed_multiplier(route.transport_mode, weather.current_kind, false)
+		# Following the coast into a cave bends forward input into depth. Releasing
+		# the helm stops at the current pose, backing away still uses normal navigation.
+		if route.id=="P3" and progress.direction==TravelTypes.Direction.OUTBOUND and dir_x>0.08 and absf(dir_y)<0.08:
+			var cave: Dictionary=maritime_nav.get_destination_by_id("pleamar_b1")
+			if not cave.is_empty() and progress.outbound_km>=float(cave.along_km)-0.10:
+				if maritime_nav.heading_deg<=1.0: maritime_nav.lateral_facing=TravelTypes.Direction.OUTBOUND
+				dir_y=-dir_x
+				dir_x=0.0
 		var nav_step: Dictionary = maritime_nav.step_navigation(dt, progress.outbound_km, Vector2(dir_x, dir_y), mult, _r1_departed_origin or progress.direction == TravelTypes.Direction.RETURN)
 		if maritime_nav.heading_deg > 0.5 and nav_step.has("turn_facing"):
 			boat_facing = int(nav_step["turn_facing"])
@@ -980,6 +997,10 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 				progress.outbound_km = 0.0
 				progress.has_arrived = true
 				_on_progress_arrived(route.get_target_for_direction(TravelTypes.Direction.RETURN))
+			elif mooring_dest_id == "pleamar_b1":
+				progress.outbound_km = route.total_km
+				progress.has_arrived = true
+				_on_progress_arrived(route.get_target_for_direction(TravelTypes.Direction.OUTBOUND))
 			elif mooring_dest_id == "pecio_south":
 				persistence.pecio_state["entry_choice"] = "c1_shrouds"
 				progress.outbound_km = route.total_km
@@ -1045,7 +1066,7 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 				var reached_dest := (progress.direction == TravelTypes.Direction.OUTBOUND and progress.outbound_km >= route.total_km - 0.001) \
 					or (progress.direction == TravelTypes.Direction.RETURN and progress.outbound_km <= 0.001)
 				var returned_to_origin := expedition_manual and progress.direction == TravelTypes.Direction.OUTBOUND and _r1_departed_origin and dir_x < 0.0 and progress.outbound_km <= 0.002
-				if reached_dest:
+				if reached_dest and not (route.id=="P3" and progress.direction==TravelTypes.Direction.OUTBOUND):
 					progress.has_arrived = true
 					_on_progress_arrived(route.get_target_for_direction(progress.direction))
 				elif returned_to_origin:
@@ -1090,6 +1111,9 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 		var seg := route.get_segment_at_outbound_km(akm)
 		var base_km_per_min := (seg.km / maxf(0.1, seg.base_minutes)) if seg != null else 0.075
 		var mult := rules.get_member_speed_multiplier(mid, route.transport_mode, weather.current_kind, diff_terrain)
+		# Personal sprint preserves terrain, exhaustion, tide and separation limits.
+		if st.get("running",false) and rules.pace!=TravelTypes.TravelPace.FAST:
+			mult *= TravelTypes.pace_speed_multiplier(TravelTypes.TravelPace.FAST)
 		var max_step_px := base_game_min * base_km_per_min * mult * PX_PER_KM
 		var moved_this := false
 		var cur_x := float(st.get("world_x", 180.0))
@@ -1438,6 +1462,7 @@ func export_snapshot() -> Dictionary:
 			"outbound_km": float(st.get("outbound_km", 0.0)),
 			"facing": int(st.get("facing", progress.direction)),
 			"auto_march": bool(st.get("auto_march", false)),
+			"running": bool(st.get("running",false)),
 			"regrouping": bool(st.get("regrouping", false)),
 			"is_moving": bool(st.get("is_moving", false)),
 			"segment_id": String(st.get("segment_id", "")),

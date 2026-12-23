@@ -244,6 +244,7 @@ func apply_actor_world_states(actor_states: Dictionary, env: Node, group_centroi
 		info["slope"] = slope
 		info["facing_dir"] = int(st.get("facing", facing_dir))
 		info["is_moving"] = bool(st.get("is_moving", false))
+		info["running"] = bool(st.get("running",false))
 		if bool(info["is_moving"]):
 			any_moving = true
 		var root: Node2D = info["root"]
@@ -348,7 +349,7 @@ func _refresh_animations() -> void:
 		if actor_moving:
 			if torch_active and sf.has_animation("torch" + suffix) and sf.get_frame_count("torch" + suffix) > 0:
 				desired = "torch" + suffix
-			elif is_running and sf.has_animation("run" + suffix) and sf.get_frame_count("run" + suffix) > 0:
+			elif (is_running or info.get("running",false)) and sf.has_animation("run" + suffix) and sf.get_frame_count("run" + suffix) > 0:
 				desired = "run" + suffix
 			elif sf.has_animation("walk" + suffix) and sf.get_frame_count("walk" + suffix) > 0:
 				desired = "walk" + suffix
@@ -361,11 +362,15 @@ func _refresh_animations() -> void:
 		else:
 			spr.flip_h = false
 		if spr.animation != desired:
-			var cur_frame := spr.frame
+			# Keep the supporting foot through brief stops, turns and changes of pace.
+			var phase := (spr.frame + spr.frame_progress) / maxf(1, sf.get_frame_count(spr.animation))
+			if String(spr.animation).begins_with("walk") or String(spr.animation).begins_with("run"):
+				info.stride_phase = phase
+			if desired.begins_with("walk") or desired.begins_with("run"):
+				phase = float(info.get("stride_phase", fposmod(float(info.order_idx)*.29, 1.0)))
 			spr.play(desired)
-			var total := sf.get_frame_count(desired)
-			if total > 0:
-				spr.frame = (cur_frame + int(info["order_idx"]) * 2) % total
+			var next_frame := phase * sf.get_frame_count(desired)
+			spr.set_frame_and_progress(floori(next_frame), fposmod(next_frame, 1.0))
 		var slope_abs := absf(float(info.get("slope", 0.0)))
 		var slope_cadence := 0.88 if slope_abs > 0.12 else 1.0
 		spr.speed_scale = clamped_speed * float(info.get("cadence", 1.0)) * slope_cadence if actor_moving else 1.0

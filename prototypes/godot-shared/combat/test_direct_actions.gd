@@ -61,6 +61,36 @@ func run() -> void:
 	check(combat.rules.pending.get("context",{}).has("point") and not combat.prompt.visible,"search retains the actual marked zone for the DM")
 	combat.cancel_selection(); combat.rules.finish(); combat.choose_action("detect-magic")
 	check(combat.rules.pending.get("target","")=="mike" and not combat.prompt.visible and combat.action_tray.visible,"self aura needs no target and no central confirmation window")
+	combat.cancel_selection()
+	combat.choose_action("ray-of-frost")
+	var air_button: Button
+	for control in combat.action_tray.get_children():
+		if control is Button and control.text=="Al aire": air_button=control
+	check(is_instance_valid(air_button),"free cast exposed in exploration")
+	if air_button: air_button.pressed.emit()
+	check(combat.rules.pending.get("options",{}).get("free_cast")=="air","air button submits a guided spell")
+	combat.cancel_selection()
+	combat.choose_action("ray-of-frost")
+	var surface: Vector3=combat.token("mike").global_position+Vector3.RIGHT*2
+	combat.update_preview_point(surface)
+	check(combat.preview_valid,"object point needs no enemy")
+	combat.declare_target("",surface,"surface")
+	check(combat.rules.pending.get("point")==surface and combat._opening.is_empty(),"no initiative for scenery")
+	combat.cancel_selection()
+	var crate:=StaticBody3D.new()
+	var shape:=CollisionShape3D.new()
+	shape.shape=BoxShape3D.new()
+	crate.add_child(shape)
+	main.add_child(crate)
+	crate.global_position=combat.token("mike").global_position+Vector3(3,3,0)
+	await physics_frame
+	await physics_frame
+	var box_click:=camera.unproject_position(crate.global_position)
+	var hit: Dictionary=ui.map_interaction._pick(box_click)
+	check(hit.get("collider")==crate,"picked the box")
+	combat.choose_action("ray-of-frost")
+	combat._select_map_point(box_click)
+	check(combat.rules.pending.get("point")==hit.get("position") and combat.rules.pending.get("options",{}).get("free_cast")=="surface","target actual object surface")
 	combat.cancel_selection(); combat._basic("use-object")
 	var description: LineEdit=combat.action_tray.find_child("ObjectDescription",true,false); description.grab_focus(); combat._process(0)
 	check(not combat.token("mike")._camera_allows_keyboard(),"typing an object description cannot move the character")
