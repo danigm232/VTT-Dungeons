@@ -22,4 +22,10 @@ Pruebas con Godot 4.7.2, datos temporales, sin LAN y render Forward+ con audio s
 - En la playa se mantuvieron 1.187 casillas y 71 grupos, 6 dentro de la cámara examinada. En el mismo proceso, dos reconstrucciones del trazado anterior tardaron 1.773 y 778 ms. Con el cambio tardaron 1.426 y 1.557 ms. La dispersión impide atribuir una diferencia estable. La primera construcción de la candidata en esa ejecución tardó 810 ms. El movimiento de la cámara solo cambia la visibilidad.
 - Ensamblado de scripts en copia aislada con 22.531 entradas de manifiesto. Persiste el aviso de instancias ObjectDB al cerrar pruebas. Falta perfilado sostenido de GPU y validación en dispositivos físicos. El Nivel B de distribución sigue pendiente.
 
-**Siguiente paso** Revisar en la mesa los cuatro resultados de F8 y comprobar la continuidad de las pisadas en movimiento.
+## Relevo para Antigravity · pendiente
+
+Antigravity en modo local con razonamiento alto para correlacionar el perfil de Godot con el ciclo de vida de los nodos. Modelo y versión sin confirmar, registrar los que muestre la herramienta. Alternativa si no está disponible, Codex con GPT-6 y razonamiento alto. Partir de la copia local integrada y aislar las pruebas con datos temporales, sin LAN ni mesa viva.
+
+1. **P3 · Cierre.** Reproducir la salida del Retiro y del viaje con Godot 4.7.2 y `--verbose`. Comparar las instancias ObjectDB con la base y localizar quién las conserva. Corregir las atribuibles a este bloque y documentar las restantes con su propietario.
+2. **P3 · Rendimiento.** Medir en la misma cámara de playa la construcción en frío y varias reconstrucciones en caliente, tiempos de GPU y estabilidad al mover la cámara. Conservar 1.187 casillas, alcance y ajuste a pendientes. Registrar medianas y dispersión antes de decidir si hay regresión.
+3. **P2 · Comprobación en mesa cuando esté disponible.** Revisar las pisadas de Trinity al alternar Mayús y cambiar de dirección en P1, el atraque de P3 y la visibilidad de la cuadrícula en jugador y proyector. Confirmar que lanzar al aire o a un objeto no activa iniciativa y que cancelar no gasta espacio. Dejar las cuatro notas de F8 para aprobación exclusiva del usuario.
