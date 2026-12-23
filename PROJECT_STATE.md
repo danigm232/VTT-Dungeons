@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+## Exploración y viaje · 23/12/2026
+
+[Conjuros sobre el entorno y correcciones de Review](docs/governance/tasks/20261223-codex-exploracion.md). En exploración, los hechizos dirigidos admiten **Al aire** y puntos sobre objetos o suelo. El DM confirma el efecto. El alcance se ve en la cuadrícula. En viaje a pie, **Mayús** alterna la carrera del personaje y P3 entra en el canal de Pleamar al seguir avanzando. Pruebas de Godot en copia aislada. Pendientes validación del usuario y prueba física.
+
 ## Ruta marítima R1 (Expedición 01) · Auditoría cada 500 m, Diorama Retiro Pass 3–4 y Acabado HD-2D AAA · 20/12/2026
 
 Integrado desde el worktree `feat/exp01-r1` (`91495fcc`) sobre `feat/godot-camps-redesign` y desplegado en `runtime/godot-table` preservando el diorama P1 y el trabajo concurrente:
