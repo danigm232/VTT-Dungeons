@@ -374,27 +374,27 @@ func apply_state(_immediate: bool = true) -> void:
 	var night := time_of_day == "night"
 	var dusk := time_of_day == "dusk"
 	var overcast := weather in ["rain", "storm", "fog"]
-	# Noche/tormenta legible con contraluz lunar azul-plata (estilo REF-01) sin halos artificiales en personajes
+	# Atmósfera marina de mayor contraste y profundidad (sol cálido vs sombra atlántica fría y bruma costera ligera)
 	var overcast_mul := (0.76 if night else 0.58) if overcast else 1.0
-	sun.light_energy = (0.48 if night else (1.02 if dusk else 1.35)) * overcast_mul
-	sun.light_color = Color("#9ec2eb") if night else (Color("#ffc98c") if dusk else Color("#fff4e6"))
-	sun.rotation_degrees = Vector3(-22 if dusk else (-44 if night else -48), -34 if night else -42, 0)
-	_ext_ambient_color = Color("#5b7da6") if night else (Color("#8f9cb0") if dusk else Color("#93b0bd"))
-	_ext_ambient_energy = 0.38 if night else (0.46 if dusk else 0.56)
+	sun.light_energy = (0.48 if night else (1.05 if dusk else 1.48)) * overcast_mul
+	sun.light_color = Color("#9ec2eb") if night else (Color("#ffc98c") if dusk else Color("#fff2dc"))
+	sun.rotation_degrees = Vector3(-22 if dusk else (-44 if night else -46), -34 if night else -40, 0)
+	_ext_ambient_color = Color("#5b7da6") if night else (Color("#8f9cb0") if dusk else Color("#7ea2b8"))
+	_ext_ambient_energy = 0.36 if night else (0.44 if dusk else 0.50)
 	environment.ambient_light_color = _ext_ambient_color
 	environment.ambient_light_energy = _ext_ambient_energy
-	environment.ssao_intensity = 0.92
-	environment.ssao_power = 1.15
-	environment.ssao_radius = 0.85
+	environment.ssao_intensity = 0.96
+	environment.ssao_power = 1.18
+	environment.ssao_radius = 0.88
 	environment.glow_intensity = 0.30
 	environment.glow_bloom = 0.04
-	exterior_fog_density = 0.011 if weather == "fog" else (0.0042 if weather == "storm" else 0.0018)
+	exterior_fog_density = 0.0115 if weather == "fog" else (0.0044 if weather == "storm" else 0.0023)
 	# EXP01-R2 Fase 10: Analytic exponential fog + aerial perspective avoids heavy 3D froxel volumetric raymarching on MX350!
 	environment.volumetric_fog_enabled = false
 	environment.fog_enabled = true
-	environment.fog_density = exterior_fog_density * (1.28 if weather == "fog" else 0.85)
-	_ext_fog_color = Color("#4d6988") if night else (Color("#b89586") if dusk else Color("#a6bec8"))
-	_ext_fog_aerial = 0.68 if weather == "fog" else 0.56
+	environment.fog_density = exterior_fog_density * (1.28 if weather == "fog" else 0.88)
+	_ext_fog_color = Color("#4d6988") if night else (Color("#b89586") if dusk else Color("#9db8c6"))
+	_ext_fog_aerial = 0.70 if weather == "fog" else 0.60
 	environment.fog_light_color = _ext_fog_color
 	environment.fog_aerial_perspective = _ext_fog_aerial
 	environment.volumetric_fog_density = exterior_fog_density
@@ -439,7 +439,7 @@ func apply_state(_immediate: bool = true) -> void:
 	water.set_shader_parameter("storm_factor", storm_f)
 	water.set_shader_parameter("tide_energy", tide_e)
 	var breach_light := vessel.find_child("C9_SternBreachGlow", true, false) as OmniLight3D
-	if breach_light: breach_light.light_energy = 1.45 if night else (2.75 if dusk else 4.40)
+	if breach_light: breach_light.light_energy = 0.55 if night else (1.90 if dusk else 4.20)
 	Waves.current_amplitude = amp
 	Waves.current_speed = spd
 	Waves.current_tide_offset = tide_y
@@ -483,6 +483,7 @@ func sync_zone_lighting(from_process: bool = false) -> void:
 		var wx_mul := 0.56 if weather == "storm" else (0.70 if weather in ["rain", "fog"] else 1.0)
 		var fx_mul := 0.62 if reduced_effects else 1.0
 		var shaft_mul := (0.20 if time_of_day == "night" else (0.62 if time_of_day == "dusk" else 1.0)) * wx_mul
+		var cabin_day_mul := (0.14 if time_of_day == "night" else (0.58 if time_of_day == "dusk" else 1.0)) * wx_mul
 		var lower_fill_mul := (0.14 if time_of_day == "night" else (0.54 if time_of_day == "dusk" else 1.0)) * (0.78 if weather == "storm" else 1.0)
 		var c8_shaft_light_col := Color("#6a94be") if time_of_day == "night" else (Color("#f0bc88") if time_of_day == "dusk" else Color("#d6ebe4"))
 		for entry in local_lights:
@@ -492,53 +493,55 @@ func sync_zone_lighting(from_process: bool = false) -> void:
 			if lnode.has_meta("c8_shaft_base_energy"):
 				lnode.light_energy = float(lnode.get_meta("c8_shaft_base_energy")) * shaft_mul
 				lnode.light_color = c8_shaft_light_col
+			elif lnode.name in ["C4_InteriorFill", "C4_SternWindowGlow", "C5_InteriorFill", "C5_WindowGlow", "C6_InteriorFill", "C6_PortraitDaylight", "C7_InteriorFill", "C7_WindowGlow"]:
+				lnode.light_energy = float(entry["base_energy"]) * cabin_day_mul
 			elif lnode.name in ["C8_WaterGlimmer", "C8_AftFill", "C8_ForeFill", "C8_BowFill", "C8_MidPortBounce", "HoldBreachWater_Glow", "HoldStairHatch_Glow", "HoldBowSpill_Glow", "HoldChestSpill_Glow", "C9_SternPortalBacklight"]:
 				lnode.light_energy = float(entry["base_energy"]) * lower_fill_mul
 			elif lnode.name == "C9_SternBreachGlow":
-				lnode.light_energy = (1.55 if time_of_day == "night" else (3.10 if time_of_day == "dusk" else 4.90)) * wx_mul
+				lnode.light_energy = (0.55 if time_of_day == "night" else (1.90 if time_of_day == "dusk" else 4.20)) * wx_mul
 		if in_lower_bilge:
-			# Sentina C8 y Bodega C9 en penumbra cerrada AAA (fondo abisal limpio sin velo de cielo)
+			# Sentina C8 en penumbra húmeda y Bodega C9 submarina oscura/opresiva fiel al canon (sin neón)
 			var is_c9: bool = roof.current_interior_state == "lower_c9_hold"
 			environment.background_mode = Environment.BG_COLOR
-			environment.background_color = Color("#030c12") if is_c9 else Color("#071016")
-			environment.fog_light_color = Color("#051722") if is_c9 else Color("#0a1922")
+			environment.background_color = Color("#02080c") if is_c9 else Color("#060e14")
+			environment.fog_light_color = Color("#041118") if is_c9 else Color("#0a1820")
 			environment.fog_aerial_perspective = 0.0
 			environment.fog_sun_scatter = 0.0
-			environment.ambient_light_color = (Color("#154256") if time_of_day == "night" else (Color("#24647a") if time_of_day == "dusk" else Color("#3c8da2"))) if is_c9 else (Color("#182c3a") if time_of_day == "night" else (Color("#526068") if time_of_day == "dusk" else Color("#728c88")))
-			environment.ambient_light_energy = (0.26 if time_of_day == "night" else (0.42 if time_of_day == "dusk" else 0.56)) if is_c9 else (0.14 if time_of_day == "night" else (0.24 if time_of_day == "dusk" else 0.33))
-			environment.ssao_intensity = 1.15
-			environment.glow_intensity = 0.22
-			environment.glow_bloom = 0.025
+			environment.ambient_light_color = (Color("#091a24") if time_of_day == "night" else (Color("#102936") if time_of_day == "dusk" else Color("#163544"))) if is_c9 else (Color("#182c3a") if time_of_day == "night" else (Color("#526068") if time_of_day == "dusk" else Color("#6e8884")))
+			environment.ambient_light_energy = (0.05 if time_of_day == "night" else (0.11 if time_of_day == "dusk" else 0.21)) if is_c9 else (0.14 if time_of_day == "night" else (0.23 if time_of_day == "dusk" else 0.31))
+			environment.ssao_intensity = 1.18
+			environment.glow_intensity = 0.18 if is_c9 else 0.22
+			environment.glow_bloom = 0.015 if is_c9 else 0.025
 		else:
 			environment.background_mode = Environment.BG_SKY
 			environment.fog_light_color = _ext_fog_color
 			environment.fog_aerial_perspective = _ext_fog_aerial
 			environment.ambient_light_color = _ext_ambient_color
 			environment.ambient_light_energy = _ext_ambient_energy
-			environment.ssao_intensity = 0.92
+			environment.ssao_intensity = 0.96
 			environment.glow_intensity = 0.30
 			environment.glow_bloom = 0.04
-		var eff_fog := (0.0026 if roof.current_interior_state == "lower_c9_hold" else (0.0014 if in_lower_bilge else 0.0006)) if interior else exterior_fog_density
+		var eff_fog := (0.0034 if roof.current_interior_state == "lower_c9_hold" else (0.0014 if in_lower_bilge else 0.0006)) if interior else exterior_fog_density
 		environment.volumetric_fog_density = eff_fog
-		environment.fog_density = eff_fog * (1.28 if weather == "fog" and not interior else 0.85)
+		environment.fog_density = eff_fog * (1.28 if weather == "fog" and not interior else 0.88)
 		vfx.set_environment(weather, interior, reduced_effects)
 		if _c9_caustic_mat:
-			_c9_caustic_mat.set_shader_parameter("light_energy", (0.22 if time_of_day == "night" else (0.38 if time_of_day == "dusk" else 0.56)) * wx_mul)
+			_c9_caustic_mat.set_shader_parameter("light_energy", (0.06 if time_of_day == "night" else (0.18 if time_of_day == "dusk" else 0.34)) * wx_mul)
 		if _c8_flood_mat:
-			_c8_flood_mat.set_shader_parameter("caustic_energy", (0.04 if time_of_day == "night" else (0.11 if time_of_day == "dusk" else 0.16)) * wx_mul)
+			_c8_flood_mat.set_shader_parameter("caustic_energy", (0.04 if time_of_day == "night" else (0.10 if time_of_day == "dusk" else 0.14)) * wx_mul)
 			_c8_flood_mat.set_shader_parameter("daylight_tint", Color(0.28, 0.42, 0.56, 1.0) if time_of_day == "night" else (Color(0.86, 0.72, 0.58, 1.0) if time_of_day == "dusk" else Color(0.88, 0.96, 0.94, 1.0)))
 		if _c8_shaft_mat:
 			_c8_shaft_mat.set_shader_parameter("shaft_color", Color(0.42, 0.62, 0.82, 1.0) if time_of_day == "night" else (Color(0.95, 0.74, 0.48, 1.0) if time_of_day == "dusk" else Color(0.82, 0.94, 0.90, 1.0)))
-			_c8_shaft_mat.set_shader_parameter("intensity", (0.06 if time_of_day == "night" else (0.19 if time_of_day == "dusk" else 0.25)) * wx_mul * fx_mul)
+			_c8_shaft_mat.set_shader_parameter("intensity", (0.05 if time_of_day == "night" else (0.16 if time_of_day == "dusk" else 0.21)) * wx_mul * fx_mul)
 		if _c8_pool_decal_mat:
 			var pcol := Color(0.42, 0.62, 0.80, 0.08) if time_of_day == "night" else (Color(0.94, 0.76, 0.54, 0.18) if time_of_day == "dusk" else Color(0.78, 0.94, 0.90, 0.24))
 			pcol.a *= wx_mul
 			_c8_pool_decal_mat.albedo_color = pcol
 		if _c9_shaft_mat:
-			_c9_shaft_mat.set_shader_parameter("shaft_color", Color(0.16, 0.48, 0.64, 1.0) if time_of_day == "night" else (Color(0.24, 0.68, 0.84, 1.0) if time_of_day == "dusk" else Color(0.30, 0.86, 0.96, 1.0)))
-			_c9_shaft_mat.set_shader_parameter("intensity", (0.09 if time_of_day == "night" else (0.20 if time_of_day == "dusk" else 0.28)) * wx_mul * fx_mul)
+			_c9_shaft_mat.set_shader_parameter("shaft_color", Color(0.10, 0.30, 0.40, 1.0) if time_of_day == "night" else (Color(0.16, 0.44, 0.54, 1.0) if time_of_day == "dusk" else Color(0.20, 0.54, 0.64, 1.0)))
+			_c9_shaft_mat.set_shader_parameter("intensity", (0.04 if time_of_day == "night" else (0.10 if time_of_day == "dusk" else 0.16)) * wx_mul * fx_mul)
 		if _c9_portal_mat:
-			_c9_portal_mat.set_shader_parameter("portal_energy", (0.28 if time_of_day == "night" else (0.64 if time_of_day == "dusk" else 1.05)) * wx_mul)
+			_c9_portal_mat.set_shader_parameter("portal_energy", (0.22 if time_of_day == "night" else (0.54 if time_of_day == "dusk" else 0.92)) * wx_mul)
 	# Solo las luces activas Y encendidas proyectan sombra (ahorra 100% de shadow passes de faroles apagados en MX350)
 	for entry in _shadow_lights:
 		var lnode: OmniLight3D = entry["node"]
@@ -568,8 +571,8 @@ func sync_zone_lighting(from_process: bool = false) -> void:
 		var tint := fill_tint
 		var energy := fill_energy
 		if room == 64:
-			tint = Color("#4c869e") if time_of_day == "night" else (Color("#6cb2c6") if time_of_day == "dusk" else Color("#84d6e6"))
-			energy = 0.14 if time_of_day == "night" else (0.22 if time_of_day == "dusk" else 0.30)
+			tint = Color("#284e60") if time_of_day == "night" else (Color("#3a6a7c") if time_of_day == "dusk" else Color("#4a8092"))
+			energy = 0.06 if time_of_day == "night" else (0.10 if time_of_day == "dusk" else 0.14)
 		elif room == 32:
 			tint = Color("#7c9eb8") if time_of_day == "night" else (Color("#c8b69e") if time_of_day == "dusk" else Color("#a8cec6"))
 			energy = 0.15 if time_of_day == "night" else (0.24 if time_of_day == "dusk" else 0.32)

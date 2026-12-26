@@ -60,23 +60,27 @@ func build_hud() -> void:
 	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hud_root)
 
-	# 1. Indicador de interacción contextual [T] (Centro inferior)
+	# 1. Indicador de interacción contextual [T] (Centro inferior — alto contraste y legibilidad P0)
 	prompt_label = Label.new()
 	prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	prompt_label.position = Vector2(-220, -110)
-	prompt_label.size = Vector2(440, 42)
+	prompt_label.position = Vector2(-260, -114)
+	prompt_label.size = Vector2(520, 46)
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	prompt_label.text = ""
 	
 	var style_prompt = StyleBoxFlat.new()
-	style_prompt.bg_color = Color(0.04, 0.10, 0.14, 0.88)
-	style_prompt.border_color = Color(0.95, 0.78, 0.25, 0.95) # Dorado
+	style_prompt.bg_color = Color(0.035, 0.075, 0.105, 0.94)
+	style_prompt.border_color = Color(0.92, 0.77, 0.34, 0.98) # Latón dorado
 	style_prompt.set_border_width_all(2)
-	style_prompt.set_corner_radius_all(6)
+	style_prompt.set_corner_radius_all(8)
+	style_prompt.content_margin_left = 16
+	style_prompt.content_margin_right = 16
 	prompt_label.add_theme_stylebox_override("normal", style_prompt)
-	prompt_label.add_theme_color_override("font_color", Color(0.98, 0.96, 0.90))
-	prompt_label.add_theme_font_size_override("font_size", 15)
+	prompt_label.add_theme_color_override("font_color", Color(1.0, 0.975, 0.90))
+	prompt_label.add_theme_color_override("font_outline_color", Color(0.02, 0.04, 0.06, 0.95))
+	prompt_label.add_theme_constant_override("outline_size", 4)
+	prompt_label.add_theme_font_size_override("font_size", 17)
 	prompt_label.visible = false
 	hud_root.add_child(prompt_label)
 

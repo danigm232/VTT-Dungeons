@@ -50,10 +50,9 @@ static func build_perimeter_and_marine_life(reef: Node3D) -> Dictionary:
 	ring_body.name = "OuterReefColliders"
 	ring_root.add_child(ring_body)
 
-	var rock_res_a = load("res://assets/models/rocks-a.glb")
-	var rock_res_b = load("res://assets/models/rocks-b.glb")
-	var rock_res_c = load("res://assets/models/rocks-c.glb")
-	var rock_models := [rock_res_a, rock_res_b, rock_res_c]
+	# Farallones volcánicos orgánicos batcheados en una única malla (sustituye bloques hexagonales planos y ahorra ~34 draw calls)
+	var st_outer := SurfaceTool.new()
+	st_outer.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	var rock_count := 20
 	var rock_positions: Array[Vector2] = []
@@ -67,7 +66,6 @@ static func build_perimeter_and_marine_life(reef: Node3D) -> Dictionary:
 		rock_positions.append(Vector2(px, pz))
 
 		var is_channel_gap := (i in [5, 10, 15])
-		var floor_y: float = float(reef.call("_seabed_height", px, pz))
 
 		if is_channel_gap:
 			# Estelas sutiles de resaca tormentosa marcando visualmente el canal exterior
@@ -92,37 +90,16 @@ static func build_perimeter_and_marine_life(reef: Node3D) -> Dictionary:
 		var sc_base := rng.randf_range(1.65, 2.35)
 		var sc_y := sc_base * rng.randf_range(0.95, 1.35)
 		var yaw := rng.randf_range(0.0, TAU)
-		var model_res = rock_models[i % rock_models.size()]
-		if model_res:
-			var inst: Node3D = model_res.instantiate()
-			inst.name = "OuterReefStack_%d" % i
-			inst.position = Vector3(px, sea_y - 0.55 - rng.randf_range(0.0, 0.55), pz)
-			inst.rotation = Vector3(rng.randf_range(-0.10, 0.10), yaw, rng.randf_range(-0.10, 0.10))
-			inst.scale = Vector3(sc_base, sc_y, sc_base * rng.randf_range(0.88, 1.15))
-			reef.call("_apply_basalt_material", inst)
-			ring_root.add_child(inst)
+		var crag_pos := Vector3(px, sea_y - 0.65 - rng.randf_range(0.0, 0.45), pz)
+		var crag_sz := Vector3(sc_base * 2.95, sc_y * 2.75, sc_base * 2.75 * rng.randf_range(0.88, 1.15))
+		reef.call("_append_volcanic_crag_cluster", st_outer, crag_pos, crag_sz, yaw, float(i) * 17.3 + 41.0)
 
-			# Farallón secundario flanqueando para formar un arrecife orgánico como SternReef/BowReef
-			var side_res = rock_models[(i + 1) % rock_models.size()]
-			if side_res:
-				var s_inst: Node3D = side_res.instantiate()
-				s_inst.position = Vector3(px + cos(yaw) * 2.1, sea_y - 1.25, pz + sin(yaw) * 2.1)
-				s_inst.rotation = Vector3(rng.randf_range(-0.12, 0.12), yaw + 1.15, rng.randf_range(-0.12, 0.12))
-				s_inst.scale = Vector3(sc_base * 0.80, sc_y * 0.72, sc_base * 0.78)
-				reef.call("_apply_basalt_material", s_inst)
-				ring_root.add_child(s_inst)
+		# Escollo secundario flanqueando para formar siluetas volcánicas escarpadas y variadas
+		var flank_pos := Vector3(px + cos(yaw) * 2.4, sea_y - 1.15, pz + sin(yaw) * 2.4)
+		var flank_sz := Vector3(crag_sz.x * 0.74, crag_sz.y * 0.68, crag_sz.z * 0.72)
+		reef.call("_append_volcanic_crag_cluster", st_outer, flank_pos, flank_sz, yaw + 1.15, float(i) * 29.1 + 7.5)
 
-		# Disco suave de espuma orgánica con desvanecimiento radial (sin anillos poligonales blancos)
-		var foam := MeshInstance3D.new()
-		var fp := PlaneMesh.new()
-		var f_diam := sc_base * 4.4
-		fp.size = Vector2(f_diam, f_diam)
-		foam.mesh = fp
-		foam.material_override = mat_foam
-		foam.position = Vector3(px, sea_y + 0.045, pz)
-		foam.rotation.y = yaw
-		foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		ring_root.add_child(foam)
+		# La espuma de contacto y rompientes sobre cada farallón se renderiza dinámicamente en ocean_water.gdshader (sin planos z-fighting)
 
 		# Colisionador cilíndrico vertical continuo (bloquea superficie y buceo)
 		var col := CollisionShape3D.new()
@@ -133,6 +110,15 @@ static func build_perimeter_and_marine_life(reef: Node3D) -> Dictionary:
 		col.shape = cyl
 		col.position = Vector3(px, sea_y - 2.0, pz)
 		ring_body.add_child(col)
+
+	st_outer.generate_normals()
+	st_outer.generate_tangents()
+	var outer_mi := MeshInstance3D.new()
+	outer_mi.name = "OuterReefCrags"
+	outer_mi.mesh = st_outer.commit()
+	outer_mi.material_override = mat_basalt
+	outer_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring_root.add_child(outer_mi)
 
 	# --------------------------------------------------------------------------
 	# 2. TOQUE OPCIÓN 2: RESTOS DE NAUFRAGIO VARADOS EN LOS ARRECIFES EXTERIORES

@@ -602,7 +602,7 @@ static func build_c8_aaa_dressing(builder: Node, c8_node: Node3D) -> void:
 			builder.call("_build_galley_crab", aaa, "BilgeCrab_C8_%d" % ci, WreckStructure.get_world_pos(raw_cp.x, raw_cp.y, raw_cp.z), float(cs["yaw"]), float(cs["ph"]))
 
 	# 9. Luz difusa pura de rebote diurno hacia el forro de babor para leer cuadernas y bahías de carga (sin fogonazos especulares)
-	_add_soft_fill(aaa, "C8_MidPortBounce", Vector3(-3.0, -1.35, -3.4), "#a8ccc0", 3.6, 32.0, 0.0, 0.0)
+	_add_soft_fill(aaa, "C8_MidPortBounce", Vector3(-3.0, -1.35, -3.4), "#9ec4b8", 2.4, 28.0, 0.0, 0.0)
 
 	# 10. Motas finas húmedas flotando en los haces de luz de C8
 	_add_c8_dust_motes(aaa)
@@ -676,16 +676,16 @@ static func build_c9_aaa_dressing(_builder: Node, c9_node: Node3D) -> void:
 	var mat_brass := PbrMaterialKit.create_aged_copper_pbr("#e0ba64")
 	mat_brass.metallic = 0.76
 	mat_brass.roughness = 0.30
-	var mat_coral_warm := PbrMaterialKit.create_barnacle_pbr("#d97e66")
-	mat_coral_warm.roughness = 0.56
+	var mat_coral_warm := PbrMaterialKit.create_barnacle_pbr("#b86956")
+	mat_coral_warm.roughness = 0.62
 	mat_coral_warm.emission_enabled = true
-	mat_coral_warm.emission = Color("#7a3626")
-	mat_coral_warm.emission_energy_multiplier = 0.08
-	var mat_coral_teal := PbrMaterialKit.create_barnacle_pbr("#4ec8be")
-	mat_coral_teal.roughness = 0.52
+	mat_coral_warm.emission = Color("#4a2016")
+	mat_coral_warm.emission_energy_multiplier = 0.02
+	var mat_coral_teal := PbrMaterialKit.create_barnacle_pbr("#368e88")
+	mat_coral_teal.roughness = 0.58
 	mat_coral_teal.emission_enabled = true
-	mat_coral_teal.emission = Color("#1c6e6a")
-	mat_coral_teal.emission_energy_multiplier = 0.09
+	mat_coral_teal.emission = Color("#103e3c")
+	mat_coral_teal.emission_energy_multiplier = 0.02
 	var mat_kelp_sway := ShaderMaterial.new()
 	mat_kelp_sway.shader = SHADER_KELP_SWAY
 	mat_kelp_sway.set_shader_parameter("frond_tex", PbrMaterialKit._get_kelp_frond_texture())
@@ -770,12 +770,12 @@ static func build_c9_aaa_dressing(_builder: Node, c9_node: Node3D) -> void:
 		var rp: Vector3 = rs["p"]
 		_spawn_glb(aaa, rock_glbs[int(rs["i"])], WreckStructure.get_world_pos(rp.x, rp.y, rp.z), rs["rot"], rs["sc"], mat_basalt, false)
 
-	# Fondo oceánico luminoso suave tras el arco rocoso de P16 (controlado por ShipEnvironment según hora/clima)
+	# Fondo oceánico contenido tras el arco rocoso de P16 (controlado por ShipEnvironment según hora/clima; sin neón cian)
 	var portal_mat := ShaderMaterial.new()
 	portal_mat.shader = SHADER_PORTAL
-	portal_mat.set_shader_parameter("inner_color", Color(0.32, 0.90, 0.98, 1.0))
-	portal_mat.set_shader_parameter("outer_color", Color(0.05, 0.28, 0.40, 1.0))
-	portal_mat.set_shader_parameter("portal_energy", 1.15)
+	portal_mat.set_shader_parameter("inner_color", Color(0.18, 0.56, 0.66, 1.0))
+	portal_mat.set_shader_parameter("outer_color", Color(0.02, 0.12, 0.18, 1.0))
+	portal_mat.set_shader_parameter("portal_energy", 0.72)
 	var portal_mi := MeshInstance3D.new()
 	portal_mi.name = "C9_SternPortalBackdrop"
 	var ppl := QuadMesh.new()
@@ -787,10 +787,10 @@ static func build_c9_aaa_dressing(_builder: Node, c9_node: Node3D) -> void:
 	portal_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	aaa.add_child(portal_mi)
 
-	# Retroiluminación oceánica difusa pura desde P16 + foco natural del pozo P14 sobre el Cofre de Hierro + proa (sin esferas especulares)
-	_add_soft_fill(aaa, "C9_SternPortalBacklight", WreckStructure.get_world_pos(-32.2, -4.65, 0.0), "#68e8fa", 6.2, 24.0, 0.0, 0.0)
-	_add_soft_fill(aaa, "HoldChestSpill_Glow", WreckStructure.get_world_pos(-19.0, -4.25, -2.9), "#78e2f2", 4.2, 13.0, 0.0, 0.0)
-	_add_soft_fill(aaa, "HoldBowSpill_Glow", WreckStructure.get_world_pos(22.2, -4.10, -0.4), "#6ed4e6", 4.8, 24.0, 0.0, 0.0)
+	# Retroiluminación oceánica sutil solo desde la brecha P16; el resto de C9 queda en penumbra opresiva dependiente de luz portada
+	_add_soft_fill(aaa, "C9_SternPortalBacklight", WreckStructure.get_world_pos(-31.8, -4.65, 0.0), "#4aa4b8", 3.40, 16.0, 0.0, 0.0)
+	_add_soft_fill(aaa, "HoldChestSpill_Glow", WreckStructure.get_world_pos(-19.0, -4.25, -2.9), "#3c8698", 0.55, 10.0, 0.0, 0.0)
+	_add_soft_fill(aaa, "HoldBowSpill_Glow", WreckStructure.get_world_pos(22.2, -4.10, -0.4), "#285e70", 0.14, 9.5, 0.0, 0.0)
 
 	# 4. Dos Bolsas de Aire Respirables canónicas con menisco orgánico ondulado (sin disco UFO ni palos flotantes) + micro-burbujas
 	var mat_air := ShaderMaterial.new()

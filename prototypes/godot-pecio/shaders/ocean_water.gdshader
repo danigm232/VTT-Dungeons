@@ -49,6 +49,16 @@ float fbm2(vec2 p) {
 	return v;
 }
 
+float fbm3(vec2 p) {
+	mat2 rot = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
+	float v = 0.52 * vnoise(p);
+	p = rot * p * 2.11 + vec2(13.1, 7.7);
+	v += 0.31 * vnoise(p);
+	p = rot * p * 2.17 + vec2(5.9, 19.3);
+	v += 0.17 * vnoise(p);
+	return v;
+}
+
 float wreck_half_beam(float lx) {
 	const float S = 41.0 / 42.0;
 	vec2 pts[12] = vec2[](
@@ -229,66 +239,68 @@ void fragment() {
 	float swimmer_visibility = swimmer_visibility_at(v_world_pos, world_ray);
 
 	float crest_frag = clamp(v_crest_factor, 0.0, 1.0);
-	float turbidity_alpha = 1.0 - exp(-ray_dist * 2.85);
-	float shoal_mask = clamp(1.0 - vertical_depth / 1.45, 0.0, 1.0);
+	float turbidity_alpha = 1.0 - exp(-ray_dist * 3.85);
+	float shoal_mask = clamp(1.0 - vertical_depth / 1.18, 0.0, 1.0);
 
-	// Ruido orgánico multi-escala con deformación de dominio
+	// Ruido orgánico multi-escala (3 octavas rotadas para encaje fino de espuma sin bloques pixelados)
 	float macro_n = vnoise(uv * 0.085 + vec2(TIME * 0.03, -TIME * 0.02));
-	float fbm_mid = fbm2((uv + warp) * 0.85 - vec2(TIME * 0.16, -TIME * 0.12));
-	float fbm_fine = fbm2((uv - warp * 0.55) * 2.55 + vec2(-TIME * 0.26, TIME * 0.21));
+	float fbm_mid = fbm3((uv + warp) * 0.92 - vec2(TIME * 0.16, -TIME * 0.12));
+	float fbm_fine = fbm3((uv - warp * 0.55) * 3.15 + vec2(-TIME * 0.26, TIME * 0.21));
+	float fbm_micro = fbm2((uv + warp * 0.35) * 6.40 + vec2(TIME * 0.32, -TIME * 0.24));
 
 	// Paleta marina en espacio LINEAL (más oscura y dramática en tormenta)
 	vec3 storm_teal = mix(vec3(0.010, 0.050, 0.068), vec3(0.006, 0.028, 0.044), storm_factor);
 	vec3 ocean_base = mix(albedo_deep.rgb, storm_teal, smoothstep(0.18, 0.82, macro_n));
-	ocean_base = mix(ocean_base, albedo_shallow.rgb, shoal_mask * mix(0.62, 0.36, storm_factor));
+	ocean_base = mix(ocean_base, albedo_shallow.rgb, shoal_mask * mix(0.54, 0.32, storm_factor));
 	ocean_base = mix(ocean_base, ocean_base * vec3(0.62, 0.70, 0.78), storm_factor * 0.55);
 
 	// Subsurface scattering esmeralda contenido en crestas altas de olas
 	float sss = pow(crest_frag, 2.3) * smoothstep(0.30, 0.82, crest_frag);
 	ocean_base += vec3(0.008, 0.055, 0.052) * sss * mix(0.85, 1.35, storm_factor);
 
-	// Cáusticas sutiles confinadas a bajíos someros (< 1.2m)
+	// Cáusticas sutiles confinadas a bajíos someros (< 1.1m)
 	float c1 = sin(uv.x * 2.3 + sin(uv.y * 2.7 + TIME * 1.15) + TIME * 0.85);
 	float c2 = sin(uv.y * 2.1 + cos(uv.x * 2.5 - TIME * 1.05) - TIME * 0.75);
-	float caustics = pow(max(0.0, (c1 + c2) * 0.5), 3.8) * shoal_mask * (1.0 - smoothstep(0.1, 1.2, ray_dist));
-	ocean_base += vec3(0.018, 0.052, 0.048) * caustics * 0.45;
+	float caustics = pow(max(0.0, (c1 + c2) * 0.5), 3.8) * shoal_mask * (1.0 - smoothstep(0.1, 1.1, ray_dist));
+	ocean_base += vec3(0.016, 0.046, 0.042) * caustics * 0.40;
 
-	// === ROMPIENTES DE OLAS Y ESPUMA ORGÁNICA CONTRA ARRECIFES, CASCO, COSTILLAS Y BOTE ===
+	// === ROMPIENTES DE OLAS Y ESPUMA ORGÁNICA FINA CONTRA ARRECIFES, CASCO, COSTILLAS Y BOTE ===
 	float contact_metric = mix(vertical_depth, ray_dist, 0.45);
 	float normalized_dist = contact_metric / max(0.3, foam_distance);
-	float organic_dist = normalized_dist + (fbm_mid - 0.5) * 0.44 + (fbm_fine - 0.5) * 0.18;
+	float organic_dist = normalized_dist + (fbm_mid - 0.5) * 0.52 + (fbm_fine - 0.5) * 0.24 + (fbm_micro - 0.5) * 0.10;
 
-	// 1) Collar roto e irregular en el contacto exacto con rocas del arrecife, casco y huesos de dragón
-	float edge_aa = smoothstep(0.012, 0.12, ray_dist);
-	float lip_mask = 1.0 - smoothstep(0.04, 0.42, organic_dist);
-	float lip_erode = smoothstep(0.40, 0.74, fbm_fine * 0.52 + fbm_mid * 0.48);
-	float lip_core = (1.0 - smoothstep(0.02, 0.22, organic_dist)) * smoothstep(0.42, 0.74, fbm_fine * 0.58 + fbm_mid * 0.42);
-	float lip_foam = max(lip_mask * lip_erode, lip_core * 0.68) * edge_aa;
+	// 1) Collar espumoso de encaje fino en el contacto exacto con rocas, casco y huesos de dragón
+	float edge_aa = smoothstep(0.010, 0.11, ray_dist);
+	float lip_mask = 1.0 - smoothstep(0.03, 0.44, organic_dist);
+	float lace_grain = fbm_fine * 0.54 + fbm_micro * 0.28 + fbm_mid * 0.18;
+	float lip_erode = smoothstep(0.42, 0.72, lace_grain);
+	float lip_core = (1.0 - smoothstep(0.015, 0.18, organic_dist)) * smoothstep(0.36, 0.68, lace_grain);
+	float lip_foam = max(lip_mask * lip_erode * 0.88, lip_core * 0.76) * edge_aa;
 
-	// 2) Trenes de resaca/rompientes animados que chocan HACIA rocas, acantilados y casco y estallan en encaje blanco
-	float surf_zone = smoothstep(0.04, 0.28, normalized_dist) * (1.0 - smoothstep(0.72, 1.85, normalized_dist));
-	float surge_field = normalized_dist * 6.8 + TIME * (2.25 + storm_factor * 1.45 + tide_energy * 0.45) * wave_speed + fbm_mid * 3.6 + warp.x * 1.3;
-	float roller_wave = max(pow(max(0.0, sin(surge_field)), 2.8), pow(max(0.0, sin(surge_field * 0.62 + 2.1)), 3.8) * 0.74);
-	float wave_boost = (0.62 + 0.78 * crest_frag) * mix(0.82, 1.48, clamp(storm_factor * 0.75 + tide_energy * 0.35, 0.0, 1.0));
-	float lace_noise = smoothstep(0.34, 0.72, fbm_fine * 0.68 + fbm_mid * 0.32);
-	float roller_foam = roller_wave * surf_zone * lace_noise * wave_boost * 1.08 * edge_aa;
+	// 2) Trenes de resaca/rompientes animados que chocan HACIA rocas, acantilados y casco en encaje orgánico
+	float surf_zone = smoothstep(0.03, 0.26, normalized_dist) * (1.0 - smoothstep(0.68, 1.72, normalized_dist));
+	float surge_field = normalized_dist * 7.2 + TIME * (2.25 + storm_factor * 1.45 + tide_energy * 0.45) * wave_speed + fbm_mid * 4.0 + warp.x * 1.4;
+	float roller_wave = max(pow(max(0.0, sin(surge_field)), 3.1), pow(max(0.0, sin(surge_field * 0.64 + 2.1)), 4.0) * 0.70);
+	float wave_boost = (0.56 + 0.74 * crest_frag) * mix(0.78, 1.42, clamp(storm_factor * 0.75 + tide_energy * 0.35, 0.0, 1.0));
+	float lace_noise = smoothstep(0.38, 0.72, fbm_fine * 0.58 + fbm_micro * 0.26 + fbm_mid * 0.16);
+	float roller_foam = roller_wave * surf_zone * lace_noise * wave_boost * 0.96 * edge_aa;
 
-	// 3) Encaje espumoso y burbujas en la estela del reflujo junto al obstáculo
-	float trail_zone = (1.0 - smoothstep(0.14, 1.28, normalized_dist)) * smoothstep(0.04, 0.22, normalized_dist);
-	float lacy_bubbles = smoothstep(0.52, 0.76, fbm_fine) * (0.35 + 0.65 * fbm_mid) * trail_zone * (0.56 + storm_factor * 0.36 + tide_energy * 0.20);
+	// 3) Filamentos de espuma y burbujas en la estela del reflujo junto al obstáculo
+	float trail_zone = (1.0 - smoothstep(0.12, 1.24, normalized_dist)) * smoothstep(0.03, 0.20, normalized_dist);
+	float lacy_bubbles = smoothstep(0.54, 0.78, fbm_micro * 0.55 + fbm_fine * 0.45) * (0.30 + 0.70 * fbm_mid) * trail_zone * (0.52 + storm_factor * 0.36 + tide_energy * 0.18);
 
 	// 4) Borreguitos rasgados y espuma de viento en crestas altas (suaves en calma, violentos en tormenta)
 	vec2 wind_uv = vec2(uv.x * 0.90 + uv.y * 0.42, -uv.x * 0.42 + uv.y * 0.90);
-	float wind_streaks = fbm2(vec2(wind_uv.x * 0.42, wind_uv.y * 1.55) - vec2(TIME * (0.28 + storm_factor * 0.35), TIME * 0.14));
-	float open_peak = smoothstep(mix(0.56, 0.30, storm_factor), 0.86, crest_frag);
-	float whitecap = open_peak * smoothstep(mix(0.56, 0.36, storm_factor), 0.78, wind_streaks * 0.62 + fbm_fine * 0.38) * mix(0.38, 1.18, storm_factor) * mix(0.82, 1.22, tide_energy);
+	float wind_streaks = fbm3(vec2(wind_uv.x * 0.44, wind_uv.y * 1.68) - vec2(TIME * (0.28 + storm_factor * 0.35), TIME * 0.14));
+	float open_peak = smoothstep(mix(0.58, 0.32, storm_factor), 0.88, crest_frag);
+	float whitecap = open_peak * smoothstep(mix(0.58, 0.38, storm_factor), 0.80, wind_streaks * 0.58 + fbm_fine * 0.42) * mix(0.34, 1.12, storm_factor) * mix(0.82, 1.22, tide_energy);
 
 	float contact_foam = clamp(lip_foam + roller_foam + lacy_bubbles, 0.0, 1.0);
 	float total_foam = clamp(contact_foam + whitecap, 0.0, 1.0) * (1.0 - swimmer_visibility * 0.88);
 
-	vec3 foam_edge_tint = vec3(0.16, 0.38, 0.42);
-	vec3 foam_lit = mix(foam_edge_tint, foam_color.rgb, smoothstep(0.22, 0.74, total_foam));
-	vec3 final_color = mix(ocean_base, foam_lit, total_foam);
+	vec3 foam_edge_tint = vec3(0.14, 0.35, 0.40);
+	vec3 foam_lit = mix(foam_edge_tint, foam_color.rgb, smoothstep(0.20, 0.72, total_foam));
+	vec3 final_color = mix(ocean_base, foam_lit, total_foam * 0.94);
 
 	// Fresnel costero en espacio lineal + transición continua sin costura hacia el mar abierto
 	vec3 view_dir = normalize(VIEW);
@@ -297,11 +309,11 @@ void fragment() {
 
 	ALBEDO = mix(final_color, far_water_col, distant_mix);
 	NORMAL = normalize(mix(NORMAL, distant_normal, distant_mix));
-	ROUGHNESS = mix(mix(0.26, 0.90, total_foam), mix(0.28, 0.42, horizon_haze), distant_mix);
+	ROUGHNESS = mix(mix(0.24, 0.88, total_foam), mix(0.28, 0.42, horizon_haze), distant_mix);
 	METALLIC = 0.02;
-	SPECULAR = mix(mix(0.30, 0.05, total_foam), mix(0.30, 0.16, horizon_haze), distant_mix);
-	float shore_wet_alpha = smoothstep(0.0, 0.10, ray_dist) * 0.38 + turbidity_alpha * 0.61;
-	float opacity = clamp(mix(max(0.30, shore_wet_alpha), 0.995, total_foam), 0.0, 1.0);
+	SPECULAR = mix(mix(0.32, 0.05, total_foam), mix(0.30, 0.16, horizon_haze), distant_mix);
+	float shore_wet_alpha = smoothstep(0.0, 0.09, ray_dist) * 0.44 + turbidity_alpha * 0.56;
+	float opacity = clamp(mix(max(0.38, shore_wet_alpha), 0.995, total_foam), 0.0, 1.0);
 	ALPHA = mix(mix(opacity, 0.39, swimmer_visibility), 1.0, distant_mix);
 	}
 }

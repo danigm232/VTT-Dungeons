@@ -1,6 +1,9 @@
 class_name TacticalGridOverlay
 extends "res://player/walkable_grid.gd"
-var cutout_mode:="exterior"
+var cutout_mode := "exterior"
+var _last_clip_mat_id: int = 0
+var _last_clip_mode: String = ""
+
 func _ready() -> void:
 	var source: Array=[]
 	# Canonical hull bounds; physics rejects hatches, voids and furniture.
@@ -23,4 +26,52 @@ func _ready() -> void:
 			var y0: float=lerpf(ends[2],ends[3],a); var y1: float=lerpf(ends[2],ends[3],b)
 			source.append({"corners":[Vector3(x0,y0,ends[4]-ends[5]),Vector3(x1,y1,ends[4]-ends[5]),Vector3(x1,y1,ends[4]+ends[5]),Vector3(x0,y0,ends[4]+ends[5])],"material":"wood"})
 	configure(source)
-func sync_cutout_mode(mode: String) -> void: cutout_mode=mode
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if material and (material.get_instance_id() != _last_clip_mat_id or _last_clip_mode != cutout_mode):
+		_apply_cutout_clip()
+
+func sync_cutout_mode(mode: String) -> void:
+	cutout_mode = mode
+	_apply_cutout_clip()
+
+func _apply_cutout_clip() -> void:
+	if not material:
+		return
+	_last_clip_mat_id = material.get_instance_id()
+	_last_clip_mode = cutout_mode
+	var y_min := -0.65
+	var y_max := 20.0
+	var hull_scale := 0.0
+	var alpha_mul := 1.0
+	match cutout_mode:
+		"lower_c9_hold":
+			y_min = -7.40
+			y_max = -3.38
+			hull_scale = 0.75
+			alpha_mul = 0.42
+		"lower_c8_bilge":
+			y_min = -4.15
+			y_max = -0.06
+			hull_scale = 0.90
+			alpha_mul = 0.85
+		"lower_c8_c9":
+			y_min = -7.40
+			y_max = -0.06
+			hull_scale = 0.90
+			alpha_mul = 0.80
+		"aft_c4_port", "aft_c5_stbd", "aft_c4_c5", "fore_c6_port", "fore_c7_stbd", "fore_c6_c7":
+			y_min = -0.65
+			y_max = 2.45
+			hull_scale = 0.0
+			alpha_mul = 0.90
+		_:
+			y_min = -0.65
+			y_max = 20.0
+			hull_scale = 0.0
+			alpha_mul = 1.0
+	material.set_shader_parameter("clip_y_min", y_min)
+	material.set_shader_parameter("clip_y_max", y_max)
+	material.set_shader_parameter("clip_hull_scale", hull_scale)
+	material.set_shader_parameter("clip_alpha_mul", alpha_mul)

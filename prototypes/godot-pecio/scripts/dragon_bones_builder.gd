@@ -10,6 +10,8 @@ const WreckStructure = preload("res://scripts/wreck_structure.gd")
 
 var mat_bone_gold: Material
 var mat_bone_dark: Material
+var mat_bone_fang: Material
+var mat_bone_horn: Material
 var mat_socket: StandardMaterial3D
 
 var _skull_root: Node3D
@@ -34,12 +36,21 @@ func prebuild() -> void:
 	build_distant_skeletal_spires()
 
 func setup_materials() -> void:
-	mat_bone_gold = PbrMaterialKit.create_dragon_bone_shader_material("#d2bb86", "#4e3e26")
-	mat_bone_dark = PbrMaterialKit.create_dragon_bone_shader_material("#9c8558", "#352a19")
+	# Paleta PBR equilibrada (sin quemado blanco): marfil fósil cálido, hueso basal oscuro,
+	# colmillos en esmalte marfil pulido y cuernos en queratina fósil marrón-bronce!
+	mat_bone_gold = PbrMaterialKit.create_dragon_bone_shader_material("#bfa47a", "#4a3b28")
+	mat_bone_dark = PbrMaterialKit.create_dragon_bone_shader_material("#8f7856", "#30261b")
+	mat_bone_fang = PbrMaterialKit.create_dragon_bone_shader_material("#d8caa8", "#5e4f3a")
+	mat_bone_horn = PbrMaterialKit.create_dragon_bone_shader_material("#745e42", "#2c2217")
+	if mat_bone_horn is ShaderMaterial:
+		(mat_bone_horn as ShaderMaterial).set_shader_parameter("striation_scale", 1.85)
+	if mat_bone_fang is ShaderMaterial:
+		(mat_bone_fang as ShaderMaterial).set_shader_parameter("striation_scale", 2.2)
 
 	mat_socket = StandardMaterial3D.new()
-	mat_socket.albedo_color = Color("#111514")
-	mat_socket.roughness = 0.95
+	mat_socket.albedo_color = Color("#0c1114")
+	mat_socket.roughness = 0.96
+	mat_socket.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 func build_dragon_skull() -> void:
 	# EXP01-R3 Fase 7: Cráneo mastodóntico del Dragón de Oro Clyssavar orientado en perfil 3/4 marítimo
@@ -61,32 +72,33 @@ func build_dragon_skull() -> void:
 
 func _refine_skull_visual(instance: MeshInstance3D) -> void:
 	var shell := Geometry.begin(mat_bone_gold)
+	var fangs_st := Geometry.begin(mat_bone_fang)
+	var horns_st := Geometry.begin(mat_bone_horn)
 	var recess := Geometry.begin(mat_socket)
 
-	# Bóveda craneal cerrada desde el cóndilo occipital (x=-4.1) hasta el hocico (x=+4.1)
-	# Escalado mastodóntico (~1.55x respecto al boceto inicial) y con cúpula trasera sólida
+	# Bóveda craneal esculpida de alta resolución desde occipucio (x=-4.15) hasta hocico dracónico (x=+4.65)
 	var sections: Array[Vector4] = [
 		Vector4(-4.15, 0.34, 0.24, 0.28),
-		Vector4(-3.70, 0.42, 0.56, 0.72),
-		Vector4(-3.05, 0.58, 0.92, 1.24),
-		Vector4(-2.25, 1.02, 1.26, 1.66),
-		Vector4(-1.05, 1.12, 1.46, 1.62),
-		Vector4(0.18, 0.86, 1.06, 1.64),
-		Vector4(1.32, 0.48, 0.76, 1.30),
-		Vector4(2.75, 0.24, 0.54, 0.92),
-		Vector4(4.55, -0.06, 0.36, 0.46),
+		Vector4(-3.70, 0.44, 0.60, 0.76),
+		Vector4(-3.05, 0.62, 0.96, 1.28),
+		Vector4(-2.25, 1.06, 1.32, 1.72),
+		Vector4(-1.05, 1.16, 1.52, 1.68),
+		Vector4(0.18, 0.88, 1.10, 1.68),
+		Vector4(1.32, 0.50, 0.78, 1.34),
+		Vector4(2.75, 0.26, 0.56, 0.94),
+		Vector4(4.65, -0.04, 0.36, 0.46),
 	]
-	const RING_SIDES := 16
+	const RING_SIDES := 20
 	var rings: Array = []
 	for s_idx in range(sections.size()):
 		var section := sections[s_idx]
 		var ring: Array[Vector3] = []
 		for k in range(RING_SIDES):
 			var angle := TAU * float(k) / float(RING_SIDES)
-			# Cresta nasal/sagitoparietal dorsal en la parte superior (+Y) y quilla yugal lateral
+			# Cresta nasal/sagitoparietal dorsal marcada (+Y) y arco cigomático esculpido
 			var dorsal_ridge := maxf(0.0, sin(angle))
-			var ridge_boost := pow(dorsal_ridge, 4.0) * (0.28 if s_idx in [2, 3, 4] else 0.12)
-			var zygomatic := pow(absf(cos(angle)), 3.0) * (0.24 if s_idx == 5 else 0.0)
+			var ridge_boost := pow(dorsal_ridge, 4.0) * (0.34 if s_idx in [2, 3, 4] else 0.16)
+			var zygomatic := pow(absf(cos(angle)), 3.0) * (0.30 if s_idx in [4, 5] else 0.0)
 			var y := section.y + sin(angle) * (section.z + ridge_boost)
 			var z := cos(angle) * (section.w + zygomatic)
 			ring.append(Vector3(section.x, y, z))
@@ -96,123 +108,149 @@ func _refine_skull_visual(instance: MeshInstance3D) -> void:
 	for i in range(rings.size() - 1):
 		for k in range(RING_SIDES):
 			var kn := (k + 1) % RING_SIDES
-			if i in [4, 5] and k in [15, 0, 7, 8]:
+			if i in [4, 5] and k in [19, 0, 9, 10]:
 				continue # Aberturas orbitales reales
 			_emit_quad_outward(shell, rings[i][k], rings[i][kn], rings[i + 1][kn], rings[i + 1][k], float(i) * 0.2, float(k) / float(RING_SIDES))
 
-	# Tapas cerradas con normales hacia afuera (-X en el occipucio, +X en el hocico)
-	var occ_center := Vector3(sections[0].x - 0.22, sections[0].y, 0.0)
-	var snout_center := Vector3(sections[sections.size() - 1].x + 0.26, sections[sections.size() - 1].y - 0.04, 0.0)
+	# Tapas cerradas con normales estrictamente salientes (-X en el occipucio, +X en el hocico)
+	var occ_center := Vector3(sections[0].x - 0.24, sections[0].y, 0.0)
+	var snout_center := Vector3(sections[sections.size() - 1].x + 0.34, sections[sections.size() - 1].y - 0.04, 0.0)
+	var first_ring: Array[Vector3] = rings[0]
+	var last_ring: Array[Vector3] = rings[rings.size() - 1]
 	for k in range(RING_SIDES):
 		var kn := (k + 1) % RING_SIDES
-		_emit_tri_uv(shell, occ_center, rings[0][k], rings[0][kn], Vector2(0.1, 0.1))
-		var last_ring: Array[Vector3] = rings[rings.size() - 1]
-		_emit_tri_uv(shell, snout_center, last_ring[kn], last_ring[k], Vector2(0.9, 0.9))
+		# Verificar orientación saliente explícita (evita tapa negra invertida en la punta del hocico!)
+		var n_occ: Vector3 = (first_ring[kn] - occ_center).cross(first_ring[k] - occ_center)
+		if n_occ.x < 0.0:
+			_emit_tri_uv(shell, occ_center, first_ring[k], first_ring[kn], Vector2(0.1, 0.1))
+		else:
+			_emit_tri_uv(shell, occ_center, first_ring[kn], first_ring[k], Vector2(0.1, 0.1))
+		var n_snout: Vector3 = (last_ring[k] - snout_center).cross(last_ring[kn] - snout_center)
+		if n_snout.x > 0.0:
+			_emit_tri_uv(shell, snout_center, last_ring[kn], last_ring[k], Vector2(0.9, 0.9))
+		else:
+			_emit_tri_uv(shell, snout_center, last_ring[k], last_ring[kn], Vector2(0.9, 0.9))
 
-	# Crestas supraorbitales y pómulos acorazados + cuernos / dientes / mandíbula
+	# Bóveda palatina oscura recogida estrictamente DENTRO del maxilar superior (CERO rectángulo flotante en la garganta!)
+	_emit_quad_outward(recess, Vector3(-1.2, 0.06, -0.68), Vector3(3.2, -0.18, -0.28), Vector3(3.2, -0.18, 0.28), Vector3(-1.2, 0.06, 0.68), 0.2, 0.2)
+
+	# Crestas supraorbitales y pómulos acorazados + cuernos suaves Catmull-Rom / colmillos en marfil esmaltado
 	for side in [1.0, -1.0]:
-		var k := 0 if side > 0 else 8
-		var lo := (k + 15) % RING_SIDES
+		var k := 0 if side > 0 else 10
+		var lo := (k + RING_SIDES - 1) % RING_SIDES
 		var hi := (k + 1) % RING_SIDES
 		var edge: Array[Vector3] = [
 			rings[4][lo], rings[5][lo], rings[6][lo], rings[6][k],
 			rings[6][hi], rings[5][hi], rings[4][hi], rings[4][k],
 		]
-		var orbit_center := Vector3(0.18, 0.80, side * 0.78)
+		var orbit_center := Vector3(0.18, 0.82, side * 0.76)
 		for n in range(edge.size()):
 			var a := edge[n]
 			var b := edge[(n + 1) % edge.size()]
-			var inner_a := orbit_center + (a - orbit_center) * 0.44
-			var inner_b := orbit_center + (b - orbit_center) * 0.44
+			var inner_a := orbit_center + (a - orbit_center) * 0.42
+			var inner_b := orbit_center + (b - orbit_center) * 0.42
 			_emit_quad_outward(shell, a, b, inner_b, inner_a, float(n) * 0.15, 0.5)
 			_emit_tri_uv(recess, inner_a, inner_b, orbit_center, Vector2(0.5, 0.5))
 
-		# Arco cigomático y cresta orbital protuberante
-		add_flanged_bone_tube(shell, [
-			Vector3(-2.35, 1.72, side * 1.10),
-			Vector3(-0.70, 1.98, side * 1.48),
-			Vector3(0.65, 1.42, side * 1.62),
-			Vector3(1.55, 0.85, side * 1.24),
-		], 0.24, 0.20, 0.14, 0.12, 8, false, true)
+		# Arco cigomático y cresta orbital protuberante (suavizado Catmull-Rom)
+		var brow_pts := _sample_catmull([
+			Vector3(-2.40, 1.74, side * 1.12),
+			Vector3(-0.72, 2.04, side * 1.54),
+			Vector3(0.68, 1.46, side * 1.66),
+			Vector3(1.62, 0.86, side * 1.26),
+		], 10)
+		add_flanged_bone_tube(shell, brow_pts, 0.27, 0.22, 0.15, 0.13, 10, false, true, 0.22)
 
-		# Mandíbula inferior maciza desencajada en rugido (fauces bien abiertas para lectura instantánea)
-		add_flanged_bone_tube(shell, [
-			Vector3(-2.45, -0.62, side * 1.92),
-			Vector3(-0.95, -1.78, side * 1.62),
-			Vector3(1.25, -2.42, side * 1.06),
-			Vector3(4.05, -2.68, side * 0.30),
-		], 0.30, 0.36, 0.20, 0.24, 8, true, true)
+		# Mandíbula inferior maciza desencajada en rugido (suavizado Catmull-Rom)
+		var jaw_pts := _sample_catmull([
+			Vector3(-2.50, -0.60, side * 1.94),
+			Vector3(-0.95, -1.80, side * 1.64),
+			Vector3(1.25, -2.44, side * 1.08),
+			Vector3(4.10, -2.70, side * 0.30),
+		], 12)
+		add_flanged_bone_tube(shell, jaw_pts, 0.34, 0.40, 0.22, 0.26, 10, true, true, 0.18)
 
-		# Colmillos superiores curvados con contraste de silueta
-		for tooth_x in [4.02, 3.08, 2.02, 0.95, -0.05]:
+		# Colmillos superiores curvados en marfil brillante (distinto al cráneo)
+		for tooth_x in [4.15, 3.24, 2.28, 1.32, 0.42, -0.35]:
 			for section_i in range(sections.size() - 1):
 				if tooth_x >= sections[section_i].x and tooth_x <= sections[section_i + 1].x:
 					var t: float = (tooth_x - sections[section_i].x) / (sections[section_i + 1].x - sections[section_i].x)
 					var section := sections[section_i].lerp(sections[section_i + 1], t)
-					var base := Vector3(tooth_x, section.y - section.z * 0.68, side * section.w * 0.74)
-					var fang_len := 1.18 if tooth_x > 2.8 else 0.86
-					var mid := base + Vector3(-0.10, -fang_len * 0.50, -side * 0.04)
-					var tip := base + Vector3(-0.24, -fang_len, -side * 0.06)
-					add_flanged_bone_tube(shell, [base, mid, tip], 0.23, 0.19, 0.035, 0.035, 8, false, true)
+					var base := Vector3(tooth_x, section.y - section.z * 0.66, side * section.w * 0.74)
+					var fang_len := 1.32 if tooth_x > 3.0 else (1.02 if tooth_x > 1.5 else 0.78)
+					var mid := base + Vector3(-0.12, -fang_len * 0.52, -side * 0.04)
+					var tip := base + Vector3(-0.28, -fang_len, -side * 0.06)
+					add_flanged_bone_tube(fangs_st, _sample_catmull([base, mid, tip], 5), 0.24, 0.20, 0.025, 0.025, 9, false, true, 0.12)
 					break
 
-		# Dientes inferiores en arco
-		for tooth_x in [0.52, 1.42, 2.32, 3.22, 3.88]:
-			var t: float = clampf((tooth_x - 1.25) / 2.80, 0.0, 1.0)
-			var z: float = lerpf(1.06, 0.30, t) if tooth_x >= 1.25 else lerpf(1.62, 1.06, (tooth_x + 0.95) / 2.2)
-			var y: float = lerpf(-2.42, -2.68, t)
-			var b := Vector3(tooth_x, y + 0.10, side * z)
-			var lf_h := 0.86 if tooth_x > 3.0 else 0.68
-			add_flanged_bone_tube(shell, [b, b + Vector3(0.12, lf_h, -side * 0.03)], 0.15, 0.13, 0.03, 0.03, 7, false, true)
+		# Dientes inferiores en arco (marfil brillante)
+		for tooth_x in [0.45, 1.32, 2.18, 3.02, 3.86]:
+			var t: float = clampf((tooth_x - 1.25) / 2.85, 0.0, 1.0)
+			var z: float = lerpf(1.08, 0.30, t) if tooth_x >= 1.25 else lerpf(1.64, 1.08, (tooth_x + 0.95) / 2.2)
+			var y: float = lerpf(-2.44, -2.70, t)
+			var b := Vector3(tooth_x, y + 0.12, side * z)
+			var lf_h := 0.94 if tooth_x > 2.8 else 0.72
+			var lmid := b + Vector3(0.08, lf_h * 0.55, -side * 0.02)
+			var ltip := b + Vector3(0.18, lf_h, -side * 0.04)
+			add_flanged_bone_tube(fangs_st, _sample_catmull([b, lmid, ltip], 4), 0.16, 0.14, 0.025, 0.025, 8, false, true, 0.10)
 
-		# Barbillones óseos del mentón (Gold Dragon Chin Barbels)
-		add_flanged_bone_tube(shell, [
-			Vector3(3.65, -2.74, side * 0.44),
-			Vector3(3.40, -3.45, side * 0.62),
-			Vector3(3.05, -4.12, side * 0.76),
-		], 0.21, 0.20, 0.04, 0.04, 8, true, true)
+		# Barbillones óseos del mentón suavizados (Gold Dragon Chin Barbels)
+		var barbel_pts := _sample_catmull([
+			Vector3(3.68, -2.74, side * 0.44),
+			Vector3(3.42, -3.48, side * 0.62),
+			Vector3(3.04, -4.18, side * 0.78),
+		], 8)
+		add_flanged_bone_tube(horns_st, barbel_pts, 0.22, 0.20, 0.035, 0.035, 9, true, true, 0.18)
 
-		# Cuernos Mayores retorcidos hacia atrás y arriba (~10.5 metros, silueta dracónica monumental)
-		add_flanged_bone_tube(shell, [
-			Vector3(-1.55, 2.12, side * 0.86),
-			Vector3(-3.65, 3.85, side * 1.48),
-			Vector3(-6.75, 3.92, side * 2.25),
-			Vector3(-9.85, 2.65, side * 2.68),
-		], 0.68, 0.58, 0.09, 0.09, 10, true, true, 0.25)
+		# Cuernos Mayores majestuosamente curvados con anillos orgánicos (Catmull-Rom 18 segmentos — CERO quiebros rectos!)
+		var main_horn_pts := _sample_catmull([
+			Vector3(-1.50, 2.08, side * 0.88),
+			Vector3(-3.55, 3.86, side * 1.48),
+			Vector3(-6.75, 4.02, side * 2.25),
+			Vector3(-9.95, 2.74, side * 2.68),
+		], 18)
+		_add_ringed_dragon_horn(horns_st, main_horn_pts, 0.72, 0.62, 0.07, 0.07, 12)
 
-		# Cuernos secundarios de la corona
-		add_flanged_bone_tube(shell, [
-			Vector3(-2.30, 2.32, side * 0.52),
-			Vector3(-4.25, 4.15, side * 0.90),
-			Vector3(-6.45, 3.95, side * 1.14),
-		], 0.42, 0.36, 0.06, 0.06, 9, true, true)
+		# Cuernos secundarios de la corona (Catmull-Rom 12 segmentos con anillos orgánicos)
+		var crown_horn_pts := _sample_catmull([
+			Vector3(-2.25, 2.30, side * 0.52),
+			Vector3(-4.25, 4.18, side * 0.90),
+			Vector3(-6.55, 4.02, side * 1.16),
+		], 12)
+		_add_ringed_dragon_horn(horns_st, crown_horn_pts, 0.44, 0.38, 0.05, 0.05, 10)
 
 	# Sínfisis del mentón uniendo ambas ramas mandibulares
-	add_flanged_bone_tube(shell, [
-		Vector3(4.05, -2.68, -0.32),
-		Vector3(4.32, -2.74, 0.0),
-		Vector3(4.05, -2.68, 0.32),
-	], 0.23, 0.26, 0.23, 0.26, 8, false, false)
+	add_flanged_bone_tube(shell, _sample_catmull([
+		Vector3(4.08, -2.70, -0.32),
+		Vector3(4.38, -2.76, 0.0),
+		Vector3(4.08, -2.70, 0.32),
+	], 6), 0.24, 0.28, 0.24, 0.28, 9, false, false)
 
-	# Cresta nasal serrada dorsal y espolones de corona para romper silueta en cuña
+	# Cresta nasal serrada dorsal y espolones de corona
 	for cr_cfg in [
-		[Vector3(2.85, 0.34, 0.0), Vector3(2.45, 0.88, 0.0), 0.14],
-		[Vector3(1.55, 0.80, 0.0), Vector3(1.05, 1.48, 0.0), 0.18],
-		[Vector3(-0.35, 1.42, 0.0), Vector3(-1.05, 2.25, 0.0), 0.22],
-		[Vector3(-1.85, 1.62, 0.0), Vector3(-2.65, 2.48, 0.0), 0.24],
+		[Vector3(2.90, 0.36, 0.0), Vector3(2.45, 0.94, 0.0), 0.15],
+		[Vector3(1.58, 0.82, 0.0), Vector3(1.05, 1.54, 0.0), 0.19],
+		[Vector3(-0.35, 1.46, 0.0), Vector3(-1.08, 2.32, 0.0), 0.24],
+		[Vector3(-1.85, 1.66, 0.0), Vector3(-2.68, 2.56, 0.0), 0.26],
 	]:
-		add_flanged_bone_tube(shell, [cr_cfg[0], cr_cfg[1]], cr_cfg[2], cr_cfg[2] * 0.72, 0.035, 0.035, 6, false, true, 0.25)
+		add_flanged_bone_tube(horns_st, [cr_cfg[0], cr_cfg[1]], cr_cfg[2], cr_cfg[2] * 0.72, 0.035, 0.035, 8, false, true, 0.28)
 
 	# Fosas nasales talladas en la punta del hocico
 	for n_side in [-1.0, 1.0]:
-		var nc := Vector3(3.35, 0.08, n_side * 0.36)
-		_emit_tri_uv(recess, nc + Vector3(0.24, -0.05, 0.0), nc + Vector3(-0.20, 0.14, n_side * 0.08), nc + Vector3(-0.18, -0.10, n_side * 0.10), Vector2(0.5, 0.5))
+		var nc := Vector3(3.42, 0.10, n_side * 0.36)
+		_emit_tri_uv(recess, nc + Vector3(0.28, -0.05, 0.0), nc + Vector3(-0.22, 0.16, n_side * 0.08), nc + Vector3(-0.20, -0.11, n_side * 0.10), Vector2(0.5, 0.5))
 
 	shell.index()
 	shell.generate_normals()
 	shell.generate_tangents()
 	instance.mesh = shell.commit()
 	instance.set_meta("refined_anatomy", true)
+
+	fangs_st.index(); fangs_st.generate_normals(); fangs_st.generate_tangents()
+	Geometry.commit(instance, "DragonFangs", fangs_st)
+
+	horns_st.index(); horns_st.generate_normals(); horns_st.generate_tangents()
+	Geometry.commit(instance, "DragonHorns", horns_st)
 
 	recess.index()
 	recess.generate_normals()
@@ -233,31 +271,39 @@ func build_titanic_ribs() -> void:
 	var st := Geometry.begin(mat_bone_gold)
 	var st_dark := Geometry.begin(mat_bone_dark)
 
-	# 10 costillas monumentales de estribor (popa y cintura): las posteriores perforan la brecha de popa (x < -19)
-	# y las de cintura acunan el pantoque exterior sin invadir la cubierta transitable ni la zona del bote (x=2.5, z=14.8).
+	# 10 costillas monumentales de estribor (popa y cintura):
+	# - Las 4 de popa (x <= -20) emergen firmemente del arrecife SternReef y perforan la obra muerta bajo C3/C5 (bajo la borda).
+	# - Las de cintura (x = -16.8..-7.8) acunan y muerden el pantoque inferior BAJO la borda de C1 (y <= 0.85) sin flotar en el aire ni invadir cubierta o bote.
 	var rib_cradle_configs := [
-		{"root": Vector3(-29.2, -4.6, 15.8), "mid": Vector3(-28.4, 3.2, 12.2), "tip": Vector3(-27.2, -0.6, 6.2), "r_base": 0.86, "r_tip": 0.22},
-		{"root": Vector3(-26.2, -4.5, 16.6), "mid": Vector3(-25.4, 3.8, 12.6), "tip": Vector3(-24.2, -0.4, 6.0), "r_base": 0.90, "r_tip": 0.22},
-		{"root": Vector3(-23.2, -4.4, 16.8), "mid": Vector3(-22.5, 4.1, 12.8), "tip": Vector3(-21.2, -0.2, 6.4), "r_base": 0.88, "r_tip": 0.22},
-		{"root": Vector3(-20.0, -4.4, 16.4), "mid": Vector3(-19.5, 3.8, 12.5), "tip": Vector3(-18.6, -0.1, 7.6), "r_base": 0.84, "r_tip": 0.20},
-		{"root": Vector3(-16.8, -4.6, 15.8), "mid": Vector3(-16.2, 3.4, 12.2), "tip": Vector3(-15.5, 1.0, 9.5), "r_base": 0.80, "r_tip": 0.19},
-		{"root": Vector3(-13.8, -4.8, 15.2), "mid": Vector3(-13.2, 2.9, 11.8), "tip": Vector3(-12.8, 1.5, 9.6), "r_base": 0.76, "r_tip": 0.18},
-		{"root": Vector3(-10.8, -4.9, 14.6), "mid": Vector3(-10.2, 1.65, 11.4), "tip": Vector3(-10.0, -0.15, 9.6), "r_base": 0.70, "r_tip": 0.17},
-		{"root": Vector3(-7.8,  -5.0, 14.0), "mid": Vector3(-7.4,  1.25, 11.0), "tip": Vector3(-7.2,  -0.35, 9.5), "r_base": 0.64, "r_tip": 0.16},
+		{"root": Vector3(-29.2, -5.6, 15.8), "mid": Vector3(-28.4, 2.75, 12.2), "tip": Vector3(-27.2, -0.85, 6.2), "r_base": 0.86, "r_tip": 0.22},
+		{"root": Vector3(-26.2, -5.6, 16.5), "mid": Vector3(-25.4, 3.15, 12.5), "tip": Vector3(-24.2, -0.65, 6.1), "r_base": 0.90, "r_tip": 0.22},
+		{"root": Vector3(-23.2, -5.6, 16.6), "mid": Vector3(-22.5, 3.30, 12.6), "tip": Vector3(-21.2, -0.55, 6.5), "r_base": 0.88, "r_tip": 0.22},
+		{"root": Vector3(-20.0, -5.6, 16.2), "mid": Vector3(-19.5, 2.95, 12.4), "tip": Vector3(-18.6, -0.50, 7.6), "r_base": 0.84, "r_tip": 0.20},
+		{"root": Vector3(-16.8, -5.6, 15.6), "mid": Vector3(-16.2, 2.05, 12.1), "tip": Vector3(-15.5, -0.45, 8.2), "r_base": 0.80, "r_tip": 0.19},
+		{"root": Vector3(-13.8, -5.6, 15.0), "mid": Vector3(-13.6, 0.95, 11.7), "tip": Vector3(-13.4, -1.15, 8.5), "r_base": 0.74, "r_tip": 0.18},
+		{"root": Vector3(-10.8, -5.7, 14.4), "mid": Vector3(-10.5, 0.15, 11.5), "tip": Vector3(-10.2, -1.55, 8.7), "r_base": 0.68, "r_tip": 0.17},
+		{"root": Vector3(-7.8,  -5.8, 13.8), "mid": Vector3(-7.6, -0.35, 11.3), "tip": Vector3(-7.4, -1.85, 8.9), "r_base": 0.62, "r_tip": 0.16},
 		# Contracostillas rotas mordiendo el forro exterior de babor-popa sin invadir suelo C4
-		{"root": Vector3(-32.5, -4.8, -11.4), "mid": Vector3(-31.2, 1.8, -9.6), "tip": Vector3(-29.8, -0.25, -7.2), "r_base": 0.74, "r_tip": 0.18},
-		{"root": Vector3(-28.5, -4.8, -11.2), "mid": Vector3(-27.6, 1.5, -10.1), "tip": Vector3(-26.8, -0.45, -8.8), "r_base": 0.66, "r_tip": 0.16},
+		{"root": Vector3(-32.5, -5.6, -11.4), "mid": Vector3(-31.2, 1.55, -9.6), "tip": Vector3(-29.8, -0.55, -7.2), "r_base": 0.74, "r_tip": 0.18},
+		{"root": Vector3(-28.5, -5.6, -11.2), "mid": Vector3(-27.6, 1.25, -10.1), "tip": Vector3(-26.8, -0.75, -8.8), "r_base": 0.66, "r_tip": 0.16},
 	]
-	for cfg in rib_cradle_configs:
+	for rib_i in range(rib_cradle_configs.size()):
+		var cfg: Dictionary = rib_cradle_configs[rib_i]
 		add_sculpted_rib_arch(st, cfg["root"], cfg["mid"], cfg["tip"], cfg["r_base"], cfg["r_tip"], 14, 10)
 		_rib_curves_for_breach.append(cfg)
+		# Percebes y algas en la zona mareal de cada costilla para anclaje marino real
+		var p_sea := _eval_rib_quad(cfg["root"], cfg["mid"], cfg["tip"], 0.24)
+		var out_dir := Vector3(0.0, 0.15, 1.0 if p_sea.z >= 0.0 else -1.0).normalized()
+		PbrMaterialKit.add_barnacle_cluster(ribs_node, Vector3(p_sea.x, WreckStructure.SEA_HEIGHT + 0.22, p_sea.z) + out_dir * (float(cfg["r_base"]) * 0.45), out_dir, 5, 0.11, 820 + rib_i * 7)
+		if rib_i % 2 == 0:
+			PbrMaterialKit.add_kelp_strand(ribs_node, Vector3(p_sea.x, WreckStructure.SEA_HEIGHT + 0.08, p_sea.z) + out_dir * (float(cfg["r_base"]) * 0.42), Vector3(0.0, -1.0, out_dir.z * 0.2), 1.15, 0.20, 890 + rib_i)
 
 	# Fragmentos de esternón / placa ósea encallados en el arrecife de estribor bajo las costillas
 	for sx in [-26.0, -21.0, -15.5]:
 		add_flanged_bone_tube(st_dark, [
-			Vector3(sx - 1.8, -2.5, 13.8),
-			Vector3(sx, -1.7, 13.1),
-			Vector3(sx + 1.8, -2.3, 12.6),
+			Vector3(sx - 1.8, -2.8, 13.8),
+			Vector3(sx, -2.0, 13.1),
+			Vector3(sx + 1.8, -2.6, 12.6),
 		], 0.62, 0.34, 0.42, 0.24, 8, true, true)
 
 	_commit_bone_mesh(ribs_node, "TitanicRibsMesh", st)
@@ -307,46 +353,47 @@ func build_bow_dragon_remains() -> void:
 	var st_gold := Geometry.begin(mat_bone_gold)
 	var st_dark := Geometry.begin(mat_bone_dark)
 
-	# 5 enormes costillas pectorales sobresaliendo sobre el arrecife norte y rozando la amura de babor
+	# 5 enormes costillas pectorales ancladas profundamente en el arrecife norte (BowReef) mordiendo la obra muerta de babor
 	for idx in range(5):
-		var rx := 18.5 + float(idx) * 3.5
-		var root := Vector3(rx, -4.8, -14.8 - sin(float(idx) * 0.7) * 1.2)
-		var mid := Vector3(rx - 0.6, 2.7 + (0.7 if idx == 2 else 0.0), -11.4)
-		var tip := Vector3(rx - 1.5, -0.3 + (0.9 if idx in [1, 2] else 0.0), -6.4)
+		var rx := 18.5 + float(idx) * 3.4
+		var b_at := WreckStructure.get_beam_at(clampf(rx - 1.2, WreckStructure.STERN_X, WreckStructure.BOW_X))
+		var root := Vector3(rx, -5.6, -14.8 - sin(float(idx) * 0.7) * 1.1)
+		var mid := Vector3(rx - 0.5, 1.85 + (0.45 if idx == 2 else 0.0), -(b_at + 1.8))
+		var tip := Vector3(rx - 1.1, -0.75, -maxf(2.4, b_at - 1.4))
 		var r_base := 0.78 - float(idx) * 0.05
 		add_sculpted_rib_arch(st_gold, root, mid, tip, r_base, 0.18, 12, 10)
 		_rib_curves_for_breach.append({"root": root, "mid": mid, "tip": tip, "r_base": r_base, "r_tip": 0.18})
 
-	# 3 grandes costillas de estribor en proa mordiendo la amura exterior sin invadir C7 ni al bote
+	# 3 grandes costillas de estribor en proa emergiendo del arrecife StbdBowCrag y mordiendo el casco bajo la amura de C7 (sin flotar)
 	for s_idx in range(3):
-		var sx := 17.5 + float(s_idx) * 3.8
+		var sx := 17.6 + float(s_idx) * 3.5
 		var outer_beam := WreckStructure.get_beam_at(sx)
-		var s_root := Vector3(sx, -4.9, outer_beam + 3.6)
-		var s_mid := Vector3(sx - 0.3, 1.85, outer_beam + 1.05)
-		var s_tip := Vector3(sx - 0.6, -0.15, outer_beam - 0.18)
-		add_sculpted_rib_arch(st_gold, s_root, s_mid, s_tip, 0.70, 0.16, 12, 10)
-		_rib_curves_for_breach.append({"root": s_root, "mid": s_mid, "tip": s_tip, "r_base": 0.70, "r_tip": 0.16})
+		var s_root := Vector3(sx, -5.7, outer_beam + 3.4)
+		var s_mid := Vector3(sx - 0.3, 0.75 - float(s_idx) * 0.10, outer_beam + 1.05)
+		var s_tip := Vector3(sx - 0.6, -1.15, outer_beam - 0.95)
+		add_sculpted_rib_arch(st_gold, s_root, s_mid, s_tip, 0.68, 0.16, 12, 10)
+		_rib_curves_for_breach.append({"root": s_root, "mid": s_mid, "tip": s_tip, "r_base": 0.68, "r_tip": 0.16})
 
-	# Esqueleto de ala colosal de dragón con cóndilos articulares y falanges arqueadas
-	var shoulder := Vector3(26.5, -1.2, -12.6)
-	var elbow := Vector3(30.4, 2.3, -14.2)
-	var wrist := Vector3(32.8, 4.2, -11.8)
+	# Esqueleto de ala colosal de dragón apoyado sobre BowReef (hombro hundido en la roca, dedos arqueándose hasta clavarse en el arrecife/agua)
+	var shoulder := Vector3(25.8, -3.2, -13.2)
+	var elbow := Vector3(29.2, 1.15, -12.6)
+	var wrist := Vector3(31.8, 2.35, -10.4)
 	add_flanged_bone_tube(st_dark, [shoulder, elbow, wrist], 0.82, 0.68, 0.56, 0.48, 10, true, true)
 	# Cóndilo grueso de la muñeca alar
-	add_flanged_bone_tube(st_gold, [wrist - Vector3(0.45, 0.15, 0.25), wrist + Vector3(0.45, 0.15, -0.25)], 0.78, 0.68, 0.68, 0.58, 10, true, true)
+	add_flanged_bone_tube(st_gold, [wrist - Vector3(0.45, 0.15, 0.25), wrist + Vector3(0.45, 0.15, -0.25)], 0.76, 0.66, 0.66, 0.56, 10, true, true)
 
 	var finger_tips: Array[Vector3] = [
-		Vector3(39.0, 2.4, -8.8),
-		Vector3(37.8, 0.8, -13.4),
-		Vector3(35.0, -0.2, -17.2),
-		Vector3(30.2, 0.2, -18.8),
+		Vector3(36.8, -2.6, -6.2),
+		Vector3(36.2, -2.9, -11.4),
+		Vector3(34.2, -3.1, -15.6),
+		Vector3(29.8, -3.2, -17.2),
 	]
 	for f_i in range(finger_tips.size()):
 		var f_tip: Vector3 = finger_tips[f_i]
-		var f_p1 := wrist.lerp(f_tip, 0.28) + Vector3(0.0, 0.85, 0.0)
-		var f_p2 := wrist.lerp(f_tip, 0.65) + Vector3(0.0, 0.72, 0.0)
-		var spar_pts := _sample_catmull([wrist, f_p1, f_p2, f_tip], 8)
-		add_flanged_bone_tube(st_gold, spar_pts, 0.36 - float(f_i) * 0.03, 0.26, 0.06, 0.05, 8, true, true, 0.20)
+		var f_p1 := wrist.lerp(f_tip, 0.30) + Vector3(0.0, 1.45, 0.0)
+		var f_p2 := wrist.lerp(f_tip, 0.66) + Vector3(0.0, 0.85, 0.0)
+		var spar_pts := _sample_catmull([wrist, f_p1, f_p2, f_tip], 10)
+		add_flanged_bone_tube(st_gold, spar_pts, 0.34 - float(f_i) * 0.03, 0.25, 0.07, 0.06, 8, true, true, 0.20)
 
 	_commit_bone_mesh(bow_node, "BowRibsAndWingMesh", st_gold)
 	_commit_bone_mesh(bow_node, "BowWingJointMesh", st_dark)
@@ -356,41 +403,41 @@ func _eval_rib_quad(root: Vector3, mid: Vector3, tip: Vector3, t: float) -> Vect
 	return (u * u) * root + (2.0 * u * t) * mid + (t * t) * tip
 
 func _append_plank_breach(st_oak: SurfaceTool, st_dark: SurfaceTool, hit_x: float, deck_y: float, side: float, rib_r: float, seed_idx: int) -> void:
-	var beam_here := WreckStructure.get_beam_at(hit_x)
-	var z_skin := side * (beam_here + 0.05)
+	# Altura real del forro en cada estación (HullBuilder: C1 termina en y=0.85, castillos C2/C3 en ~3.75)
+	var hull_top := 3.55 if absf(hit_x) >= 13.8 else 0.66
+	if deck_y > hull_top or deck_y < -3.0:
+		return
+	var fullness := 1.0 if deck_y >= -0.05 else lerpf(0.90, 1.0, clampf((deck_y + 3.05) / 3.0, 0.0, 1.0))
+	var beam_here := WreckStructure.get_beam_at(hit_x) * fullness
+	var z_skin := side * (beam_here + 0.02)
 	var skin_pos := WreckStructure.get_world_pos(hit_x, deck_y, z_skin)
 	var d_beam := (WreckStructure.get_beam_at(clampf(hit_x + 0.5, WreckStructure.STERN_X + 0.2, WreckStructure.BOW_X - 0.2)) - WreckStructure.get_beam_at(clampf(hit_x - 0.5, WreckStructure.STERN_X + 0.2, WreckStructure.BOW_X - 0.2)))
 	var tan_x := Vector3(1.0, 0.0, side * d_beam).normalized()
-	var outward := Vector3(-side * d_beam, 0.10, side).normalized()
+	var outward := Vector3(-side * d_beam, 0.06, side).normalized()
 	var up_v := Vector3(0.0, 1.0, 0.0)
 
-	var hole_w := clampf(rib_r * 1.60, 0.42, 0.88)
-	var hole_h := clampf(rib_r * 1.35, 0.34, 0.72)
+	var hole_w := clampf(rib_r * 1.25, 0.34, 0.68)
+	var hole_h := clampf(rib_r * 0.95, 0.24, 0.52)
+	var max_dy_up := maxf(0.06, hull_top - deck_y)
 
-	# 1. Grieta oscura de madera aplastada y cavidad desgarrada rodeando la perforación en el forro y la borda
-	for v_sign: float in [-1.0, 1.0]:
-		var seam_a := skin_pos - tan_x * (hole_w * 1.45) + up_v * (v_sign * hole_h) - outward * 0.03
-		var seam_b := skin_pos + tan_x * (hole_w * 1.45) + up_v * (v_sign * hole_h) - outward * 0.03
-		Geometry.beam(st_dark, seam_a, seam_b, 0.18, 0.13, 0.88)
-	for h_sign: float in [-1.0, 1.0]:
-		var jamb_a := skin_pos + tan_x * (h_sign * hole_w * 1.02) - up_v * (hole_h * 1.10) - outward * 0.02
-		var jamb_b := skin_pos + tan_x * (h_sign * hole_w * 1.02) + up_v * (hole_h * 1.10) + outward * 0.06
-		Geometry.beam(st_dark, jamb_a, jamb_b, 0.16, 0.11, 0.80)
-	# Grietas longitudinales propagándose por las tracas adyacentes
+	# 1. Grietas longitudinales pegadas al forro real (CERO marcos rectangulares tipo H flotando)
 	for cr_sign: float in [-1.0, 1.0]:
-		var cr0 := skin_pos + tan_x * (cr_sign * hole_w * 0.95) + up_v * (cr_sign * 0.18) + outward * 0.02
-		var cr1 := skin_pos + tan_x * (cr_sign * (hole_w * 2.25)) + up_v * (cr_sign * 0.30) + outward * 0.01
-		Geometry.beam(st_dark, cr0, cr1, 0.07, 0.05, 0.35)
+		var y_off := clampf(cr_sign * 0.14, -hole_h, max_dy_up * 0.7)
+		var cr0 := skin_pos + tan_x * (cr_sign * hole_w * 0.75) + up_v * y_off + outward * 0.015
+		var cr1 := skin_pos + tan_x * (cr_sign * (hole_w * 2.10)) + up_v * (y_off * 1.15) + outward * 0.008
+		Geometry.beam(st_dark, cr0, cr1, 0.065, 0.032, 0.28)
+		var cr2 := skin_pos + tan_x * (cr_sign * hole_w * 0.65) - up_v * (hole_h * 0.55) + outward * 0.015
+		var cr3 := skin_pos + tan_x * (cr_sign * (hole_w * 1.75)) - up_v * (hole_h * 0.72) + outward * 0.008
+		Geometry.beam(st_dark, cr2, cr3, 0.055, 0.028, 0.24)
 
-	# 2. Tracas reales de roble resquebrajadas y levantadas hacia fuera y hacia dentro (cara exterior + interior visible desde C1)
+	# 2. Astillas y tracas de roble astilladas radialmente pegadas al casco (nunca sobrepasando la borda!)
 	var plank_configs := [
-		{"dx": -1.0, "dy":  0.62, "len": 1.15, "tilt":  0.24, "peel":  0.34, "w": 0.17},
-		{"dx":  1.0, "dy":  0.50, "len": 1.08, "tilt": -0.28, "peel":  0.30, "w": 0.16},
-		{"dx": -1.0, "dy": -0.34, "len": 1.18, "tilt": -0.20, "peel":  0.36, "w": 0.18},
-		{"dx":  1.0, "dy": -0.48, "len": 1.04, "tilt":  0.26, "peel":  0.28, "w": 0.16},
-		# Astillas empujadas hacia el interior de cubierta para que al mirar desde C1 se vea el desgarro real
-		{"dx": -0.85, "dy":  0.30, "len": 0.92, "tilt":  0.18, "peel": -0.40, "w": 0.15},
-		{"dx":  0.85, "dy": -0.22, "len": 0.90, "tilt": -0.22, "peel": -0.38, "w": 0.15},
+		{"dx": -1.0, "dy":  0.52, "len": 0.92, "tilt":  0.14, "peel":  0.22, "w": 0.13},
+		{"dx":  1.0, "dy":  0.40, "len": 0.86, "tilt": -0.16, "peel":  0.19, "w": 0.12},
+		{"dx": -1.0, "dy": -0.40, "len": 0.96, "tilt": -0.16, "peel":  0.24, "w": 0.14},
+		{"dx":  1.0, "dy": -0.52, "len": 0.84, "tilt":  0.18, "peel":  0.20, "w": 0.13},
+		{"dx": -0.82, "dy":  0.15, "len": 0.74, "tilt":  0.10, "peel": -0.26, "w": 0.11},
+		{"dx":  0.82, "dy": -0.22, "len": 0.72, "tilt": -0.12, "peel": -0.24, "w": 0.11},
 	]
 	for p_i in range(plank_configs.size()):
 		var pc: Dictionary = plank_configs[p_i]
@@ -399,14 +446,16 @@ func _append_plank_breach(st_oak: SurfaceTool, st_dark: SurfaceTool, hit_x: floa
 		var plen := float(pc["len"])
 		var tilt := float(pc["tilt"])
 		var peel := float(pc["peel"])
-		var jitter := sin(float(seed_idx * 5 + p_i * 3)) * 0.08
-		var pk0: Vector3 = skin_pos + tan_x * (dx * hole_w * 1.42) + up_v * (dy * hole_h + jitter) - outward * 0.02
-		var pk1: Vector3 = skin_pos + tan_x * (dx * (hole_w * 0.30 - plen * 0.25)) + up_v * (dy * hole_h + tilt * 0.42 + jitter) + outward * (peel + signf(peel) * absf(jitter))
-		Geometry.beam(st_oak, pk0, pk1, float(pc["w"]), 0.052, 0.20)
+		var jitter := sin(float(seed_idx * 5 + p_i * 3)) * 0.06
+		var y_base := clampf(dy * hole_h + jitter, -hole_h * 1.15, max_dy_up * 0.85)
+		var y_tip := clampf(y_base + tilt * 0.28, -hole_h * 1.25, max_dy_up * 0.95)
+		var pk0: Vector3 = skin_pos + tan_x * (dx * hole_w * 1.38) + up_v * y_base - outward * 0.01
+		var pk1: Vector3 = skin_pos + tan_x * (dx * (hole_w * 0.34 - plen * 0.22)) + up_v * y_tip + outward * (peel + signf(peel) * absf(jitter))
+		Geometry.beam(st_oak, pk0, pk1, float(pc["w"]), 0.040, 0.18)
 
 func build_bone_hull_breach_splinters() -> void:
-	# Impacto físico real de los huesos perforando el casco: tablones de roble levantados y
-	# collarines oscuros de fractura anclados exactamente sobre el forro exterior del casco.
+	# Impacto físico real de los huesos perforando el casco: tablones de roble astillados
+	# anclados estrictamente sobre el forro existente (nunca en el aire por encima de la borda).
 	var breach_node := Node3D.new()
 	breach_node.name = "BoneHullBreachSplinters"
 	add_child(breach_node)
@@ -447,56 +496,32 @@ func build_bone_hull_breach_splinters() -> void:
 
 		var prev_p := _eval_rib_quad(r0, r1, r2, 0.0)
 		var prev_margin := absf(prev_p.z) - WreckStructure.get_beam_at(clampf(prev_p.x, WreckStructure.STERN_X, WreckStructure.BOW_X))
-		var hit_found := false
-		var closest_margin := 999.0
-		var closest_t := 0.5
-		for s in range(1, 29):
-			var t := float(s) / 28.0
+		for s in range(1, 33):
+			var t := float(s) / 32.0
 			var cur_p := _eval_rib_quad(r0, r1, r2, t)
 			var cur_beam := WreckStructure.get_beam_at(cur_p.x)
 			var cur_margin := absf(cur_p.z) - cur_beam
-			if cur_beam > 1.5 and absf(cur_margin) < closest_margin:
-				closest_margin = absf(cur_margin)
-				closest_t = t
 			if prev_margin > 0.0 and cur_margin <= 0.0 and cur_beam > 1.5:
 				var alpha := prev_margin / maxf(0.0001, prev_margin - cur_margin)
-				var t_hit := lerpf(float(s - 1) / 28.0, t, alpha)
+				var t_hit := lerpf(float(s - 1) / 32.0, t, alpha)
 				var hit_p := _eval_rib_quad(r0, r1, r2, t_hit)
 				var side := 1.0 if hit_p.z >= 0.0 else -1.0
 				var deck_y := hit_p.y - WreckStructure.get_list_height(hit_p.z)
-				var wall_top := 4.15 if absf(hit_p.x) >= 13.5 else 1.55
-				if deck_y >= -3.2 and deck_y <= wall_top:
+				var wall_top := 3.55 if absf(hit_p.x) >= 13.8 else 0.66
+				if deck_y >= -2.95 and deck_y <= wall_top:
 					var rib_r := lerpf(rb, rt, t_hit)
 					var zone_key := "Hull"
 					if side > 0.0 and deck_y > 0.05:
-						if hit_p.x >= -26.5 and hit_p.x <= -13.5:
+						if hit_p.x >= -26.5 and hit_p.x <= -13.8:
 							zone_key = "AftFront"
-						elif hit_p.x >= 13.5:
+						elif hit_p.x >= 13.8:
 							zone_key = "ForeFront"
 					var zd: Dictionary = zones[zone_key]
-					_append_plank_breach(zd["oak"], zd["dark"], hit_p.x, clampf(deck_y, -2.8, wall_top - 0.15), side, rib_r, rib_idx)
+					_append_plank_breach(zd["oak"], zd["dark"], hit_p.x, clampf(deck_y, -2.85, wall_top - 0.08), side, rib_r, rib_idx)
 					zd["count"] = int(zd["count"]) + 1
-					hit_found = true
 				break
 			prev_p = cur_p
 			prev_margin = cur_margin
-		# También marcar desgarros en costillas que muerden/rozan el borde de la amurada (<= 0.55 m)
-		if not hit_found and closest_margin <= 0.55:
-			var cp := _eval_rib_quad(r0, r1, r2, closest_t)
-			var side_c := 1.0 if cp.z >= 0.0 else -1.0
-			var deck_yc := cp.y - WreckStructure.get_list_height(cp.z)
-			var wall_top_c := 4.15 if absf(cp.x) >= 13.5 else 1.55
-			if deck_yc >= -3.0 and deck_yc <= wall_top_c:
-				var rib_rc := lerpf(rb, rt, closest_t)
-				var zkc := "Hull"
-				if side_c > 0.0 and deck_yc > 0.05:
-					if cp.x >= -26.5 and cp.x <= -13.5:
-						zkc = "AftFront"
-					elif cp.x >= 13.5:
-						zkc = "ForeFront"
-				var zdc: Dictionary = zones[zkc]
-				_append_plank_breach(zdc["oak"], zdc["dark"], cp.x, clampf(deck_yc, -2.8, wall_top_c - 0.15), side_c, rib_rc, rib_idx + 40)
-				zdc["count"] = int(zdc["count"]) + 1
 
 	for zk: String in zones.keys():
 		var zd: Dictionary = zones[zk]
@@ -540,13 +565,58 @@ func build_distant_skeletal_spires() -> void:
 
 	_commit_bone_mesh(distant_node, "DistantSpiresMesh", st)
 
-static func add_sculpted_rib_arch(st: SurfaceTool, root: Vector3, mid: Vector3, tip: Vector3, r_base: float, r_tip: float, steps: int = 12, sides: int = 10) -> void:
+static func _add_ringed_dragon_horn(st: SurfaceTool, points: Array[Vector3], rx_base: float, ry_base: float, rx_tip: float, ry_tip: float, sides: int = 12) -> void:
+	## Esculpe cuernos dracónicos suaves con estrías anulares orgánicas y acanaladura dorsal (sin quiebros poligonales)
+	if points.size() < 2:
+		return
+	var rings: Array = []
+	var prev_side := Vector3.ZERO
+	for i in range(points.size()):
+		var t := float(i) / float(points.size() - 1)
+		var dir: Vector3
+		if i == 0:
+			dir = (points[1] - points[0]).normalized()
+		elif i == points.size() - 1:
+			dir = (points[i] - points[i - 1]).normalized()
+		else:
+			dir = (points[i + 1] - points[i - 1]).normalized()
+		if dir.length_squared() < 0.0001:
+			dir = Vector3.RIGHT
+		var side: Vector3
+		if prev_side.length_squared() > 0.1:
+			side = (prev_side - dir * prev_side.dot(dir)).normalized()
+		if side.length_squared() < 0.01:
+			var ref := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.94 else Vector3.RIGHT
+			side = dir.cross(ref).normalized()
+		prev_side = side
+		var up := side.cross(dir).normalized()
+		# Anillos de crecimiento queratínico pronunciados en base/zona media, afinados hacia la punta
+		var taper := pow(1.0 - t, 0.82)
+		var ring_ridge := 1.0 + 0.095 * sin(t * TAU * 8.5) * (1.0 - t * 0.65)
+		var rx := lerpf(rx_tip, rx_base, taper) * ring_ridge
+		var ry := lerpf(ry_tip, ry_base, taper) * ring_ridge
+		var ring: Array[Vector3] = []
+		for k in range(sides):
+			var angle := TAU * float(k) / float(sides)
+			var flute := 1.0 + 0.06 * cos(angle * 4.0 + t * 5.0) + 0.18 * maxf(0.0, sin(angle) - 0.45)
+			ring.append(points[i] + side * (cos(angle) * rx * flute) + up * (sin(angle) * ry * flute))
+		rings.append(ring)
+	for i in range(rings.size() - 1):
+		for k in range(sides):
+			var kn := (k + 1) % sides
+			_emit_quad_outward(st, rings[i][k], rings[i][kn], rings[i + 1][kn], rings[i + 1][k], float(i) / float(rings.size() - 1), float(k) / float(sides))
+	var clast := points[points.size() - 1]
+	var rlast: Array[Vector3] = rings[rings.size() - 1]
+	for k in range(sides):
+		_emit_tri_uv(st, clast, rlast[(k + 1) % sides], rlast[k], Vector2(1.0, float(k) / float(sides)))
+
+static func add_sculpted_rib_arch(st: SurfaceTool, root: Vector3, mid: Vector3, tip: Vector3, r_base: float, r_tip: float, steps: int = 16, sides: int = 12) -> void:
 	var pts: Array[Vector3] = []
 	for i in range(steps + 1):
 		var t := float(i) / float(steps)
 		var u := 1.0 - t
 		pts.append(root * (u * u) + mid * (2.0 * u * t) + tip * (t * t))
-	add_flanged_bone_tube(st, pts, r_base, r_base * 0.72, r_tip, r_tip * 0.78, sides, true, true)
+	add_flanged_bone_tube(st, pts, r_base, r_base * 0.68, r_tip, r_tip * 0.74, sides, true, true, 0.24)
 
 static func add_flanged_bone_tube(st: SurfaceTool, points: Array[Vector3], rx_base: float, ry_base: float, rx_tip: float, ry_tip: float, sides: int = 10, cap_start: bool = true, cap_end: bool = true, ridge_boost: float = 0.14) -> void:
 	if points.size() < 2:

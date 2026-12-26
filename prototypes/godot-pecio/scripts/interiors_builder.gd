@@ -70,16 +70,16 @@ var mat_copper: StandardMaterial3D
 var mat_floor_cabin: StandardMaterial3D
 
 func setup_materials() -> void:
-	mat_bulkhead = PbrMaterialKit.create_wood_planks_pbr("#9e8b74", 0.28)
-	mat_bulkhead.roughness = 0.80
+	mat_bulkhead = PbrMaterialKit.create_wood_planks_pbr("#ae9a82", 0.28)
+	mat_bulkhead.roughness = 0.78
 	mat_bulkhead.metallic_specular = 0.16
 	mat_bulkhead.ao_light_affect = 0.20
 	mat_bulkhead.normal_scale = 0.28
 	mat_bulkhead.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat_floor_cabin = PbrMaterialKit.create_cabin_floor_pbr("#ddd0b8", 0.28)
+	mat_floor_cabin = PbrMaterialKit.create_cabin_floor_pbr("#e6dac4", 0.28)
 
-	mat_furniture = PbrMaterialKit.create_oak_furniture_pbr("#806346", 0.42)
-	mat_furniture_trim = PbrMaterialKit.create_oak_furniture_pbr("#5e4530", 0.48)
+	mat_furniture = PbrMaterialKit.create_oak_furniture_pbr("#967656", 0.42)
+	mat_furniture_trim = PbrMaterialKit.create_oak_furniture_pbr("#72563c", 0.48)
 	mat_metal = PbrMaterialKit.create_iron_pbr("#262827", 0.56, 0.76)
 
 	mat_copper = PbrMaterialKit.create_aged_copper_pbr("#614933")
@@ -374,19 +374,25 @@ func build_cabins_aft() -> void:
 
 	var win_fill := OmniLight3D.new()
 	win_fill.name = "C4_SternWindowGlow"
-	win_fill.position = WreckStructure.get_world_pos(WreckStructure.STERN_X + 1.25, 1.95, -1.6)
-	win_fill.light_color = Color("#7ec4d6")
-	win_fill.light_energy = 1.15
-	win_fill.omni_range = 9.0
+	win_fill.position = WreckStructure.get_world_pos(WreckStructure.STERN_X + 1.45, 2.00, -1.6)
+	win_fill.light_color = Color("#9ad2e4")
+	win_fill.light_energy = 2.65
+	win_fill.omni_range = 12.5
+	win_fill.omni_attenuation = 0.96
+	win_fill.light_size = 0.0
+	win_fill.light_specular = 0.0
+	win_fill.shadow_enabled = false
 	aft_node.add_child(win_fill)
 
 	var c4_fill := OmniLight3D.new()
 	c4_fill.name = "C4_InteriorFill"
-	c4_fill.position = WreckStructure.get_world_pos(-20.5, 2.25, -3.5)
-	c4_fill.light_color = Color("#dfbe96")
-	c4_fill.light_energy = 1.42
-	c4_fill.omni_range = 14.0
-	c4_fill.omni_attenuation = 1.0
+	c4_fill.position = WreckStructure.get_world_pos(-20.5, 2.28, -3.4)
+	c4_fill.light_color = Color("#e8cca6")
+	c4_fill.light_energy = 2.95
+	c4_fill.omni_range = 16.5
+	c4_fill.omni_attenuation = 0.92
+	c4_fill.light_size = 0.0
+	c4_fill.light_specular = 0.0
 	c4_fill.shadow_enabled = false
 	aft_node.add_child(c4_fill)
 
@@ -407,9 +413,9 @@ func build_cabins_aft() -> void:
 	var mat_c4_beam := ShaderMaterial.new()
 	if beam_sh:
 		mat_c4_beam.shader = beam_sh
-		mat_c4_beam.set_shader_parameter("shaft_color", Color(0.76, 0.90, 0.96, 1.0))
-		mat_c4_beam.set_shader_parameter("intensity", 0.14)
-		mat_c4_beam.set_shader_parameter("edge_power", 2.2)
+		mat_c4_beam.set_shader_parameter("shaft_color", Color(0.82, 0.92, 0.96, 1.0))
+		mat_c4_beam.set_shader_parameter("intensity", 0.20)
+		mat_c4_beam.set_shader_parameter("edge_power", 2.1)
 		mat_c4_beam.set_shader_parameter("scroll_speed", 0.08)
 	for win_z in [-2.05, -0.72]:
 		var ray_m := MeshInstance3D.new()
@@ -1196,13 +1202,50 @@ func build_cabins_aft() -> void:
 
 	var c5_fill := OmniLight3D.new()
 	c5_fill.name = "C5_InteriorFill"
-	c5_fill.position = WreckStructure.get_world_pos(-21.8, 2.2, 4.0)
-	c5_fill.light_color = Color("#d4cbb8")
-	c5_fill.light_energy = 1.48
-	c5_fill.omni_range = 14.0
-	c5_fill.omni_attenuation = 1.0
+	c5_fill.position = WreckStructure.get_world_pos(-21.6, 2.28, 3.8)
+	c5_fill.light_color = Color("#e2d4bc")
+	c5_fill.light_energy = 3.10
+	c5_fill.omni_range = 16.5
+	c5_fill.omni_attenuation = 0.92
+	c5_fill.light_size = 0.0
+	c5_fill.light_specular = 0.0
 	c5_fill.shadow_enabled = false
 	aft_node.add_child(c5_fill)
+
+	var c5_win_fill := OmniLight3D.new()
+	c5_win_fill.name = "C5_WindowGlow"
+	c5_win_fill.position = WreckStructure.get_world_pos(-27.2, 2.02, 3.6)
+	c5_win_fill.light_color = Color("#a0d0e0")
+	c5_win_fill.light_energy = 2.25
+	c5_win_fill.omni_range = 11.5
+	c5_win_fill.omni_attenuation = 0.96
+	c5_win_fill.light_size = 0.0
+	c5_win_fill.light_specular = 0.0
+	c5_win_fill.shadow_enabled = false
+	aft_node.add_child(c5_win_fill)
+
+	if beam_sh:
+		var mat_c5_beam := ShaderMaterial.new()
+		mat_c5_beam.shader = beam_sh
+		mat_c5_beam.set_shader_parameter("shaft_color", Color(0.84, 0.92, 0.95, 1.0))
+		mat_c5_beam.set_shader_parameter("intensity", 0.16)
+		mat_c5_beam.set_shader_parameter("edge_power", 2.1)
+		mat_c5_beam.set_shader_parameter("scroll_speed", 0.07)
+		var c5_ray := MeshInstance3D.new()
+		c5_ray.name = "C5_GalleyLightShaft"
+		var c5_cyl := CylinderMesh.new()
+		c5_cyl.top_radius = 0.22
+		c5_cyl.bottom_radius = 0.62
+		c5_cyl.height = 2.85
+		c5_cyl.radial_segments = 12
+		c5_cyl.cap_top = false
+		c5_cyl.cap_bottom = false
+		c5_ray.mesh = c5_cyl
+		c5_ray.material_override = mat_c5_beam
+		c5_ray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		c5_ray.position = WreckStructure.get_world_pos(-26.8, 1.38, 3.3)
+		c5_ray.rotation_degrees = Vector3(-12.0, 0.0, -52.0)
+		aft_node.add_child(c5_ray)
 
 # ==============================================================================
 # ZONAS C6 Y C7: CAMAROTE DE TRIPULACIÓN Y COMEDOR (BAJO CASTILLO DE PROA C2)
@@ -1595,13 +1638,52 @@ func build_cabins_fore() -> void:
 
 	var c6_fill = OmniLight3D.new()
 	c6_fill.name = "C6_InteriorFill"
-	c6_fill.position = WreckStructure.get_world_pos(20.8, 2.2, -2.8)
-	c6_fill.light_color = Color("#ebd5b3")
-	c6_fill.light_energy = 1.50
-	c6_fill.omni_range = 14.5
-	c6_fill.omni_attenuation = 1.0
+	c6_fill.position = WreckStructure.get_world_pos(20.6, 2.28, -2.8)
+	c6_fill.light_color = Color("#edd8b8")
+	c6_fill.light_energy = 3.15
+	c6_fill.omni_range = 16.5
+	c6_fill.omni_attenuation = 0.92
+	c6_fill.light_size = 0.0
+	c6_fill.light_specular = 0.0
 	c6_fill.shadow_enabled = false
 	fore_node.add_child(c6_fill)
+
+	# Luz natural rebotada por portillo/rendija proel que da lectura clara al retrato de Aleitha y Brastos (sin encender el aplique)
+	var c6_portrait_day := OmniLight3D.new()
+	c6_portrait_day.name = "C6_PortraitDaylight"
+	c6_portrait_day.position = WreckStructure.get_world_pos(25.2, 1.98, -2.4)
+	c6_portrait_day.light_color = Color("#d8e8ee")
+	c6_portrait_day.light_energy = 2.40
+	c6_portrait_day.omni_range = 9.5
+	c6_portrait_day.omni_attenuation = 1.02
+	c6_portrait_day.light_size = 0.0
+	c6_portrait_day.light_specular = 0.0
+	c6_portrait_day.shadow_enabled = false
+	fore_node.add_child(c6_portrait_day)
+
+	var fore_beam_sh := load("res://shaders/underwater_light_shaft.gdshader") as Shader
+	if fore_beam_sh:
+		var mat_c6_beam := ShaderMaterial.new()
+		mat_c6_beam.shader = fore_beam_sh
+		mat_c6_beam.set_shader_parameter("shaft_color", Color(0.84, 0.92, 0.95, 1.0))
+		mat_c6_beam.set_shader_parameter("intensity", 0.16)
+		mat_c6_beam.set_shader_parameter("edge_power", 2.1)
+		mat_c6_beam.set_shader_parameter("scroll_speed", 0.07)
+		var c6_ray := MeshInstance3D.new()
+		c6_ray.name = "C6_PortholeShaft"
+		var c6_cyl := CylinderMesh.new()
+		c6_cyl.top_radius = 0.20
+		c6_cyl.bottom_radius = 0.58
+		c6_cyl.height = 2.75
+		c6_cyl.radial_segments = 12
+		c6_cyl.cap_top = false
+		c6_cyl.cap_bottom = false
+		c6_ray.mesh = c6_cyl
+		c6_ray.material_override = mat_c6_beam
+		c6_ray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		c6_ray.position = WreckStructure.get_world_pos(22.6, 1.38, -5.2)
+		c6_ray.rotation_degrees = Vector3(44.0, 0.0, -18.0)
+		fore_node.add_child(c6_ray)
 
 	# --------------------------------------------------------------------------
 	# MOBILIARIO DE ZONA 7: COMEDOR DE PROA (C7 - MESS HALL, z > 0)
@@ -1868,13 +1950,50 @@ func build_cabins_fore() -> void:
 
 	var c7_fill := OmniLight3D.new()
 	c7_fill.name = "C7_InteriorFill"
-	c7_fill.position = WreckStructure.get_world_pos(20.8, 2.25, 3.8)
-	c7_fill.light_color = Color("#dfc9a8")
-	c7_fill.light_energy = 1.62
-	c7_fill.omni_range = 14.5
-	c7_fill.omni_attenuation = 1.0
+	c7_fill.position = WreckStructure.get_world_pos(20.6, 2.28, 3.6)
+	c7_fill.light_color = Color("#e8d2b2")
+	c7_fill.light_energy = 3.25
+	c7_fill.omni_range = 16.5
+	c7_fill.omni_attenuation = 0.92
+	c7_fill.light_size = 0.0
+	c7_fill.light_specular = 0.0
 	c7_fill.shadow_enabled = false
 	fore_node.add_child(c7_fill)
+
+	var c7_win_fill := OmniLight3D.new()
+	c7_win_fill.name = "C7_WindowGlow"
+	c7_win_fill.position = WreckStructure.get_world_pos(24.4, 2.00, 4.2)
+	c7_win_fill.light_color = Color("#a4d2e0")
+	c7_win_fill.light_energy = 2.30
+	c7_win_fill.omni_range = 11.5
+	c7_win_fill.omni_attenuation = 0.96
+	c7_win_fill.light_size = 0.0
+	c7_win_fill.light_specular = 0.0
+	c7_win_fill.shadow_enabled = false
+	fore_node.add_child(c7_win_fill)
+
+	if fore_beam_sh:
+		var mat_c7_beam := ShaderMaterial.new()
+		mat_c7_beam.shader = fore_beam_sh
+		mat_c7_beam.set_shader_parameter("shaft_color", Color(0.84, 0.92, 0.95, 1.0))
+		mat_c7_beam.set_shader_parameter("intensity", 0.16)
+		mat_c7_beam.set_shader_parameter("edge_power", 2.1)
+		mat_c7_beam.set_shader_parameter("scroll_speed", 0.07)
+		var c7_ray := MeshInstance3D.new()
+		c7_ray.name = "C7_CrackLightShaft"
+		var c7_cyl := CylinderMesh.new()
+		c7_cyl.top_radius = 0.22
+		c7_cyl.bottom_radius = 0.64
+		c7_cyl.height = 2.85
+		c7_cyl.radial_segments = 12
+		c7_cyl.cap_top = false
+		c7_cyl.cap_bottom = false
+		c7_ray.mesh = c7_cyl
+		c7_ray.material_override = mat_c7_beam
+		c7_ray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		c7_ray.position = WreckStructure.get_world_pos(22.8, 1.38, 5.1)
+		c7_ray.rotation_degrees = Vector3(-42.0, 0.0, 16.0)
+		fore_node.add_child(c7_ray)
 
 # ==============================================================================
 # ZONA 8: CUBIERTA BAJA INUNDADA (C8, -3.50m babor a -3.20m estribor; agua a -3.05m)
@@ -2371,34 +2490,34 @@ func build_hold_c9() -> void:
 
 	var breach_glow = OmniLight3D.new()
 	breach_glow.name = "C9_SternBreachGlow"
-	breach_glow.position = Vector3(-28.0, -4.6, 0.5)
-	breach_glow.light_color = Color("#6ee6fa")
-	breach_glow.light_energy = 5.2
-	breach_glow.omni_range = 33.0
-	breach_glow.omni_attenuation = 0.94
+	breach_glow.position = Vector3(-28.4, -4.65, 0.3)
+	breach_glow.light_color = Color("#4da6b8")
+	breach_glow.light_energy = 4.20
+	breach_glow.omni_range = 19.5
+	breach_glow.omni_attenuation = 1.15
 	breach_glow.light_size = 0.0
-	breach_glow.light_specular = 0.14
+	breach_glow.light_specular = 0.08
 	c9_node.add_child(breach_glow)
 
-	# Filtración natural legible de luz marina difusa pura (sin esferas especulares duras)
+	# Bodega sumergida C9 fiel al canon: opresiva y oscura; solo se filtra claridad marina sutil desde P16
 	var mid_breach_spill = OmniLight3D.new()
 	mid_breach_spill.name = "HoldBreachWater_Glow"
-	mid_breach_spill.position = Vector3(-8.0, -4.25, 1.2)
-	mid_breach_spill.light_color = Color("#68d8ec")
-	mid_breach_spill.light_energy = 4.8
-	mid_breach_spill.omni_range = 34.0
-	mid_breach_spill.omni_attenuation = 0.96
+	mid_breach_spill.position = Vector3(-16.0, -4.35, -1.0)
+	mid_breach_spill.light_color = Color("#34788c")
+	mid_breach_spill.light_energy = 0.30
+	mid_breach_spill.omni_range = 12.0
+	mid_breach_spill.omni_attenuation = 1.35
 	mid_breach_spill.light_size = 0.0
 	mid_breach_spill.light_specular = 0.0
 	c9_node.add_child(mid_breach_spill)
 
 	var stair_spill = OmniLight3D.new()
 	stair_spill.name = "HoldStairHatch_Glow"
-	stair_spill.position = Vector3(11.5, -4.05, -0.5)
-	stair_spill.light_color = Color("#6ed8ec")
-	stair_spill.light_energy = 4.5
-	stair_spill.omni_range = 30.0
-	stair_spill.omni_attenuation = 0.98
+	stair_spill.position = Vector3(12.2, -4.15, 1.5)
+	stair_spill.light_color = Color("#2e6a7c")
+	stair_spill.light_energy = 0.22
+	stair_spill.omni_range = 9.5
+	stair_spill.omni_attenuation = 1.40
 	stair_spill.light_size = 0.0
 	stair_spill.light_specular = 0.0
 	c9_node.add_child(stair_spill)
@@ -2475,41 +2594,7 @@ func _build_c8_overhead_light_shafts(c8_node: Node3D) -> void:
 		ray.rotation_degrees = sh["rot"]
 		holder.add_child(ray)
 
-		var pool_grad := Gradient.new()
-		pool_grad.set_color(0, Color(1.0, 1.0, 1.0, 0.85))
-		pool_grad.add_point(0.45, Color(1.0, 1.0, 1.0, 0.36))
-		pool_grad.set_color(2, Color(1.0, 1.0, 1.0, 0.0))
-		var pool_tex := GradientTexture2D.new()
-		pool_tex.gradient = pool_grad
-		pool_tex.fill = GradientTexture2D.FILL_RADIAL
-		pool_tex.fill_from = Vector2(0.5, 0.5)
-		pool_tex.fill_to = Vector2(0.5, 0.0)
-		pool_tex.width = 64
-		pool_tex.height = 64
-		var pool_mat := StandardMaterial3D.new()
-		pool_mat.albedo_texture = pool_tex
-		pool_mat.albedo_color = Color(0.78, 0.94, 0.90, 0.24)
-		pool_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		pool_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		pool_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		pool_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		pool_mat.render_priority = 4
-		if c8_node.has_meta("_shared_c8_pool_mat"):
-			pool_mat = c8_node.get_meta("_shared_c8_pool_mat") as StandardMaterial3D
-		else:
-			c8_node.set_meta("_shared_c8_pool_mat", pool_mat)
-
-		var pool_decal := MeshInstance3D.new()
-		pool_decal.name = "ShaftPoolDecal"
-		var pd_pl := PlaneMesh.new()
-		var r_pool := float(sh["r_bot"]) * 1.95
-		pd_pl.size = Vector2(r_pool, r_pool)
-		pool_decal.mesh = pd_pl
-		pool_decal.material_override = pool_mat
-		pool_decal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		pool_decal.position = Vector3(0.0, -3.025 - (sh["pos"] as Vector3).y, 0.0)
-		holder.add_child(pool_decal)
-
+		# Sin parches circulares blancos (ShaftPoolDecal): la humedad y los reflejos reales del shader flood_water.gdshader + C8_ShaftLight iluminan el agua orgánicamente
 		var pool_light := OmniLight3D.new()
 		pool_light.name = "C8_ShaftLight_" + str(sh["name"])
 		pool_light.position = Vector3(0.0, 0.25, 0.0)
