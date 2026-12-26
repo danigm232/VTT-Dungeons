@@ -105,6 +105,13 @@ var _mat_foliage_flower_glb: StandardMaterial3D
 var _mat_water_glb: Material
 var _mat_forest_earth_glb: StandardMaterial3D
 var _mat_astalagan_glb: StandardMaterial3D
+var _mat_a5_sanctuary_floor: Material
+var _mat_a5_bahamut_sculpture: Material
+var _mat_a5_carved_basalt: Material
+var _temple_cam_attrs: CameraAttributesPractical = null
+var _last_synced_cam_dist: float = -1.0
+var _last_synced_cam_size: float = -1.0
+var _last_synced_cam_overview: bool = false
 
 var winch_lever_pivot: Node3D
 var winch_pallet_rig: Node3D
@@ -261,6 +268,7 @@ func _process(delta: float) -> void:
 		_boat_bob_node.position = _boat_base_pos + Vector3(0.0, _boat_tide_y + heave, 0.0)
 		_boat_bob_node.rotation = _boat_base_rot + Vector3(pitch, 0.0, roll)
 	_animate_a1_fauna_and_sound(delta)
+	_sync_camera_atmosphere_and_shadows()
 	OcclusionCtrl.update(self, delta)
 
 func register_flame_fx(flame_node: Node3D, light_node: Light3D = null, is_cluster: bool = false) -> void:
@@ -380,8 +388,8 @@ func set_time_of_day(time_id: String) -> void:
 			var lit_now := (fires_lit or manual or always_on) and not manual_off
 			ln.visible = lit_now
 			var boost := float(_node_or_parent_meta(ln, "stoked_boost", 1.0))
-			var day_floor := 0.85 if manual else (0.68 if always_on else 0.0)
-			var e_mult := maxf(energy_mult, day_floor)
+			var day_floor := float(_node_or_parent_meta(ln, "day_energy_mult", 0.85 if manual else (0.68 if always_on else 0.0)))
+			var e_mult := float(_node_or_parent_meta(ln, "night_energy_mult", 1.0)) if _time_of_day == "night" else (float(_node_or_parent_meta(ln, "dusk_energy_mult", 0.80)) if _time_of_day == "dusk" else day_floor)
 			ln.light_energy = float(le.get("base_energy", 1.5)) * e_mult * boost if lit_now else 0.0
 	for gn in _night_glb_nodes:
 		if is_instance_valid(gn):
@@ -443,62 +451,226 @@ func _apply_atmosphere_lighting(mode: String) -> void:
 	var sun := parent.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
 	var env_node := parent.get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if sun:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun.directional_shadow_pancake_size = 48.0
+		sun.shadow_bias = 0.018
+		sun.shadow_normal_bias = 0.85
+		sun.shadow_blur = 1.45
 		match mode:
 			"night":
-				# Fase 7: Luz lunar azul-plata que conserva relieve de acantilados, caminos y sprites mientras los faroles cálidos crean focos
-				sun.light_color = Color(0.52, 0.68, 0.95)
-				sun.light_energy = 0.52
-				sun.rotation_degrees = Vector3(-40.0, -34.0, 0.0)
+				# Luz lunar azul-plata direccional que esculpe relieves y sombras largas mientras el fuego cálido domina el templo
+				sun.light_color = Color(0.46, 0.65, 0.98)
+				sun.light_energy = 0.56
+				sun.rotation_degrees = Vector3(-36.0, -34.0, 0.0)
 			"dusk":
-				# Fase 7: Sol bajo dorado-ámbar rasante contrastado con ambiente violáceo-pizarra legible
-				sun.light_color = Color(0.99, 0.66, 0.41)
-				sun.light_energy = 1.02
-				sun.rotation_degrees = Vector3(-22.0, -52.0, 0.0)
+				# Sol bajo dorado-cobre rasante con fuerte contraste cálido vs sombras violáceo-pizarra profundas
+				sun.light_color = Color(1.0, 0.58, 0.30)
+				sun.light_energy = 1.24
+				sun.rotation_degrees = Vector3(-20.0, -54.0, 0.0)
 			_:
-				# Fase 7: Luz mediterránea clara y controlada sin quemar la caliza ni hundir las sombras de acantilados a negro
-				sun.light_color = Color(1.0, 0.93, 0.80)
-				sun.light_energy = 1.48
-				sun.rotation_degrees = Vector3(-31.0, -49.0, 0.0)
+				# Luz solar mediterránea con contraste real (caliza soleada vs sombras frescas bajo pórticos y columnas)
+				sun.light_color = Color(1.0, 0.92, 0.78)
+				sun.light_energy = 1.62
+				sun.rotation_degrees = Vector3(-33.0, -48.0, 0.0)
 	if env_node and env_node.environment:
 		var env := env_node.environment
 		var sky_mat := env.sky.sky_material as ProceduralSkyMaterial if env.sky else null
+		env.tonemap_mode = Environment.TONE_MAPPER_ACES
+		env.ssao_enabled = true
+		env.ssao_radius = 1.05
+		env.ssao_intensity = 1.00
+		env.ssao_power = 1.24
+		env.ssao_detail = 0.40
+		env.glow_enabled = true
+		env.glow_hdr_threshold = 1.12
+		env.glow_intensity = 0.42
+		env.glow_bloom = 0.075
+		env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+		env.set_glow_level(0, 0.0)
+		env.set_glow_level(1, 0.28)
+		env.set_glow_level(2, 0.80)
+		env.set_glow_level(3, 0.58)
+		env.set_glow_level(4, 0.0)
+		env.set_glow_level(5, 0.0)
+		env.adjustment_enabled = true
+		env.adjustment_brightness = 1.00
+		env.fog_enabled = true
+		if env.fog_mode != Environment.FOG_MODE_DEPTH:
+			env.fog_mode = Environment.FOG_MODE_DEPTH
+		env.fog_depth_curve = 1.15
+		var clear_fog_density := 0.28
 		match mode:
 			"night":
-				env.ambient_light_color = Color(0.24, 0.34, 0.52)
-				env.ambient_light_energy = 0.50
+				env.ambient_light_color = Color(0.18, 0.28, 0.48)
+				env.ambient_light_energy = 0.38
 				env.tonemap_exposure = 1.04
-				env.fog_light_color = Color(0.15, 0.23, 0.37)
+				env.adjustment_contrast = 1.08
+				env.adjustment_saturation = 1.06
+				env.fog_light_color = Color(0.11, 0.18, 0.32)
+				env.fog_light_energy = 0.88
+				clear_fog_density = 0.40
 				if sky_mat:
-					sky_mat.sky_top_color = Color(0.05, 0.09, 0.19)
-					sky_mat.sky_horizon_color = Color(0.16, 0.25, 0.40)
-					sky_mat.ground_horizon_color = Color(0.11, 0.18, 0.30)
-					sky_mat.ground_bottom_color = Color(0.06, 0.10, 0.17)
+					sky_mat.sky_top_color = Color(0.04, 0.08, 0.17)
+					sky_mat.sky_horizon_color = Color(0.13, 0.22, 0.38)
+					sky_mat.ground_horizon_color = Color(0.09, 0.15, 0.26)
+					sky_mat.ground_bottom_color = Color(0.05, 0.08, 0.14)
 			"dusk":
-				env.ambient_light_color = Color(0.38, 0.40, 0.56)
-				env.ambient_light_energy = 0.50
+				env.ambient_light_color = Color(0.30, 0.32, 0.50)
+				env.ambient_light_energy = 0.40
 				env.tonemap_exposure = 1.03
-				env.fog_light_color = Color(0.46, 0.39, 0.44)
+				env.adjustment_contrast = 1.08
+				env.adjustment_saturation = 1.08
+				env.fog_light_color = Color(0.42, 0.33, 0.42)
+				env.fog_light_energy = 0.90
+				clear_fog_density = 0.36
 				if sky_mat:
-					sky_mat.sky_top_color = Color(0.20, 0.21, 0.36)
-					sky_mat.sky_horizon_color = Color(0.78, 0.48, 0.36)
-					sky_mat.ground_horizon_color = Color(0.42, 0.32, 0.34)
-					sky_mat.ground_bottom_color = Color(0.14, 0.13, 0.18)
+					sky_mat.sky_top_color = Color(0.16, 0.18, 0.34)
+					sky_mat.sky_horizon_color = Color(0.80, 0.45, 0.32)
+					sky_mat.ground_horizon_color = Color(0.38, 0.28, 0.32)
+					sky_mat.ground_bottom_color = Color(0.12, 0.11, 0.17)
 			_:
-				env.ambient_light_color = Color(0.38, 0.48, 0.58)
+				env.ambient_light_color = Color(0.42, 0.52, 0.64)
 				env.ambient_light_energy = 0.54
 				env.tonemap_exposure = 1.02
-				env.fog_light_color = Color(0.45, 0.59, 0.70)
+				env.adjustment_contrast = 1.03
+				env.adjustment_saturation = 1.06
+				env.fog_light_color = Color(0.44, 0.58, 0.70)
+				env.fog_light_energy = 0.88
+				clear_fog_density = 0.28
 				if sky_mat:
-					sky_mat.sky_top_color = Color(0.15, 0.27, 0.40)
+					sky_mat.sky_top_color = Color(0.14, 0.26, 0.40)
 					sky_mat.sky_horizon_color = Color(0.55, 0.69, 0.80)
 					sky_mat.ground_horizon_color = Color(0.33, 0.44, 0.53)
-					sky_mat.ground_bottom_color = Color(0.15, 0.22, 0.28)
+					sky_mat.ground_bottom_color = Color(0.14, 0.21, 0.28)
+		env.fog_density = clear_fog_density
 		if is_instance_valid(_weather_system) and _weather_system.has_method("modulate_atmosphere"):
 			_weather_system.call("modulate_atmosphere", mode, sun, env, sky_mat, mat_ocean as ShaderMaterial)
+		if _current_weather_state == "clear":
+			env.fog_density = clear_fog_density
+	_update_temple_atmosphere_fx(mode)
+	_last_synced_cam_dist = -1.0
+	_sync_camera_atmosphere_and_shadows()
+
+func _update_temple_atmosphere_fx(mode: String) -> void:
+	var a5 := get_node_or_null("A5_Temple")
+	if not is_instance_valid(a5):
+		return
+	var weather_ray_mult := 1.0
+	match _current_weather_state:
+		"storm": weather_ray_mult = 0.15
+		"rain": weather_ray_mult = 0.28
+		"fog": weather_ray_mult = 0.52
+	if _reduced_effects:
+		weather_ray_mult *= 0.45
+
+	var ray_col := Color(1.0, 0.90, 0.64, 0.058)
+	var ray_rot := Vector3(0.28, 0.0, -0.46)
+	var sanct_e := 1.15
+	var sanct_c := Color(1.0, 0.90, 0.72)
+	var altar_e := 1.55
+	var altar_c := Color(1.0, 0.88, 0.66)
+	match mode:
+		"dusk":
+			ray_col = Color(1.0, 0.64, 0.32, 0.072)
+			ray_rot = Vector3(0.34, 0.0, -0.56)
+			sanct_e = 1.48
+			sanct_c = Color(1.0, 0.76, 0.46)
+			altar_e = 1.95
+			altar_c = Color(1.0, 0.74, 0.40)
+		"night":
+			ray_col = Color(0.54, 0.74, 1.0, 0.042)
+			ray_rot = Vector3(0.22, 0.0, -0.36)
+			sanct_e = 1.20
+			sanct_c = Color(1.0, 0.72, 0.38)
+			altar_e = 1.85
+			altar_c = Color(1.0, 0.74, 0.38)
+
+	var sanct_l := a5.get_node_or_null("TempleSanctuaryLight") as Light3D
+	if sanct_l:
+		sanct_l.light_energy = sanct_e
+		sanct_l.light_color = sanct_c
+		sanct_l.shadow_enabled = (mode != "day")
+	var altar_l := a5.find_child("BahamutAltarWarmGlow", true, false) as Light3D
+	if altar_l:
+		altar_l.light_energy = altar_e
+		altar_l.light_color = altar_c
+
+	for ch in a5.find_children("TempleSanctuaryGodRay_*", "MeshInstance3D", true, false):
+		var rmi := ch as MeshInstance3D
+		rmi.rotation = ray_rot
+		if rmi.material_override is ShaderMaterial:
+			var sm := rmi.material_override as ShaderMaterial
+			sm.set_shader_parameter("ray_color", ray_col)
+			sm.set_shader_parameter("ray_opacity", weather_ray_mult)
+		rmi.visible = weather_ray_mult > 0.05
+
+func _sync_camera_atmosphere_and_shadows() -> void:
+	var parent := get_parent()
+	if not parent:
+		return
+	var cam := parent.get_node_or_null("TacticalCamera") as Camera3D
+	if not is_instance_valid(cam):
+		return
+	var focus_v: Vector3 = cam.get("focus_point") if cam.get("focus_point") is Vector3 else Vector3(88.0, 14.0, 74.0)
+	var cam_d := cam.global_position.distance_to(focus_v)
+	var cam_sz := cam.size if cam.projection == Camera3D.PROJECTION_ORTHOGONAL else float(cam.get("current_distance"))
+	var is_ov := bool(cam.get("is_overview")) or cam_sz > 55.0
+	if absf(cam_d - _last_synced_cam_dist) < 0.35 and absf(cam_sz - _last_synced_cam_size) < 0.35 and is_ov == _last_synced_cam_overview:
+		return
+	_last_synced_cam_dist = cam_d
+	_last_synced_cam_size = cam_sz
+	_last_synced_cam_overview = is_ov
+
+	# 1. Calibrar sombras direccionales PSSM 4-splits a la distancia real de cámara (240 m!)
+	#    Conserva el contrato SHADOW_PARALLEL_4_SPLITS (mode=2) y bias<=0.35 (test_map_exits)
+	#    concentrando los splits útiles alrededor del plano focal del escenario para máxima nitidez.
+	var sun := parent.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if is_instance_valid(sun):
+		var max_d := cam_d + maxf(95.0, cam_sz * 2.4)
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		sun.directional_shadow_max_distance = max_d
+		sun.directional_shadow_blend_splits = true
+		var s1 := clampf((cam_d - maxf(24.0, cam_sz * 1.15)) / max_d, 0.12, 0.72)
+		var s2 := clampf((cam_d + maxf(28.0, cam_sz * 1.40)) / max_d, s1 + 0.08, 0.88)
+		var s3 := clampf((cam_d + maxf(62.0, cam_sz * 2.00)) / max_d, s2 + 0.06, 0.96)
+		sun.directional_shadow_split_1 = s1
+		sun.directional_shadow_split_2 = s2
+		sun.directional_shadow_split_3 = s3
+		if sun.shadow_normal_bias > 0.35:
+			sun.shadow_normal_bias = 0.32
+
+	# 2. Niebla por capas relativa al plano focal (primer plano y plano jugable 100% nítidos; fondo con profundidad atmosférica!)
+	var env_node := parent.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if is_instance_valid(env_node) and env_node.environment:
+		var env := env_node.environment
+		var begin_off := 16.0
+		var end_off := 155.0
+		match _current_weather_state:
+			"rain":
+				begin_off = 0.0
+				end_off = 96.0
+			"storm":
+				begin_off = -4.0
+				end_off = 80.0
+			"fog":
+				begin_off = -10.0
+				end_off = 64.0
+		if is_ov:
+			begin_off += 24.0
+			end_off += 95.0
+		env.fog_depth_begin = maxf(6.0, cam_d + begin_off)
+		env.fog_depth_end = maxf(env.fog_depth_begin + 40.0, cam_d + end_off)
+
+		# 3. Separación diorama HD-2D optimizada para GeForce MX350 (2 GB VRAM):
+		#    El pase bokeh DoF de pantalla completa consumía ~2.5-4.5 ms en la MX350; se prescinde de él
+		#    conforme a VISUAL_ART_DIRECTION.md §5 (profundidad atmosférica por capas + contraste + bloom
+		#    selectivo), garantizando sprites 2D, POI y UI 100 % nítidos y superando los FPS base.
+		if env_node.camera_attributes != null and env_node.camera_attributes == _temple_cam_attrs:
+			env_node.camera_attributes = null
+		_temple_cam_attrs = null
 
 func _animate_night_flames(delta: float) -> void:
 	_flame_time += delta
-	var e_base_mult := 1.0 if _time_of_day == "night" else (0.80 if _time_of_day == "dusk" else 0.85)
 	for entry in _flame_entries:
 		var fn: Node3D = entry.get("node")
 		if not is_instance_valid(fn) or not fn.visible:
@@ -510,19 +682,20 @@ func _animate_night_flames(delta: float) -> void:
 		var w1 := sin(_flame_time * 5.8 + phase)
 		var w2 := sin(_flame_time * 9.3 + phase * 2.17)
 		var w3 := cos(_flame_time * 4.1 + phase * 0.7)
-		var sy := (1.0 + 0.09 * w1 + 0.05 * w2) * boost
-		var sxz := (1.0 - 0.04 * w1 + 0.03 * w3) * lerpf(1.0, boost, 0.45)
+		var sy := (1.0 + 0.08 * w1 + 0.04 * w2) * boost
+		var sxz := (1.0 - 0.03 * w1 + 0.025 * w3) * lerpf(1.0, boost, 0.45)
 		fn.scale = Vector3(base_s.x * sxz, base_s.y * sy, base_s.z * sxz)
-		fn.position = base_p + Vector3(w3 * 0.008, (sy - 1.0) * 0.025, w2 * 0.007)
-		fn.rotation.z = w1 * 0.05
+		fn.position = base_p + Vector3(w3 * 0.005, (sy - 1.0) * 0.015, w2 * 0.005)
+		fn.rotation.z = w1 * 0.035
 	for le in _flame_lights:
 		var ln: Light3D = le.get("light")
 		if not is_instance_valid(ln) or not ln.visible:
 			continue
 		var lp: float = float(le.get("phase", 0.0))
 		var boost := float(_node_or_parent_meta(ln, "stoked_boost", 1.0))
+		var e_base_mult := float(_node_or_parent_meta(ln, "night_energy_mult", 1.0)) if _time_of_day == "night" else (float(_node_or_parent_meta(ln, "dusk_energy_mult", 0.80)) if _time_of_day == "dusk" else float(_node_or_parent_meta(ln, "day_energy_mult", 0.85)))
 		var base_e: float = float(le.get("base_energy", 1.5)) * e_base_mult * boost
-		# 6.4 Parpadeo orgánico muy suave y desfasado (sin efecto estroboscópico)
+		# Parpadeo orgánico muy suave y desfasado (sin efecto estroboscópico)
 		var pulse := 0.93 + 0.07 * sin(_flame_time * 4.7 + lp) + 0.04 * cos(_flame_time * 8.3 + lp * 1.63)
 		ln.light_energy = base_e * pulse
 
@@ -760,8 +933,12 @@ void fragment() {
 	float foam_mask = clamp((max(shore_foam, cliff_crash_foam) + ripple_band + whitecap) * mix(1.0, 0.05, lagoon_w), 0.0, 1.0);
 
 	// 3 bandas cromáticas nítidas en mar abierto + tono sereno esmeralda-jade translúcido en la laguna interior
-	float t_mid = smoothstep(0.10, 1.65, water_depth);
-	float t_deep = smoothstep(1.80, water_depth_range, water_depth);
+	// En mar abierto profundo (z>100 fuera de la playa y z>115 al sur) se atenúa el turquesa
+	// somero hasta water_depth_range para evitar "peanas cuadradas cian" alrededor de DragonTeethReefPerimeter sin perder espuma blanca.
+	float open_reef_damp = clamp((smoothstep(100.0, 110.0, world_pos.z) * smoothstep(44.0, 58.0, world_pos.x) + smoothstep(115.0, 127.0, world_pos.z)) * (1.0 - lagoon_w), 0.0, 1.0);
+	float eff_depth = mix(water_depth, water_depth_range, open_reef_damp);
+	float t_mid = smoothstep(0.10, 1.65, eff_depth);
+	float t_deep = smoothstep(1.80, water_depth_range, eff_depth);
 	vec3 water_tint = mix(shallow_color.rgb, mid_color.rgb, t_mid);
 	water_tint = mix(water_tint, deep_color.rgb, t_deep);
 	vec3 lag_tint = mix(vec3(0.13, 0.54, 0.48), vec3(0.038, 0.31, 0.31), smoothstep(0.08, 1.35, water_depth));
@@ -775,7 +952,7 @@ void fragment() {
 	// Cáusticas animadas visibles sobre arena somera y fondo de la laguna
 	float caustic_a = smoothstep(0.66, 0.95, 0.5 + 0.5 * (n1.x * n2.y - n1.y * n2.x));
 	float caustic_b = smoothstep(0.70, 0.97, 0.5 + 0.5 * (n2.x * n3.y + n3.x * n1.y));
-	float caustic = (caustic_a * 0.65 + caustic_b * 0.45) * (1.0 - smoothstep(0.30, 4.20, water_depth)) * mix(0.26, 0.05, storm_factor);
+	float caustic = (caustic_a * 0.65 + caustic_b * 0.45) * (1.0 - smoothstep(0.30, 4.20, eff_depth)) * mix(0.26, 0.05, storm_factor);
 	water_tint += vec3(0.10, 0.23, 0.22) * caustic;
 
 	vec3 sky_refl = mix(vec3(0.18, 0.34, 0.44), vec3(0.42, 0.54, 0.64), fresnel);
@@ -783,8 +960,8 @@ void fragment() {
 	vec3 water_col = mix(water_tint, sky_refl, fresnel * mix(0.20, 0.36, storm_factor) * mix(1.0, 0.55, lagoon_w));
 
 	ALBEDO = mix(water_col, foam_color.rgb, foam_mask * 0.88);
-	float base_alpha = mix(shallow_color.a, mid_color.a, smoothstep(0.10, 1.65, water_depth));
-	base_alpha = mix(base_alpha, deep_color.a, smoothstep(1.85, water_depth_range, water_depth));
+	float base_alpha = mix(shallow_color.a, mid_color.a, smoothstep(0.10, 1.65, eff_depth));
+	base_alpha = mix(base_alpha, deep_color.a, smoothstep(1.85, water_depth_range, eff_depth));
 	float lag_alpha = mix(0.24, 0.80, smoothstep(0.08, 3.40, water_depth));
 	base_alpha = mix(base_alpha, lag_alpha, lagoon_w);
 	ALPHA = clamp(base_alpha + foam_mask * 0.46, 0.14, 0.96) * alpha_scale;
@@ -880,6 +1057,10 @@ void fragment() {
 	_mat_water_glb = water_glb_smat
 	# Unificar materiales canónicos de A1 desde la fuente única compartida
 	_a1_geo().init_canonical_a1_materials(self)
+	# Materiales PBR HD-2D exclusivos para las mallas GLB del Templo A5 (suelo sagrado, Bahamut, roca trasera)
+	_mat_a5_sanctuary_floor = TempleAndCliffs.create_temple_sanctuary_paving_material(self)
+	_mat_a5_bahamut_sculpture = TempleAndCliffs.create_temple_bahamut_sculpture_material(self)
+	_mat_a5_carved_basalt = TempleAndCliffs.create_temple_carved_basalt_material(self)
 
 func _make_mat(col: Color, rough: float, metal: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -1065,8 +1246,9 @@ func _optimize_scene_lights(node: Node) -> void:
 		]
 		l3.shadow_enabled = is_hero_shadow
 		if is_hero_shadow:
-			l3.shadow_bias = 0.08
-			l3.shadow_blur = 1.65
+			l3.shadow_bias = 0.035 if l3 is SpotLight3D else 0.08
+			l3.shadow_normal_bias = 1.15 if l3 is SpotLight3D else 1.0
+			l3.shadow_blur = 2.0 if l3 is SpotLight3D else 1.65
 		# TacticalCamera ortogonal sitúa global_position a 240m del foco; desactivar distance_fade evita que Godot apague las luces puntuales
 		l3.distance_fade_enabled = false
 	for child in node.get_children():
@@ -1768,26 +1950,20 @@ func _build_a5_temple(_global_data: Dictionary) -> void:
 	a5_node.name = "A5_Temple"
 	add_child(a5_node)
 	var y := Structure.ELEV_A5_TEMPLE
-	var temple_light := OmniLight3D.new()
+	# Luz principal cenital-oblicua del santuario (SpotLight3D con 1 sola cara de sombra en lugar de cubemap 6x,
+	# creando jerarquía focal limpia sobre el altar y conservando la penumbra noble en columnas y perímetro!)
+	var temple_light := SpotLight3D.new()
 	temple_light.name = "TempleSanctuaryLight"
-	temple_light.position = Vector3(40.5, y + 5.6, 69.5)
-	temple_light.light_color = Color(1.0, 0.88, 0.68)
-	temple_light.light_energy = 2.15
-	temple_light.omni_range = 24.0
+	temple_light.position = Vector3(42.2, y + 7.4, 71.0)
+	temple_light.light_color = Color(1.0, 0.90, 0.72)
+	temple_light.light_energy = 1.15
+	temple_light.spot_range = 21.0
+	temple_light.spot_attenuation = 1.25
+	temple_light.spot_angle = 74.0
+	temple_light.spot_angle_attenuation = 2.65
+	temple_light.shadow_enabled = true
 	a5_node.add_child(temple_light)
-	# Iluminación arquitectónica equilibrada sobre los frontones y la bóveda sin quemar la piedra noble
-	for v_lt in [
-		[Vector3(49.2, y + 6.4, 69.5), Color(1.0, 0.82, 0.54), 1.65, 17.0],
-		[Vector3(31.8, y + 6.4, 69.5), Color(0.76, 0.86, 1.0), 1.35, 16.0],
-		[Vector3(40.5, y + 10.6, 73.2), Color(0.84, 0.90, 1.0), 1.45, 20.0],
-	]:
-		var pl := OmniLight3D.new()
-		pl.name = "ParthenonVaultGlow"
-		pl.position = v_lt[0]
-		pl.light_color = v_lt[1]
-		pl.light_energy = v_lt[2]
-		pl.omni_range = v_lt[3]
-		a5_node.add_child(pl)
+	temple_light.look_at_from_position(Vector3(42.2, y + 7.4, 71.0), Vector3(40.5, y + 0.3, 69.3), Vector3.UP)
 
 	# Fases 1, 2 y 3 (Segunda Auditoría): Promontorio volcánico continuo, cimentación de mampostería,
 	# arquitectura monumental con cubierta cutaway independiente e interior sagrado de Bahamut
@@ -1861,12 +2037,12 @@ func _build_staircases() -> void:
 	stairs_node.name = "Staircases"
 	add_child(stairs_node)
 
-	# 1. Puente ampliado Paseo Superior <-> Templo A5 (5.6m ancho) con pasamanos de cuerda en ambos bordes
-	_build_rustic_bridge_with_ropes(stairs_node, Vector3(76.6, 18.0, 66.0), Vector3(49.8, 27.0, 66.0), 5.6)
+	# 1. Puente ampliado Paseo Superior <-> Rellano superior A5 (y=27.00m exactos, conectando nivelado el Templo A5 y RusticStair_A5North)
+	_build_rustic_bridge_with_ropes(stairs_node, Vector3(76.6, 18.0, 66.0), Vector3(54.2, 27.0, 66.0), 5.6)
 
 	# 2. Escaleras rústicas talladas a mano sobre los tramos de montaña (ObsBase y enlace Paseo->A2 se construyen en Fase 1.3 con mampostería completa)
-	_build_rustic_stone_flight(stairs_node, "RusticStair_A5North", Vector3(52.10, 26.42, 64.1), Vector3(52.10, 34.82, 48.0), 2.85, 24)
-	_build_rustic_stone_flight(stairs_node, "RusticStair_A5RidgeW", Vector3(49.5, 34.7, 44.2), Vector3(22.30, 22.74, 44.2), 2.45, 28)
+	_build_rustic_stone_flight(stairs_node, "RusticStair_A5North", Vector3(52.05, 27.00, 62.6), Vector3(52.05, 34.74, 47.6), 3.10, 26)
+	_build_rustic_stone_flight(stairs_node, "RusticStair_A5RidgeW", Vector3(49.0, 34.74, 44.2), Vector3(22.30, 22.74, 44.2), 2.45, 28)
 	var obs_base_placeholder := Node3D.new()
 	obs_base_placeholder.name = "RusticStair_ObsBase"
 	stairs_node.add_child(obs_base_placeholder)
@@ -1942,6 +2118,25 @@ func _build_z2_stair_craftsmanship(parent: Node3D) -> void:
 		var ab := Basis.from_euler(Vector3(0.0, rng.randf_range(-0.28, 0.28), 0.0)).scaled(Vector3(rng.randf_range(0.72, 1.02), 0.045, rng.randf_range(0.64, 0.90)))
 		flag_xf.append(Transform3D(ab, Vector3(ax, ay, az)))
 		flag_col.append(flag_tones[rng.randi() % flag_tones.size()].darkened(0.10))
+
+	# Pavimentado continuo del rellano superior de llegada Z2 -> Plaza A1 (x=66.2..73.8, z=95.3..102.3, y=9.005)
+	# Sella por completo la losa gris oscura desnuda que asomaba entre el último peldaño Z2 y el arranque de A1
+	for ar_z in range(6):
+		for ar_x in range(7):
+			var fx := lerpf(66.55, 73.35, float(ar_x) / 6.0) + rng.randf_range(-0.08, 0.08)
+			var fz := lerpf(95.45, 101.85, float(ar_z) / 5.0) + rng.randf_range(-0.08, 0.08)
+			var scx := rng.randf_range(0.92, 1.18)
+			var scz := rng.randf_range(0.88, 1.12)
+			var fb := Basis.from_euler(Vector3(0.0, rng.randf_range(-0.06, 0.06), 0.0)).scaled(Vector3(scx, 0.06, scz))
+			flag_xf.append(Transform3D(fb, Vector3(fx, 9.026, fz)))
+			var tone := flag_tones[rng.randi() % flag_tones.size()]
+			if rng.randf() < 0.30:
+				tone = tone.darkened(0.07)
+			flag_col.append(tone)
+	# Bordillo de sillería y zócalo basáltico cerrando limpiamente la esquina SO del rellano Z2->A1
+	_create_box_prop(z2_node, "Z2ArrivalSouthCurb", Vector3(69.85, 8.94, 102.32), Vector3(7.55, 0.28, 0.44), mat_slab)
+	_create_box_prop(z2_node, "Z2ArrivalEastReturnCurb", Vector3(73.48, 8.94, 99.68), Vector3(0.44, 0.28, 5.45), mat_slab)
+	_create_box_prop(z2_node, "Z2ArrivalUnderPlinth", Vector3(69.90, 7.65, 99.70), Vector3(7.40, 2.55, 5.25), mat_curb)
 
 	# Tramos de subida Z2
 	var flight_specs := [
@@ -2129,7 +2324,7 @@ func _build_safety_colliders() -> void:
 		["Safe_Beach_South", Vector3(26.6, -0.135, 109.2), Vector3(6.2, 0.80, 3.0)],
 		["Safe_Pier_Deck", Vector3(21.60, 0.12, 111.92), Vector3(7.90, 0.74, 5.10)],
 		["Safe_Pier_EastLink", Vector3(26.65, 0.06, 110.95), Vector3(2.9, 0.70, 2.4)],
-		["Safe_Bridge_A5_Stream", Vector3(18.75, 22.36, 44.2), Vector3(9.2, 0.80, 2.90)],
+		["Safe_Bridge_A5_StreamLanding", Vector3(18.75, 22.36, 44.2), Vector3(9.4, 0.80, 2.90)],
 		["Safe_Z2_Landing0", Vector3(36.0, 1.135, 108.0), Vector3(3.4, 0.80, 6.4)],
 		["Safe_Z2_Landing1", Vector3(46.5, 3.635, 105.0), Vector3(3.4, 0.80, 6.4)],
 		["Safe_Z2_Landing2", Vector3(57.0, 6.135, 102.0), Vector3(3.4, 0.80, 6.4)],
@@ -2141,7 +2336,10 @@ func _build_safety_colliders() -> void:
 		["Safe_A2_WinchDeck", Vector3(160.5, 14.605, 66.9), Vector3(12.2, 0.80, 8.6)],
 		["Safe_Upper_And_A3A4", Vector3(109.15, 17.605, 60.9), Vector3(72.3, 0.80, 23.8)],
 		["Safe_Upper_ObsApproach", Vector3(140.5, 17.605, 57.0), Vector3(14.0, 0.80, 15.5)],
-		["Safe_A5_Temple", Vector3(40.5, 26.605, 69.5), Vector3(18.8, 0.80, 16.2)]
+		["Safe_A5_Temple", Vector3(40.5, 26.605, 69.5), Vector3(18.8, 0.80, 16.2)],
+		["Safe_A5_UpperJunctionLanding", Vector3(51.80, 26.605, 66.05), Vector3(4.80, 0.80, 5.95)],
+		["Safe_A5_NorthJunctionLanding", Vector3(52.05, 26.605, 63.05), Vector3(3.60, 0.80, 1.40)],
+		["Safe_A5_SummitLanding", Vector3(51.30, 34.345, 45.40), Vector3(4.60, 0.80, 5.60)]
 	]
 	for s in slabs:
 		var m := _create_surface_slab(safe_node, s[0], s[1], s[2], mat_plaza)
@@ -2152,10 +2350,9 @@ func _build_safety_colliders() -> void:
 	_add_safety_ramp(safe_node, "Safe_Ramp_Z2_Flight1", Vector3(37.65, 1.535, 106.5), Vector3(44.85, 4.035, 106.5), 3.4)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Z2_Flight2", Vector3(48.15, 4.035, 103.5), Vector3(55.35, 6.535, 103.5), 3.4)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Z2_Flight3", Vector3(58.65, 6.535, 100.5), Vector3(65.75, 9.025, 100.5), 3.4)
-	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Upper", Vector3(49.8, 27.035, 66.0), Vector3(76.6, 18.035, 66.0), 5.6)
-	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Mount_N", Vector3(52.10, 26.445, 63.25), Vector3(52.10, 34.735, 48.55), 2.9)
-	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Mount_Corner", Vector3(52.10, 34.735, 47.90), Vector3(49.5, 34.735, 44.2), 2.8)
-	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Mount_W", Vector3(49.5, 34.745, 44.2), Vector3(22.30, 22.76, 44.2), 2.55)
+	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Upper", Vector3(54.45, 26.905, 66.0), Vector3(76.6, 18.035, 66.0), 5.6)
+	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Mount_N", Vector3(52.05, 27.135, 62.35), Vector3(52.05, 34.685, 48.05), 3.15)
+	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Mount_W", Vector3(48.72, 34.620, 44.2), Vector3(22.30, 22.76, 44.2), 2.55)
 	_add_safety_ramp(safe_node, "Safe_Ramp_A5_BridgeWest", Vector3(14.30, 22.76, 44.2), Vector3(11.90, 21.26, 43.33), 2.70)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_Base", Vector3(140.25, 18.025, 52.3), Vector3(140.25, 23.025, 45.10), 2.5)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_Turn", Vector3(140.25, 23.025, 44.05), Vector3(145.5, 23.075, 44.05), 2.1)
@@ -2468,8 +2665,8 @@ static func _aabb_intersects(a: AABB, min_x: float, min_y: float, min_z: float, 
 func _should_run_custom_trim_for_mesh(aabb: AABB, low: String) -> bool:
 	if (low == "r3land__a1_dark-oak-v5" or low == "v4__a1_plaza-v6" or low == "v4__wood_oiled_used" or low == "r3land__a1_oak-v5" or low == "v4__hemp_rope_used" or low == "r3land__r3_rope") and (_aabb_intersects(aabb, 78.5, 17.8, 62.6, 134.0, 20.6, 65.65) or _aabb_intersects(aabb, 76.0, 18.0, 58.0, 80.5, 19.6, 64.6) or _aabb_intersects(aabb, 48.0, 26.2, 62.8, 53.2, 29.8, 69.2) or _aabb_intersects(aabb, 14.5, 20.5, 41.5, 55.0, 38.5, 50.0)):
 		return true
-	if low in ["sal1__a1_coastal-cliff-v10", "sal1__a1_earth-v6", "sal1__a1_painted-foliage-v6", "sal3__a1_earth-v6", "sal3__a1_coastal-cliff-v10", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "r3paths__a1_plaza-v6", "r3land__a1_coastal-cliff-v10", "r3land__a1_earth-v6", "r3land__r3_sage", "r3land__r3_grass", "r3land__r3_grass_light", "r3land__r3_flower_cream", "r3land__r3_lavender", "geo12__a1_coastal-cliff-v10", "stones3__stonecontact_a1_coastal-cliff-v10", "p3terrain__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6"]:
-		if _aabb_intersects(aabb, 7.5, 17.0, 8.0, 36.5, 42.0, 58.2) or _aabb_intersects(aabb, 14.5, 20.5, 39.5, 54.8, 39.5, 50.2) or _aabb_intersects(aabb, 138.0, 17.5, 19.5, 149.2, 39.5, 53.2) or _aabb_intersects(aabb, 145.6, 8.6, 65.8, 157.2, 18.6, 92.6):
+	if low in ["sal1__a1_coastal-cliff-v10", "sal1__a1_earth-v6", "sal1__a1_painted-foliage-v6", "sal3__a1_earth-v6", "sal3__a1_coastal-cliff-v10", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "r3paths__a1_plaza-v6", "r3land__a1_coastal-cliff-v10", "r3land__a1_earth-v6", "r3land__r3_sage", "r3land__r3_grass", "r3land__r3_grass_light", "r3land__r3_flower_cream", "r3land__r3_lavender", "geo12__a1_coastal-cliff-v10", "stones3__stonecontact_a1_coastal-cliff-v10", "p3terrain__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6", "p5__refinement_cliff_herbs"]:
+		if _aabb_intersects(aabb, 7.5, 17.0, 8.0, 36.5, 42.0, 58.2) or _aabb_intersects(aabb, 14.5, 20.5, 39.5, 55.5, 39.5, 65.5) or _aabb_intersects(aabb, 138.0, 17.5, 19.5, 149.2, 39.5, 65.5) or _aabb_intersects(aabb, 145.6, 8.6, 65.8, 157.2, 18.6, 92.6):
 			return true
 	# EXP01-R2 Fase 1: recortar losas planas rectangulares heredadas de Babylon (SAL4 oeste/norte y SAL3 corte este/norte) y árboles flotantes altos en SAL2R
 	if low in ["sal4__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal3__a1_coastal-cliff-v10", "sal2r__a1_dark-oak-v5", "sal2r__a1_painted-foliage-sage-v6"]:
@@ -2495,7 +2692,7 @@ func _should_run_custom_trim_for_mesh(aabb: AABB, low: String) -> bool:
 		if low.begins_with("a3__basalt_carved") and aabb.end.x >= 115.2 and aabb.position.x <= 119.6 and aabb.end.y > 18.02:
 			return true
 	# Fase 1: eliminar pino/vegetación invasora dentro de A3 este y bloques/vegetación residuales dentro de A4 y sus portadas; Fase 7+: limpiar parche ruidoso de hierba al este del Observatorio
-	if (low.begins_with("r3land__r3_") or low.begins_with("p5__refinement_pine") or low.begins_with("p5__a1_dark-oak") or low.begins_with("conn__a1_painted-foliage") or low.begins_with("conn__a1_dark-oak") or low.begins_with("v2garden__") or low.begins_with("stones3_stone_p6__") or low.begins_with("geo11__") or low.begins_with("geo12__")) and (_aabb_intersects(aabb, 83.8, 17.8, 48.0, 136.6, 26.8, 66.4) or _aabb_intersects(aabb, 142.0, 17.4, 47.4, 153.0, 19.0, 65.4)):
+	if (low.begins_with("r3land__r3_") or low.begins_with("p5__refinement_pine") or low.begins_with("p5__a1_dark-oak") or low.begins_with("conn__a1_painted-foliage") or low.begins_with("conn__a1_dark-oak") or low.begins_with("v2garden__") or low.begins_with("stones3_stone_p6__") or low.begins_with("geo11__") or low.begins_with("geo12__")) and (_aabb_intersects(aabb, 83.8, 17.8, 48.0, 136.6, 26.8, 66.4) or _aabb_intersects(aabb, 142.0, 17.0, 47.4, 153.5, 26.5, 65.5)):
 		return true
 	if low.begins_with("a2__basalt_carved") and aabb.end.x >= 155.0 and aabb.end.y > 14.92:
 		return true
@@ -2561,18 +2758,19 @@ func _should_drop_custom_glb_tri(v0: Vector3, v1: Vector3, v2: Vector3, low: Str
 		var rtz_max := maxf(v0.z, maxf(v1.z, v2.z))
 		var rty_min := minf(v0.y, minf(v1.y, v2.y))
 		var rty_max := maxf(v0.y, maxf(v1.y, v2.y))
-		if rtz_max >= 8.0 and rtz_min <= 58.0 and rtx_max >= 7.5 and rtx_min <= 36.5 and rty_max >= 17.5:
+		if rtz_max >= -10.0 and rtz_min <= 58.0 and rtx_max >= -12.0 and rtx_min <= 36.5 and rty_max >= 17.5:
 			var rcz := (v0.z + v1.z + v2.z) * 0.3333333
 			var rcx := (v0.x + v1.x + v2.x) * 0.3333333
-			if rcz >= 8.0 and rcz <= 57.8:
+			if rcz >= -10.0 and rcz <= 57.8:
 				var riv_x := CoveHydrology.eval_river_center_x(rcz)
-				var riv_y_approx := lerpf(26.2, 19.4, clampf(rcz / 56.2, 0.0, 1.0))
-				var ghw := 3.75 if (rcz >= 41.2 and rcz <= 46.8) else (5.65 if rcz > 46.8 else 5.85)
-				if rty_max >= riv_y_approx - 1.35:
+				var riv_y_approx := CoveHydrology.eval_river_surface_y(rcz)
+				# Recorte acotado al cauce real del río (preserva el macizo rocoso circundante y evita que SAL1/SAL4 tapen el agua!)
+				var ghw := 3.55 if (rcz >= 41.2 and rcz <= 46.8) else 4.25
+				if rty_max >= riv_y_approx - 0.30:
 					if absf(rcx - riv_x) <= ghw or absf(v0.x - riv_x) <= ghw * 0.85 or absf(v1.x - riv_x) <= ghw * 0.85 or absf(v2.x - riv_x) <= ghw * 0.85:
 						return true
 				# Eliminar el filo de losa diagonal flotante al norte de RusticStair_A5RidgeW (sustituido por A5RidgeNorthEmbankment)
-				if rcz >= 30.0 and rcz <= 43.2 and rcx >= riv_x and rcx <= 36.0 and rty_min >= 20.8:
+				if rcz >= 30.0 and rcz <= 43.2 and rcx >= riv_x + 2.2 and rcx <= 36.0 and rty_min >= 22.0:
 					return true
 	# Despejar bultos rocosos heredados que sepultaban el cruce A5North / A5RidgeW / Cementerio de Brastos
 	if low in ["sal1__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal4__a1_coastal-cliff-v10", "r3paths__a1_coastal-cliff-v10", "r3land__a1_coastal-cliff-v10", "geo12__a1_coastal-cliff-v10", "stones3__stonecontact_a1_coastal-cliff-v10"]:
@@ -2647,6 +2845,9 @@ func _should_drop_custom_glb_tri(v0: Vector3, v1: Vector3, v2: Vector3, low: Str
 			# Pulido Observatorio NE: retirar parche moteado plano heredado al este de la escalera del Observatorio (sustituido por bancales basálticos y helechos)
 			if is_obs_meadow_noise and v.x >= 142.2 and v.x <= 152.8 and v.z >= 47.5 and v.z <= 65.2 and v.y >= 17.5 and v.y <= 18.8:
 				return true
+			# Retirar pino cónico heredado de Babylon (con tronco visible atravesado) en la ladera NE del Observatorio (x=142.5..153.5, z=50..65.5)
+			if (low.begins_with("conn__a1_painted-foliage") or low.begins_with("conn__a1_dark-oak") or low.begins_with("p5__refinement_pine") or low.begins_with("p5__a1_dark-oak")) and v.x >= 142.5 and v.x <= 153.5 and v.z >= 50.0 and v.z <= 65.5 and v.y >= 17.0 and v.y <= 26.5:
+				return true
 			# Pino y vegetación que invadían A3 y su muro este (x=128.8..136.6, z=48.0..65.6)
 			if v.x >= 128.8 and v.x <= 136.6 and v.z >= 48.0 and v.z <= 65.6 and v.y >= 17.5 and v.y <= 26.8:
 				return true
@@ -2679,21 +2880,26 @@ func _should_drop_custom_glb_tri(v0: Vector3, v1: Vector3, v2: Vector3, low: Str
 				return true
 			if v.x >= 158.5 and v.x <= 162.5 and v.z >= 27.0 and v.z <= 35.0:
 				return true
-	# Retirar maleza R3Land__R3_Sage que atravesaba el descansillo de piedra de A5NorthSummitLanding y ObsTurn
-	if low == "r3land__r3_sage":
+	# Retirar maleza R3Land__R3_Sage / hierba que atravesaba el cruce de cumbre A5NorthSummitLanding, ObsTurn y losas de ObsBase
+	if low in ["r3land__r3_sage", "r3land__r3_grass", "r3land__r3_grass_light", "p5__refinement_cliff_herbs"]:
 		for v in [v0, v1, v2]:
-			if v.x >= 44.0 and v.x <= 54.5 and v.z >= 41.0 and v.z <= 50.0 and v.y >= 32.5:
+			if v.x >= 42.0 and v.x <= 54.8 and v.z >= 39.0 and v.z <= 50.0 and v.y >= 32.0:
 				return true
 			if v.x >= 138.0 and v.x <= 148.0 and v.z >= 41.5 and v.z <= 47.0 and v.y >= 22.0:
 				return true
-	# Retirar roca/tierra oscura de Babylon que cubría en negro los peldaños de ObsNorth, ObsTurn, ObsBase, EastCliff, A5RidgeW y el acceso al Cementerio (fast AABB reject sin asignar Arrays!)
-	if low in ["r3paths__a1_coastal-cliff-v10", "r3land__a1_coastal-cliff-v10", "sal3__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal4__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6", "r3land__a1_earth-v6", "stones3__stonecontact_a1_coastal-cliff-v10", "p3terrain__a1_coastal-cliff-v10"]:
+			if v.x >= 138.5 and v.x <= 141.9 and v.z >= 51.5 and v.z <= 65.2 and v.y >= 17.5 and v.y <= 18.8:
+				return true
+	# Retirar roca/tierra oscura de Babylon que cubría en negro los peldaños de A5North, ObsNorth, ObsTurn, ObsBase, EastCliff, A5RidgeW y el acceso al Cementerio (fast AABB reject sin asignar Arrays!)
+	if low in ["r3paths__a1_coastal-cliff-v10", "r3land__a1_coastal-cliff-v10", "sal1__a1_coastal-cliff-v10", "sal3__a1_coastal-cliff-v10", "sal3__a1_earth-v6", "sal4__a1_coastal-cliff-v10", "sal2r__a1_coastal-cliff-v10", "sal2r__a1_earth-v6", "r3land__a1_earth-v6", "geo12__a1_coastal-cliff-v10", "stones3__stonecontact_a1_coastal-cliff-v10", "p3terrain__a1_coastal-cliff-v10"]:
 		var tx_min := minf(v0.x, minf(v1.x, v2.x))
 		var tx_max := maxf(v0.x, maxf(v1.x, v2.x))
 		var tz_min := minf(v0.z, minf(v1.z, v2.z))
 		var tz_max := maxf(v0.z, maxf(v1.z, v2.z))
 		var ty_min := minf(v0.y, minf(v1.y, v2.y))
 		var ty_max := maxf(v0.y, maxf(v1.y, v2.y))
+		# Despejar antiguos muretes negros de escalera de Babylon bajo RusticStair_A5North y su rellano superior
+		if tx_max >= 49.0 and tx_min <= 55.2 and tz_max >= 47.0 and tz_min <= 65.2 and ty_max >= 24.8 and ty_min <= 36.2:
+			return true
 		if tx_max >= 142.2 and tx_min <= 149.0 and tz_max >= 19.6 and tz_min <= 45.8 and ty_max >= 21.4 and ty_min <= 39.4:
 			return true
 		if tx_max >= 138.4 and tx_min <= 147.8 and tz_max >= 42.0 and tz_min <= 52.8 and ty_max >= 17.6 and ty_min <= 26.4:
@@ -2702,12 +2908,12 @@ func _should_drop_custom_glb_tri(v0: Vector3, v1: Vector3, v2: Vector3, low: Str
 			return true
 		if tx_max >= 21.8 and tx_min <= 51.0 and tz_max >= 42.4 and tz_min <= 46.2 and ty_max >= 22.0 and ty_min <= 35.8:
 			return true
-		if tx_max >= 36.2 and tx_min <= 48.2 and tz_max >= 39.6 and tz_min <= 42.6 and ty_max >= 34.4 and ty_min <= 37.3:
+		if tx_max >= 36.2 and tx_min <= 54.6 and tz_max >= 39.2 and tz_min <= 48.6 and ty_max >= 33.4 and ty_min <= 37.3:
 			return true
 	# Despejar pinos heredados de Babylon que tapaban el claro ampliado y la vista norte del Cementerio de Brastos
 	if low.begins_with("r3land__r3_") or low.begins_with("p5__refinement_pine") or low.begins_with("p5__a1_dark-oak") or low.begins_with("conn__a1_painted-foliage") or low.begins_with("conn__a1_dark-oak") or low.begins_with("sal2r__a1_painted-foliage") or low.begins_with("sal2r__a1_dark-oak"):
 		var vc_gy := (v0 + v1 + v2) / 3.0
-		if vc_gy.x >= 38.0 and vc_gy.x <= 51.8 and vc_gy.z >= 27.8 and vc_gy.z <= 40.6 and vc_gy.y >= 34.5 and vc_gy.y <= 55.0:
+		if vc_gy.x >= 35.0 and vc_gy.x <= 55.2 and vc_gy.z >= 27.0 and vc_gy.z <= 43.2 and vc_gy.y >= 33.0 and vc_gy.y <= 55.0:
 			return true
 	# Retirar cuerdas y postes heredados de Babylon en cruces reconstruidos (ObsTurn/ObsNorth, A5 Summit, Paseo Este -> A2)
 	if low in ["v4__hemp_rope_used", "v4__wood_oiled_used", "r3land__r3_rope", "r3land__a1_oak-v5"]:
@@ -3120,9 +3326,15 @@ func _apply_babylon_material(m_inst: MeshInstance3D) -> void:
 		m_inst.material_override = _mat_astalagan_glb
 		return
 
-	# A5 Escultura de Bahamut, pedestal, canarios y columnas
+	# A5 Escultura de Bahamut, pavimento sagrado y muro rocoso trasero con shaders HD-2D exclusivos
 	if node_low.begins_with("a5__") and ("stone_bahamut" in n or "limestone" in n):
-		m_inst.material_override = _mat_sculpture_glb
+		m_inst.material_override = _mat_a5_bahamut_sculpture if _mat_a5_bahamut_sculpture else _mat_sculpture_glb
+		return
+	if node_low.begins_with("a5__") and ("stone_floor" in n or "plaza" in n):
+		m_inst.material_override = _mat_a5_sanctuary_floor if _mat_a5_sanctuary_floor else _mat_paving_glb
+		return
+	if node_low.begins_with("a5__") and ("carved-cliff" in n or "basalt" in n):
+		m_inst.material_override = _mat_a5_carved_basalt if _mat_a5_carved_basalt else _mat_carved_glb
 		return
 
 	if "cell-floor" in n:
@@ -3432,8 +3644,8 @@ func _build_lush_mountain_forest(terrain_data: Dictionary) -> void:
 		var pos := Vector3(float(pt.get("x", 0.0)), float(pt.get("y", 20.0)) - 0.18, float(pt.get("z", 0.0)))
 		if pos.x < 18.0 and pos.z > 84.0 and pos.y < 9.0:
 			continue
-		# Exclusión estricta de arquitectura, acantilados esculpidos A4/A3, templo A5, puente, escaleras y Cementerio de Brastos (0 trunk/canopy clips!)
-		if pos.x >= 40.0 and pos.x <= 50.0 and pos.z >= 34.8 and pos.z <= 45.2:
+		# Exclusión estricta de arquitectura, acantilados esculpidos A4/A3, templo A5, puente, escaleras, cruce de cumbre y Cementerio de Brastos (0 trunk/canopy clips!)
+		if pos.x >= 35.0 and pos.x <= 55.5 and pos.z >= 27.2 and pos.z <= 49.0:
 			continue
 		if pos.x >= 29.0 and pos.x <= 51.8 and pos.z >= 59.0 and pos.z <= 78.5:
 			continue
@@ -3461,8 +3673,8 @@ func _build_lush_mountain_forest(terrain_data: Dictionary) -> void:
 		if blocks_pleamar_high:
 			continue
 		var rv_chk := CoveHydrology.eval_river_channel_factor(pos.x, pos.z)
-		var r_cx_t := CoveHydrology.eval_river_center_x(pos.z) if (pos.z >= 4.0 and pos.z <= 60.0) else -999.0
-		if float(rv_chk["weight"]) > 0.04 or (r_cx_t > -500.0 and absf(pos.x - r_cx_t) < 5.75) or (pos.z > 48.0 and pos.z < 64.5 and pos.x > 12.5 and pos.x < 26.5):
+		var r_cx_t := CoveHydrology.eval_river_center_x(pos.z) if (pos.z >= -4.0 and pos.z <= 60.0) else -999.0
+		if float(rv_chk["weight"]) > 0.04 or (r_cx_t > -500.0 and (absf(pos.x - r_cx_t) < 6.0 or (pos.x < r_cx_t and (r_cx_t - pos.x) < 10.5 and pos.z >= 14.0 and pos.z <= 45.0))) or (pos.z > 48.0 and pos.z < 64.5 and pos.x > 12.5 and pos.x < 26.5):
 			continue
 		# Evitar árboles colgados en el borde del talud escarpado justo frente a RusticStair_A5RidgeW
 		if pos.x >= 23.0 and pos.x <= 35.5 and pos.z >= 36.0 and pos.z <= 52.5:
@@ -3519,10 +3731,12 @@ func _build_lush_mountain_forest(terrain_data: Dictionary) -> void:
 		var upos := Vector3(float(u.get("x", 0.0)), float(u.get("y", 20.0)) - 0.08, float(u.get("z", 0.0)))
 		if upos.x < 18.0 and upos.z > 84.0 and upos.y < 9.0:
 			continue
-		# Prohibir matorrales flotando sobre el cañón abierto del río, el puente y el talud norte de A5RidgeW
-		if upos.z >= 6.0 and upos.z <= 59.5 and absf(upos.x - CoveHydrology.eval_river_center_x(upos.z)) < 5.85:
+		# Prohibir matorrales flotando sobre el valle fluvial (z=-40..59.5), el puente, el cruce de cumbre, el cementerio y las escaleras A5
+		if upos.z >= -40.0 and upos.z <= 59.5 and absf(upos.x - CoveHydrology.eval_river_center_x(upos.z)) < 8.8:
 			continue
-		if upos.x >= 14.0 and upos.x <= 38.0 and upos.z >= 32.0 and upos.z <= 48.5:
+		if upos.x >= 14.0 and upos.x <= 56.0 and upos.z >= 28.0 and upos.z <= 50.5:
+			continue
+		if upos.x >= 48.5 and upos.x <= 56.0 and upos.z >= 46.0 and upos.z <= 71.0:
 			continue
 		var blocks_under := false
 		for cp in pleamar_high_clear_pts:
@@ -4907,6 +5121,7 @@ func _create_trail_ribbon_mesh(parent: Node, route_id: String, pts: Array[Vector
 			_emit_quad_st(st, pa[s], pa[s + 1], pb[s + 1], pb[s], ca[s], ca[s + 1], cb[s + 1], cb[s], Vector2(ua, vs[s]), Vector2(ua, vs[s + 1]), Vector2(ub, vs[s + 1]), Vector2(ub, vs[s]))
 
 	st.generate_normals()
+	st.generate_tangents()
 	var inst := MeshInstance3D.new()
 	inst.name = "TrailMesh_" + route_id
 	if route_id == "pleamar-low":
@@ -5039,6 +5254,7 @@ func _create_volcanic_headland_mound(parent: Node, hill_name: String, center: Ve
 			)
 
 	st.generate_normals()
+	st.generate_tangents()
 	var inst := MeshInstance3D.new()
 	inst.name = hill_name
 	inst.mesh = st.commit()
@@ -6588,17 +6804,32 @@ func _build_interior_contact_ao() -> void:
 	ao_root.name = "InteriorContactAO"
 	add_child(ao_root)
 
-	# A5 Templo: columnas del partenón y braseros rituales sobre el estilóbato
+	# A5 Templo: sombras de contacto limpias en columnas (corregido bug de posición local!), braseros, altar, dais, bancos, urnas y muro trasero
 	var a5 := get_node_or_null("A5_Temple")
 	if a5:
-		for ch in a5.find_children("ParthenonColBaseLow_*", "MeshInstance3D", true, false):
-			var cm := ch as MeshInstance3D
-			var gp := cm.position
-			_add_ground_contact_shadow(ao_root, cm.name + "_AO", Vector3(gp.x, gp.y - 0.208, gp.z), Vector2(2.05, 2.05), 0.36)
+		var y_a5 := Structure.ELEV_A5_TEMPLE
+		for ch in a5.find_children("ParthenonColumn_*", "Node3D", true, false):
+			var col_n := ch as Node3D
+			var gp := col_n.position
+			_add_ground_contact_shadow(ao_root, col_n.name + "_AO", Vector3(gp.x, y_a5 + 0.016, gp.z), Vector2(2.45, 2.45), 0.50)
 		for ch in a5.find_children("TempleBrazier_*", "Node3D", true, false):
 			var br := ch as Node3D
 			var gp := br.position
-			_add_ground_contact_shadow(ao_root, br.name + "_AO", Vector3(gp.x, gp.y + 0.012, gp.z), Vector2(1.45, 1.45), 0.42)
+			_add_ground_contact_shadow(ao_root, br.name + "_AO", Vector3(gp.x, y_a5 + 0.018, gp.z), Vector2(1.52, 1.52), 0.48)
+		# Estrado octogonal, plinto de Bahamut y mesa de ofrendas
+		_add_ground_contact_shadow(ao_root, "A5DaisOuterAO", Vector3(40.5, y_a5 + 0.015, 69.5), Vector2(5.45, 5.45), 0.34)
+		_add_ground_contact_shadow(ao_root, "A5StatuePlinthAO", Vector3(40.5, y_a5 + 0.146, 69.5), Vector2(2.95, 2.95), 0.46)
+		_add_ground_contact_shadow(ao_root, "A5OfferingAltarAO", Vector3(42.75, y_a5 + 0.018, 69.5), Vector2(1.48, 2.30), 0.48)
+		# Bancos de meditación, urnas votivas, incensarios, taller de Varnoth y encuentro muro trasero-suelo
+		for side_z_v in [-1.0, 1.0]:
+			var wz := 69.5 + float(side_z_v) * 3.85
+			_add_ground_contact_shadow(ao_root, "A5BenchAO_%s" % ("N" if side_z_v < 0.0 else "S"), Vector3(36.35, y_a5 + 0.018, wz), Vector2(2.85, 1.08), 0.42)
+		for urn_x in [36.95, 44.05]:
+			_add_ground_contact_shadow(ao_root, "A5UrnAO_%d" % int(urn_x * 10.0), Vector3(float(urn_x), y_a5 + 0.018, 64.25), Vector2(1.22, 1.22), 0.46)
+		for cx_c in [-1.45, 1.45]:
+			_add_ground_contact_shadow(ao_root, "A5CenserAO_%d" % int(cx_c > 0.0), Vector3(40.5 + float(cx_c), y_a5 + 0.018, 69.85), Vector2(0.72, 0.72), 0.44)
+		_add_ground_contact_shadow(ao_root, "A5MasonryKitAO", Vector3(35.60, y_a5 + 0.018, 66.55), Vector2(1.42, 0.96), 0.42)
+		_add_ground_contact_shadow(ao_root, "A5RearWallDadoAO", Vector3(40.5, y_a5 + 0.015, 63.82), Vector2(15.2, 1.35), 0.36)
 
 	# A3 Refectorio: mesas corridas, bancos, fogón de piedra, isla y toneles (sobre A3_ExpandedStoneFloor en +0.023m)
 	var y_a3 := Structure.ELEV_A3_DINING + 0.023
@@ -6726,22 +6957,27 @@ func _populate_trail_framing(parent: Node, pts: Array[Vector3], cfg: Dictionary,
 				bushes_xf.append(Transform3D(bb, bpos))
 				bushes_col.append(bush_tones[rng.randi() % bush_tones.size()])
 
-		# A partir del tramo medio-final, ocultar el horizonte del camino tras arboles y taludes (sin invadir la entrada)
+		# A partir del tramo medio-final, ocultar el horizonte del camino tras arboles y taludes (sin invadir la entrada ni el barranco sur de pleamar-high!)
 		if not is_pleamar_low and not (route_id == "pleamar-high" and i < 7) and i >= int(float(pts.size()) * 0.42) and (i % 2 == 0 or i >= int(float(pts.size()) * 0.65)):
 			for side_v in [-1.0, 1.0]:
 				var side := float(side_v)
 				# En observatory-coast solo plantar en el lado interior de la montaña (side < 0.0 y x <= 159.5)
 				if is_obs_coast and side > 0.0:
 					continue
+				# En pleamar-high (dir oeste -> right apunta a norte): side < 0.0 es el barranco costero sur -> prohibir troncos y bloques colgantes!
+				if route_id == "pleamar-high" and side < 0.0:
+					continue
 				var tdist := half_w + rng.randf_range(2.2, 3.8)
 				var tpos: Vector3 = p + right * (side * tdist) - Vector3(0.0, 0.35, 0.0)
 				if is_obs_coast and tpos.x > 159.5:
+					continue
+				if route_id == "pleamar-high" and tpos.x > 7.5:
 					continue
 				if _is_near_any_trail_pt(tpos, pts, half_w + 2.15):
 					continue
 				var tsc := rng.randf_range(0.95, 1.42)
 				_append_scenic_pine(tpos, tsc, rng, pine_tones, trunks_xf, pine_a_xf, pine_a_col, pine_b_xf, pine_b_col, pine_c_xf, pine_c_col)
-				if is_high and not is_obs_coast and i >= int(float(pts.size()) * 0.55):
+				if is_high and not is_obs_coast and route_id != "pleamar-high" and i >= int(float(pts.size()) * 0.55):
 					var kpos: Vector3 = p + right * (side * (tdist + 0.8)) + Vector3(0.0, ridge_h * 0.30, 0.0)
 					if _is_near_any_trail_pt(kpos, pts, half_w + 1.8):
 						continue
@@ -6776,7 +7012,8 @@ func _build_horizon_backdrop_shoulders(parent: Node, rng: RandomNumberGenerator,
 		{"name": "Shoulder_PleamarHigh", "center": Vector3(6.5, 0.0, 40.2), "rx": 14.5, "rz": 11.0, "top_y": 20.15, "base_y": -1.5},
 		{"name": "BackdropHill_NW", "center": Vector3(-8.5, 0.0, 26.5), "rx": 24.0, "rz": 26.0, "top_y": 19.8, "base_y": -2.5},
 		{"name": "BackdropCoast_NW_Smooth", "center": Vector3(-16.0, 0.0, 56.0), "rx": 18.0, "rz": 16.0, "top_y": 7.6, "base_y": -3.2},
-		{"name": "Shoulder_N_ObsBoardwalk", "center": Vector3(128.5, 0.0, 20.5), "rx": 12.5, "rz": 9.0, "top_y": 34.0, "base_y": 18.0},
+		{"name": "Shoulder_N_ObsBoardwalk", "center": Vector3(130.5, 0.0, 22.5), "rx": 14.8, "rz": 11.5, "top_y": 35.0, "base_y": 17.5},
+		{"name": "Shoulder_ObsNorthStairFlank", "center": Vector3(137.0, 0.0, 30.0), "rx": 12.2, "rz": 15.5, "top_y": 36.2, "base_y": 17.5},
 		{"name": "BackdropHill_N_Obs", "center": Vector3(121.0, 0.0, 2.5), "rx": 24.0, "rz": 17.0, "top_y": 33.4, "base_y": -1.5},
 		{"name": "Ledge_NE_ObsCoast", "center": Vector3(161.2, 0.0, 22.8), "rx": 11.5, "rz": 12.0, "top_y": 32.72, "base_y": 10.0},
 		{"name": "BackdropHill_NE_Obs", "center": Vector3(153.0, 0.0, 7.5), "rx": 18.5, "rz": 18.5, "top_y": 33.8, "base_y": -1.5},
@@ -6784,13 +7021,15 @@ func _build_horizon_backdrop_shoulders(parent: Node, rng: RandomNumberGenerator,
 	for h in hills:
 		_create_sculpted_hill_mound(parent, h["name"], h["center"], float(h["rx"]), float(h["rz"]), float(h["top_y"]), float(h["base_y"]), mound_mat, rng)
 
-	# Arboleda asentada directamente sobre la cota exacta de BackdropHill_NW (pleamar-high)
+	# Arboleda asentada directamente sobre la cota exacta de BackdropHill_NW (evitando borde sur empinado y cauce del río)
 	for _k in range(26):
 		var ang := rng.randf_range(0.0, TAU)
 		var rad := sqrt(rng.randf_range(0.05, 0.68))
 		var px := -8.5 + cos(ang) * 19.5 * rad
 		var pz := 26.5 + sin(ang) * 21.0 * rad
-		if px > 1.5 and pz > 34.5:
+		if px > -1.0 and pz > 31.5:
+			continue
+		if absf(px - CoveHydrology.eval_river_center_x(pz)) < 8.5:
 			continue
 		var py := _eval_hill_y(px, pz, Vector3(-8.5, 0.0, 26.5), 22.0, 24.0, 19.8, -1.5)
 		if py < 13.5:
@@ -6844,7 +7083,7 @@ func _create_sculpted_hill_mound(parent: Node, hill_name: String, center: Vector
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings := 12
 	var segs := 24
-	var is_rock_ledge := (hill_name == "Ledge_NE_ObsCoast" or hill_name == "Shoulder_N_ObsBoardwalk" or hill_name == "BackdropCoast_NW_Smooth")
+	var is_rock_ledge := (hill_name == "Ledge_NE_ObsCoast" or hill_name == "Shoulder_N_ObsBoardwalk" or hill_name == "Shoulder_ObsNorthStairFlank" or hill_name == "BackdropCoast_NW_Smooth")
 	var col_top := Color("#545c59") if is_rock_ledge else Color("#364a2f")
 	var col_mid := Color("#5e6664")
 	var col_base := Color("#454c4b")
@@ -6879,6 +7118,7 @@ func _create_sculpted_hill_mound(parent: Node, hill_name: String, center: Vector
 			_emit_quad_st(st, p0, p1, p2, p3, a_col[s], a_col[s + 1], b_col[s + 1], b_col[s], Vector2(p0.x * 0.1, p0.z * 0.1), Vector2(p1.x * 0.1, p1.z * 0.1), Vector2(p2.x * 0.1, p2.z * 0.1), Vector2(p3.x * 0.1, p3.z * 0.1))
 
 	st.generate_normals()
+	st.generate_tangents()
 	var inst := MeshInstance3D.new()
 	inst.name = hill_name
 	inst.mesh = st.commit()
@@ -6973,8 +7213,11 @@ func _eval_hinterland_y(wx: float, wz: float) -> float:
 	var n_fine := _volcanic_fbm(wx * 1.45, wz * 1.45)
 	# Envolvente longitudinal de la isla (extensa de oeste a este, con silueta natural asimétrica)
 	var island_w := smoothstep(-218.0, -128.0, wx) * (1.0 - smoothstep(235.0, 336.0, wx))
-	# Envolvente de profundidad: comienza suavemente detrás del claustro (z=+22 -> -10) y desciende hacia el mar lejano al norte (-225)
-	var south_edge := smoothstep(26.0, -10.0, wz)
+	# Envolvente de profundidad: prolonga suavemente el corredor montañoso NO del río hasta z=+44 para coserlo sin saltos con pleamar-high y SAL1
+	var r_cx_h := CoveHydrology.eval_river_center_x(clampf(wz, -124.0, 46.0))
+	var dist_riv := absf(wx - r_cx_h)
+	var riv_corridor := (1.0 - smoothstep(18.0, 48.0, dist_riv)) * smoothstep(-132.0, -96.0, wz) * smoothstep(46.0, 26.0, wz)
+	var south_edge := maxf(smoothstep(26.0, -10.0, wz), riv_corridor)
 	var north_fade := smoothstep(-232.0, -145.0, wz)
 	var env := island_w * south_edge * north_fade
 	if env <= 0.002:
@@ -6993,12 +7236,40 @@ func _eval_hinterland_y(wx: float, wz: float) -> float:
 	var near_retiro := exp(-pow((wx - 82.0) / 88.0, 2.0) - pow((wz - 6.0) / 24.0, 2.0)) * 24.0 * smoothstep(24.0, 4.0, wz)
 	var h := _volcanic_terrace(maxf(raw_h, near_retiro), 6.2, 0.24)
 	var out_y := clampf(lerpf(-6.0, h, smoothstep(0.01, 0.16, env)), -6.0, 72.0)
-	# EXP01-R3 (Anotación azul): Esculpir vaguada natural del río descendiendo desde la cordillera NO hacia la cascada
-	var rv := CoveHydrology.eval_river_channel_factor(wx, wz)
-	var rw: float = float(rv["weight"])
-	var rb: float = float(rv["bank"])
-	if rb > 0.005 and out_y > 16.0:
-		out_y -= rb * 2.4 + rw * 2.6
+	# Reconstrucción del valle fluvial volcánico NO (z=-124..+44):
+	# El río discurre SIEMPRE encajado en el fondo más bajo de una vaguada volcánica real (ambas riberas por encima del agua!),
+	# con ladera oeste escalonada y suave (+1.1..+2.8m) para que el agua sea 100% legible desde pitch=10° sin parecer jamás un acueducto elevado.
+	if riv_corridor > 0.005:
+		var riv_y := CoveHydrology.eval_river_surface_y(clampf(wz, -114.0, 46.0))
+		var is_west_bank := wx < r_cx_h
+		var sculpted_valley_y: float
+		if is_west_bank:
+			# Ribera oeste: sube de inmediato sobre el agua (dist 3.0->6.5m: +0.65m; dist 6.5->14m: +1.55m; dist 14->26m: +3.8m)
+			var near_lip := smoothstep(3.0, 6.5, dist_riv) * 1.38
+			var mid_slope := smoothstep(6.0, 16.0, dist_riv) * (1.45 + n * 1.15 + n_fine * 0.45)
+			var far_hill := smoothstep(14.0, 30.0, dist_riv) * (3.20 + n * 2.10) * (1.0 - smoothstep(28.0, 46.0, dist_riv) * 0.50)
+			sculpted_valley_y = (riv_y - 0.72) + near_lip + mid_slope + far_hill
+			# En el tramo sur (z=26..44) coser suavemente hacia pleamar-high (~20.8m) sin hundirse por debajo del cauce!
+			if wz > 26.0:
+				var pleamar_blend := smoothstep(26.0, 40.0, wz) * smoothstep(5.5, 16.0, dist_riv)
+				sculpted_valley_y = lerpf(sculpted_valley_y, maxf(20.6, riv_y - 0.4) + n * 0.65, pleamar_blend * 0.72)
+		else:
+			# Ribera este: sube naturalmente desde la orilla hacia las colinas boscosas del pinar y el Cementerio (+1.4..+10.5m)
+			var near_e := smoothstep(3.0, 7.0, dist_riv) * 2.10
+			var far_e := smoothstep(6.5, 24.0, dist_riv) * (6.80 + n * 3.20 + n_fine * 1.10) * (1.0 - smoothstep(26.0, 46.0, dist_riv) * 0.42)
+			sculpted_valley_y = (riv_y - 0.72) + near_e + far_e
+		# Factor de mezcla pleno en todo el valle inmediato (dist<18m) para garantizar terreno real por encima de las orillas
+		var valley_w := clampf(smoothstep(45.0, 28.0, wz) * smoothstep(-130.0, -104.0, wz) * (1.0 - smoothstep(18.0, 42.0, dist_riv)), 0.0, 1.0)
+		if dist_riv < 5.5:
+			var ch_t := 1.0 - smoothstep(3.0, 5.5, dist_riv)
+			out_y = lerpf(maxf(out_y, sculpted_valley_y), riv_y - 0.72, ch_t * valley_w)
+		elif is_west_bank and dist_riv < 17.5:
+			# Garantizar que el terreno oeste esté SIEMPRE por encima de la orilla (sculpted_valley_y) pero nunca levante un muro ciego ante pitch=10°
+			var cap_w := (riv_y + 1.65) + smoothstep(6.5, 17.5, dist_riv) * 3.8 + n * 1.2
+			var target_w := clampf(maxf(out_y, sculpted_valley_y), sculpted_valley_y, maxf(sculpted_valley_y, cap_w))
+			out_y = lerpf(out_y, target_w, valley_w)
+		else:
+			out_y = maxf(out_y, lerpf(out_y, sculpted_valley_y, valley_w))
 	return clampf(out_y, -6.0, 72.0)
 
 func _build_volcanic_terrain_grid(parent: Node, mesh_name: String, x0: float, x1: float, z0: float, z1: float, nx: int, nz: int, eval_fn: Callable, mat: Material, cast_sh: bool, far_desat: float = 0.0) -> MeshInstance3D:
@@ -7050,7 +7321,7 @@ func _build_volcanic_terrain_grid(parent: Node, mesh_name: String, x0: float, x1
 				var rv := CoveHydrology.eval_river_channel_factor(p.x, p.z)
 				var rb := float(rv["bank"])
 				if rb > 0.05:
-					c = c.lerp(Color("#384a45"), rb * 0.62)
+					c = c.lerp(Color("#4c6449"), rb * 0.42)
 			if far_desat > 0.01:
 				var dist_t := clampf((-p.z) / 210.0, 0.0, 1.0)
 				c = c.lerp(col_mist, far_desat * (0.28 + dist_t * 0.58))
@@ -7080,6 +7351,7 @@ func _build_volcanic_terrain_grid(parent: Node, mesh_name: String, x0: float, x1
 			)
 
 	st.generate_normals()
+	st.generate_tangents()
 	var inst := MeshInstance3D.new()
 	inst.name = mesh_name
 	inst.mesh = st.commit()
@@ -7223,14 +7495,16 @@ func _build_exp01_coast_continuity(parent: Node, rng: RandomNumberGenerator, roc
 	var hinter_root := Node3D.new()
 	hinter_root.name = "IslandHinterlandContinuity"
 	parent.add_child(hinter_root)
-	_build_volcanic_terrain_grid(hinter_root, "IslandHinterlandRidgeMesh", -220.0, 340.0, -235.0, 26.0, 68, 40, Callable(self, "_eval_hinterland_y"), mat_hinter, false, 0.36)
+	_build_volcanic_terrain_grid(hinter_root, "IslandHinterlandRidgeMesh", -220.0, 340.0, -235.0, 44.0, 128, 88, Callable(self, "_eval_hinterland_y"), mat_hinter, false, 0.32)
 
 	# Masas forestales densas en rodales sobre las laderas interiores visibles (despejando el cauce del río de montaña)
-	for _hi in range(280):
+	for _hi in range(320):
 		var px := rng.randf_range(-162.0, 275.0)
-		var pz := rng.randf_range(-138.0, -6.0)
+		var pz := rng.randf_range(-138.0, 18.0)
+		if pz > -6.0 and px > 32.0:
+			continue
 		var rv_h := CoveHydrology.eval_river_channel_factor(px, pz)
-		if float(rv_h["bank"]) > 0.22:
+		if float(rv_h["bank"]) > 0.14 or absf(px - CoveHydrology.eval_river_center_x(clampf(pz, -124.0, 44.0))) < 7.8:
 			continue
 		var py := _eval_hinterland_y(px, pz)
 		if py < 10.5 or py > 58.0:

@@ -304,12 +304,13 @@ static func build_aquatic_limits_and_marine_life(builder: Node3D, parent: Node3D
 	lagoon_root.name = "InteriorLagoonSanctuary"
 	root.add_child(lagoon_root)
 
-	# Escalinata/espigón arruinado en caliza musgosa en la orilla NE de la laguna (aspecto arquitectónico, no bloques lisos)
+	# Escalinata/espigón arruinado de basalto y caliza musgosa oscura asentado al borde rocoso este de la laguna (sin cajas beige flotando en el agua turquesa!)
+	var mat_quay_weathered: Material = builder.call("_make_textured_mat", Color("#646f68"), 0.86, 0.02, tex_basalt, 0.28, true, norm_rock, 0.68)
 	var quay_specs := [
-		[Vector3(29.8, -0.35, 96.2), Vector3(1.65, 0.85, 1.35), 0.28],
-		[Vector3(31.1, -0.18, 97.6), Vector3(1.50, 1.05, 1.40), -0.14],
-		[Vector3(31.5, -0.42, 99.4), Vector3(1.55, 0.78, 1.25), 0.12],
-		[Vector3(30.6, -0.78, 101.2), Vector3(1.35, 0.62, 1.15), -0.36],
+		[Vector3(31.2, -0.58, 95.8), Vector3(1.55, 1.45, 1.30), 0.24],
+		[Vector3(32.1, -0.42, 97.3), Vector3(1.45, 1.60, 1.35), -0.12],
+		[Vector3(32.2, -0.62, 99.1), Vector3(1.45, 1.38, 1.22), 0.14],
+		[Vector3(31.3, -0.92, 100.9), Vector3(1.30, 1.15, 1.12), -0.30],
 	]
 	for qi in range(quay_specs.size()):
 		var qs: Array = quay_specs[qi]
@@ -321,19 +322,26 @@ static func build_aquatic_limits_and_marine_life(builder: Node3D, parent: Node3D
 		var pm := BoxMesh.new()
 		pm.size = qsz
 		plinth.mesh = pm
-		plinth.material_override = mat_moss_stone
+		plinth.material_override = mat_quay_weathered
 		plinth.position = qp
-		plinth.rotation = Vector3(rng.randf_range(-0.07, 0.07), qy, rng.randf_range(-0.07, 0.07))
+		plinth.rotation = Vector3(rng.randf_range(-0.05, 0.05), qy, rng.randf_range(-0.05, 0.05))
 		lagoon_root.add_child(plinth)
-		# Losa superior sobresaliente desgastada (cornisa de espigón antiguo)
+		# Basamento rocoso sumergido fundiendo el espigón con la ribera natural
+		var base_rk := MeshInstance3D.new()
+		base_rk.mesh = rock_mesh_a if qi % 2 == 0 else rock_mesh_b
+		base_rk.material_override = mat_wet_rock
+		base_rk.position = Vector3(0.22, -qsz.y * 0.42, 0.0)
+		base_rk.scale = Vector3(qsz.x * 1.18, qsz.y * 0.85, qsz.z * 1.15)
+		plinth.add_child(base_rk)
+		# Losa superior desgastada en tono musgoso oscuro
 		var coping := MeshInstance3D.new()
 		var cm := BoxMesh.new()
-		cm.size = Vector3(qsz.x * 1.12, 0.16, qsz.z * 1.10)
+		cm.size = Vector3(qsz.x * 1.06, 0.14, qsz.z * 1.05)
 		coping.mesh = cm
-		coping.material_override = mat_moss_stone
-		coping.position = Vector3(0.0, qsz.y * 0.5 + 0.06, 0.0)
+		coping.material_override = mat_quay_weathered
+		coping.position = Vector3(0.0, qsz.y * 0.5 + 0.05, 0.0)
 		plinth.add_child(coping)
-		SceneEnhancer.add_box_collider(lagoon_root, qp + Vector3(0.0, 0.35, 0.0), qsz * Vector3(0.95, 1.5, 0.95))
+		SceneEnhancer.add_box_collider(lagoon_root, qp + Vector3(0.0, 0.45, 0.0), qsz * Vector3(0.95, 1.35, 0.95))
 
 	# Tambores de columna cilíndrica caídos sobre los fondos profundos de la laguna unificada (puntos de interés al bucear)
 	var sunken_cols := [

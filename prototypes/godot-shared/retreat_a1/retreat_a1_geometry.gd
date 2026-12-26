@@ -43,12 +43,12 @@ static func _fract_f(v: float) -> float:
 	return v - floorf(v)
 
 static func _emit_quad_grid_xz(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c0: Color, c1: Color, c2: Color, c3: Color) -> void:
-	st.set_color(c0); st.add_vertex(p0)
-	st.set_color(c1); st.add_vertex(p1)
-	st.set_color(c2); st.add_vertex(p2)
-	st.set_color(c0); st.add_vertex(p0)
-	st.set_color(c2); st.add_vertex(p2)
-	st.set_color(c3); st.add_vertex(p3)
+	st.set_color(c0); st.set_uv(Vector2(p0.x * 0.2, p0.z * 0.2)); st.add_vertex(p0)
+	st.set_color(c1); st.set_uv(Vector2(p1.x * 0.2, p1.z * 0.2)); st.add_vertex(p1)
+	st.set_color(c2); st.set_uv(Vector2(p2.x * 0.2, p2.z * 0.2)); st.add_vertex(p2)
+	st.set_color(c0); st.set_uv(Vector2(p0.x * 0.2, p0.z * 0.2)); st.add_vertex(p0)
+	st.set_color(c2); st.set_uv(Vector2(p2.x * 0.2, p2.z * 0.2)); st.add_vertex(p2)
+	st.set_color(c3); st.set_uv(Vector2(p3.x * 0.2, p3.z * 0.2)); st.add_vertex(p3)
 
 static func _emit_quad_cw(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c0: Color, c1: Color, c2: Color, c3: Color) -> void:
 	st.set_color(c0); st.add_vertex(p0)
@@ -319,11 +319,12 @@ static func build_stratified_cave_vault_mesh(
 			var c1 := rock_col.darkened(0.08)
 			var c2 := rock_col.darkened(0.18)
 			var c3 := rock_col.darkened(0.28)
-			_emit_quad_grid_xz(st, pa, pb, m1b, m1a, front_col[ix], front_col[ix + 1], c1, c1)
-			_emit_quad_grid_xz(st, m1a, m1b, m2b, m2a, c1, c1, c2, c2)
-			_emit_quad_grid_xz(st, m2a, m2b, bb, ba, c2, c2, c3, c3)
+			_emit_quad_wall_uv(st, pa, pb, m1b, m1a, front_col[ix], front_col[ix + 1], c1, c1)
+			_emit_quad_wall_uv(st, m1a, m1b, m2b, m2a, c1, c1, c2, c2)
+			_emit_quad_wall_uv(st, m2a, m2b, bb, ba, c2, c2, c3, c3)
 
 	st.generate_normals()
+	st.generate_tangents()
 	return st.commit()
 
 static func make_angular_basalt_plate_mesh(seed_val: int = 811) -> ArrayMesh:
@@ -366,19 +367,22 @@ static func make_angular_basalt_plate_mesh(seed_val: int = 811) -> ArrayMesh:
 		for i in range(n):
 			var ni := (i + 1) % n
 			var edge := (bot_ring[ni] - bot_ring[i]).normalized()
-			var face_shade := clampf(edge.x * 0.12 + rng.randf_range(-0.05, 0.05), -0.14, 0.14)
+			var face_shade := clampf(edge.x * 0.10 + rng.randf_range(-0.03, 0.05), -0.04, 0.14)
 			var cb := c_bot.lightened(face_shade) if face_shade >= 0.0 else c_bot.darkened(-face_shade)
 			var ct := c_top.lightened(face_shade) if face_shade >= 0.0 else c_top.darkened(-face_shade)
-			_emit_quad_cw(st, bot_ring[ni], bot_ring[i], top_ring[i], top_ring[ni], cb, cb, ct, ct)
+			var u0 := float(i) / float(n)
+			var u1 := float(i + 1) / float(n)
+			_emit_quad_cw_uv(st, bot_ring[ni], bot_ring[i], top_ring[i], top_ring[ni], cb, cb, ct, ct, Vector2(u1, y0), Vector2(u0, y0), Vector2(u0, y1), Vector2(u1, y1))
 
 		var center := Vector3(off.x, y1 + 0.03, off.y)
 		for i in range(n):
 			var ni := (i + 1) % n
-			st.set_color(c_cap); st.add_vertex(top_ring[ni])
-			st.set_color(c_cap); st.add_vertex(center)
-			st.set_color(c_cap); st.add_vertex(top_ring[i])
+			st.set_color(c_cap); st.set_uv(Vector2(top_ring[ni].x, top_ring[ni].z)); st.add_vertex(top_ring[ni])
+			st.set_color(c_cap); st.set_uv(Vector2(center.x, center.z)); st.add_vertex(center)
+			st.set_color(c_cap); st.set_uv(Vector2(top_ring[i].x, top_ring[i].z)); st.add_vertex(top_ring[i])
 
 	st.generate_normals()
+	st.generate_tangents()
 	return st.commit()
 
 static func make_layered_cliff_crag_mesh(seed_val: int = 701) -> ArrayMesh:
@@ -408,21 +412,44 @@ static func make_layered_cliff_crag_mesh(seed_val: int = 701) -> ArrayMesh:
 	for li in range(levels.size() - 1):
 		var c0: Color = levels[li]["col"]
 		var c1: Color = levels[li + 1]["col"]
+		var v0 := float(levels[li]["y"])
+		var v1 := float(levels[li + 1]["y"])
 		for s in range(sides):
 			var ns := (s + 1) % sides
-			_emit_quad_cw(st, rings[li][ns], rings[li][s], rings[li + 1][s], rings[li + 1][ns], c0, c0, c1, c1)
+			var u0 := float(s) / float(sides)
+			var u1 := float(s + 1) / float(sides)
+			_emit_quad_cw_uv(st, rings[li][ns], rings[li][s], rings[li + 1][s], rings[li + 1][ns], c0, c0, c1, c1, Vector2(u1, v0), Vector2(u0, v0), Vector2(u0, v1), Vector2(u1, v1))
 
 	var top_ring: Array = rings[rings.size() - 1]
 	var apex := Vector3(rng.randf_range(-0.05, 0.05), 1.01, rng.randf_range(-0.05, 0.05))
 	var c_top := Color(0.44, 0.51, 0.40)
 	for s in range(sides):
 		var ns := (s + 1) % sides
-		st.set_color(c_top); st.add_vertex(top_ring[ns])
-		st.set_color(c_top); st.add_vertex(apex)
-		st.set_color(c_top); st.add_vertex(top_ring[s])
+		var ta: Vector3 = top_ring[ns]
+		var tb: Vector3 = top_ring[s]
+		st.set_color(c_top); st.set_uv(Vector2(ta.x * 0.5 + 0.5, ta.z * 0.5 + 0.5)); st.add_vertex(ta)
+		st.set_color(c_top); st.set_uv(Vector2(apex.x * 0.5 + 0.5, apex.z * 0.5 + 0.5)); st.add_vertex(apex)
+		st.set_color(c_top); st.set_uv(Vector2(tb.x * 0.5 + 0.5, tb.z * 0.5 + 0.5)); st.add_vertex(tb)
 
 	st.generate_normals()
+	st.generate_tangents()
 	return st.commit()
+
+static func _emit_quad_wall_uv(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c0: Color, c1: Color, c2: Color, c3: Color) -> void:
+	st.set_color(c0); st.set_uv(Vector2(p0.x * 0.25 + p0.z * 0.25, p0.y * 0.25)); st.add_vertex(p0)
+	st.set_color(c1); st.set_uv(Vector2(p1.x * 0.25 + p1.z * 0.25, p1.y * 0.25)); st.add_vertex(p1)
+	st.set_color(c2); st.set_uv(Vector2(p2.x * 0.25 + p2.z * 0.25, p2.y * 0.25)); st.add_vertex(p2)
+	st.set_color(c0); st.set_uv(Vector2(p0.x * 0.25 + p0.z * 0.25, p0.y * 0.25)); st.add_vertex(p0)
+	st.set_color(c2); st.set_uv(Vector2(p2.x * 0.25 + p2.z * 0.25, p2.y * 0.25)); st.add_vertex(p2)
+	st.set_color(c3); st.set_uv(Vector2(p3.x * 0.25 + p3.z * 0.25, p3.y * 0.25)); st.add_vertex(p3)
+
+static func _emit_quad_cw_uv(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c0: Color, c1: Color, c2: Color, c3: Color, uv0: Vector2, uv1: Vector2, uv2: Vector2, uv3: Vector2) -> void:
+	st.set_color(c0); st.set_uv(uv0); st.add_vertex(p0)
+	st.set_color(c3); st.set_uv(uv3); st.add_vertex(p3)
+	st.set_color(c2); st.set_uv(uv2); st.add_vertex(p2)
+	st.set_color(c0); st.set_uv(uv0); st.add_vertex(p0)
+	st.set_color(c2); st.set_uv(uv2); st.add_vertex(p2)
+	st.set_color(c1); st.set_uv(uv1); st.add_vertex(p1)
 
 static func make_botanical_shrub_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()

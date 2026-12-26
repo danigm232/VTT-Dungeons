@@ -1993,10 +1993,15 @@ static func build_vibrant_grass_and_planters(builder: Node3D, terrain_data: Dict
 	var under_pts: Array = terrain_data.get("understory_points", [])
 	for u in under_pts:
 		var upos := Vector3(float(u.get("x", 0.0)), float(u.get("y", 20.0)), float(u.get("z", 0.0)))
-		if hydro_script != null and upos.z >= -8.0 and upos.z <= 59.5:
+		if hydro_script != null and upos.z >= -40.0 and upos.z <= 59.5:
 			var rcx: float = float(hydro_script.call("eval_river_center_x", upos.z))
-			if absf(upos.x - rcx) < 6.45:
+			if absf(upos.x - rcx) < 8.8:
 				continue
+		# Despejar completamente el cruce de cumbre, Cementerio de Brastos y escaleras A5North / A5RidgeW / A5UpperPlaza
+		if upos.x >= 14.0 and upos.x <= 56.0 and upos.z >= 28.0 and upos.z <= 50.5:
+			continue
+		if upos.x >= 48.5 and upos.x <= 56.0 and upos.z >= 46.0 and upos.z <= 71.0:
+			continue
 		for _j in range(2):
 			var gsc := rng.randf_range(0.75, 1.35)
 			var gb := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)).scaled(Vector3(gsc, gsc, gsc))
@@ -2293,24 +2298,40 @@ static func make_basalt_outcrop_mesh(seed_val: int = 17) -> ArrayMesh:
 	for li in range(levels.size() - 1):
 		var c0: Color = levels[li]["col"]
 		var c1: Color = levels[li + 1]["col"]
+		var v0 := float(levels[li]["y"])
+		var v1 := float(levels[li + 1]["y"])
 		for s in range(sides):
 			var ns := (s + 1) % sides
 			var shade := rng.randf_range(-0.07, 0.08)
 			var fc0 := c0.lightened(shade) if shade >= 0.0 else c0.darkened(-shade)
 			var fc1 := c1.lightened(shade) if shade >= 0.0 else c1.darkened(-shade)
-			_emit_quad_cw(st, rings[li][ns], rings[li][s], rings[li + 1][s], rings[li + 1][ns], fc0, fc0, fc1, fc1)
+			var u0 := float(s) / float(sides)
+			var u1 := float(s + 1) / float(sides)
+			var p0: Vector3 = rings[li][ns]
+			var p1: Vector3 = rings[li][s]
+			var p2: Vector3 = rings[li + 1][s]
+			var p3: Vector3 = rings[li + 1][ns]
+			st.set_color(fc0); st.set_uv(Vector2(u1, v0)); st.add_vertex(p0)
+			st.set_color(fc1); st.set_uv(Vector2(u1, v1)); st.add_vertex(p3)
+			st.set_color(fc1); st.set_uv(Vector2(u0, v1)); st.add_vertex(p2)
+			st.set_color(fc0); st.set_uv(Vector2(u1, v0)); st.add_vertex(p0)
+			st.set_color(fc1); st.set_uv(Vector2(u0, v1)); st.add_vertex(p2)
+			st.set_color(fc0); st.set_uv(Vector2(u0, v0)); st.add_vertex(p1)
 
-	# Meseta superior facetada irregular (sin pico cónico artificial)
+	# Meseta superior facetada irregular (con UVs válidos para tangentes limpias)
 	var top_ring: Array = rings[rings.size() - 1]
 	var apex := Vector3(rng.randf_range(-0.06, 0.06), 1.00, rng.randf_range(-0.06, 0.06))
 	var c_top := Color(0.96, 0.96, 0.90)
 	for s in range(sides):
 		var ns := (s + 1) % sides
-		st.set_color(c_top); st.add_vertex(top_ring[ns])
-		st.set_color(c_top); st.add_vertex(apex)
-		st.set_color(c_top); st.add_vertex(top_ring[s])
+		var ta: Vector3 = top_ring[ns]
+		var tb: Vector3 = top_ring[s]
+		st.set_color(c_top); st.set_uv(Vector2(ta.x * 0.5 + 0.5, ta.z * 0.5 + 0.5)); st.add_vertex(ta)
+		st.set_color(c_top); st.set_uv(Vector2(apex.x * 0.5 + 0.5, apex.z * 0.5 + 0.5)); st.add_vertex(apex)
+		st.set_color(c_top); st.set_uv(Vector2(tb.x * 0.5 + 0.5, tb.z * 0.5 + 0.5)); st.add_vertex(tb)
 
 	st.generate_normals()
+	st.generate_tangents()
 	return st.commit()
 
 static func build_sanctuary_canary(parent: Node3D, pos: Vector3, yaw: float, mat_gold: Material) -> Node3D:

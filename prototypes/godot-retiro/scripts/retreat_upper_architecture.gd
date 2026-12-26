@@ -81,8 +81,10 @@ static func create_weathered_ashlar_material(builder: Node3D, tint: Color = Colo
 static func create_dark_basalt_slab_material(builder: Node3D) -> StandardMaterial3D:
 	# Basalto volcánico esculpido (mismo family albedo que _mat_rock_glb / _mat_carved_glb, nunca carbón negro)
 	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("#c8d0cc")
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.roughness = 0.86
 	mat.metallic = 0.0
 	var tex_basalt: Texture2D = builder.call("_load_tex", "basalt-coastal-albedo-v1.webp")
@@ -318,11 +320,12 @@ static func build_stratified_cave_vault_mesh(
 			var c1 := rock_col.darkened(0.08)
 			var c2 := rock_col.darkened(0.18)
 			var c3 := rock_col.darkened(0.28)
-			_emit_quad_grid_xz(st, pa, pb, m1b, m1a, front_col[ix], front_col[ix + 1], c1, c1)
-			_emit_quad_grid_xz(st, m1a, m1b, m2b, m2a, c1, c1, c2, c2)
-			_emit_quad_grid_xz(st, m2a, m2b, bb, ba, c2, c2, c3, c3)
+			_emit_quad_wall_uv(st, pa, pb, m1b, m1a, front_col[ix], front_col[ix + 1], c1, c1)
+			_emit_quad_wall_uv(st, m1a, m1b, m2b, m2a, c1, c1, c2, c2)
+			_emit_quad_wall_uv(st, m2a, m2b, bb, ba, c2, c2, c3, c3)
 
 	st.generate_normals()
+	st.generate_tangents()
 	return st.commit()
 
 # ------------------------------------------------------------------------------
@@ -370,14 +373,16 @@ static func make_angular_basalt_plate_mesh(seed_val: int = 811) -> ArrayMesh:
 			bot_ring.append(Vector3(p2.x, y0 + dip * 0.4, p2.y))
 			top_ring.append(Vector3(p2.x * top_sc + off.x * 0.1, y1 + dip + rng.randf_range(-0.025, 0.025), p2.y * top_sc + off.y * 0.1))
 
-		# Caras de fractura verticales facetadas con variación tonal según orientación
+		# Caras de fractura verticales facetadas con UVs perimetrales válidas (evita tangentes NaN negras en caras +X!)
 		for i in range(n):
 			var ni := (i + 1) % n
 			var edge := (bot_ring[ni] - bot_ring[i]).normalized()
-			var face_shade := clampf(edge.x * 0.12 + rng.randf_range(-0.05, 0.05), -0.14, 0.14)
+			var face_shade := clampf(edge.x * 0.10 + rng.randf_range(-0.03, 0.05), -0.04, 0.14)
 			var cb := c_bot.lightened(face_shade) if face_shade >= 0.0 else c_bot.darkened(-face_shade)
 			var ct := c_top.lightened(face_shade) if face_shade >= 0.0 else c_top.darkened(-face_shade)
-			_emit_quad_cw(st, bot_ring[ni], bot_ring[i], top_ring[i], top_ring[ni], cb, cb, ct, ct)
+			var u0 := float(i) / float(n)
+			var u1 := float(i + 1) / float(n)
+			_emit_quad_cw_uv(st, bot_ring[ni], bot_ring[i], top_ring[i], top_ring[ni], cb, cb, ct, ct, Vector2(u1, y0), Vector2(u0, y0), Vector2(u0, y1), Vector2(u1, y1))
 
 		# Terraza superior plana del banco (captura luz cenital y musgo discreto)
 		var center := Vector3(off.x, y1 + 0.03, off.y)
@@ -388,6 +393,7 @@ static func make_angular_basalt_plate_mesh(seed_val: int = 811) -> ArrayMesh:
 			st.set_color(c_cap); st.set_uv(Vector2(top_ring[i].x, top_ring[i].z)); st.add_vertex(top_ring[i])
 
 	st.generate_normals()
+	st.generate_tangents()
 	return st.commit()
 
 # ------------------------------------------------------------------------------
@@ -411,7 +417,7 @@ static func build_upper_mountain_geology(
 	# 1. Masas rocosas estratificadas continuas sobre A4 (sin huecos negros rectangulares ni repetición en cuadrícula)
 	var a4_strata_specs := [
 		[Vector3(86.4, 20.4, 62.5), Vector3(8.8, 3.0, 5.2), Vector3(7.0, 16.0, -5.0), 0],
-		[Vector3(94.6, 20.6, 62.7), Vector3(10.2, 2.6, 4.8), Vector3(8.0, -12.0, -4.0), 1],
+		[Vector3(94.6, 20.95, 61.95), Vector3(9.4, 2.4, 4.1), Vector3(8.0, -12.0, -4.0), 1],
 		[Vector3(102.75, 21.35, 62.6), Vector3(7.6, 2.15, 4.4), Vector3(8.0, 4.0, -2.0), 2], # Ceja continua sobre arco A4
 		[Vector3(109.4, 20.5, 62.4), Vector3(9.4, 3.1, 5.0), Vector3(7.0, -18.0, -6.0), 0],
 		# Respaldo geológico intermedio sellando la sombra entre la cornisa y el banco medio (elimina cavidades negras)
@@ -571,6 +577,12 @@ static func build_upper_mountain_geology(
 	mm_si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rim_root.add_child(mm_si)
 
+	# Muro continuo de mampostería envejecida tras las ménsulas bajo Z9 (sella cualquier hueco o rendija oscura entre corbels)
+	var mat_z9_apron := create_weathered_ashlar_material(builder, Color("#9a998e"))
+	var z9_apron := _box(rim_root, Vector3(111.5, 16.05, 71.92), Vector3(70.5, 3.85, 1.45), mat_z9_apron)
+	z9_apron.name = "UpperWalkwayRetainingApron"
+	z9_apron.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
 	# Ménsulas de sillería bajo los puntos de apoyo del Paseo Superior
 	for corb_x in [81.0, 93.0, 105.0, 117.0, 129.0, 141.0]:
 		var corb := _box(rim_root, Vector3(float(corb_x), 17.34, 72.18), Vector3(0.76, 1.18, 0.72), mat_ashlar)
@@ -613,13 +625,18 @@ static func build_paseo_facade_enrichment(
 		var bx := float(bsp[0])
 		var f_parent: Node3D = bsp[1]
 		var r_parent: Node3D = bsp[2]
-		# Zócalo inferior anclado al bordillo del Paseo
-		var base_b := _box(f_parent, Vector3(bx, y0 + 0.42, z_wall + 0.08), Vector3(0.86, 0.84, 0.54), mat_basalt_carved)
+		var is_a4_mid := absf(bx - 94.8) < 0.5
+		var z_shift := 0.34 if is_a4_mid else 0.08
+		var base_d := 0.86 if is_a4_mid else 0.54
+		var shaft_d := 0.72 if is_a4_mid else 0.42
+		var cap_d := 0.80 if is_a4_mid else 0.50
+		# Zócalo inferior anclado al bordillo del Paseo (adelantado en x=94.8 para despejar el saliente rocoso)
+		var base_b := _box(f_parent, Vector3(bx, y0 + 0.42, z_wall + z_shift), Vector3(0.86, 0.84, base_d), mat_basalt_carved)
 		base_b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		# Fuste superior y albardilla inclinada enrasados limpiamente bajo el voladizo rocoso (sin sobresalir flotando)
-		var shaft_b := _box(r_parent, Vector3(bx, y0 + 1.62, z_wall + 0.04), Vector3(0.70, 1.66, 0.42), mat_stone_warm)
+		var shaft_b := _box(r_parent, Vector3(bx, y0 + 1.62, z_wall + (z_shift - 0.04)), Vector3(0.70, 1.66, shaft_d), mat_stone_warm)
 		shaft_b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		var cap_b := _box(r_parent, Vector3(bx, y0 + 2.52, z_wall + 0.05), Vector3(0.80, 0.20, 0.50), mat_ashlar)
+		var cap_b := _box(r_parent, Vector3(bx, y0 + 2.52, z_wall + (z_shift - 0.02)), Vector3(0.80, 0.20, cap_d), mat_ashlar)
 		cap_b.rotation.x = 0.24
 		cap_b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
@@ -1088,8 +1105,8 @@ static func build_flank_walls_and_east_stairs(
 	for side_x in [-1.45, 1.45]:
 		var curb_w := _box(obs_stair_root, Vector3(140.25 + float(side_x), y_up + 0.24, 58.6), Vector3(0.48, 0.52, 11.8), mat_stone_b)
 		curb_w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		# Fase 2: colisión alta sobre muretes laterales de aproximación a ObsBase (evita subirse encima del pasamanos)
-		SceneEnhancer.add_box_collider(obs_stair_root, Vector3(140.25 + float(side_x), y_up + 0.82, 58.6), Vector3(0.56, 1.55, 11.8))
+		# Fase 2: colisión alta sobre muretes laterales de aproximación a ObsBase (suavizada 0.45m en la embocadura sur para facilitar acceso diagonal)
+		SceneEnhancer.add_box_collider(obs_stair_root, Vector3(140.25 + float(side_x), y_up + 0.82, 58.35), Vector3(0.50, 1.55, 11.2))
 		for cap_i in range(9):
 			var cz := lerpf(64.1, 53.3, float(cap_i) / 8.0)
 			var cap := _box(obs_stair_root, Vector3(140.25 + float(side_x), y_up + 0.54, cz), Vector3(0.56, 0.14, 1.26), mat_ashlar)
@@ -1125,14 +1142,15 @@ static func build_flank_walls_and_east_stairs(
 	var obs_east_bank := Node3D.new()
 	obs_east_bank.name = "ObsEastBasaltEmbankment"
 	obs_stair_root.add_child(obs_east_bank)
-	# Murete seco de piedra acompañando el borde este de la escalera inferior
-	var east_retain := _box(obs_east_bank, Vector3(142.45, y_up + 0.14, 58.6), Vector3(0.95, 0.42, 12.2), mat_basalt_carved)
+	# Murete seco de piedra acompañando el borde este de la escalera inferior (retraído al norte de z=62.8 para despejar el paso del jugador en z=64.2)
+	var east_retain := _box(obs_east_bank, Vector3(142.45, y_up + 0.14, 57.6), Vector3(0.95, 0.42, 10.2), mat_basalt_carved)
 	east_retain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	var east_retain_cap := _box(obs_east_bank, Vector3(142.45, y_up + 0.38, 58.6), Vector3(1.06, 0.10, 12.35), mat_stone_b)
+	var east_retain_cap := _box(obs_east_bank, Vector3(142.45, y_up + 0.38, 57.6), Vector3(1.06, 0.10, 10.35), mat_stone_b)
 	east_retain_cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Bancales estratificados de basalto descendiendo hacia el acantilado oriental (armonizados con A2/A3)
+	SceneEnhancer.add_box_collider(obs_east_bank, Vector3(142.45, y_up + 0.50, 57.6), Vector3(1.06, 1.00, 10.35))
+	# Bancales estratificados de basalto descendiendo hacia el acantilado oriental (armonizados con A2/A3 y sin invadir x=142..143, z=63.5..65.2)
 	var bank_slab_specs := [
-		[Vector3(144.8, y_up - 0.10, 62.6), Vector3(4.8, 0.85, 4.4), Vector3(3.0, 14.0, -5.0)],
+		[Vector3(145.6, y_up - 0.14, 61.2), Vector3(4.0, 0.78, 3.6), Vector3(3.0, 14.0, -5.0)],
 		[Vector3(148.6, y_up - 0.18, 62.2), Vector3(5.2, 0.92, 4.8), Vector3(4.0, -18.0, -6.0)],
 		[Vector3(145.2, y_up + 0.05, 57.6), Vector3(5.4, 1.05, 5.2), Vector3(4.0, -11.0, -4.0)],
 		[Vector3(149.4, y_up - 0.05, 56.8), Vector3(5.6, 1.25, 5.4), Vector3(5.0, 22.0, -6.0)],
@@ -1409,6 +1427,22 @@ static func _emit_quad_grid_xz(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Ve
 	st.set_color(c0); st.set_uv(Vector2(p0.x * 0.2, p0.z * 0.2)); st.add_vertex(p0)
 	st.set_color(c2); st.set_uv(Vector2(p2.x * 0.2, p2.z * 0.2)); st.add_vertex(p2)
 	st.set_color(c3); st.set_uv(Vector2(p3.x * 0.2, p3.z * 0.2)); st.add_vertex(p3)
+
+static func _emit_quad_wall_uv(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c0: Color, c1: Color, c2: Color, c3: Color) -> void:
+	st.set_color(c0); st.set_uv(Vector2(p0.x * 0.25 + p0.z * 0.25, p0.y * 0.25)); st.add_vertex(p0)
+	st.set_color(c1); st.set_uv(Vector2(p1.x * 0.25 + p1.z * 0.25, p1.y * 0.25)); st.add_vertex(p1)
+	st.set_color(c2); st.set_uv(Vector2(p2.x * 0.25 + p2.z * 0.25, p2.y * 0.25)); st.add_vertex(p2)
+	st.set_color(c0); st.set_uv(Vector2(p0.x * 0.25 + p0.z * 0.25, p0.y * 0.25)); st.add_vertex(p0)
+	st.set_color(c2); st.set_uv(Vector2(p2.x * 0.25 + p2.z * 0.25, p2.y * 0.25)); st.add_vertex(p2)
+	st.set_color(c3); st.set_uv(Vector2(p3.x * 0.25 + p3.z * 0.25, p3.y * 0.25)); st.add_vertex(p3)
+
+static func _emit_quad_cw_uv(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c0: Color, c1: Color, c2: Color, c3: Color, uv0: Vector2, uv1: Vector2, uv2: Vector2, uv3: Vector2) -> void:
+	st.set_color(c0); st.set_uv(uv0); st.add_vertex(p0)
+	st.set_color(c3); st.set_uv(uv3); st.add_vertex(p3)
+	st.set_color(c2); st.set_uv(uv2); st.add_vertex(p2)
+	st.set_color(c0); st.set_uv(uv0); st.add_vertex(p0)
+	st.set_color(c2); st.set_uv(uv2); st.add_vertex(p2)
+	st.set_color(c1); st.set_uv(uv1); st.add_vertex(p1)
 
 static func _emit_quad_cw(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c0: Color, c1: Color, c2: Color, c3: Color) -> void:
 	st.set_color(c0); st.set_uv(Vector2(p0.x * 0.2, p0.z * 0.2)); st.add_vertex(p0)

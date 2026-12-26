@@ -216,39 +216,29 @@ func modulate_atmosphere(mode: String, sun: DirectionalLight3D, env: Environment
 				sun.light_color = sun.light_color.lerp(Color(0.86, 0.90, 0.92), 0.52)
 
 	if env:
+		env.fog_enabled = true
+		if env.fog_mode != Environment.FOG_MODE_DEPTH:
+			env.fog_mode = Environment.FOG_MODE_DEPTH
 		match weather:
 			"rain":
-				env.ambient_light_color = env.ambient_light_color.lerp(Color(0.32, 0.40, 0.50), 0.55)
+				env.ambient_light_color = env.ambient_light_color.lerp(Color(0.28, 0.36, 0.48), 0.55)
 				env.ambient_light_energy *= 0.92
-				env.fog_enabled = true
-				env.fog_density = 0.0068
-				env.fog_depth_begin = 16.0
-				env.fog_depth_end = 150.0
-				env.fog_light_color = env.fog_light_color.lerp(Color(0.36, 0.45, 0.55), 0.62)
+				env.fog_density = 0.50
+				env.fog_light_color = env.fog_light_color.lerp(Color(0.34, 0.43, 0.54), 0.62)
 				env.fog_sky_affect = 0.58
 			"storm":
-				env.ambient_light_color = env.ambient_light_color.lerp(Color(0.26, 0.34, 0.46), 0.68)
+				env.ambient_light_color = env.ambient_light_color.lerp(Color(0.22, 0.30, 0.42), 0.68)
 				env.ambient_light_energy *= 0.86
-				env.fog_enabled = true
-				env.fog_density = 0.0095
-				env.fog_depth_begin = 12.0
-				env.fog_depth_end = 128.0
-				env.fog_light_color = env.fog_light_color.lerp(Color(0.24, 0.32, 0.43), 0.72)
+				env.fog_density = 0.62
+				env.fog_light_color = env.fog_light_color.lerp(Color(0.22, 0.30, 0.42), 0.72)
 				env.fog_sky_affect = 0.72
 			"fog":
-				env.ambient_light_color = env.ambient_light_color.lerp(Color(0.64, 0.70, 0.75), 0.60)
-				env.ambient_light_energy *= 1.08
-				env.fog_enabled = true
-				env.fog_density = 0.0175
-				env.fog_depth_begin = 6.0
-				env.fog_depth_end = 98.0
-				env.fog_light_color = (Color(0.24, 0.30, 0.38) if mode == "night" else Color(0.75, 0.81, 0.85))
+				env.ambient_light_color = env.ambient_light_color.lerp(Color(0.60, 0.68, 0.74), 0.60)
+				env.ambient_light_energy *= 1.06
+				env.fog_density = 0.76
+				env.fog_light_color = (Color(0.20, 0.27, 0.36) if mode == "night" else Color(0.72, 0.79, 0.84))
 				env.fog_sky_affect = 0.86
 			_:
-				env.fog_enabled = true
-				env.fog_density = 0.0031
-				env.fog_depth_begin = 26.0
-				env.fog_depth_end = 200.0
 				env.fog_sky_affect = 0.42
 
 	if sky_mat and is_overcast:
@@ -443,6 +433,9 @@ func _apply_wetness_to_materials() -> void:
 		)
 		sm.roughness = lerpf(float(entry["roughness"]), 0.36, wetness)
 		sm.metallic_specular = lerpf(float(entry["specular"]), 0.42, wetness)
+	var TempleCliffs = load("res://scripts/retreat_temple_and_cliffs.gd")
+	if TempleCliffs and TempleCliffs.has_method("set_temple_materials_wetness"):
+		TempleCliffs.call("set_temple_materials_wetness", wetness)
 
 func _setup_audio_players() -> void:
 	if DisplayServer.get_name() == "headless" or AudioServer.get_driver_name() == "Dummy":

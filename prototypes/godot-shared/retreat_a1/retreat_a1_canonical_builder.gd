@@ -260,15 +260,16 @@ static func build_a1_cave_roofs_and_archways(builder: Node3D, roofs_root: Node3D
 		rnode.add_child(v_inst)
 
 		for cr_i in range(2):
-			var cr_x := lerpf(x0 + 2.2, x1 - 2.2, float(cr_i))
-			var cr_z := lerpf(z0 + 1.8, z1 - 3.6, 0.30 + float(cr_i) * 0.38)
+			var cr_x := lerpf(x0 + 1.8, x1 - 1.8, float(cr_i)) + rng.randf_range(-0.95, 0.95)
+			var cr_z := lerpf(z0 + 1.4, z1 - 3.2, 0.24 + float(cr_i) * 0.42) + rng.randf_range(-0.65, 0.65)
 			var cr_m := MeshInstance3D.new()
 			cr_m.name = "VaultStrataLedge_%d" % cr_i
 			cr_m.mesh = plate_mesh_upper
-			cr_m.material_override = mat_dark_basalt_upper if cr_i == 0 else mat_moss_roof
-			cr_m.position = Vector3(cr_x, 12.9 + float(cr_i) * 1.35, cr_z)
-			cr_m.scale = Vector3(4.9, 1.25, 2.8)
-			cr_m.rotation_degrees = Vector3(8.0, float(cr_i) * 12.0 - 6.0, -5.0)
+			cr_m.material_override = mat_dark_basalt_upper if (cr_i == 0) else mat_moss_roof
+			# Asentados orgánicamente sobre la bóveda sin repetición mecánica en fila
+			cr_m.position = Vector3(cr_x, 12.15 + float(cr_i) * 1.15 + rng.randf_range(-0.35, 0.42), cr_z)
+			cr_m.scale = Vector3(rng.randf_range(4.3, 6.1), rng.randf_range(1.15, 1.75), rng.randf_range(2.6, 3.8))
+			cr_m.rotation_degrees = Vector3(rng.randf_range(4.0, 11.0), rng.randf_range(-28.0, 28.0), rng.randf_range(-8.0, 4.0))
 			rnode.add_child(cr_m)
 
 		var cell_door: Node3D = _build_excavated_cell_shell_and_portal(
@@ -1896,7 +1897,8 @@ static func _build_plaza_hearth_and_benches(
 		var x_ax := Vector3.RIGHT.cross(up_ax).normalized()
 		if x_ax.length_squared() < 0.01:
 			x_ax = Vector3.FORWARD.cross(up_ax).normalized()
-		leg.basis = Basis(x_ax, up_ax, up_ax.cross(x_ax).normalized())
+		# Base ortonormal dextrógira (Z = X x Y -> det = +1, evita escala negativa -0.99 y normales invertidas!)
+		leg.basis = Basis(x_ax, up_ax, x_ax.cross(up_ax).normalized())
 	_cyl(h, apex + Vector3(0.0, -0.02, 0.0), 0.085, 0.07, mat_iron)
 	for ci in range(5):
 		var cy := lerpf(1.72, 1.14, float(ci) / 4.0)
@@ -2400,7 +2402,35 @@ static func _build_cloister_pergola_and_table(parent: Node3D, pos: Vector3, mat_
 	_cyl(p, Vector3(-0.08, 0.885, 0.24), 0.045, 0.085, mat_brass)
 	_cyl(p, Vector3(0.14, 0.885, -0.22), 0.045, 0.085, mat_brass)
 
-	# 4. Cuatro sillas talladas de piedra caliza dispuestas en cruz alrededor de la mesa redonda (N, S, E, O)
+	# 4. Cuatro sillas talladas en piedra negra basáltica dispuestas en cruz alrededor de la mesa redonda (N, S, E, O)
+	var mat_chair_black := StandardMaterial3D.new()
+	mat_chair_black.albedo_color = Color("#24282c")
+	mat_chair_black.roughness = 0.80
+	mat_chair_black.metallic = 0.05
+	if tex_ls:
+		mat_chair_black.albedo_texture = tex_ls
+		mat_chair_black.uv1_triplanar = true
+		mat_chair_black.uv1_world_triplanar = true
+		mat_chair_black.uv1_scale = Vector3(0.36, 0.36, 0.36)
+	if norm_rk:
+		mat_chair_black.normal_enabled = true
+		mat_chair_black.normal_texture = norm_rk
+		mat_chair_black.normal_scale = 0.68
+
+	var mat_chair_black_trim := StandardMaterial3D.new()
+	mat_chair_black_trim.albedo_color = Color("#343a40")
+	mat_chair_black_trim.roughness = 0.74
+	mat_chair_black_trim.metallic = 0.06
+	if tex_ls:
+		mat_chair_black_trim.albedo_texture = tex_ls
+		mat_chair_black_trim.uv1_triplanar = true
+		mat_chair_black_trim.uv1_world_triplanar = true
+		mat_chair_black_trim.uv1_scale = Vector3(0.42, 0.42, 0.42)
+	if norm_rk:
+		mat_chair_black_trim.normal_enabled = true
+		mat_chair_black_trim.normal_texture = norm_rk
+		mat_chair_black_trim.normal_scale = 0.52
+
 	var chair_specs := [
 		{"name": "PergolaBenchAnchor_N", "pos": Vector3(0.0, 0.0, -1.42), "yaw": 0.0, "look": Vector3(0.0, 0.0, 1.0), "facing": "s"},
 		{"name": "PergolaBenchAnchor_S", "pos": Vector3(0.0, 0.0, 1.42), "yaw": PI, "look": Vector3(0.0, 0.0, -1.0), "facing": "n"},
@@ -2413,15 +2443,15 @@ static func _build_cloister_pergola_and_table(parent: Node3D, pos: Vector3, mat_
 		ch.position = cs["pos"]
 		ch.rotation.y = float(cs["yaw"])
 		p.add_child(ch)
-		# Zócalo basáltico, pedestal tallado, asiento travertino, respaldo alto esculpido con coronación y reposabrazos
-		_box(ch, Vector3(0.0, 0.10, 0.0), Vector3(0.62, 0.14, 0.54), mat_stone_base)
-		_box(ch, Vector3(0.0, 0.30, 0.0), Vector3(0.48, 0.28, 0.44), mat_stone_base)
-		_box(ch, Vector3(0.0, 0.48, 0.02), Vector3(0.66, 0.11, 0.54), mat_stone_top)
-		var back := _box(ch, Vector3(0.0, 0.77, -0.22), Vector3(0.64, 0.50, 0.11), mat_stone_carved)
+		# Zócalo, pedestal tallado, asiento biselado, respaldo alto esculpido con coronación y reposabrazos en piedra negra
+		_box(ch, Vector3(0.0, 0.10, 0.0), Vector3(0.62, 0.14, 0.54), mat_chair_black)
+		_box(ch, Vector3(0.0, 0.30, 0.0), Vector3(0.48, 0.28, 0.44), mat_chair_black)
+		_box(ch, Vector3(0.0, 0.48, 0.02), Vector3(0.66, 0.11, 0.54), mat_chair_black_trim)
+		var back := _box(ch, Vector3(0.0, 0.77, -0.22), Vector3(0.64, 0.50, 0.11), mat_chair_black)
 		back.rotation.x = -0.08
-		_box(ch, Vector3(0.0, 1.03, -0.24), Vector3(0.70, 0.08, 0.14), mat_stone_top)
+		_box(ch, Vector3(0.0, 1.03, -0.24), Vector3(0.70, 0.08, 0.14), mat_chair_black_trim)
 		for arm_x in [-0.29, 0.29]:
-			_box(ch, Vector3(float(arm_x), 0.62, -0.02), Vector3(0.09, 0.20, 0.46), mat_stone_base)
+			_box(ch, Vector3(float(arm_x), 0.62, -0.02), Vector3(0.09, 0.20, 0.46), mat_chair_black)
 		_add_box_collider(ch, Vector3(0.0, 0.46, 0.0), Vector3(0.68, 0.92, 0.58))
 		var c_slots: Array[Vector3] = [Vector3(0.0, 0.51, 0.03)]
 		_attach_seat_prop(ch, ip_script, "bench", "Silla de piedra del claustro", "[T] Sentarse en la silla de piedra", c_slots, cs["look"], 0.18, str(cs["facing"]), false, 2.25)

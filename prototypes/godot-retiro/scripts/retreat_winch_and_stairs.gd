@@ -22,6 +22,7 @@ const SceneEnhancer = preload("res://scripts/retreat_scene_enhancer.gd")
 const UpperArch = preload("res://scripts/retreat_upper_architecture.gd")
 const InteractiveDoorScript = preload("res://scripts/interactive_door.gd")
 const OcclusionCtrl = preload("res://scripts/object_occlusion_controller.gd")
+const TempleAndCliffs = preload("res://scripts/retreat_temple_and_cliffs.gd")
 
 # ------------------------------------------------------------------------------
 # UTILIDADES GEOMÉTRICAS Y DE MATERIALES
@@ -992,17 +993,22 @@ static func _build_a2_cliff_and_coast(
 	plate_mesh: Mesh,
 	rng: RandomNumberGenerator
 ) -> void:
-	# 1. Contrafuertes de mampostería tallada + jabalcones de roble bajo la cubierta del almacén (y=11.0..15.0)
+	# 1. Contrafuertes de mampostería tallada + jabalcones de roble anclados hasta el basamento del acantilado (cero pilares truncados en el aire; deja 100% libre el corredor de la plataforma x=161.6..164.8!)
 	for bx in [156.45, 159.45, 162.45, 165.55]:
-		var pier := _box(l_rock, "A2_SouthMasonryPier_%d" % int(bx * 10.0), Vector3(float(bx), y - 2.15, z_s + 0.12), Vector3(0.96, 4.10, 0.88), mat_ashlar_b)
+		var is_hoist_corbel := absf(float(bx) - 162.45) < 0.25
+		var pier_h := 3.60 if is_hoist_corbel else 6.80
+		var pier := _box(l_rock, "A2_SouthMasonryPier_%d" % int(bx * 10.0), Vector3(float(bx), y - pier_h * 0.5 - 0.12, z_s + 0.12), Vector3(0.96, pier_h, 0.88), mat_ashlar_b)
 		_box(l_rock, "A2_SouthPierCap_%d" % int(bx * 10.0), Vector3(float(bx), y - 0.16, z_s + 0.16), Vector3(1.12, 0.24, 1.04), mat_ashlar)
+		if not is_hoist_corbel:
+			_box(l_rock, "A2_SouthPierFooting_%d" % int(bx * 10.0), Vector3(float(bx), y - pier_h - 0.18, z_s + 0.18), Vector3(1.36, 0.95, 1.24), mat_basalt_carved)
 		var corb := _box(l_rock, "A2_SouthTimberCorbel_%d" % int(bx * 10.0), Vector3(float(bx), y - 0.58, z_s + 0.36), Vector3(0.24, 0.82, 0.24), mat_wood_dark)
 		corb.rotation.x = 0.58
 		pier.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 	for ez in [64.2, 66.85, 69.5]:
-		_box(l_rock, "A2_EastMasonryPier_%d" % int(ez * 10.0), Vector3(x_e + 0.12, y - 2.15, float(ez)), Vector3(0.88, 4.10, 0.96), mat_ashlar_b)
+		_box(l_rock, "A2_EastMasonryPier_%d" % int(ez * 10.0), Vector3(x_e + 0.12, y - 3.52, float(ez)), Vector3(0.88, 6.80, 0.96), mat_ashlar_b)
 		_box(l_rock, "A2_EastPierCap_%d" % int(ez * 10.0), Vector3(x_e + 0.16, y - 0.16, float(ez)), Vector3(1.04, 0.24, 1.12), mat_ashlar)
+		_box(l_rock, "A2_EastPierFooting_%d" % int(ez * 10.0), Vector3(x_e + 0.18, y - 6.98, float(ez)), Vector3(1.24, 0.95, 1.36), mat_basalt_carved)
 
 	# Fase 6 (A2): Pilar de mampostería y hombro basáltico sellando la grieta triangular oscura bajo el encuentro Paseo->A2 y Escalera Este (captura 08)
 	_box(l_rock, "A2_WestLandingCornerPier", Vector3(153.25, y - 2.10, 70.65), Vector3(2.55, 4.25, 2.75), mat_ashlar_b)
@@ -1143,8 +1149,23 @@ static func build_east_cliff_a1_to_a2_stairs(builder: Node3D, stairs_parent: Nod
 	var cx := 154.50
 	var width := 3.04 # x = 152.98 .. 156.02
 
-	# 1. Rellano inferior de transición desde Plaza A1 Este (x=142.8..156.2, z=91.5..94.5, y=9.0)
+	# 1. Rellano inferior de transición desde Plaza A1 Este (x=142.8..156.2, z=91.5..94.5, y=9.0) + macizo rocoso de apoyo bajo la esquina SE (elimina el voladizo plano)
 	_box(root, "EastFootTransitionDeck", Vector3(149.55, 8.76, 93.00), Vector3(13.5, 0.50, 3.25), mat_stone_wall)
+	_box(root, "EastFootSECornerPlinth", Vector3(154.50, 4.10, 93.15), Vector3(3.85, 8.85, 3.45), mat_basalt)
+	for se_sp in [
+		[Vector3(155.8, 3.8, 95.4), Vector3(4.2, 4.9, 3.4), Vector3(4.0, 22.0, -4.0)],
+		[Vector3(157.1, 2.2, 93.2), Vector3(3.6, 5.4, 3.8), Vector3(3.0, 88.0, -5.0)],
+		[Vector3(151.8, 3.5, 95.8), Vector3(5.6, 5.0, 3.2), Vector3(4.0, -14.0, -3.0)],
+		[Vector3(156.4, -0.7, 95.6), Vector3(4.8, 3.2, 4.2), Vector3(2.0, 40.0, -2.0)],
+	]:
+		var se_rk := MeshInstance3D.new()
+		se_rk.mesh = plate_mesh
+		se_rk.material_override = mat_wet if float((se_sp[0] as Vector3).y) < 0.0 else mat_basalt
+		se_rk.position = se_sp[0]
+		se_rk.scale = se_sp[1]
+		se_rk.rotation_degrees = se_sp[2]
+		se_rk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		root.add_child(se_rk)
 	for ri in range(3):
 		for ci in range(13):
 			var fx := lerpf(143.2, 155.8, float(ci) / 12.0)
@@ -1523,18 +1544,18 @@ static func build_upgraded_a5_bridge(builder: Node3D, parent: Node3D, a: Vector3
 	br.name = "A5_WidenedBridge"
 	parent.add_child(br)
 
-	var mat_ashlar := UpperArch.create_weathered_ashlar_material(builder, Color("#cec6b3"))
-	var mat_ashlar_worn := UpperArch.create_weathered_ashlar_material(builder, Color("#dad2bf"))
-	var mat_ashlar_b := UpperArch.create_weathered_ashlar_material(builder, Color("#b6ae9b"))
-	var mat_stone_wall := UpperArch.create_weathered_ashlar_material(builder, Color("#969083"))
+	var mat_ashlar := TempleAndCliffs.create_temple_pbr_stone_material(builder, Color("#c8bfa9"), 0.50, 0.84, "ashlar-v4.webp", "limestone-v3.webp", 0.34, 0.56, 0.02, 22.0, 0.14, false, 0.0, true)
+	var mat_ashlar_worn := TempleAndCliffs.create_temple_pbr_stone_material(builder, Color("#d6ccb6"), 0.44, 0.78, "limestone-v3.webp", "ashlar-v4.webp", 0.38, 0.46, 0.02, 22.0, 0.05, false, 0.0, true)
+	var mat_ashlar_b := TempleAndCliffs.create_temple_pbr_stone_material(builder, Color("#b1a895"), 0.54, 0.86, "ashlar-v4.webp", "limestone-v3.webp", 0.32, 0.58, 0.02, 22.0, 0.18, false, 0.0, true)
+	var mat_stone_wall := TempleAndCliffs.create_temple_pbr_stone_material(builder, Color("#8f8a7d"), 0.58, 0.90, "ashlar-v4.webp", "basalt-coastal-albedo-v1.webp", 0.28, 0.64, 0.02, 18.0, 0.24, false, 0.0, true)
 	var tex_ls_b: Texture2D = builder.call("_load_tex", "limestone-v3.webp")
 	var norm_rk_b: Texture2D = builder.call("_load_tex", "rock-normal-v1.png")
 	var mat_bridge_parapet_occ := OcclusionCtrl.make_occludable_stone_material(tex_ls_b, norm_rk_b, Color("#a0998b"), 0.84, 0.34, 0.50)
 	var mat_bridge_coping_occ := OcclusionCtrl.make_occludable_stone_material(tex_ls_b, norm_rk_b, Color("#cec6b3"), 0.80, 0.36, 0.44)
-	var mat_basalt := _make_basalt_mat(builder, Color("#889296"), 0.87)
+	var mat_basalt := TempleAndCliffs.create_temple_pbr_stone_material(builder, Color("#6e777d"), 0.56, 0.90, "basalt-coastal-albedo-v1.webp", "coastal-rock.png", 0.20, 0.78, 0.02, 8.0, 0.28, false, 0.0, true)
 	var mat_wood_dark: Material = builder.get("mat_wood_dark")
 	var mat_iron: Material = builder.get("mat_iron")
-	var mat_flame: Material = builder.get("mat_flame")
+	var mat_flame: Material = TempleAndCliffs.create_temple_flame_material(1.08)
 	var mat_rope := _make_rope_mat(builder)
 
 	var dir := b - a
@@ -1580,7 +1601,10 @@ static func build_upgraded_a5_bridge(builder: Node3D, parent: Node3D, a: Vector3
 		var bcap := _box(br, "BridgePierSouthCap_%d" % p_idx, Vector3(ppos.x, base_y + pier_h * 0.84 + 0.10, ppos.z + width * 0.5 + 0.12), Vector3(1.50, 0.24, 0.78), mat_ashlar_b)
 		bcap.rotation.x = 0.24
 
-	# Arcos de sillería y enjutas (spandrels) entre cada pareja de pilares consecutivos
+	# Arcos de sillería y enjutas (spandrels) en lotes MultiMesh (ahorra ~54 draw calls)
+	var arch_vous_a_xfs: Array[Transform3D] = []
+	var arch_vous_b_xfs: Array[Transform3D] = []
+	var arch_spandrel_xfs: Array[Transform3D] = []
 	for a_idx in range(pier_positions.size() - 1):
 		var pa: Vector3 = pier_positions[a_idx]
 		var pb: Vector3 = pier_positions[a_idx + 1]
@@ -1595,12 +1619,16 @@ static func build_upgraded_a5_bridge(builder: Node3D, parent: Node3D, a: Vector3
 			var arch_h := sqrt(maxf(0.0, 1.0 - u * u))
 			var vy := lerpf(spring_y, crown_y, arch_h)
 			var deck_y_at_x := lerpf(a.y, b.y, clampf((a.x - vx) / flat_len, 0.0, 1.0)) - 1.05
-			# Dovela del arco (en toda la anchura del puente)
-			var vous := _box(br, "BridgeArchVoussoir_%d_%d" % [a_idx, si], Vector3(vx, vy, a.z), Vector3(span_x / float(arch_segs) + 0.24, 0.66, width - 0.36), mat_ashlar_b if si % 2 == 0 else mat_stone_wall)
-			vous.rotation.z = u * 0.62
-			# Enjuta (spandrel) cerrando sólidamente entre el trasdós del arco y la viga inclinada
+			var v_xf := Transform3D(Basis.from_euler(Vector3(0.0, 0.0, u * 0.62)) * Basis.from_scale(Vector3(span_x / float(arch_segs) + 0.24, 0.66, width - 0.36)), Vector3(vx, vy, a.z))
+			if si % 2 == 0:
+				arch_vous_a_xfs.append(v_xf)
+			else:
+				arch_vous_b_xfs.append(v_xf)
 			var sp_h := maxf(0.35, deck_y_at_x - vy)
-			_box(br, "BridgeArchSpandrel_%d_%d" % [a_idx, si], Vector3(vx, vy + sp_h * 0.5 + 0.12, a.z), Vector3(span_x / float(arch_segs) + 0.22, sp_h, width - 0.52), mat_basalt)
+			arch_spandrel_xfs.append(_box_xf(Vector3(vx, vy + sp_h * 0.5 + 0.12, a.z), Vector3(span_x / float(arch_segs) + 0.22, sp_h, width - 0.52)))
+	_emit_box_mm(br, "MM_BridgeArchVoussoirsA", arch_vous_a_xfs, mat_ashlar_b, true)
+	_emit_box_mm(br, "MM_BridgeArchVoussoirsB", arch_vous_b_xfs, mat_stone_wall, true)
+	_emit_box_mm(br, "MM_BridgeArchSpandrels", arch_spandrel_xfs, mat_basalt, true)
 
 	# 3. Peldaños macizos con contrahuella cerrada, banda central desgastada más clara,
 	#    dos descansillos sutiles de ritmo (i=10, 21) y muretes laterales con albardilla
@@ -1629,18 +1657,46 @@ static func build_upgraded_a5_bridge(builder: Node3D, parent: Node3D, a: Vector3
 		# Banda central de desgaste por el paso de peregrinos (cara superior en pos.y + 0.032m)
 		xfs_worn.append(_box_xf(pos + Vector3(0.0, 0.023, rng.randf_range(-0.08, 0.08)), Vector3(eff_len * 0.86, 0.018, width * 0.48), rng.randf_range(-0.01, 0.01)))
 
-		# Muretes laterales escalonados y albardillas con oclusión suave (respetando la salida norte a RusticStair_A5North en x<=54.0!)
+		# Muretes laterales escalonados y albardillas con oclusión suave a todo lo largo del tramo inclinado del viaducto (x=76.6..54.2)
 		for sz_s in [-1.0, 1.0]:
-			if sz_s < 0.0 and pos.x <= 54.2:
-				continue
 			var cz := pos.z + float(sz_s) * (width * 0.5 + 0.18)
 			xfs_parapet.append(_box_xf(Vector3(pos.x, pos.y - 0.16, cz), Vector3(step_len * 1.08, 0.84, 0.42)))
 			if i % 2 == 0 or is_landing:
 				xfs_cope.append(_box_xf(Vector3(pos.x, pos.y + 0.28, cz), Vector3(step_len * 2.04, 0.12, 0.50)))
 
-	# Rellanos de remate en arranque Z9 (x=76.9) y llegada al umbral de A5 (x=49.6)
+	# Rellano de arranque Z9 (x=76.9)
 	xfs_ta.append(_box_xf(a + Vector3(0.55, -0.065, 0.0), Vector3(1.55, 0.18, width + 0.30)))
-	xfs_ta.append(_box_xf(b + Vector3(-0.32, -0.065, 0.0), Vector3(1.30, 0.18, width + 0.40)))
+
+	# Gran rellano nivelado unificado a cota y=27.00m conectando al milímetro:
+	# 1) cima del viaducto A5 (x=54.2), 2) umbral del Templo A5 (x=49.8) y 3) arranque norte de RusticStair_A5North (x=52.05, z=62.6)
+	var plaza_y := b.y # 27.00m exactos
+	# Cuerpo principal del rellano superior (x=49.4..54.4, z=63.1..69.0) con cimentación maciza hasta y=19.0m
+	_box(br, "A5UpperPlazaFoundation", Vector3(51.85, plaza_y - 4.10, 66.05), Vector3(4.95, 8.00, 5.75), mat_basalt)
+	_box(br, "A5UpperPlazaDeck", Vector3(51.85, plaza_y - 0.09, 66.05), Vector3(5.05, 0.20, 5.95), mat_ashlar)
+	_box(br, "A5UpperPlazaWear", Vector3(51.85, plaza_y + 0.018, 66.00), Vector3(4.75, 0.018, 2.85), mat_ashlar_worn, false)
+	# Umbral norte del rellano (z=62.45..63.35) enrasado al arranque exacto de RusticStair_A5North (z=62.6, ancho 3.10m)
+	_box(br, "A5NorthJunctionFoundation", Vector3(52.05, plaza_y - 3.60, 62.95), Vector3(3.75, 7.00, 1.25), mat_basalt)
+	_box(br, "A5NorthJunctionDeck", Vector3(52.05, plaza_y - 0.09, 62.95), Vector3(3.90, 0.20, 1.30), mat_ashlar)
+	_box(br, "A5NorthJunctionWear", Vector3(52.05, plaza_y + 0.018, 63.35), Vector3(2.45, 0.018, 1.95), mat_ashlar_worn, false)
+	# Parapeto sur nivelado cerrando el borde sur del rellano (z=68.98, x=49.8..54.3)
+	var half_w := width * 0.5 + 0.18
+	_box(br, "A5UpperPlazaSouthParapet", Vector3(52.05, plaza_y - 0.12, 66.0 + half_w), Vector3(4.65, 0.84, 0.42), mat_stone_wall)
+	_box(br, "A5UpperPlazaSouthCoping", Vector3(52.05, plaza_y + 0.30, 66.0 + half_w), Vector3(4.75, 0.12, 0.50), mat_ashlar)
+	var s_plaza_rail: Array[Vector3] = [
+		Vector3(54.25, plaza_y + 0.36, 66.0 + half_w),
+		Vector3(52.10, plaza_y + 0.36, 66.0 + half_w),
+		Vector3(50.10, plaza_y + 0.36, 66.0 + half_w),
+	]
+	_build_perimeter_rope_run(br, "A5UpperPlazaRail_S", s_plaza_rail, mat_wood_dark, mat_iron, mat_rope, 0.085, 0.88, 0.46, 0.036, false)
+	SceneEnhancer.add_segment_barrier(br, Vector3(54.35, plaza_y + 0.2, 66.0 + half_w + 0.08), Vector3(49.85, plaza_y + 0.2, 66.0 + half_w + 0.08), 0.32, 2.2)
+	# Muretes cortos de empalme en esquinas NW (x=50.30) y NE (x=53.80) enlazando sin solapes el rellano con RusticStair_A5North
+	for j_side in [-1.0, 1.0]:
+		var jx := 52.05 + float(j_side) * 1.75
+		_box(br, "A5NorthJunctionCurb_%s" % ("W" if j_side < 0.0 else "E"), Vector3(jx, plaza_y + 0.10, 62.82), Vector3(0.38, 0.48, 0.82), mat_stone_wall)
+		_box(br, "A5NorthJunctionCap_%s" % ("W" if j_side < 0.0 else "E"), Vector3(jx, plaza_y + 0.36, 62.82), Vector3(0.46, 0.11, 0.90), mat_ashlar)
+	# Cierre corto del rincón NE (entre x=54.25 del puente y x=53.80 del arranque norte)
+	_box(br, "A5NorthJunctionCornerNE", Vector3(54.12, plaza_y + 0.10, 63.02), Vector3(0.68, 0.48, 0.42), mat_stone_wall)
+	_box(br, "A5NorthJunctionCornerNECap", Vector3(54.12, plaza_y + 0.36, 63.02), Vector3(0.74, 0.11, 0.50), mat_ashlar)
 
 	_emit_box_mm(br, "MM_BridgeRisersCurbs", xfs_wall, mat_stone_wall, true)
 	_emit_box_mm(br, "MM_BridgeSideParapets", xfs_parapet, mat_bridge_parapet_occ, true)
@@ -1649,20 +1705,20 @@ static func build_upgraded_a5_bridge(builder: Node3D, parent: Node3D, a: Vector3
 	_emit_box_mm(br, "MM_BridgeTreadsB", xfs_tb, mat_ashlar_b, true)
 	_emit_box_mm(br, "MM_BridgeCenterWear", xfs_worn, mat_ashlar_worn, false)
 
-	# 4. Plintos pétreos de anclaje + postes de roble + doble cuerda en catenaria sobre la albardilla (+0.34m, nunca atravesando peldaños!)
-	var half_w := width * 0.5 + 0.18
+	# 4. Plintos pétreos de anclaje (batched) + postes de roble + doble cuerda en catenaria sobre la albardilla (+0.34m)
+	var post_plinth_xfs: Array[Transform3D] = []
 	for side_z in [-1.0, 1.0]:
 		var sgn := float(side_z)
-		var end_x := 50.20 if sgn > 0.0 else 54.35
+		var end_x := 54.25
 		var end_t := clampf((a.x - end_x) / maxf(0.01, a.x - b.x), 0.0, 1.0)
 		var end_b := a.lerp(b, end_t)
-		var seg_posts := 10 if sgn > 0.0 else 8
+		var seg_posts := 8
 		var poly: Array[Vector3] = []
 		for pi in range(seg_posts + 1):
 			var pf := float(pi) / float(seg_posts)
 			var post_base := a.lerp(end_b, pf) + Vector3(0.0, 0.34, sgn * half_w)
 			poly.append(post_base)
-			_box(br, "BridgePostPlinth_%s_%d" % ["N" if sgn < 0.0 else "S", pi], post_base + Vector3(0.0, -0.02, 0.0), Vector3(0.40, 0.20, 0.40), mat_bridge_coping_occ)
+			post_plinth_xfs.append(_box_xf(post_base + Vector3(0.0, -0.02, 0.0), Vector3(0.40, 0.20, 0.40)))
 		_build_perimeter_rope_run(br, "BridgeRail_%s" % ("N" if sgn < 0.0 else "S"), poly, mat_wood_dark, mat_iron, mat_rope, 0.085, 0.88, 0.46, 0.042, false)
 
 		# Barandilla física inclinada en el borde para no caer del puente
@@ -1679,19 +1735,58 @@ static func build_upgraded_a5_bridge(builder: Node3D, parent: Node3D, a: Vector3
 		rail_box.size = Vector3(0.32, 2.8, span_3d + 0.25)
 		rail_col.shape = rail_box
 		rail_sb.add_child(rail_col)
+	_emit_box_mm(br, "MM_BridgePostPlinths", post_plinth_xfs, mat_bridge_coping_occ, true)
 
-	# 5. Pilares con faroles cálidos marcando arranque (Z9), punto medio y llegada al templo A5 (legible de noche!)
+	# 5. Pilares con faroles abiertos de hierro, cristal ámbar cálido y llama viva (arranque, centro y llegada al templo A5)
+	var mat_lantern_glass := StandardMaterial3D.new()
+	mat_lantern_glass.albedo_color = Color(1.0, 0.80, 0.44, 0.42)
+	mat_lantern_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_lantern_glass.emission_enabled = true
+	mat_lantern_glass.emission = Color(1.0, 0.64, 0.22)
+	mat_lantern_glass.emission_energy_multiplier = 1.45
+	mat_lantern_glass.roughness = 0.20
 	var lantern_specs := [
-		["A5BridgeBaseLantern", a + Vector3(-0.3, 0.36, half_w + 0.06), 1.75, 11.5],
-		["A5BridgeMidLantern", a.lerp(b, 0.48) + Vector3(0.0, 0.36, half_w + 0.06), 1.85, 12.5],
-		["A5BridgeTopLantern", b + Vector3(0.45, 0.36, half_w + 0.06), 1.85, 12.5],
+		["A5BridgeBaseLantern", a + Vector3(-0.3, 0.36, half_w + 0.06), 1.85, 9.5],
+		["A5BridgeMidLantern", a.lerp(b, 0.48) + Vector3(0.0, 0.36, half_w + 0.06), 2.15, 10.5],
+		["A5BridgeTopLantern", Vector3(50.10, plaza_y + 0.36, 66.0 + half_w + 0.06), 2.25, 10.5],
 	]
 	for lspec in lantern_specs:
 		var lname: String = str(lspec[0])
 		var lpos: Vector3 = lspec[1]
 		_box(br, lname + "_Pier", lpos + Vector3(0.0, 0.52, 0.0), Vector3(0.62, 1.12, 0.62), mat_ashlar)
 		_box(br, lname + "_Cap", lpos + Vector3(0.0, 1.14, 0.0), Vector3(0.74, 0.14, 0.74), mat_ashlar_b)
-		UpperArch._build_stone_stair_lantern(builder, br, lname, lpos + Vector3(0.0, 1.22, 0.0), mat_iron, mat_flame, float(lspec[2]), float(lspec[3]))
+		var lnode := Node3D.new()
+		lnode.name = lname
+		lnode.position = lpos + Vector3(0.0, 1.22, 0.0)
+		br.add_child(lnode)
+		_box(lnode, "Base", Vector3(0.0, 0.06, 0.0), Vector3(0.32, 0.12, 0.32), mat_iron)
+		_box(lnode, "Roof", Vector3(0.0, 0.52, 0.0), Vector3(0.36, 0.10, 0.36), mat_iron)
+		_box(lnode, "Finial", Vector3(0.0, 0.62, 0.0), Vector3(0.14, 0.12, 0.14), mat_iron, false)
+		for cx_p in [-0.11, 0.11]:
+			for cz_p in [-0.11, 0.11]:
+				_box(lnode, "Bar", Vector3(float(cx_p), 0.29, float(cz_p)), Vector3(0.035, 0.36, 0.035), mat_iron, false)
+		var glass := _box(lnode, "GlassCore", Vector3(0.0, 0.29, 0.0), Vector3(0.20, 0.32, 0.20), mat_lantern_glass, false)
+		glass.add_to_group("night_flame")
+		var flm := MeshInstance3D.new()
+		flm.name = "Flame"
+		flm.mesh = TempleAndCliffs.make_sculpted_flame_mesh()
+		flm.material_override = mat_flame
+		flm.position = Vector3(0.0, 0.16, 0.0)
+		flm.scale = Vector3(0.18, 0.28, 0.18)
+		flm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		flm.add_to_group("night_flame")
+		lnode.add_child(flm)
+		var ol := OmniLight3D.new()
+		ol.name = lname + "_Light"
+		ol.position = Vector3(0.0, 0.42, 0.18)
+		ol.light_color = Color(1.0, 0.62, 0.22)
+		ol.light_energy = float(lspec[2])
+		ol.omni_range = float(lspec[3])
+		ol.omni_attenuation = 1.75
+		lnode.add_child(ol)
+		if builder.has_method("register_flame_fx"):
+			builder.register_flame_fx(flm, ol, false)
+			builder.register_flame_fx(glass, null, false)
 
 # 2E. Escalones rústicos de montaña macizos con cimentación profunda, barandillas perimetrales y faroles
 static func build_upgraded_rustic_stone_flight(
@@ -1787,12 +1882,15 @@ static func build_upgraded_rustic_stone_flight(
 				SceneEnhancer.add_segment_barrier(fl, pts_obs_turn.front(), pts_obs_turn.back(), 0.20, 1.65)
 				continue
 			var pts_rail: Array[Vector3] = []
-			var t_start := 0.06
-			var t_end := 0.94
-			if "A5North" in flight_name and sgn < 0.0:
-				t_end = 0.86
+			var t_start := 0.04
+			var t_end := 0.95
+			if "A5North" in flight_name:
+				t_start = 0.02
+				t_end = 0.96
 			elif "A5RidgeW" in flight_name:
-				t_start = 0.08
+				# Arranca limpiamente al oeste del rellano de cumbre (x=49.0), sin postes atravesando la losa
+				t_start = 0.04
+				t_end = 0.96
 			elif "ObsNorth" in flight_name:
 				t_start = 0.08
 			for pi in range(post_count + 1):
