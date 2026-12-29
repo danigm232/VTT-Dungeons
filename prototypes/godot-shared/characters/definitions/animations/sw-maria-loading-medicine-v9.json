@@ -1,0 +1,55 @@
+{
+  "id": "sw-maria-loading-medicine-v9",
+  "name": "maria · medicine · carga v9",
+  "kind": "animation",
+  "version": 1,
+  "character": "maria",
+  "campaign": "stormwreck-isle",
+  "dependencies": [
+    "maria"
+  ],
+  "anatomy": "humanoid-small",
+  "action": "retreat_loading_medicine",
+  "direction": "se",
+  "referenceHeight": 203,
+  "fps": 8,
+  "loop": false,
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-medicine-v9/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-medicine-v9/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-medicine-v9/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-medicine-v9/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-medicine-v9/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-medicine-v9/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-medicine-v9/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-medicine-v9/08.webp"
+  ],
+  "pivot": [
+    0.5,
+    1
+  ],
+  "events": [],
+  "initialFrame": 0,
+  "transition": "preserve support pivot",
+  "compatibility": {
+    "anatomies": [
+      "humanoid-small"
+    ],
+    "equipment": false,
+    "overlays": false
+  },
+  "review": {
+    "visual": "candidate",
+    "userAcceptance": "pending",
+    "evidence": [
+      "output/cargas28/index.html"
+    ]
+  },
+  "production": {
+    "originalIdentity": "campaigns/stormwreck-isle/public/art/characters/base-v1/maria/idle-01.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/loading-ac4d-v9.png",
+    "originalSha256": "ae0063cfb9bed3b4631fac7aa36d9fa2decaeb822745968a3d44a27762aa9065",
+    "method": "OpenAI ImageGen + Godot 4.7.2, 4 columns, alpha threshold 36, native lossless originals",
+    "firstRow": 0
+  }
+}

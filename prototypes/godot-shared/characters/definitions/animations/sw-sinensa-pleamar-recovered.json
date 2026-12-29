@@ -1,0 +1,44 @@
+{
+  "id": "sw-sinensa-pleamar-recovered",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-sinensa",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_recovered",
+  "direction": "se",
+  "fps": 2.4,
+  "loop": true,
+  "referenceHeight": 443,
+  "pivot": [
+    0.5,
+    0.974304068522484
+  ],
+  "dependencies": [
+    "sw-sinensa"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/recovered/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/recovered/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/recovered/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/recovered/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/recovered/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/recovered/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/recovered/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/recovered/08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/recovered/09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/recovered/10.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/sinensa.png",
+    "method": "ImageGen with existing art, RGBA cell extraction and fixed baseline",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/masters/recovered.png",
+    "sha256": "fd34c5d2e30af1d6c3beb915e1aae8d0d1aa16741c7f84a473a7478683d939dc"
+  }
+}

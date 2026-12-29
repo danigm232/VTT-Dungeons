@@ -1,0 +1,42 @@
+{
+  "id": "sw-myconid-sprout-pleamar-idle",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-myconid-sprout",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_idle",
+  "direction": "se",
+  "fps": 3,
+  "loop": true,
+  "referenceHeight": 340,
+  "pivot": [
+    0.5,
+    0.967032967032967
+  ],
+  "dependencies": [
+    "sw-myconid-sprout"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-sprout-01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-sprout-02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-sprout-03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-sprout-04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-sprout-05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-sprout-06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-sprout-07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-sprout-08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-sprout-09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-sprout-10.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/myconid-sprout.png",
+    "method": "Pleamar 28/12, original candidate RGBA verified by SHA-256"
+  }
+}

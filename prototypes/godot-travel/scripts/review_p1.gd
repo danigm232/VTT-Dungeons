@@ -15,6 +15,8 @@ func snap(id: String) -> void:
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
+	if "--16x9" in args:
+		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	out = args[1].path_join("pruebas")
 	DirAccess.make_dir_recursive_absolute(out)
 	stage = load("res://scenes/p1_diorama.tscn").instantiate()
@@ -63,10 +65,20 @@ func validate() -> void:
 		var w := stage.walkers[i]
 		var p := stage.points[i]
 		if not stage.surface.valid(p): wrong+=1
-		var sole := Vector2(0,w.sprite.offset.y-w.contacts[w.facing][w.sprite.frame])*w.sprite.scale
+		var animation := String(w.sprite.animation)
+		var frames := w.sprite.sprite_frames
+		var expected: float
+		if w.contacts.has(animation):
+			expected = w.contacts[animation][w.sprite.frame]
+		else:
+			var ref: Dictionary = frames.get_meta(animation)
+			expected = frames.get_frame_texture(animation, w.sprite.frame).get_height()*.5 - float(ref.sole)
+		var sole := Vector2(0,w.sprite.offset.y-expected)*w.sprite.scale
 		max_gap = maxf(max_gap,(w.position+sole).distance_to(stage.surface.project(p)))
 		var center := (w.position-stage.camera.position)*stage.camera.zoom
-		if absf(center.x)>786 or center.y>436 or center.y< -320: in_view+=1
+		var margin := stage.get_viewport_rect().size * .5
+		if absf(center.x)>margin.x-14 or center.y>margin.y-14 or center.y-w.height_px*stage.camera.zoom.y < -margin.y:
+			in_view+=1
 	for item in stage.landscape.occluders:
 		if item.node.modulate.a < .5: faded[str(item.pos)]=true
 
@@ -133,6 +145,7 @@ func demonstrations() -> void:
 	if wrong>0 or max_gap>.1 or in_view>0: failures+=1
 
 func roundtrip() -> void:
+	print("VISTA ",stage.get_viewport_rect().size)
 	stage.spawn(Vector2(0,0))
 	stage.group = true
 	for x in [420,0]:
@@ -147,7 +160,7 @@ func roundtrip() -> void:
 		print("RECORRIDO ",x," ",stage.points," km=",stage.progress.outbound_km)
 		if stage.points[0].distance_to(goal)>.06 or stage.points[2].distance_to(goal)>5: failures+=1
 	print("CONTROL fuera=",wrong," encuadre=",in_view," desfase=",max_gap," oclusores=",faded.size())
-	if wrong or max_gap>.1: failures+=1
+	if wrong or max_gap>.1 or in_view: failures+=1
 
 func benchmark() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)

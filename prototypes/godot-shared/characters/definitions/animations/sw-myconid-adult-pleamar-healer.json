@@ -1,0 +1,44 @@
+{
+  "id": "sw-myconid-adult-pleamar-healer",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-myconid-adult",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_healer",
+  "direction": "se",
+  "fps": 2.3,
+  "loop": true,
+  "referenceHeight": 440,
+  "pivot": [
+    0.5,
+    0.9741379310344828
+  ],
+  "dependencies": [
+    "sw-myconid-adult"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/healer/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/healer/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/healer/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/healer/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/healer/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/healer/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/healer/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/healer/08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/healer/09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/healer/10.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/myconid-adult.png",
+    "method": "ImageGen with existing art, RGBA cell extraction and fixed baseline",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/masters/healer.png",
+    "sha256": "7f68741a091ffbc1b43f0ea8dc850b43f796f7479053db6aa1cff0a71f80abe6"
+  }
+}

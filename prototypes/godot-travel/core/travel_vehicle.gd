@@ -10,7 +10,7 @@ const BOAT_BASE_Y := 686.0
 const HULL_LENGTH_M := 4.60
 const HULL_SCALE := 0.96
 const WATERLINE_Y := 44.0
-const REFLECTION_DEPTH := 0.38
+const REFLECTION_DEPTH := 0.62
 const SEATED_TARGET_HEIGHT_PX := 82.0
 const BENCHES := [Vector2(-6, -5), Vector2(96, -10), Vector2(-106, -9), Vector2(-139, -13)]
 const ROWLOCK := Vector2(-64, -3)
@@ -35,6 +35,8 @@ var lantern_light: PointLight2D
 var oar_splash_particles: CPUParticles2D
 var far_oar_splash_particles: CPUParticles2D
 var bow_spray_particles: CPUParticles2D
+var stern_wake_particles: CPUParticles2D
+var _reflection_shader: Shader = null
 var oar_water: OarWater
 var oar_sprites: Array[Sprite2D] = []
 var working_handle: Sprite2D
@@ -202,8 +204,9 @@ func _build_vessel_hierarchy() -> void:
 	hull_reflection.z_index = -3
 	var refl_path := TravelResourceResolver.resolve_travel_asset("shaders/travel_water_reflection.gdshader")
 	if ResourceLoader.exists(refl_path):
+		_reflection_shader = ResourceLoader.load(refl_path)
 		var rmat := ShaderMaterial.new()
-		rmat.shader = ResourceLoader.load(refl_path)
+		rmat.shader = _reflection_shader
 		if hull_tex:
 			var height := float(hull_tex.get_height()) * HULL_SCALE
 			rmat.set_shader_parameter("waterline_uv", 0.5 + (WATERLINE_Y - 4.0) / height)
@@ -252,11 +255,16 @@ func _build_vessel_hierarchy() -> void:
 	bow_lantern.build(_load_art_v4_boat("v4_rowboat_lantern.png", "rowboat_lantern.png"), self)
 	lantern_light = bow_lantern.light
 
-	# Primary & secondary oar-dip splash droplets + bow sea-spray in chop/storm
+	# Primary & secondary oar-dip splash droplets, bow sea-spray, and fine stern foam bubble trail!
 	oar_splash_particles = _make_splash_emitter("OarSplashParticles", 7)
+	oar_splash_particles.amount = 18
+	oar_splash_particles.scale_amount_min = 0.12
+	oar_splash_particles.scale_amount_max = 0.36
 	add_child(oar_splash_particles)
 	far_oar_splash_particles = _make_splash_emitter("FarOarSplashParticles", -1)
-	far_oar_splash_particles.amount = 10
+	far_oar_splash_particles.amount = 12
+	far_oar_splash_particles.scale_amount_min = 0.12
+	far_oar_splash_particles.scale_amount_max = 0.32
 	add_child(far_oar_splash_particles)
 
 	bow_spray_particles = _make_splash_emitter("BowSprayParticles", 9)
@@ -269,6 +277,29 @@ func _build_vessel_hierarchy() -> void:
 	bow_spray_particles.scale_amount_max = 0.34
 	bow_spray_particles.color = Color(0.92, 0.97, 1.0, 0.68)
 	add_child(bow_spray_particles)
+
+	stern_wake_particles = CPUParticles2D.new()
+	stern_wake_particles.name = "SternWakeParticles"
+	stern_wake_particles.texture = _get_splash_drop_tex()
+	stern_wake_particles.amount = 24
+	stern_wake_particles.lifetime = 0.85
+	stern_wake_particles.one_shot = false
+	stern_wake_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	stern_wake_particles.emission_rect_extents = Vector2(10.0, 5.0)
+	stern_wake_particles.position = Vector2(-156.0, WATERLINE_Y + 3.0)
+	stern_wake_particles.direction = Vector2(-1.0, 0.04)
+	stern_wake_particles.spread = 22.0
+	stern_wake_particles.gravity = Vector2(0.0, 4.0)
+	stern_wake_particles.initial_velocity_min = 22.0
+	stern_wake_particles.initial_velocity_max = 54.0
+	stern_wake_particles.damping_min = 18.0
+	stern_wake_particles.damping_max = 32.0
+	stern_wake_particles.scale_amount_min = 0.10
+	stern_wake_particles.scale_amount_max = 0.28
+	stern_wake_particles.color = Color(0.88, 0.96, 1.0, 0.64)
+	stern_wake_particles.z_index = -1
+	stern_wake_particles.emitting = false
+	add_child(stern_wake_particles)
 
 	oar_water = OarWater.new()
 	oar_water.name = "OarWaterSurface"
@@ -333,6 +364,8 @@ func configure_for_route(route: TravelRoute, p_facing: int, party_specs: Array[D
 		far_oar_splash_particles.emitting = false
 	if bow_spray_particles:
 		bow_spray_particles.emitting = false
+	if stern_wake_particles:
+		stern_wake_particles.emitting = false
 	if not active:
 		return
 	_rebuild_seated_crew(party_specs)
@@ -348,6 +381,10 @@ func _rebuild_seated_crew(party_specs: Array[Dictionary]) -> void:
 		if is_instance_valid(sh):
 			vessel_root.remove_child(sh)
 			sh.queue_free()
+		var cref: Node = entry.get("crew_refl")
+		if is_instance_valid(cref):
+			remove_child(cref)
+			cref.queue_free()
 	seated_nodes.clear()
 
 	var rower_idx := 0
@@ -387,6 +424,20 @@ func _rebuild_seated_crew(party_specs: Array[Dictionary]) -> void:
 			spr.material = smat
 		vessel_root.add_child(spr)
 
+		# Inverted & wave-distorted water reflection for each seated hero (level with ocean, Review 10832408!)
+		var crew_refl := Sprite2D.new()
+		crew_refl.name = "CrewReflection_%s" % mid.capitalize()
+		crew_refl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		crew_refl.centered = true
+		crew_refl.z_index = -3
+		if _reflection_shader != null:
+			var crmat := ShaderMaterial.new()
+			crmat.shader = _reflection_shader
+			crmat.set_shader_parameter("waterline_uv", 1.0)
+			crmat.set_shader_parameter("reflection_fade_end", 0.90)
+			crew_refl.material = crmat
+		add_child(crew_refl)
+
 		var is_rower := idx == rower_idx
 		var seat_slot := 0 if is_rower else passenger_idx
 		var bench: Vector2 = BENCHES[seat_slot]
@@ -398,6 +449,7 @@ func _rebuild_seated_crew(party_specs: Array[Dictionary]) -> void:
 			"hero_key": hero_key,
 			"sprite": spr,
 			"seat_shadow": seat_sh,
+			"crew_refl": crew_refl,
 			"sprite_frames": sf,
 			"bench": bench,
 			"seat_slot": seat_slot,
@@ -1176,7 +1228,20 @@ func update_vessel(anchor: Vector2, p_facing: int, weather: TravelWeather, clock
 				bow_spray_particles.restart()
 				_bow_spray_cd = lerpf(0.85, 0.34, clampf(chop, 0.0, 1.0))
 
-	# Synchronize boat + crew + reflection shader params with environment & calibrated bow lantern radius
+	# Fine animated stern wake foam particles trailing behind the transom when rowing (Review 10832408!)
+	if stern_wake_particles:
+		var want_stern_p := (not weather.reduced_effects) and row_strength > 0.14
+		stern_wake_particles.emitting = want_stern_p
+		if want_stern_p:
+			var stern_px := lerpf(-148.0 * sign_dir, 0.0, smoothstep(0.45, 0.95, head_norm))
+			var stern_py := _active_wl_mid_y + lerpf(3.0, 22.0, smoothstep(0.25, 0.95, head_norm))
+			stern_wake_particles.position = Vector2(stern_px, stern_py)
+			var dir_x := -sign_dir * (1.0 - head_norm * 0.85) * (1.0 if not is_reversing_d else -0.55)
+			var dir_y := lerpf(0.05, 1.0, smoothstep(0.45, 0.95, head_norm))
+			stern_wake_particles.direction = Vector2(dir_x, dir_y).normalized()
+			stern_wake_particles.color = Color(foam_env.r, foam_env.g, foam_env.b, lerpf(0.66, 0.36, darkness))
+
+	# Synchronize boat + crew + inverted water reflections with environment & calibrated bow lantern radius
 	var wet: float = float(vis_env.get("wetness", weather.rain_amount))
 	var rim: Color = vis_env.get("rim_color", Color(1.0, 0.92, 0.78, 1.0))
 	var rim_s: float = float(vis_env.get("rim_strength", 0.0))
@@ -1186,13 +1251,16 @@ func update_vessel(anchor: Vector2, p_facing: int, weather: TravelWeather, clock
 		bow_uv = hull_sprite.to_local(lantern_light.global_position) / hull_sprite.texture.get_size() + Vector2(0.5, 0.5)
 		if hull_sprite.flip_h:
 			bow_uv.x = 1.0 - bow_uv.x
+	var refl_tint := Color(sea_mid.r, sea_mid.g, sea_mid.b, lerpf(0.76, 0.48, darkness))
+	var refl_amp := 0.015 + chop * 0.016
 	if hull_reflection.material is ShaderMaterial:
 		var rmat := hull_reflection.material as ShaderMaterial
-		rmat.set_shader_parameter("vessel_opacity", 0.76 - darkness * 0.22)
-		rmat.set_shader_parameter("water_tint", Color(sea_mid.r, sea_mid.g, sea_mid.b, lerpf(0.56, 0.36, darkness)))
-		rmat.set_shader_parameter("wave_amp", 0.011 + chop * 0.015)
+		rmat.set_shader_parameter("vessel_opacity", 0.90 - darkness * 0.22)
+		rmat.set_shader_parameter("water_tint", refl_tint)
+		rmat.set_shader_parameter("wave_amp", refl_amp)
+		rmat.set_shader_parameter("darkness", darkness)
 		rmat.set_shader_parameter("lantern_x_uv", clampf(bow_uv.x, 0.05, 0.95))
-		rmat.set_shader_parameter("lantern_strength", lantern_glow * (0.45 + darkness * 0.55))
+		rmat.set_shader_parameter("lantern_strength", lantern_glow * (0.48 + darkness * 0.52))
 
 	var surface_world_y := to_global(Vector2(0.0, _active_wl_mid_y)).y
 	var hull_center_wx := to_global(Vector2.ZERO).x
@@ -1221,8 +1289,30 @@ func update_vessel(anchor: Vector2, p_facing: int, weather: TravelWeather, clock
 	for entry in seated_nodes:
 		var spr: AnimatedSprite2D = entry["sprite"]
 		var seat_sh: Sprite2D = entry.get("seat_shadow")
+		var cref: Sprite2D = entry.get("crew_refl")
 		if seat_sh:
 			seat_sh.modulate.a = lerpf(0.82, 0.45, darkness)
+		if cref != null and spr != null and spr.visible and spr.sprite_frames != null and spr.sprite_frames.has_animation(spr.animation):
+			var ctex := spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+			if ctex != null:
+				cref.texture = ctex
+				cref.flip_h = spr.flip_h
+				cref.scale = Vector2(spr.scale.x, spr.scale.y * REFLECTION_DEPTH * 0.92)
+				var spr_center_local := vessel_root.transform * (spr.position + spr.offset * spr.scale)
+				var wl_here := _local_water_y_at(spr_center_local.x)
+				var dist_above := maxf(4.0, wl_here - spr_center_local.y)
+				cref.position = Vector2(spr_center_local.x, wl_here + dist_above * REFLECTION_DEPTH * 0.92)
+				cref.visible = true
+				if cref.material is ShaderMaterial:
+					var crm := cref.material as ShaderMaterial
+					crm.set_shader_parameter("vessel_opacity", 0.76 - darkness * 0.24)
+					crm.set_shader_parameter("water_tint", refl_tint)
+					crm.set_shader_parameter("wave_amp", refl_amp * 1.15)
+					crm.set_shader_parameter("darkness", darkness)
+			else:
+				cref.visible = false
+		elif cref != null:
+			cref.visible = false
 		if spr and spr.material is ShaderMaterial:
 			var sm := spr.material as ShaderMaterial
 			sm.set_shader_parameter("env_tint", tint)

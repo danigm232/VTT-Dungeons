@@ -67,6 +67,16 @@ func _ready() -> void:
 		session.join("desktop", local_character)
 		session.clients.desktop.ready = true
 
+func _layout_die() -> void:
+	# Match the 1280 × 720 stage and keep the hit area centred when the window changes.
+	var factor := minf(panel.size.x / 1280.0, panel.size.y / 720.0)
+	var diameter := clampf(roundf(96.0 * factor), 56.0, 192.0)
+	var margin := roundf(8.0 * factor)
+	die.offset_left = -diameter * 0.5
+	die.offset_right = diameter * 0.5
+	die.offset_top = -margin - diameter
+	die.offset_bottom = -margin
+
 func _build_ui() -> void:
 	panel = Control.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -96,16 +106,13 @@ func _build_ui() -> void:
 	status.add_theme_constant_override("shadow_offset_y", 1)
 	panel.add_child(status)
 	die = SkillDieButton.new()
-	die.custom_minimum_size = Vector2(96, 96)
 	die.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	die.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	die.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	die.offset_left = -48
-	die.offset_top = -104
-	die.offset_right = 48
-	die.offset_bottom = -8
 	die.pressed.connect(func(): session.roll("desktop", session.entry.get("id", "")))
 	panel.add_child(die)
+	panel.resized.connect(_layout_die)
+	_layout_die()
 	next_button = Button.new()
 	next_button.text = "Continuar"
 	next_button.custom_minimum_size = Vector2(128, 44)
@@ -220,6 +227,7 @@ func _process(_delta: float) -> void:
 	die.visible = not review and role == "player" and personal.participants.has(local_character)
 	die.disabled = not personal.canRoll
 	die.pivot_offset = die.size * 0.5
+	die.set_character(local_character)
 	die.set_roll_state(personal.roll, reduced)
 	next_button.visible = not review and ((role == "player" and personal.ready) or (role == "dm" and session.projector_ready))
 	if role == "dm":

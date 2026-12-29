@@ -1,0 +1,44 @@
+{
+  "id": "sw-myconid-adult-pleamar-meld",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-myconid-adult",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_meld",
+  "direction": "se",
+  "fps": 3,
+  "loop": true,
+  "referenceHeight": 432,
+  "pivot": [
+    0.5,
+    0.9736842105263158
+  ],
+  "dependencies": [
+    "sw-myconid-adult"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/meld/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/meld/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/meld/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/meld/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/meld/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/meld/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/meld/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/meld/08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/meld/09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/meld/10.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/myconid-adult.png",
+    "method": "ImageGen with existing art, RGBA cell extraction and fixed baseline",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/masters/meld.png",
+    "sha256": "8858d664c8655706863f2a4f269136a3dad1401717b37e0a73bdfefdd929a958"
+  }
+}

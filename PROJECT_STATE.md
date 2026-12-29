@@ -1,11 +1,35 @@
 # Estado del proyecto
 
+## Reparto de las Cuevas de Pleamar · 29/12/2026
+
+[PNJ y criaturas de B1–B6](docs/governance/tasks/20261228-codex-auditoria-sinensa-pulpo.md). La fuente de Retiro carga 229 fotogramas en 24 secuencias y poses para los 29 actores existentes. Sinensa empieza postrado. El pulpo queda oculto hasta la emboscada. En el canal solo asoma hasta medio cuerpo y puede atacar desde abajo mostrando únicamente los brazos. Desde Eventos F3 el DM puede alternar el estado de Sinensa, elegir cuatro cámaras y girar entre diez orientaciones horizontales, dirigir latigazos y esquivas de Mía, Trinity y Mike junto al canal, activar el acecho sumergido con ocho brazos independientes, el barrido y la pinza, animar el aplastamiento simultáneo, el repliegue y otros ataques u ordenar impactos sobre el bote, la rampa y la pasarela. Las órdenes de entorno tienen consecuencias tácticas. [Visor local y capturas](output/audit-sinensa-pulpo-28/index.html). Pendientes el visto bueno artístico y la prueba en mesa física.
+
+## Rocas exteriores de las Cuevas de Pleamar · 28/12/2026
+
+[Fachada, senda y farallones de B1](docs/governance/tasks/20261228-codex-rocas-pleamar.md). La fuente local incorpora basalto irregular, repisas, musgo y luz exterior ajustada a la cámara ortográfica. Se revisaron [seis vistas de la costa](output/pleamar-rocas-28/index.html) y pasaron 461 comprobaciones en copia aislada. En la boca, 29,97 FPS de media a 1600 × 900 en la MX350. Pendientes el visto bueno artístico, la prueba física y el rendimiento en recorrido.
+
+## Del Retiro a Pleamar · 27/12/2026
+
+[Revisión de caminos, viaje y Acrobacias](docs/evidence/REVIEW_RETIRO_VIAJE_20261227.md). Integradas en las fuentes locales las correcciones de 33 notas, seis P1 y 27 P2. Se han probado los cruces con el personaje, el cambio de paso, la llegada por el canal y las entradas sucesivas a las cuevas. Una salida explícita conserva su punto de llegada al volver al mapa. El usuario aceptó el conjunto como base para futuras modificaciones. Mesa local regenerada con Godot cerrado. Los 576 scripts, shaders y recursos GD, GDSHADER, RES y TRES coinciden byte a byte con la copia de prueba. Quedan la prueba física y el rendimiento en las vistas altas de la MX350.
+
+## Exploración y viaje · 23/12/2026
+
+[Conjuros sobre el entorno y correcciones de Review](docs/governance/tasks/20261223-codex-exploracion.md). En exploración, los hechizos dirigidos admiten **Al aire** y puntos sobre objetos o suelo. El DM confirma el efecto. El alcance se ve en la cuadrícula. En viaje a pie, **Mayús** alterna la carrera del personaje y P3 entra en el canal de Pleamar al seguir avanzando. Pruebas de Godot en copia aislada. Pendientes validación del usuario y prueba física.
+
 ## Ruta marítima R1 (Expedición 01) · Auditoría cada 500 m, Diorama Retiro Pass 3–4 y Acabado HD-2D AAA · 20/12/2026
 
 Integrado desde el worktree `feat/exp01-r1` (`91495fcc`) sobre `feat/godot-camps-redesign` y desplegado en `runtime/godot-table` preservando el diorama P1 y el trabajo concurrente:
 - **Diorama 2.5D del Retiro del Dragón (Corrección 03 Pass 3–4):** 6 planos físicos de profundidad (`D1..D6`) con *Steep POM* en 3D Z-depth (`v4_retiro_d{1..4}_depth.png` sin pérdida `compress/mode=0`), rayos volumétricos, brumas de valle/cascada, reflejos sincronizados y soldadura continua con la costa oeste y este de la Isla de las Tempestades.
 - **Auditoría cada 500 m (`-0.25..4.00 km`) y acabado AAA (`EXP01-R3`):** atmósfera continua sin salto `km 0.74→0.76`, nubes marítimas frías al mediodía, reflejos anclados a línea de agua (`scale.y > 0`) coherentes de noche, cresta continua detrás de Campamento Playa con domos volcánicos esculpidos (`travel_camp_cove_integration.gdshader`), cabo norte sin cuña gris, rocas e islotes `R1.3` armonizados (`travel_coastal_rock_prop.gdshader`), 6 maderas flotantes HD-2D, `PecioApproachDragonBones` arraigado en arrecife, Pecio HD-2D (`travel_pecio_hd2d.gdshader` + `PecioFrontWaterlineFoam` `z=8` + `PecioReefMistLow` `z=6`) y HUD sin truncado.
 - **Validación:** 9/9 suites Travel (`656/656 PASS`, `0 FAIL`), `0 Node3D`, `57.8 FPS` (normal) / `60.1 FPS` (proyector limpio) en MX350 `1280×720` Forward+. [Evidencia](docs/evidence/EXPEDICION_01_AAA_500M_20261220.md). Pendientes aceptación del usuario, ensayo físico en mesa y `git push`.
+
+## Bosque de Pleamar · 20/12/2026
+
+[Revisión HD-2D del bosque](docs/evidence/BOSQUE_HD_20261220.md) sobre la candidata P1. El paso por el río, las copas, los apoyos y la iluminación se han revisado en el diorama y la marcha lateral. La copia de prueba de la mesa pasó la comprobación ampliada de P1. [Comparación local con 20 encuadres](output/pleamar-forest-hd/index.html). Pendientes el visto bueno artístico y la prueba en mesa con proyector.
+
+## Retiro, bosque y entrada de Pleamar · 20/12/2026
+
+[Revisión local del viaje y del diorama](docs/evidence/P1_BOSQUE_20261220.md). En P1 el mar aparece tras la cresta y la escalera izquierda desciende al oleaje. La ruta de las mareas y la barca comparten la gruta. En el diorama, **F10** lleva al último peldaño y **H** oculta los controles. Verificado en las fuentes y en una copia de revisión de la mesa. Pendientes aceptación visual y prueba física.
 
 ## Combate en grupo · 19/12/2026
 

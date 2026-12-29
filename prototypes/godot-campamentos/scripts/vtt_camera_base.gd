@@ -201,13 +201,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if kev.ctrl_pressed or kev.alt_pressed or kev.meta_pressed:
 			return
 		var kc := kev.keycode
-		if Prefs.matches_key("cam_tilt_up", kc) or kc == KEY_PAGEUP:
+		if Prefs.matches_key("cam_tilt_up", kc):
 			if kev.is_pressed() and not kev.is_echo():
 				_begin_tilt_hold(+1)
 			elif not kev.is_pressed():
 				_end_tilt_hold()
 			get_viewport().set_input_as_handled()
-		elif Prefs.matches_key("cam_tilt_down", kc) or kc == KEY_PAGEDOWN:
+		elif Prefs.matches_key("cam_tilt_down", kc):
 			if kev.is_pressed() and not kev.is_echo():
 				_begin_tilt_hold(-1)
 			elif not kev.is_pressed():
@@ -229,7 +229,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif Prefs.matches_key("cam_follow", kc):
 				toggle_combat_group_view()
 				get_viewport().set_input_as_handled()
-			elif kc == KEY_G and detail_key_enabled:
+			elif Prefs.matches_key("cam_detail", kc) and detail_key_enabled:
 				frame_actor_detail()
 				get_viewport().set_input_as_handled()
 			elif Prefs.matches_key("cam_projection", kc):

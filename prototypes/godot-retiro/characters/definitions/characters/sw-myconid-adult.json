@@ -35,8 +35,32 @@
     "fps": 2.5,
     "animation": "idle",
     "directions": [
-      "se"
+      "s",
+      "se",
+      "e",
+      "ne",
+      "n",
+      "nw",
+      "w",
+      "sw"
     ],
+    "directionalIdle": {
+      "framesPerDirection": 10,
+      "fps": 3.0,
+      "referenceHeightPixels": 345,
+      "pivot": [
+        0.5,
+        0.9675324675324676
+      ],
+      "sourcePattern": "campaigns/stormwreck-isle/public/art/characters/base-v1/myconid-adult/dir-idle/{dir}/idle-{frame:02d}.png",
+      "runtimePattern": "res://characters/imported/sw-myconid-adult-dir-idle/{dir}/{index:02d}-idle-{frame:02d}.png",
+      "authoredDirections": ["s", "se", "e", "ne", "n"],
+      "mirroredDirections": {
+        "sw": "se",
+        "w": "e",
+        "nw": "ne"
+      }
+    },
     "minimumDistinctFrames": 8,
     "baseFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/myconid-adult.png",
     "preserveCanvas": true,
@@ -61,7 +85,7 @@
     "invisible"
   ],
   "visualStyle": "painted inked fantasy VTT character; clear material planes and adult proportions; coherent with existing Stormwreck heroes",
-  "orientation": "Eight idle phases in one authored base view (se); no other views or locomotion claimed",
+  "orientation": "Eight idle phases across all 8 directions (s, se, e, ne, n, nw, w, sw; 64 frames total) calibrated to identical canvas and foot baseline",
   "scale": "calibrate standing body, not total wings/tail envelope",
   "pivot": "ground support, relative visible bounds; fitted after artwork exists",
   "dependencies": [],
@@ -109,7 +133,7 @@
     "alphaMatteReport": "output/stormwreck-characters-20261117/myconid-adult-alpha-matte.json"
   },
   "limitations": [
-    "Eight distinct idle phases in one base view. Other directions and actions are not yet claimed.",
+    "Eight distinct idle phases across all 8 compass directions. Locomotion/combat actions are not yet claimed.",
     "New clothing/equipment swapping is deferred; outfit belongs to this base illustration."
   ],
   "review": {

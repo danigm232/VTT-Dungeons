@@ -81,6 +81,7 @@ var travel_world_state: Dictionary = {
 var _pre_travel_rowboat_backup: Dictionary = {}
 var env_weather := "clear"
 var active_role := "dm"
+var review
 var active_projector_ready := false
 var _last_travel_snapshot: Dictionary = {}
 var _seat_sync_accum := 0.0
@@ -163,6 +164,8 @@ func _ready() -> void:
 	lan = Lan.new()
 	add_child(lan)
 	lan.configure(self)
+	review = preload("res://table/review.gd").new()
+	add_child(review)
 	add_child(audio_director)
 	_refresh_qrs()
 	loader.map_entered.connect(_sync_audio_scene)
@@ -186,6 +189,7 @@ func sync_active_role(new_role: String, proj_ready: bool = false) -> void:
 	else:
 		active_role = "player"
 	active_projector_ready = active_projector_ready or proj_ready or (active_role == "projector")
+	if is_instance_valid(review): review.role_changed()
 	if is_instance_valid(loader):
 		loader.role = active_role
 	var mt := get_node_or_null("/root/MapTransition")
@@ -572,7 +576,9 @@ func _entered_map(scene_path: String) -> void:
 			var store: Dictionary = ui.inventory_bridge.items_for_actor(id)
 			store.clear()
 			store.merge(data.items.duplicate(true))
-		if not use_travel_spawn and is_instance_valid(token) and state.get("positions", {}).has(id):
+		if is_instance_valid(token) and token.has_meta(&"arrival_spawn_id"):
+			token.remove_meta(&"arrival_spawn_id")
+		elif not use_travel_spawn and is_instance_valid(token) and state.get("positions", {}).has(id):
 			token.global_transform = state.positions[id]
 			token.velocity = Vector3.ZERO
 	for node_path in state.get("doors", {}):
@@ -813,6 +819,9 @@ func _open_projector() -> void:
 	projector.add_child(projector_status)
 	projector_status.position = Vector2(20, 20)
 	projector_status.visible = not is_instance_valid(ui) and scene_id != "travel"
+	var projector_review = preload("res://table/review.gd").new()
+	projector_review.name = "ProjectorReview"
+	projector.add_child(projector_review)
 	projector.close_requested.connect(close_projector_window)
 	projector.tree_exited.connect(func():
 		var main_vp := get_viewport()

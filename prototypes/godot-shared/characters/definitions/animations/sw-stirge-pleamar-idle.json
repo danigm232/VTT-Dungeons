@@ -1,0 +1,42 @@
+{
+  "id": "sw-stirge-pleamar-idle",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-stirge",
+  "campaign": "stormwreck-isle",
+  "anatomy": "winged-insect",
+  "action": "pleamar_idle",
+  "direction": "se",
+  "fps": 6,
+  "loop": true,
+  "referenceHeight": 289,
+  "pivot": [
+    0.5,
+    0.9616613418530351
+  ],
+  "dependencies": [
+    "sw-stirge"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/stirge-01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/stirge-02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/stirge-03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/stirge-04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/stirge-05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/stirge-06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/stirge-07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/stirge-08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/stirge-09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/stirge-10.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/stirge.png",
+    "method": "Pleamar 28/12, original candidate RGBA verified by SHA-256"
+  }
+}

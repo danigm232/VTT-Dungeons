@@ -22,8 +22,31 @@ func get_route_px_per_km() -> float:
 		return R1_PX_PER_KM
 	return PX_PER_KM
 
+func _outbound_screen_sign() -> float:
+	return -1.0 if (route != null and route.outbound_screen_dir < 0) else 1.0
+
+func _km_to_world_x(km: float) -> float:
+	var ppk := get_route_px_per_km()
+	if route != null:
+		return route.km_to_world_x(km, ppk)
+	return km * ppk
+
+func _world_x_to_km(wx: float) -> float:
+	var ppk := get_route_px_per_km()
+	if route != null:
+		return route.world_x_to_km(wx, ppk)
+	return clampf(wx / maxf(1.0, ppk), 0.0, 10.5)
+
+func _visual_facing_for_travel_dir(travel_dir: int) -> int:
+	# TravelVehicle/TravelPresentation screen convention: OUTBOUND = facing right (+X), RETURN = facing left (-X).
+	if _outbound_screen_sign() < 0.0:
+		return TravelTypes.Direction.RETURN if travel_dir == TravelTypes.Direction.OUTBOUND else TravelTypes.Direction.OUTBOUND
+	return travel_dir
+
 @onready var main_camera: Camera2D = get_node_or_null("MainCamera") as Camera2D
 var environment: TravelEnvironment = null
+const ForestAir = preload("res://core/woodland/forest_air.gd")
+var forest_air: ForestAir
 
 var route: TravelRoute = null
 var routes_catalog: Dictionary = {} ## route_id -> TravelRoute
@@ -367,14 +390,14 @@ func setup_session(cfg: Dictionary) -> void:
 	if not resume_snap.is_empty() and resume_snap.has("actor_states") and typeof(resume_snap["actor_states"]) == TYPE_DICTIONARY:
 		_restore_actor_states(resume_snap["actor_states"])
 	boat_auto_sail = false if expedition_manual else bool(resume_snap.get("boat_auto_sail", default_auto))
-	boat_facing = int(resume_snap.get("boat_facing", progress.direction))
+	boat_facing = int(resume_snap.get("boat_facing", _visual_facing_for_travel_dir(progress.direction)))
 	boat_lane_y = clampf(float(resume_snap.get("boat_lane_y", 0.0)), -18.0, 18.0)
 	boat_manual_input = Vector2.ZERO
 	boat_manual_until_ms = 0
 	_desktop_boat_key_held = false
 	_r1_departed_origin = (progress.direction == TravelTypes.Direction.OUTBOUND and progress.outbound_km > 0.15)
 	_last_synced_progress_km = progress.outbound_km
-	maritime_nav.configure_for_route(route.id if route else "", get_route_px_per_km(), boat_facing)
+	maritime_nav.configure_for_route(route.id if route else "", get_route_px_per_km(), boat_facing, route.outbound_screen_dir if route else 1, route.total_km if route else -1.0)
 	if not resume_snap.is_empty() and resume_snap.has("maritime_nav") and typeof(resume_snap["maritime_nav"]) == TYPE_DICTIONARY:
 		maritime_nav.apply_dict(resume_snap["maritime_nav"])
 	if cfg.has("maritime_pose") and typeof(cfg["maritime_pose"]) == TYPE_DICTIONARY:
@@ -385,8 +408,9 @@ func setup_session(cfg: Dictionary) -> void:
 	_sync_actor_world_positions()
 	_last_eval_tide = tide.evaluate(clock, progress.current_segment)
 	var init_anchor := _current_world_anchor()
-	presentation.maritime_depth_mods = maritime_nav.compute_camera_depth_modifiers() if (route != null and route.transport_mode == TravelTypes.TransportMode.BOAT) else {}
-	presentation.update_camera_for_group(main_camera, 1.0, actor_states, environment, progress.direction, false, route.transport_mode == TravelTypes.TransportMode.BOAT, weather.get_wave_choppiness(), progress.current_segment.id if progress.current_segment else "", environment.world_length_px, -1.0, weather.reduced_effects, TACTICAL_PX_PER_M)
+	var is_boat_init := (route != null and route.transport_mode == TravelTypes.TransportMode.BOAT)
+	presentation.maritime_depth_mods = maritime_nav.compute_camera_depth_modifiers() if is_boat_init else {}
+	presentation.update_camera_for_group(main_camera, 1.0, actor_states, environment, boat_facing if is_boat_init else progress.direction, false, is_boat_init, weather.get_wave_choppiness(), progress.current_segment.id if progress.current_segment else "", environment.world_length_px, -1.0, weather.reduced_effects, TACTICAL_PX_PER_M)
 	if environment != null and environment.has_method("update_maritime_25d_projections") and route != null and route.transport_mode == TravelTypes.TransportMode.BOAT:
 		environment.call("update_maritime_25d_projections", maritime_nav, init_anchor.x)
 	var initial_visuals := environment.update_visuals(0.016, main_camera.position, progress.current_segment, clock, weather, tide, presentation)
@@ -409,7 +433,7 @@ func setup_session(cfg: Dictionary) -> void:
 	emit_snapshot()
 
 func _current_world_anchor() -> Vector2:
-	var x := clampf(progress.outbound_km * get_route_px_per_km(), 180.0, maxf(400.0, environment.world_length_px - 180.0))
+	var x := clampf(_km_to_world_x(progress.outbound_km), 180.0, maxf(400.0, environment.world_length_px - 180.0))
 	if route != null and route.transport_mode != TravelTypes.TransportMode.BOAT and not actor_states.is_empty():
 		var sum_x := 0.0
 		var cnt := 0
@@ -426,6 +450,8 @@ func _current_world_anchor() -> Vector2:
 func _formation_offset_for_slot(idx: int, total: int, dir: int) -> Vector2:
 	var sign_dir := -1.0 if dir == TravelTypes.Direction.RETURN else 1.0
 	var spacing := 74.0 if total <= 4 else 62.0
+	if route != null and route.transport_mode != TravelTypes.TransportMode.BOAT:
+		spacing = TravelParty.WALK_SPACING if total <= 4 else TravelParty.LARGE_GROUP_SPACING
 	var center_i := float(maxi(1, total) - 1) * 0.5
 	var bx := (center_i - float(idx)) * spacing * sign_dir
 	var lane_pattern := [-6.0, 5.0, 14.0, -12.0, 10.0, -2.0]
@@ -434,13 +460,14 @@ func _formation_offset_for_slot(idx: int, total: int, dir: int) -> Vector2:
 
 func _init_actor_states_from_formation(anchor_km: float, preserve_existing: bool = false, default_auto: bool = false) -> void:
 	var active := formation.get_active_participants()
-	var base_x := clampf(anchor_km * get_route_px_per_km(), 180.0, maxf(400.0, environment.world_length_px - 180.0))
+	var base_x := clampf(_km_to_world_x(anchor_km), 180.0, maxf(400.0, environment.world_length_px - 180.0))
 	var next_states: Dictionary = {}
 	var total := active.size()
+	var init_facing := _visual_facing_for_travel_dir(progress.direction)
 	for i in range(total):
 		var p: Dictionary = active[i]
 		var mid := String(p["id"])
-		var off := _formation_offset_for_slot(i, total, progress.direction)
+		var off := _formation_offset_for_slot(i, total, init_facing)
 		if preserve_existing and actor_states.has(mid):
 			var ex: Dictionary = (actor_states[mid] as Dictionary).duplicate(true)
 			ex["formation_index"] = i
@@ -452,10 +479,10 @@ func _init_actor_states_from_formation(anchor_km: float, preserve_existing: bool
 			ex["active_in_travel"] = true
 			next_states[mid] = ex
 		else:
-			var wx := clampf(base_x + off.x, 120.0, maxf(400.0, environment.world_length_px - 120.0))
+			var wx := base_x if (route != null and route.transport_mode == TravelTypes.TransportMode.BOAT) else clampf(base_x + off.x, 120.0, maxf(400.0, environment.world_length_px - 120.0))
 			var bounds := environment.get_walkable_lane_bounds(wx) if environment != null else Vector2(-22.0, 24.0)
 			var ly := clampf(off.y, bounds.x, bounds.y)
-			var akm := clampf(wx / get_route_px_per_km(), 0.0, route.total_km if route != null else 10.5)
+			var akm := anchor_km if (route != null and route.transport_mode == TravelTypes.TransportMode.BOAT) else _world_x_to_km(wx)
 			var seg_id := ""
 			if route != null:
 				var seg := route.get_segment_at_outbound_km(akm)
@@ -473,7 +500,7 @@ func _init_actor_states_from_formation(anchor_km: float, preserve_existing: bool
 				"world_x": wx,
 				"lane_y": ly,
 				"outbound_km": akm,
-				"facing": progress.direction,
+				"facing": init_facing,
 				"manual_input": Vector2.ZERO,
 				"manual_until_ms": 0,
 				"auto_march": default_auto,
@@ -499,6 +526,7 @@ func _restore_actor_states(saved: Dictionary) -> void:
 		dst["facing"] = int(src.get("facing", dst["facing"]))
 		dst["auto_march"] = bool(src.get("auto_march", dst["auto_march"]))
 		dst["regrouping"] = bool(src.get("regrouping", false))
+		dst["running"] = bool(src.get("running",false))
 		dst["segment_id"] = String(src.get("segment_id", dst["segment_id"]))
 		dst["distance_walked_km"] = float(src.get("distance_walked_km", 0.0))
 		dst["active_march_minutes"] = float(src.get("active_march_minutes", 0.0))
@@ -512,15 +540,21 @@ func _sync_actor_states_to_progress_jump() -> void:
 	var delta_km := progress.outbound_km - _last_synced_progress_km
 	if absf(delta_km) <= 0.0001:
 		return
-	var delta_px := delta_km * get_route_px_per_km()
+	var is_boat := (route.transport_mode == TravelTypes.TransportMode.BOAT)
+	var delta_px := delta_km * get_route_px_per_km() * _outbound_screen_sign()
 	var max_x := maxf(400.0, environment.world_length_px - 120.0) if environment != null else 9600.0
+	var boat_x := clampf(_km_to_world_x(progress.outbound_km), 180.0, maxf(400.0, environment.world_length_px - 180.0) if environment != null else 9600.0)
 	for mid in actor_states:
 		var st: Dictionary = actor_states[mid]
 		if not bool(st.get("active_in_travel", true)):
 			continue
-		var nx := clampf(float(st["world_x"]) + delta_px, 120.0, max_x)
-		st["world_x"] = nx
-		st["outbound_km"] = clampf(nx / get_route_px_per_km(), 0.0, route.total_km)
+		if is_boat:
+			st["world_x"] = boat_x
+			st["outbound_km"] = progress.outbound_km
+		else:
+			var nx := clampf(float(st["world_x"]) + delta_px, 120.0, max_x)
+			st["world_x"] = nx
+			st["outbound_km"] = _world_x_to_km(nx)
 		var seg := route.get_segment_at_outbound_km(float(st["outbound_km"]))
 		st["segment_id"] = seg.id if seg != null else ""
 		st["distance_walked_km"] = float(st.get("distance_walked_km", 0.0)) + absf(delta_km)
@@ -707,6 +741,14 @@ func _poll_desktop_keyboard_input() -> void:
 		boat_manual_input = Vector2.ZERO
 		boat_manual_until_ms = 0
 
+func toggle_running(actor_id: String) -> void:
+	var cid:=TravelRules5e.canonical_actor_id(actor_id)
+	if current_role!="player" or not route or route.transport_mode!=TravelTypes.TransportMode.FOOT: return
+	if not actor_states.has(cid) or not formation.can_requester_edit(cid,"",false): return
+	var state: Dictionary=actor_states[cid]
+	state.running=not state.get("running",false)
+	emit_snapshot()
+
 func set_actor_manual_input(actor_id: String, input_vec: Vector2, is_dm: bool = false, requester_seat: String = "") -> Dictionary:
 	var cid := TravelRules5e.canonical_actor_id(actor_id)
 	if not is_dm and not formation.can_requester_edit(cid, requester_seat, false):
@@ -839,15 +881,20 @@ func get_nearby_interactables(actor_id: String = "") -> Array[Dictionary]:
 		return out
 	var seg := route.get_segment_at_outbound_km(akm)
 	if seg != null and not seg.allow_camp_id.is_empty():
-		var camp_label := "Desvío a Campamento Playa" if seg.allow_camp_id == "camp-playa" else (
-			"Desvío al Campamento del Bosque" if seg.allow_camp_id == "camp-bosque" else (
-				"Desvío al Refugio Costero" if seg.allow_camp_id == "camp-refugio" else ("Desvío a campamento (%s)" % seg.display_name)
+		var allow_prompt := true
+		if route.id == "R1" and seg.allow_camp_id == "camp-playa":
+			# Campamento Playa sits at km 2.04 — never show the detour prompt prematurely back at km 1.15!
+			allow_prompt = absf(akm - 2.04) <= 0.34
+		if allow_prompt:
+			var camp_label := "Desvío a Campamento Playa" if seg.allow_camp_id == "camp-playa" else (
+				"Desvío al Campamento del Bosque" if seg.allow_camp_id == "camp-bosque" else (
+					"Desvío al Refugio Costero" if seg.allow_camp_id == "camp-refugio" else ("Desvío a campamento (%s)" % seg.display_name)
+				)
 			)
-		)
-		out.append({"id": "camp_detour", "label": camp_label, "kind": "camp", "km": akm})
+			out.append({"id": "camp_detour", "label": camp_label, "kind": "camp", "km": akm})
 	if route.id == "P1":
 		if absf(akm - 0.80) <= 0.35:
-			out.append({"id": "sign_p1_exit", "label": "Leer señal · Pleamar Acantilados", "kind": "sign", "km": 0.80})
+			out.append({"id": "sign_p1_exit", "label": "Leer señal · Bosque hacia Pleamar", "kind": "sign", "km": 0.80})
 		if absf(akm - 6.05) <= 0.45:
 			out.append({"id": "mirador_vista", "label": "Asomarse al Gran Mirador de los Acantilados", "kind": "vista", "km": 6.05})
 		if absf(akm - 7.42) <= 0.35:
@@ -955,6 +1002,7 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 	var base_game_min := (dt * progress.playback_speed * TravelTypes.TIME_COMPRESSION_RATIO) / 60.0
 
 	if is_boat:
+		var outbound_sign := _outbound_screen_sign()
 		if boat_manual_until_ms < now_ms:
 			boat_manual_input = Vector2.ZERO
 		var dir_x := 0.0
@@ -965,10 +1013,18 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 			if absf(boat_manual_input.y) > 0.08:
 				dir_y = clampf(boat_manual_input.y, -1.0, 1.0)
 		elif boat_auto_sail and not progress.manual_mode and not expedition_manual:
-			dir_x = sign_dir
+			dir_x = sign_dir * outbound_sign
 
 		# EXP01-R3 Fases 2 & 3: Reusable 2.5D maritime 90-degree turn & depth approach state machine!
 		var mult := rules.get_effective_speed_multiplier(route.transport_mode, weather.current_kind, false)
+		# Following the coast into a cave bends forward input into depth. Releasing
+		# the helm stops at the current pose, backing away still uses normal navigation.
+		if route.id=="P3" and progress.direction==TravelTypes.Direction.OUTBOUND and dir_x>0.08 and absf(dir_y)<0.08:
+			var cave: Dictionary=maritime_nav.get_destination_by_id("pleamar_b1")
+			if not cave.is_empty() and progress.outbound_km>=float(cave.along_km)-0.10:
+				if maritime_nav.heading_deg<=1.0: maritime_nav.lateral_facing=TravelTypes.Direction.OUTBOUND
+				dir_y=-dir_x
+				dir_x=0.0
 		var nav_step: Dictionary = maritime_nav.step_navigation(dt, progress.outbound_km, Vector2(dir_x, dir_y), mult, _r1_departed_origin or progress.direction == TravelTypes.Direction.RETURN)
 		if maritime_nav.heading_deg > 0.5 and nav_step.has("turn_facing"):
 			boat_facing = int(nav_step["turn_facing"])
@@ -980,6 +1036,10 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 				progress.outbound_km = 0.0
 				progress.has_arrived = true
 				_on_progress_arrived(route.get_target_for_direction(TravelTypes.Direction.RETURN))
+			elif mooring_dest_id == "pleamar_b1":
+				progress.outbound_km = route.total_km
+				progress.has_arrived = true
+				_on_progress_arrived(route.get_target_for_direction(TravelTypes.Direction.OUTBOUND))
 			elif mooring_dest_id == "pecio_south":
 				persistence.pecio_state["entry_choice"] = "c1_shrouds"
 				progress.outbound_km = route.total_km
@@ -1005,7 +1065,7 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 			var seg := progress.current_segment
 			var base_km_per_min := (seg.km / maxf(0.1, seg.base_minutes)) if seg != null else (TravelTypes.BOAT_BASE_SPEED_KMH / 60.0)
 			var km_step := base_game_min * base_km_per_min * mult * clampf(lat_scale, 0.15, 1.0)
-			var next_km := clampf(progress.outbound_km + dir_x * km_step, 0.0, route.total_km)
+			var next_km := clampf(progress.outbound_km + dir_x * outbound_sign * km_step, 0.0, route.total_km)
 			var moved_km := absf(next_km - progress.outbound_km)
 			if maritime_nav.heading_deg <= 0.5:
 				boat_facing = TravelTypes.Direction.RETURN if dir_x < 0.0 else TravelTypes.Direction.OUTBOUND
@@ -1022,7 +1082,7 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 				if route.id == "R1" and progress.current_segment != null and progress.current_segment.id == "R1.2":
 					persistence.discover_waypoint("camp_playa")
 				_last_synced_progress_km = progress.outbound_km
-				var bx := clampf(progress.outbound_km * get_route_px_per_km(), 180.0, max_x)
+				var bx := clampf(_km_to_world_x(progress.outbound_km), 180.0, max_x)
 				for mid in actor_states:
 					var st: Dictionary = actor_states[mid]
 					st["world_x"] = bx
@@ -1044,8 +1104,8 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 				res["clock_minutes"] = base_game_min
 				var reached_dest := (progress.direction == TravelTypes.Direction.OUTBOUND and progress.outbound_km >= route.total_km - 0.001) \
 					or (progress.direction == TravelTypes.Direction.RETURN and progress.outbound_km <= 0.001)
-				var returned_to_origin := expedition_manual and progress.direction == TravelTypes.Direction.OUTBOUND and _r1_departed_origin and dir_x < 0.0 and progress.outbound_km <= 0.002
-				if reached_dest:
+				var returned_to_origin := expedition_manual and progress.direction == TravelTypes.Direction.OUTBOUND and _r1_departed_origin and (dir_x * outbound_sign) < 0.0 and progress.outbound_km <= 0.002
+				if reached_dest and not (route.id=="P3" and progress.direction==TravelTypes.Direction.OUTBOUND):
 					progress.has_arrived = true
 					_on_progress_arrived(route.get_target_for_direction(progress.direction))
 				elif returned_to_origin:
@@ -1090,6 +1150,9 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 		var seg := route.get_segment_at_outbound_km(akm)
 		var base_km_per_min := (seg.km / maxf(0.1, seg.base_minutes)) if seg != null else 0.075
 		var mult := rules.get_member_speed_multiplier(mid, route.transport_mode, weather.current_kind, diff_terrain)
+		# Personal sprint preserves terrain, exhaustion, tide and separation limits.
+		if st.get("running", false):
+			mult *= 1.75 / (TravelTypes.pace_speed_multiplier(rules.pace) if rules.pace == TravelTypes.TravelPace.FAST else 1.0)
 		var max_step_px := base_game_min * base_km_per_min * mult * PX_PER_KM
 		var moved_this := false
 		var cur_x := float(st.get("world_x", 180.0))
@@ -1209,6 +1272,27 @@ func step_individual_gameplay(dt: float) -> Dictionary:
 		res["clock_minutes"] = base_game_min
 	return res
 
+func _forest_light(vis: Dictionary) -> void:
+	if route.id != "P1" or not party_node:
+		if forest_air: forest_air.hide()
+		return
+	if not forest_air:
+		forest_air = ForestAir.new()
+		add_child(forest_air)
+		forest_air.build(true)
+		forest_air.fire = environment.forest_hearth
+		forest_air.lantern = environment.forest_lamp
+	var bodies := PackedVector4Array()
+	for actor in party_node.actor_nodes.values():
+		var foot: Vector2 = actor.root.global_position
+		bodies.append(Vector4(foot.x,foot.y,actor.target_h,1.))
+	bodies.resize(3)
+	if environment.shrub_foliage_mat:
+		environment.shrub_foliage_mat.set_shader_parameter("footsteps",bodies)
+	var sun := (1.-float(vis.darkness))*(1.-weather.rain_amount)
+	forest_air.follow(main_camera.position.x/get_route_px_per_km(),bodies,sun,
+			weather.fog_density,weather.reduced_effects,-float(vis.light_dir_x))
+
 func _process(dt: float) -> void:
 	if not initialized or route == null:
 		return
@@ -1223,11 +1307,13 @@ func _process(dt: float) -> void:
 	var seg_id := progress.current_segment.id if progress.current_segment != null else ""
 	var enc_focus_x := encounter_ctrl.get_focus_world_x() if (encounter_ctrl != null and encounter_ctrl.is_active()) else -1.0
 	presentation.maritime_depth_mods = maritime_nav.compute_camera_depth_modifiers() if is_boat else {}
-	presentation.update_camera_for_group(main_camera, dt, actor_states, environment, progress.direction, is_moving, is_boat, weather.get_wave_choppiness(), seg_id, environment.world_length_px if environment != null else 0.0, enc_focus_x, weather.reduced_effects, TACTICAL_PX_PER_M)
+	if main_camera == null or not bool(main_camera.get_meta("review_hold_cam", false)):
+		presentation.update_camera_for_group(main_camera, dt, actor_states, environment, boat_facing if is_boat else progress.direction, is_moving, is_boat, weather.get_wave_choppiness(), seg_id, environment.world_length_px if environment != null else 0.0, enc_focus_x, weather.reduced_effects, TACTICAL_PX_PER_M)
 	if is_boat and environment != null and environment.has_method("update_maritime_25d_projections"):
 		environment.call("update_maritime_25d_projections", maritime_nav, _current_world_anchor().x)
 	var vis := environment.update_visuals(dt, main_camera.position, progress.current_segment, clock, weather, tide, presentation, is_moving)
 	_sync_actor_world_positions(dt, vis, is_rowing)
+	_forest_light(vis)
 	if party_node:
 		var ldir_x := float(vis.get("light_dir_x", 0.0))
 		var party_extras := {
@@ -1403,7 +1489,7 @@ func _sync_formation_to_runtime() -> void:
 	if party_node != null:
 		party_node.reorder_from_rules(rules.marching_order)
 	if vehicle_node != null and vehicle_node.has_method("configure_for_route") and route != null:
-		vehicle_node.call("configure_for_route", route, progress.direction, rules.marching_order, clock)
+		vehicle_node.call("configure_for_route", route, boat_facing, rules.marching_order, clock)
 	_sync_actor_world_positions()
 
 func get_actor_world_positions_map() -> Dictionary:
@@ -1438,6 +1524,7 @@ func export_snapshot() -> Dictionary:
 			"outbound_km": float(st.get("outbound_km", 0.0)),
 			"facing": int(st.get("facing", progress.direction)),
 			"auto_march": bool(st.get("auto_march", false)),
+			"running": bool(st.get("running",false)),
 			"regrouping": bool(st.get("regrouping", false)),
 			"is_moving": bool(st.get("is_moving", false)),
 			"segment_id": String(st.get("segment_id", "")),
@@ -1451,6 +1538,7 @@ func export_snapshot() -> Dictionary:
 		"origin_map_id": route.origin_map_id if route else "",
 		"destination_map_id": route.destination_map_id if route else "",
 		"direction": TravelTypes.direction_to_string(progress.direction),
+		"outbound_screen_dir": route.outbound_screen_dir if route else 1,
 		"transport": "boat" if (route and route.transport_mode == TravelTypes.TransportMode.BOAT) else "foot",
 		"total_km": route.total_km if route else 0.0,
 		"traveled_km": progress.get_traveled_km(),
@@ -1587,6 +1675,10 @@ func apply_dm_command(cmd: Dictionary) -> Dictionary:
 			return {"ok": true, "action": act, "simulation": wait_res}
 		"reverse":
 			progress.reverse_direction()
+			if route != null and route.transport_mode == TravelTypes.TransportMode.BOAT and maritime_nav.heading_deg <= 0.5:
+				boat_facing = _visual_facing_for_travel_dir(progress.direction)
+				maritime_nav.lateral_facing = boat_facing
+				maritime_nav.turn_facing = boat_facing
 		"switch_route":
 			var rid := String(cmd.get("route_id", cmd.get("value", "P1")))
 			var rdir := String(cmd.get("direction", "outbound"))

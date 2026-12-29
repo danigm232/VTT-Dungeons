@@ -1,0 +1,55 @@
+{
+  "id": "sw-maria-loading-disguise-walk-v9",
+  "name": "Trinity · disguise-walk · carga v9",
+  "kind": "animation",
+  "version": 1,
+  "character": "maria",
+  "campaign": "stormwreck-isle",
+  "dependencies": [
+    "maria"
+  ],
+  "anatomy": "humanoid-small",
+  "action": "retreat_loading_disguise-walk",
+  "direction": "se",
+  "referenceHeight": 277,
+  "fps": 8,
+  "loop": true,
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-disguise-walk-v9/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-disguise-walk-v9/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-disguise-walk-v9/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-disguise-walk-v9/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-disguise-walk-v9/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-disguise-walk-v9/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-disguise-walk-v9/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-disguise-walk-v9/08.webp"
+  ],
+  "pivot": [
+    0.5,
+    1
+  ],
+  "events": [],
+  "initialFrame": 0,
+  "transition": "preserve support pivot",
+  "compatibility": {
+    "anatomies": [
+      "humanoid-small"
+    ],
+    "equipment": false,
+    "overlays": false
+  },
+  "review": {
+    "visual": "candidate",
+    "userAcceptance": "pending",
+    "evidence": [
+      "output/cargas28/index.html"
+    ]
+  },
+  "production": {
+    "originalIdentity": "campaigns/stormwreck-isle/public/art/characters/base-v1/maria/idle-01.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/loading-8d5b-v9.png",
+    "originalSha256": "17ada1b694bdae90f454a8637f6b3fe8c31d6fa7bbc1f8f5e0f823efbd0d778e",
+    "method": "OpenAI ImageGen + Godot 4.7.2, 4 columns, alpha 237–250, native lossless originals",
+    "firstRow": 0
+  }
+}

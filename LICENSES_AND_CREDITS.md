@@ -1,5 +1,23 @@
 # Licencias y créditos
 
+### Cuevas de Pleamar · PNJ de B1–B6 · 28–29/12/2026
+
+Arte de la mesa de Dani, preparado por Codex con ImageGen a partir de los diseños propios de [base-v1](campaigns/stormwreck-isle/public/art/characters/base-v1/), las pruebas del pulpo y los reposos de Pleamar del 28/12. Seis láminas nuevas y 69 imágenes reutilizadas en [pleamar-idle-v2](campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/). Separación RGBA, ajuste de pivotes y fotogramas con Node y FFmpeg. Uso privado de la campaña, sin licencia abierta ni autorización de redistribución. [Trazabilidad](docs/governance/tasks/20261228-codex-auditoria-sinensa-pulpo.md).
+
+Pulpo de B1 · 29/12/2026. Codex e ImageGen adaptaron el pulpo original del proyecto en diez láminas y 100 fotogramas adicionales de [cuerpo, vistas y ataques](campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/). Cuatro [efectos de sonido](prototypes/godot-retiro/assets/audio/pleamar-octopus/) originales generados con OpenAI Sound. Recorte, mezcla y conversión a WAV mono de 32 kHz mediante FFmpeg. Uso privado en la mesa, sin licencia abierta.
+
+## Retiro y viaje · 27/12/2026
+
+Recursos propios de Dungeons, generados por Codex para el proyecto en Blender 4.5.10 y Godot 4.7.2. [Modelado y render](scripts/retreat-props/model.py) y [empaquetado](scripts/retreat-props/pack.gd) de la tabla biselada de Brastos (`prototypes/godot-retiro/assets/brastos-plank.tres`) y del poste de Acrobacias (`prototypes/godot-retiro/loading/acrobatics-post.res`). La ensenada de P3 usa geometría y material propios en `prototypes/godot-travel/core/travel_thermal_cove.gd` y `shaders/travel_thermal_pool.gdshader`. Se mantienen las licencias originales de las texturas, ilustraciones y animaciones ya presentes. Sin material nuevo de terceros ni cambio de licencia del proyecto.
+
+## Bosque de Pleamar · 20/12/2026
+
+Dungeons, material ya presente en el proyecto. El [bosque](docs/evidence/BOSQUE_HD_20261220.md) reutiliza las ilustraciones de `prototypes/godot-travel/assets/art/v3/`, la fauna de `core/travel_living_world.gd` y los materiales de `prototypes/godot-campamentos/assets/textures/` para suelo, puente y agua. Los originales conservan sus autores y condiciones. El código de iluminación, reacción al paso, proyección de sombras y corriente de `prototypes/godot-travel/core/woodland/` pertenece al proyecto. Sin activos externos nuevos.
+
+## Acantilado de Pleamar · 20/12/2026
+
+El usuario aportó `Gemini_Generated_Image_88b0bbc9a11f4f4a.jpeg` para representar el acceso a las cuevas en su mesa privada. Se conserva sin modificar en [acantilado.jpeg](prototypes/godot-travel/campaigns/stormwreck/pleamar/acantilado.jpeg). Autor y licencia de redistribución sin acreditar. No se clasifica como recurso libre. El encuadre, el oleaje, la iluminación y las huellas son del proyecto y se aplican al representar la escena. [Registro y huella digital](docs/evidence/P1_BOSQUE_20261220.md).
+
 ## Reposo y guardia · 18–19/12/2026
 
 Dungeons, arte original m3 y atlas de los PJ y marineros ya aportados al proyecto. Derivación con Godot 4.7.2, 528 fases de reposo, guardia, lanzamiento y reacción a partir de m3 y base-v1, montaje de poses, efectos geométricos y luz. Se conservan las condiciones originales de uso. [Fuentes, IDs y modificaciones](docs/evidence/GUARDIA_GRUPO_20261219.md).

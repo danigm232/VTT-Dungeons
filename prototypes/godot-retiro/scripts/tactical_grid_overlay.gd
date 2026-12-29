@@ -19,6 +19,16 @@ func _ready() -> void:
 			source.append(cell)
 	var layout := get_node_or_null("../RetreatLayoutBuilder")
 	if layout:
+		# La antigua máscara de playa no incluye la lengua de arena occidental.
+		# Sembrar solo la arena emergida. _rebuild comprueba soporte y obstáculos
+		# con las mismas consultas que el resto del tablero.
+		var sea := float(layout.get_sea_level_y())
+		for col in range(0, 12):
+			for row in range(60, 76):
+				var center := Vector2(col + 0.5, row + 0.5) * TILE
+				var sand := float(layout.sample_aquatic_floor_height(center.x, center.y))
+				if sand > sea + 0.08:
+					source.append(square(col, row, sand, "retreat-sand"))
 		_append_authored_walkways(layout, source)
 	configure(source)
 
@@ -37,7 +47,10 @@ func has_walk_support(foot: Vector3, actor: RID, max_drop: float) -> bool:
 		var hit := get_world_3d().direct_space_state.intersect_ray(query)
 		if hit.is_empty():
 			return false
-		if hit.collider is CharacterBody3D:
+		# La tapa inclinada de una rampa solapada puede ocultar la losa
+		# del rellano. Solo se acepta el paso si hay suelo real debajo.
+		var ramp_end: bool = hit.normal.y < 0.48 and str(hit.collider.name).begins_with("Safe_Ramp_")
+		if hit.collider is CharacterBody3D or ramp_end:
 			query.exclude = query.exclude + [hit.rid]
 		else:
 			return hit.normal.y >= 0.48
@@ -61,6 +74,53 @@ func _supported(local: Vector3) -> bool:
 	var clear := get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 	_support_cache[key] = clear
 	return clear
+
+func _build_navigation() -> void:
+	# Reemplaza el barrido de aristas heredado para compensar la cúpula inferior de la cápsula
+	# en rampas de montaña y aristas convexas de coronación de escaleras, preservando el bloqueo
+	# estricto contra muros, barandillas y puertas cerradas.
+	var buckets: Dictionary = {}
+	for i in range(_centers.size()):
+		var c := _centers[i]
+		var key := Vector2i(floori(c.x / TILE), floori(c.z / TILE))
+		if not buckets.has(key):
+			buckets[key] = []
+		buckets[key].append(i)
+		navigation[i] = []
+	for i in range(_centers.size()):
+		var c := _centers[i]
+		var key := Vector2i(floori(c.x / TILE), floori(c.z / TILE))
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for other in buckets.get(key + Vector2i(dx, dz), []):
+					if other == i:
+						continue
+					var difference: Vector3 = _centers[other] - c
+					if absf(difference.y) > 0.85 or Vector2(difference.x, difference.z).length() > 2.15:
+						continue
+					var mid_pt := c.lerp(_centers[other], 0.5)
+					var mid := _floor_hit(mid_pt)
+					if mid.is_empty() or not _supported(mid_pt):
+						continue
+					var start := _floor_hit(c)
+					var end := _floor_hit(_centers[other])
+					if start.is_empty() or end.is_empty():
+						continue
+					var min_ny := minf(float(start.normal.y), minf(float(end.normal.y), float(mid.normal.y)))
+					var slope_lift := _clearance_shape.radius * (1.0 / maxf(0.65, min_ny) - 1.0)
+					var chord_mid_y := (float(start.position.y) + float(end.position.y)) * 0.5
+					var crest_bump := clampf(float(mid.position.y) - chord_mid_y, 0.0, 0.22)
+					var lift := 0.87 + slope_lift + crest_bump
+					var query := PhysicsShapeQueryParameters3D.new()
+					query.shape = _clearance_shape
+					query.exclude = _excluded
+					query.margin = 0.005
+					query.transform.origin = start.position + Vector3.UP * lift
+					query.motion = end.position - start.position
+					var sweep := get_world_3d().direct_space_state.cast_motion(query)
+					if sweep.size() > 0 and sweep[0] < 0.99:
+						continue
+					navigation[i].append(other)
 
 func _append_authored_walkways(layout: Node, source: Array) -> void:
 	# These boxes are the playable deck, landing, stair and trail supports.

@@ -89,8 +89,8 @@ if (!skipPecio) {
 }
 
 if (!skipPlaya) {
-  console.log('=== STAGE A3: CAPTURE REAL 3D CAMPAMENTO PLAYA (COVE LANDMARK FOR R1.2) ===');
-  runGodot('prototypes/godot-campamentos', '1600x900', CAPTURE_SCRIPT, [
+  console.log('=== STAGE A3: CAPTURE REAL 3D CAMPAMENTO PLAYA (HD COVE LANDMARK FOR R1.2) ===');
+  runGodot('prototypes/godot-campamentos', '1920x1080', CAPTURE_SCRIPT, [
     '--target=camp_playa',
     `--raw-dir=${RAW_DIR}`,
     `--ref-dir=${REF_DIR}`,
@@ -109,6 +109,7 @@ const stylizeArgs = [
   `--out-dir=${OUT_DIR}`,
 ];
 if (retiroMaritimeOnly) stylizeArgs.push('--retiro-maritime-only');
+if (skipRetiro) stylizeArgs.push('--skip-retiro');
 execFileSync(GODOT, stylizeArgs, { stdio: 'inherit', timeout: 120000 });
 
 const manifestPath = path.join(OUT_DIR, 'CONTINUITY_MANIFEST_3D2D.json');

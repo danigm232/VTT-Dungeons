@@ -22,7 +22,32 @@ func start(game) -> void:
 func _initialize() -> void:
 	_run.call_deferred()
 
+func _free_casts() -> void:
+	var game=fixture()
+	for id in ["mia","mike"]:
+		game.register({"id":id,"kind":"player","position":Vector3.ZERO},Catalogue.actions(id),{"resources":{"spell-slot-1":{"current":2}}})
+	var events: Array=[]
+	game.resolved.connect(func(event): events.append(event))
+	var air:={"free_cast":"air","point":Vector3.UP*4}
+	var surface:={"free_cast":"surface","point":Vector3(3,0,1)}
+	check(not game.declare("mike","ray-of-frost"),"empty creature selection is not a cast")
+	check(not game.declare("mike","shortsword","",surface),"weapons cannot use free casting")
+	check(not game.declare("mike","ray-of-frost","enemy",air),"no creature disguised as air")
+	check(not game.declare("mia","sacred-flame","",{"free_cast":"air","point":Vector3.UP*25}),"range enforced")
+	check(game.declare("mike","magic-missile","",air) and game.pending.kind=="guided","air bypasses damage rolls")
+	game.cancel()
+	check(game.actors.mike.resources["spell-slot-1"].current==2 and events.is_empty(),"cancel retains slot")
+	for pair in [["mike","magic-missile"],["mike","ray-of-frost"],["mia","healing-word"],["mia","sacred-flame"]]:
+		check(game.declare(pair[0],pair[1],"",surface),"cast on object "+pair[1])
+		check(game.submit(1,pair[0],pair[1]) and game.sequence.is_empty(),"one resolution "+pair[1])
+	check(events.size()==4 and events.all(func(e): return e.target=="" and e.amount==0 and e.point==surface.point),"only environmental cues")
+	check(game.actors.mike.resources["spell-slot-1"].current==1 and game.actors.mia.resources["spell-slot-1"].current==1,"one slot per leveled spell")
+	check(game.actors.enemy.hp==30 and game.actors.enemy.speed_effects.is_empty(),"no creature effects")
+	start(game)
+	check(not game.declare("aoife","magic-missile","",air),"combat disallows environmental override")
+
 func _run() -> void:
+	_free_casts()
 	var game=fixture()
 	check(game.start(["maria","aoife","enemy"]),"manual encounter begins")
 	check(game.initiative_pending and game.current_id()=="","never invent initiative")

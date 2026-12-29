@@ -41,6 +41,11 @@ func _wait_scene(expected: String) -> void:
 	check(false, "Scene transition timed out: " + expected)
 
 func _run_all() -> void:
+	# La suite verifica los enlaces 3D y sus puntos de retorno. El viaje intermedio
+	# requiere controles del jugador y se comprueba en test_exploration_controls.
+	var table := root.get_node_or_null("StormwreckTable")
+	if table != null:
+		table.set("bypass_travel_2d", true)
 	print("==================================================")
 	print("VERIFICATION: MAP EXITS & SCENIC TRANSITION PATHS")
 	print("==================================================")
@@ -89,7 +94,7 @@ func _run_all() -> void:
 	var space_state: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
 	var walk_samples := {
 		"pleamar-low": [Vector3(12.1, 0.57, 93.5), Vector3(8.6, 0.55, 97.2), Vector3(5.6, 0.54, 99.2)],
-		"pleamar-high": [Vector3(11.9, 21.24, 43.3), Vector3(7.2, 21.10, 41.45), Vector3(4.3, 20.95, 40.65)],
+		"pleamar-high": [Vector3(11.9, 21.24, 43.3), Vector3(7.2, 21.10, 41.45), Vector3(4.3, 20.95, 40.65), Vector3(0.4, 19.85, 36.6), Vector3(-2.2, 19.10, 34.0), Vector3(-4.6, 18.52, 32.12)],
 		"observatory-inland": [Vector3(119.8, 37.05, 14.8), Vector3(117.5, 37.22, 12.8), Vector3(115.6, 37.35, 9.8)],
 		"observatory-coast": [Vector3(160.4, 32.76, 25.45), Vector3(162.3, 32.88, 24.0), Vector3(164.6, 32.98, 22.4)]
 	}

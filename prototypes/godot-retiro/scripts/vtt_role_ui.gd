@@ -151,7 +151,9 @@ func _detect_scene_context() -> void:
 				_apply_enemy_visibility(token, false)
 	dm_requests = CampaignData.get_initial_dm_requests(is_retreat)
 	selected_enemy_id = enemies[0]["id"] if not enemies.is_empty() else ""
-	if not route_scene_kind.is_empty():
+	if route_scene_kind == "pleamar_coves":
+		selected_zone_id = "exterior"
+	elif not route_scene_kind.is_empty():
 		selected_zone_id = "start"
 	else:
 		selected_zone_id = "beach" if is_retreat else "c1"
@@ -350,7 +352,7 @@ func _process(delta: float) -> void:
 			clock_seconds += whole
 			if combat_controller: combat_controller.rules.advance_time(whole)
 			for body in tokens_by_node.values():
-				if body and not bool(body.get("is_npc")) and body.has_method("_update_aquatic_breath"):
+				if body and not (body.get("is_npc") == true) and body.has_method("_update_aquatic_breath"):
 					body._update_aquatic_breath(float(whole))
 			_refresh_clock_only()
 
@@ -379,8 +381,25 @@ func _process(delta: float) -> void:
 		if player_hud:
 			player_hud.refresh_aquatic_status(get_active_token_node())
 
-	# Sincronizar zona actual según personaje activo (tanto en Retiro como en Pecio)
-	if is_retreat and player_root.visible:
+	# Sincronizar zona actual según personaje activo (Pleamar, Retiro o Pecio)
+	if main_ctrl and main_ctrl.name == "PleamarCoves" and player_root.visible:
+		var p_zone_lbl := "Costa Exterior y Boca de Pleamar"
+		if camera and camera.get("current_zone_id") != null:
+			var zid := str(camera.get("current_zone_id"))
+			const PLEAMAR_ZONE_NAMES := {
+				"exterior": "Costa Exterior y Boca de Pleamar",
+				"b1": "B1 · Túnel de Entrada",
+				"b2_lower": "B2 · Granja de Hongos",
+				"b2_upper": "B2 · Granja de Hongos (Terraza Norte)",
+				"b3": "B3 · Despensa",
+				"b4": "B4 · Cámara Circular",
+				"b5": "B5 · Santuario de Sinensa",
+				"b6": "B6 · Cueva del Cristal",
+			}
+			p_zone_lbl = str(PLEAMAR_ZONE_NAMES.get(zid, p_zone_lbl))
+		if player_hud and player_hud.scene_notice_lbl.text != p_zone_lbl:
+			player_hud.scene_notice_lbl.text = p_zone_lbl
+	elif is_retreat and player_root.visible:
 		var rtok := get_active_token_node()
 		if rtok and rtok.get("current_zone") is Dictionary:
 			var cz: Dictionary = rtok.get("current_zone")
@@ -742,6 +761,9 @@ func resolve_dm_request(req_id: String, succeeded: bool) -> void:
 			return
 
 func _find_best_nearby_interactable() -> Dictionary:
+	# Los Area3D de salida emiten body_exited durante el desmontaje de la escena.
+	if not is_inside_tree():
+		return {}
 	var active_tok := get_active_token_node()
 	if is_instance_valid(active_tok) and active_tok.has_method("is_resting_on_prop") and bool(active_tok.call("is_resting_on_prop")):
 		var is_bed := not str(active_tok.get("resting_on")).is_empty()
@@ -750,6 +772,50 @@ func _find_best_nearby_interactable() -> Dictionary:
 			"node": null,
 			"prompt": "[T] Levantarse de la cama" if is_bed else "[T] Levantarse del asiento"
 		}
+	# Prioridad Pleamar y Entorno Táctico BG3 multi-mapa: reparación de rampa rota ('Anclar'), salto/trepado y props tácticos
+	if main_ctrl and is_instance_valid(active_tok):
+		var tac_env: Node = main_ctrl.call("get_tactical_environment") if main_ctrl.has_method("get_tactical_environment") else main_ctrl.get_node_or_null("TacticalEnvironment")
+		if is_instance_valid(tac_env) and tac_env.has_method("get_contextual_action_for_token"):
+			var tctx_pre: Dictionary = tac_env.call("get_contextual_action_for_token", active_tok)
+			if str(tctx_pre.get("id", "")) == "__anchor_ramp_rope__":
+				return {
+					"kind": "tactical_environment",
+					"node": tac_env,
+					"action_id": "__anchor_ramp_rope__",
+					"prompt": str(tctx_pre.get("verb", "Anclar")),
+					"detail": str(tctx_pre.get("detail", "")),
+				}
+		var ledge_ctrl := main_ctrl.get_node_or_null("PleamarLedgeClimb")
+		if is_instance_valid(ledge_ctrl) and ledge_ctrl.has_method("get_contextual_action_for_token"):
+			var lctx: Dictionary = ledge_ctrl.call("get_contextual_action_for_token", active_tok)
+			if not lctx.is_empty():
+				return {
+					"kind": "pleamar_ledge_jump",
+					"node": ledge_ctrl,
+					"prompt": str(lctx.get("verb", "Saltar")),
+					"detail": str(lctx.get("detail", "")),
+				}
+		var p3_ctrl := main_ctrl.get_node_or_null("PleamarInteractablesController")
+		if is_instance_valid(p3_ctrl) and p3_ctrl.has_method("get_contextual_action_for_token"):
+			var pctx: Dictionary = p3_ctrl.call("get_contextual_action_for_token", active_tok)
+			if not pctx.is_empty():
+				return {
+					"kind": "pleamar_interactable",
+					"node": p3_ctrl,
+					"interact_id": str(pctx.get("id", "")),
+					"prompt": str(pctx.get("verb", "Usar")),
+					"detail": str(pctx.get("detail", "")),
+				}
+		if is_instance_valid(tac_env) and tac_env.has_method("get_contextual_action_for_token"):
+			var tctx: Dictionary = tac_env.call("get_contextual_action_for_token", active_tok)
+			if not tctx.is_empty():
+				return {
+					"kind": "tactical_environment",
+					"node": tac_env,
+					"action_id": str(tctx.get("id", "")),
+					"prompt": str(tctx.get("verb", "Usar")),
+					"detail": str(tctx.get("detail", "")),
+				}
 	var best_node: Node3D = null
 	var best_dist := 1e9
 	var candidates: Array = []
@@ -821,6 +887,29 @@ func trigger_nearby_interaction() -> void:
 		_last_prompt_text = "__refresh__"
 		_sync_nearby_interaction_prompt()
 		return
+	if kind == "pleamar_ledge_jump" and is_instance_valid(active_tok):
+		var lctrl := found.get("node", null) as Node
+		if is_instance_valid(lctrl) and lctrl.has_method("trigger_contextual_action"):
+			lctrl.call("trigger_contextual_action", active_tok)
+		_last_prompt_text = "__refresh__"
+		_sync_nearby_interaction_prompt()
+		return
+	if kind == "tactical_environment":
+		var tctrl := found.get("node", null) as Node
+		var aid := str(found.get("action_id", ""))
+		if is_instance_valid(tctrl) and not aid.is_empty() and tctrl.has_method("execute_contextual_action"):
+			tctrl.call("execute_contextual_action", aid, active_tok)
+		_last_prompt_text = "__refresh__"
+		_sync_nearby_interaction_prompt()
+		return
+	if kind == "pleamar_interactable":
+		var p3ctrl := found.get("node", null) as Node
+		var iid := str(found.get("interact_id", ""))
+		if is_instance_valid(p3ctrl) and not iid.is_empty() and p3ctrl.has_method("execute_contextual_interactable"):
+			p3ctrl.call("execute_contextual_interactable", iid)
+		_last_prompt_text = "__refresh__"
+		_sync_nearby_interaction_prompt()
+		return
 	var best_node: Node3D = found.get("node", null) as Node3D
 	if best_node == null:
 		return
@@ -834,6 +923,22 @@ func trigger_nearby_interaction() -> void:
 		best_node.interact()
 	_last_prompt_text = "__refresh__"
 	_sync_nearby_interaction_prompt()
+
+func trigger_jump_action() -> void:
+	var tok := get_active_token_node()
+	if not is_instance_valid(tok):
+		return
+	if main_ctrl:
+		var ledge_ctrl := main_ctrl.get_node_or_null("PleamarLedgeClimb")
+		if is_instance_valid(ledge_ctrl) and ledge_ctrl.has_method("try_jump_token"):
+			if bool(ledge_ctrl.call("try_jump_token", tok)):
+				_last_prompt_text = "__refresh__"
+				_sync_nearby_interaction_prompt()
+				return
+	if tok.has_method("play_action_animation"):
+		tok.call("play_action_animation", "jump")
+	var actor_n := String(tok.get("token_name")) if tok.get("token_name") != null else "Aventurero"
+	notify_mesa("%s da un salto." % actor_n)
 
 # --- Combate e iniciativa ---
 func start_combat() -> void:
@@ -949,7 +1054,12 @@ func focus_zone(zone_id: String) -> void:
 	var z := get_selected_zone()
 	if not route_scene_kind.is_empty():
 		if camera:
-			if z.get("overview", false) and camera.has_method("set_overview_mode"):
+			if route_scene_kind == "pleamar_coves" and camera.has_method("apply_pleamar_preset") and z.has("preset"):
+				var preset_id := str(z.get("preset", "exterior"))
+				camera.call("apply_pleamar_preset", preset_id, false)
+				if z.get("id", "") == "b2_upper":
+					camera.set("target_focus", z.get("focus", Vector3.ZERO))
+			elif z.get("overview", false) and camera.has_method("set_overview_mode"):
 				camera.set_overview_mode(true)
 			else:
 				if "is_overview" in camera: camera.is_overview = false

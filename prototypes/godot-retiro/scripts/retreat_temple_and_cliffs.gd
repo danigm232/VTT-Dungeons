@@ -2715,6 +2715,7 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 	var mat_soil := StandardMaterial3D.new()
 	mat_soil.albedo_color = Color("#4d4032")
 	mat_soil.roughness = 0.96
+	var headstone := preload("res://assets/brastos-plank.tres")
 	var mat_plank_a := StandardMaterial3D.new()
 	mat_plank_a.albedo_color = Color("#72604d")
 	mat_plank_a.roughness = 0.90
@@ -2733,7 +2734,7 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 		[Vector3(51.8, 21.8, cz + 0.1), Vector3(8.4, 13.8, 9.8), 0.26],
 		[Vector3(45.0, 21.8, cz - 5.2), Vector3(14.0, 13.8, 7.2), 0.05],
 		[Vector3(39.6, 21.8, cz + 3.4), Vector3(7.6, 13.5, 5.8), -0.18],
-		[Vector3(50.4, 21.8, cz + 3.4), Vector3(7.6, 13.5, 5.8), 0.22],
+		[Vector3(50.4, 21.8, cz + 3.4), Vector3(7.6, 12.35, 5.8), 0.22],
 		[Vector3(38.4, 21.8, cz - 3.6), Vector3(7.4, 13.6, 6.6), 0.42],
 		[Vector3(51.6, 21.8, cz - 3.6), Vector3(7.4, 13.6, 6.6), -0.40],
 	]:
@@ -2766,6 +2767,16 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 	_box(summit_land, "SummitSouthWestCurbCap", Vector3(49.18, 35.34, 46.75), Vector3(0.48, 0.12, 2.15), mat_flag)
 	SceneEnhancer.add_box_collider(summit_land, Vector3(49.18, 35.40, 46.75), Vector3(0.48, 1.35, 2.15))
 	_box(summit_land, "SummitCornerPillar", Vector3(53.75, 35.38, 42.85), Vector3(0.56, 1.15, 0.56), mat_flag)
+	# Completar la cuña entre el muro diagonal y el peto este del rellano.
+	var join_a := Vector3(52.79, 34.74, 41.71)
+	var join_b := Vector3(53.75, 34.74, 42.85)
+	var join_mid := join_a.lerp(join_b, 0.5)
+	var join_angle := atan2(join_b.x - join_a.x, join_b.z - join_a.z)
+	var joint := _box(summit_land, "EastDiagonalJoint", join_mid - Vector3.UP * 0.46, Vector3(0.52, 1.94, 1.61), mat_wall)
+	joint.rotation.y = join_angle
+	var coping := _box(summit_land, "EastDiagonalCoping", join_mid + Vector3.UP * 0.57, Vector3(0.56, 0.12, 1.65), mat_flag)
+	coping.rotation.y = join_angle
+	SceneEnhancer.add_segment_barrier(summit_land, join_a, join_b, 0.36, 1.17)
 	var sl_flm := _cyl(summit_land, "SummitCornerLanternFlame", Vector3(53.75, 36.10, 42.85), 0.055, 0.075, 0.20, mat_flame, 7, false)
 	sl_flm.add_to_group("night_flame")
 	var sl_lt := OmniLight3D.new()
@@ -2777,11 +2788,23 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 	summit_land.add_child(sl_lt)
 	builder.call("register_flame_fx", sl_flm, sl_lt, false)
 
+	# Eje directo y 100% caminable (pendiente 24.7°, ancho 2.96m) uniendo el borde norte del rellano de cumbre
+	# (51.40, 34.74, 42.65) con la entrada SE del Cementerio (48.85, 36.85, 38.85), dejando >1.2m libres junto a RusticStair_A5RidgeW
+	var st_a := Vector3(51.40, 34.74, 42.65)
+	var st_b := Vector3(48.85, y_top, 38.85)
+	var st_vec := st_b - st_a
+	var st_horiz := Vector2(st_vec.x, st_vec.z)
+	var st_run := st_horiz.length() # ~4.58m -> pendiente 24.7° (WalkableGrid normal.y=0.908, dy/1.5m=0.69m <= 0.85m!)
+	var st_dir2 := st_horiz.normalized()
+	var st_perp2 := Vector2(-st_dir2.y, st_dir2.x)
+	var st_yaw := atan2(st_dir2.x, st_dir2.y)
+	var st_mid_2d := Vector2((st_a.x + st_b.x) * 0.5, (st_a.z + st_b.z) * 0.5)
+
 	# 2. Pradera costera amplia y serena en la cima del acantilado (+58 %, con sendero curvo y vistas abiertas al mar)
 	var st_turf := SurfaceTool.new()
 	st_turf.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var segs_r := 36
-	var rings := 6
+	var segs_r := 64
+	var rings := 12
 	var rad_x := 7.45
 	var rad_z := 6.25
 	var ring_pts: Array = []
@@ -2798,6 +2821,12 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 			var edge_drop := smoothstep(0.78, 1.0, rf) * 0.54
 			var micro_h := sin(wx * 0.65) * cos(wz * 0.60) * 0.055 * (1.0 - smoothstep(0.68, 1.0, rf))
 			var wy := y_top + micro_h - edge_drop
+			# Recortar la pradera bajo la escalera, incluyendo la última contrahuella.
+			var access := Vector2(wx - st_a.x, wz - st_a.z)
+			var progress := clampf(access.dot(st_dir2) / st_run, 0.0, 1.0)
+			var shoulder := smoothstep(1.40, 2.14, absf(access.dot(st_perp2)))
+			var limit := lerpf(st_a.y, st_b.y, progress) - 0.16
+			wy = lerpf(minf(wy, limit), wy, maxf(shoulder, smoothstep(st_run, st_run + 0.48, access.dot(st_dir2))))
 			var col_in := Color("#5e7b49").lerp(Color("#728c56"), 0.5 + 0.5 * sin(wx * 0.55 + wz * 0.45))
 			var col_path := Color("#8b7f68")
 			var path_w := (1.0 - smoothstep(0.55, 1.65, absf(wx - cx))) * smoothstep(cz - 1.8, cz + 5.2, wz)
@@ -2842,18 +2871,6 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 		var gsb := SceneEnhancer.add_box_collider(gy_root, gy_col_spec[1], gy_col_spec[2])
 		gsb.name = str(gy_col_spec[0])
 
-	# Eje directo y 100% caminable (pendiente 24.7°, ancho 2.96m) uniendo el borde norte del rellano de cumbre
-	# (51.40, 34.74, 42.65) con la entrada SE del Cementerio (48.85, 36.85, 38.85), dejando >1.2m libres junto a RusticStair_A5RidgeW
-	var st_a := Vector3(51.40, 34.74, 42.65)
-	var st_b := Vector3(48.85, y_top, 38.85)
-	var st_vec := st_b - st_a
-	var st_horiz := Vector2(st_vec.x, st_vec.z)
-	var st_run := st_horiz.length() # ~4.58m -> pendiente 24.7° (WalkableGrid normal.y=0.908, dy/1.5m=0.69m <= 0.85m!)
-	var st_dir2 := st_horiz.normalized()
-	var st_perp2 := Vector2(-st_dir2.y, st_dir2.x)
-	var st_yaw := atan2(st_dir2.x, st_dir2.y)
-	var st_mid_2d := Vector2((st_a.x + st_b.x) * 0.5, (st_a.z + st_b.z) * 0.5)
-
 	# Faldón rocoso continuo bajo el borde exterior de la pradera (dejando abierta la embocadura SE de la escalinata)
 	var st_skirt := SurfaceTool.new()
 	st_skirt.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -2894,6 +2911,10 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 		gy_flag_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, st_yaw, 0.0)) * Basis.from_scale(Vector3(2.96, step_h, st_run / float(gy_steps_n) + 0.22)), Vector3(sp.x, sp.y - step_h * 0.5, sp.z)))
 	for cheek_s in [-1.0, 1.0]:
 		var chk_off := st_perp2 * (float(cheek_s) * 1.68)
+		var heel := st_a + Vector3(chk_off.x, 0.0, chk_off.y)
+		var orientation := Basis(Vector3.UP, st_yaw)
+		gy_wall_xfs.append(Transform3D(orientation.scaled_local(Vector3(0.40, 0.90, 0.54)), heel))
+		gy_flag_xfs.append(Transform3D(orientation.scaled_local(Vector3(0.48, 0.12, 0.58)), heel + Vector3.UP * 0.50))
 		for ci in range(4):
 			var cf := lerpf(0.16, 0.92, float(ci) / 3.0)
 			var cp := st_a.lerp(st_b, cf)
@@ -3081,10 +3102,27 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 		mound.scale = Vector3(1.0, 1.0, mound_l / maxf(0.1, mound_w))
 		# Plancha sencilla de madera desgastada por el salitre (sin ornamentación gótica)
 		var plank_h := 0.88 if is_b else rng.randf_range(0.64, 0.78)
-		var plank := _box(gnode, "WoodHeadstone", Vector3(0.0, plank_h * 0.5, -0.56), Vector3(0.38 if is_b else 0.31, plank_h, 0.065), mat_plank_a if gi % 2 == 0 else mat_plank_b)
+		var plank := MeshInstance3D.new()
+		plank.name = "WoodHeadstone"
+		plank.mesh = headstone
+		plank.material_override = mat_plank_a if gi % 2 == 0 else mat_plank_b
+		plank.scale = Vector3(0.55 if is_b else 0.41, plank_h * 1.18, 0.50)
+		plank.position = Vector3(0.0, plank_h * 0.55, -0.56)
+		gnode.add_child(plank)
 		plank.rotation.z = rng.randf_range(-0.09, 0.09) if not is_b else 0.03
 		plank.rotation.x = rng.randf_range(-0.05, 0.07)
 		if is_b:
+			var epitaph := Label3D.new()
+			epitaph.name = "Epitaph"
+			epitaph.text = "Brastos"
+			epitaph.font_size = 48
+			epitaph.pixel_size = 0.005
+			epitaph.outline_size = 5
+			epitaph.modulate = Color("#eed6a2")
+			epitaph.outline_modulate = Color("#35251c")
+			epitaph.position = Vector3(0, 0.19, 0.108)
+			epitaph.scale.y = 0.55
+			plank.add_child(epitaph)
 			# Pequeñas piedras de orilla al pie de la plancha de Brastos (sin marcador intrusivo)
 			for st_x in [-0.20, 0.02, 0.22]:
 				var peb := _cyl(gnode, "BrastosPebble", Vector3(float(st_x), 0.05, -0.40 + rng.randf_range(-0.04, 0.05)), 0.06, 0.08, 0.08, mat_flag, 6, false)
@@ -3150,6 +3188,9 @@ static func build_brastos_nw_graveyard(builder: Node3D, parent: Node3D) -> void:
 		var rr := rng.randf_range(1.6, 5.25)
 		var wx := cx + cos(ang_w) * rr * 1.04
 		var wz := cz + sin(ang_w) * rr * 0.88
+		var access := Vector2(wx - st_a.x, wz - st_a.z)
+		if access.dot(st_dir2) < st_run + 0.62 and absf(access.dot(st_perp2)) < 1.88:
+			continue
 		if absf(wx - cx) < 0.90 and wz > cz + 0.8:
 			continue
 		var ssc := rng.randf_range(0.32, 0.60)

@@ -957,20 +957,20 @@ func _capture_pecio(main: Node3D, cam: Camera3D, we: WorldEnvironment, dlight: D
 	# 2. TRANSPARENT PERSPECTIVE LAYER CAPTURES WITH REAL SEA-LEVEL & 3D Z-OCCLUSION HOLDOUT!
 	_enter_transparent_neutral_mode(main, we, dlight)
 	if we and we.environment:
-		we.environment.ambient_light_color = Color("#c8dcf0")
-		we.environment.ambient_light_energy = 0.96
-		we.environment.tonemap_exposure = 1.12
+		we.environment.ambient_light_color = Color("#7ea2c2")
+		we.environment.ambient_light_energy = 0.38
+		we.environment.tonemap_exposure = 0.96
 	if dlight:
-		dlight.light_color = Color("#fff4e0")
-		dlight.light_energy = 1.62
+		dlight.light_color = Color("#ffefd2")
+		dlight.light_energy = 1.48
 		dlight.shadow_enabled = true
-		dlight.shadow_opacity = 0.40
-		# Front-3/4 sunlight from S-SW onto the starboard hull & decks (eliminates dark backlit hull!)
-		dlight.rotation_degrees = Vector3(-32.0, -32.0, 0.0)
+		dlight.shadow_opacity = 0.74
+		# Dramatic raking front-3/4 sunlight carving dragon skull orbits, horn rings, ribs & dark basalt crags (ZERO white blowout!)
+		dlight.rotation_degrees = Vector3(-32.0, -46.0, 0.0)
 	if _fill_light:
-		_fill_light.light_color = Color("#a8cae6")
-		_fill_light.light_energy = 0.56
-		_fill_light.rotation_degrees = Vector3(-18.0, 44.0, 0.0)
+		_fill_light.light_color = Color("#6a94bc")
+		_fill_light.light_energy = 0.28
+		_fill_light.rotation_degrees = Vector3(-18.0, 128.0, 0.0)
 
 	var visuals := _collect_visuals(main)
 	var orig_mats: Dictionary = {}
@@ -1029,6 +1029,82 @@ func _capture_pecio(main: Node3D, cam: Camera3D, we: WorldEnvironment, dlight: D
 	cam.look_at(Vector3(-23.0, 3.6, 15.0), Vector3.UP)
 	await _snap(ref_dir.path_join("pecio_3d_ref_dragon_skull.png"))
 
+	# 2g. AAA 3D Sculpted Stormwreck R1.3 Volcanic Sea-Stack Islets (same basalt shader, sun & cast shadows!)
+	var reef_node := main.get_node_or_null("Reefs")
+	if reef_node != null and reef_node.has_method("create_faceted_rock"):
+		var mat_b: Material = reef_node.get("mat_basalt")
+		for v in visuals:
+			v.visible = false
+		root.transparent_bg = true
+		if we and we.environment:
+			we.environment.background_mode = Environment.BG_CLEAR_COLOR
+		var studio := Node3D.new()
+		studio.name = "R1VolcanicIsletStudio"
+		main.add_child(studio)
+		var sea_y := -2.92
+		# Hide EVERY child of main except camera, lights, environment, sea_holdout & our isolated islet studio (kills TacticalGrid 100%!)
+		for v in visuals:
+			v.visible = false
+		for ch in main.get_children():
+			if ch is Node3D and ch != cam and ch != dlight and ch != sea_holdout and ch != studio:
+				(ch as Node3D).visible = false
+		sea_holdout.position = Vector3(0.0, sea_y, 0.0)
+		sea_holdout.visible = true
+
+		var islet_configs := [
+			{
+				"file": "r1_islet_a_raw.png",
+				"cam_pos": Vector3(0.0, 4.6, 34.0),
+				"cam_look": Vector3(0.0, 1.4, 0.0),
+				"crags": [
+					[Vector3(-1.2, sea_y + 3.4, 0.0), Vector3(11.5, 9.6, 8.8), Vector3(0.05, 0.35, -0.10), 101.3],
+					[Vector3(4.8, sea_y + 2.1, 1.2),  Vector3(8.2, 6.4, 7.0),  Vector3(-0.08, -0.65, 0.14), 213.7],
+					[Vector3(-6.4, sea_y + 1.5, 1.8), Vector3(7.4, 4.8, 6.2),  Vector3(0.10, 1.25, -0.12), 319.1],
+					[Vector3(1.8, sea_y + 1.1, 3.6),  Vector3(6.0, 3.2, 5.2),  Vector3(-0.06, 0.82, 0.08), 427.5],
+					[Vector3(-3.8, sea_y + 4.4, -0.6),Vector3(5.8, 5.6, 5.0),  Vector3(0.04, -1.10, -0.16), 533.9],
+				],
+			},
+			{
+				"file": "r1_islet_b_raw.png",
+				"cam_pos": Vector3(0.0, 5.0, 32.0),
+				"cam_look": Vector3(0.0, 1.8, 0.0),
+				"crags": [
+					[Vector3(-1.8, sea_y + 4.2, -0.4), Vector3(7.6, 11.4, 7.2), Vector3(-0.06, 0.55, 0.15), 641.2],
+					[Vector3(3.6, sea_y + 2.8, 0.8),   Vector3(6.4, 7.6, 6.0),  Vector3(0.08, -0.45, -0.18), 753.6],
+					[Vector3(-5.8, sea_y + 1.4, 1.4),  Vector3(6.2, 4.4, 5.4),  Vector3(0.12, 1.05, -0.10), 867.4],
+					[Vector3(0.8, sea_y + 1.2, 3.2),   Vector3(6.8, 3.6, 5.0),  Vector3(-0.08, 0.25, 0.12), 979.8],
+				],
+			},
+			{
+				"file": "r1_islet_c_raw.png",
+				"cam_pos": Vector3(0.0, 3.6, 30.0),
+				"cam_look": Vector3(0.0, 0.4, 0.0),
+				"crags": [
+					[Vector3(0.0, sea_y + 1.8, 0.0),   Vector3(14.0, 5.2, 8.6), Vector3(0.06, 0.18, -0.08), 1103.5],
+					[Vector3(-5.6, sea_y + 1.4, 1.0),  Vector3(8.4, 4.0, 6.4),  Vector3(-0.08, 0.92, 0.14), 1217.9],
+					[Vector3(5.8, sea_y + 1.6, 0.6),   Vector3(8.8, 4.4, 6.6),  Vector3(0.10, -0.74, -0.12), 1331.3],
+					[Vector3(-1.4, sea_y + 0.9, 3.4),  Vector3(7.2, 2.8, 5.2),  Vector3(0.05, 1.54, 0.06), 1447.7],
+				],
+			},
+		]
+		cam.fov = 32.0
+		for icfg in islet_configs:
+			for ch in studio.get_children():
+				studio.remove_child(ch)
+				ch.queue_free()
+			for cr in icfg["crags"]:
+				var mi := MeshInstance3D.new()
+				mi.mesh = reef_node.call("create_faceted_rock", cr[1], float(cr[3]))
+				mi.material_override = mat_b
+				mi.position = cr[0]
+				mi.rotation = cr[2]
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				studio.add_child(mi)
+			cam.position = icfg["cam_pos"]
+			cam.look_at(icfg["cam_look"], Vector3.UP)
+			await _snap(raw_dir.path_join(String(icfg["file"])))
+		studio.queue_free()
+
 	sea_holdout.queue_free()
 
 func _capture_camp_playa(main: Node3D, cam: Camera3D, we: WorldEnvironment, dlight: DirectionalLight3D, raw_dir: String, ref_dir: String) -> void:
@@ -1052,31 +1128,43 @@ func _capture_camp_playa(main: Node3D, cam: Camera3D, we: WorldEnvironment, dlig
 	var span := maxf(24.0, maxf(aabb.size.x, aabb.size.z))
 	print("CAMP_PLAYA_AABB center=", center, " size=", aabb.size)
 
+	root.borderless = true
+	root.size = Vector2i(1920, 1080)
 	root.transparent_bg = false
 	cam.projection = Camera3D.PROJECTION_PERSPECTIVE
-	cam.fov = 34.0
+	cam.fov = 30.5
 	cam.far = 480.0
-	# EXP01-R3 Fase 5: Wider maritime cove framing showing the dark Stormwreck volcanic cliffs, pine ridges & natural sea taper
-	cam.position = Vector3(18.5, 11.2, 86.0)
+	# Review 7fa0616a + b56c1c18: Crisp Full-HD framing filling frame width for maximum beach, shipwreck, pine & hillside pixel density!
+	cam.position = Vector3(18.5, 10.6, 76.0)
 	cam.look_at(Vector3(18.5, 3.6, 6.0), Vector3.UP)
 	await _snap(ref_dir.path_join("camp_playa_3d_ref.png"))
 
+	# Dedicated 3D close-up reference of the rebuilt AAA OffshoreShipwreck in Campamento Playa!
+	cam.fov = 36.0
+	cam.position = Vector3(26.5, 5.4, 42.5)
+	cam.look_at(Vector3(34.6, 2.2, 28.0), Vector3.UP)
+	await _snap(ref_dir.path_join("camp_playa_3d_wreck_closeup.png"))
+
+	cam.fov = 30.5
+	cam.position = Vector3(18.5, 10.6, 76.0)
+	cam.look_at(Vector3(18.5, 3.6, 6.0), Vector3.UP)
+
 	_enter_transparent_neutral_mode(main, we, dlight)
 	if we and we.environment:
-		we.environment.ambient_light_color = Color("#c8dbf0")
-		we.environment.ambient_light_energy = 0.78
-		we.environment.tonemap_exposure = 1.06
+		we.environment.ambient_light_color = Color("#b8d2ea")
+		we.environment.ambient_light_energy = 0.68
+		we.environment.tonemap_exposure = 1.04
 	if dlight:
-		dlight.light_color = Color("#fff3dd")
-		dlight.light_energy = 1.46
+		dlight.light_color = Color("#fff4df")
+		dlight.light_energy = 1.56
 		dlight.shadow_enabled = true
-		dlight.shadow_opacity = 0.42
-		dlight.rotation_degrees = Vector3(-34.0, -32.0, 0.0)
+		dlight.shadow_opacity = 0.58
+		dlight.rotation_degrees = Vector3(-34.0, -36.0, 0.0)
 	var sea_holdout := _create_sea_holdout_plane(main, -0.14, 700.0)
 	sea_holdout.position = Vector3(center.x, -0.14, center.z)
 	for v in visuals:
 		var ch := _node_chain(v, main)
-		if v is Sprite3D or ch.contains("Ocean") or ch.contains("Water") or ch.contains("Seabed") or ch.contains("Foam") or ch.contains("Sky") or ch.contains("Rowboat") or ch.contains("Token") or ch.contains("Sign") or ch.contains("Rope") or ch.contains("Buoy") or ch.contains("Stake") or ch.contains("Exit"):
+		if v is Sprite3D or ch.contains("Ocean") or ch.contains("Water") or ch.contains("Seabed") or ch.contains("Foam") or ch.contains("Sky") or ch.contains("Rowboat") or ch.contains("Token") or ch.contains("Sign") or ch.contains("Rope") or ch.contains("Buoy") or ch.contains("Stake") or ch.contains("Exit") or ch.contains("OuterReef") or ch.contains("ReefPerimeter"):
 			v.visible = false
 	await _snap(raw_dir.path_join("camp_playa_raw.png"))
 	sea_holdout.queue_free()

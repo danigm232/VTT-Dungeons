@@ -1,0 +1,55 @@
+{
+  "id": "sw-mia-loading-walk-v9",
+  "name": "mia · walk · carga v9",
+  "kind": "animation",
+  "version": 1,
+  "character": "mia",
+  "campaign": "stormwreck-isle",
+  "dependencies": [
+    "mia"
+  ],
+  "anatomy": "humanoid-dwarf",
+  "action": "retreat_loading_walk",
+  "direction": "se",
+  "referenceHeight": 260,
+  "fps": 8,
+  "loop": true,
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-walk-v9/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-walk-v9/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-walk-v9/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-walk-v9/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-walk-v9/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-walk-v9/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-walk-v9/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-loading-walk-v9/08.webp"
+  ],
+  "pivot": [
+    0.5,
+    1
+  ],
+  "events": [],
+  "initialFrame": 0,
+  "transition": "preserve support pivot",
+  "compatibility": {
+    "anatomies": [
+      "humanoid-dwarf"
+    ],
+    "equipment": false,
+    "overlays": false
+  },
+  "review": {
+    "visual": "candidate",
+    "userAcceptance": "pending",
+    "evidence": [
+      "output/cargas28/index.html"
+    ]
+  },
+  "production": {
+    "originalIdentity": "campaigns/stormwreck-isle/public/art/characters/base-v1/mia/idle-01.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/loading-a933-v9.png",
+    "originalSha256": "749c1309f3681e9e3bdc3ffb51a448c195b3e6f9017472e82df4171d74eb314a",
+    "method": "OpenAI ImageGen + Godot 4.7.2, 4 columns, alpha threshold 128, native lossless originals",
+    "firstRow": 2
+  }
+}

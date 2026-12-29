@@ -509,6 +509,8 @@ func apply_pending_spawn(scene_root: Node, party: Array[Node3D], cam: Node = nul
 			continue
 		var off: Vector3 = offsets[mini(i, offsets.size() - 1)]
 		tok.global_position = base_pos + off + Vector3(0.0, 0.08, 0.0)
+		# La mesa restaura la visita anterior al terminar la carga. Este actor ya ha llegado por una salida concreta.
+		tok.set_meta(&"arrival_spawn_id", pending_spawn_id)
 		tok.set("velocity", Vector3.ZERO)
 		tok.set("is_transitioning", false)
 		if not pending_facing.is_empty():

@@ -115,6 +115,7 @@ export class SkillTransitionScreen {
 
   updateActor(actor: SkillActor | undefined) {
     if (!this.active || !actor) return;
+    this.tumblingDie.setCharacter(actor.characterId ?? '');
     this.active.sprite = new SkillSceneSprite(actor, skillSceneRoles(this.active.playback.scene), this.loadImage);
   }
 
@@ -145,6 +146,7 @@ export class SkillTransitionScreen {
     this.result.dataset.visible='false';
     this.result.removeAttribute('data-outcome');
     this.caption.textContent = scene.prompt;
+    this.tumblingDie.setCharacter(actor?.characterId ?? '');
     this.dieFace.textContent = '20';
     this.die.disabled = false;
     this.setLoading('Preparando el mapa…');
@@ -232,7 +234,8 @@ export class SkillTransitionScreen {
     const frame = playback.frame(now);
     const result = playback.result;
     this.result.dataset.visible=String(Boolean(result&&!winding(frame.phase)&&(frame.rollElapsedMs??0)<4500));
-    this.tumblingDie.paint(frame.phase === 'ROLL' && !this.reduceMotion ? frame.progress : undefined);
+    this.tumblingDie.paint(frame.phase === 'ROLL' && !this.reduceMotion ? frame.progress : undefined,
+      frame.phase === 'D20_PRESSED' ? 20 : result?.natural);
     if (this.previousPhase !== frame.phase) {
       this.previousPhase = frame.phase;
       this.dialog.dataset.phase = frame.phase;
@@ -249,7 +252,6 @@ export class SkillTransitionScreen {
       this.result.dataset.outcome = result.success ? 'success' : 'failure';
       this.caption.textContent = (result.success ? playback.scene.successAnimation : playback.scene.failureAnimation).caption;
     }
-    if (winding(frame.phase) && !this.reduceMotion) this.dieFace.textContent = String(1 + Math.floor(frame.elapsedMs / 45 * 7) % 20);
     const paintKey = `${this.reduceMotion}:${frame.phase}:${sprite.revision}:${this.propSprites.revision}:${this.plate.complete}:${this.plate.naturalWidth}`;
     if (this.ctx && (!this.reduceMotion || paintKey !== this.previousPaint)) {
       this.previousPaint = paintKey;

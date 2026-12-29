@@ -10,7 +10,7 @@ import { skillActorSequence, skillActorEquipmentUrls, skillActorPairedSequence, 
 
 type Animations = PublicCampaignDefinition['tokenAnimations'][string];
 type Frame = Animations[string]['frames'][number];
-export type SkillActor = { asset: PublicCampaignDefinition['tokens'][string]; animations: Animations };
+export type SkillActor = { characterId?: string; asset: PublicCampaignDefinition['tokens'][string]; animations: Animations };
 export type SkillImageLoader = (url: string) => Promise<{ image: CanvasImageSource; width: number; height: number }>;
 
 export function selectSkillActor(campaign: PublicCampaignDefinition, current: WorldSnapshot, previous: WorldSnapshot, characterId?: string): SkillActor | undefined {
@@ -28,7 +28,7 @@ export function selectSkillActor(campaign: PublicCampaignDefinition, current: Wo
   const supplied = source?.tokenAssets?.tokenAnimations?.[tokenId] ?? {};
   const animations = !incoming ? campaign.tokenAnimations[tokenId] ?? supplied
     : incoming.url === local?.url ? mergeDirectionalArt(campaign.tokenAnimations[tokenId] ?? {}, supplied) : supplied;
-  return { asset, animations };
+  return { asset, animations, characterId: characterId ?? campaign.roster.find(row => row.tokenId === tokenId)?.id };
 }
 
 const spriteRoles: Record<ActorAnimation, readonly string[]> = {

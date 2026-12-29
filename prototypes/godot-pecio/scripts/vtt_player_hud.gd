@@ -34,6 +34,7 @@ var joystick: ThemeKit.TacticalThumbStick
 # Bottom-right actions
 var interact_btn: Button
 var dive_btn: Button
+var _has_active_interactable: bool = false
 var air_lbl: Label
 var action_toggle_btn: Button
 var exploration_menu: PanelContainer
@@ -308,23 +309,27 @@ func _build_bottom_actions() -> void:
 
 	interact_btn = Button.new()
 	interact_btn.name = "InteractButton"
-	interact_btn.text = "Acércate al objetivo"
+	interact_btn.text = ""
 	interact_btn.disabled = true
-	ThemeKit.style_button(interact_btn, "primary", 999, 14, 9)
+	interact_btn.visible = false
+	interact_btn.focus_mode = Control.FOCUS_NONE
+	ThemeKit.style_button(interact_btn, "gold_solid", 999, 16, 9)
 	interact_btn.pressed.connect(func(): ui.trigger_nearby_interaction())
 	row.add_child(interact_btn)
 
 	dive_btn = Button.new()
 	dive_btn.name = "AquaticDepthButton"
 	dive_btn.tooltip_text = "U · Cambiar entre superficie y buceo"
+	dive_btn.focus_mode = Control.FOCUS_NONE
 	dive_btn.hide()
-	ThemeKit.style_button(dive_btn, "pill_active", 999, 14, 9)
+	ThemeKit.style_button(dive_btn, "pill_active", 999, 16, 9)
 	dive_btn.pressed.connect(func(): ui.toggle_aquatic_depth())
 	row.add_child(dive_btn)
 
 	action_toggle_btn = Button.new()
 	action_toggle_btn.name = "ActionToggleButton"
 	action_toggle_btn.text = "⚔ Acciones"
+	action_toggle_btn.focus_mode = Control.FOCUS_NONE
 	ThemeKit.style_button(action_toggle_btn, "pill_active", 999, 14, 9)
 	action_toggle_btn.pressed.connect(func(): toggle_exploration_menu(not exploration_open))
 	row.add_child(action_toggle_btn)
@@ -333,6 +338,7 @@ func _build_bottom_actions() -> void:
 	end_turn_btn.name = "EndTurnButton"
 	end_turn_btn.text = "Terminar turno →"
 	end_turn_btn.visible = false
+	end_turn_btn.focus_mode = Control.FOCUS_NONE
 	ThemeKit.style_button(end_turn_btn, "combat", 999, 14, 9)
 	end_turn_btn.pressed.connect(func(): ui.next_combat_turn())
 	row.add_child(end_turn_btn)
@@ -343,12 +349,56 @@ func _build_bottom_actions() -> void:
 	air_lbl.hide()
 	wrap.add_child(air_lbl)
 
+static func to_one_word_action(raw_prompt: String) -> String:
+	var s := raw_prompt.strip_edges()
+	if s.is_empty():
+		return ""
+	if s.begins_with("["):
+		var close_idx := s.find("]")
+		if close_idx != -1:
+			s = s.substr(close_idx + 1).strip_edges()
+	var low := s.to_lower()
+	if "saltar" in low: return "Saltar"
+	if "trepar" in low or "escalar" in low or "bordillo" in low: return "Trepar"
+	if "emerger" in low: return "Emerger"
+	if "bucear" in low: return "Bucear"
+	if "hablar" in low or "conversar" in low: return "Hablar"
+	if "abrir" in low: return "Abrir"
+	if "cerrar" in low: return "Cerrar"
+	if "avivar" in low: return "Avivar"
+	if "cocinar" in low or "rancho" in low: return "Cocinar"
+	if "encender" in low: return "Encender"
+	if "apagar" in low: return "Apagar"
+	if "sentarse" in low or "sentarte" in low: return "Sentarse"
+	if "levantarse" in low or "incorporarse" in low or "levantarte" in low: return "Levantarse"
+	if "tumbarse" in low or "acostarse" in low or "dormir" in low: return "Dormir"
+	if "recolectar" in low: return "Recolectar"
+	if "cosechar" in low: return "Cosechar"
+	if "recoger" in low or "saquear" in low or "botín" in low: return "Recoger"
+	if "romper" in low or "golpear" in low or "fracturar" in low: return "Romper"
+	if "quemar" in low or "prender" in low or "destruir" in low: return "Quemar"
+	if "sondear" in low: return "Sondear"
+	if "examinar" in low or "inspeccionar" in low or "analizar" in low or "investigar" in low or "leer" in low or "mirar" in low or "observar" in low or "retrato" in low: return "Examinar"
+	if "desembarcar" in low or "bajar del bote" in low: return "Bajar"
+	if "embarcar" in low or "navegar" in low or "bote" in low: return "Navegar"
+	if "palanca" in low or "torno" in low or "accionar" in low or "tirar" in low: return "Accionar"
+	if "viajar" in low or "salir" in low or "continuar" in low or "regresar" in low or "senda" in low or "camino" in low or "ir a" in low or "entrar" in low or "cruzar" in low: return "Viajar"
+	if "subir" in low: return "Subir"
+	if "bajar" in low or "descender" in low: return "Bajar"
+	if "tocar" in low: return "Tocar"
+	for p in s.split(" ", false):
+		var clean := p.strip_edges().trim_prefix("·").trim_suffix(":").trim_suffix(".")
+		if clean.length() >= 2 and clean[0].to_upper() != clean[0].to_lower():
+			return clean.substr(0, 1).to_upper() + clean.substr(1)
+	return "Usar"
+
 func refresh_aquatic_status(body: Node3D) -> void:
 	if not dive_btn or not air_lbl:
 		return
 	var state = body.aquatic if body is PlayerToken else null
 	var wet_height: float = state.wet_height() if state else 0.0
-	dive_btn.visible = state != null and state.surface_available
+	# El interactuable contextual ocupa el hueco junto a Acciones en lugar de Bucear (85385df9)
+	dive_btn.visible = (not _has_active_interactable) and state != null and state.surface_available
 	air_lbl.visible = state != null and (state.submerged or wet_height > 0.0)
 	if dive_btn.visible:
 		dive_btn.text = "Emerger" if state.wants_dive else "Bucear"
@@ -762,7 +812,8 @@ func _build_settings_modal() -> void:
 	tips_grid.add_theme_constant_override("h_separation", 16)
 	tips_grid.add_theme_constant_override("v_separation", 6)
 	tips_card.add_child(tips_grid)
-	for pair in [["Q / E", "Orbitar cámara"], ["R / F", "Inclinar ángulo"], ["Rueda", "Zoom ortográfico"], ["Espacio", "Centrar en héroe"], ["O", "Vista conjunto"], ["P", "Perspectiva / Ortogonal"], ["C", "Encuadre de grupo"], ["Inicio", "Restablecer cámara"]]:
+	var PrefsRef = preload("res://player/player_preferences.gd")
+	for pair in [[PrefsRef.key_label("cam_orbit_left") + " / " + PrefsRef.key_label("cam_orbit_right"), "Girar cámara"], [PrefsRef.key_label("cam_tilt_up") + " / " + PrefsRef.key_label("cam_tilt_down"), "Subir / bajar cámara"], ["Rueda", "Zoom ortográfico"], [PrefsRef.key_label("cam_center"), "Centrar en héroe"], [PrefsRef.key_label("cam_overview"), "Vista conjunto"], [PrefsRef.key_label("cam_projection"), "Perspectiva / Ortogonal"], [PrefsRef.key_label("cam_follow"), "Encuadre de grupo"], [PrefsRef.key_label("cam_detail"), "Detalle héroe"], [PrefsRef.key_label("cam_reset"), "Restablecer cámara"]]:
 		var trow := HBoxContainer.new()
 		trow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		trow.add_theme_constant_override("separation", 8)
@@ -973,13 +1024,22 @@ func show_toast(msg: String) -> void:
 
 func set_interaction_prompt(text: String, enabled: bool) -> void:
 	if enabled and text != "":
-		interact_btn.text = text
+		_has_active_interactable = true
+		interact_btn.text = to_one_word_action(text)
+		interact_btn.tooltip_text = text
 		interact_btn.disabled = false
-		ThemeKit.style_button(interact_btn, "gold_solid", 999, 14, 9)
+		interact_btn.visible = true
+		ThemeKit.style_button(interact_btn, "gold_solid", 999, 16, 9)
+		if dive_btn:
+			dive_btn.visible = false
 	else:
-		interact_btn.text = "Acércate al objetivo"
+		_has_active_interactable = false
+		interact_btn.text = ""
+		interact_btn.tooltip_text = ""
 		interact_btn.disabled = true
-		ThemeKit.style_button(interact_btn, "secondary", 999, 14, 9)
+		interact_btn.visible = false
+		if ui and ui.has_method("get_active_token_node"):
+			refresh_aquatic_status(ui.get_active_token_node())
 
 func refresh() -> void:
 	var a: Dictionary = ui.get_active_actor()

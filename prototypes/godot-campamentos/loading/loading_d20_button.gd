@@ -14,58 +14,42 @@ const FACES := [
 	[3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
 	[4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1],
 ]
-static var IDLE_HEX := PackedVector2Array([
-	Vector2(110, 53), Vector2(163, 83), Vector2(163, 142),
-	Vector2(110, 173), Vector2(57, 142), Vector2(57, 83),
-])
-static var IDLE_CROWN := PackedVector2Array([
-	Vector2(110, 53), Vector2(163, 83), Vector2(110, 72), Vector2(57, 83),
-])
-static var IDLE_CENTER := PackedVector2Array([
-	Vector2(110, 72), Vector2(143, 133), Vector2(77, 133),
-])
-const IDLE_RIBS := [
-	[Vector2(57, 83), Vector2(77, 133)],
-	[Vector2(77, 133), Vector2(57, 142)],
-	[Vector2(77, 133), Vector2(110, 173)],
-	[Vector2(110, 173), Vector2(143, 133)],
-	[Vector2(143, 133), Vector2(163, 142)],
-	[Vector2(143, 133), Vector2(163, 83)],
-	[Vector2(110, 53), Vector2(110, 72)],
-]
-const IDLE_SIDE_FACETS := [
-	["7", Vector2(80, 99), -0.908],
-	["13", Vector2(141, 99), 0.855],
-	["3", Vector2(110, 151), 0.0],
-	["5", Vector2(66, 127), -1.204],
-	["2", Vector2(154, 127), 1.204],
-]
-
-var text: String = "⬡ 20"
-var reduced_motion: bool = false
+# Opposite faces add up to 21. Keep the numbers on the same facets for the entire roll.
+const NUMBERS := [20, 2, 13, 7, 10, 5, 12, 17, 3, 15, 14, 8, 19, 1, 11, 18, 6, 16, 9, 4]
+const STYLES := {
+	"mia": [Color("360e18"), Color("d94c24"), Color("ffbf76"), 8],
+	"mike": [Color("091642"), Color("287ee9"), Color("ffda83"), 4],
+	"maria": [Color("062b2e"), Color("18bb90"), Color("e6f8de"), 6],
+	"": [Color("302019"), Color("ac702c"), Color("ffda88"), 6],
+}
+const CENTER := Vector2(110, 110)
+var text := "⬡ 20"
+var reduced_motion := false
+var _character := ""
 var _font: Font
-var _natural_value: int = 20
-var _has_roll: bool = false
-var _roll_started_ms: int = -1
-var _orbit_angle: float = 0.0
-var _tumble_progress: float = -1.0
+var _natural_value := 20
+var _has_roll := false
+var _tumble_progress := -1.0
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	tooltip_text = "Lanzar d20 de práctica"
-	var serif := SystemFont.new()
-	serif.font_names = PackedStringArray(["Georgia", "Liberation Serif", "serif"])
 	_font = load("res://assets/ui/fonts/Almendra-Bold.ttf") as Font
-	if _font == null: _font = serif
+	if _font == null: _font = ThemeDB.fallback_font
 	mouse_entered.connect(queue_redraw)
 	mouse_exited.connect(queue_redraw)
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
 
+func set_character(id: String) -> void:
+	var key := id if STYLES.has(id) else ""
+	if key == _character: return
+	_character = key
+	queue_redraw()
+
 func reset_die() -> void:
 	_has_roll = false
-	_roll_started_ms = -1
 	_tumble_progress = -1.0
 	_natural_value = 20
 	text = "⬡ 20"
@@ -74,169 +58,127 @@ func reset_die() -> void:
 func set_roll_state(own_roll: Dictionary, is_reduced: bool, now_ms: int = -1) -> void:
 	reduced_motion = is_reduced
 	if own_roll.is_empty():
-		if _has_roll or _tumble_progress >= 0.0:
-			reset_die()
+		if _has_roll: reset_die()
 		return
 	var current_ms := Time.get_ticks_msec() if now_ms < 0 else now_ms
-	_natural_value = clampi(int(own_roll.get("natural", 20)), 1, 20)
-	_roll_started_ms = int(own_roll.get("at", current_ms))
+	var value := clampi(int(own_roll.get("natural", 20)), 1, 20)
+	var elapsed := maxf(0, current_ms - int(own_roll.get("at", current_ms)))
+	var t := elapsed / ROLL_DURATION_MS if not is_reduced and elapsed < ROLL_DURATION_MS else -1.0
+	if _has_roll and value == _natural_value and t == _tumble_progress: return
+	_natural_value = value
 	_has_roll = true
-	var elapsed := maxf(0.0, float(current_ms - _roll_started_ms))
-	if not reduced_motion and elapsed < ROLL_DURATION_MS:
-		_tumble_progress = clampf(elapsed / ROLL_DURATION_MS, 0.0, 1.0)
-		text = "⬡ %d" % (1 + int(elapsed / 45.0) % 20)
-	else:
-		_tumble_progress = -1.0
-		text = "⬡ %d" % _natural_value
+	_tumble_progress = t
+	text = "Lanzando…" if is_tumbling() else "⬡ %d" % value
 	queue_redraw()
 
 func is_tumbling() -> bool:
-	return _tumble_progress >= 0.0 and _tumble_progress < 1.0
+	return _tumble_progress >= 0.0
 
-func _process(delta: float) -> void:
-	if not visible:
-		return
-	if not reduced_motion and (not disabled or is_tumbling()):
-		_orbit_angle = fmod(_orbit_angle + delta * 0.48, TAU)
-		queue_redraw()
+static func _orientation(value: int) -> Vector3:
+	var face: Array = FACES[NUMBERS.find(value)]
+	var a: Vector3 = VERTICES[face[0]]
+	var normal: Vector3 = (a + VERTICES[face[1]] + VERTICES[face[2]]).normalized()
+	var y := -atan2(normal.x, normal.z)
+	var x := asin(normal.y)
+	var tip := a.rotated(Vector3.UP, y).rotated(Vector3.RIGHT, x)
+	return Vector3(x, y, -PI * 0.5 - atan2(tip.y, tip.x))
 
-static func project_faces(progress: float, scale_factor: float = 1.4, center := Vector2(110.0, 110.0)) -> Array[Dictionary]:
-	var t := clampf(progress, 0.0, 1.0)
-	var turn := 1.0 - pow(1.0 - t, 2.2)
-	var ax := 0.4 + turn * PI * 5.0
-	var ay := 0.7 + turn * PI * 7.0
-	var az := turn * PI * 3.0
-	var points: Array[Vector3] = []
-	points.resize(VERTICES.size())
-	for idx in range(VERTICES.size()):
-		var v: Vector3 = VERTICES[idx]
-		var y1 := v.y * cos(ax) - v.z * sin(ax)
-		var z1 := v.y * sin(ax) + v.z * cos(ax)
-		var x2 := v.x * cos(ay) + z1 * sin(ay)
-		var z2 := -v.x * sin(ay) + z1 * cos(ay)
-		var x3 := x2 * cos(az) - y1 * sin(az)
-		var y3 := x2 * sin(az) + y1 * cos(az)
-		var perspective := 1.0 / (1.0 - z2 * 0.13)
-		var px := center.x + (x3 * 31.0 * perspective) * scale_factor
-		var py := center.y + (y3 * 31.0 * perspective) * scale_factor
-		points[idx] = Vector3(px, py, z2)
+static func _rotation(angles: Vector3) -> Basis:
+	return Basis(Vector3.BACK, angles.z) * Basis(Vector3.RIGHT, angles.x) * Basis(Vector3.UP, angles.y)
 
-	var sorted: Array[Dictionary] = []
-	for face_idx in range(FACES.size()):
-		var face: Array = FACES[face_idx]
-		var p0: Vector3 = points[face[0]]
-		var p1: Vector3 = points[face[1]]
-		var p2: Vector3 = points[face[2]]
-		var z_avg := (p0.z + p1.z + p2.z) / 3.0
-		var poly := PackedVector2Array([Vector2(p0.x, p0.y), Vector2(p1.x, p1.y), Vector2(p2.x, p2.y)])
-		var area := absf((p1.x - p0.x) * (p2.y - p0.y) - (p2.x - p0.x) * (p1.y - p0.y))
-		var light_pct := clampf(15.0 + (z_avg + 1.6) * 7.0, 6.0, 44.0)
-		sorted.append({
-			"number": face_idx + 1,
-			"z": z_avg,
-			"poly": poly,
-			"center": (poly[0] + poly[1] + poly[2]) / 3.0,
-			"angle": atan2(p1.y - p0.y, p1.x - p0.x),
-			"area": area,
-			"fill": _hsl_color(34.0 / 360.0, 0.48, light_pct / 100.0),
-		})
-	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.z) < float(b.z))
-	return sorted
+static func _toss(t: float) -> Vector2:
+	# Two diminishing rebounds. The centre returns to its starting point without a cut.
+	var u := t / 0.58 if t < 0.58 else (t - 0.58) / 0.26 if t < 0.84 else (t - 0.84) / 0.16
+	var lift := 33.0 if t < 0.58 else 10.0 if t < 0.84 else 2.8
+	return Vector2(-18.0 * sin(t * TAU) * (1.0 - t), -4.0 * lift * u * (1 - u))
 
-static func _hsl_color(h: float, s: float, l: float) -> Color:
-	var v := l + s * minf(l, 1.0 - l)
-	var sv := 0.0 if v <= 0.0 else 2.0 * (1.0 - l / v)
-	return Color.from_hsv(h, sv, v)
+static func project_faces(progress: float, scale_factor: float = 1.0, center := CENTER, result: int = 20) -> Array[Dictionary]:
+	var t := clampf(progress, 0, 1)
+	var start := _orientation(20)
+	var finish := _orientation(result)
+	var travel := Vector3.ZERO
+	for i in 3:
+		travel[i] = wrapf(finish[i] - start[i], -PI, PI)
+	travel += Vector3(2, 1, -1) * TAU
+	var rotation := _rotation(start + travel * (1.0 - pow(1.0 - t, 2.15)))
+	var projected := PackedVector2Array()
+	var vertices := PackedVector3Array()
+	for v: Vector3 in VERTICES:
+		var p := rotation * v
+		vertices.append(p)
+		projected.append(center + Vector2(p.x, p.y) * (42.5 * scale_factor / (1.0 - p.z * 0.095)))
+	var tiles: Array[Dictionary] = []
+	for i in FACES.size():
+		var f: Array = FACES[i]
+		var a := projected[f[0]]
+		var b := projected[f[1]]
+		var c := projected[f[2]]
+		var normal := (vertices[f[0]] + vertices[f[1]] + vertices[f[2]]).normalized()
+		var mid := (a + b + c) / 3.0
+		tiles.append({"number": NUMBERS[i], "poly": PackedVector2Array([a,b,c]), "center": mid,
+			"area": (b - a).cross(c - a), "angle": (a - mid).angle() + PI * 0.5,
+			"light": clampf(0.35 + normal.dot(Vector3(-0.45, -0.75, 0.25)) * 0.7, 0.05, 1.0),
+			"front": normal.z})
+	return tiles
+
+func _draw_ring(edge: Color, jewel: Color, count: int, t: float) -> void:
+	var flash := maxf(0.0, 1.0 - absf(t - 0.61) * 10.0) if is_tumbling() else 0.0
+	var focus := not disabled and (is_hovered() or has_focus())
+	draw_circle(CENTER, 99.0, Color(jewel, 0.12 + flash * 0.2))
+	draw_arc(CENTER, 98, 0, TAU, 80, Color(edge, 0.85 if focus else 0.5), 2.2 if focus else 1.3, true)
+	if flash > 0.0:
+		draw_arc(CENTER, 102 + 7 * (1 - flash), 0, TAU, 80, Color(edge, flash), 2.0, true)
+	for i in count:
+		var v := Vector2.from_angle(i * TAU / count)
+		var p := CENTER + v * 98
+		var side := v.orthogonal()
+		if _character == "mia":
+			draw_circle(p, 5.3, edge, true, -1, true)
+			draw_circle(p, 2.8, jewel, true, -1, true)
+		else:
+			var length := 12.0 if _character == "mike" else 8.0
+			if _character == "maria": v = v.rotated(0.76)
+			draw_colored_polygon(PackedVector2Array([p-v*length,p+side*4.5,p+v*length,p-side*4.5]), edge)
+			if _character == "mike": draw_line(p-side*10,p+side*10,edge,2.0,true)
 
 func _draw() -> void:
-	var scale_s := minf(size.x, size.y) / 220.0
-	if scale_s <= 0.0:
-		return
-	var offset := (size - Vector2(220.0, 220.0) * scale_s) * 0.5
-	var hovered := not disabled and (is_hovered() or has_focus())
-	var settled := _has_roll and not is_tumbling()
-	var die_alpha := 0.62 if settled and not hovered else 1.0
-	var glow_boost := 1.35 if hovered else (0.65 if disabled and not is_tumbling() else 1.0)
-
-	draw_set_transform(offset, 0.0, Vector2.ONE * scale_s)
-	_draw_halo_and_orbit(glow_boost)
-
-	if is_tumbling():
-		var toss := _toss_offset(_tumble_progress)
-		draw_set_transform(offset + toss * scale_s, 0.0, Vector2.ONE * scale_s)
-		_draw_tumbling_icosahedron(_tumble_progress)
-	else:
-		_draw_idle_die(die_alpha, hovered)
-
-	draw_set_transform_matrix(Transform2D.IDENTITY)
-
-func _toss_offset(t: float) -> Vector2:
-	# Mirrors skill-die-roll keyframe arc without leaving the button footprint.
-	var arc := sin(clampf(t, 0.0, 1.0) * PI)
-	return Vector2(sin(t * TAU) * 4.5 * (1.0 - t), -10.0 * arc)
-
-func _draw_halo_and_orbit(glow_boost: float) -> void:
-	var center := Vector2(110.0, 110.0)
-	for i in range(6, 0, -1):
-		var frac := float(i) / 6.0
-		var a := (1.0 - frac) * 0.11 * glow_boost
-		draw_circle(center, 104.0 * frac, Color(0.95, 0.70, 0.33, a))
-	var ring_alpha := clampf(0.45 * glow_boost, 0.14, 0.85)
-	var orbit_col := Color(0.97, 0.73, 0.40, ring_alpha)
-	draw_arc(center, 97.0, _orbit_angle, _orbit_angle + PI * 0.72, 24, orbit_col, 1.6, true)
-	draw_arc(center, 97.0, _orbit_angle + PI * 1.04, _orbit_angle + PI * 1.76, 24, orbit_col, 1.4, true)
-	var glint := Color(1.0, 0.89, 0.64, clampf(0.65 * glow_boost, 0.2, 0.95))
-	for ang_off in [0.15, 2.35, 4.4]:
-		var p := center + Vector2.from_angle(_orbit_angle + ang_off) * 97.0
-		draw_line(p - Vector2(3.5, 0), p + Vector2(3.5, 0), glint, 1.1)
-		draw_line(p - Vector2(0, 3.5), p + Vector2(0, 3.5), glint, 1.1)
-
-func _draw_idle_die(alpha: float, hovered: bool) -> void:
-	var edge := Color("fff1b3") if hovered else Color("efb85f")
-	edge.a = alpha
-	var gem_dark := Color(0.18, 0.13, 0.10, 0.94 * alpha)
-	var crown_col := Color(0.71, 0.51, 0.29, 0.54 * alpha)
-	var center_col := Color(0.20, 0.16, 0.11, 0.86 * alpha)
-	draw_colored_polygon(IDLE_HEX, gem_dark)
-	draw_colored_polygon(IDLE_CROWN, crown_col)
-	draw_colored_polygon(IDLE_CENTER, center_col)
-	var border := PackedVector2Array(IDLE_HEX)
-	border.append(IDLE_HEX[0])
-	draw_polyline(border, edge, 2.4, true)
-	draw_polyline(IDLE_CENTER + PackedVector2Array([IDLE_CENTER[0]]), edge, 1.8, true)
-	for seg in IDLE_RIBS:
-		draw_line(seg[0], seg[1], edge, 1.7, true)
-	if _font == null:
-		return
-	var facet_col := Color(0.92, 0.72, 0.40, 0.84 * alpha)
-	for facet in IDLE_SIDE_FACETS:
-		_draw_centered_text(str(facet[0]), facet[1], 11, facet_col, float(facet[2]))
-	var label_str := str(_natural_value) if _has_roll else "20"
-	var text_col := Color(1.0, 0.96, 0.80, alpha)
-	_draw_centered_text(label_str, Vector2(110.0, 116.5), 27, text_col, 0.0)
-
-func _draw_tumbling_icosahedron(progress: float) -> void:
-	var sorted := project_faces(progress, 1.4, Vector2(110.0, 110.0))
-	var edge := Color("edbd71")
-	var text_col := Color("ffe9ac")
-	for tile in sorted:
+	var s := minf(size.x, size.y) / 220.0
+	if s <= 0.0: return
+	var xf := Transform2D(0.0, Vector2.ONE * s, 0.0, size * 0.5 - CENTER * s)
+	draw_set_transform_matrix(xf)
+	var style: Array = STYLES[_character]
+	var dark: Color = style[0]
+	var jewel: Color = style[1]
+	var edge: Color = style[2]
+	var t := _tumble_progress if is_tumbling() else 1.0
+	_draw_ring(edge, jewel, style[3], t)
+	var toss := _toss(t)
+	var shadow := Transform2D(0.0, Vector2(1 + toss.y / 80.0, 0.13), 0.0, Vector2(110, 195))
+	draw_set_transform_matrix(xf * shadow)
+	draw_circle(Vector2.ZERO, 51.0, Color(0, 0, 0, 0.4 + toss.y * 0.007))
+	draw_set_transform_matrix(xf)
+	for tile in project_faces(t, 1.0, CENTER + toss, _natural_value):
+		if tile.area < 0.5: continue
 		var poly: PackedVector2Array = tile.poly
-		draw_colored_polygon(poly, tile.fill)
-		var ring := PackedVector2Array(poly)
-		ring.append(poly[0])
-		draw_polyline(ring, edge, 1.8, true)
-		if float(tile.z) > 0.0 and float(tile.area) > 135.0 and _font != null:
-			var px := clampi(roundi(sqrt(float(tile.area)) * 0.45), 9, 24)
-			_draw_centered_text(str(tile.number), tile.center, px, text_col, float(tile.angle))
-
-func _draw_centered_text(msg: String, pos: Vector2, font_px: int, color: Color, angle: float) -> void:
-	var scale_s := minf(size.x, size.y) / 220.0
-	var offset := (size - Vector2(220.0, 220.0) * scale_s) * 0.5
-	var toss := _toss_offset(_tumble_progress) if is_tumbling() else Vector2.ZERO
-	var base_xf := Transform2D(0.0, Vector2.ONE * scale_s, 0.0, offset + toss * scale_s)
-	draw_set_transform_matrix(base_xf * Transform2D(angle, Vector2.ONE, 0.0, pos))
-	var sz := _font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px)
-	var ascent := _font.get_ascent(font_px)
-	var descent := _font.get_descent(font_px)
-	draw_string(_font, Vector2(-sz.x * 0.5, (ascent - descent) * 0.5), msg, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, color)
-	draw_set_transform_matrix(base_xf)
+		var factor: float = tile.light
+		var fill := dark.lerp(jewel, factor)
+		draw_colored_polygon(poly, fill)
+		draw_polyline(poly + PackedVector2Array([poly[0]]), edge, 2.1, true)
+		if tile.area < 1250 or _font == null: continue
+		var center: Vector2 = tile.center
+		var front := smoothstep(0.84, 0.997, tile.front)
+		var px := roundi(lerpf(16.0, 39.0, front))
+		if front > 0.0:
+			var inset := PackedVector2Array()
+			for v in poly: inset.append(v.lerp(center, 0.12))
+			draw_colored_polygon(inset, Color(dark, 0.69 * front))
+			draw_polyline(inset + PackedVector2Array([inset[0]]), Color(edge, 0.62*front), 1.1, true)
+		var label := str(tile.number)
+		var ink := Color("fff7db")
+		ink.a = smoothstep(1250, 2800, tile.area)
+		draw_set_transform_matrix(xf * Transform2D(tile.angle, center))
+		var pos := Vector2(-_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, (_font.get_ascent(px) - _font.get_descent(px)) * 0.5 + 2.0 * front)
+		draw_string(_font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+		if tile.number in [6, 9]: draw_line(Vector2(-px*0.15,px*0.44),Vector2(px*0.15,px*0.44),ink,1.5,true)
+		draw_set_transform_matrix(xf)
+	draw_set_transform_matrix(Transform2D.IDENTITY)

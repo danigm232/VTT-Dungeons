@@ -3,9 +3,27 @@ const Targeting=preload("res://combat/action_targeting.gd")
 var controller: Node
 func _ready() -> void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE; set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	visibility_changed.connect(_clear_hidden_range)
+
+func _clear_hidden_range() -> void:
+	if not is_visible_in_tree() and is_instance_valid(controller) and is_instance_valid(controller.ui):
+		var grid=controller.ui.grid_node
+		if is_instance_valid(grid) and grid.has_method("set_attack_range"):
+			grid.set_attack_range(Vector3.ZERO,Vector2.ZERO)
+
 func _process(_delta: float) -> void:
 	visible=controller!=null and controller.ui.current_role!="projector" and not controller.dialog.visible and not controller.ui.player_hud.modal_backdrop.visible and (not controller.armed.is_empty() or controller.rules.pending.get("kind","")=="guided")
-	if visible: queue_redraw()
+	if not visible: return
+	if is_instance_valid(controller.ui.grid_node) and controller.ui.grid_node.has_method("set_attack_range"):
+		var action: Dictionary=controller.armed
+		var caster: Node3D=controller.token(controller.acting_id()) if not action.is_empty() else null
+		var distances:=Vector2.ZERO
+		if caster and caster.is_visible_in_tree() and Targeting.geometry(action).get("placement","") not in ["direction","self"]:
+			var ranges: Dictionary=action.get("range",{})
+			distances.x=float(ranges.get("normalMeters",0))
+			distances.y=float(ranges.get("longMeters",distances.x))
+		controller.ui.grid_node.set_attack_range(caster.global_position if caster else Vector3.ZERO,distances)
+	queue_redraw()
 func _draw() -> void:
 	if controller==null or not is_instance_valid(controller.ui.camera): return
 	var pending: Dictionary = controller.rules.pending
@@ -21,7 +39,7 @@ func _draw() -> void:
 	var geometry:=Targeting.geometry(action)
 	var direction_only: bool=geometry.get("placement","")=="direction"
 	var radius: float=float(ranges.get("normalMeters",0))
-	if radius>0 and not direction_only and geometry.get("placement","")!="self":
+	if radius>0 and not (controller.ui.grid_node and controller.ui.grid_node.has_method("set_attack_range")) and not direction_only and geometry.get("placement","")!="self":
 		var long_range := float(ranges.get("longMeters", radius))
 		if long_range > radius: _draw_bound(camera, frame, local_origin, long_range, Color(.98,.63,.29,.67), true)
 		_draw_bound(camera, frame, local_origin, radius, Color(.55,.85,.70,.70), false)
@@ -38,6 +56,10 @@ func _draw() -> void:
 			polygon.append(camera.unproject_position(world))
 		if polygon.size()>=3:
 			draw_colored_polygon(polygon,Color(.45,.83,.76,.12)); polygon.append(polygon[0]); draw_polyline(polygon,Color(.55,.9,.8,.75),1.7,true)
+	if controller.preview_target.is_empty() and has_point and not controller.rules.active and Targeting.allows_free_cast(action) and not camera.is_position_behind(point):
+		var aim:=camera.unproject_position(point)
+		draw_arc(aim,9,0,TAU,32,Color("152727"),4,true)
+		draw_arc(aim,9,0,TAU,32,Color("9bf5dd"),2,true)
 	if controller.preview_target.is_empty() or controller.armed.is_empty(): return
 	var target: Node3D=controller.token(controller.preview_target)
 	if not is_instance_valid(target) or not target.is_visible_in_tree() or camera.is_position_behind(target.global_position): return

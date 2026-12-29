@@ -4,27 +4,40 @@ const UiStyle = preload("res://player/player_ui_style.gd")
 const DEFAULTS := {"showGrid": true, "gridOpacity": 0.22, "gridThickness": 1, "gridMode": "contrast", "gridColor": "#c8cec3", "gridRadius": 50.0, "gridHeightOpacity": 0.3, "showMovementHints": true, "showSceneNotice": true, "sceneNoticeSeconds": 8.0, "joystickOpacity": 0.72, "joystickX": 0.05, "joystickY": 0.0, "joystickSize": 2, "actionX": 0.99, "actionY": 0.0, "actionSize": 2, "wheelStyle": "filigree", "wheelSlots": 5, "wheelReach": "medium", "initiativePosition": "top", "identityMenuAlwaysOpen": false, "identityMenuSeconds": 7.0, "sheetView": "summary", "audioMuted": false, "reducedMotion": false}
 const RANGES := {"gridOpacity": [0.06, 0.7], "gridThickness": [1, 3], "gridRadius": [10, 100], "gridHeightOpacity": [0.1, 0.7], "sceneNoticeSeconds": [3, 25], "joystickOpacity": [0.2, 1], "joystickX": [0, 1], "joystickY": [0, 1], "joystickSize": [0, 4], "actionX": [0, 1], "actionY": [0, 1], "actionSize": [0, 4], "wheelSlots": [3, 7], "identityMenuSeconds": [3, 30]}
 
+const KEYBIND_SCHEMA_VERSION := 2
+
 const KEYBIND_CATALOG: Array[Dictionary] = [
 	{"id": "move_up", "group": "MOVIMIENTO Y POSES", "label": "Avanzar / Norte", "default": KEY_W},
 	{"id": "move_down", "group": "MOVIMIENTO Y POSES", "label": "Retroceder / Sur", "default": KEY_S},
 	{"id": "move_left", "group": "MOVIMIENTO Y POSES", "label": "Izquierda / Oeste", "default": KEY_A},
 	{"id": "move_right", "group": "MOVIMIENTO Y POSES", "label": "Derecha / Este", "default": KEY_D},
 	{"id": "sprint", "group": "MOVIMIENTO Y POSES", "label": "Correr (mantener)", "default": KEY_SHIFT},
-	{"id": "jump", "group": "MOVIMIENTO Y POSES", "label": "Saltar", "default": KEY_J},
+	{"id": "jump", "group": "MOVIMIENTO Y POSES", "label": "Saltar", "default": KEY_SPACE},
 	{"id": "stealth", "group": "MOVIMIENTO Y POSES", "label": "Sigilo", "default": KEY_CTRL},
 	{"id": "sit", "group": "MOVIMIENTO Y POSES", "label": "Sentarse / Levantarse", "default": KEY_Z},
 	{"id": "prone", "group": "MOVIMIENTO Y POSES", "label": "Tumbarse / Incorporarse", "default": KEY_X},
 	{"id": "dive_toggle", "group": "MOVIMIENTO Y POSES", "label": "Bucear / Superficie", "default": KEY_U},
 
-	{"id": "interact", "group": "ACCIONES E INTERFAZ", "label": "Interactuar / Hablar / Puerta", "default": KEY_T},
-	{"id": "alt_route", "group": "ACCIONES E INTERFAZ", "label": "Ruta alternativa en cartel", "default": KEY_M},
-	{"id": "winch_lever", "group": "ACCIONES E INTERFAZ", "label": "Palanca / Cabrestante", "default": KEY_G},
-	{"id": "torch", "group": "ACCIONES E INTERFAZ", "label": "Encender / Apagar antorcha", "default": KEY_V},
+	{"id": "interact", "group": "ACCIONES E INTERFAZ", "label": "Interactuar / Hablar / Puerta", "default": KEY_F},
+	{"id": "actions_wheel", "group": "ACCIONES E INTERFAZ", "label": "Rueda de acciones / Ataques", "default": KEY_R},
+	{"id": "spells_wheel", "group": "ACCIONES E INTERFAZ", "label": "Rueda de conjuros", "default": KEY_T},
+	{"id": "torch", "group": "ACCIONES E INTERFAZ", "label": "Encender / Apagar antorcha", "default": KEY_L},
 	{"id": "inventory", "group": "ACCIONES E INTERFAZ", "label": "Mochila e inventario", "default": KEY_I},
 	{"id": "party_chat", "group": "ACCIONES E INTERFAZ", "label": "Conversación de grupo", "default": KEY_Y},
-	{"id": "actions_wheel", "group": "ACCIONES E INTERFAZ", "label": "Rueda de acciones / Ataques", "default": KEY_K},
-	{"id": "spells_wheel", "group": "ACCIONES E INTERFAZ", "label": "Rueda de conjuros", "default": KEY_L},
+	{"id": "winch_lever", "group": "ACCIONES E INTERFAZ", "label": "Palanca / Cabrestante", "default": KEY_V},
+	{"id": "alt_route", "group": "ACCIONES E INTERFAZ", "label": "Ruta alternativa en cartel", "default": KEY_M},
 	{"id": "hit_anim", "group": "ACCIONES E INTERFAZ", "label": "Gesto de impacto", "default": KEY_H},
+
+	{"id": "cam_orbit_left", "group": "CÁMARA TÁCTICA", "label": "Girar cámara izquierda", "default": KEY_Q},
+	{"id": "cam_orbit_right", "group": "CÁMARA TÁCTICA", "label": "Girar cámara derecha", "default": KEY_E},
+	{"id": "cam_tilt_up", "group": "CÁMARA TÁCTICA", "label": "Subir / inclinar cámara arriba", "default": KEY_PAGEUP},
+	{"id": "cam_tilt_down", "group": "CÁMARA TÁCTICA", "label": "Bajar / inclinar cámara abajo", "default": KEY_PAGEDOWN},
+	{"id": "cam_center", "group": "CÁMARA TÁCTICA", "label": "Centrar cámara en personaje", "default": KEY_C},
+	{"id": "cam_follow", "group": "CÁMARA TÁCTICA", "label": "Encuadre de combate / grupo", "default": KEY_G},
+	{"id": "cam_detail", "group": "CÁMARA TÁCTICA", "label": "Acercar detalle al héroe", "default": KEY_B},
+	{"id": "cam_overview", "group": "CÁMARA TÁCTICA", "label": "Vista general del mapa", "default": KEY_O},
+	{"id": "cam_projection", "group": "CÁMARA TÁCTICA", "label": "Cambiar perspectiva / ortogonal", "default": KEY_P},
+	{"id": "cam_reset", "group": "CÁMARA TÁCTICA", "label": "Restablecer vista inicial", "default": KEY_HOME},
 
 	{"id": "party_1", "group": "GRUPO Y MESAS", "label": "Seleccionar personaje 1", "default": KEY_1},
 	{"id": "party_2", "group": "GRUPO Y MESAS", "label": "Seleccionar personaje 2", "default": KEY_2},
@@ -34,16 +47,6 @@ const KEYBIND_CATALOG: Array[Dictionary] = [
 	{"id": "role_dm", "group": "GRUPO Y MESAS", "label": "Vista DM", "default": KEY_F2},
 	{"id": "role_projector", "group": "GRUPO Y MESAS", "label": "Vista Proyector", "default": KEY_F3},
 	{"id": "fullscreen", "group": "GRUPO Y MESAS", "label": "Pantalla completa", "default": KEY_F11},
-
-	{"id": "cam_orbit_left", "group": "CÁMARA TÁCTICA", "label": "Orbitar a la izquierda", "default": KEY_Q},
-	{"id": "cam_orbit_right", "group": "CÁMARA TÁCTICA", "label": "Orbitar a la derecha", "default": KEY_E},
-	{"id": "cam_tilt_up", "group": "CÁMARA TÁCTICA", "label": "Inclinar cámara arriba", "default": KEY_R},
-	{"id": "cam_tilt_down", "group": "CÁMARA TÁCTICA", "label": "Inclinar cámara abajo", "default": KEY_F},
-	{"id": "cam_center", "group": "CÁMARA TÁCTICA", "label": "Centrar cámara en personaje", "default": KEY_SPACE},
-	{"id": "cam_overview", "group": "CÁMARA TÁCTICA", "label": "Vista general del mapa", "default": KEY_O},
-	{"id": "cam_follow", "group": "CÁMARA TÁCTICA", "label": "Encuadre de combate / grupo", "default": KEY_C},
-	{"id": "cam_projection", "group": "CÁMARA TÁCTICA", "label": "Cambiar perspectiva / ortogonal", "default": KEY_P},
-	{"id": "cam_reset", "group": "CÁMARA TÁCTICA", "label": "Restablecer vista inicial", "default": KEY_HOME},
 ]
 
 const GROUP_ICONS := {
@@ -84,9 +87,13 @@ func setup(owner_ui) -> void:
 	if config.load(storage_path) == OK:
 		for key in ["player", "dm"]:
 			role_values[key] = normalize(config.get_value("display", key, {}))
+		var saved_ver := int(config.get_value("keybinds", "schema_version", 1))
 		var saved_kb = config.get_value("keybinds", "bindings", {})
-		if saved_kb is Dictionary:
+		if saved_ver >= KEYBIND_SCHEMA_VERSION and saved_kb is Dictionary:
 			keybinds = normalize_keybinds(saved_kb)
+		else:
+			keybinds = default_keybinds()
+			save()
 	else:
 		var legacy := ConfigFile.new()
 		if legacy.load("user://combat-ui.cfg") == OK:
@@ -244,6 +251,9 @@ static func normalize(source: Dictionary) -> Dictionary:
 		result.sheetView = "summary"
 	if not Color.html_is_valid(result.gridColor):
 		result.gridColor = DEFAULTS.gridColor
+	# Garantizar siempre que Joystick y Botón Acciones estén en lados opuestos de la pantalla
+	if (float(result.joystickX) < 0.5) == (float(result.actionX) < 0.5):
+		result.joystickX = clampf(1.0 - float(result.actionX), 0.0, 1.0)
 	return result
 
 func switch_role(new_role: String) -> void:
@@ -261,6 +271,15 @@ func switch_role(new_role: String) -> void:
 func set_value(key: String, value) -> void:
 	var draft := values.duplicate(true)
 	draft[key] = value
+	# Si el usuario mueve Acciones o Joystick al lado del otro, intercambiar automáticamente al lado contrario
+	if key == "actionX":
+		var ax := clampf(float(value), 0.0, 1.0)
+		if (float(draft.joystickX) < 0.5) == (ax < 0.5):
+			draft.joystickX = clampf(1.0 - ax, 0.0, 1.0)
+	elif key == "joystickX":
+		var jx := clampf(float(value), 0.0, 1.0)
+		if (float(draft.actionX) < 0.5) == (jx < 0.5):
+			draft.actionX = clampf(1.0 - jx, 0.0, 1.0)
 	values = normalize(draft)
 	role_values[role] = values.duplicate(true)
 	save()
@@ -271,6 +290,7 @@ func save() -> void:
 	var config := ConfigFile.new()
 	for key in role_values:
 		config.set_value("display", key, role_values[key])
+	config.set_value("keybinds", "schema_version", KEYBIND_SCHEMA_VERSION)
 	config.set_value("keybinds", "bindings", keybinds)
 	DirAccess.make_dir_recursive_absolute(storage_path.get_base_dir())
 	var err := config.save(storage_path)
@@ -406,6 +426,9 @@ func build_wheel_controls(parent: VBoxContainer) -> void:
 	rose_card.add_child(wheel_note)
 
 	var ctrl_card := UiStyle.make_section_card(parent, "Posición y tamaño de controles táctiles", "sliders")
+	var opp_note := UiStyle.make_label("El joystick y el botón Acciones se colocan siempre en lados opuestos: al pasar uno de lado, el otro se intercambia automáticamente.", 12, UiStyle.MUTED)
+	opp_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ctrl_card.add_child(opp_note)
 	slider(ctrl_card, "joystickOpacity", "Opacidad del joystick", 0.2, 1.0, 0.05, "%")
 	var two_col := HBoxContainer.new()
 	two_col.add_theme_constant_override("separation", 14)
@@ -621,7 +644,10 @@ func sync_keybind_controls(msg: String = "") -> void:
 		if not is_instance_valid(btn):
 			continue
 		var active: bool = _capturing_action == aid
-		btn.text = "Pulsa tecla…" if active else keycode_label(int(keybinds.get(aid, entry.default)))
+		var cur_kc: int = int(keybinds.get(aid, entry.default))
+		var is_custom: bool = cur_kc != int(entry.default)
+		btn.text = "Pulsa tecla…" if active else (("• " if is_custom else "") + keycode_label(cur_kc))
+		btn.tooltip_text = ("Personalizada · por defecto: %s" % keycode_label(int(entry.default))) if is_custom else "Tecla por defecto · clic para reasignar"
 		UiStyle.style_keycap(btn, active)
 	if is_instance_valid(keybind_status) and not msg.is_empty():
 		keybind_status.text = msg

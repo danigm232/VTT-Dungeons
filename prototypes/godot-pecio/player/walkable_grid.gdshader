@@ -41,7 +41,7 @@ void vertex() {
 	vec4 end_clip = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world_point + (MODEL_MATRIX * vec4(NORMAL,0.0)).xyz,1.0);
 	vec2 direction = (end_clip.xy/end_clip.w - clip.xy/clip.w) * VIEWPORT_SIZE;
 	vec2 side = normalize(vec2(-direction.y,direction.x) + vec2(0.00001));
-	clip.xy += side * UV.y * (thickness + rim * 1.55 + step(0.5,reach)*0.45) / VIEWPORT_SIZE * clip.w;
+	clip.xy += side * UV.y * (thickness + rim * 2.85 + step(0.5,reach)*0.85) / VIEWPORT_SIZE * clip.w;
 	POSITION = clip;
 }
 float pecio_beam_at(float lx) {
@@ -81,8 +81,14 @@ void fragment() {
 	ALBEDO = contrast_mode ? surface_color.rgb : line_color.rgb;
 	ALPHA = opacity * fade * elevation * clip_alpha_mul;
 	if (reach > 0.0 && opacity > 0.0) {
-		ALBEDO = reach == 1.0 ? vec3(0.19,0.92,0.74) : vec3(1.0,0.56,0.15);
-		ALPHA = min(0.95,opacity*1.95+rim*0.46)*fade*mix(0.6,1.0,elevation);
+		// El alcance queda ligado a las aristas de las casillas transitables.
+		float edge = abs(UV.y);
+		float core = 1.0 - smoothstep(0.24, 0.73, edge);
+		vec3 hue = reach == 1.0 ? vec3(0.12,0.87,0.72) : vec3(1.0,0.50,0.10);
+		vec3 enamel = mix(hue, vec3(1.0,0.81,0.39), rim * 0.77);
+		ALBEDO = mix(vec3(0.013,0.039,0.051), enamel, mix(0.86,core,rim));
+		ALPHA = min(0.98,opacity * 2.25 + rim * 0.52) * fade * mix(0.5,1.0,elevation)
+			* (1.0 - smoothstep(0.68,1.0,edge)) * clip_alpha_mul;
 	}
 	if (ALPHA < 0.005) { discard; }
 }

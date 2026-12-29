@@ -253,14 +253,21 @@ void fragment() {
 	vec3 peb_tex = mix(texture(tex_pebble, uv_b * 1.45).rgb, texture(tex_pebble, uv_fine * 0.55).rgb, 0.42);
 	vec3 gravel_col = peb_tex * mix(vec3(0.56, 0.51, 0.42), vec3(0.68, 0.62, 0.51), n_grain);
 
-	// EXP01-R3 Fase 5: Stormwreck volcanic coastal basalt & pine-moss highland slopes above the flat sandy beach (wpos.y > 0.45m)!
-	// Uses true LINEAR space dark basalt & deep Stormwreck coastal moss so sunlit cliffs match El Retiro's volcanic palette (zero pale pastel!).
-	float elev_cliff = smoothstep(0.45, 2.05, wpos.y);
-	float slope_rock = max(smoothstep(0.92, 0.66, wnrm.y), elev_cliff * 0.92);
-	vec3 basalt_col = mix(vec3(0.024, 0.029, 0.034), vec3(0.062, 0.070, 0.078), n_macro * 0.55 + peb_tex.r * 0.45);
-	vec3 moss_slope = mix(vec3(0.022, 0.048, 0.020), vec3(0.048, 0.078, 0.032), n_mid) * mix(0.80, 1.15, n_macro);
-	float moss_mask = smoothstep(1.40, 4.60, wpos.y) * smoothstep(0.54, 0.86, wnrm.y);
-	vec3 bluff_col = mix(basalt_col, moss_slope, moss_mask * 0.78);
+	// EXP01-R3 + Review 7fa0616a: Rich Stormwreck volcanic basalt strata & lush olive-sage coastal turf hillside!
+	// Blends seamlessly with the continuous island slopes and embeds rocks/pines with natural basal AO shadowing.
+	float elev_cliff = smoothstep(0.38, 1.85, wpos.y);
+	float slope_rock = max(smoothstep(0.92, 0.64, wnrm.y), elev_cliff * 0.94);
+	float strata_band = sin(wpos.y * 2.4 + n_macro * 3.6 + wpos.x * 0.14) * 0.5 + 0.5;
+	vec3 basalt_col = mix(vec3(0.036, 0.044, 0.052), vec3(0.088, 0.100, 0.112), clamp(n_macro * 0.45 + peb_tex.r * 0.35 + strata_band * 0.25, 0.0, 1.0));
+	// Rich Stormwreck olive-sage coastal turf covering upper & mid slopes so hill reads as living terrain, not bare grey!
+	vec3 turf_dark = vec3(0.032, 0.062, 0.028);
+	vec3 turf_lit  = vec3(0.072, 0.112, 0.046);
+	vec3 moss_slope = mix(turf_dark, turf_lit, clamp(n_mid * 0.55 + n_macro * 0.45, 0.0, 1.0)) * mix(0.84, 1.16, n_grain * 0.5 + 0.5);
+	float steep_expose = smoothstep(0.84, 0.52, wnrm.y);
+	float moss_mask = smoothstep(0.85, 2.85, wpos.y) * (1.0 - steep_expose * 0.62) * smoothstep(0.18, 0.65, n_macro + 0.22);
+	// Subtle basal toe AO where hillside meets the golden beach sand so terrain transitions have rich contact depth
+	float toe_ao = exp(-pow((wpos.y - 0.65) / 0.55, 2.0)) * 0.26;
+	vec3 bluff_col = mix(basalt_col, moss_slope, clamp(moss_mask * 0.88, 0.0, 0.90)) * (1.0 - toe_ao);
 
 	float pebble_w = clamp(COLOR.g * smoothstep(0.22, 0.78, n_mid + COLOR.g * 0.35), 0.0, 0.85);
 	vec3 alb = mix(dry_sand, camp_sand, clamp(COLOR.b * (0.65 + n_mid * 0.35), 0.0, 0.82));
@@ -273,8 +280,8 @@ void fragment() {
 	vec3 wet_sand = alb * mix(vec3(0.58, 0.54, 0.48), vec3(0.42, 0.45, 0.44), smoothstep(0.55, 1.0, moist_w));
 	alb = mix(alb, wet_sand, moist_w);
 
-	// Tiny bleached shell & quartz specks near tidal wrack
-	float shell_fleck = smoothstep(0.87, 0.96, n_grain) * smoothstep(0.12, 0.55, COLOR.g + COLOR.r * 0.4) * (1.0 - smoothstep(0.65, 0.92, COLOR.r));
+	// Tiny bleached shell & quartz specks STRICTLY on low sandy beach wrack (ZERO white dots on green hillside!)
+	float shell_fleck = smoothstep(0.87, 0.96, n_grain) * smoothstep(0.12, 0.55, COLOR.g + COLOR.r * 0.4) * (1.0 - smoothstep(0.65, 0.92, COLOR.r)) * (1.0 - elev_cliff);
 	alb = mix(alb, vec3(0.74, 0.69, 0.58), shell_fleck * 0.38);
 
 	// Rain / snow climate response

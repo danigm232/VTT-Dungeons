@@ -25,6 +25,7 @@ func run() -> void:
 			break
 	check(not grid.build_stats.is_empty(), "grid built from live physics")
 	for sample in [
+		["western beach", Vector3(14.25, 0.52, 101.25), 1.4],
 		["pier", Vector3(22.0, 0.53, 112.6), 3.0],
 		["Z2 stairs", Vector3(40.0, 2.4, 106.5), 3.0],
 		["A1", Vector3(104, 9.0, 91.0), 5.0],

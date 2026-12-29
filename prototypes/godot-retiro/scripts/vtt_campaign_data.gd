@@ -450,10 +450,22 @@ static func get_route_zones(scene_kind: String) -> Array[Dictionary]:
 				{"id": "overview", "code": "ALL", "label": "Panorámica de la Caleta", "overview": true, "focus": Vector3(0.0, 1.0, 0.0), "warp": Vector3(-11.0, 0.65, 9.0), "distance": 34.0, "note": "Vista general del embarcadero y arrecife del Pecio Rosa."},
 				{"id": "start", "code": "INI", "label": "Orilla de Embarque", "focus": Vector3(-11.0, 0.65, 9.0), "warp": Vector3(-11.0, 0.65, 9.0), "distance": 18.0, "note": "Caleta rocosa para partir hacia El Rosa de los Vientos."}
 			]
+		"pleamar_coves":
+			return [
+				{"id": "overview", "code": "ALL", "label": "Panorámica de Pleamar", "overview": true, "preset": "overview", "focus": Vector3(0.0, 2.5, 0.0), "warp": Vector3(-2.55, 0.58, 23.85), "distance": 38.0, "note": "Vista general de las Cuevas de Pleamar y su costa."},
+				{"id": "exterior", "code": "EXT", "label": "Costa Exterior y Boca B1", "preset": "exterior", "focus": Vector3(-2.55, 0.6, 23.85), "warp": Vector3(-2.55, 0.58, 23.85), "distance": 24.0, "note": "Pasarela costera junto a la boca de las Cuevas de Pleamar."},
+				{"id": "b1", "code": "B1", "label": "B1 · Túnel de Entrada", "preset": "b1", "focus": Vector3(13.95, 0.6, 16.05), "warp": Vector3(13.95, 0.58, 16.05), "distance": 20.5, "note": "Canal navegable bioluminiscente y pasarelas de basalto."},
+				{"id": "b2_lower", "code": "B2", "label": "B2 · Granja de Hongos", "preset": "b2", "focus": Vector3(22.50, 3.3, 6.15), "warp": Vector3(22.50, 3.28, 6.15), "distance": 22.0, "note": "Bosque fúngico inferior, estanque y base de la cascada."},
+				{"id": "b2_upper", "code": "B2+", "label": "B2 · Terraza Norte (+3 m)", "preset": "b2", "focus": Vector3(25.05, 6.3, -5.85), "warp": Vector3(25.05, 6.28, -5.85), "distance": 20.0, "note": "Nivel superior sobre la cascada de B2."},
+				{"id": "b3", "code": "B3", "label": "B3 · Despensa", "preset": "b3", "focus": Vector3(2.55, 3.3, 6.75), "warp": Vector3(2.55, 3.28, 6.75), "distance": 19.0, "note": "Suelo cenagoso de compost, brotes micónidos y posaderos de estirges."},
+				{"id": "b4", "code": "B4", "label": "B4 · Cámara Circular", "preset": "b4", "focus": Vector3(4.05, 3.3, -11.55), "warp": Vector3(4.05, 3.28, -11.55), "distance": 19.0, "note": "Círculo bioluminiscente y micónidos en trance de unión."},
+				{"id": "b5", "code": "B5", "label": "B5 · Santuario de Sinensa", "preset": "b5", "focus": Vector3(16.65, 3.6, -22.35), "warp": Vector3(16.65, 3.58, -22.35), "distance": 16.5, "note": "Cristales incrustados, Sinensa inconsciente y Colmenilla Rubí."},
+				{"id": "b6", "code": "B6", "label": "B6 · Cueva del Cristal", "preset": "b6", "focus": Vector3(-21.45, 3.3, -8.25), "warp": Vector3(-21.45, 3.28, -8.25), "distance": 19.0, "note": "Gases sulfúricos, dracos de humo y gran cristal naranja oeste."}
+			]
 		_:
 			return [
-				{"id": "overview", "code": "ALL", "label": "Panorámica de Pleamar", "overview": true, "focus": Vector3(0.0, 1.0, 0.0), "warp": Vector3(14.0, 0.6, 8.0), "distance": 36.0, "note": "Vista general de las Cuevas de Pleamar y su costa."},
-				{"id": "start", "code": "INI", "label": "Sendero Costero", "focus": Vector3(14.0, 0.6, 8.0), "warp": Vector3(14.0, 0.6, 8.0), "distance": 18.0, "note": "Entrada al sendero costero hacia las grutas de Pleamar."}
+				{"id": "overview", "code": "ALL", "label": "Panorámica de Pleamar", "overview": true, "focus": Vector3(0.0, 1.0, 0.0), "warp": Vector3(-2.55, 0.58, 23.85), "distance": 36.0, "note": "Vista general de las Cuevas de Pleamar y su costa."},
+				{"id": "start", "code": "INI", "label": "Sendero Costero", "focus": Vector3(-2.55, 0.6, 23.85), "warp": Vector3(-2.55, 0.58, 23.85), "distance": 18.0, "note": "Entrada al sendero costero hacia las grutas de Pleamar."}
 			]
 
 static func get_pecio_zone_label(zone_key: String) -> String:

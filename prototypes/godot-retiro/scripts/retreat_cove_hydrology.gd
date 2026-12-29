@@ -395,6 +395,7 @@ static func build_river_and_waterfall(builder: Node3D, parent: Node3D, rng: Rand
 	var mat_bridge_stone: StandardMaterial3D = builder.call("_make_textured_mat", Color("#b8ad95"), 0.82, 0.02, tex_limestone if tex_limestone else tex_basalt, 0.34, true, norm_rock, 0.56)
 	var mat_bridge_coping: StandardMaterial3D = builder.call("_make_textured_mat", Color("#c6bca6"), 0.78, 0.02, tex_limestone if tex_limestone else tex_basalt, 0.38, true, norm_rock, 0.48)
 	var mat_river := WaterKit.create_river_material(norm_rock, {"flow_speed": 1.25, "foam_intensity": 0.88})
+	mat_river.set_shader_parameter("spillway_fade", true)
 	var mat_waterfall_core := WaterKit.create_waterfall_material(norm_rock, {"flow_speed": 1.85, "foam_intensity": 0.78, "layer_opacity": 0.94, "billow_amp": 0.22, "ledge_v": 0.46, "edge_softness": 0.14, "is_outer": false, "render_priority": 0})
 	var mat_waterfall_lip := WaterKit.create_waterfall_material(norm_rock, {"flow_speed": 1.65, "foam_intensity": 0.82, "layer_opacity": 0.90, "billow_amp": 0.10, "ledge_v": 0.46, "edge_softness": 0.16, "is_outer": true, "render_priority": 1})
 	var mat_waterfall_veil := WaterKit.create_waterfall_material(norm_rock, {"flow_speed": 2.25, "foam_intensity": 0.82, "layer_opacity": 0.42, "billow_amp": 0.30, "ledge_v": 0.46, "edge_softness": 0.20, "is_outer": true, "render_priority": 2})
@@ -507,6 +508,10 @@ static func build_river_and_waterfall(builder: Node3D, parent: Node3D, rng: Rand
 			var c_edge := Color(clampf(slope_foam * 0.65 + 0.16, 0.0, 1.0), lip_accel, 0.0, 0.28)
 			var c_q := Color(clampf(slope_foam * 0.85 + mid_rock_w * 0.55, 0.0, 1.0), lip_accel, 0.0, 0.72)
 			var c_mid := Color(clampf(slope_foam + mid_rock_w, 0.0, 1.0), lip_accel, 0.0, 0.94)
+			# Fundir la lámina con la coronación de la cascada sin una arista transversal.
+			c_edge.a *= 1.0 - smoothstep(53.8, 55.65, p.z)
+			c_q.a *= 1.0 - smoothstep(54.1, 55.95, p.z)
+			c_mid.a *= 1.0 - smoothstep(54.4, 56.2, p.z)
 			var pq_l0 := pl0.lerp(prev_p, 0.5) + Vector3(0.0, 0.02, 0.0)
 			var pq_r0 := prev_p.lerp(pr0, 0.5) + Vector3(0.0, 0.02, 0.0)
 			var pq_l1 := p_l.lerp(p, 0.5) + Vector3(0.0, 0.02, 0.0)
@@ -1126,6 +1131,13 @@ static func _build_river_gorge_canyon_walls(builder: Node3D, parent: Node3D, riv
 				Vector3(p.x + perp.x * d2, y2, p.z + perp.y * d2),
 				Vector3(p.x + perp.x * d3, y3, p.z + perp.y * d3),
 			]
+			# Enterrar el borde exterior en la ladera para que no se lea
+			# como una lámina suspendida en la curva anterior al puente.
+			if is_west and p.z >= 23.0 and p.z <= 43.5:
+				var falloff := smoothstep(23.0, 29.0, p.z) * (1.0 - smoothstep(38.0, 43.5, p.z))
+				var edge := row_p[3]
+				var valley := float(builder.call("_eval_hinterland_y", edge.x, edge.z))
+				row_p[3].y = lerpf(edge.y, minf(edge.y, valley - 0.72), falloff)
 			var row_c: Array[Color] = [col_wet_toe, col_moss_bank, col_basalt_wall, col_outer_skirt]
 			rings.append(row_p)
 			col_rings.append(row_c)

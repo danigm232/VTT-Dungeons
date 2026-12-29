@@ -42,6 +42,7 @@ const ALLOWED_TRAVEL_DM_ACTIONS := [
 var table: Node
 var seats := {}
 var dm_token := ""
+var review_version := "local"
 var address := "127.0.0.1"
 var baked_address := "127.0.0.1"
 var ip_mismatch := false
@@ -54,6 +55,7 @@ func configure(owner: Node) -> void:
 	var config: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://table/network.json"))
 	var selected_port := 47930
 	if config is Dictionary:
+		review_version = str(config.get("commit","local"))
 		address = str(config.get("address", address))
 		selected_port = int(config.get("port", selected_port))
 	baked_address = address
@@ -104,6 +106,9 @@ func instructions() -> String:
 	return "Mando móvil no disponible."
 
 func _route_request(socket: StreamPeerTCP, method: String, path: String, body: String, headers: Dictionary) -> void:
+	if path.begins_with("/api/dm/review/"):
+		table.review.remote.serve(socket,method,path,body,str(headers.get("authorization","")))
+		return
 	if is_instance_valid(table.lab) and path in ["/api/dm/command","/api/travel/dm"]:
 		_reply(socket,409,{"error":"Laboratorio en curso"})
 		return

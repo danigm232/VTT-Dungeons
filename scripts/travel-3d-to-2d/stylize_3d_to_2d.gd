@@ -15,6 +15,7 @@ func _run() -> void:
 	var raw_dir := ""
 	var out_dir := ""
 	var retiro_maritime_only := false
+	var skip_retiro := false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--raw-dir="):
 			raw_dir = arg.trim_prefix("--raw-dir=")
@@ -22,6 +23,8 @@ func _run() -> void:
 			out_dir = arg.trim_prefix("--out-dir=")
 		elif arg == "--retiro-maritime-only":
 			retiro_maritime_only = true
+		elif arg == "--skip-retiro":
+			skip_retiro = true
 	if raw_dir.is_empty():
 		raw_dir = ProjectSettings.globalize_path("res://../../output/travel-2d-v3-b4/raw_3d2d")
 	if out_dir.is_empty():
@@ -29,7 +32,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
 
 	# 1. RETIRO MARITIME — CORRECCIÓN 03: TRUE 6-DEPTH-PLANE SHARED-UNION REGISTRATION + LINEAR 3D Z-DEPTH MAP!
-	var r_mar := _load_rgba(raw_dir.path_join("retiro_maritime_raw.png"))
+	var r_mar: Image = null if skip_retiro else _load_rgba(raw_dir.path_join("retiro_maritime_raw.png"))
 	var r_pier := _load_rgba(raw_dir.path_join("retiro_pier_3d_raw.png"))
 	var r_d1 := _load_rgba(raw_dir.path_join("retiro_d1_mountains_raw.png"))
 	var r_d2 := _load_rgba(raw_dir.path_join("retiro_d2_back_forest_raw.png"))
@@ -158,7 +161,7 @@ func _run() -> void:
 		return
 
 	# 2. RETIRO TERRESTRIAL + ALIGNED EMISSIVE MASK
-	var r_ter := _load_rgba(raw_dir.path_join("retiro_terrestrial_raw.png"))
+	var r_ter: Image = null if skip_retiro else _load_rgba(raw_dir.path_join("retiro_terrestrial_raw.png"))
 	if r_ter != null:
 		var rect_t := _padded_used_rect(r_ter, 10)
 		var out_t := _stylize_crop(r_ter, rect_t, 1120, 600, 1.18, 0.34)
@@ -209,11 +212,10 @@ func _run() -> void:
 
 		var out_reefs: Image = null
 		if p_reefs != null:
-			out_reefs = _stylize_crop(p_reefs, urect, out_ship.get_width(), out_ship.get_height(), 1.12, 0.28, true, 0.04, false)
+			out_reefs = _stylize_volcanic_rock_hd2d(p_reefs, urect, out_ship.get_width(), out_ship.get_height(), true)
 			_strip_center_speck(out_reefs)
-			_apply_waterline_wetness(out_reefs, 22, true)
 			out_reefs.save_png(out_dir.path_join("v4_pecio_reefs.png"))
-			print("STYLIZED v4_pecio_reefs.png ", out_reefs.get_size())
+			print("STYLIZED v4_pecio_reefs.png (AAA sculpted volcanic basalt) ", out_reefs.get_size())
 
 		var out_pfoam := _generate_pecio_water_foam(out_ship, out_reefs, out_bones)
 		out_pfoam.save_png(out_dir.path_join("v4_pecio_water_foam.png"))
@@ -227,11 +229,24 @@ func _run() -> void:
 		out_app.save_png(out_dir.path_join("v4_pecio_approach_bones.png"))
 		print("STYLIZED v4_pecio_approach_bones.png ", out_app.get_size())
 
-	# 6. CAMPAMENTO PLAYA (R1.2 real 3D->2D lateral cove with feathered coastal flanks!)
+	# 5b. AAA 3D Sculpted Stormwreck R1.3 Volcanic Sea-Stack Islets (Review 20d0b1ba: High-Res crisp ink & eroded cracks matching boat!)
+	for islet_pair in [
+		["r1_islet_a_raw.png", "v4_r1_islet_a.png", 960, 620],
+		["r1_islet_b_raw.png", "v4_r1_islet_b.png", 840, 660],
+		["r1_islet_c_raw.png", "v4_r1_islet_c.png", 980, 480],
+	]:
+		var r_is := _load_rgba(raw_dir.path_join(String(islet_pair[0])))
+		if r_is != null:
+			var ris_rect := _padded_used_rect(r_is, 12)
+			var out_is := _stylize_volcanic_rock_hd2d(r_is, ris_rect, int(islet_pair[2]), int(islet_pair[3]))
+			out_is.save_png(out_dir.path_join(String(islet_pair[1])))
+			print("STYLIZED ", String(islet_pair[1]), " ", out_is.get_size())
+
+	# 6. CAMPAMENTO PLAYA (R1.2 real 3D->2D High-Res lateral cove — Review 7fa0616a & b56c1c18!)
 	var r_playa := _load_rgba(raw_dir.path_join("camp_playa_raw.png"))
 	if r_playa != null:
 		var rp := _padded_used_rect(r_playa, 14)
-		var out_playa := _stylize_camp_playa_hd2d(r_playa, rp, 1020, 520)
+		var out_playa := _stylize_camp_playa_hd2d(r_playa, rp, 1560, 780)
 		out_playa.save_png(out_dir.path_join("v4_camp_playa_cove.png"))
 		print("STYLIZED v4_camp_playa_cove.png ", out_playa.get_size())
 		var playa_foam := _generate_coastal_shore_contact(out_playa, null)
@@ -540,7 +555,7 @@ func _make_ghost_variant(ship: Image) -> Image:
 				g.set_pixel(x, y, Color(0, 0, 0, 0))
 	return g
 
-func _stylize_retiro_maritime_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int, force_exact_size: bool = false, ink_mult: float = 1.0, sil_alpha: float = 0.40, sil_tint: Color = Color(0.11, 0.15, 0.19, 1.0)) -> Image:
+func _stylize_retiro_maritime_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int, force_exact_size: bool = false, ink_mult: float = 1.0, sil_alpha: float = 0.40, sil_tint: Color = Color(0.11, 0.15, 0.19, 1.0), foliage_max_vy: float = 0.62) -> Image:
 	# Dedicated HD-2D maritime Retiro pass preserving 100% of real 3D geometry & perspective while
 	# applying color-harmonized painterly ink (NO harsh black cutout outlines!),
 	# rich warm-vs-cool chiaroscuro matching the hand-painted rowboat & V3 basalt cliffs!
@@ -601,7 +616,7 @@ func _stylize_retiro_maritime_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: 
 				b = lerpf(b, round(b * 20.0) / 20.0, 0.30)
 
 				var l := r * 0.299 + g * 0.587 + b * 0.114
-				var is_foliage := (g > r * 1.045) and (g > b * 1.04) and (vy < 0.62)
+				var is_foliage := (g > r * 1.045) and (g > b * 1.04) and (vy < foliage_max_vy)
 				var is_warm_stone := (r > b * 1.12) and (l > 0.28) and not is_foliage
 				if is_foliage:
 					# P1.4: Deep rich organic multi-plane woodland (eliminate pale chalky mint highlights -> warm olive sunlit crowns + deep cool spruce shadows!)
@@ -831,35 +846,85 @@ func _strip_pecio_yellow_ring(im: Image) -> void:
 				var rep := im.get_pixel(x, maxi(0, y - 6))
 				im.set_pixel(x, y, Color(rep.r, rep.g, rep.b, c.a))
 
+func _apply_unsharp_hd2d(im: Image, amount: float = 0.55) -> void:
+	## Crisp local unsharp-mask pass so 3D->2D rocks & coves match the razor-sharp illustrated linework of the rowboat!
+	var w := im.get_width()
+	var h := im.get_height()
+	var copy := im.duplicate() as Image
+	for y in range(1, h - 1):
+		for x in range(1, w - 1):
+			var c := copy.get_pixel(x, y)
+			if c.a < 0.25:
+				continue
+			var n0 := copy.get_pixel(x - 1, y)
+			var n1 := copy.get_pixel(x + 1, y)
+			var n2 := copy.get_pixel(x, y - 1)
+			var n3 := copy.get_pixel(x, y + 1)
+			if n0.a < 0.25 or n1.a < 0.25 or n2.a < 0.25 or n3.a < 0.25:
+				continue
+			var avg_r := (n0.r + n1.r + n2.r + n3.r) * 0.25
+			var avg_g := (n0.g + n1.g + n2.g + n3.g) * 0.25
+			var avg_b := (n0.b + n1.b + n2.b + n3.b) * 0.25
+			im.set_pixel(x, y, Color(
+				clampf(c.r + (c.r - avg_r) * amount, 0.0, 1.0),
+				clampf(c.g + (c.g - avg_g) * amount, 0.0, 1.0),
+				clampf(c.b + (c.b - avg_b) * amount, 0.0, 1.0),
+				c.a
+			))
+
+func _stylize_volcanic_rock_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int, force_exact_size: bool = false) -> Image:
+	## Review 20d0b1ba AAA Sculpted Volcanic Basalt HD-2D pass:
+	## Razor-sharp eroded rock texture with crisp Voronoi cracks, olive moss ledges & hand-inked
+	## Sobel structural linework matching the illustrated clarity of the rowboat (ZERO blurry softness!).
+	var im := _stylize_crop(src, rect, max_w, max_h, 1.12, 0.44, force_exact_size, 0.020, false)
+	_apply_unsharp_hd2d(im, 0.68)
+	var w := im.get_width()
+	var h := im.get_height()
+	for y in range(h):
+		for x in range(w):
+			var c := im.get_pixel(x, y)
+			if c.a < 0.08:
+				continue
+			var l := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+			# Lift only extreme pitch-black shadows slightly into cool deep Stormwreck slate-blue
+			var lift := clampf((0.12 - l) / 0.12, 0.0, 1.0)
+			# Tame any hot specular spots so basalt stays rich stony volcanic rock while keeping moss vivid
+			var is_moss := (c.g > c.r * 1.06 and c.g > c.b * 1.04)
+			var r := clampf(c.r * (0.98 if is_moss else 0.94) + lift * 0.036, 0.0, 0.84)
+			var g := clampf(c.g * (1.04 if is_moss else 0.97) + lift * 0.050, 0.0, 0.86)
+			var b := clampf(c.b * (0.94 if is_moss else 1.01) + lift * 0.068, 0.0, 0.88)
+			im.set_pixel(x, y, Color(r, g, b, c.a))
+	_apply_waterline_wetness(im, 28, true)
+	return im
+
 func _stylize_pecio_bones_hd2d(src: Image, rect: Rect2i, out_w: int, out_h: int) -> Image:
-	# EXP01-R2 Fase 4.1: Ancient sea-weathered dragon ivory with volumetric shading (NEVER flat bright white!),
-	# salt-darkened wet waterline bases, marine algae/barnacle staining and water meniscus occlusion.
-	var im := _stylize_crop(src, rect, out_w, out_h, 0.94, 0.30, true, 0.01, false)
+	# AAA Sea-Weathered Ancient Dragon Ivory: preserves rich warm fossilized parchment-ivory tones,
+	# dark horn keratin contrast, deep orbital/nasal cavities, sculptural chiaroscuro & wet algae bases.
+	var im := _stylize_crop(src, rect, out_w, out_h, 1.06, 0.24, true, 0.015, false)
 	for y in range(out_h):
 		for x in range(out_w):
 			var c := im.get_pixel(x, y)
 			if c.a < 0.05:
 				continue
-			# Strip tiny center selection ring speck in open mid-channel gap & stray dark rigging fragments
+			# Strip tiny center selection ring speck in open mid-channel gap + tiny bow holdout floaters above bow ribs
 			if x > int(out_w * 0.52) and x < int(out_w * 0.59) and y > int(out_h * 0.64) and y < int(out_h * 0.76):
 				im.set_pixel(x, y, Color(0, 0, 0, 0))
 				continue
-			var l := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
-			if l < 0.16 and y < int(out_h * 0.80):
+			if x > int(out_w * 0.80) and y < int(out_h * 0.70):
 				im.set_pixel(x, y, Color(0, 0, 0, 0))
 				continue
-			var wear := 0.90 + 0.10 * sin(float(x) * 0.17 + float(y) * 0.23) * cos(float(x) * 0.09 - float(y) * 0.14)
-			var wl := clampf(l * 0.92 * wear, 0.0, 0.88)
-			var r := clampf(lerpf(c.r * 0.92, wl * 0.95, 0.45), 0.0, 1.0)
-			var g := clampf(lerpf(c.g * 0.90, wl * 0.90, 0.45), 0.0, 1.0)
-			var b := clampf(lerpf(c.b * 0.84, wl * 0.77, 0.45), 0.0, 1.0)
+			var l := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+			var sh := 1.0 - smoothstep(0.06, 0.34, l)
+			var r := clampf(c.r * 1.02 - sh * 0.02, 0.0, 0.92)
+			var g := clampf(c.g * 0.99 - sh * 0.01, 0.0, 0.89)
+			var b := clampf(c.b * 0.94 + sh * 0.02, 0.0, 0.84)
 			im.set_pixel(x, y, Color(r, g, b, c.a))
-	_apply_waterline_wetness(im, 30, true)
+	_apply_waterline_wetness(im, 26, true)
 	return im
 
 func _stylize_pecio_approach_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int) -> Image:
-	# EXP01-R2 Fase 4: R1.3 emergent reef rocks + partial dragon bone spires rising out of foaming shoals!
-	var im := _stylize_crop(src, rect, max_w, max_h, 1.02, 0.28, false, 0.02, false)
+	# AAA R1.3 emergent dragon bone spires rising out of foaming shoals (clean waterline wetness ONLY, ZERO mid-air foam shadow!)
+	var im := _stylize_crop(src, rect, max_w, max_h, 1.06, 0.24, false, 0.015, false)
 	var w := im.get_width()
 	var h := im.get_height()
 	for y in range(h):
@@ -868,19 +933,21 @@ func _stylize_pecio_approach_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: i
 			if c.a < 0.05:
 				continue
 			var l := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
-			if l > 0.48:
-				im.set_pixel(x, y, Color(c.r * 0.86, c.g * 0.84, c.b * 0.78, c.a))
-	_apply_waterline_wetness(im, 28, true)
-	var foam := _generate_pecio_water_foam(null, im, null)
-	for y in range(h):
+			var hi := smoothstep(0.42, 0.86, l)
+			im.set_pixel(x, y, Color(clampf(c.r * (1.02 + hi * 0.10), 0.0, 0.96), clampf(c.g * (1.00 + hi * 0.09), 0.0, 0.94), clampf(c.b * (0.96 + hi * 0.07), 0.0, 0.90), c.a))
+	# Apply tidal wetness ONLY to pixels near the true bottom waterline (y > h * 0.72) so the upper bone arch stays dry & crisp!
+	var wl_start := int(float(h) * 0.72)
+	for y in range(wl_start, h):
+		var wt := clampf(float(y - wl_start) / maxf(1.0, float(h - wl_start)), 0.0, 1.0)
 		for x in range(w):
-			var fc := foam.get_pixel(x, y)
-			if fc.a > 0.02:
-				var bc := im.get_pixel(x, y)
-				if bc.a < 0.25:
-					im.set_pixel(x, y, fc)
-				else:
-					im.set_pixel(x, y, Color(lerpf(bc.r, fc.r, fc.a * 0.65), lerpf(bc.g, fc.g, fc.a * 0.65), lerpf(bc.b, fc.b, fc.a * 0.65), maxf(bc.a, fc.a)))
+			var c := im.get_pixel(x, y)
+			if c.a < 0.05:
+				continue
+			var wet := pow(wt, 1.3)
+			var r := lerpf(c.r * (1.0 - wet * 0.42), 0.14, wet * 0.28)
+			var g := lerpf(c.g * (1.0 - wet * 0.32), 0.24, wet * 0.28)
+			var b := lerpf(c.b * (1.0 - wet * 0.22), 0.22, wet * 0.28)
+			im.set_pixel(x, y, Color(r, g, b, c.a))
 	return im
 
 func _generate_pecio_water_foam(ship_img: Image, reefs_img: Image, bones_img: Image) -> Image:
@@ -940,9 +1007,11 @@ func _feather_horizontal_coast_edges(im: Image, fade_px: int = 88) -> void:
 			im.set_pixel(x, y, Color(c.r, c.g, c.b, c.a * fx))
 
 func _stylize_camp_playa_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int) -> Image:
-	# EXP01-R3 Fase 5: Preserves 100% opaque volcanic basalt headlands, pine slopes & real 3D Campamento Playa cove
-	# (ZERO ghostly translucent blurred side edges, ZERO washed-out beige floating box!).
-	var im := _stylize_retiro_maritime_hd2d(src, rect, max_w, max_h)
+	# EXP01-R3 + Review 7fa0616a & b56c1c18: High-Resolution crisp HD-2D Campamento Playa cove
+	# with continuous hillside foliage shading (foliage_max_vy=0.98 -> ZERO horizontal band at 62%!)
+	# and clean seamless lateral hillside framing without rectangular cuts!
+	var im := _stylize_retiro_maritime_hd2d(src, rect, max_w, max_h, false, 1.08, 0.34, Color(0.11, 0.15, 0.19, 1.0), 0.98)
+	_apply_unsharp_hd2d(im, 0.54)
 	var w := im.get_width()
 	var h := im.get_height()
 	for y in range(h):
@@ -955,15 +1024,22 @@ func _stylize_camp_playa_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int) 
 			var b := c.b
 			var l := r * 0.299 + g * 0.587 + b * 0.114
 			var sat := maxf(r, maxf(g, b)) - minf(r, minf(g, b))
-			# Keep bright beach sand warm & natural without neon highlight blowout while keeping dark basalt & pines crisp
+			# Keep bright beach sand warm & natural without neon highlight blowout while keeping basalt & pines crisp
 			if l > 0.54 and sat < 0.24 and not (r > b * 1.38 and r - g > 0.08):
 				var sand_t := clampf((l - 0.54) / 0.36, 0.0, 1.0)
-				r = lerpf(r, r * 0.84 + 0.015, sand_t * 0.60)
-				g = lerpf(g, g * 0.85 + 0.015, sand_t * 0.60)
-				b = lerpf(b, b * 0.88 + 0.025, sand_t * 0.55)
+				r = lerpf(r, r * 0.86 + 0.015, sand_t * 0.54)
+				g = lerpf(g, g * 0.87 + 0.015, sand_t * 0.54)
+				b = lerpf(b, b * 0.90 + 0.025, sand_t * 0.48)
 			# Solid opaque terrain silhouette (never see-through against sky or ocean!)
 			var solid_a := 1.0 if c.a > 0.52 else c.a
 			im.set_pixel(x, y, Color(clampf(r, 0.0, 1.0), clampf(g, 0.0, 1.0), clampf(b, 0.0, 1.0), solid_a))
+	# Strip ONLY detached foreground marine reef boulders far below the sandy waterline (y > 86%, x < 14%)
+	for y in range(int(float(h) * 0.86), h):
+		for x in range(0, int(float(w) * 0.14)):
+			im.set_pixel(x, y, Color(0, 0, 0, 0))
+	var tight := _padded_used_rect(im, 4)
+	if tight.size.x > 64 and tight.size.y > 64 and (tight.size.y < h - 16):
+		im = im.get_region(tight)
 	return im
 
 func _stylize_hinterland_hd2d(src: Image, rect: Rect2i, max_w: int, max_h: int) -> Image:

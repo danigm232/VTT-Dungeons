@@ -1,0 +1,44 @@
+{
+  "id": "sw-sinensa-pleamar-ill",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-sinensa",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_ill",
+  "direction": "se",
+  "fps": 1.45,
+  "loop": true,
+  "referenceHeight": 456,
+  "pivot": [
+    0.5,
+    0.968421052631579
+  ],
+  "dependencies": [
+    "sw-sinensa"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "B5 seated support",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/ill/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/ill/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/ill/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/ill/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/ill/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/ill/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/ill/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/ill/08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/ill/09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/ill/10.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/sinensa.png",
+    "method": "ImageGen with existing art, RGBA cell extraction and fixed baseline",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/masters/ill.png",
+    "sha256": "c92dc18b0c4af53df801a8d558f35bc990f21bd4593574156cada3e429b7b2d1"
+  }
+}

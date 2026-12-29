@@ -358,6 +358,7 @@ var budget: Label
 var action_tray: VBoxContainer
 var preview_point:=Vector3.ZERO
 var preview_valid:=false
+var _aim_in_air:=false
 var preview_target: String=""
 var _wheel_origin:=Vector2.INF
 var _last_touch_msec: int=-1000
@@ -734,13 +735,16 @@ func _refresh_action_tray() -> void:
 		return
 	var mode:=Targeting.mode(armed); var geometry:=Targeting.geometry(armed)
 	var instruction: String="Marca la dirección del cono" if geometry.get("placement","")=="direction" else "Marca la zona en el terreno" if mode=="point" else "Toca el objeto en el mapa" if mode=="object" else "Toca una criatura en el mapa"
+	if _can_cast_freely():
+		instruction="Señala una criatura, un objeto o el suelo"
+		_button(action_tray,"Al aire",_cast_upward)
 	if str(armed.get("id",""))=="jump":
 		var jm: Dictionary=Targeting.jump_metrics(_actor_profile_dict(acting_id()))
 		instruction="Saltar (FUE %d) · Elige destino: en parado ≤ %.1f m · carrerilla auto ≤ %.1f m" % [int(jm.fue),float(jm.standing_m),float(jm.running_m)]
 	var label:=ThemeKit.make_label(instruction,14,ThemeKit.COL_HEADING); label.add_theme_constant_override("outline_size",3); label.add_theme_color_override("font_outline_color",Color.BLACK); action_tray.add_child(label)
 	if mode=="object":
 		var field:=LineEdit.new(); field.name="ObjectDescription"; field.placeholder_text="Objeto al alcance (o tócalo en el mapa)"; field.text=action_options.get("object_label",""); field.custom_minimum_size=Vector2(330,36); action_tray.add_child(field); field.text_changed.connect(func(value): action_options.object_label=value)
-	if armed.get("basic",false) or armed.get("resolution","")=="guided" or armed.get("healing",false): return
+	if _can_cast_freely() or armed.get("basic",false) or armed.get("resolution","")=="guided" or armed.get("healing",false): return
 	var options:=HBoxContainer.new(); action_tray.add_child(options)
 	for option in [["advantage","Ventaja"],["knockout","No letal"],["sneak","Furtivo"]]:
 		if option[0]=="knockout" and armed.get("range",{}).get("kind","")!="melee": continue
@@ -777,6 +781,8 @@ func _refresh_wheel() -> void:
 		if category=="other":
 			for key in tactical_basic:
 				if Catalogue.BASIC.has(key): items.append({"id":key,"label":Catalogue.BASIC[key],"basic":true})
+			for inv_act in _tactical_inventory_actions(id):
+				items.append(inv_act)
 			if rules.active: items.append({"id":"end-turn","label":"Terminar turno","basic":true,"instant":"end-turn"})
 			if rules.active: items.append({"id":"withdraw","label":"Huir","basic":true})
 			if not str(actor.concentration).is_empty(): items.append({"id":"end-concentration","label":"Terminar concentración","basic":true})
@@ -999,9 +1005,81 @@ func _actor_profile_dict(actor_id: String) -> Dictionary:
 			return a
 	return rules.actors.get(actor_id, {})
 
-func declare_target(id: String,point:=Vector3.ZERO) -> void:
+func _can_cast_freely() -> bool:
+	return not rules.active and rules.sequence.is_empty() and Targeting.allows_free_cast(armed)
+
+func _cast_upward() -> void:
+	var caster:=token(acting_id())
+	if not caster or not _can_cast_freely(): return
+	var height:=minf(4.5,float(armed.get("range",{}).get("normalMeters",1.5)))
+	declare_target("",caster.global_position+caster.get_parent().global_basis*Vector3.UP*height,"air")
+
+func _tactical_env() -> Node:
+	if ui == null or ui.get("main_ctrl") == null:
+		return null
+	var mc: Node = ui.main_ctrl
+	if mc.has_method("get_tactical_environment"):
+		return mc.call("get_tactical_environment")
+	return mc.get_node_or_null("TacticalEnvironment")
+
+func _tactical_core() -> Node:
+	var env := _tactical_env()
+	if is_instance_valid(env) and "core" in env and is_instance_valid(env.get("core")):
+		return env.get("core")
+	return env if (is_instance_valid(env) and env.has_method("apply_damage_to_prop")) else null
+
+func _find_inv_item_key(actor_id: String, substr: String) -> String:
+	if ui == null or ui.get("inventory_bridge") == null:
+		return ""
+	var stock: Dictionary = ui.inventory_bridge.items_for_actor(actor_id)
+	for k in stock:
+		if str(k).contains(substr) and int(stock[k].get("count", 0)) > 0:
+			return str(k)
+	return ""
+
+func _consume_inv_item(actor_id: String, substr: String) -> bool:
+	var k := _find_inv_item_key(actor_id, substr)
+	if k.is_empty():
+		return false
+	var stock: Dictionary = ui.inventory_bridge.items_for_actor(actor_id)
+	var cnt := int(stock[k].get("count", 0)) - 1
+	if cnt <= 0:
+		stock.erase(k)
+	else:
+		stock[k]["count"] = cnt
+	return true
+
+func _tactical_inventory_actions(actor_id: String) -> Array:
+	var out: Array = []
+	if _tactical_core() == null:
+		return out
+	if not _find_inv_item_key(actor_id, "aceite").is_empty():
+		out.append({"id":"throw-oil","label":"Lanzar aceite","basic":true,"target_mode":"point","range":{"normalMeters":6.0,"longMeters":6.0},"detail":"Estrella un frasco de aceite inflamable (6 m)"})
+	if not _find_inv_item_key(actor_id, "bolas_de_metal").is_empty():
+		out.append({"id":"throw-ball-bearings","label":"Bolas de metal","basic":true,"target_mode":"point","range":{"normalMeters":1.8,"longMeters":1.8},"detail":"Esparce 1.000 bolas de metal (Salv. DES CD 10 o Derribado)"})
+	return out
+
+func declare_target(id: String,point:=Vector3.ZERO,free_cast: String="") -> void:
 	if armed.is_empty(): return
 	var actor_id:=acting_id()
+	var aid_now:=str(armed.get("id",""))
+	if aid_now in ["throw-oil", "throw-ball-bearings"]:
+		var tcore := _tactical_core()
+		var tok_o := token(actor_id)
+		var sub_key := "aceite" if aid_now == "throw-oil" else "bolas_de_metal"
+		if tcore == null or tok_o == null or not _consume_inv_item(actor_id, sub_key):
+			ui.notify_mesa("No te queda ese objeto en la mochila."); return
+		tcore.call("launch_projectile", {
+			"kind": "oil_flask" if aid_now == "throw-oil" else "ball_bearings",
+			"from": tok_o.global_position + Vector3(0.0, 1.0, 0.0),
+			"to": point,
+			"duration": 0.36,
+			"arc_height": 1.35,
+			"radius": 1.65 if aid_now == "throw-oil" else 1.5,
+			"source_actor": actor_id,
+		})
+		if tok_o.has_method("play_action_animation"): tok_o.play_action_animation("interact", 0.5)
+		armed.clear(); wheel_open=false; preview_valid=false; ui.refresh_all(); refresh(); return
 	if str(armed.get("id",""))=="jump":
 		var tok:=token(actor_id)
 		var jm:=Targeting.jump_metrics(_actor_profile_dict(actor_id))
@@ -1015,7 +1093,7 @@ func declare_target(id: String,point:=Vector3.ZERO) -> void:
 		if rules.request_basic(actor_id,str(armed.id),str(armed.label),"",context): armed.clear()
 		else: ui.notify_mesa(rules.last_error)
 		refresh(); return
-	if not rules.active and Targeting.mode(armed)=="enemy" and not armed.get("healing",false):
+	if free_cast.is_empty() and not rules.active and Targeting.mode(armed)=="enemy" and not armed.get("healing",false):
 		if not rules.actors.has(id) or rules.actors[id].dead: ui.notify_mesa("Elige una criatura válida."); return
 		var range_data: Dictionary=armed.get("range",{})
 		if rules.distance(actor_id,id)>float(range_data.get("longMeters",range_data.get("normalMeters",1.5)))+.15: ui.notify_mesa("Objetivo fuera de alcance."); return
@@ -1027,6 +1105,7 @@ func declare_target(id: String,point:=Vector3.ZERO) -> void:
 	var origin:=token(actor_id)
 	var options: Dictionary={"point":point,"range_point":origin.get_parent().to_local(point) if origin else point,"trigger":trigger}
 	options.merge(action_options,true)
+	if not free_cast.is_empty(): options.free_cast=free_cast
 	if rules.declare(actor_id,str(armed.id),id,options): armed.clear()
 	else: ui.notify_mesa(rules.last_error)
 	refresh()
@@ -1038,6 +1117,11 @@ func _basic(kind: String) -> void:
 	if kind=="end-concentration": rules.end_concentration(acting_id()); refresh(); return
 	if kind=="ready": _choose_ready(); return
 	if kind=="withdraw": rules.request_withdraw(acting_id()); wheel_open=false; refresh(); return
+	if kind in ["throw-oil", "throw-ball-bearings"]:
+		for ta in _tactical_inventory_actions(acting_id()):
+			if str(ta.id) == kind:
+				armed = ta.duplicate(true)
+				action_options.clear(); preview_valid=false; wheel_open=true; refresh(); return
 	if kind in ["help","influence","use-object","search","grapple","shove","stabilize","pick-lock","disarm-trap","climb","swim","jump"]:
 		var lbl_txt := str(Catalogue.BASIC.get(kind, kind))
 		for ex in Catalogue.EXPLORE:
@@ -1105,7 +1189,12 @@ func _after_start() -> void:
 func next_turn() -> void:
 	var previous_round: int=rules.round_number
 	if not rules.next_turn(str(ui.selected_actor_id),ui.current_role=="dm"): ui.notify_mesa(rules.last_error)
-	if rules.round_number>previous_round: ui.advance_clock_seconds((rules.round_number-previous_round)*6)
+	if rules.round_number>previous_round:
+		var elapsed_r: int = int(rules.round_number) - previous_round
+		ui.advance_clock_seconds(elapsed_r * 6)
+		var tcore := _tactical_core()
+		if tcore and tcore.has_method("advance_round"):
+			tcore.call("advance_round", elapsed_r)
 	armed.clear(); wheel_open=true; page=0; ui.refresh_all(); refresh()
 
 func end_combat() -> void:
@@ -1122,7 +1211,22 @@ func _resolved(event: Dictionary) -> void:
 		visuals.play(event)
 		wheel_open=true; category=""; page=0
 		ui.notify_mesa("%s · %s%s" % [rules.actors[event.actor].name,str(event.action.label).split("·")[0]," · %d" % event.amount if int(event.amount)>0 else ""])
+		var tcore_a := _tactical_core()
+		if tcore_a:
+			var act_d: Dictionary = event.get("action", {})
+			var pt_a: Vector3 = event.get("point", Vector3.INF)
+			if not pt_a.is_finite() and event.has("target") and token(str(event.target)):
+				pt_a = token(str(event.target)).global_position
+			if pt_a.is_finite():
+				var rad_a := 2.4 if str(act_d.get("id","")) == "burning-hands" else 1.25
+				tcore_a.call("apply_element_at_point", pt_a, str(act_d.get("damageType","")), rad_a, maxi(4, int(event.get("amount", 6))), str(event.get("actor","")), str(act_d.get("id","")))
 	elif event.get("type","")=="basic":
+		if str(event.get("action",{}).get("id","")) == "shove":
+			var tcore_s := _tactical_core()
+			var att_b := token(str(event.actor))
+			var tgt_b := token(str(event.get("target","")))
+			if tcore_s and att_b and tgt_b:
+				tcore_s.call("execute_tactical_shove", att_b, tgt_b, 1.65, false, false)
 		var body:=token(str(event.actor))
 		if body:
 			var poses: Dictionary = body.char_profile.get("combat_basic",{})
@@ -1265,13 +1369,30 @@ func update_preview_point(point: Vector3,hovered_id: String="") -> void:
 		var meters:=maxf(maxf(absf(difference.x),absf(difference.z)),absf(difference.y))
 		preview_valid=range_data.is_empty() or meters<=float(range_data.get("longMeters",range_data.get("normalMeters",1.5)))+.15
 	if geometry.get("placement","")=="direction": preview_valid=Vector2(difference.x,difference.z).length()>.01
+	if hovered_id.is_empty() and _can_cast_freely(): return
 	if mode in ["enemy","ally","creature"]: preview_valid=preview_valid and Targeting.accepts(armed,rules.actors[acting_id()],rules.actors.get(hovered_id,{})) and not rules.actors.get(hovered_id,{}).get("dead",true)
 
 func _preview_at(screen: Vector2) -> void:
+	_aim_in_air=false
 	var body: Node3D=ui.map_interaction._token_at(screen)
 	if body and body.has_meta("combat_id"):
 		update_preview_point(body.global_position,str(body.get_meta("combat_id"))); return
 	var hit: Dictionary=ui.map_interaction._pick(screen)
+	if hit.is_empty() and _can_cast_freely():
+		# Intersect the cursor ray with a vertical plane through the caster.
+		var camera: Camera3D=ui.camera
+		var caster:=token(acting_id())
+		if not caster:
+			preview_valid=false
+			preview_target=""
+			return
+		var normal:=camera.global_basis.z.slide(Vector3.UP).normalized()
+		if normal.is_zero_approx(): normal=Vector3.UP
+		var aim=Plane(normal,caster.global_position).intersects_ray(camera.project_ray_origin(screen),camera.project_ray_normal(screen))
+		if aim!=null:
+			_aim_in_air=true
+			update_preview_point(aim)
+			return
 	if hit.is_empty(): preview_valid=false; preview_target=""
 	else: update_preview_point(hit.position)
 
@@ -1316,10 +1437,43 @@ func _select_map_point(screen: Vector2) -> void:
 	_preview_at(screen)
 	var mode:=Targeting.mode(armed)
 	if mode in ["enemy","ally","creature"]:
-		if preview_target.is_empty(): return
+		if preview_target.is_empty():
+			var tcore := _tactical_core()
+			var tenv := _tactical_env()
+			var act_tok := token(acting_id())
+			var aid := str(armed.get("id",""))
+			var range_d: Dictionary = armed.get("range", {})
+			var max_r := float(range_d.get("longMeters", range_d.get("normalMeters", 1.8))) + 0.35
+			if tcore and act_tok:
+				if aid == "shove" and tenv and tenv.has_method("find_pleamar_npc_at_point"):
+					var npc_n: Node3D = tenv.call("find_pleamar_npc_at_point", preview_point, 1.75)
+					if is_instance_valid(npc_n) and act_tok.global_position.distance_to(npc_n.global_position) <= 2.4:
+						tcore.call("execute_tactical_shove", act_tok, npc_n, 1.85, false, false)
+						armed.clear(); wheel_open=false; refresh(); return
+				var prop_hit: Dictionary = tcore.call("pick_prop_at_screen", ui.camera, screen, 56.0)
+				if prop_hit.is_empty() and preview_point.is_finite():
+					prop_hit = tcore.call("find_nearest_prop", preview_point, 1.55, true)
+				if not prop_hit.is_empty():
+					var ppos: Vector3 = prop_hit["pos"]
+					if act_tok.global_position.distance_to(ppos) <= max_r:
+						tcore.call("apply_damage_to_prop", str(prop_hit["id"]), str(armed.get("damageType","")), 8, acting_id(), aid)
+						if act_tok.has_method("play_action_animation"): act_tok.play_action_animation("interact", 0.5)
+						armed.clear(); wheel_open=false; refresh(); return
+					else:
+						ui.notify_mesa("Objeto fuera de alcance (máx. %.1f m)." % max_r); return
+				if preview_point.is_finite() and act_tok.global_position.distance_to(preview_point) <= max_r and aid in ["ray-of-frost", "sacred-flame", "fire-bolt", "magic-missile"]:
+					var env_res: Dictionary = tcore.call("apply_element_at_point", preview_point, str(armed.get("damageType","")), 1.6, 6, acting_id(), aid)
+					if not (env_res.get("created_surfaces", []) as Array).is_empty() or not (env_res.get("affected_props", []) as Array).is_empty():
+						armed.clear(); wheel_open=false; refresh(); return
+			if _can_cast_freely():
+				if preview_valid: declare_target("",preview_point,"air" if _aim_in_air else "surface")
+				else: ui.notify_mesa("Punto fuera de alcance.")
+			return
 		declare_target(preview_target,preview_point)
 	elif mode in ["point","object"]:
 		if not preview_valid: ui.notify_mesa("Zona fuera de alcance o sin superficie válida."); return
+		if not rules.active and str(armed.get("id","")) == "burning-hands" and _tactical_core() != null:
+			_tactical_core().call("apply_element_at_point", preview_point, "fuego", 2.8, 10, acting_id(), "burning-hands")
 		if mode=="object" and str(action_options.get("object_label","")).strip_edges().is_empty():
 			var hit: Dictionary=ui.map_interaction._pick(screen)
 			var node: Node=hit.get("collider")

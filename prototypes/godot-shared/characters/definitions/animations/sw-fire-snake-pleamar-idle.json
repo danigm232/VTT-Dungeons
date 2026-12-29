@@ -1,0 +1,42 @@
+{
+  "id": "sw-fire-snake-pleamar-idle",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-fire-snake",
+  "campaign": "stormwreck-isle",
+  "anatomy": "serpentine",
+  "action": "pleamar_idle",
+  "direction": "se",
+  "fps": 4,
+  "loop": true,
+  "referenceHeight": 339,
+  "pivot": [
+    0.5,
+    0.9669421487603306
+  ],
+  "dependencies": [
+    "sw-fire-snake"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fire-snake-01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fire-snake-02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fire-snake-03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fire-snake-04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fire-snake-05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fire-snake-06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fire-snake-07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fire-snake-08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fire-snake-09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fire-snake-10.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/fire-snake.png",
+    "method": "Pleamar 28/12, original candidate RGBA verified by SHA-256"
+  }
+}

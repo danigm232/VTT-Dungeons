@@ -1,5 +1,6 @@
 extends Control
 ## Native 2D renderer for all 18 skill loading scenes and 2-player contests.
+const ACROBATICS_POST := preload("res://loading/acrobatics-post.res")
 const INSIGHT_FLOOR_Y := 210.0
 
 var data: Dictionary = {}
@@ -8,6 +9,7 @@ var scene: Dictionary = {}
 var atlases: Array = []
 var plates: Dictionary = {}
 var ground_contacts: Dictionary = {}
+var rope_feet: Dictionary = {}
 var insight_stances: Dictionary = {}
 var clock: float = 0.0
 var progress: float = 0.0
@@ -19,6 +21,10 @@ var current := Transform2D.IDENTITY
 var font: Font = ThemeDB.fallback_font
 var title_font: Font = ThemeDB.fallback_font
 var bold_font: Font = ThemeDB.fallback_font
+var haze: GradientTexture2D
+var prepared_skill := ""
+var next_draw := 0.0
+var wrapped_lines := {}
 var role_clocks: Dictionary = {}
 var reduced: bool = false
 var override_elapsed: float = -1.0
@@ -30,6 +36,7 @@ func configure(catalog: Dictionary, model) -> void:
 	session = model
 	var contacts = JSON.parse_string(FileAccess.get_file_as_string("res://loading/ground_contacts.json"))
 	ground_contacts = contacts.get("frames", {}) if contacts is Dictionary else {}
+	rope_feet = contacts.get("ropeFeet", {}) if contacts is Dictionary else {}
 	insight_stances = contacts.get("insightStances", {}) if contacts is Dictionary else {}
 	load_art()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -44,17 +51,45 @@ func configure(catalog: Dictionary, model) -> void:
 	if bold_font == null: bold_font = font
 
 func load_art() -> void:
-	if not atlases.is_empty(): return
-	for i in range(int(data.atlasCount)): atlases.append(load("res://loading/art/atlas-%d.webp" % i))
-	plates.floor = load("res://loading/art/floor.webp")
-	plates.chasm = load("res://loading/art/chasm.webp")
+	if atlases.is_empty():
+		for i in int(data.atlasCount):
+			atlases.append(load("res://loading/art/cast-v9-%d.webp" % i))
+		plates.floor = load("res://loading/art/floor.webp")
+		plates.chasm = load("res://loading/art/chasm.webp")
+		plates.cloister = load("res://loading/art/cloister.png")
+		haze = GradientTexture2D.new()
+		haze.width = 64
+		haze.height = 64
+		haze.fill = GradientTexture2D.FILL_RADIAL
+		haze.fill_from = Vector2(0.5, 0.5)
+		haze.fill_to = Vector2(1.0, 0.5)
+		haze.gradient = Gradient.new()
+		haze.gradient.colors = PackedColorArray([Color.WHITE, Color(1,1,1,0)])
+	if session != null and not session.entry.is_empty(): _prepare_skill()
+
+func _prepare_skill() -> void:
+	var entry: Dictionary = session.entry
+	for candidate in data.scenes:
+		if candidate.id == entry.skill:
+			scene = candidate
+			break
+	if scene.is_empty(): return
+	prepared_skill = entry.skill
 
 func release_art() -> void:
 	atlases.clear()
 	plates.clear()
+	haze = null
+	prepared_skill = ""
+	scene = {}
 
 func _process(delta: float) -> void:
+	if not is_visible_in_tree() or atlases.is_empty(): return
 	if not reduced: clock += delta
+	next_draw -= delta
+	if next_draw > 0.00001: return
+	var rate := 12.0 if reduced else (60.0 if phase in ["prepare", "success", "failure"] else 30.0)
+	next_draw = maxf(0.0, next_draw + 1.0 / rate)
 	queue_redraw()
 
 func _transform(pos: Vector2, tilt: float = 0, scale: Vector2 = Vector2.ONE) -> void:
@@ -76,7 +111,7 @@ func _cell(group: String, index: int, scale: float, center: bool = false, tint: 
 func _shadow(pos: Vector2, width: float, opacity: float = 1.0) -> void:
 	if opacity <= 0.005 or width <= 1.0: return
 	_transform(pos, 0, Vector2(width, 4))
-	for i in range(5, 0, -1): draw_circle(Vector2.ZERO, float(i) / 5.0, Color(0.015, 0.035, 0.04, 0.045 * opacity))
+	draw_texture_rect(haze, Rect2(-1, -1, 2, 2), false, Color(0.015, 0.035, 0.04, 0.26 * opacity))
 
 static func sample(track: Array, at: float) -> Dictionary:
 	var defaults = {"x": 0.0, "y": 0.0, "tilt": 0.0, "scale": 1.0, "opacity": 1.0, "cue": 0.0, "facing": 1.0}
@@ -97,15 +132,14 @@ static func sample(track: Array, at: float) -> Dictionary:
 	return result
 
 func _motion(prop: Dictionary, action: String) -> Dictionary:
-	var idle = sample(prop.get("ambient", []), fmod(clock / 3.2, 1.0) if not reduced else 0.0)
-	if phase in ["ambient", "roll"]: return idle
 	var track = prop.get(action, [])
-	if track.is_empty(): return idle
-	# Preparation blends into the first action key, never into the middle of a jump.
-	var target = sample(track, 0.0 if phase == "prepare" else progress)
-	if phase == "prepare":
-		for key in target: target[key] = lerpf(idle[key], target[key], progress) if key != "facing" else target[key]
-	return target
+	if phase in ["ambient", "roll", "prepare"] or track.is_empty():
+		var idle = sample(prop.get("ambient", []), fmod(clock / 3.2, 1.0) if not reduced else 0.0)
+		if phase != "prepare" or track.is_empty(): return idle
+		var first = sample(track, 0.0)
+		for key in first: first[key] = lerpf(idle[key], first[key], progress) if key != "facing" else first[key]
+		return first
+	return sample(track, progress)
 
 func _set_phase(character: String) -> float:
 	phase = "ambient"
@@ -126,13 +160,116 @@ func _set_phase(character: String) -> float:
 		phase = "success" if success else "failure"
 		progress = clampf((elapsed - 1.6) / (float(action.get("durationMs", 3800)) / 1000.0), 0, 1)
 		if progress >= 1: phase = "settledSuccess" if success else "settledFailure"
-		if reduced: progress = 1
+		if reduced:
+			progress = 1
+			phase = "settledSuccess" if success else "settledFailure"
 	return elapsed
+
+# The rope and the sole use the same curve, including the release after a fall.
+func _rope_y(x: float) -> float:
+	var t := clampf((x - 324.0) / 137.0, -1.0, 1.0)
+	var sag := 6.0
+	if not reduced and phase in ["success", "failure"]:
+		var duel: bool = session.entry.mode == "contest"
+		var release := 0.53 if duel else (0.73 if success else 0.52)
+		var loaded := smoothstep(0.18, 0.24, progress) * (1.0 - smoothstep(release, release + 0.08, progress))
+		sag += loaded * (4.0 if duel else 6.0)
+		var age := maxf(progress - release, 0.0)
+		sag += sin(age * 88.0) * exp(-age * 13.0) * 4.0
+	return 169.0 + sag * (1.0 - t * t)
+
+static func _flight(a: Vector2, b: Vector2, u: float, lift: float) -> Vector2:
+	return a.lerp(b, u) + Vector2.UP * (4.0 * lift * u * (1.0 - u))
+
+func _crossing_point(actor_height: float) -> Vector2:
+	var t := progress
+	if scene.id == "athletics":
+		if t < 0.265: return Vector2(116.0 + 65.0 * t / 0.265, 202)
+		if t < 0.305: return Vector2(181.0 + 7.0 * (t - 0.265) / 0.04, 202)
+		var height_limit := minf(79.0, 153.0 - actor_height * 0.88)
+		if not success:
+			if t < 0.48:
+				return _flight(Vector2(188,202), Vector2(385,177), (t-0.305)/0.175, height_limit * 0.72)
+			var u := clampf((t - 0.48) / 0.25, 0.0, 1.0)
+			return Vector2(385 + 38 * u * (2 - u), 177 + 68 * u + 70 * u * u)
+		if t < 0.495:
+			return _flight(Vector2(188,202), Vector2(476,202), (t-0.305)/0.19, height_limit)
+		var u := clampf((t - 0.495) / 0.265, 0.0, 1.0)
+		return Vector2(476 + 38 * u * (2 - u), 202)
+	if t < 0.065: return Vector2(164,202)
+	if t < 0.195:
+		return _flight(Vector2(164,202), Vector2(220,_rope_y(220)), (t-0.065)/0.13, 22.0)
+	var leave := 0.70 if success else 0.52
+	var end_x := 407.0 if success else 294.0
+	if t < leave:
+		var x := lerpf(220, end_x, clampf((t - 0.23) / (leave - 0.23), 0.0, 1.0))
+		return Vector2(x, _rope_y(x))
+	if not success:
+		var u := clampf((t - leave) / 0.24, 0.0, 1.0)
+		return Vector2(end_x + 16 * u, 169 + 12 * (1 - pow((end_x - 324.0)/137.0, 2)) + 125 * u * u)
+	if t < 0.73: return Vector2(end_x, _rope_y(end_x))
+	if t < 0.86:
+		return _flight(Vector2(end_x, _rope_y(end_x)), Vector2(493,202), (t-0.73)/0.13, 30)
+	return Vector2(493.0 + 7.0 * smoothstep(0.86, 0.92, t), 202)
+
+# Reserve the first two drawings for the push and the last two for absorbing the landing.
+static func _jump_pose(t: float, start: float, launch: float, land: float, finish: float) -> float:
+	if t < launch: return lerpf(0.0, 0.25, clampf((t-start)/(launch-start),0,1))
+	if t < land: return lerpf(0.25, 0.75, (t-launch)/(land-launch))
+	return lerpf(0.75, 1, clampf((t-land)/(finish-land),0,1))
+
+func _crossing_choice(character: String, config: Dictionary) -> Dictionary:
+	var idle: Dictionary = data.actors[character].guest.idle
+	if session.entry.mode == "contest":
+		if phase == "settledFailure" or (phase == "failure" and progress >= 0.53):
+			return config.failure[96]
+		return config.success[64]
+	if phase not in ["success","failure"]: return idle
+	var t := progress
+	if not success and t >= 0.80: return idle
+	if scene.id == "athletics":
+		if t < 0.265: return config.success[0]
+		if not success and t >= 0.48: return config.failure[96]
+		if t < 0.575:
+			var pose := _jump_pose(t, 0.225, 0.305, 0.495 if success else 0.48, 0.575)
+			return config.success[64].merged({"pose": pose}, true)
+		if t < 0.76: return config.success[0].merged({"pose": (t - 0.575) * 3.9}, true)
+		return idle
+	if t < 0.23: return config.success[0].merged({"pose": _jump_pose(t, 0, 0.065, 0.195, 0.23)}, true)
+	if not success and t >= 0.52: return config.failure[96]
+	if t < 0.70: return config.success[64]
+	if t < 0.92: return config.success[0].merged({"pose": _jump_pose(t, 0.67, 0.73, 0.86, 0.92)}, true)
+	return idle
+
+func _landing_dust() -> void:
+	if reduced or phase != "success": return
+	var running: bool = scene.id == "athletics"
+	var age: float = (progress - (0.495 if running else 0.86)) * scene.successAnimation.get("durationMs", 3800) * 0.001
+	if age < 0.0 or age > 0.32: return
+	_transform(Vector2(476 if running else 493, 202))
+	for i in 8:
+		var u := age / 0.32
+		var point := Vector2((i - 3.5) * (1.5 + 4.0 * u), -(8.0 + (i*19)%12) * 4.0 * u * (1.0-u))
+		draw_circle(point, 1.35 - u, Color(0.97, 0.76, 0.42, 0.85 * (1-u)))
 
 func _selection(character: String) -> Dictionary:
 	var config = data.actors[character].scenes[scene.id]
-	if phase in ["success", "failure"]: return config[phase][clampi(int(progress * 128), 0, 128)]
-	return config.get("ambient" if phase == "roll" else phase, config.ambient)
+	if scene.id in ["athletics", "acrobatics"]:
+		return _crossing_choice(character, config)
+	var choice: Dictionary
+	if phase in ["success", "failure"]:
+		choice = config[phase][clampi(int(progress * 128), 0, 128)]
+	else:
+		choice = config.get("ambient" if phase == "roll" else phase, config.ambient)
+	if scene.id == "stealth" and choice.role == "idle_crouch":
+		return choice.merged({"pose": 0.0}, true)
+	return choice
+
+static func animation_fps(choice: Dictionary, clip: Dictionary) -> float:
+	var rate := maxf(8.0, float(clip.fps))
+	if choice.role == "run_loop" and clip.loop:
+		return maxf(rate, 12.0 if clip.frames.size() >= 6 else 10.0)
+	return rate
 
 static func playback_frame(count: int, fps: float, elapsed: float, looped: bool, pose: float = -1.0) -> int:
 	if count < 1: return 0
@@ -158,25 +295,25 @@ func _actor(character: String, pos: Vector2, motion: Dictionary, selected: Dicti
 	if float(motion.opacity) <= 0.001: return
 	height = float(data.actors[character].height)
 	var choice = _selection(character) if selected.is_empty() else selected
-	var balance_ambient = session.entry.mode == "contest" and scene.id == "acrobatics" and phase in ["ambient", "roll", "prepare"]
-	if balance_ambient: choice = data.actors[character].scenes.acrobatics.success[64]
 	var clip = data.selections[int(choice.clip)]
 	var key = character + ":clip:" + str(choice.clip)
 	if not role_clocks.has(key): role_clocks[key] = clock
 	var time = clock - float(role_clocks[key])
-	var index = playback_frame(clip.frames.size(), 3.0 if balance_ambient else float(clip.fps), time, bool(clip.loop), float(choice.get("pose", -1)))
-	if reduced: index = clip.frames.size() - 1 if choice.has("pose") else 0
+	var index = playback_frame(clip.frames.size(), animation_fps(choice, clip), time, bool(clip.loop), float(choice.get("pose", -1)))
+	if reduced and not choice.has("pose"): index = 0
 	var scale = height / float(clip.referenceHeight)
-	var breath = 1.0 if choice.role in ["run_loop", "walk_loop", "sneak_loop", "jump", "slip"] or reduced else 1.0 + sin(clock * 2.7) * 0.0025
 	var sprite_pos := pos + Vector2(float(motion.x), float(motion.y))
+	var id := int(clip.frames[index])
+	if scene.id == "acrobatics" and choice.role == "walk_loop":
+		var sole: Array = rope_feet.get(str(id), [0,0])
+		sprite_pos.y = _rope_y(sprite_pos.x + float(sole[0])) - float(sole[1])
 	var draw_opacity := float(motion.opacity)
 	# Fade falling heroes naturally into chasm mist before they collide with the lower caption band.
 	if scene.get("terrain", "") == "chasm" and sprite_pos.y > 206.0:
 		draw_opacity *= clampf(1.0 - (sprite_pos.y - 206.0) / 34.0, 0.0, 1.0)
 	if draw_opacity <= 0.002: return
 	var facing := float(motion.facing) * (-1 if clip.mirror else 1)
-	var sprite_size := Vector2(facing, breath) * float(motion.scale)
-	var id := int(clip.frames[index])
+	var sprite_size := Vector2(facing, 1.0) * float(motion.scale)
 	if clip.paired:
 		var pose := Transform2D(float(motion.tilt), sprite_size, 0.0, sprite_pos)
 		if not _contact_shadows(id, pose, scale, draw_opacity):
@@ -188,6 +325,18 @@ func _actor(character: String, pos: Vector2, motion: Dictionary, selected: Dicti
 			_shadow(Vector2(sprite_pos.x, pos.y), height * 0.36, draw_opacity)
 	_transform(sprite_pos, float(motion.tilt), sprite_size)
 	_frame(id, scale, false, Color(1, 1, 1, draw_opacity))
+	if has_meta("review_actors") and draw_opacity > 0.001:
+		var frame: Dictionary = data.frames[id]
+		var bounds := Rect2(-Vector2(frame.pivot,frame.floor)*scale,Vector2(frame.width,frame.height)*scale)
+		var box: Rect2 = get_global_transform_with_canvas()*current*bounds
+		var screen_size := get_viewport_rect().size
+		var actors: Array = get_meta("review_actors")
+		actors.append({"character":character,"label":data.actors[character].label,
+			"animation":str(choice.role),"phase":phase,"clip":int(choice.clip),"frame":index,
+			"frame_id":id,"atlas":int(frame.atlas),"region":frame.region,
+			"resource":atlases[int(frame.atlas)].resource_path,
+			"bounds":[box.position.x/screen_size.x,box.position.y/screen_size.y,
+				box.size.x/screen_size.x,box.size.y/screen_size.y]})
 	if selected.is_empty():
 		var f: Dictionary = data.frames[id]
 		last_debug_info["hero"] = {"id": id, "atlas": int(f.atlas), "clip": int(choice.clip), "role": str(choice.role), "scale": scale, "pos": sprite_pos}
@@ -215,29 +364,47 @@ func _perception_visitor_text(text: String) -> String:
 	out = out.replace("la lechuza", str(n[0]))
 	return out
 
-func _draw_styled_rope(half_span: float, post_bottom: float, sag: float, twang: float = 0.0) -> void:
-	for x in [-half_span, half_span]:
-		# Ground shadow under each wooden post
-		draw_circle(Vector2(x, post_bottom + 1.0), 5.5, Color(0.02, 0.04, 0.04, 0.35))
-		# Dark wood border + warm timber body + sunlit edge highlight + cap
-		draw_rect(Rect2(x - 3.6, -7.0, 7.2, post_bottom + 7.5), Color("3b2919"))
-		draw_rect(Rect2(x - 2.4, -6.0, 4.8, post_bottom + 6.0), Color("8c6943"))
-		draw_line(Vector2(x - 1.2, -5.5), Vector2(x - 1.2, post_bottom - 0.5), Color("bfa074"), 1.2)
-		draw_rect(Rect2(x - 4.2, -7.5, 8.4, 3.0), Color("6b4e30"))
-	var shadow_pts := PackedVector2Array()
-	var main_pts := PackedVector2Array()
-	var hi_pts := PackedVector2Array()
-	for i in range(33):
-		var frac := -1.0 + 2.0 * float(i) / 32.0
-		var x := frac * half_span
-		var arch := 1.0 - frac * frac
-		var y := sag * arch + twang * sin(float(i) * 0.45) * arch
-		shadow_pts.append(Vector2(x, y + 1.5))
-		main_pts.append(Vector2(x, y))
-		hi_pts.append(Vector2(x, y - 0.8))
-	draw_polyline(shadow_pts, Color(0.14, 0.10, 0.06, 0.65), 3.4, true)
-	draw_polyline(main_pts, Color("c49c63"), 2.8, true)
-	draw_polyline(hi_pts, Color("ebd09e"), 1.1, true)
+func _draw_styled_rope(half_span: float, post_bottom: float) -> void:
+	# Misma curva en los dos modos. La tensión termina en las vueltas del amarre.
+	var rope := PackedVector2Array()
+	var glints := PackedVector2Array()
+	var twists := PackedVector2Array()
+	for i in 97:
+		var u := float(i) / 96.0
+		var t := u * 2.0 - 1.0
+		var p := Vector2(t * half_span, _rope_y(324.0 + t * half_span) - 169.0)
+		rope.append(p)
+		glints.append(p + Vector2.UP * 0.88)
+		if i > 0 and i < 96:
+			twists.append(p + Vector2(-0.74, 1.06))
+			twists.append(p + Vector2(0.74, -1.02))
+	draw_polyline(rope, Color("352319"), 3.75, true)
+	draw_polyline(rope, Color("b8874e"), 2.95, true)
+	draw_multiline(twists, Color("694326"), 0.66, true)
+	draw_polyline(glints, Color("ffe4a49a"), 0.84, true)
+	for side in [-1.0, 1.0]:
+		var x := half_span * float(side)
+		var foot := Vector2(x, post_bottom)
+		# La luz viene del centro del barranco. La sombra se queda sobre cada repisa.
+		for i in 4:
+			var width := 7.6 - i * 1.1
+			draw_line(foot, foot + Vector2(side * (21.0 - i * 2.4), -1.3), Color(0.06, 0.04, 0.06, 0.105), width, true)
+			draw_line(foot - Vector2(3.0, 0.0), foot + Vector2(3.0, 0.0), Color(0.06, 0.04, 0.045, 0.17), width * 0.66, true)
+		draw_texture_rect(ACROBATICS_POST, Rect2(x - 6.36, post_bottom - 41.6, 12.72, 42.4), false)
+		# Contacto de la cuerda con el poste y chicote bajo el nudo.
+		var knot := Vector2(x - side * 4.0, 0.0)
+		var cord := PackedVector2Array([knot, knot + Vector2(-side * 1.8, 3.6), knot + Vector2(-side * 1.1, 7.8)])
+		draw_polyline(cord, Color("3c2319"), 2.2, true)
+		draw_polyline(cord, Color("ca995a"), 1.3, true)
+		for j in 3:
+			draw_line(cord[2], cord[2] + Vector2(j - 1.0, 2.0 + j * 0.3), Color("b78349"), 0.6, true)
+	if not reduced:
+		for i in 15:
+			var life := fposmod(clock * 0.145 + i * 0.618, 1.0)
+			var pos := Vector2(sin(i * 5.19) * (half_span + 28.0) + life * 9.0, post_bottom - life * (24.0 + i * 3.1))
+			var light := sin(PI * life)
+			draw_circle(pos, 1.45, Color(1.0, 0.72, 0.27, 0.07 * light))
+			draw_circle(pos, 0.5, Color(1.0, 0.88, 0.53, 0.74 * light))
 
 func _draw_musical_note(origin: Vector2, note_scale: float, alpha: float, beamed: bool = false) -> void:
 	var glow := Color(0.95, 0.78, 0.42, alpha * 0.24)
@@ -260,28 +427,50 @@ func _draw_musical_note(origin: Vector2, note_scale: float, alpha: float, beamed
 			origin + Vector2(6.2, -4.2) * note_scale,
 		]), col, 1.7 * note_scale, true)
 
+func _backdrop() -> void:
+	# Keep the original stone and chasm silhouettes. Blend only in the mist above the horizon.
+	var plate: Texture2D = plates[scene.get("terrain", "floor")]
+	var tint := Color("fff0d6") if scene.ability in ["str","cha"] else Color("daecff") if scene.ability == "int" else Color.WHITE
+	draw_texture_rect_region(plates.cloister, Rect2(0, 0, 1280, 440), Rect2(Vector2.ZERO, plates.cloister.get_size() * Vector2(1, 440.0 / 720.0)), tint)
+	var uv := PackedVector2Array([Vector2(0,380.0/720),Vector2(1,380.0/720),Vector2(1,440.0/720),Vector2(0,440.0/720)])
+	var clear := Color(1,1,1,0)
+	draw_polygon(PackedVector2Array([Vector2(0,380),Vector2(1280,380),Vector2(1280,440),Vector2(0,440)]),
+		PackedColorArray([clear,clear,Color.WHITE,Color.WHITE]),uv,plate)
+	draw_texture_rect_region(plate, Rect2(0, 440, 1280, 280), Rect2(0, 550, 1600, 350))
+	if reduced or scene.id == "acrobatics": return
+	var sparks := PackedVector2Array()
+	var colors := PackedColorArray()
+	for i in 16:
+		var life := fposmod(clock * (0.09 + 0.014 * (i % 4)) + i * 0.618, 1.0)
+		var p := Vector2(70 + (i * 347) % 1140 + sin(clock * 0.7 + i) * 11, 461 - life * (110 + i % 5 * 36))
+		var glow := sin(life * PI)
+		sparks.append(p)
+		sparks.append(p + Vector2(0.7, -1.6))
+		colors.append(Color("ffe6a5", glow * 0.8))
+	draw_multiline_colors(sparks, colors, 1.8, true)
+
 func _draw() -> void:
-	if data.is_empty() or session.entry.is_empty() or atlases.is_empty(): return
+	if has_meta("review_actors"): get_meta("review_actors").clear()
+	if data.is_empty() or session == null or session.entry.is_empty() or atlases.is_empty(): return
 	last_debug_info = {"props": []}
 	var entry = session.entry
-	for candidate in data.scenes:
-		if candidate.id == entry.skill: scene = candidate; break
+	if prepared_skill != entry.skill: _prepare_skill()
 	if scene.is_empty(): return
 	var s = minf(size.x / 1280.0, size.y / 720.0)
 	var offset = (size - Vector2(1280, 720) * s) / 2
 	draw_set_transform(offset, 0, Vector2.ONE * s)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(1280, 720)), Color("0a2024"))
-	var plate = plates.chasm if scene.get("terrain", "") == "chasm" else plates.floor
-	draw_texture_rect(plate, Rect2(0, 0, 1280, 720), false)
+	_backdrop()
+	var chasm: bool = scene.get("terrain", "") == "chasm"
 	var title = scene.name
 	if entry.mode == "contest": title = "Duelo de " + scene.name.to_lower()
-	_text_titled(title, 132, 44, Color("f5e9ce"))
+	_text_titled(title, 96 if chasm else 132, 38 if chasm else 44, Color("f5e9ce"))
 	var abilities = {"str": "Fuerza", "dex": "Destreza", "int": "Inteligencia", "wis": "Sabiduría", "cha": "Carisma"}
-	_text(abilities[scene.ability] + (" · Tirada enfrentada" if entry.mode == "contest" else " · CD " + str(int(scene.defaultDC))), 83, 24, Color("e6c588"))
-	_text_titled(entry.destination, 45, 14, Color("c7d8cf"))
-	draw_line(Vector2(520, 186), Vector2(625, 186), Color("b79661"), 1)
-	draw_line(Vector2(655, 186), Vector2(760, 186), Color("b79661"), 1)
-	draw_polyline(PackedVector2Array([Vector2(640, 179), Vector2(646, 186), Vector2(640, 193), Vector2(634, 186), Vector2(640, 179)]), Color("cfad74"), 1.5, true)
+	_text(abilities[scene.ability] + (" · Tirada enfrentada" if entry.mode == "contest" else " · CD " + str(int(scene.defaultDC))), 51 if chasm else 83, 22 if chasm else 24, Color("e6c588"))
+	_text_titled(entry.destination, 23 if chasm else 45, 14, Color("c7d8cf"))
+	if not chasm:
+		draw_line(Vector2(520, 186), Vector2(625, 186), Color("b79661"), 1)
+		draw_line(Vector2(655, 186), Vector2(760, 186), Color("b79661"), 1)
+		draw_polyline(PackedVector2Array([Vector2(640, 179), Vector2(646, 186), Vector2(640, 193), Vector2(634, 186), Vector2(640, 179)]), Color("cfad74"), 1.5, true)
 	var desc = scene.description
 	var participants = entry.participants
 	if participants.is_empty():
@@ -296,6 +485,10 @@ func _draw() -> void:
 	var action_key = "success" if success else "failure"
 	var action = scene.successAnimation if success else scene.failureAnimation
 	var movement = _motion({"ambient": scene.actor.get("ambient", []), "success": scene.successAnimation.get("actor", []), "failure": scene.failureAnimation.get("actor", [])}, action_key)
+	if scene.id == "animal-handling" and phase not in ["ambient", "roll", "prepare"]:
+		var reach := smoothstep(0.0, 0.25, progress)
+		if not success: reach *= 1.0 - smoothstep(0.54, 0.75, progress)
+		movement.x += float({"mike":-6.0,"mia":7.0,"maria":19.0}[character]) * reach
 	var actor_pos := Vector2(scene.actor.x, INSIGHT_FLOOR_Y if scene.id == "insight" else scene.actor.y)
 	height = float(data.actors[character].height)
 	if entry.mode == "contest":
@@ -305,14 +498,14 @@ func _draw() -> void:
 			var aud_pos := Vector2(320, 200)
 			_transform(aud_pos, 0.0, Vector2(0.88, 0.88))
 			if resolved_c:
-				var aidx := 2 * 8 + int(clock * 4.4) % 8
+				var aidx := 2 * 8 + int(clock * 8.0) % 8
 				var afid := int(data.groups.npcs.frames[aidx])
 				var ascale := 102.0 / float(data.groups.npcs.rowHeights[2])
 				_contact_shadows(afid, Transform2D(0.0, Vector2(0.88, 0.88), 0.0, aud_pos), ascale, 0.85)
 				_transform(aud_pos, 0.0, Vector2(0.88, 0.88))
 				_frame(afid, ascale, false, Color(0.92, 0.94, 0.96, 0.92))
 			else:
-				var aidx: int = 5 * 6 + int([0, 1, 0, 1][int(clock * 3.8) % 4])
+				var aidx: int = 5 * 6 + int([0, 1, 0, 1][int(clock * 8.0) % 4])
 				var afid := int(data.groups.people.frames[aidx])
 				var ascale := 102.0 / float(data.frames[int(data.groups.people.frames[30])].height)
 				_contact_shadows(afid, Transform2D(0.0, Vector2(0.88, 0.88), 0.0, aud_pos), ascale, 0.85)
@@ -321,7 +514,7 @@ func _draw() -> void:
 		elif scene.id == "acrobatics":
 			# Span a real braided tightrope over the chasm for the duel.
 			_transform(Vector2(324, 169))
-			_draw_styled_rope(137.0, 33.0, 6.0, 0.0)
+			_draw_styled_rope(137.0, 33.0)
 		for i in range(participants.size()):
 			character = participants[i]
 			_set_phase(character)
@@ -329,14 +522,11 @@ func _draw() -> void:
 			var motion = sample([], 0)
 			if scene.id == "acrobatics":
 				var is_loser := phase in ["failure", "settledFailure"]
-				var sag_y := 6.0 * maxf(0.0, 1.0 - pow((pos.x - 324.0) / 137.0, 2.0))
-				pos.y = 169.0 + sag_y
-				if is_loser:
-					var fall_t := smoothstep(0.15, 0.95, progress)
-					motion.y = lerpf(0.0, 72.0, fall_t)
-					motion.tilt = lerpf(0.0, 0.35 if i == 0 else -0.35, fall_t)
-				elif phase not in ["ambient", "roll", "prepare"]:
-					motion.y = sin(clock * 3.2 + i) * 1.2
+				pos.y = _rope_y(pos.x)
+				if is_loser and progress >= 0.53:
+					var fall_t := clampf((progress - 0.53) / 0.24, 0, 1)
+					motion.y = 95.0 * fall_t * fall_t
+					motion.tilt = lerpf(0.0, 0.30 if i == 0 else -0.30, fall_t)
 			else:
 				_shadow(Vector2(pos.x, 202), float(data.actors[character].height) * 0.34)
 			_actor(character, pos, motion)
@@ -349,9 +539,14 @@ func _draw() -> void:
 				if is_win:
 					_draw_musical_note(Vector2(14, -5 + cos(clock * 4.2 + i) * 3.5), 0.95, n_alpha, true)
 	else:
-		if scene.id == "acrobatics" and _selection(character).role in ["walk_loop", "hang"]:
-			var x = actor_pos.x + movement.x
-			movement.y = 169 + 6 * maxf(0, 1 - pow((x - 324) / 137, 2)) - actor_pos.y
+		if chasm and (phase == "settledFailure" or (phase == "failure" and progress >= 0.80)):
+			# Recover on the near ledge while the mist is dispersing.
+			movement = sample([], 0)
+			movement.opacity = smoothstep(0.80, 0.96, progress)
+		elif chasm and phase in ["success", "failure"]:
+			var point := _crossing_point(height)
+			movement.x = point.x - actor_pos.x
+			movement.y = point.y - actor_pos.y
 		var clip = data.selections[int(_selection(character).clip)]
 		var paired = bool(clip.paired)
 		# The rear legs of the stool sit behind the front foot in the painting.
@@ -366,7 +561,9 @@ func _draw() -> void:
 				sh_w *= 1.48
 			_shadow(Vector2(actor_pos.x + movement.x, 202), sh_w, float(movement.opacity) * (1.0 - lift * 0.72))
 		for front in [false, true]:
-			if front: _actor(character, actor_pos, movement)
+			if front:
+				_actor(character, actor_pos, movement)
+				if chasm: _landing_dust()
 			for prop in scene.props:
 				if bool(prop.get("front", false)) != front: continue
 				if paired and (prop.art in ["patient", "merchant"] or prop.id == "pocket-owner"): continue
@@ -385,11 +582,12 @@ func _draw() -> void:
 		PackedColorArray([Color(0.02, 0.06, 0.08, 0.0), Color(0.02, 0.06, 0.08, 0.0), Color(0.02, 0.06, 0.08, 0.54), Color(0.02, 0.06, 0.08, 0.54)])
 	)
 	draw_rect(Rect2(0, 594, 1280, 126), Color(0.02, 0.06, 0.08, 0.54))
-	if elapsed >= 1.2 and elapsed < 4.5:
+	if elapsed >= 1.2:
 		var total = entry.rolls[participants[0]].total
 		var result_text = ("Éxito" if success else "Fallo") + " · " + str(total)
 		if entry.mode == "contest": result_text = "%s: %d · %s: %d" % [data.actors[participants[0]].label, total, data.actors[participants[1]].label, entry.rolls[participants[1]].total]
-		_text(result_text, 170, 19, Color("f0cf93"), bold_font)
+		var hue := Color("f0cf93") if entry.mode == "contest" else (Color("95e6bf") if success else Color("ffac8c"))
+		_text(result_text, 129 if chasm else 170, 21, hue, bold_font)
 	var caption = scene.prompt if elapsed < 1.2 else action.caption
 	caption = _perception_visitor_text(caption)
 	if entry.mode == "contest":
@@ -414,14 +612,22 @@ func _text_titled(text: String, y: float, pixels: int, color: Color = Color("f1e
 	_text(text, y, pixels, color, title_font)
 
 func _wrap(text: String, y: float, pixels: int, width: float, color: Color = Color("f1e4c6")) -> void:
-	var line = ""
-	for word in text.split(" "):
-		if font.get_string_size(line + word, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > width:
-			_text(line.strip_edges(), y, pixels, color)
-			y += pixels * 1.35
-			line = ""
-		line += word + " "
-	_text(line.strip_edges(), y, pixels, color)
+	# Cache line breaks only. Positions and tint remain responsive to the current draw.
+	var key := str(pixels, "/", width, "/", text)
+	if not wrapped_lines.has(key):
+		if wrapped_lines.size() >= 128: wrapped_lines.clear()
+		var lines := PackedStringArray()
+		var line := ""
+		for word in text.split(" "):
+			if font.get_string_size(line + word, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > width:
+				lines.append(line.strip_edges())
+				line = ""
+			line += word + " "
+		lines.append(line.strip_edges())
+		wrapped_lines[key] = lines
+	for line in wrapped_lines[key]:
+		_text(line, y, pixels, color)
+		y += pixels * 1.35
 
 func _running_floor(offset: Vector2, s: float, elapsed: float) -> void:
 	draw_set_transform(offset, 0, Vector2.ONE * s)
@@ -486,6 +692,20 @@ static func prop_position(prop: Dictionary, motion: Dictionary) -> Vector2:
 	var floor_y := 220.0 if prop.art == "table" else 216.0 if prop.art == "mechanism" else clampf(float(prop.get("y", 202.0)), 200.0, 206.0) if prop.art in ["bush", "plant-broad", "plant-narrow"] else 202.0
 	return Vector2(prop.x + motion.x, (prop.y if elevated else floor_y) + motion.y)
 
+static func horse_pose(hero: String, state: String, at: float, seconds: float) -> int:
+	# Keep the muzzle still at the hand. The nudge has one downstroke and one recovery.
+	var contact := 1 if hero == "mike" else 3
+	if state in ["ambient", "roll", "prepare"]:
+		# Graze, pause, then look up before the approach.
+		var step := int(seconds * 8.0) % 40
+		return clampi(mini(step - 5, 28 - step), 0, 7) if state == "ambient" else 0
+	if state == "settledFailure": return 0
+	if state == "settledSuccess": return contact
+	if state == "failure" and at >= 0.52:
+		if at < 0.60: return contact + 1
+		return roundi(lerpf(contact + 1, 0, smoothstep(0.60, 0.83, at)))
+	return roundi(lerpf(0, contact, smoothstep(0.22, 0.51, at)))
+
 func _draw_prop(prop: Dictionary, motion: Dictionary, character: String) -> void:
 	if motion.opacity < 0.001: return
 	var art = str(prop.art)
@@ -527,7 +747,7 @@ func _draw_prop(prop: Dictionary, motion: Dictionary, character: String) -> void
 	var tint: Color = Color(1, 1, 1, float(motion.opacity))
 	if art == "audience" and not success and phase not in ["ambient", "roll", "prepare"] and prop_pos.x > 560.0:
 		tint.a *= clampf(1.0 - (prop_pos.x - 560.0) / 80.0, 0.0, 1.0)
-	var cycle = int(clock * 3.8) % 4
+	var cycle = int(clock * 8.0) % 4
 	var cue = float(motion.cue)
 	var resolved = phase not in ["ambient", "roll", "prepare"]
 	var row = {"guard": 0, "sleepy-guard": 0, "merchant": 1, "bandit": 2, "traveler": 3, "patient": 4, "audience": 5}.get(art, -1)
@@ -536,19 +756,22 @@ func _draw_prop(prop: Dictionary, motion: Dictionary, character: String) -> void
 		var order: Array = [0, 1, 0, 1]
 		var index = int(row) * 6 + order[cycle]
 		if art == "merchant": order = [2, 3, 4, 3] if cue > 0.5 else [5, 5, 5, 5] if cue < -0.4 else order
+		if art == "guard" and resolved and not success and progress >= 0.83:
+			order = [4,4,4,4]
+			_transform(prop_pos, 0, Vector2(-1, 1))
 		if art == "bandit" and cue < -0.3: order = [4, 5, 4, 5]
 		if art == "guard" and cue > 0.4: order = [2, 3, 2, 3]
 		index = int(row) * 6 + order[cycle]
 		var extended_row: int = -1
 		var column: int = 0
-		if art == "guard" and resolved and not success:
+		if art == "guard" and resolved and not success and progress < 0.83:
 			extended_row = 0
-			column = mini(1, int(progress / 0.19)) if progress < 0.38 else 2 + int(clock * 7.5) % 6
+			column = mini(1, int(progress / 0.19)) if progress < 0.38 else 2 + int(clock * 8.0) % 6
 		if art == "bandit" and resolved and success:
 			index = bandit_escape_frame(progress)
 		if art == "audience" and resolved:
 			extended_row = 2 if success else 5
-			column = int(clock * 4.4) % 8
+			column = int(clock * 8.0) % 8
 		if art == "traveler" and scene.id == "insight":
 			extended_row = 3
 			column = (3 if progress < 0.4 else 4 if progress < 0.7 else 5) if success and resolved else (2 if progress < 0.45 else 6 if progress < 0.75 else 7) if resolved else [0, 1, 2, 3][cycle]
@@ -577,18 +800,14 @@ func _draw_prop(prop: Dictionary, motion: Dictionary, character: String) -> void
 		return
 	if art in ["goblin", "kobold", "mouse"]:
 		var r = ["goblin", "kobold", "mouse"].find(art)
-		var c_idx := 2 + int(clock * (7.5 if not success else 4.8)) % 6 if (resolved and (not success or visitor_moving)) else 1
+		var c_idx := 2 + int(clock * (10.0 if not success else 8.0)) % 6 if (resolved and (not success or visitor_moving)) else 1
 		var fid := int(data.groups.creatures.frames[r * 8 + c_idx])
 		last_debug_info.props.append("%s:#%d" % [art, fid])
 		_frame(fid, (20.0 if art == "mouse" else 64.0) / float(data.groups.creatures.rowHeights[r]), false, tint)
 		return
 	if art == "horse":
-		var order: Array = [0, 1, 2, 1]
-		if cue > 0.65: order = [6, 8, 6, 8] if height < 75 else [5, 7, 5, 7]
-		elif cue > 0.1: order = [2, 3, 4, 3]
-		elif cue < -0.4: order = [10, 11, 10, 11] if phase.begins_with("settled") else [8, 9, 10, 11]
-		var id := int(data.groups.horse.frames[order[cycle]])
-		var scale := 154.0 / float(data.groups.horse.referenceHeight)
+		var id := int(data.groups.horse.frames[horse_pose(character, phase, progress, clock)])
+		var scale := (147.0 if character == "mike" else 154.0) / float(data.groups.horse.referenceHeight)
 		var sprite_size := Vector2(facing, 1) * float(motion.scale)
 		var pose := Transform2D(float(motion.tilt), sprite_size, 0.0, pos)
 		if not _contact_shadows(id, pose, scale, motion.opacity):
@@ -655,9 +874,7 @@ func _draw_prop(prop: Dictionary, motion: Dictionary, character: String) -> void
 		last_debug_info.props.append("%s:#%d" % [art, fid])
 		_frame(fid, (47.0 if index == 8 else 38.0 if index == 9 else 90.0) / float(f.width), false, tint)
 	elif art == "rope":
-		var sag := 6.0 + maxf(0.0, -cue) * 14.0
-		var twang := sin(clock * 24.0) * 3.2 * clampf(absf(cue), 0.0, 1.0) if cue < -0.1 else 0.0
-		_draw_styled_rope(137.0, 33.0, sag, twang)
+		_draw_styled_rope(137.0, 33.0)
 	elif art == "laughter":
 		var ly := sin(clock * 7.5) * 2.5
 		draw_string(bold_font, Vector2(-41, ly + 1.5), "¡Ja, ja, ja!", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.05, 0.07, 0.08, 0.85 * motion.opacity))
@@ -673,8 +890,8 @@ func _draw_prop(prop: Dictionary, motion: Dictionary, character: String) -> void
 		elif art == "fall-mist": col_base = Color(0.76, 0.68, 0.54) if prop.id == "chase-dust" else Color(0.42, 0.65, 0.70)
 		for i in range(12):
 			var center = Vector2(sin(clock * 0.9 + i * 2.1) * (10 + i * 1.2), -i * 3.2 + cos(clock + i) * 3.0)
-			for layer in range(5, 0, -1):
-				draw_circle(center, (9.0 + i * 1.1) * float(layer) / 5.0, Color(col_base.r, col_base.g, col_base.b, float(motion.opacity) * 0.055))
+			var r := 9.0 + i * 1.1
+			draw_texture_rect(haze, Rect2(center - Vector2.ONE * r, Vector2.ONE * r * 2.0), false, Color(col_base, float(motion.opacity) * 0.31))
 		if art == "spores":
 			for m in range(10):
 				var mp := Vector2(sin(clock * 1.8 + m * 1.7) * (14.0 + m * 2.0), -6.0 - fmod(clock * 14.0 + m * 6.0, 38.0))

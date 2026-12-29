@@ -1,0 +1,55 @@
+{
+  "id": "mike-pleamar-evade",
+  "version": 1,
+  "kind": "animation",
+  "character": "mike",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "pleamar_evade",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 8,
+  "loop": false,
+  "minimumDistinctFrames": 6,
+  "referenceHeight": 316,
+  "pivot": [
+    0.5,
+    0.9702380952380952
+  ],
+  "dependencies": [
+    "mike"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/mike/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/mike/09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/mike/10.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/mike/11.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/mike/12.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/mike/04.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mike/idle-05.png",
+    "originalSha256": "5b9aaa618689504be383ffead7417faef978b0338f66ad5544d070a4e4c95c32",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/mike.png",
+    "sha256": "95aa4995321f4e0ccbb1d1ccbba16a75331f5fdc21b8509a9ea19befb946e3f3",
+    "method": "ImageGen from original, RGBA extraction on fixed baseline",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  }
+}

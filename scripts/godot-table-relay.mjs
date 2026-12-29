@@ -33,12 +33,14 @@ const server = createServer((req, res) => {
     return reply(res, 200, readFileSync(join(project, 'table/manifest.json')), 'application/manifest+json; charset=utf-8');
   }
   const isAssetGet = req.method === 'GET' && (
+    /^\/api\/dm\/review\/(app|list|frame|(thumb|original|annotated|after)\/[a-f0-9]{32})$/.test(fullUrl) ||
     ['/health', '/dm-mobile', '/dm', '/dm-manifest.json', '/api/dm/state', '/api/travel/state'].includes(route) ||
     route === '/view' ||
     /^\/assets\/portrait\/[a-z0-9_-]+\.png$/i.test(route) ||
     /^\/assets\/icon\/[a-z0-9_-]+\.svg$/i.test(route)
   );
-  const isJsonPost = req.method === 'POST' && ['/control', '/api/dm/command', '/api/travel/dm'].includes(route);
+  const isJsonPost = req.method === 'POST' && (['/control', '/api/dm/command', '/api/travel/dm'].includes(route) ||
+    /^\/api\/dm\/review\/(save|approve|reopen|visit)\/[a-f0-9]{32}$/.test(fullUrl));
   if (!isAssetGet && !isJsonPost) {
     return reply(res, 404, '{"error":"Ruta desconocida"}');
   }

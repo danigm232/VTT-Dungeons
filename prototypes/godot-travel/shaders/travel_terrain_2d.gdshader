@@ -31,7 +31,9 @@ float vnoise(vec2 p) {
 void fragment() {
 	vec4 tex = texture(TEXTURE, UV);
 	vec4 base = tex * COLOR;
-	if (base.a < 0.02) {
+	// Horizontal tiling also wraps V. Ignore the transparent top margin
+	// where filtering would otherwise pick up the bottom row of rock.
+	if (UV.y < 0.01 || base.a < 0.02) {
 		discard;
 	}
 

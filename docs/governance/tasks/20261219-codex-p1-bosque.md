@@ -1,0 +1,12 @@
+# P1 · Del barranco del Retiro al interior de la isla
+- **Identificador de tarea** P1-BOSQUE-20261219
+- **Agente responsable** Codex con revisiones independientes de geografía y personajes solicitadas por el usuario.
+- **Rama y worktree** feat/godot-camps-redesign · raíz, base 12474734. P1 integrado. Archivos exclusivos del viaje, sin tocar las ediciones concurrentes de Retiro ni del constructor.
+- **Objetivo** Corregir el paralaje y el grupo en el viaje real y en el diorama P1. Mantener el rumbo al bosque y reservar la vista del mar para la cresta. Incorporar el acantilado y escaleras a ras del mar de la referencia facilitada el 20/12.
+- **Archivos y sistemas afectados** prototypes/godot-travel, scripts/p1-diorama y evidencia.
+- **Estado** Candidata local verificada. [Registro](../../evidence/P1_BOSQUE_20261220.md).
+- **Dependencias** originales de viaje y personajes en godot-shared, contrato de continuidad 3D a 2D.
+- **Bloqueos** ninguno
+- **Último commit** cambios locales sin commit
+- **Fecha de actualización** 2026-12-20
+- **Siguiente paso** Aceptación artística y prueba en mesa física. La ruta termina en la escalera izquierda.

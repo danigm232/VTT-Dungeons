@@ -1,0 +1,44 @@
+{
+  "id": "sw-myconid-sprout-pleamar-compost",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-myconid-sprout",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_compost",
+  "direction": "se",
+  "fps": 2.6,
+  "loop": true,
+  "referenceHeight": 367,
+  "pivot": [
+    0.5,
+    0.969309462915601
+  ],
+  "dependencies": [
+    "sw-myconid-sprout"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/compost/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/compost/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/compost/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/compost/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/compost/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/compost/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/compost/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/compost/08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/compost/09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/compost/10.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/myconid-sprout.png",
+    "method": "ImageGen with existing art, RGBA cell extraction and fixed baseline",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/masters/compost.png",
+    "sha256": "e0d5fcceda19f6d3db01680a7c744d751535bec8901763ae0838ec3949f3485d"
+  }
+}

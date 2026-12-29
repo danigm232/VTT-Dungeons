@@ -794,7 +794,7 @@ func portrait(actor: Dictionary, pixels: int = 42) -> Control:
 	view.custom_minimum_size = Vector2(pixels, pixels)
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var token = ui.tokens_by_node.get(actor.get("node_name", ""))
-	if token:
+	if is_instance_valid(token) and "char_profile" in token:
 		var profile: Dictionary = token.char_profile
 		var frames: Array = profile.get("dir_idle", {}).get("s", {}).get("frames", [])
 		if not frames.is_empty():

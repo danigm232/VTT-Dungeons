@@ -85,6 +85,41 @@ var _win_scrolls: Dictionary = {}
 var _win_seps: Dictionary = {}
 var _hdr_hide_btn: Button
 var _hud_restore_btn: Button
+var _left_scroll_ref: ScrollContainer
+var _map_tools_wrap_ref: VBoxContainer
+
+func _set_btn_svg(btn: Button, icon_id: String, icon_w: int = 16) -> void:
+	if appearance == null or not is_instance_valid(btn): return
+	var tex = appearance.icon(icon_id)
+	if tex != null:
+		btn.icon = tex
+		btn.add_theme_constant_override("icon_max_width", icon_w)
+		btn.add_theme_constant_override("h_separation", 6)
+
+func _style_dm_hp_bar(bar: ProgressBar, cur_hp: float, max_hp: float) -> void:
+	var ratio := clampf(cur_hp / maxf(1.0, max_hp), 0.0, 1.0)
+	var fill_col := Color(0.28, 0.68, 0.44, 0.96) if ratio > 0.5 else (Color(0.84, 0.60, 0.20, 0.96) if ratio > 0.25 else Color(0.78, 0.25, 0.25, 0.96))
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.03, 0.07, 0.09, 0.92)
+	bg.border_color = ThemeKit.COL_BORDER_SOFT
+	bg.set_border_width_all(1)
+	bg.set_corner_radius_all(5)
+	var fg := StyleBoxFlat.new()
+	fg.bg_color = fill_col
+	fg.set_corner_radius_all(4)
+	bar.add_theme_stylebox_override("background", bg)
+	bar.add_theme_stylebox_override("fill", fg)
+
+func _sync_drawer_workspace_layout() -> void:
+	if not is_instance_valid(root) or hud_hidden: return
+	# Cuando el cajón lateral del DM está abierto, ceder temporalmente la columna izquierda
+	# y las herramientas superiores para evitar cualquier solapamiento y maximizar el mapa visible.
+	if is_instance_valid(_left_scroll_ref):
+		_left_scroll_ref.visible = not drawer_open
+	if is_instance_valid(_map_tools_wrap_ref):
+		_map_tools_wrap_ref.visible = (not drawer_open) and bool(win_visibility.get("map_tools", true))
+		if drawer_open and is_instance_valid(map_tools_pop):
+			map_tools_pop.visible = false
 
 func _init(owner_ui) -> void:
 	ui = owner_ui
@@ -105,6 +140,7 @@ func build(parent: Control) -> Control:
 	_build_workspace_windows()
 	_build_bottom_dock()
 	_build_hud_restore_button()
+	root.resized.connect(_sync_drawer_workspace_layout)
 	_suppress_save = true
 	apply_layout_preset("balanced")
 	load_layout_prefs()
@@ -139,7 +175,7 @@ func _build_header() -> void:
 	var campaign_title := ThemeKit.make_label(ui.meta.get("title", "El Rosa de los Vientos"), 20, ThemeKit.COL_HEADING)
 	campaign_title.set_meta("dm_heading", true)
 	t_row.add_child(campaign_title)
-	hdr_sub_lbl = ThemeKit.make_label("Cubierta Principal (C1)", 12, ThemeKit.COL_MUTED)
+	hdr_sub_lbl = ThemeKit.make_label("Cubierta Principal (C1)", 13, ThemeKit.COL_MUTED)
 	t_row.add_child(hdr_sub_lbl)
 
 	var spacer := Control.new()
@@ -149,30 +185,32 @@ func _build_header() -> void:
 
 	var req_pill := ThemeKit.make_pill_panel(ThemeKit.COL_BORDER, ThemeKit.COL_SURFACE)
 	row.add_child(req_pill)
-	hdr_req_chip = ThemeKit.make_label("3 solicitudes", 12, ThemeKit.COL_INK)
+	hdr_req_chip = ThemeKit.make_label("3 solicitudes", 13, ThemeKit.COL_INK)
 	req_pill.add_child(hdr_req_chip)
 
 	var mode_pill := ThemeKit.make_pill_panel(ThemeKit.COL_GREEN, Color(0.06, 0.16, 0.13, 0.90))
 	row.add_child(mode_pill)
-	hdr_mode_chip = ThemeKit.make_label("Exploración", 12, ThemeKit.COL_GREEN)
+	hdr_mode_chip = ThemeKit.make_label("Exploración", 13, ThemeKit.COL_GREEN)
 	mode_pill.add_child(hdr_mode_chip)
 
 	var proj_pill := ThemeKit.make_pill_panel(ThemeKit.COL_BORDER, ThemeKit.COL_SURFACE)
 	row.add_child(proj_pill)
-	hdr_proj_chip = ThemeKit.make_label("● Proyector listo [F3]", 12, ThemeKit.COL_GOLD_BRIGHT)
+	hdr_proj_chip = ThemeKit.make_label("Proyector listo [F3]", 13, ThemeKit.COL_GOLD_BRIGHT)
 	proj_pill.add_child(hdr_proj_chip)
 
 	_hdr_hide_btn = Button.new()
 	_hdr_hide_btn.name = "DmHideHudButton"
-	_hdr_hide_btn.text = "👁 Ocultar [H]"
+	_hdr_hide_btn.text = "Ocultar [H]"
 	_hdr_hide_btn.tooltip_text = "Ocultar temporalmente la interfaz del DM (pulsa H para alternar)"
 	ThemeKit.style_button(_hdr_hide_btn, "secondary", 999, 10, 5)
+	_set_btn_svg(_hdr_hide_btn, "eye", 15)
 	_hdr_hide_btn.pressed.connect(func(): toggle_hud_hidden())
 	row.add_child(_hdr_hide_btn)
 
 	var save_btn := Button.new()
 	save_btn.text = "Guardar mesa"
 	ThemeKit.style_button(save_btn, "primary", 999, 12, 5)
+	_set_btn_svg(save_btn, "save", 15)
 	save_btn.pressed.connect(func(): ui.trigger_save_flash())
 	row.add_child(save_btn)
 
@@ -259,6 +297,7 @@ func _build_map_tools() -> void:
 	wrap.position = Vector2(90, 64)
 	wrap.add_theme_constant_override("separation", 6)
 	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_map_tools_wrap_ref = wrap
 	root.add_child(wrap)
 
 	map_tools_bar = ThemeKit.make_window_panel(ThemeKit.COL_BORDER, 999)
@@ -269,10 +308,11 @@ func _build_map_tools() -> void:
 	row.add_theme_constant_override("separation", 6)
 	map_tools_bar.add_child(row)
 
-	for tab in [["scene", "⌖ Escena / Zona"], ["camera", "◉ Cámara"], ["objects", "◇ Objetos"]]:
+	for tab in [["scene", "Escena / Zona", "map"], ["camera", "Cámara", "camera"], ["objects", "Objetos", "backpack"]]:
 		var b := Button.new()
 		b.text = tab[1]
 		ThemeKit.style_button(b, "pill", 999, 12, 5)
+		_set_btn_svg(b, tab[2], 15)
 		b.pressed.connect(func():
 			_active_map_tab = "" if _active_map_tab == tab[0] else tab[0]
 			_rebuild_map_pop()
@@ -306,6 +346,7 @@ func _build_workspace_windows() -> void:
 	# Columna Izquierda: Exploración + Solicitudes (con scroll limpio)
 	var left_scroll := ScrollContainer.new()
 	left_scroll.name = "DmLeftScroll"
+	_left_scroll_ref = left_scroll
 	left_scroll.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	left_scroll.offset_left = 88
 	left_scroll.offset_top = 112
@@ -326,7 +367,7 @@ func _build_workspace_windows() -> void:
 	var exp_vb := win_exploration.find_child("WindowBody", true, false) as VBoxContainer
 	exp_zone_lbl = ThemeKit.make_label("C1 · Cubierta Principal", 15, ThemeKit.COL_HEADING)
 	exp_vb.add_child(exp_zone_lbl)
-	exp_note_lbl = ThemeKit.make_label("", 12, ThemeKit.COL_MUTED)
+	exp_note_lbl = ThemeKit.make_label("", 13, ThemeKit.COL_MUTED)
 	exp_note_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	exp_vb.add_child(exp_note_lbl)
 
@@ -334,24 +375,27 @@ func _build_workspace_windows() -> void:
 	exp_btns.add_theme_constant_override("separation", 6)
 	exp_vb.add_child(exp_btns)
 	var z_btn := Button.new()
-	z_btn.text = "⌖ Mapa y zona"
+	z_btn.text = "Mapa y zona"
 	z_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ThemeKit.style_button(z_btn, "secondary", 8, 10, 5)
+	_set_btn_svg(z_btn, "map", 15)
 	z_btn.pressed.connect(func():
 		_active_map_tab = "scene"
 		_rebuild_map_pop()
 	)
 	exp_btns.add_child(z_btn)
 	var cut_btn := Button.new()
-	cut_btn.text = "↺ Exterior"
+	cut_btn.text = "Exterior"
 	ThemeKit.style_button(cut_btn, "secondary", 8, 10, 5)
+	_set_btn_svg(cut_btn, "refresh", 14)
 	cut_btn.pressed.connect(func(): ui.focus_zone("exterior"))
 	exp_btns.add_child(cut_btn)
 
 	var bring_exp_btn := Button.new()
 	bring_exp_btn.name = "DmBringPartyZoneButton"
-	bring_exp_btn.text = "👥 Traer grupo a esta vista / zona"
+	bring_exp_btn.text = "Traer grupo a esta vista / zona"
 	ThemeKit.style_button(bring_exp_btn, "primary", 8, 10, 5)
+	_set_btn_svg(bring_exp_btn, "party", 15)
 	bring_exp_btn.pressed.connect(func(): ui.bring_party_here())
 	exp_vb.add_child(bring_exp_btn)
 
@@ -382,16 +426,17 @@ func _build_workspace_windows() -> void:
 
 	win_combat = _create_window("Combate e Iniciativa", "combat", right_col)
 	var cmb_vb := win_combat.find_child("WindowBody", true, false) as VBoxContainer
-	combat_status_lbl = ThemeKit.make_label("Sin combate activo · Exploración", 12, ThemeKit.COL_MUTED)
+	combat_status_lbl = ThemeKit.make_label("Sin combate activo · Exploración", 13, ThemeKit.COL_MUTED)
 	cmb_vb.add_child(combat_status_lbl)
 	var cmb_btns := HBoxContainer.new()
 	cmb_btns.add_theme_constant_override("separation", 6)
 	cmb_vb.add_child(cmb_btns)
 	combat_action_btn = Button.new()
 	combat_action_btn.name = "DmStartCombatButton"
-	combat_action_btn.text = "⚔ Iniciar combate"
+	combat_action_btn.text = "Iniciar combate"
 	combat_action_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ThemeKit.style_button(combat_action_btn, "combat", 8, 10, 6)
+	_set_btn_svg(combat_action_btn, "sword", 15)
 	combat_action_btn.pressed.connect(func():
 		if ui.combat_active:
 			ui.end_combat()
@@ -420,14 +465,16 @@ func _build_workspace_windows() -> void:
 	pl_vb.add_child(pl_hdr_btns)
 	var bring_all_b := Button.new()
 	bring_all_b.name = "DmBringAllPlayersButton"
-	bring_all_b.text = "👥 Traer grupo aquí"
+	bring_all_b.text = "Traer grupo aquí"
 	bring_all_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ThemeKit.style_button(bring_all_b, "primary", 6, 8, 4)
+	_set_btn_svg(bring_all_b, "party", 15)
 	bring_all_b.pressed.connect(func(): ui.bring_party_here())
 	pl_hdr_btns.add_child(bring_all_b)
 	var send_zone_b := Button.new()
-	send_zone_b.text = "🗺 Mapas / Zonas"
+	send_zone_b.text = "Mapas / Zonas"
 	ThemeKit.style_button(send_zone_b, "secondary", 6, 8, 4)
+	_set_btn_svg(send_zone_b, "map", 15)
 	send_zone_b.pressed.connect(func():
 		_active_map_tab = "scene"
 		_rebuild_map_pop()
@@ -558,24 +605,26 @@ func _build_bottom_dock() -> void:
 	dock.add_child(row)
 
 	var items := [
-		["map_tools", "⌖ Mapa"],
-		["exploration", "◎ Escena"],
-		["combat", "⚔ Combate"],
-		["requests", "◇ Solicitudes"],
-		["players", "♙ Jugadores"],
-		["encounter", "♟ PNJ"]
+		["map_tools", "Mapa", "map"],
+		["exploration", "Escena", "compass"],
+		["combat", "Combate", "sword"],
+		["requests", "Solicitudes", "scroll"],
+		["players", "Jugadores", "party"],
+		["encounter", "PNJ", "skull"]
 	]
 	for it in items:
 		var b := Button.new()
 		b.text = it[1]
 		ThemeKit.style_button(b, "pill", 999, 10, 4)
+		_set_btn_svg(b, it[2], 15)
 		b.pressed.connect(func(): toggle_window(it[0]))
 		row.add_child(b)
 		dock_buttons[it[0]] = b
 
 	var panel_btn := Button.new()
-	panel_btn.text = "☰ Panel DM"
+	panel_btn.text = "Panel DM"
 	ThemeKit.style_button(panel_btn, "primary", 999, 12, 4)
+	_set_btn_svg(panel_btn, "layout", 15)
 	panel_btn.pressed.connect(func():
 		drawer_open = not drawer_open
 		_rebuild_drawer()
@@ -585,7 +634,7 @@ func _build_bottom_dock() -> void:
 func _build_hud_restore_button() -> void:
 	_hud_restore_btn = Button.new()
 	_hud_restore_btn.name = "DmRestoreHudButton"
-	_hud_restore_btn.text = "👁 Mostrar interfaz [H]"
+	_hud_restore_btn.text = "Mostrar interfaz [H]"
 	_hud_restore_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_hud_restore_btn.offset_left = -224
 	_hud_restore_btn.offset_top = 14
@@ -593,6 +642,7 @@ func _build_hud_restore_button() -> void:
 	_hud_restore_btn.offset_bottom = 48
 	_hud_restore_btn.visible = false
 	ThemeKit.style_button(_hud_restore_btn, "primary", 999, 14, 6)
+	_set_btn_svg(_hud_restore_btn, "eye", 15)
 	_hud_restore_btn.pressed.connect(func(): set_hud_hidden(false))
 	root.add_child(_hud_restore_btn)
 
@@ -711,6 +761,7 @@ func toggle_connection_drawer() -> void:
 
 func _rebuild_drawer() -> void:
 	drawer_panel.visible = drawer_open
+	_sync_drawer_workspace_layout()
 	if drawer_open: root.move_child(drawer_panel, root.get_child_count() - 1)
 	drawer_title.text = {"layout":"Organiza tu mesa", "climate":"Clima y reloj", "audio":"Paisaje sonoro", "connection":"Conexión y proyector", "settings":"Estilo y ajustes"}.get(drawer_tab, "Panel DM")
 	if is_instance_valid(drawer_icon): drawer_icon.texture = appearance.icon({"layout":"layout", "climate":"sun", "audio":"sound", "connection":"party", "settings":"settings"}.get(drawer_tab, "book"))
@@ -732,12 +783,13 @@ func _rebuild_drawer() -> void:
 		var t_row := HBoxContainer.new()
 		t_row.add_theme_constant_override("separation", 6)
 		atm_card.add_child(t_row)
-		for t in [["day", "☀ Mediodía"], ["dusk", "🌇 Tarde"], ["night", "☾ Noche"]]:
+		for t in [["day", "Mediodía", "sun"], ["dusk", "Tarde", "sunset"], ["night", "Noche", "moon"]]:
 			var tb := Button.new()
 			tb.text = t[1]
 			tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tb.set_meta("dm_active", cur_t == t[0])
 			ThemeKit.style_button(tb, "primary" if cur_t == t[0] else "secondary", 8, 6, 6)
+			_set_btn_svg(tb, t[2], 15)
 			tb.pressed.connect(func():
 				ui.set_env_time(t[0])
 				_rebuild_drawer()
@@ -801,10 +853,11 @@ func _rebuild_drawer() -> void:
 		clk_card.add_child(c_grid)
 
 		clock_pause_btn = Button.new()
-		clock_pause_btn.text = "⏸ Pausar" if ui.clock_running else "▶ Reanudar"
+		clock_pause_btn.text = "Pausar" if ui.clock_running else "Reanudar"
 		clock_pause_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		clock_pause_btn.set_meta("dm_active", not ui.clock_running)
 		ThemeKit.style_button(clock_pause_btn, "primary" if not ui.clock_running else "secondary", 8, 8, 6)
+		_set_btn_svg(clock_pause_btn, "pause" if ui.clock_running else "play", 15)
 		clock_pause_btn.pressed.connect(func():
 			ui.clock_running = not ui.clock_running
 			_rebuild_drawer()
@@ -1022,10 +1075,11 @@ func _rebuild_map_pop() -> void:
 		grid_card.add_child(share)
 
 		var ctrl_card: VBoxContainer = appearance.make_section_card(map_tools_pop_body, "ÓRBITA, INCLINACIÓN Y ENCUADRE")
+		var PrefsCam = preload("res://player/player_preferences.gd")
 		var cam_row := HBoxContainer.new()
 		cam_row.add_theme_constant_override("separation", 6)
 		ctrl_card.add_child(cam_row)
-		for cmd in [["↶ Q", func(): ui.cam_orbit(-1)], ["↷ E", func(): ui.cam_orbit(1)], ["↓ F", func(): ui.cam_tilt(-1)], ["↑ R", func(): ui.cam_tilt(1)]]:
+		for cmd in [["↶ " + PrefsCam.key_label("cam_orbit_left"), func(): ui.cam_orbit(-1)], ["↷ " + PrefsCam.key_label("cam_orbit_right"), func(): ui.cam_orbit(1)], ["↓ " + PrefsCam.key_label("cam_tilt_down"), func(): ui.cam_tilt(-1)], ["↑ " + PrefsCam.key_label("cam_tilt_up"), func(): ui.cam_tilt(1)]]:
 			var cb := Button.new()
 			cb.text = cmd[0]
 			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1043,12 +1097,13 @@ func _rebuild_map_pop() -> void:
 		var mode_row := HBoxContainer.new()
 		mode_row.add_theme_constant_override("separation", 6)
 		ctrl_card.add_child(mode_row)
-		for cmd in [["▧ Conjunto", func(): ui.cam_overview_toggle()], ["◎ Detalle", func(): ui.cam_detail()], ["↺ Inicio", func(): ui.cam_reset()]]:
+		for cmd in [["Conjunto", "map", func(): ui.cam_overview_toggle()], ["Detalle", "compass", func(): ui.cam_detail()], ["Inicio", "refresh", func(): ui.cam_reset()]]:
 			var cb := Button.new()
 			cb.text = cmd[0]
 			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ThemeKit.style_button(cb, "secondary", 8, 8, 5)
-			cb.pressed.connect(cmd[1])
+			_set_btn_svg(cb, cmd[1], 15)
+			cb.pressed.connect(cmd[2])
 			mode_row.add_child(cb)
 
 		var follow_card: VBoxContainer = appearance.make_section_card(map_tools_pop_body, "SEGUIMIENTO")
@@ -1152,17 +1207,18 @@ func _rebuild_players_list() -> void:
 		name_label.clip_text = true
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		names.add_child(name_label)
-		names.add_child(ThemeKit.make_label("CA %d" % actor.ac, 12, ThemeKit.COL_MUTED))
-		var cls_lbl := ThemeKit.make_label(str(actor.class_line), 11, ThemeKit.COL_MUTED)
+		names.add_child(ThemeKit.make_label("CA %d" % actor.ac, 13, ThemeKit.COL_GOLD))
+		var cls_lbl := ThemeKit.make_label(str(actor.class_line), 13, ThemeKit.COL_MUTED)
 		cls_lbl.clip_text = true
 		cls_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		info.add_child(cls_lbl)
 		var hp_row := HBoxContainer.new(); hp_row.add_theme_constant_override("separation", 8); info.add_child(hp_row)
 		var health := ProgressBar.new(); health.name = "DmHealth_" + aid
 		health.min_value = 0; health.max_value = 100; health.value = 100.0 * float(actor.hp) / maxf(1, actor.hp_max)
-		health.show_percentage = false; health.custom_minimum_size = Vector2(0, 12); health.size_flags_horizontal = Control.SIZE_EXPAND_FILL; health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		health.show_percentage = false; health.custom_minimum_size = Vector2(0, 14); health.size_flags_horizontal = Control.SIZE_EXPAND_FILL; health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_style_dm_hp_bar(health, float(actor.hp), float(actor.hp_max))
 		hp_row.add_child(health)
-		hp_row.add_child(ThemeKit.make_label("%d/%d PG" % [actor.hp, actor.hp_max], 12, ThemeKit.COL_INK))
+		hp_row.add_child(ThemeKit.make_label("%d/%d PG" % [actor.hp, actor.hp_max], 13, ThemeKit.COL_INK))
 		var actions := HFlowContainer.new()
 		actions.add_theme_constant_override("h_separation", 4)
 		actions.add_theme_constant_override("v_separation", 4)
@@ -1172,9 +1228,10 @@ func _rebuild_players_list() -> void:
 			change.tooltip_text = "Modificar los puntos de golpe de " + str(actor.name)
 			ThemeKit.style_button(change, "danger" if delta < 0 else "secondary", 3, 7, 3)
 			change.pressed.connect(func(): ui.apply_hp_delta(aid, delta)); actions.add_child(change)
-		var bring := Button.new(); bring.name = "DmBringActorBtn_" + aid; bring.text = "⇢ Traer"
+		var bring := Button.new(); bring.name = "DmBringActorBtn_" + aid; bring.text = "Traer"
 		bring.tooltip_text = "Traer a %s a la vista actual del DM" % actor.name
 		ThemeKit.style_button(bring, "secondary", 3, 7, 3)
+		_set_btn_svg(bring, "compass", 14)
 		bring.pressed.connect(func(): ui.bring_actor_here(aid)); actions.add_child(bring)
 		var focus := Button.new(); focus.text = "Activo" if selected else "Controlar"
 		focus.set_meta("dm_active", selected); focus.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1182,6 +1239,7 @@ func _rebuild_players_list() -> void:
 		focus.pressed.connect(func(): ui.select_player_character(aid)); actions.add_child(focus)
 		var sheet := Button.new(); sheet.name = "DmCharacterSheet_" + aid; sheet.text = "Ficha"
 		ThemeKit.style_button(sheet, "secondary", 3, 7, 3)
+		_set_btn_svg(sheet, "scroll", 14)
 		sheet.pressed.connect(func(): ui.select_player_character(aid); ui.player_hud.open_modal("sheet")); actions.add_child(sheet)
 
 func _rebuild_encounter_card() -> bool:
@@ -1223,7 +1281,7 @@ func _rebuild_encounter_card() -> bool:
 	var enemy_info := VBoxContainer.new()
 	enemy_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(enemy_info)
-	var z := ThemeKit.make_label(str(en["zone"]), 11, ThemeKit.COL_MUTED)
+	var z := ThemeKit.make_label(str(en["zone"]), 13, ThemeKit.COL_MUTED)
 	z.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	enemy_info.add_child(z)
 	var en_hp_row := HBoxContainer.new()
@@ -1233,11 +1291,12 @@ func _rebuild_encounter_card() -> bool:
 	en_bar.min_value = 0; en_bar.max_value = 100
 	en_bar.value = 100.0 * float(en["hp"]) / maxf(1.0, float(en["hp_max"]))
 	en_bar.show_percentage = false
-	en_bar.custom_minimum_size = Vector2(0, 11)
+	en_bar.custom_minimum_size = Vector2(0, 14)
 	en_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	en_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_style_dm_hp_bar(en_bar, float(en["hp"]), float(en["hp_max"]))
 	en_hp_row.add_child(en_bar)
-	en_hp_row.add_child(ThemeKit.make_label("%d/%d PG · CA %d" % [en["hp"], en["hp_max"], en["ac"]], 12, ThemeKit.COL_INK))
+	en_hp_row.add_child(ThemeKit.make_label("%d/%d PG · CA %d" % [en["hp"], en["hp_max"], en["ac"]], 13, ThemeKit.COL_INK))
 
 	var vis_btn := Button.new()
 	vis_btn.text = "Visible" if en["revealed"] else "Oculta"
@@ -1259,18 +1318,20 @@ func _rebuild_encounter_card() -> bool:
 		ctrl_row.add_child(hb)
 
 	var foc := Button.new()
-	foc.text = "◎ Enfocar"
+	foc.text = "Enfocar"
 	ThemeKit.style_button(foc, "secondary", 6, 8, 3)
+	_set_btn_svg(foc, "compass", 14)
 	foc.pressed.connect(func(): ui.focus_enemy_token(en["id"]))
 	ctrl_row.add_child(foc)
 
 	var atk_btn := Button.new()
-	atk_btn.text = "⚔ Atacar"
+	atk_btn.text = "Atacar"
 	ThemeKit.style_button(atk_btn, "combat", 6, 8, 3)
+	_set_btn_svg(atk_btn, "sword", 14)
 	atk_btn.pressed.connect(func(): ui.play_enemy_animation(en["id"], "attack"))
 	ctrl_row.add_child(atk_btn)
 
-	var sum := ThemeKit.make_label(en.get("summary", ""), 11, ThemeKit.COL_MUTED)
+	var sum := ThemeKit.make_label(en.get("summary", ""), 13, ThemeKit.COL_MUTED)
 	sum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	enemy_body_box.add_child(sum)
 
@@ -1330,7 +1391,7 @@ func _rebuild_requests_list() -> bool:
 	for c in requests_list_box.get_children():
 		c.queue_free()
 	if ui.dm_requests.is_empty():
-		requests_list_box.add_child(ThemeKit.make_label("Sin solicitudes pendientes.", 12, ThemeKit.COL_MUTED))
+		requests_list_box.add_child(ThemeKit.make_label("Sin solicitudes pendientes.", 13, ThemeKit.COL_MUTED))
 		return true
 	for req in ui.dm_requests:
 		var card := ThemeKit.make_window_panel(ThemeKit.COL_BORDER_SOFT, 8)
@@ -1338,8 +1399,8 @@ func _rebuild_requests_list() -> bool:
 		var vb := VBoxContainer.new()
 		vb.add_theme_constant_override("separation", 4)
 		card.add_child(vb)
-		vb.add_child(ThemeKit.make_label("%s · %s" % [req["actor"], req["action"]], 12, ThemeKit.COL_HEADING))
-		vb.add_child(ThemeKit.make_label("%s · %s" % [req["skill"], req["zone"]], 11, ThemeKit.COL_MUTED))
+		vb.add_child(ThemeKit.make_label("%s · %s" % [req["actor"], req["action"]], 13, ThemeKit.COL_HEADING))
+		vb.add_child(ThemeKit.make_label("%s · %s" % [req["skill"], req["zone"]], 13, ThemeKit.COL_MUTED))
 		var brow := HBoxContainer.new()
 		brow.add_theme_constant_override("separation", 6)
 		vb.add_child(brow)
@@ -1374,13 +1435,14 @@ func _rebuild_combat_window() -> bool:
 			combat_list_box.add_child(row_p)
 			var hb := HBoxContainer.new()
 			row_p.add_child(hb)
-			var lbl := ThemeKit.make_label("%s %s" % ["▶" if is_turn else "•", entry["name"]], 12, ThemeKit.COL_HEADING if is_turn else ThemeKit.COL_INK)
+			var lbl := ThemeKit.make_label("%s %s" % ["▶" if is_turn else "•", entry["name"]], 13, ThemeKit.COL_HEADING if is_turn else ThemeKit.COL_INK)
 			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(lbl)
-			hb.add_child(ThemeKit.make_label("Inic. %d" % entry["init"], 11, ThemeKit.COL_MUTED))
+			hb.add_child(ThemeKit.make_label("Inic. %d" % entry["init"], 13, ThemeKit.COL_MUTED))
 	else:
-		combat_action_btn.text = "⚔ Iniciar combate"
+		combat_action_btn.text = "Iniciar combate"
 		ThemeKit.style_button(combat_action_btn, "combat", 8, 10, 6)
+		_set_btn_svg(combat_action_btn, "sword", 15)
 		combat_status_lbl.text = "Sin combate activo · Pulsa para tirar iniciativa."
 	return true
 
@@ -1408,7 +1470,18 @@ func refresh() -> void:
 	var req_count: int = ui.dm_requests.size()
 	hdr_req_chip.text = "Sin solic." if req_count == 0 else ("%d solic." % req_count)
 	hdr_mode_chip.text = "Combate · R%d" % ui.combat_round if ui.combat_active else "Exploración"
-	hdr_proj_chip.text = "● Proyector [F3]" if ui.projector_ready else "○ Proyector [F3]"
+	hdr_proj_chip.text = "Proyector listo [F3]" if ui.projector_ready else "Proyector [F3]"
+
+	# Sincronizar badges y estado activo en el dock inferior
+	if dock_buttons.has("requests") and is_instance_valid(dock_buttons["requests"]):
+		var rb: Button = dock_buttons["requests"]
+		rb.text = "Solicitudes (%d)" % req_count if req_count > 0 else "Solicitudes"
+		ThemeKit.style_button(rb, "primary" if (req_count > 0 or bool(win_visibility.get("requests", false))) else "pill", 999, 10, 4)
+	for dk in dock_buttons.keys():
+		if dk == "requests": continue
+		var db: Button = dock_buttons[dk]
+		if is_instance_valid(db):
+			ThemeKit.style_button(db, "primary" if bool(win_visibility.get(dk, false)) else "pill", 999, 10, 4)
 
 	if clock_readout_lbl and is_instance_valid(clock_readout_lbl):
 		clock_readout_lbl.text = CampaignData.format_clock_day_time(ui.clock_seconds)["day_label"]

@@ -1,0 +1,55 @@
+{
+  "id": "sw-maria-loading-run-v9",
+  "name": "maria · run · carga v9",
+  "kind": "animation",
+  "version": 1,
+  "character": "maria",
+  "campaign": "stormwreck-isle",
+  "dependencies": [
+    "maria"
+  ],
+  "anatomy": "humanoid-small",
+  "action": "retreat_loading_run",
+  "direction": "se",
+  "referenceHeight": 279,
+  "fps": 12,
+  "loop": true,
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-run-v9/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-run-v9/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-run-v9/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-run-v9/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-run-v9/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-run-v9/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-run-v9/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-run-v9/08.webp"
+  ],
+  "pivot": [
+    0.5,
+    1
+  ],
+  "events": [],
+  "initialFrame": 0,
+  "transition": "preserve support pivot",
+  "compatibility": {
+    "anatomies": [
+      "humanoid-small"
+    ],
+    "equipment": false,
+    "overlays": false
+  },
+  "review": {
+    "visual": "candidate",
+    "userAcceptance": "pending",
+    "evidence": [
+      "output/cargas28/index.html"
+    ]
+  },
+  "production": {
+    "originalIdentity": "campaigns/stormwreck-isle/public/art/characters/base-v1/maria/idle-01.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/loading-ef7d-v9.png",
+    "originalSha256": "0b46e0601bd19d144e03015ff5b09ce453488168f5eb21b2d513fb3f283eb257",
+    "method": "OpenAI ImageGen + Godot 4.7.2, 4 columns, alpha threshold 36, native lossless originals",
+    "firstRow": 2
+  }
+}

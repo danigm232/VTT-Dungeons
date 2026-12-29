@@ -1,0 +1,42 @@
+{
+  "id": "sw-myconid-adult-pleamar-idle",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-myconid-adult",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_idle",
+  "direction": "se",
+  "fps": 3,
+  "loop": true,
+  "referenceHeight": 361,
+  "pivot": [
+    0.5,
+    0.9688311688311688
+  ],
+  "dependencies": [
+    "sw-myconid-adult"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-adult-01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-adult-02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-adult-03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-adult-04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-adult-05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-adult-06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-adult-07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-adult-08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-adult-09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/myconid-adult-10.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/myconid-adult.png",
+    "method": "Pleamar 28/12, original candidate RGBA verified by SHA-256"
+  }
+}

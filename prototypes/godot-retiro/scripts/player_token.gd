@@ -548,7 +548,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func toggle_dive() -> bool:
 	if is_npc or is_defeated or is_transitioning or not aquatic.surface_available:
 		return false
-	var combat: Node = get_meta("combat_controller", null)
+	var combat: Node = get_meta("combat_controller") if has_meta("combat_controller") else null
 	if combat and not combat.can_move(self):
 		return false
 	aquatic.wants_dive = not aquatic.wants_dive
@@ -562,7 +562,7 @@ func _update_aquatic_breath(seconds: float, turn_ended: bool = false) -> void:
 		return
 	var con_val := 12
 	var water_breathing := false
-	var combat: Node = get_meta("combat_controller", null)
+	var combat: Node = get_meta("combat_controller") if has_meta("combat_controller") else null
 	if combat and combat.get("rules"):
 		var id := str(get_meta("combat_id", ""))
 		var actor: Dictionary = combat.rules.actors.get(id, {})
@@ -586,12 +586,18 @@ func _get_retreat_layout_builder() -> Node:
 	var parent_n := get_parent()
 	if parent_n:
 		_layout_builder = parent_n.find_child("RetreatLayoutBuilder", true, false)
+		if not is_instance_valid(_layout_builder):
+			_layout_builder = parent_n.find_child("PleamarCaveBuilder", true, false)
 	if not is_instance_valid(_layout_builder) and get_tree():
 		var cur := get_tree().current_scene
 		if cur:
 			_layout_builder = cur.find_child("RetreatLayoutBuilder", true, false)
+			if not is_instance_valid(_layout_builder):
+				_layout_builder = cur.find_child("PleamarCaveBuilder", true, false)
 		if not is_instance_valid(_layout_builder) and get_tree().root:
 			_layout_builder = get_tree().root.find_child("RetreatLayoutBuilder", true, false)
+			if not is_instance_valid(_layout_builder):
+				_layout_builder = get_tree().root.find_child("PleamarCaveBuilder", true, false)
 	return _layout_builder
 
 func _dir_from_vector(v: Vector2) -> String:
@@ -665,18 +671,24 @@ func _physics_process(delta: float) -> void:
 	if lb and lb.has_method("sample_aquatic_floor_height"):
 		seabed_y = float(lb.call("sample_aquatic_floor_height", global_position.x, global_position.z))
 		has_aquatic_floor = true
+	# Evitar que una lectura fuera de malla (> sea_y) mientras el jugador flota en el agua rompa la flotación (c4a4a894)
+	if has_aquatic_floor and seabed_y > sea_y + 0.15 and global_position.y <= sea_y - 0.18 and not is_on_floor():
+		seabed_y = minf(global_position.y - 1.1, sea_y - 2.4)
 	var in_coastal_basin := has_aquatic_floor and (global_position.x >= -26.0 and global_position.x <= 54.0 and global_position.z >= 88.0 and global_position.z <= 150.0)
 	var water_col_depth := sea_y - seabed_y
 	in_lagoon = lb != null and lb.has_method("is_in_interior_lagoon") and bool(lb.call("is_in_interior_lagoon", global_position.x, global_position.z))
 
 	var on_pier := (global_position.x >= 17.4 and global_position.x <= 28.0 and global_position.z >= 109.2 and global_position.z <= 115.1 and global_position.y >= sea_y + 0.22)
-	var near_or_below_sea := (not on_pier) and global_position.y <= sea_y + 0.14
-	var is_wading_band := near_or_below_sea and ((has_aquatic_floor and water_col_depth > -0.10 and water_col_depth < 0.50) or (not has_aquatic_floor and global_position.y > sea_y - 0.45))
-	var is_swim_band: bool = near_or_below_sea and ((has_aquatic_floor and water_col_depth >= 0.50) or (not has_aquatic_floor and (global_position.y <= sea_y - 0.45 or str(current_zone.get("id", "")) == "ocean")))
+	var near_or_below_sea := (not on_pier) and global_position.y <= (sea_y + (0.20 if in_deep_water else 0.14))
+	var swim_depth_thresh := 0.36 if in_deep_water else 0.50
+	var is_wading_band := near_or_below_sea and ((has_aquatic_floor and water_col_depth > -0.10 and water_col_depth < swim_depth_thresh) or (not has_aquatic_floor and global_position.y > sea_y - 0.45))
+	var is_swim_band: bool = near_or_below_sea and ((has_aquatic_floor and water_col_depth >= swim_depth_thresh) or (not has_aquatic_floor and (global_position.y <= sea_y - (0.22 if in_deep_water else 0.45) or str(current_zone.get("id", "")) == "ocean")))
 	in_shallow_water = is_wading_band and not is_swim_band
 	in_deep_water = is_swim_band
 	in_open_ocean = in_deep_water
 	in_water = in_shallow_water or in_deep_water
+	# Desactivar floor_snap al nadar o saltar para impedir que el personaje pegue saltitos contra el fondo/escollos (c4a4a894)
+	floor_snap_length = 0.0 if (in_deep_water or is_jumping) else 0.65
 
 	if not is_npc:
 		if not is_instance_valid(_aquatic_environment):
@@ -747,7 +759,12 @@ func _physics_process(delta: float) -> void:
 					# Desciende progresivamente siguiendo la profundidad real del fondo marino o la laguna
 					desired_submerge = clampf(water_col_depth * 0.68, 1.15, minf(3.65, water_col_depth - 0.30))
 				var target_y := maxf(seabed_y + 0.24, sea_y - desired_submerge)
-				velocity.y = clampf((target_y - global_position.y) * 5.2, -2.6, 2.6)
+				var y_err := target_y - global_position.y
+				if absf(y_err) < 0.025:
+					velocity.y = 0.0
+				else:
+					var target_vy := clampf(y_err * 4.2, -2.2, 2.2)
+					velocity.y = lerpf(velocity.y, target_vy, minf(1.0, delta * 10.0))
 			elif not is_on_floor():
 				velocity.y -= 18.0 * delta
 			else:

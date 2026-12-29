@@ -6,6 +6,10 @@ extends Node2D
 ## clamped animation speed under time compression, slope/stair posture tilt, localized canopy shade
 ## & warm lantern/campfire/torch 2D lighting, and organic party reactions.
 
+# Mantener sitio para el escudo sin penalizar el adelantamiento manual a pie.
+const WALK_SPACING := 90.0
+const LARGE_GROUP_SPACING := 72.0
+
 @export var integration_shader: Shader = null
 
 var members: Array[Dictionary] = []
@@ -103,7 +107,7 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 			if hero_key not in ["cleric", "wizard", "rogue"]:
 				var fallbacks := ["cleric", "wizard", "rogue"]
 				hero_key = fallbacks[idx % fallbacks.size()]
-			sf = TravelSpriteAdapter.build_hero_sprite_frames(hero_key)
+			sf = TravelSpriteAdapter.ground_frames(hero_key)
 			target_h = TravelSpriteAdapter.get_target_visual_height_px(hero_key)
 		var init_anim := "walk_e" if sf.has_animation("walk_e") else ("idle_e" if sf.has_animation("idle_e") else "idle")
 		var base_scale := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, init_anim, target_h)
@@ -155,11 +159,11 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 		var spr := AnimatedSprite2D.new()
 		spr.name = "Sprite"
 		spr.sprite_frames = sf
-		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if is_creature_sprite else CanvasItem.TEXTURE_FILTER_LINEAR
 		spr.centered = true
 		var idle_name := "idle_e" if sf.has_animation("idle_e") else init_anim
 		spr.offset = TravelSpriteAdapter.compute_foot_offset(sf, idle_name)
-		spr.scale = Vector2(base_scale, base_scale)
+		spr.scale = Vector2.ONE * TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, idle_name, target_h)
 		if idx >= 3 and not is_creature_sprite:
 			spr.self_modulate = companion_tints[idx % companion_tints.size()]
 		if integration_shader != null:
@@ -187,7 +191,7 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 			"phase": float(idx) * 1.63,
 			"cadence": float(cadence_variants[idx % cadence_variants.size()]),
 			"order_idx": idx,
-			"last_offset_anim": idle_name,
+			"last_offset_anim": "",
 			"world_x": world_anchor_x,
 			"lane_y": 0.0,
 			"slope": 0.0,
@@ -198,6 +202,7 @@ func rebuild_party(party_specs: Array[Dictionary]) -> void:
 		idx += 1
 
 	layout_formation(_last_env, world_anchor_x)
+	_refresh_animations()
 
 func reorder_from_rules(party_specs: Array[Dictionary]) -> void:
 	var same_set := actor_nodes.size() == party_specs.size()
@@ -239,11 +244,17 @@ func apply_actor_world_states(actor_states: Dictionary, env: Node, group_centroi
 			ground_y = float(_last_env.call("sample_ground_y", wx))
 		if _last_env != null and _last_env.has_method("sample_ground_slope"):
 			slope = float(_last_env.call("sample_ground_slope", wx))
+		var displacement := Vector2(wx - float(info.world_x), ly - float(info.lane_y))
 		info["world_x"] = wx
 		info["lane_y"] = ly
 		info["slope"] = slope
 		info["facing_dir"] = int(st.get("facing", facing_dir))
 		info["is_moving"] = bool(st.get("is_moving", false))
+		info["running"] = bool(st.get("running",false))
+		# La animación consume la distancia una sola vez, incluso si hay dos
+		# sincronizaciones de cámara en el mismo fotograma.
+		if not info.is_creature_sprite and info.is_moving:
+			info["step_px"] = displacement.length()
 		if bool(info["is_moving"]):
 			any_moving = true
 		var root: Node2D = info["root"]
@@ -274,15 +285,17 @@ func layout_formation(env: Node = null, anchor_x: float = 0.0) -> void:
 	var sign_dir := -1.0 if facing_dir == TravelTypes.Direction.RETURN else 1.0
 	var count := maxi(1, members.size())
 	var y_bands := [-5.0, 5.0, 14.0]
-	var x_offsets := [74.0, -4.0, -80.0]
+	var spacing := WALK_SPACING if count <= 4 else LARGE_GROUP_SPACING
 	for mid in actor_nodes:
 		var info: Dictionary = actor_nodes[mid]
 		var idx := int(info.get("order_idx", 0))
 		var root: Node2D = info["root"]
-		var bx: float = x_offsets[mini(idx, x_offsets.size() - 1)] * sign_dir
+		info.erase("grounded")
+		info.erase("step_px")
+		var bx := (0.5 * (count - 1) - idx) * spacing * sign_dir
 		var by: float = y_bands[mini(idx, y_bands.size() - 1)]
 		if count > 3 and idx >= 3:
-			bx = (-98.0 - float(idx - 3) * 52.0) * sign_dir
+			# Alternar las bandas de profundidad también para los acompañantes.
 			by = -2.0 + float(idx % 2) * 12.0
 		var wx := anchor_x + bx
 		var ground_y := path_center_y
@@ -348,7 +361,7 @@ func _refresh_animations() -> void:
 		if actor_moving:
 			if torch_active and sf.has_animation("torch" + suffix) and sf.get_frame_count("torch" + suffix) > 0:
 				desired = "torch" + suffix
-			elif is_running and sf.has_animation("run" + suffix) and sf.get_frame_count("run" + suffix) > 0:
+			elif (is_running or info.get("running",false)) and sf.has_animation("run" + suffix) and sf.get_frame_count("run" + suffix) > 0:
 				desired = "run" + suffix
 			elif sf.has_animation("walk" + suffix) and sf.get_frame_count("walk" + suffix) > 0:
 				desired = "walk" + suffix
@@ -356,24 +369,49 @@ func _refresh_animations() -> void:
 				desired = "walk"
 		if bool(info.get("is_creature_sprite", false)):
 			spr.flip_h = (actor_dir == TravelTypes.Direction.RETURN)
-		elif desired == "idle_w" and String(info["hero_key"]) != "cleric":
-			spr.flip_h = (actor_dir == TravelTypes.Direction.RETURN)
-		else:
-			spr.flip_h = false
-		if spr.animation != desired:
-			var cur_frame := spr.frame
+		var changed := spr.animation != desired
+		if changed:
+			# Keep the supporting foot through brief stops, turns and changes of pace.
+			var phase := (spr.frame + spr.frame_progress) / maxf(1, sf.get_frame_count(spr.animation))
+			if String(spr.animation).begins_with("walk") or String(spr.animation).begins_with("run"):
+				info.stride_phase = phase
+			if desired.begins_with("walk") or desired.begins_with("run"):
+				phase = float(info.get("stride_phase", fposmod(float(info.order_idx)*.29, 1.0)))
 			spr.play(desired)
-			var total := sf.get_frame_count(desired)
-			if total > 0:
-				spr.frame = (cur_frame + int(info["order_idx"]) * 2) % total
+			var next_frame := phase * sf.get_frame_count(desired)
+			spr.set_frame_and_progress(floori(next_frame), fposmod(next_frame, 1.0))
+		var stride := desired.begins_with("walk") or desired.begins_with("run")
+		if stride and info.has("step_px"):
+			var distance := float(info.step_px)
+			info.erase("step_px")
+			# Conservar el apoyo en el cambio de fila y no reproducir teletransportes.
+			if not changed and distance > 0.0 and distance < float(info.target_h):
+				var cycle_px := clampf(float(info.target_h) * 0.36, 34.0, 44.0) * (1.32 if desired.begins_with("run") else 1.0)
+				var count := sf.get_frame_count(desired)
+				var advance := distance / cycle_px * count * clamped_speed / maxf(playback_speed, 1.0)
+				var next := fposmod(spr.frame + spr.frame_progress + advance, count)
+				spr.set_frame_and_progress(floori(next), fposmod(next, 1.0))
+			info["grounded"] = true
+		elif not stride:
+			info.erase("step_px")
+			info.erase("grounded")
 		var slope_abs := absf(float(info.get("slope", 0.0)))
 		var slope_cadence := 0.88 if slope_abs > 0.12 else 1.0
 		spr.speed_scale = clamped_speed * float(info.get("cadence", 1.0)) * slope_cadence if actor_moving else 1.0
 
-		var anim_scale := TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, desired, float(info.get("target_h", 132.0)))
-		if not is_equal_approx(spr.scale.x, anim_scale) or String(info.get("last_offset_anim", "")) != desired:
-			spr.scale = Vector2(anim_scale, anim_scale)
+		if info.get("grounded", false):
+			spr.speed_scale = 0.0
+
+		if String(info.get("last_offset_anim", "")) != desired:
+			spr.scale = Vector2.ONE * TravelSpriteAdapter.compute_uniform_scale_for_sprite(sf, desired, float(info.target_h))
 			spr.offset = TravelSpriteAdapter.compute_foot_offset(sf, desired)
+			if not info.is_creature_sprite:
+				spr.flip_h = TravelSpriteAdapter.mirrored(sf, desired)
+				if spr.material is ShaderMaterial:
+					# Local sprite coordinates stay constant as an atlas advances through cells.
+					var size := sf.get_frame_texture(desired, 0).get_size()
+					var top_left := spr.offset - size*.5
+					spr.material.set_shader_parameter("actor_rect", Vector4(top_left.x, top_left.y, size.x, size.y))
 			info["last_offset_anim"] = desired
 
 func _push_shader_params() -> void:
@@ -436,7 +474,8 @@ func _process(dt: float) -> void:
 		# Natural gentle vertical stride bob smoothly damped per individual character
 		var bob := absf(sin(torch_time * (8.5 if is_running else 6.2) * float(info.get("cadence", 1.0)) + ph)) * (2.6 if is_running else 1.6) * a_blend
 		var react_y := -3.0 * sin((_reaction_timer / 1.6) * PI) if (_reaction_timer > 0.0 and _reaction_kind == "alert") else 0.0
-		spr.position.y = -bob + react_y
+		# Los dibujos de los PJ ya incluyen la oscilación del paso y el apoyo de la bota.
+		spr.position.y = react_y - (bob if info.is_creature_sprite else 0.0)
 		# Subtle biomechanical slope lean on climbs & 60m stairs (zero sprite stretching!)
 		var target_rot := clampf(slope * 0.15 * a_sign, -0.055, 0.055) * (0.45 + 0.55 * a_blend)
 		if _reaction_timer > 0.0 and _reaction_kind == "gust":

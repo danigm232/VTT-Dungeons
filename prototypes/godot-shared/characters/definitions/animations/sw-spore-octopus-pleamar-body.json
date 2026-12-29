@@ -1,0 +1,44 @@
+{
+  "id": "sw-spore-octopus-pleamar-body",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_body",
+  "direction": "s",
+  "fps": 3,
+  "loop": true,
+  "referenceHeight": 335,
+  "pivot": [
+    0.5,
+    0.9665738161559888
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment, visual action only"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/body/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/body/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/body/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/body/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/body/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/body/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/body/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/body/08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/body/09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/body/10.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus.png",
+    "method": "ImageGen with existing art, RGBA cell extraction and fixed baseline",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/masters/body.png",
+    "sha256": "3973b56204ff83c22fb9f9f078e262d0fa1910f6296ad09af320d208b89d0395"
+  }
+}

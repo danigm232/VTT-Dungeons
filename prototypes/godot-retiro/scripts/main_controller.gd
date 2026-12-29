@@ -9,6 +9,7 @@ extends Node3D
 const Structure = preload("res://scripts/retreat_structure.gd")
 const VttRoleUi = preload("res://scripts/vtt_role_ui.gd")
 const RetreatResidents = preload("res://scripts/retreat_residents.gd")
+const RetreatZombieRoutines = preload("res://scripts/retreat_zombie_routines.gd")
 const CharacterRegistry = preload("res://characters/registry.gd")
 const KoboldContour = preload("res://scripts/retreat_kobold_contour.gd")
 const RESIDENT_FILL_LAYER := 1 << 19
@@ -71,6 +72,9 @@ func _ready() -> void:
 	retreat_residents.name = "RetreatResidents"
 	retreat_residents.child_entered_tree.connect(_configure_resident_presentation)
 	add_child(retreat_residents)
+	var zombie_routines := RetreatZombieRoutines.new()
+	zombie_routines.name = "RetreatZombieRoutines"
+	add_child(zombie_routines)
 	if ui_layer:
 		ui_layer.visible = false
 

@@ -1061,6 +1061,8 @@ static func build_flank_walls_and_east_stairs(
 	# Terraza escalonada luminosa entre el muro este de A3 (x=136.0) y la escalera (x=138.8) cerrando por completo el foso oscuro
 	var fill_slab := _box(obs_stair_root, Vector3(139.8, y_up - 0.42, 58.6), Vector3(8.8, 0.88, 13.8), mat_basalt_carved)
 	fill_slab.name = "ObsTerraceFoundationSlab"
+	# El bancal y los contrafuertes quedan fuera del corredor practicable.
+	SceneEnhancer.add_box_collider(obs_stair_root, Vector3(137.28, 18.64, 58.55), Vector3(2.35, 1.48, 12.62))
 	var west_terrace_a := _box(obs_stair_root, Vector3(137.4, y_up + 0.06, 58.6), Vector3(3.0, 0.24, 12.6), mat_stone_b)
 	west_terrace_a.name = "ObsWestStoneTerrace"
 	var west_terrace_b := _box(obs_stair_root, Vector3(136.9, y_up + 0.36, 56.2), Vector3(1.9, 0.48, 8.8), mat_basalt_carved)
@@ -1271,6 +1273,8 @@ static func _build_masonry_stone_stair_flight(
 
 		for s_side in [-1.0, 1.0]:
 			var side_off := right_xz * (float(s_side) * (width * 0.5 + 0.22))
+			if flight_name == "ObsBaseMasonryFlight" and side_off.x > 0.0 and p.z < 45.85:
+				continue
 			if open_south_end_for_east_stairs and side_off.z > 0.0 and p.x >= 152.0:
 				continue
 			# Murete estilizado (+0.32m) para no cortar personajes ni atravesar las cuerdas montadas en la albardilla (+0.44m)
@@ -1291,6 +1295,8 @@ static func _build_masonry_stone_stair_flight(
 	for s_side in [-1.0, 1.0]:
 		var side_off := right_xz * (float(s_side) * (width * 0.5 + 0.18))
 		var end_pt := b
+		if flight_name == "ObsBaseMasonryFlight" and side_off.x > 0.0:
+			end_pt = a.lerp(b, 0.77)
 		if open_south_end_for_east_stairs and side_off.z > 0.0:
 			end_pt = a.lerp(b, 0.80)
 		SceneEnhancer.add_segment_barrier(fl, a + side_off, end_pt + side_off, 0.48, 1.70)

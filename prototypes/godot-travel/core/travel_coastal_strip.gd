@@ -13,6 +13,7 @@ var strip_mat: ShaderMaterial = null
 var back_ridge_mat: ShaderMaterial = null
 var refl_strip_mat: ShaderMaterial = null
 var rock_prop_mat: ShaderMaterial = null
+var _shoulder_rock_mats: Array[ShaderMaterial] = []
 var flank_pine_mat: ShaderMaterial = null
 var back_pine_mat: ShaderMaterial = null
 var _source_foliage_mat: ShaderMaterial = null
@@ -24,28 +25,34 @@ var props_root: Node2D = null
 
 var _retiro_x: float = 317.0
 var _playa_x: float = 2938.0
+var _coast_dir: float = 1.0
 var _cape_end_x: float = 3940.0
 var _base_waterline_y: float = 608.0
 var _px_per_km: float = 1440.0
 var _base_origin: Vector2 = Vector2.ZERO
 
-func build_r1_continuous_coast(
+var _pleamar_end := 0.0
+
+func build_continuous_coast(
 	px_per_km: float,
 	retiro_x: float,
 	playa_x: float,
 	waterline_y: float,
 	env_owner: Node,
 	foliage_mat: Material,
-	_reflection_mat: Material
+	pleamar_end: float = 0.0
 ) -> void:
 	for ch in get_children():
 		remove_child(ch)
 		ch.queue_free()
+	_shoulder_rock_mats.clear()
 
 	_px_per_km = px_per_km
 	_retiro_x = retiro_x
 	_playa_x = playa_x
-	_cape_end_x = playa_x + 980.0
+	_coast_dir = -1.0 if playa_x < retiro_x else 1.0
+	_pleamar_end = pleamar_end
+	_cape_end_x = pleamar_end + 180.0 if pleamar_end > 0.0 else playa_x + 980.0 * _coast_dir
 	_base_waterline_y = waterline_y
 	_base_origin = Vector2.ZERO
 	position = Vector2.ZERO
@@ -58,8 +65,10 @@ func build_r1_continuous_coast(
 		strip_mat = ShaderMaterial.new()
 		strip_mat.shader = sh
 		strip_mat.set_shader_parameter("is_back_layer", 0.0)
+		strip_mat.set_shader_parameter("pleamar", pleamar_end > 0.0)
 		strip_mat.set_shader_parameter("retiro_x", retiro_x)
 		strip_mat.set_shader_parameter("playa_x", playa_x)
+		strip_mat.set_shader_parameter("coast_dir", _coast_dir)
 		strip_mat.set_shader_parameter("ridge_tint_mix", 0.0)
 		strip_mat.set_shader_parameter("haze_strength", 0.06)
 		strip_mat.set_shader_parameter("rim_strength", 0.16)
@@ -70,6 +79,7 @@ func build_r1_continuous_coast(
 		back_ridge_mat.set_shader_parameter("is_back_layer", 1.0)
 		back_ridge_mat.set_shader_parameter("retiro_x", retiro_x)
 		back_ridge_mat.set_shader_parameter("playa_x", playa_x)
+		back_ridge_mat.set_shader_parameter("coast_dir", _coast_dir)
 		back_ridge_mat.set_shader_parameter("ridge_tint_mix", 0.18)
 		back_ridge_mat.set_shader_parameter("haze_strength", 0.14)
 		back_ridge_mat.set_shader_parameter("rim_strength", 0.22)
@@ -100,10 +110,18 @@ func build_r1_continuous_coast(
 		flank_pine_mat.set_shader_parameter("coastal_haze", 0.12)
 		back_pine_mat = _source_foliage_mat.duplicate() as ShaderMaterial
 		back_pine_mat.set_shader_parameter("shadow_lift", 0.25)
-		back_pine_mat.set_shader_parameter("coastal_haze", 0.80)
+		back_pine_mat.set_shader_parameter("coastal_haze", 0.58 if _pleamar_end > 0.0 else 0.80)
+
+	var main_far_x := _retiro_x - 1680.0 * _coast_dir
+	var back_far_x := _retiro_x - 1800.0 * _coast_dir
+	var back_tip_x := _cape_end_x - 140.0 * _coast_dir
+	var main_x0 := minf(main_far_x, _cape_end_x)
+	var main_x1 := maxf(main_far_x, _cape_end_x)
+	var back_x0 := minf(back_far_x, back_tip_x)
+	var back_x1 := maxf(back_far_x, back_tip_x)
 
 	# 1. Continuous Secondary Back Mountain Ridge (z=-27: cleanly behind Retiro D1 (-26), tapering BEFORE cape tip -> ZERO flat grey wedge!)
-	back_ridge_mesh = _build_strip_mesh("CoastalBackRidgeMesh", -1480.0, _cape_end_x - 140.0, 18.0, true, back_ridge_mat, -27)
+	back_ridge_mesh = _build_strip_mesh("CoastalBackRidgeMesh", back_x0, back_x1, 18.0, true, back_ridge_mat, -27)
 	add_child(back_ridge_mesh)
 	back_props_root = Node2D.new()
 	back_props_root.name = "CoastalBackRidgePines"
@@ -111,11 +129,11 @@ func build_r1_continuous_coast(
 	add_child(back_props_root)
 
 	# 2. Rippled Bay Water Reflection Mesh directly under the continuous shoreline (z=-19: behind main strip & D3!)
-	shore_refl_mesh = _build_shore_reflection_mesh(-1360.0, _cape_end_x, 22.0, refl_strip_mat, -19)
+	shore_refl_mesh = _build_shore_reflection_mesh(main_x0, main_x1, 22.0, refl_strip_mat, -19)
 	add_child(shore_refl_mesh)
 
 	# 3. Main Foreground Continuous Coastal Strip (z=-18: strictly behind Retiro D3 (-13) so D3's capes weld cleanly in front!)
-	main_coast_mesh = _build_strip_mesh("CoastalMainStripMesh", -1360.0, _cape_end_x, 18.0, false, strip_mat, -18)
+	main_coast_mesh = _build_strip_mesh("CoastalMainStripMesh", main_x0, main_x1, 18.0, false, strip_mat, -18)
 	add_child(main_coast_mesh)
 
 	# 4. Harmonized coastal boulders, mid-peninsula sea-arch & Stormwreck pine forest rooted seamlessly along the flanks
@@ -129,8 +147,12 @@ func eval_waterline_y(wx: float, is_back: bool = false) -> float:
 	## Continuous shoreline Y matching Retiro D3's exact sea contact (`581.5 px`) on West & East flanks,
 	## gliding organically forward to `_base_waterline_y` (`608.0 px`) approaching Campamento Playa,
 	## with subtle rocky shoreline undulation outside Retiro's weld so the waterline never looks ruler-flat!
-	var t_east := smoothstep(_retiro_x + 880.0, _playa_x - 420.0, wx)
-	var wl := lerpf(581.5, _base_waterline_y, t_east)
+	var s := (wx - _retiro_x) * _coast_dir
+	var s_playa := (_playa_x - _retiro_x) * _coast_dir
+	var t_pen := smoothstep(880.0, s_playa - 420.0, s)
+	var wl := lerpf(581.5, _base_waterline_y, t_pen)
+	if _pleamar_end > 0.0:
+		wl -= smoothstep(770.0, 1640.0, s) * (22.0 + 14.0 * sin(s * 0.0043) + 7.0 * cos(s * 0.012))
 	if is_back:
 		return wl - 18.0
 	var undul_env := smoothstep(620.0, 760.0, absf(wx - _retiro_x))
@@ -138,14 +160,12 @@ func eval_waterline_y(wx: float, is_back: bool = false) -> float:
 	return wl
 
 func eval_coast_profile(wx: float, is_back_ridge: bool = false) -> Dictionary:
-	## Deterministic shared elevation profile of Stormwreck Isle's continuous R1 coastline:
-	## - Seamless west continuation behind Retiro D3's West Headland & West Coastal Trail (ZERO moat / ZERO Lego cliff!)
-	## - Open pocket strictly across Retiro's central cove/sanctuary (|wx - retiro_x| < 470) so D3 overlaps solidly on BOTH sides
-	## - Organic east pine-and-basalt headland matching Retiro D3's East cape -> intermediate coves & basalt arch ->
-	##   Campamento Playa concave cove -> northern volcanic cape sloping smoothly into open northern sea!
-	var cape_x1 := _cape_end_x + (-140.0 if is_back_ridge else 0.0)
-	var cape_x0 := cape_x1 - (480.0 if is_back_ridge else 420.0)
-	if wx >= cape_x1:
+	## Deterministic shared elevation profile of Stormwreck Isle's continuous R1 coastline (works in both directions!):
+	var s := (wx - _retiro_x) * _coast_dir
+	var s_playa := (_playa_x - _retiro_x) * _coast_dir
+	var s_cape_1 := (s_playa + 980.0) + (-140.0 if is_back_ridge else 0.0)
+	var s_cape_0 := s_cape_1 - (480.0 if is_back_ridge else 420.0)
+	if _pleamar_end <= 0.0 and s >= s_cape_1:
 		return {"height_px": 0.0, "cove_mask": 0.0, "slope": 0.5}
 
 	# Base organic volcanic terrain relief along the peninsula (with fine craggy ridge micro-relief!)
@@ -153,30 +173,35 @@ func eval_coast_profile(wx: float, is_back_ridge: bool = false) -> Dictionary:
 	var n2 := sin(wx * 0.021 + 2.3) * 8.0 + cos(wx * 0.043 - 0.5) * 4.2 + sin(wx * 0.079 + 1.1) * 2.4
 	var base_h := (152.0 if is_back_ridge else 102.0) + n1 + n2
 
-	# West flank continuity (rises organically toward main Stormwreck massif left of Retiro)
-	var west_mass := smoothstep(_retiro_x - 420.0, _retiro_x - 1220.0, wx) * (72.0 if is_back_ridge else 36.0)
-	base_h += west_mass
+	# Inland flank continuity (rises organically toward main Stormwreck massif on the inland side of Retiro)
+	var inland_mass := smoothstep(-420.0, -1220.0, s) * (72.0 if is_back_ridge else 36.0)
+	base_h += inland_mass
 
-	# Gentle height calibration near Retiro's East cape so the hill emerging from D3 matches its slope (~88..106 px)!
+	# Gentle height calibration near Retiro's twin capes so the hills emerging from D3 match its exact slopes!
 	if not is_back_ridge:
-		var east_join_w := exp(-pow((wx - (_retiro_x + 760.0)) / 240.0, 2.0))
-		base_h = lerpf(base_h, 92.0 + n2 * 0.7, east_join_w * 0.55)
-		var west_join_w := exp(-pow((wx - (_retiro_x - 740.0)) / 240.0, 2.0))
-		base_h = lerpf(base_h, 112.0 + n2 * 0.7, west_join_w * 0.50)
+		var pen_join_w := exp(-pow((s - 760.0) / 240.0, 2.0))
+		base_h = lerpf(base_h, 92.0 + n2 * 0.7, pen_join_w * 0.55)
+		var back_join_w := exp(-pow((s + 740.0) / 240.0, 2.0))
+		base_h = lerpf(base_h, 112.0 + n2 * 0.7, back_join_w * 0.50)
 
-	# Seamless integration weld behind Retiro del Dragón:
-	# D3 opaque West & East headlands reach +-707px at center (and +-650px even under full +-480px parallax pan).
-	# Opening ONLY the central bay (|d_ret| < 470, rising smoothly across 470..665) guarantees 150..200px of solid
-	# landmass overlap behind BOTH of Retiro's capes -> ZERO water moat and ZERO peeking under Retiro's sandy beach!
+	# Seamless integration weld behind Retiro del Dragón (150..200px solid landmass overlap behind BOTH capes!)
+	# For the back mountain ridge (z=-27, strictly behind Retiro D1=-26), KEEP a continuous volcanic hinterland crest
+	# behind the left/western Temple A5 flank & interior so open sea NEVER cuts behind Retiro del Dragón!
 	var d_ret := absf(wx - _retiro_x)
 	if not is_back_ridge:
 		var ret_inner := 1.0 - smoothstep(470.0, 665.0, d_ret)
 		base_h *= (1.0 - ret_inner)
 	else:
-		# Back ridge dips softly across Retiro's center so real 3D D1 peaks own the skyline,
-		# while rising seamlessly behind D1's west & east tails to continue the Stormwreck mountain range!
-		var ret_back_dip := 1.0 - smoothstep(490.0, 740.0, d_ret)
-		base_h *= (1.0 - ret_back_dip)
+		var ret_west_ridge := exp(-pow((s + 360.0) / 420.0, 2.0)) * 56.0
+		var ret_center_ridge := exp(-pow(d_ret / 540.0, 2.0)) * 34.0
+		base_h = maxf(base_h, 152.0 + n1 * 0.55 + n2 * 0.65) + ret_west_ridge + ret_center_ridge
+
+	if _pleamar_end > 0.0:
+		var thermal_bay := exp(-pow((wx - _playa_x) / 315.0, 2.0))
+		var promontory := smoothstep(700.0, 1700.0, s) * (73.0 + 42.0 * sin(s * 0.005) + 29.0 * cos(s * 0.013))
+		var headland := smoothstep(_pleamar_end - 1920.0, _pleamar_end - 620.0, wx)
+		var relief := (base_h + promontory + headland * (235.0 if is_back_ridge else 126.0)) * (1.0 - 0.55 * thermal_bay)
+		return {"height_px": relief, "cove_mask": thermal_bay, "slope": 0.5}
 
 	# Intermediate coastal headland & forested hill between Retiro and Campamento Playa
 	var mid_x := lerpf(_retiro_x, _playa_x, 0.56)
@@ -195,8 +220,8 @@ func eval_coast_profile(wx: float, is_back_ridge: bool = false) -> Dictionary:
 	if not is_back_ridge:
 		base_h = lerpf(base_h, 42.0 + n2 * 0.3, cove2_m * 0.68)
 
-	# Campamento Playa integrated as a NATURAL CONCAVE COASTAL DEPRESSION (unchanged!)
-	var d_playa := wx - _playa_x
+	# Campamento Playa integrated as a NATURAL CONCAVE COASTAL DEPRESSION
+	var d_playa := (wx - _playa_x) * _coast_dir
 	var playa_shoulder_w := exp(-pow((d_playa + 325.0) / 145.0, 2.0)) * (48.0 if is_back_ridge else 46.0)
 	var playa_shoulder_e := exp(-pow((d_playa - 330.0) / 145.0, 2.0)) * (44.0 if is_back_ridge else 42.0)
 	base_h += playa_shoulder_w + playa_shoulder_e
@@ -205,15 +230,14 @@ func eval_coast_profile(wx: float, is_back_ridge: bool = false) -> Dictionary:
 	if not is_back_ridge:
 		base_h *= (1.0 - playa_mouth)
 	else:
-		# Raise Stormwreck's continuous misty pine mountain spine cleanly ABOVE Campamento Playa's cove cliffs (ZERO U-hole!)
 		var playa_ridge_crown := exp(-pow(d_playa / 360.0, 2.0)) * 66.0
 		base_h = maxf(base_h, 152.0 + n2 * 0.5) + playa_ridge_crown
 
 	# Natural northern volcanic cape taper descending smoothly to sea level at _cape_end_x (ZERO vertical cut!)
-	var cape_taper := 1.0 - smoothstep(cape_x0, cape_x1, wx)
+	var cape_taper := 1.0 - smoothstep(s_cape_0, s_cape_1, s)
 	base_h *= pow(clampf(cape_taper, 0.0, 1.0), 0.88)
 
-	var cove_mask := clampf(maxf(cove1_m * 0.92, maxf(cove2_m * 0.75, playa_bowl * 0.95)), 0.0, 1.0) * (1.0 - smoothstep(cape_x0 + 80.0, cape_x1, wx))
+	var cove_mask := clampf(maxf(cove1_m * 0.92, maxf(cove2_m * 0.75, playa_bowl * 0.95)), 0.0, 1.0) * (1.0 - smoothstep(s_cape_0 + 80.0, s_cape_1, s))
 	return {
 		"height_px": maxf(0.0, base_h),
 		"cove_mask": cove_mask,
@@ -325,21 +349,33 @@ func _build_shore_reflection_mesh(x0: float, x1: float, step_px: float, refl_mat
 
 func _populate_intermediate_coastal_features(env_owner: Node, foliage_mat: Material) -> void:
 	# 1. Harmonized mid-peninsula sea arch, basalt bluffs, Campamento Playa volcanic shoulders & northern cape sea-stack.
-	#    NO cartoon v3_flora_boulders.png lumps; all volcanic props share Stormwreck basalt/scrub shader + anchored reflections!
+	#    NOTE (07fab9f9): Both shoulders flanking Campamento Playa + mid-peninsula buttress use organic fractured basalt-strata
+	#    edge shaders (`edge_fracture_left`) + sculpted 3D volcanic outcrops so ZERO straight vertical cutout edges appear!
 	var rock_specs := [
-		# Intermediate coastline between Retiro and Campamento Playa (sea arch & stepped basalt bluff)
-		{"tex": "v3_cliff_arch.png",     "x": lerpf(_retiro_x, _playa_x, 0.52), "sc": Vector2(0.50, 0.42), "flip": false, "y_off": 8.0, "z_off": 1},
-		{"tex": "v3_cliff_buttress.png", "x": lerpf(_retiro_x, _playa_x, 0.63), "sc": Vector2(0.52, 0.42), "flip": true,  "y_off": 7.0, "z_off": 1},
-		# Volcanic shoulders physically embracing Campamento Playa's natural concave depression (z_off=4 -> z=-13, in front of cove wings at z=-14!)
-		{"tex": "v3_cliff_buttress.png", "x": _playa_x - 305.0, "sc": Vector2(0.52, 0.43), "flip": false, "y_off": 8.0, "z_off": 4},
-		{"tex": "v3_cliff_stepped.png",  "x": _playa_x + 312.0, "sc": Vector2(0.50, 0.41), "flip": true,  "y_off": 8.0, "z_off": 4},
-		# Northern tapering volcanic cape sea-stack east of Campamento Playa
-		{"tex": "v3_cliff_seastack.png", "x": _playa_x + 640.0, "sc": Vector2(0.42, 0.34), "flip": false, "y_off": 6.0, "z_off": 1},
+		# Intermediate coastline between Retiro and Campamento Playa (sea arch & organically fractured basalt bluff)
+		{"tex": "v3_cliff_arch.png",     "v4": false, "x": lerpf(_retiro_x, _playa_x, 0.52), "sc": Vector2(0.50, 0.42), "flip": false, "y_off": 8.0,  "z_off": 1, "frac_l": 0.0,  "frac_r": 0.0},
+		{"tex": "v3_cliff_buttress.png", "v4": false, "x": lerpf(_retiro_x, _playa_x, 0.63), "sc": Vector2(0.52, 0.42), "flip": _coast_dir > 0.0, "y_off": 8.0, "z_off": 1, "frac_l": 0.30, "frac_r": 0.32},
+		# Sculpted 3D volcanic basalt outcrops seamlessly welding Campamento Playa's outer hillside transitions (strictly behind cove z=-12!)
+		{"tex": "v4_r1_islet_c.png",     "v4": true,  "x": _playa_x - 365.0, "sc": Vector2(0.285, 0.295), "flip": false, "y_off": 12.0, "z_off": 1, "frac_l": 0.0, "frac_r": 0.0},
+		{"tex": "v4_r1_islet_c.png",     "v4": true,  "x": _playa_x + 382.0, "sc": Vector2(0.268, 0.280), "flip": true,  "y_off": 12.0, "z_off": 1, "frac_l": 0.0, "frac_r": 0.0},
+		# Stepped volcanic shoulders embracing BOTH sides of Campamento Playa's cove cleanly BEHIND the cove & stranded wreck (ZERO clipping!)
+		{"tex": "v3_cliff_stepped.png",  "v4": false, "x": _playa_x - 306.0, "sc": Vector2(0.45, 0.35), "flip": false, "y_off": 12.0, "z_off": 2, "frac_l": 0.34, "frac_r": 0.24},
+		{"tex": "v3_cliff_stepped.png",  "v4": false, "x": _playa_x + 338.0, "sc": Vector2(0.44, 0.35), "flip": true,  "y_off": 12.0, "z_off": 2, "frac_l": 0.34, "frac_r": 0.22},
+		# Northern tapering volcanic cape sea-stack past Campamento Playa (HD 840px sculpted 3D volcanic stack!)
+		{"tex": "v4_r1_islet_b.png",     "v4": true,  "x": _playa_x + 640.0 * _coast_dir, "sc": Vector2(0.240, 0.213), "flip": _coast_dir < 0.0, "y_off": 7.0, "z_off": 1, "frac_l": 0.0, "frac_r": 0.0},
 	]
+	if _pleamar_end > 0.0:
+		rock_specs.resize(6)
+		rock_specs[0].x = lerpf(_retiro_x, _playa_x, 0.39)
+		rock_specs[0].y_off = 14.0
+		rock_specs[1].x = lerpf(_retiro_x, _playa_x, 0.72)
+		rock_specs[2].x = _pleamar_end - 1630.0
+		rock_specs[3].x = _retiro_x + 973.0
 	for ri in range(rock_specs.size()):
 		var rs: Dictionary = rock_specs[ri]
 		var tex_name := String(rs["tex"])
-		var tex: Texture2D = env_owner.call("_load_art_v3", tex_name)
+		var is_v4 := bool(rs.get("v4", false))
+		var tex: Texture2D = env_owner.call("_load_art_v4", tex_name) if is_v4 else env_owner.call("_load_art_v3", tex_name)
 		if tex == null:
 			continue
 		var rx := float(rs["x"])
@@ -347,6 +383,16 @@ func _populate_intermediate_coastal_features(env_owner: Node, foliage_mat: Mater
 		var sc: Vector2 = rs["sc"] as Vector2
 		var flip := bool(rs["flip"])
 		var z_off := int(rs.get("z_off", 1))
+		var frac_l := float(rs.get("frac_l", 0.0))
+		var frac_r := float(rs.get("frac_r", 0.0))
+		var use_mat: Material = rock_prop_mat
+		if rock_prop_mat != null and (frac_l > 0.001 or frac_r > 0.001):
+			var sh_mat := rock_prop_mat.duplicate() as ShaderMaterial
+			sh_mat.set_shader_parameter("edge_fracture_left", frac_l)
+			sh_mat.set_shader_parameter("edge_fracture_right", frac_r)
+			sh_mat.set_shader_parameter("edge_slope_bias", 0.38)
+			_shoulder_rock_mats.append(sh_mat)
+			use_mat = sh_mat
 		var sp := Sprite2D.new()
 		sp.name = "CoastalRockProp_%d" % ri
 		sp.texture = tex
@@ -355,8 +401,8 @@ func _populate_intermediate_coastal_features(env_owner: Node, foliage_mat: Mater
 		sp.scale = sc
 		sp.offset = Vector2(0.0, -float(tex.get_height()) * 0.44)
 		sp.position = Vector2(rx, ry)
-		sp.material = rock_prop_mat
-		sp.modulate = Color.WHITE if rock_prop_mat != null else Color(0.72, 0.78, 0.82, 1.0)
+		sp.material = use_mat
+		sp.modulate = Color.WHITE if use_mat != null else Color(0.72, 0.78, 0.82, 1.0)
 		sp.z_index = z_off
 		sp.set_meta("env_motion_class", "rigid")
 		sp.set_meta("env_tex_name", tex_name)
@@ -367,7 +413,7 @@ func _populate_intermediate_coastal_features(env_owner: Node, foliage_mat: Mater
 				props_root,
 				"CoastalRockPropRefl_%d" % ri,
 				tex_name,
-				false,
+				is_v4,
 				rx,
 				ry,
 				0.06,
@@ -375,28 +421,30 @@ func _populate_intermediate_coastal_features(env_owner: Node, foliage_mat: Mater
 				z_off - 2,
 				flip,
 				-1.0,
-				0.34,
-				Color(0.84, 0.90, 0.94, 0.56),
-				36.0,
-				0.70
+				0.28,
+				Color(0.84, 0.90, 0.94, 0.38),
+				42.0,
+				0.76
 			)
 
-	# 2. Harmonized Stormwreck conical spruce forest along the continuous coast (matching Retiro D3's real 3D spruces!)
+	# 2. Harmonized Stormwreck conical spruce forest along the continuous coast (including seamless coverage over Playa shoulders!)
 	var spruce_tex: Texture2D = env_owner.call("_load_art_v3", "v3_pine_cluster.png")
 	var double_tex: Texture2D = env_owner.call("_load_art_v3", "v3_pine_double.png")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261207
-	var px := -1280.0
-	while px < _cape_end_x - 180.0:
+	var p_far := _retiro_x - 1600.0 * _coast_dir
+	var p_tip := _cape_end_x - 180.0 * _coast_dir
+	var px := minf(p_far, p_tip)
+	var px_end := maxf(p_far, p_tip)
+	while px < px_end:
 		var d_ret := absf(px - _retiro_x)
 		var in_retiro := d_ret < 650.0
-		var in_playa := absf(px - _playa_x) < 285.0
+		var in_playa := absf(px - _playa_x) < 252.0
 		if not in_retiro and not in_playa and spruce_tex != null:
 			var prof := eval_coast_profile(px, false)
 			var h_px := float(prof["height_px"])
 			var cove_m := float(prof["cove_mask"])
 			if h_px > 50.0 and cove_m < 0.52:
-				# Pure conical Stormwreck spruces anywhere near Retiro; gentle mix only approaching Campamento Playa
 				var use_double := (d_ret > 1580.0 and double_tex != null and rng.randf() < 0.25)
 				var tex: Texture2D = double_tex if use_double else spruce_tex
 				var tex_name := "v3_pine_double.png" if use_double else "v3_pine_cluster.png"
@@ -414,7 +462,7 @@ func _populate_intermediate_coastal_features(env_owner: Node, foliage_mat: Mater
 				var slope_drop := rng.randf_range(0.06, 0.30) * h_px
 				sp.position = Vector2(px, eval_waterline_y(px, false) - h_px + slope_drop + 7.0)
 				sp.modulate = Color(rng.randf_range(0.94, 1.04), rng.randf_range(0.98, 1.08), rng.randf_range(0.88, 0.96), 1.0)
-				sp.z_index = 2
+				sp.z_index = 5 if absf(px - _playa_x) < 420.0 else 2
 				sp.set_meta("env_motion_class", "flexible_tree")
 				sp.set_meta("env_tex_name", tex_name)
 				props_root.add_child(sp)
@@ -422,10 +470,15 @@ func _populate_intermediate_coastal_features(env_owner: Node, foliage_mat: Mater
 
 	# 3. Misty distant ridgeline spruces along CoastalBackRidgeMesh (continuous behind Campamento Playa too!)
 	if spruce_tex != null and back_props_root != null:
-		var bx := -1380.0
-		while bx < _cape_end_x - 300.0:
+		var b_far := _retiro_x - 1700.0 * _coast_dir
+		var b_tip := _cape_end_x - 300.0 * _coast_dir
+		var bx := minf(b_far, b_tip)
+		var bx_end := maxf(b_far, b_tip)
+		while bx < bx_end:
 			var d_ret_b := absf(bx - _retiro_x)
-			if d_ret_b > 720.0:
+			var s_b := (bx - _retiro_x) * _coast_dir
+			# Allow continuous misty ridgeline pines behind Retiro's western/left volcanic slope while keeping central D1 clean
+			if d_ret_b > 560.0 or (s_b < -180.0 and d_ret_b > 220.0):
 				var bprof := eval_coast_profile(bx, true)
 				var bh := float(bprof["height_px"])
 				if bh > 76.0:
@@ -440,11 +493,14 @@ func _populate_intermediate_coastal_features(env_owner: Node, foliage_mat: Mater
 					var bdrop := rng.randf_range(0.06, 0.28) * bh
 					bsp.position = Vector2(bx, eval_waterline_y(bx, true) - bh + bdrop + 8.0)
 					bsp.modulate = Color(0.92, 0.97, 1.0, 1.0)
-					bsp.z_index = 0
+					# Ocultar las raíces tras el perfil lejano, sin árboles claros sobre la pared.
+					if _pleamar_end > 0.0:
+						bsp.position.y = eval_waterline_y(bx, true) - bh + clampf(bdrop * 0.38, 6.0, 20.0)
+						bsp.z_index = -1
 					bsp.set_meta("env_motion_class", "flexible_tree")
 					bsp.set_meta("env_tex_name", "v3_pine_cluster.png")
 					back_props_root.add_child(bsp)
-			bx += rng.randf_range(44.0, 78.0)
+			bx += rng.randf_range(44.0, 78.0) * (0.54 if _pleamar_end > 0.0 else 1.0)
 
 func update_atmosphere(horizon_col: Color, sun_col: Color, water_mid: Color, darkness: float, fog_depth_w: float, choppiness: float) -> void:
 	## Synchronizes Stormwreck's continuous coastal strip, back mountain ridge & shore reflections
@@ -465,12 +521,18 @@ func update_atmosphere(horizon_col: Color, sun_col: Color, water_mid: Color, dar
 		refl_strip_mat.set_shader_parameter("water_tint", Color(water_mid.r, water_mid.g, water_mid.b, lerpf(0.76, 0.44, darkness)))
 		refl_strip_mat.set_shader_parameter("wave_amp", 0.0065 + choppiness * 0.009)
 		refl_strip_mat.set_shader_parameter("darkness", darkness)
+	var all_rock_mats: Array[ShaderMaterial] = []
 	if rock_prop_mat != null:
-		rock_prop_mat.set_shader_parameter("horizon_color", horizon_col)
-		rock_prop_mat.set_shader_parameter("sun_color", sun_col)
-		rock_prop_mat.set_shader_parameter("haze_strength", clampf(0.08 + fog_depth_w * 0.28, 0.06, 0.48))
-		rock_prop_mat.set_shader_parameter("rim_strength", lerpf(0.20, 0.14, darkness))
-		rock_prop_mat.set_shader_parameter("darkness", darkness)
+		all_rock_mats.append(rock_prop_mat)
+	all_rock_mats.append_array(_shoulder_rock_mats)
+	for rmat_p in all_rock_mats:
+		if rmat_p == null:
+			continue
+		rmat_p.set_shader_parameter("horizon_color", horizon_col)
+		rmat_p.set_shader_parameter("sun_color", sun_col)
+		rmat_p.set_shader_parameter("haze_strength", clampf(0.08 + fog_depth_w * 0.28, 0.06, 0.48))
+		rmat_p.set_shader_parameter("rim_strength", lerpf(0.20, 0.14, darkness))
+		rmat_p.set_shader_parameter("darkness", darkness)
 	if _source_foliage_mat != null:
 		for pmat in [flank_pine_mat, back_pine_mat]:
 			if pmat == null:

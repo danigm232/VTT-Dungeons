@@ -1,0 +1,55 @@
+{
+  "id": "maria-pleamar-evade",
+  "version": 1,
+  "kind": "animation",
+  "character": "maria",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-small",
+  "action": "pleamar_evade",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 8,
+  "loop": false,
+  "minimumDistinctFrames": 6,
+  "referenceHeight": 323,
+  "pivot": [
+    0.5,
+    0.9708454810495627
+  ],
+  "dependencies": [
+    "maria"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/maria/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/maria/09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/maria/10.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/maria/11.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/maria/12.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/maria/04.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png",
+    "originalSha256": "fd25b962b9285a59fa4010cc60b67108fe58463c1950d3128b64ea2041e1137b",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/maria.png",
+    "sha256": "1a546b7208d6607f4d417aa6668ad009aafa53aba095089d5848ed7e8a5a2d43",
+    "method": "ImageGen from original, RGBA extraction on fixed baseline",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  }
+}

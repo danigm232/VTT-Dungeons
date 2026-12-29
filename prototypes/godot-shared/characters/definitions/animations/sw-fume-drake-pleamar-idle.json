@@ -1,0 +1,42 @@
+{
+  "id": "sw-fume-drake-pleamar-idle",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-fume-drake",
+  "campaign": "stormwreck-isle",
+  "anatomy": "limbless-winged",
+  "action": "pleamar_idle",
+  "direction": "se",
+  "fps": 4,
+  "loop": true,
+  "referenceHeight": 334,
+  "pivot": [
+    0.5,
+    0.9664804469273743
+  ],
+  "dependencies": [
+    "sw-fume-drake"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fume-drake-01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fume-drake-02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fume-drake-03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fume-drake-04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fume-drake-05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fume-drake-06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fume-drake-07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fume-drake-08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fume-drake-09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/fume-drake-10.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/fume-drake.png",
+    "method": "Pleamar 28/12, original candidate RGBA verified by SHA-256"
+  }
+}

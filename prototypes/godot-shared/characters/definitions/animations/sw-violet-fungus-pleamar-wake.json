@@ -1,0 +1,40 @@
+{
+  "id": "sw-violet-fungus-pleamar-wake",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-violet-fungus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "plant",
+  "action": "pleamar_wake",
+  "direction": "se",
+  "fps": 9,
+  "loop": false,
+  "referenceHeight": 414,
+  "pivot": [
+    0.5,
+    0.9726027397260274
+  ],
+  "dependencies": [
+    "sw-violet-fungus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/violet-fungus-wake-01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/violet-fungus-wake-02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/violet-fungus-wake-03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/violet-fungus-wake-04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/violet-fungus-wake-05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/violet-fungus-wake-06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/violet-fungus-wake-07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/rest/violet-fungus-wake-08.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/violet-fungus.png",
+    "method": "Pleamar 28/12, original candidate RGBA verified by SHA-256"
+  }
+}

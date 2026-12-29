@@ -24,6 +24,42 @@ var _hints: MeshInstance3D
 var _doors: Array=[]
 var _visual_area: Area3D
 
+var _attack_origin:=Vector3.ZERO
+var _attack_range:=Vector2.ZERO
+var _last_view:=Transform3D.IDENTITY
+var _last_projection:=Projection.IDENTITY
+
+func set_attack_range(origin: Vector3, distances: Vector2) -> void:
+	if not material or (_attack_range==distances and _attack_origin==origin): return
+	_attack_range=distances
+	_attack_origin=origin
+	material.set_shader_parameter("attack_origin",to_local(origin))
+	material.set_shader_parameter("attack_range",distances)
+
+func _process(_delta: float) -> void:
+	if not is_visible_in_tree() or chunks.is_empty(): return
+	var camera:=get_viewport().get_camera_3d()
+	if not camera: return
+	var projection:=camera.get_camera_projection()
+	var view:=camera.get_camera_transform()
+	if _last_view==view and _last_projection==projection: return
+	_last_view=view
+	_last_projection=projection
+	_update_visibility(camera)
+
+func _update_visibility(camera: Camera3D) -> void:
+	var planes:=camera.get_frustum() if camera else []
+	for chunk: MeshInstance3D in chunks.values():
+		var center: Vector3=chunk.get_meta("center")
+		var show:=Vector2(center.x-focus_position.x,center.z-focus_position.z).length()<radius_meters+12
+		if show:
+			var bounds: AABB=chunk.global_transform*chunk.get_aabb().grow(.12)
+			for plane: Plane in planes:
+				if plane.is_point_over(bounds.get_support(-plane.normal)):
+					show=false
+					break
+		chunk.visible=show
+
 func configure(source_cells: Array) -> void:
 	cells=source_cells; revision+=1
 	_rebuild.call_deferred(revision)
@@ -80,10 +116,7 @@ func apply_preferences(prefs: Dictionary,focus: Vector3) -> void:
 	var current_chunk:=Vector3(floorf(focus.x/6),floorf(focus.y),floorf(focus.z/6))
 	if current_chunk!=_last_chunk or radius_meters!=_last_radius:
 		_last_chunk=current_chunk; _last_radius=radius_meters
-		for key in chunks:
-			var chunk: MeshInstance3D=chunks[key]
-			var center: Vector3=chunk.get_meta("center")
-			chunk.visible=Vector2(center.x-focus.x,center.z-focus.z).length()<radius_meters+12
+		_update_visibility(get_viewport().get_camera_3d())
 	if _hints: _hints.visible=bool(prefs.get("showMovementHints",true))
 
 func _rebuild(version: int) -> void:
@@ -101,6 +134,7 @@ func _rebuild(version: int) -> void:
 	_clearance_shape=CapsuleShape3D.new(); _clearance_shape.radius=.36; _clearance_shape.height=1.63
 	_collect_tokens(get_tree().current_scene if get_tree().current_scene else get_parent())
 	material=ShaderMaterial.new(); material.shader=GridShader
+	_attack_range=Vector2.ZERO
 	var edges: Dictionary={}; var batches: Dictionary={}; var rejected:=0
 	for cell in cells:
 		var corners: Array=cell.corners
@@ -118,19 +152,29 @@ func _rebuild(version: int) -> void:
 				if not _supported(mid): continue
 				var hp:=_floor_hit(p); var hq:=_floor_hit(q)
 				if hp.is_empty() or hq.is_empty(): continue
-				p=to_local(hp.position)+Vector3.UP*.035; q=to_local(hq.position)+Vector3.UP*.035
+				# Keep each end on its own support. Never bridge a vertical step in midair.
+				var hm:=_floor_hit(mid)
+				if hm.is_empty(): continue
+				var left:=to_local(hp.position)
+				var right:=to_local(hq.position)
+				if absf(hm.position.y-(hp.position.y+hq.position.y)*.5)>.045:
+					var middle:=to_local(hm.position)
+					var normal: Vector3=global_basis.transposed()*hm.normal
+					left.y=middle.y-(normal.x*(left.x-middle.x)+normal.z*(left.z-middle.z))/normal.y
+					right.y=middle.y-(normal.x*(right.x-middle.x)+normal.z*(right.z-middle.z))/normal.y
+				p=left+Vector3.UP*.018; q=right+Vector3.UP*.018
 				var ka:=str((p*100).round()); var kb:=str((q*100).round()); var edge_key:=ka+kb if ka<kb else kb+ka
 				if edges.has(edge_key): continue
 				edges[edge_key]=true
 				var key:=Vector2i(floori(mid.x/12),floori(mid.z/12))
 				if not batches.has(key): batches[key]=[]
-				batches[key].append([p,q,tint])
+				batches[key].append([p,q,tint,Vector2(a.x+b.x,a.z+b.z)*.5])
 	for key in batches:
 		var st:=SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for edge in batches[key]:
 			var a: Vector3=edge[0]; var b: Vector3=edge[1]; var tangent: Vector3=(b-a).normalized()
 			for v in [[a,-1.0],[a,1.0],[b,1.0],[a,-1.0],[b,1.0],[b,-1.0]]:
-				st.set_normal(tangent); st.set_color(edge[2]); st.set_uv(Vector2(0,v[1])); st.add_vertex(v[0])
+				st.set_uv2(edge[3]); st.set_normal(tangent); st.set_color(edge[2]); st.set_uv(Vector2(0,v[1])); st.add_vertex(v[0])
 		var mesh:=MeshInstance3D.new(); mesh.name="WalkableChunk_%s_%s" % [key.x,key.y]; mesh.mesh=st.commit(); mesh.material_override=material; mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mesh.extra_cull_margin=2; add_child(mesh); chunks[key]=mesh; mesh.set_meta("center",to_global(Vector3(key.x*12+6,0,key.y*12+6)))
 	_build_navigation()

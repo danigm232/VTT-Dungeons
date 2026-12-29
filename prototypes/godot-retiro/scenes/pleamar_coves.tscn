@@ -1,14 +1,14 @@
 [gd_scene load_steps=7 format=3]
 
-[ext_resource type="Script" path="res://scripts/route_destination_controller.gd" id="1_ctrl"]
+[ext_resource type="Script" path="res://scripts/pleamar/pleamar_main_controller.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://scenes/player_token.tscn" id="2_player"]
-[ext_resource type="Script" path="res://scripts/tactical_camera.gd" id="3_cam"]
+[ext_resource type="Script" path="res://scripts/pleamar/pleamar_camera.gd" id="3_cam"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
-sky_top_color = Color(0.24, 0.45, 0.62, 1)
-sky_horizon_color = Color(0.72, 0.78, 0.82, 1)
-ground_bottom_color = Color(0.12, 0.18, 0.22, 1)
-ground_horizon_color = Color(0.50, 0.58, 0.64, 1)
+sky_top_color = Color(0.16, 0.24, 0.34, 1)
+sky_horizon_color = Color(0.46, 0.54, 0.60, 1)
+ground_bottom_color = Color(0.05, 0.08, 0.11, 1)
+ground_horizon_color = Color(0.24, 0.32, 0.38, 1)
 
 [sub_resource type="Sky" id="Sky_1"]
 sky_material = SubResource("ProceduralSkyMaterial_1")
@@ -17,10 +17,39 @@ sky_material = SubResource("ProceduralSkyMaterial_1")
 background_mode = 2
 sky = SubResource("Sky_1")
 ambient_light_source = 2
-ambient_light_color = Color(0.23, 0.32, 0.43, 1)
-ambient_light_energy = 0.48
+ambient_light_color = Color(0.32, 0.40, 0.48, 1)
+ambient_light_energy = 0.66
 tonemap_mode = 3
 tonemap_exposure = 1.05
+ssao_enabled = true
+ssao_radius = 1.45
+ssao_intensity = 2.35
+ssao_power = 1.60
+ssao_detail = 0.55
+ssao_light_affect = 0.22
+glow_enabled = true
+glow_levels/1 = 0.14
+glow_levels/2 = 0.34
+glow_levels/3 = 0.68
+glow_levels/4 = 0.48
+glow_levels/5 = 0.20
+glow_intensity = 0.36
+glow_bloom = 0.08
+glow_blend_mode = 1
+glow_hdr_threshold = 0.96
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.28, 0.40, 0.48, 1)
+fog_light_energy = 0.78
+fog_density = 0.34
+fog_sky_affect = 0.32
+fog_depth_curve = 1.15
+fog_depth_begin = 46.0
+fog_depth_end = 185.0
+adjustment_enabled = true
+adjustment_brightness = 1.01
+adjustment_contrast = 1.07
+adjustment_saturation = 1.06
 
 [node name="PleamarCoves" type="Node3D"]
 script = ExtResource("1_ctrl")
@@ -30,48 +59,48 @@ scene_kind = "pleamar_coves"
 environment = SubResource("Environment_1")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.71934, 0.39844, -0.569031, 0, 0.819152, 0.573576, 0.694658, -0.412596, 0.589249, 0, 38, 0)
-light_color = Color(1, 0.92, 0.79, 1)
-light_energy = 1.44
+transform = Transform3D(0.766044, 0.383022, -0.51629, 0, 0.803857, 0.594823, 0.642788, -0.455661, 0.61579, 0, 42, 0)
+light_color = Color(0.96, 0.91, 0.82, 1)
+light_energy = 1.62
 shadow_enabled = true
 shadow_bias = 0.018
 shadow_normal_bias = 0.28
-shadow_blur = 1.35
+shadow_blur = 1.3
 directional_shadow_mode = 2
-directional_shadow_split_1 = 0.14
-directional_shadow_split_2 = 0.34
-directional_shadow_split_3 = 0.60
+directional_shadow_split_1 = 0.16
+directional_shadow_split_2 = 0.38
+directional_shadow_split_3 = 0.68
 directional_shadow_blend_splits = true
-directional_shadow_max_distance = 110.0
+directional_shadow_max_distance = 135.0
 
 [node name="PlayerToken" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.6, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0.63, 23.85)
 token_name = "Mia"
 is_active_player = true
 ring_color = Color(0.95, 0.78, 0.32, 0.88)
 camera = NodePath("../TacticalCamera")
 
 [node name="RogueToken" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.6, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.63, 23.70)
 token_name = "Trinity"
 is_active_player = false
 ring_color = Color(0.35, 0.85, 0.65, 0.88)
 camera = NodePath("../TacticalCamera")
 
 [node name="WizardToken" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.6, 11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.85, 0.63, 22.95)
 token_name = "Mike"
 is_active_player = false
 ring_color = Color(0.42, 0.68, 0.98, 0.88)
 camera = NodePath("../TacticalCamera")
 
 [node name="TacticalCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
-transform = Transform3D(1, 0, 0, 0, 0.788011, 0.615661, 0, -0.615661, 0.788011, 4, 24, 30)
+transform = Transform3D(1, 0, 0, 0, 0.788011, 0.615661, 0, -0.615661, 0.788011, 1.5, 24, 42)
 current = true
-fov = 45.0
-far = 500.0
+fov = 42.0
+far = 600.0
 script = ExtResource("3_cam")
 target = NodePath("../PlayerToken")
-default_distance = 24.0
+default_distance = 28.0
 min_distance = 6.0
-max_distance = 90.0
+max_distance = 96.0

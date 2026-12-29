@@ -1,5 +1,21 @@
 # Revisión open source y reutilización — actualizado 2026-09-22
 
+### Pleamar · 29/12/2026 · ADAPT / GENERATE
+
+Se reutilizan el registro de personajes, el material de iluminación adaptativa de Godot y 69 fotogramas de la candidata local. Se generaron 60 fotogramas de reposo y 100 adicionales del pulpo a partir de arte de los mismos personajes de la mesa mediante ImageGen. Los cuatro efectos de OpenAI Sound se reproducen con AudioStreamWAV de Godot. [Fuentes y condiciones de uso privado](../LICENSES_AND_CREDITS.md) y [registro de la integración](governance/tasks/20261228-codex-auditoria-sinensa-pulpo.md). Sin paquetes externos, licencias CC0 añadidas ni dependencias de ejecución nuevas.
+
+## Retiro, viaje y Acrobacias · 27/12/2026
+
+Se adaptaron las mallas de costa de R1, el basalto y la vegetación del viaje, la familia de agua del Retiro, los ciclos del grupo y la hoja de gaviotas del repositorio. La cuerda necesitaba puntos de anclaje acordes al escenario y la lápida una silueta que admitiese el nombre. Ambos recursos se modelaron en Blender y se empaquetaron con Godot. [Procedencia](../LICENSES_AND_CREDITS.md) y [prueba de regeneración](evidence/REVIEW_RETIRO_VIAJE_20261227.md). Sin descargas, librerías ni licencias adicionales.
+
+## Iluminación y terreno del bosque · 20/12/2026
+
+Se reutilizan los materiales de Campamentos y la fauna, el arte y los personajes de Viajes. Los cambios se aplican al dibujar, con recursos propios de Godot. No se incorporan paquetes, ilustraciones ni licencias nuevas. [Registro de la intervención](evidence/BOSQUE_HD_20261220.md).
+
+## Bosque y acantilado de Pleamar · 20/12/2026
+
+Se mantienen los pinos, las rocas, las barandillas y las montañas de Viajes, los reposos HD de los tres jugadores y la marcha de Trinity en Retiro. Para el exterior B1 se reutiliza una copia exacta de la imagen entregada por el usuario, con licencia externa sin acreditar y uso limitado a su proyecto privado. P1, P2, P3 y el diorama comparten la textura. No se incorporan dependencias ni se publica el original. [Procedencia](../LICENSES_AND_CREDITS.md) y [comprobaciones](evidence/P1_BOSQUE_20261220.md).
+
 ## Grupo del Retiro · 19/12/2026
 
 Se reutilizaron ilustraciones, atlas y efectos del proyecto Dungeons. Los originales m3 preservan más detalle que las miniaturas. Se reutilizaron los PNG base-v1 de Mike y Mía para sus 240 fotogramas y se añadieron trazos de luz nativos de Godot. Sin paquetes ni licencias nuevas. [Registro](evidence/GUARDIA_GRUPO_20261219.md).

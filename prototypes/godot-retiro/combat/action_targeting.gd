@@ -1,15 +1,16 @@
 extends RefCounted
 ## Explicit target contract shared by UI and rules. Unknown directed abilities
 ## remain creature-targeted; a guided resolution never implies target-free.
-const PERSONAL := ["detect-magic","shield","light-torch","harpy-song","drink-potion","torch","channel-life","arcane-recovery","steady-aim","short-rest"]
-const ALLIES := ["healing-word","bless","shield-of-faith","feather-fall","stabilize"]
+const PERSONAL := ["detect-magic","shield","light-torch","harpy-song","drink-potion","torch","channel-life","arcane-recovery","steady-aim","short-rest","dip-weapon","light-cantrip","cunning-dash","thaumaturgy"]
+const ALLIES := ["healing-word","bless","shield-of-faith","feather-fall","stabilize","guidance"]
 const BASIC := {
 	"dash":"none","disengage":"none","dodge":"none","hide":"none","ready":"none",
 	"search":"point","study":"none","improvise":"none","withdraw":"none",
 	"end-concentration":"self","help":"ally","influence":"creature","use-object":"object",
 	"grapple":"enemy","shove":"enemy","drink-potion":"self","stabilize":"ally","short-rest":"none","end-turn":"none",
-	"talk":"none","pick-lock":"object","disarm-trap":"object",
-	"climb":"point","swim":"point","jump":"point","torch":"self","sit":"none","prone":"none"
+	"talk":"none","pick-lock":"object","disarm-trap":"object","sleight-of-hand":"creature",
+	"climb":"point","swim":"point","jump":"point","throw-object":"point","dip-weapon":"self",
+	"torch":"self","sit":"none","prone":"none","mage-hand":"point","prestidigitation":"point"
 }
 const LABELS := {"none":"Sin objetivo","self":"Sobre ti","point":"Casilla / área","ally":"Aliado o tú","enemy":"Enemigo","creature":"Criatura","object":"Objeto"}
 static func mode(action: Dictionary) -> String:
@@ -21,6 +22,11 @@ static func mode(action: Dictionary) -> String:
 	if action.get("targeting","")=="point" or action.get("target","")=="point": return "point"
 	if BASIC.has(id): return BASIC[id]
 	return "creature" if action.get("resolution","")=="guided" else "enemy"
+static func allows_free_cast(action: Dictionary) -> bool:
+	if mode(action) not in ["enemy","ally","creature"]: return false
+	# Permitir también ataques con armas (lanzar hacha, arco, cuerpo a cuerpo) fuera de combate según D&D 5e / BG3 (a43f3417)
+	return action.get("magical",false) or action.get("kind","") in ["spell","cantrip"] or str(action.get("resource",{}).get("id","")).begins_with("spell-slot") or action.has("attackBonus") or action.has("damageDice")
+
 static func label(action: Dictionary) -> String: return LABELS.get(mode(action),"Criatura")
 static func geometry(action: Dictionary) -> Dictionary:
 	var id:=str(action.get("id","")).trim_suffix("-exploration")

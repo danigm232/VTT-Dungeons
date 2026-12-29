@@ -114,17 +114,26 @@ func _run_all() -> void:
 	)
 
 	# ------------------------------------------------------------------
-	# R3-04: Relocated Campamento Playa & NO auto-enter on lateral pass
+	# R3-04: Relocated Campamento Playa, left-going R1 geography (d254b5ee) & NO auto-enter on lateral pass
 	# ------------------------------------------------------------------
 	var retiro_sp: Sprite2D = env.trail_backdrop_container.get_node_or_null("RetiroMaritimeSanctuary")
 	var pier_sp: Sprite2D = env.props_container.get_node_or_null("RetiroPierOrigin")
 	var playa_sp: Sprite2D = env.trail_backdrop_container.get_node_or_null("R1PlayaCoveLandmark")
 	var playa_foam: Sprite2D = env.trail_backdrop_container.get_node_or_null("R1PlayaCoveShoreFoam")
 	var playa_refl: Sprite2D = env.trail_backdrop_container.get_node_or_null("R1PlayaCoveReflection")
+	var wreck_chk: Sprite2D = env.props_container.get_node_or_null("CompassRoseWreckSprite")
 	_check(retiro_sp != null and pier_sp != null and retiro_sp.get_parent() != pier_sp.get_parent(), "R3-04a Retiro & Pier present on distinct containers (B4-04)")
 	_check(playa_sp != null and playa_foam != null and playa_refl != null, "R3-04b Campamento Playa + shore foam + water reflection present")
 	var sep_px := absf(playa_sp.position.x - retiro_sp.position.x) if (playa_sp and retiro_sp) else 0.0
 	_check(sep_px >= 2400.0, "R3-04c Campamento Playa cleanly separated from Retiro (>= 2400px continuous coast)", "sep=%.1fpx" % sep_px)
+	_check(
+		ctrl.route.outbound_screen_dir == -1
+		and retiro_sp != null and playa_sp != null and wreck_chk != null
+		and retiro_sp.position.x > playa_sp.position.x and playa_sp.position.x > wreck_chk.position.x
+		and ctrl.boat_facing == TravelTypes.Direction.RETURN,
+		"R3-04c2 R1 outbound sails LEFT (Retiro right > Playa mid > Pecio left, boat initially facing left)",
+		"ret=%.1f playa=%.1f pecio=%.1f facing=%d" % [retiro_sp.position.x if retiro_sp else -1.0, playa_sp.position.x if playa_sp else -1.0, wreck_chk.position.x if wreck_chk else -1.0, ctrl.boat_facing]
+	)
 
 	# Sail laterally right across km 2.04 (Campamento Playa) -> MUST NOT enter 3D automatically!
 	var camp_signals := [0]
@@ -162,21 +171,22 @@ func _run_all() -> void:
 
 	# Complete full turn + depth approach to Campamento Playa mooring!
 	var ppk: float = float(ctrl.get_route_px_per_km())
+	var playa_wx: float = ctrl.route.km_to_world_x(2.04, ppk)
 	var playa_fixed_ok := true
-	var playa_boat_y0 := float(nav.compute_boat_projection(2.04 * ppk, 0.25)["keel_world_y"])
+	var playa_boat_y0 := float(nav.compute_boat_projection(playa_wx, 0.25)["keel_world_y"])
 	var moored_playa := ""
 	for _i in range(140):
 		var sr2: Dictionary = nav.step_navigation(0.05, 2.04, Vector2(0.0, -1.0), 1.0, true)
 		buckets_seen[nav.get_angle_bucket_deg()] = true
-		env.update_maritime_25d_projections(nav, 2.04 * ppk)
+		env.update_maritime_25d_projections(nav, playa_wx)
 		if nav.get_depth_ratio() <= MaritimePerspective25DScript.CAMERA_FOLLOW_START_RATIO:
 			if not is_equal_approx(playa_sp.scale.x, playa_scale_far):
 				playa_fixed_ok = false
 		if not String(sr2.get("mooring_dest_id", "")).is_empty():
 			moored_playa = String(sr2["mooring_dest_id"])
 			break
-	env.update_maritime_25d_projections(nav, 2.04 * ppk)
-	var playa_bproj_near: Dictionary = nav.compute_boat_projection(2.04 * ppk, 0.25)
+	env.update_maritime_25d_projections(nav, playa_wx)
+	var playa_bproj_near: Dictionary = nav.compute_boat_projection(playa_wx, 0.25)
 	var playa_scale_near := playa_sp.scale.x
 	_check(buckets_seen.has(22.5) and buckets_seen.has(45.0) and buckets_seen.has(67.5) and buckets_seen.has(90.0), "R3-05d Turn traverses all canonical angle buckets (22.5/45/67.5/90)", "seen=%s" % str(buckets_seen.keys()))
 	_check(moored_playa == "camp_playa", "R3-05e Depth approach reaches MOORING at camp_playa", "got=%s" % moored_playa)
@@ -188,13 +198,13 @@ func _run_all() -> void:
 	# R3-06: CORRECCIÓN 01 — Pecio fixed-camera pinhole depth, lateral stability, coherent Phase-2 dolly & B4-05 pixel-lock
 	# ------------------------------------------------------------------
 	var cam: Camera2D = ctrl.main_camera
-	var pecio_wx: float = 3.74 * ppk
+	var pecio_wx: float = ctrl.route.km_to_world_x(3.74, ppk)
 	ctrl.progress.jump_to_outbound_km(3.50)
 	ctrl._sync_actor_world_positions()
 	nav.set_explicit_pose("", 0.0, 0.0)
 	ctrl.presentation.maritime_depth_mods = nav.compute_camera_depth_modifiers()
 	ctrl.presentation.update_camera_for_group(cam, 1.0, ctrl.actor_states, env, 1, false, true, 0.0, "R1.4", env.world_length_px, -1.0, true, 16.0)
-	env.update_maritime_25d_projections(nav, 3.50 * ppk)
+	env.update_maritime_25d_projections(nav, ctrl.route.km_to_world_x(3.50, ppk))
 	var wreck_sp: Sprite2D = env.props_container.get_node_or_null("CompassRoseWreckSprite")
 	var bones_sp: Sprite2D = env.props_container.get_node_or_null("PecioDragonBonesSprite")
 	var reefs_sp: Sprite2D = env.props_container.get_node_or_null("PecioReefsSprite")
@@ -211,7 +221,7 @@ func _run_all() -> void:
 	env.update_maritime_25d_projections(nav, pecio_wx)
 	var pecio_lat_sc2: float = wreck_sp.scale.x if wreck_sp else 0.0
 	var cam_lat_zoom2: float = cam.zoom.x
-	_check(is_equal_approx(pecio_lat_sc1, 0.76) and is_equal_approx(pecio_lat_sc2, pecio_lat_sc1) and is_equal_approx(cam_lat_zoom1, cam_lat_zoom2), "R3-06a Lateral sailing keeps Pecio scale (0.76) & camera zoom (0.96) strictly invariant", "sc1=%.4f sc2=%.4f z1=%.4f z2=%.4f" % [pecio_lat_sc1, pecio_lat_sc2, cam_lat_zoom1, cam_lat_zoom2])
+	_check(is_equal_approx(pecio_lat_sc1, 0.88) and is_equal_approx(pecio_lat_sc2, pecio_lat_sc1) and is_equal_approx(cam_lat_zoom1, cam_lat_zoom2), "R3-06a Lateral sailing keeps Pecio scale (0.88) & camera zoom (0.96) strictly invariant", "sc1=%.4f sc2=%.4f z1=%.4f z2=%.4f" % [pecio_lat_sc1, pecio_lat_sc2, cam_lat_zoom1, cam_lat_zoom2])
 
 	# Phase 1 Fixed-Camera approach (depth_ratio = 0.0 -> 0.70): camera & Pecio stay 100% FIXED while boat advances up & shrinks!
 	var bproj_start: Dictionary = nav.compute_boat_projection(pecio_wx, 0.25)
@@ -272,7 +282,7 @@ func _run_all() -> void:
 	# ------------------------------------------------------------------
 	# R3-07: Return docking to Retiro Pier (Z1) via shared system (ZERO artificial landmark growth!)
 	# ------------------------------------------------------------------
-	var ret_wx: float = 0.22 * ppk
+	var ret_wx: float = ctrl.route.km_to_world_x(0.22, ppk)
 	nav.set_explicit_pose("retiro_pier", 0.0, 0.0)
 	env.update_maritime_25d_projections(nav, ret_wx)
 	var ret_far_sc := retiro_sp.scale.x
@@ -451,7 +461,7 @@ func _run_all() -> void:
 	_check(all_6_ok and z_order_ok, "R3-10a All 6 Retiro maritime depth planes (D1..D6) spawned in strict back-to-front Z order behind boat")
 
 	# R3-10b: Exact center registration (0.00px) & monotonic spatial parallax order on West/East lateral pan
-	var ret_ax: float = 0.22 * float(env.active_px_per_km)
+	var ret_ax: float = ctrl.route.km_to_world_x(0.22, float(env.active_px_per_km))
 	env.update_visuals(0.016, Vector2(ret_ax, 450.0), ctrl.progress.current_segment, ctrl.clock, ctrl.weather, ctrl.tide, ctrl.presentation, false)
 	var center_reg_ok: bool = all_6_ok and (
 		absf(d1_n.position.x - ret_ax) < 0.05 and absf(d2_n.position.x - ret_ax) < 0.05
@@ -494,10 +504,10 @@ func _run_all() -> void:
 	ctrl.weather.set_weather(TravelTypes.WeatherKind.CLEAR, true)
 	var seg_r11: TravelSegment = ctrl.route.get_segment_by_id("R1.1")
 	var seg_r12: TravelSegment = ctrl.route.get_segment_by_id("R1.2")
-	var v74: Dictionary = env.update_visuals(0.016, Vector2(0.74 * ppk, 450.0), seg_r11, ctrl.clock, ctrl.weather, ctrl.tide, ctrl.presentation, false)
+	var v74: Dictionary = env.update_visuals(0.016, Vector2(ctrl.route.km_to_world_x(0.74, ppk), 450.0), seg_r11, ctrl.clock, ctrl.weather, ctrl.tide, ctrl.presentation, false)
 	var hor74: Color = v74["horizon_color"]
 	var cloud74_a: float = float((env._cloud_items[0]["node"] as Sprite2D).modulate.a) if not env._cloud_items.is_empty() else 1.0
-	var v76: Dictionary = env.update_visuals(0.016, Vector2(0.76 * ppk, 450.0), seg_r12, ctrl.clock, ctrl.weather, ctrl.tide, ctrl.presentation, false)
+	var v76: Dictionary = env.update_visuals(0.016, Vector2(ctrl.route.km_to_world_x(0.76, ppk), 450.0), seg_r12, ctrl.clock, ctrl.weather, ctrl.tide, ctrl.presentation, false)
 	var hor76: Color = v76["horizon_color"]
 	var cloud76_a: float = float((env._cloud_items[0]["node"] as Sprite2D).modulate.a) if not env._cloud_items.is_empty() else 1.0
 	var hor_delta: float = absf(hor76.r - hor74.r) + absf(hor76.g - hor74.g) + absf(hor76.b - hor74.b)
@@ -533,16 +543,36 @@ func _run_all() -> void:
 		"R3-11c Campamento Playa HUD prompt shows full clean destination label without mid-word truncation",
 		"txt='%s'" % hud_btn_txt)
 
-	# R3-11d: PecioFrontWaterlineFoam pixel-locked to CompassRoseWreckSprite at z=8 + PecioReefMistLow present
+	# R3-11d: PecioFrontWaterlineFoam pixel-locked to CompassRoseWreckSprite at z=8 + PecioReefMistLow + breaking waves FX!
 	var pecio_ff := env.props_container.get_node_or_null("PecioFrontWaterlineFoam") as Sprite2D
 	var pecio_mist := env.props_container.get_node_or_null("PecioReefMistLow") as ColorRect
+	var stern_waves := env.props_container.get_node_or_null("PecioSternReefBreakingWaves") as ColorRect
+	var islet2_waves := env.trail_backdrop_container.get_node_or_null("Islet02BreakingWaves") as ColorRect
 	var ff_locked: bool = (
-		pecio_ff != null and wreck_sp != null and pecio_mist != null
+		pecio_ff != null and wreck_sp != null and pecio_mist != null and stern_waves != null and islet2_waves != null
 		and pecio_ff.z_index == 8
 		and pecio_ff.position.distance_to(wreck_sp.position) < 0.01
 		and absf(pecio_ff.scale.x - wreck_sp.scale.x) < 0.001
 	)
-	_check(ff_locked, "R3-11d PecioFrontWaterlineFoam (z=8) pixel-locked to CompassRoseWreckSprite + PecioReefMistLow active")
+	_check(ff_locked, "R3-11d PecioFrontWaterlineFoam (z=8) pixel-locked + PecioReefMistLow + breaking waves FX on Pecio & R1.3 islets")
+
+	# R3-11e: Pressing LEFT (A/-1) advances R1 outbound_km & moves boat LEFT; HUD shows '← Ida'!
+	ctrl.progress.jump_to_outbound_km(1.00)
+	ctrl._sync_actor_world_positions()
+	var km_before_left: float = ctrl.progress.outbound_km
+	var x_before_left: float = float((ctrl.actor_states.values()[0] as Dictionary)["world_x"])
+	nav.set_explicit_pose("", 0.0, 0.0, TravelTypes.Direction.RETURN)
+	ctrl.set_actor_manual_input("cleric", Vector2(-1.0, 0.0), true, "")
+	ctrl.step_individual_gameplay(0.20)
+	var km_after_left: float = ctrl.progress.outbound_km
+	var x_after_left: float = float((ctrl.actor_states.values()[0] as Dictionary)["world_x"])
+	ctrl.call("emit_snapshot")
+	var route_hdr_txt: String = ctrl.ui_node.route_lbl.text if (ctrl.ui_node != null and ctrl.ui_node.route_lbl != null) else ""
+	_check(
+		km_after_left > km_before_left and x_after_left < x_before_left and route_hdr_txt.contains("← Ida"),
+		"R3-11e Pressing LEFT advances R1 outbound_km (%.3f->%.3f), moves boat left (%.1f->%.1f) & HUD displays '← Ida'" % [km_before_left, km_after_left, x_before_left, x_after_left],
+		"hdr='%s'" % route_hdr_txt
+	)
 
 	ctrl.queue_free()
 	await process_frame

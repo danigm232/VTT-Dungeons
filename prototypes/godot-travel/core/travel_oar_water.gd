@@ -204,12 +204,14 @@ func _draw_mark(mark: Dictionary, alpha_mul: float) -> void:
 			Vector2(-15.0 - drift, 4.2), Vector2(-8.0 - drift, 2.8),
 			Vector2(0.0, 1.2), Vector2(5.5, 0.2)
 		]), aqua * Color(1, 1, 1, 0.85), 3.6, true)
-		# Primary swirling white foam crest
+		# Primary swirling fine white foam crest & sparkling trailing bubble particles behind the pulling oar!
 		draw_polyline(PackedVector2Array([
-			Vector2(-14.5 - drift, 3.6), Vector2(-7.5 - drift, 2.2),
+			Vector2(-16.5 - drift, 3.8), Vector2(-8.2 - drift, 2.2),
 			Vector2(0.0, 0.8), Vector2(5.2, 0.0)
-		]), foam * Color(1, 1, 1, 0.82), 1.65, true)
-		# Secondary trailing vortex curl & micro bubbles
-		draw_line(Vector2(-10.5 - drift, 6.2), Vector2(-1.5, 4.5), foam * Color(1, 1, 1, 0.44), 1.15, true)
-		draw_circle(Vector2(-13.5 - drift * 1.15, 2.2), 1.35 * (1.0 - progress * 0.5), foam * Color(1, 1, 1, 0.62))
-		draw_circle(Vector2(-6.0 - drift * 0.9, 5.2), 1.05 * (1.0 - progress * 0.5), foam * Color(1, 1, 1, 0.48))
+		]), foam * Color(1, 1, 1, 0.88), 1.35, true)
+		# Delicate secondary trailing filament & crisp foam bubble droplets
+		draw_line(Vector2(-12.5 - drift * 1.1, 6.2), Vector2(-1.8, 4.4), foam * Color(1, 1, 1, 0.50), 0.95, true)
+		draw_circle(Vector2(-15.5 - drift * 1.25, 2.0), 1.25 * (1.0 - progress * 0.45), foam * Color(1, 1, 1, 0.72))
+		draw_circle(Vector2(-9.5 - drift * 1.05, 5.4), 1.00 * (1.0 - progress * 0.45), foam * Color(1, 1, 1, 0.60))
+		draw_circle(Vector2(-20.0 - drift * 1.45, 4.8), 0.85 * (1.0 - progress * 0.5), foam * Color(1, 1, 1, 0.52))
+		draw_circle(Vector2(-4.5 - drift * 0.75, 2.8), 0.90 * (1.0 - progress * 0.4), foam * Color(1, 1, 1, 0.64))

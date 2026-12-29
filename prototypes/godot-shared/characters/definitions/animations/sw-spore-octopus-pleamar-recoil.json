@@ -1,0 +1,44 @@
+{
+  "id": "sw-spore-octopus-pleamar-recoil",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_recoil",
+  "direction": "s",
+  "fps": 8,
+  "loop": false,
+  "referenceHeight": 340,
+  "pivot": [
+    0.5,
+    0.967032967032967
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment, visual action only"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/recoil/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/recoil/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/recoil/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/recoil/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/recoil/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/recoil/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/recoil/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/recoil/08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/recoil/09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/recoil/10.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus.png",
+    "method": "ImageGen with existing art, RGBA cell extraction and fixed baseline",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/masters/recoil.png",
+    "sha256": "0e7459fdfbced18e155e05c432cca8c719fde7dfa6bb5b36ca35bc34d7259e3b"
+  }
+}
