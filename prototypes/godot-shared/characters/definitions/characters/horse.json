@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "horse",
+  "kind": "character",
+  "name": "Caballo de carga · Trato con animales",
+  "campaign": "stormwreck-isle",
+  "anatomy": "quadruped",
+  "equipmentSlots": [],
+  "embeddedSlots": [],
+  "safeAnimations": [
+    "retreat_loading_calm"
+  ],
+  "visualStyle": "skill-horse-v3",
+  "orientation": "w",
+  "scale": "154 / 390",
+  "pivot": "hoof baseline per frame in loading/catalog.json",
+  "states": [],
+  "dependencies": [],
+  "source": {
+    "kind": "individual-frames",
+    "files": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/08.webp"
+    ],
+    "minimumDistinctFrames": 8,
+    "animation": "retreat_loading_calm"
+  },
+  "review": {
+    "visual": "candidate",
+    "userAcceptance": "pending",
+    "evidence": [
+      "output/cargas28/index.html"
+    ]
+  }
+}

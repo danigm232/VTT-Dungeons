@@ -1,0 +1,53 @@
+{
+  "id": "sw-horse-loading-calm-v9",
+  "name": "horse · calm · carga v9",
+  "kind": "animation",
+  "version": 1,
+  "character": "horse",
+  "campaign": "stormwreck-isle",
+  "dependencies": [],
+  "anatomy": "quadruped",
+  "action": "retreat_loading_calm",
+  "direction": "w",
+  "referenceHeight": 390,
+  "fps": 8,
+  "loop": false,
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-horse-loading-calm-v9/08.webp"
+  ],
+  "pivot": [
+    0.5,
+    1
+  ],
+  "events": [],
+  "initialFrame": 0,
+  "transition": "preserve support pivot",
+  "compatibility": {
+    "anatomies": [
+      "quadruped"
+    ],
+    "equipment": false,
+    "overlays": false
+  },
+  "review": {
+    "visual": "candidate",
+    "userAcceptance": "pending",
+    "evidence": [
+      "output/cargas28/index.html"
+    ]
+  },
+  "production": {
+    "originalIdentity": "apps/web/ui/art/skill-horse-v3.webp",
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/loading-c99c-v9.png",
+    "originalSha256": "c28ec8a7a48a46bb607f518ac158041cf988e91c61d8701d76ffde63f7f4b2dc",
+    "method": "OpenAI ImageGen + Godot 4.7.2, 4 columns, alpha threshold 36, native lossless originals",
+    "firstRow": 0
+  }
+}

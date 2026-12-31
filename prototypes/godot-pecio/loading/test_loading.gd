@@ -20,6 +20,26 @@ func _run() -> void:
 	check(Stage.playback_frame(8, 4, 3, false) == 7, "One-shot frame playback holds its ending")
 	check(Stage.playback_frame(8, 4, 3, true) == 4, "Ambient frame playback loops naturally")
 	check(Stage.playback_frame(8, 4, 0, false, 1) == 7, "Explicit ending pose selects final authored frame")
+	for clip in data.selections:
+		if clip.frames.size() > 1:
+			check(clip.fps >= 8.0, "Multi-frame playback floor")
+	for clip in [1, 2, 3, 148, 149]:
+		var frames: Array = data.selections[clip].frames
+		var unique := {}
+		for frame in frames: unique[frame] = true
+		check(unique.size() == 8, "Eight distinct identity poses for clip " + str(clip))
+	for hero in data.actors:
+		var actor = data.actors[hero]
+		for choice in [actor.guest.walk, actor.guest.run, actor.scenes.acrobatics.success[64], actor.scenes.stealth.ambient]:
+			var clip = data.selections[int(choice.clip)]
+			check(clip.frames.size() == 8 and clip.fps >= 8, "Eight locomotion frames " + hero)
+		for skill in ["acrobatics", "athletics"]:
+			var fall: Dictionary = actor.scenes[skill].failure[96]
+			var sequence: Dictionary = data.selections[int(fall.clip)]
+			check(fall.role == "slip" and not fall.has("pose") and not sequence.loop and sequence.frames.size() == 4 and sequence.fps >= 8.0, "One continuous fall before fading " + hero + "/" + skill)
+		var contact := Stage.horse_pose(hero, "settledSuccess", 1, 0)
+		check(contact == Stage.horse_pose(hero, "success", 0.9, 2), "Stable muzzle contact " + hero)
+		check(Stage.horse_pose(hero, "failure", 0.55, 0) > contact and Stage.horse_pose(hero, "settledFailure", 1, 0) == 0, "One nudge and release")
 	var model = Session.new(data)
 	check(data.scenes.size() == 18, "18 skill definitions")
 	check(data.frames.size() >= 500, "Original authored frames exported")
@@ -67,6 +87,46 @@ func _run() -> void:
 	stage.phase = "success"
 	var airborne := stage._motion(jump_track, "success")
 	check(airborne.x == 200 and airborne.y == -76, "The jump still rises during the action")
+	# Verify the actual pose selected on each rendered tick, not only clip metadata.
+	var saved_mode = model.entry.mode
+	model.entry.mode = "individual"
+	for skill in data.scenes:
+		if skill.id not in ["athletics","acrobatics"]: continue
+		stage.scene = skill
+		for hero in data.actors:
+			for won in [true, false]:
+				stage.success = won
+				stage.phase = "success" if won else "failure"
+				var duration := float((skill.successAnimation if won else skill.failureAnimation).get("durationMs",3800)) / 1000.0
+				var previous_x := 0.0
+				var last_pose := -1
+				var held := 0
+				var continuous := true
+				var grounded := true
+				var cadence := true
+				for tick in ceili(duration * 60):
+					stage.progress = tick / (duration * 60.0)
+					if not won and stage.progress >= 0.80: break
+					var point := stage._crossing_point(data.actors[hero].height)
+					var choice := stage._selection(hero)
+					continuous = continuous and point.x >= previous_x and (tick == 0 or point.x - previous_x < 11)
+					previous_x = point.x
+					if choice.role == "idle_breath": grounded = grounded and is_equal_approx(point.y, 202)
+					if choice.role == "jump":
+						var index := Stage.playback_frame(8,10,0,false,choice.pose)
+						held = held + 1 if index == last_pose else 1
+						cadence = cadence and held <= 8
+						last_pose = index
+					if choice.role == "walk_loop":
+						for fid in data.selections[int(choice.clip)].frames:
+							grounded = grounded and stage.rope_feet.has(str(int(fid)))
+				var key: String = skill.id + "/" + hero + "/" + str(won)
+				check(continuous, "Continuous crossing " + key)
+				check(grounded, "Measured sole or planted rest " + key)
+				check(cadence, "At least eight jump poses per second " + key)
+	model.entry.mode = saved_mode
+	stage.scene = {}
+	stage.prepared_skill = ""
 	var contacts_valid := true
 	for key in stage.ground_contacts:
 		var entry = stage.ground_contacts[key]
@@ -98,7 +158,7 @@ func _run() -> void:
 	check(insight_valid and not verified_stances.is_empty(), "Both standing feet in Insight land inside the painted stone")
 	if DisplayServer.get_name() != "headless":
 		for atlas_index in range(int(data.atlasCount)):
-			var original = Image.load_from_file("res://loading/art/atlas-%d.webp" % atlas_index)
+			var original = Image.load_from_file("res://loading/art/cast-v9-%d.webp" % atlas_index)
 			var imported = stage.atlases[atlas_index].get_image()
 			var matches: int = 0
 			var samples: int = 0
@@ -157,6 +217,11 @@ func _run() -> void:
 	var faces_a = SkillDie.project_faces(0.25)
 	var faces_b = SkillDie.project_faces(0.65)
 	check(faces_a.size() == 20 and faces_b.size() == 20 and faces_a[0].poly != faces_b[0].poly, "Native desktop d20 projects 20 tumbling faces")
+	for natural in range(1,21):
+		var face: Dictionary = SkillDie.project_faces(1.0,1.0,Vector2(110,110),natural)[SkillDie.NUMBERS.find(natural)]
+		check(face.number == natural and face.area > 0 and face.front > 0.999 and face.center.distance_to(Vector2(110,110)) < 0.01 and absf(sin(face.angle)) < 0.001, "Upright natural d20 result " + str(natural))
+	for hero in data.actors:
+		check(SkillDie.STYLES.has(hero), "Dedicated d20 " + hero)
 	var die_btn = SkillDie.new()
 	die_btn.set_roll_state({"natural": 17, "at": 1000}, false, 1320)
 	check(die_btn.is_tumbling(), "Native d20 tumbles during 1115ms roll")

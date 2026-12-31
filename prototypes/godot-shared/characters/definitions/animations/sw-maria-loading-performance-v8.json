@@ -1,0 +1,55 @@
+{
+  "id": "sw-maria-loading-performance-v8",
+  "name": "maria · performance · carga v8",
+  "kind": "animation",
+  "version": 1,
+  "character": "maria",
+  "campaign": "stormwreck-isle",
+  "dependencies": [
+    "maria"
+  ],
+  "anatomy": "humanoid-small",
+  "action": "retreat_loading_performance",
+  "direction": "se",
+  "referenceHeight": 427,
+  "fps": 8,
+  "loop": true,
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-performance-v8/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-performance-v8/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-performance-v8/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-performance-v8/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-performance-v8/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-performance-v8/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-performance-v8/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-loading-performance-v8/08.webp"
+  ],
+  "pivot": [
+    0.5,
+    1
+  ],
+  "events": [],
+  "initialFrame": 0,
+  "transition": "preserve support pivot",
+  "compatibility": {
+    "anatomies": [
+      "humanoid-small"
+    ],
+    "equipment": false,
+    "overlays": false
+  },
+  "review": {
+    "visual": "candidate",
+    "userAcceptance": "pending",
+    "evidence": [
+      "output/cargas27/index.html"
+    ]
+  },
+  "production": {
+    "originalIdentity": "campaigns/stormwreck-isle/public/art/characters/base-v1/maria/idle-01.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/loading-a832-v8.png",
+    "originalSha256": "2f0bbdfe590ae2bd78550ed6fac2be4d8179ccd433c8ac0a93eb8a09045e4746",
+    "method": "OpenAI ImageGen + Godot 4.7.2, 4 columns, alpha >= 24, native lossless",
+    "firstRow": 1
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "sw-mike-loading-sneak-v9",
+  "name": "mike · sneak · carga v9",
+  "kind": "animation",
+  "version": 1,
+  "character": "mike",
+  "campaign": "stormwreck-isle",
+  "dependencies": [
+    "mike"
+  ],
+  "anatomy": "humanoid-tall",
+  "action": "retreat_loading_sneak",
+  "direction": "se",
+  "referenceHeight": 319,
+  "fps": 8,
+  "loop": true,
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-sneak-v9/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-sneak-v9/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-sneak-v9/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-sneak-v9/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-sneak-v9/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-sneak-v9/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-sneak-v9/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-sneak-v9/08.webp"
+  ],
+  "pivot": [
+    0.5,
+    1
+  ],
+  "events": [],
+  "initialFrame": 0,
+  "transition": "preserve support pivot",
+  "compatibility": {
+    "anatomies": [
+      "humanoid-tall"
+    ],
+    "equipment": false,
+    "overlays": false
+  },
+  "review": {
+    "visual": "candidate",
+    "userAcceptance": "pending",
+    "evidence": [
+      "output/cargas28/index.html"
+    ]
+  },
+  "production": {
+    "originalIdentity": "campaigns/stormwreck-isle/public/art/characters/base-v1/mike/idle-01.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/loading-e01a-v9.png",
+    "originalSha256": "3322ebea835f0ff0a01c4a56196d3deced9ff6c34904ddef00afbaba90e1d2fe",
+    "method": "OpenAI ImageGen + Godot 4.7.2, 4 columns, alpha threshold 36, native lossless originals",
+    "firstRow": 0
+  }
+}

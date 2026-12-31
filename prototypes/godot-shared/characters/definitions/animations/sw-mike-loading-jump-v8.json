@@ -1,0 +1,55 @@
+{
+  "id": "sw-mike-loading-jump-v8",
+  "name": "mike · jump · carga v8",
+  "kind": "animation",
+  "version": 1,
+  "character": "mike",
+  "campaign": "stormwreck-isle",
+  "dependencies": [
+    "mike"
+  ],
+  "anatomy": "humanoid-tall",
+  "action": "retreat_loading_jump",
+  "direction": "se",
+  "referenceHeight": 310,
+  "fps": 10,
+  "loop": false,
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-jump-v8/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-jump-v8/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-jump-v8/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-jump-v8/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-jump-v8/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-jump-v8/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-jump-v8/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-loading-jump-v8/08.webp"
+  ],
+  "pivot": [
+    0.5,
+    1
+  ],
+  "events": [],
+  "initialFrame": 0,
+  "transition": "preserve support pivot",
+  "compatibility": {
+    "anatomies": [
+      "humanoid-tall"
+    ],
+    "equipment": false,
+    "overlays": false
+  },
+  "review": {
+    "visual": "candidate",
+    "userAcceptance": "pending",
+    "evidence": [
+      "output/cargas27/index.html"
+    ]
+  },
+  "production": {
+    "originalIdentity": "campaigns/stormwreck-isle/public/art/characters/base-v1/mike/idle-01.png",
+    "original": "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/originals/loading-0192-v8.png",
+    "originalSha256": "552d40fe29075c9c58e07c60d33803ed422496d39cd3523c608e6b2e77821293",
+    "method": "OpenAI ImageGen + Godot 4.7.2, 4 columns, alpha >= 24, native lossless",
+    "firstRow": 2
+  }
+}

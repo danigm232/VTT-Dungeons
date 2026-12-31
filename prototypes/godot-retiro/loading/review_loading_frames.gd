@@ -255,13 +255,13 @@ class Reviewer extends Control:
 			clock_starts[key] = stage.clock
 		var clip: Dictionary = data.selections[int(choice.clip)]
 		var elapsed: float = stage.clock - float(clock_starts[key])
-		var index := Stage.playback_frame(clip.frames.size(), clip.fps, elapsed, clip.loop, choice.get("pose", -1))
+		var index := Stage.playback_frame(clip.frames.size(), Stage.animation_fps(choice, clip), elapsed, clip.loop, choice.get("pose", -1))
 		return int(clip.frames[index])
 
 	func _prop_sig(skill: Dictionary, action_key: String) -> String:
 		var parts: PackedStringArray = []
 		var resolved: bool = str(stage.phase) not in ["ambient", "roll", "prepare"]
-		var cycle: int = int(stage.clock * 3.8) % 4
+		var cycle: int = int(stage.clock * 8.0) % 4
 		for prop in skill.props:
 			var m: Dictionary = stage._motion(prop, action_key)
 			if float(m.opacity) < 0.001: continue
@@ -273,15 +273,11 @@ class Reviewer extends Control:
 			elif art == "owl":
 				parts.append("owl:%d" % (13 + int([0, 1, 2, 1][int(stage.clock * 9) % 4]) if cue > 0.6 else 12))
 			elif art == "horse":
-				var order: Array = [0, 1, 2, 1]
-				if cue > 0.65: order = [6, 8, 6, 8] if float(data.actors[actor].height) < 75 else [5, 7, 5, 7]
-				elif cue > 0.1: order = [2, 3, 4, 3]
-				elif cue < -0.4: order = [10, 11, 10, 11] if stage.phase.begins_with("settled") else [8, 9, 10, 11]
-				parts.append("horse:%d" % order[cycle])
+				parts.append("horse:%d" % Stage.horse_pose(actor, stage.phase, stage.progress, stage.clock))
 			elif art in ["guard", "sleepy-guard", "bandit", "traveler", "audience"]:
-				parts.append("%s:%d:%d" % [art, 1 if resolved else 0, int(stage.clock * 4.4) % 8 if resolved else cycle])
+				parts.append("%s:%d:%d" % [art, 1 if resolved else 0, int(stage.clock * 8.0) % 8 if resolved else cycle])
 			elif art in ["goblin", "kobold", "mouse"]:
-				parts.append("%s:%d" % [art, 2 + int(stage.clock * 7.5) % 6 if (resolved and not stage.success) else 1])
+				parts.append("%s:%d" % [art, 2 + int(stage.clock * 8.0) % 6 if (resolved and not stage.success) else 1])
 		return ",".join(parts)
 
 	func index_drawings(skill: Dictionary, action_key: String, action: Dictionary) -> void:
