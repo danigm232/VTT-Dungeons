@@ -2404,7 +2404,7 @@ static func _build_cloister_pergola_and_table(parent: Node3D, pos: Vector3, mat_
 
 	# 4. Cuatro sillas talladas en piedra negra basáltica dispuestas en cruz alrededor de la mesa redonda (N, S, E, O)
 	var mat_chair_black := StandardMaterial3D.new()
-	mat_chair_black.albedo_color = Color("#24282c")
+	mat_chair_black.albedo_color = Color("#484e57") if tex_ls else Color("#24282c")
 	mat_chair_black.roughness = 0.80
 	mat_chair_black.metallic = 0.05
 	if tex_ls:
@@ -2418,7 +2418,7 @@ static func _build_cloister_pergola_and_table(parent: Node3D, pos: Vector3, mat_
 		mat_chair_black.normal_scale = 0.68
 
 	var mat_chair_black_trim := StandardMaterial3D.new()
-	mat_chair_black_trim.albedo_color = Color("#343a40")
+	mat_chair_black_trim.albedo_color = Color("#69717b") if tex_ls else Color("#343a40")
 	mat_chair_black_trim.roughness = 0.74
 	mat_chair_black_trim.metallic = 0.06
 	if tex_ls:

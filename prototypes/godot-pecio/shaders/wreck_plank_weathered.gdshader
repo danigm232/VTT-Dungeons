@@ -72,44 +72,51 @@ void fragment() {
 	lw = pow(lw, vec3(3.5));
 	lw /= max(0.0001, lw.x + lw.y + lw.z);
 
-	// Bandas de tablón longitudinales con juntas escalonadas y variación individual por tabla
+	// Bandas de tablón longitudinales con longitudes variables por hilada (rompe el tiling regular en C1-C3)
 	float row_idx = floor(v_local_pos.z / plank_width);
 	float row_f = fract(v_local_pos.z / plank_width);
-	float row_shift = hash21(vec2(row_idx, 11.7)) * 2.8;
-	float col_idx = floor((v_local_pos.x + row_shift) / 4.2);
-	float col_f = fract((v_local_pos.x + row_shift) / 4.2);
+	float row_shift = hash21(vec2(row_idx, 11.7)) * 4.6;
+	float plank_len = mix(3.2, 5.8, hash21(vec2(row_idx, 7.3)));
+	float col_idx = floor((v_local_pos.x + row_shift) / plank_len);
+	float col_f = fract((v_local_pos.x + row_shift) / plank_len);
 
 	float plank_seed = hash21(vec2(row_idx + 17.0, col_idx + 31.0));
 	float plank_seed2 = hash21(vec2(row_idx * 3.1 + 5.0, col_idx * 2.3 + 19.0));
+	float plank_seed3 = hash21(vec2(row_idx * 1.9 + 29.0, col_idx * 4.1 + 13.0));
 
-	// Desplazamiento de textura por tabla para romper repeticiones
-	vec3 sample_p = v_local_pos + vec3(plank_seed * 4.7, 0.0, plank_seed2 * 3.9);
+	// Desplazamiento y espejo sutil por tabla para eliminar repeticiones visibles de textura
+	vec3 sample_p = v_local_pos + vec3(plank_seed * 6.3, 0.0, plank_seed2 * 5.1);
+	if (plank_seed3 > 0.5) {
+		sample_p.x = -sample_p.x + 11.4;
+	}
 	vec3 tex_col = sample_triplanar(albedo_tex, sample_p, lw).rgb;
 	float r_sample = sample_triplanar(roughness_tex, sample_p, lw).r;
 	float ao_sample = sample_triplanar(ao_tex, sample_p, lw).r;
 
 	// Ranuras entre tablones y cabeceras
 	float seam_z = 1.0 - smoothstep(0.0, 0.055, min(row_f, 1.0 - row_f));
-	float seam_x = 1.0 - smoothstep(0.0, 0.014, min(col_f, 1.0 - col_f));
+	float seam_x = 1.0 - smoothstep(0.0, 0.015, min(col_f, 1.0 - col_f));
 	float seam = max(seam_z, seam_x * 0.85) * step(0.45, abs(v_local_nrm.y));
 
-	// Color base de cada tablón entre madera negro-verdosa húmeda, parda vieja y seca salina
+	// Color base de cada tablón con variación orgánica real entre roble húmedo, pardo viejo y madera lavada por sal
 	vec3 board_tint = mix(plank_dark_tint.rgb, plank_warm_tint.rgb, plank_seed);
-	board_tint = mix(board_tint, plank_dry_tint.rgb, smoothstep(0.55, 0.95, plank_seed2) * 0.65);
+	board_tint = mix(board_tint, plank_dry_tint.rgb, smoothstep(0.46, 0.94, plank_seed2) * 0.72);
+	board_tint *= mix(0.84, 1.15, plank_seed3);
 
-	// Manchas orgánicas de humedad, verdín en juntas y trazos fibrosos de salitre siguiendo la veta
-	float macro_n = fbm(v_local_pos.xz * 0.34 + vec2(4.2, -1.7));
+	// Macro-manchas de desgaste naval (zonas soleadas vs parches húmedos/podridos), verdín y vetas salinas
+	float huge_patch = fbm(v_local_pos.xz * 0.11 + vec2(-8.3, 5.1));
+	float macro_n = fbm(v_local_pos.xz * 0.30 + vec2(4.2, -1.7));
 	float detail_n = fbm(v_local_pos.xz * 1.45 + vec2(-3.1, 7.4));
-	float salt_streak_n = fbm(vec2(v_local_pos.x * 0.45, v_local_pos.z * 3.8) + vec2(plank_seed * 7.0, 1.3));
-	float wetness_pool = smoothstep(0.48, 0.78, macro_n + (detail_n - 0.5) * 0.22) * puddle_strength;
-	float moss_mask = clamp((seam * 0.72 + smoothstep(0.58, 0.88, detail_n) * 0.38) * moss_strength, 0.0, 0.78);
-	float salt_mask = smoothstep(0.62, 0.84, salt_streak_n) * (1.0 - wetness_pool * 0.85) * 0.24;
+	float salt_streak_n = fbm(vec2(v_local_pos.x * 0.42, v_local_pos.z * 3.6) + vec2(plank_seed * 7.0, 1.3));
+	float wetness_pool = smoothstep(0.45, 0.76, macro_n * 0.65 + huge_patch * 0.35 + (detail_n - 0.5) * 0.22) * puddle_strength;
+	float moss_mask = clamp((seam * 0.68 + smoothstep(0.54, 0.84, detail_n * 0.58 + huge_patch * 0.42) * 0.48) * moss_strength, 0.0, 0.82);
+	float salt_mask = smoothstep(0.58, 0.82, salt_streak_n) * (1.0 - wetness_pool * 0.85) * smoothstep(0.32, 0.78, huge_patch) * 0.30;
 
-	vec3 tinted = mix(tex_col, vec3(0.45, 0.44, 0.38), 0.22) * board_tint * 1.38 * mix(0.88, 1.12, detail_n);
+	vec3 tinted = mix(tex_col, vec3(0.45, 0.44, 0.38), 0.20) * board_tint * 1.36 * mix(0.80, 1.16, huge_patch * 0.55 + detail_n * 0.45);
 	tinted = mix(tinted, algae_tint.rgb, moss_mask);
 	tinted = mix(tinted, salt_tint.rgb, salt_mask * step(0.35, abs(v_local_nrm.y)));
-	tinted *= mix(1.0, 0.56, seam * 0.78);
-	tinted *= mix(1.0, 0.72, clamp(wetness_pool * 0.65 + rain_wetness * 0.40, 0.0, 0.88));
+	tinted *= mix(1.0, 0.52, seam * 0.82);
+	tinted *= mix(1.0, 0.66, clamp(wetness_pool * 0.72 + rain_wetness * 0.42, 0.0, 0.90));
 
 	// Oscurecimiento en bordes exteriores cuando procede (cofa / borde de cubierta)
 	if (edge_grime_width > 0.01) {

@@ -23,10 +23,22 @@ uniform float light_dir_x : hint_range(-1.0, 1.0) = 0.0;
 uniform float darkness : hint_range(0.0, 1.0) = 0.0;
 uniform float storm_flash : hint_range(0.0, 1.0) = 0.0;
 
+uniform bool forest_light = false;
+uniform vec4 footsteps[3];
+instance uniform bool brush = false;
+instance uniform bool cut_tip = false;
 varying vec4 v_modulate;
 
 void vertex() {
 	v_modulate = COLOR;
+	if (brush) {
+		vec2 root = MODEL_MATRIX[3].xy;
+		for (int i = 0; i < 3; i++) {
+			vec2 delta = root - footsteps[i].xy;
+			float pressure = (1.0 - smoothstep(20.0, 76.0, length(delta))) * footsteps[i].w;
+			VERTEX.x -= VERTEX.y * 0.56 * pressure * clamp(delta.x / 23.0, -1.0, 1.0);
+		}
+	}
 }
 
 void fragment() {
@@ -45,8 +57,8 @@ void fragment() {
 		// Outer branches sway more than central trunk spine
 		float branch_reach = clamp(abs(UV.x - 0.5) * 1.9, 0.22, 1.0);
 		flex_mask = trunk_guard * (0.28 + 0.72 * crown_zone) * (0.45 + 0.55 * branch_reach);
-		max_uv_amp = 0.019;
-		freq = 1.45;
+		max_uv_amp = 0.010;
+		freq = 0.82;
 	} else {
 		// Grass/fern/heather: base (h < 0.20 -> UV.y > 0.80) anchored; upper blades more flexible
 		float base_guard = smoothstep(0.20, 0.88, h);
@@ -56,8 +68,9 @@ void fragment() {
 	}
 
 	float local_phase = phase_offset + UV.y * 2.1 + UV.x * 1.3;
-	float wave_primary = sin(TIME * (freq + eff_wind * 0.85) + local_phase);
-	float wave_detail = sin(TIME * (freq * 2.15 + eff_wind * 1.1) + local_phase * 1.63);
+	// A changing gust must never rescale the entire time history.
+	float wave_primary = sin(TIME * freq + local_phase);
+	float wave_detail = sin(TIME * freq * 2.15 + local_phase * 1.63);
 	float directional_lean = wind_dir * (max(0.0, eff_wind - 0.30) * 0.38 + gust_strength * 0.28);
 	float uv_dx = ((wave_primary * 0.70 + wave_detail * 0.30) * (0.45 + eff_wind * 0.55) + directional_lean) * max_uv_amp * flex_mask * calm_gate;
 	float uv_dy = abs(uv_dx) * 0.14; // subtle natural arc dip when branches bend
@@ -73,6 +86,7 @@ void fragment() {
 
 	vec2 sample_uv = clamp(UV - vec2(uv_dx, uv_dy), vec2(0.001), vec2(0.999));
 	vec4 tex = texture(TEXTURE, sample_uv);
+	if (cut_tip) tex.a *= 1.-smoothstep(.95,.999,sample_uv.x+.008*sin(sample_uv.y*131.));
 	// Prevent edge smearing at sprite borders
 	if (sample_uv.x <= 0.002 || sample_uv.x >= 0.998 || sample_uv.y <= 0.002 || sample_uv.y >= 0.998) {
 		tex.a = 0.0;
@@ -94,8 +108,15 @@ void fragment() {
 		col = base_rgb * v_modulate.rgb * env_tint.rgb;
 		out_a = tex.a * v_modulate.a * env_tint.a;
 	} else {
-		col = tex.rgb * COLOR.rgb * env_tint.rgb;
-		out_a = tex.a * COLOR.a * env_tint.a;
+		// Con viento, COLOR ya contiene la textura inmóvil. En el bosque,
+		// conservar el color del vértice para no superponer dos siluetas.
+		vec4 pigment = forest_light ? v_modulate : COLOR;
+		col = tex.rgb * pigment.rgb * env_tint.rgb;
+		if (forest_light) {
+			float depth = smoothstep(0.04, 0.82, UV.y);
+			col *= mix(vec3(0.89, 0.92, 0.89), vec3(0.62, 0.71, 0.72), depth);
+		}
+		out_a = tex.a * pigment.a * env_tint.a;
 	}
 	// Nocturnal silhouette deepening on pines & coastal shrubs
 	col = mix(col, col * vec3(0.32, 0.38, 0.56), darkness * 0.58);

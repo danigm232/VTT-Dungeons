@@ -27,6 +27,7 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
 
 uniform sampler2D depth_tex : hint_depth_texture, filter_linear_mipmap;
 uniform float flow_speed = 1.25;
+uniform bool spillway_fade = false;
 uniform vec3 color_shallow = vec3(0.085, 0.29, 0.275);
 uniform vec3 color_deep = vec3(0.024, 0.115, 0.165);
 uniform vec3 foam_color = vec3(0.84, 0.90, 0.93);
@@ -131,6 +132,8 @@ void fragment() {
 	ROUGHNESS = mix(0.24, 0.82, foam);
 	METALLIC = 0.01;
 	SPECULAR = mix(0.30, 0.10, foam);
+	// La malla de cabecera se solapa con la curva de la cascada.
+	if (spillway_fade) edge_fade *= smoothstep(0.0, 0.63, COLOR.a);
 	ALPHA = clamp(edge_fade * mix(0.68, 0.94, max(depth_t * 0.78, foam)), 0.0, 0.96);
 }
 """

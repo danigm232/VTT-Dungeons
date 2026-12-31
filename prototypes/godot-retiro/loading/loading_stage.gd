@@ -1,5 +1,6 @@
 extends Control
 ## Native 2D renderer for all 18 skill loading scenes and 2-player contests.
+const ACROBATICS_POST := preload("res://loading/acrobatics-post.res")
 const INSIGHT_FLOOR_Y := 210.0
 
 var data: Dictionary = {}
@@ -188,6 +189,18 @@ func _actor(character: String, pos: Vector2, motion: Dictionary, selected: Dicti
 			_shadow(Vector2(sprite_pos.x, pos.y), height * 0.36, draw_opacity)
 	_transform(sprite_pos, float(motion.tilt), sprite_size)
 	_frame(id, scale, false, Color(1, 1, 1, draw_opacity))
+	if has_meta("review_actors") and draw_opacity > 0.001:
+		var frame: Dictionary = data.frames[id]
+		var bounds := Rect2(-Vector2(frame.pivot,frame.floor)*scale,Vector2(frame.width,frame.height)*scale)
+		var box: Rect2 = get_global_transform_with_canvas()*current*bounds
+		var screen_size := get_viewport_rect().size
+		var actors: Array = get_meta("review_actors")
+		actors.append({"character":character,"label":data.actors[character].label,
+			"animation":str(choice.role),"phase":phase,"clip":int(choice.clip),"frame":index,
+			"frame_id":id,"atlas":int(frame.atlas),"region":frame.region,
+			"resource":atlases[int(frame.atlas)].resource_path,
+			"bounds":[box.position.x/screen_size.x,box.position.y/screen_size.y,
+				box.size.x/screen_size.x,box.size.y/screen_size.y]})
 	if selected.is_empty():
 		var f: Dictionary = data.frames[id]
 		last_debug_info["hero"] = {"id": id, "atlas": int(f.atlas), "clip": int(choice.clip), "role": str(choice.role), "scale": scale, "pos": sprite_pos}
@@ -216,28 +229,46 @@ func _perception_visitor_text(text: String) -> String:
 	return out
 
 func _draw_styled_rope(half_span: float, post_bottom: float, sag: float, twang: float = 0.0) -> void:
-	for x in [-half_span, half_span]:
-		# Ground shadow under each wooden post
-		draw_circle(Vector2(x, post_bottom + 1.0), 5.5, Color(0.02, 0.04, 0.04, 0.35))
-		# Dark wood border + warm timber body + sunlit edge highlight + cap
-		draw_rect(Rect2(x - 3.6, -7.0, 7.2, post_bottom + 7.5), Color("3b2919"))
-		draw_rect(Rect2(x - 2.4, -6.0, 4.8, post_bottom + 6.0), Color("8c6943"))
-		draw_line(Vector2(x - 1.2, -5.5), Vector2(x - 1.2, post_bottom - 0.5), Color("bfa074"), 1.2)
-		draw_rect(Rect2(x - 4.2, -7.5, 8.4, 3.0), Color("6b4e30"))
-	var shadow_pts := PackedVector2Array()
-	var main_pts := PackedVector2Array()
-	var hi_pts := PackedVector2Array()
-	for i in range(33):
-		var frac := -1.0 + 2.0 * float(i) / 32.0
-		var x := frac * half_span
-		var arch := 1.0 - frac * frac
-		var y := sag * arch + twang * sin(float(i) * 0.45) * arch
-		shadow_pts.append(Vector2(x, y + 1.5))
-		main_pts.append(Vector2(x, y))
-		hi_pts.append(Vector2(x, y - 0.8))
-	draw_polyline(shadow_pts, Color(0.14, 0.10, 0.06, 0.65), 3.4, true)
-	draw_polyline(main_pts, Color("c49c63"), 2.8, true)
-	draw_polyline(hi_pts, Color("ebd09e"), 1.1, true)
+	# Misma curva en los dos modos. La tensión termina en las vueltas del amarre.
+	var rope := PackedVector2Array()
+	var glints := PackedVector2Array()
+	var twists := PackedVector2Array()
+	for i in 97:
+		var u := float(i) / 96.0
+		var t := u * 2.0 - 1.0
+		var p := Vector2(t * half_span, (sag + twang * sin(u * 14.4)) * (1.0 - t * t))
+		rope.append(p)
+		glints.append(p + Vector2.UP * 0.88)
+		if i > 0 and i < 96:
+			twists.append(p + Vector2(-0.74, 1.06))
+			twists.append(p + Vector2(0.74, -1.02))
+	draw_polyline(rope, Color("352319"), 3.75, true)
+	draw_polyline(rope, Color("b8874e"), 2.95, true)
+	draw_multiline(twists, Color("694326"), 0.66, true)
+	draw_polyline(glints, Color("ffe4a49a"), 0.84, true)
+	for side in [-1.0, 1.0]:
+		var x := half_span * float(side)
+		var foot := Vector2(x, post_bottom)
+		# La luz viene del centro del barranco. La sombra se queda sobre cada repisa.
+		for i in 4:
+			var width := 7.6 - i * 1.1
+			draw_line(foot, foot + Vector2(side * (21.0 - i * 2.4), -1.3), Color(0.06, 0.04, 0.06, 0.105), width, true)
+			draw_line(foot - Vector2(3.0, 0.0), foot + Vector2(3.0, 0.0), Color(0.06, 0.04, 0.045, 0.17), width * 0.66, true)
+		draw_texture_rect(ACROBATICS_POST, Rect2(x - 6.36, post_bottom - 41.6, 12.72, 42.4), false)
+		# Contacto de la cuerda con el poste y chicote bajo el nudo.
+		var knot := Vector2(x - side * 4.0, 0.0)
+		var cord := PackedVector2Array([knot, knot + Vector2(-side * 1.8, 3.6), knot + Vector2(-side * 1.1, 7.8)])
+		draw_polyline(cord, Color("3c2319"), 2.2, true)
+		draw_polyline(cord, Color("ca995a"), 1.3, true)
+		for j in 3:
+			draw_line(cord[2], cord[2] + Vector2(j - 1.0, 2.0 + j * 0.3), Color("b78349"), 0.6, true)
+	if not reduced:
+		for i in 15:
+			var life := fposmod(clock * 0.145 + i * 0.618, 1.0)
+			var pos := Vector2(sin(i * 5.19) * (half_span + 28.0) + life * 9.0, post_bottom - life * (24.0 + i * 3.1))
+			var light := sin(PI * life)
+			draw_circle(pos, 1.45, Color(1.0, 0.72, 0.27, 0.07 * light))
+			draw_circle(pos, 0.5, Color(1.0, 0.88, 0.53, 0.74 * light))
 
 func _draw_musical_note(origin: Vector2, note_scale: float, alpha: float, beamed: bool = false) -> void:
 	var glow := Color(0.95, 0.78, 0.42, alpha * 0.24)
@@ -261,6 +292,7 @@ func _draw_musical_note(origin: Vector2, note_scale: float, alpha: float, beamed
 		]), col, 1.7 * note_scale, true)
 
 func _draw() -> void:
+	if has_meta("review_actors"): get_meta("review_actors").clear()
 	if data.is_empty() or session.entry.is_empty() or atlases.is_empty(): return
 	last_debug_info = {"props": []}
 	var entry = session.entry

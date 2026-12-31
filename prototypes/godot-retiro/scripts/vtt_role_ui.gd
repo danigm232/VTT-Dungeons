@@ -742,6 +742,9 @@ func resolve_dm_request(req_id: String, succeeded: bool) -> void:
 			return
 
 func _find_best_nearby_interactable() -> Dictionary:
+	# Los Area3D de salida emiten body_exited durante el desmontaje de la escena.
+	if not is_inside_tree():
+		return {}
 	var active_tok := get_active_token_node()
 	if is_instance_valid(active_tok) and active_tok.has_method("is_resting_on_prop") and bool(active_tok.call("is_resting_on_prop")):
 		var is_bed := not str(active_tok.get("resting_on")).is_empty()

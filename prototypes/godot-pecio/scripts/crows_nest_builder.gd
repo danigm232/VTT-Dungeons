@@ -697,8 +697,52 @@ static func _build_block_b_prey_and_feathers(parent: Node3D, mats: Dictionary, a
 		ShipGeometry.quad(cloth_r_st, p - d1, p + d1 * 0.6 - d2, p + d1 + d2, p - d1 * 0.4 + d2 * 1.1)
 	ShipGeometry.commit(parent, "NestPreyClothScraps", cloth_r_st)
 
-static func _build_block_b_treasures(parent: Node3D, mats: Dictionary) -> void:
-	# 6.1-6.4 Los 5 objetos exactos del PDF escondidos parcialmente entre ramas y fibras, sin aura mágica
+static var _glint_tex: ImageTexture = null
+
+static func _get_glint_star_texture() -> ImageTexture:
+	if _glint_tex != null:
+		return _glint_tex
+	var sz := 48
+	var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	var half := float(sz - 1) * 0.5
+	for y in range(sz):
+		for x in range(sz):
+			var dx := absf((float(x) - half) / half)
+			var dy := absf((float(y) - half) / half)
+			var r := sqrt(dx * dx + dy * dy)
+			var core := exp(-r * r * 14.0)
+			var spike_h := exp(-dy * 16.0) * clampf(1.0 - dx, 0.0, 1.0) * 0.92
+			var spike_v := exp(-dx * 16.0) * clampf(1.0 - dy, 0.0, 1.0) * 0.92
+			var diag := exp(-absf(dx - dy) * 14.0) * clampf(1.0 - r * 1.25, 0.0, 1.0) * 0.38
+			var a := clampf(core + spike_h + spike_v + diag, 0.0, 1.0) * clampf(1.0 - smoothstep(0.72, 1.0, r), 0.0, 1.0)
+			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
+	img.generate_mipmaps()
+	_glint_tex = ImageTexture.create_from_image(img)
+	return _glint_tex
+
+static func _add_treasure_glint(parent: Node3D, node_name: String, pos: Vector3, tint: Color, phase: float, ambiance: NestAmbianceController) -> void:
+	var spr := Sprite3D.new()
+	spr.name = node_name
+	spr.texture = _get_glint_star_texture()
+	spr.pixel_size = 0.0072
+	spr.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	spr.shaded = false
+	spr.no_depth_test = false
+	spr.render_priority = 4
+	spr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spr.position = pos + Vector3(0.0, 0.092, 0.0)
+	spr.modulate = Color(tint.r, tint.g, tint.b, 0.75)
+	parent.add_child(spr)
+	if ambiance:
+		ambiance.treasure_glints.append({
+			"node": spr,
+			"tint": tint,
+			"phase": phase,
+			"base_scale": 1.0,
+		})
+
+static func _build_block_b_treasures(parent: Node3D, mats: Dictionary, ambiance: NestAmbianceController) -> void:
+	# 6.1-6.4 Los 5 objetos exactos del PDF escondidos parcialmente entre ramas y fibras, con destellos solares sutiles
 	var tr_root := Node3D.new()
 	tr_root.name = "NestTreasures_C10"
 	parent.add_child(tr_root)
@@ -714,6 +758,7 @@ static func _build_block_b_treasures(parent: Node3D, mats: Dictionary) -> void:
 	brac.position = NEST_CENTER + Vector3(brac_dx, nest_surface_height(brac_dx, brac_dz) + 0.038, brac_dz)
 	brac.rotation_degrees = Vector3(24.0, 18.0, -14.0)
 	tr_root.add_child(brac)
+	_add_treasure_glint(tr_root, "Glint_GoldBracelet", brac.position, Color(1.0, 0.90, 0.52, 1.0), 0.35, ambiance)
 
 	# 2. Pendiente único de oro (25 po) enganchado en una rama del borde norte
 	var ear_dx := -0.22; var ear_dz := -2.05
@@ -726,6 +771,7 @@ static func _build_block_b_treasures(parent: Node3D, mats: Dictionary) -> void:
 	ear.position = NEST_CENTER + Vector3(ear_dx, nest_surface_height(ear_dx, ear_dz) + 0.098, ear_dz)
 	ear.rotation_degrees = Vector3(78.0, 35.0, 12.0)
 	tr_root.add_child(ear)
+	_add_treasure_glint(tr_root, "Glint_GoldEarring", ear.position, Color(1.0, 0.92, 0.58, 1.0), 1.65, ambiance)
 
 	# 3 y 4. Dos gemas pequeñas de ojo de tigre (10 po cada una) parcialmente enterradas en fibra/paja
 	for tg_idx in range(2):
@@ -739,6 +785,7 @@ static func _build_block_b_treasures(parent: Node3D, mats: Dictionary) -> void:
 		gem.position = NEST_CENTER + Vector3(t_pos.x, nest_surface_height(t_pos.x, t_pos.y) + 0.016, t_pos.y)
 		gem.rotation_degrees = Vector3(12.0, float(tg_idx) * 48.0, -8.0)
 		tr_root.add_child(gem)
+		_add_treasure_glint(tr_root, "Glint_TigerEye_%d" % (tg_idx + 1), gem.position, Color(1.0, 0.80, 0.42, 1.0), 2.8 + float(tg_idx) * 1.4, ambiance)
 
 	# 5. Una gema de heliotropo (50 po) semioculta cerca del hueco de descanso
 	var h_dx := -1.38; var h_dz := -1.32
@@ -751,6 +798,7 @@ static func _build_block_b_treasures(parent: Node3D, mats: Dictionary) -> void:
 	blood.position = NEST_CENTER + Vector3(h_dx, nest_surface_height(h_dx, h_dz) + 0.018, h_dz)
 	blood.rotation_degrees = Vector3(8.0, 26.0, 14.0)
 	tr_root.add_child(blood)
+	_add_treasure_glint(tr_root, "Glint_Heliotrope", blood.position, Color(0.62, 0.96, 0.74, 1.0), 0.95, ambiance)
 
 static func build_complete_nest(parent: Node3D, mats: Dictionary, scene_tree_owner: Node) -> NestAmbianceController:
 	var ambiance := NestAmbianceController.new()
@@ -767,7 +815,7 @@ static func build_complete_nest(parent: Node3D, mats: Dictionary, scene_tree_own
 
 	# Bloque B (Pasos 5-7): Restos de presas, plumas, telas, 5 tesoros ocultos y registro sin duplicar
 	_build_block_b_prey_and_feathers(parent, mats, ambiance)
-	_build_block_b_treasures(parent, mats)
+	_build_block_b_treasures(parent, mats, ambiance)
 
 	var prop_nest := InteractiveProp.new()
 	prop_nest.name = "PropHarpyNestC10"

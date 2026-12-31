@@ -7,7 +7,7 @@ const Landscape = preload("res://core/diorama/landscape.gd")
 const Walker = preload("res://core/diorama/walker.gd")
 const DIR := "res://campaigns/stormwreck/p1/"
 const SPEED := 4.65
-const JUMPS := [[2,0],[13,3],[121.6,0],[190,-4],[263,0],[332,5],[418,0]]
+const JUMPS := [[2,0],[13,3],[121.6,0],[190,-4],[263,0],[332,5],[420,0]]
 var plan: Dictionary
 var surface: Surface
 var landscape := Landscape.new()
@@ -44,6 +44,7 @@ func _ready() -> void:
 		var w := Walker.new()
 		w.setup(id)
 		walkers.append(w)
+		landscape.hero_heights.append(w.height_px)
 		add_child(w)
 	add_child(camera)
 	camera.make_current()
@@ -83,6 +84,9 @@ func spawn(p: Vector2) -> void:
 	for i in walkers.size():
 		var pos := p+Vector2(-1.5*i, (1 if i==1 else -1)*.86*i)
 		if i==0: pos = p
+		if p.x == surface.end and i > 0:
+			# Cada acompañante se apoya en el centro de un peldaño anterior.
+			pos = surface.point(plan.main[-3 if i==1 else -6])
 		if not surface.valid(pos):
 			for k in 32:
 				pos = p + Vector2.from_angle(k*TAU/32+2*i)*(1.55*i+.2)
@@ -142,7 +146,7 @@ func interact() -> void:
 		notify("Claro del bosque   ·   Descanso opcional en la mesa 3D   ·   Senda norte hacia Pleamar")
 		return
 	if p.x>surface.end-3:
-		notify("Paso superior de Pleamar   ·   Fin del prototipo   ·   Vuelve por la misma senda")
+		notify("Cuevas de Pleamar   ·   El oleaje alcanza los últimos peldaños y entra en la gruta.")
 		return
 	for ob in surface.props:
 		if p.distance_to(ob.p)<ob.r+2.35:
@@ -204,7 +208,26 @@ func refresh(dt: float,instant := false) -> void:
 	if visible_group:
 		z = minf(z,minf(1340/(bounds.size.x+130),650/(bounds.size.y+165)))
 	var wgt := 1.0 if instant else 1.-exp(-dt*7.)
-	camera.position = camera.position.lerp(desired-Vector2(0,92),wgt)
+	var framing := desired - Vector2(0,92)
+	var approach := smoothstep(surface.end-18.0, surface.end-1.0, desired.x / Surface.SCALE.x)
+	if approach > 0.0:
+		# La panorámica más abierta coincide con los límites de la cala.
+		# Al separar el grupo prima mantener las figuras dentro de cámara.
+		var step := surface.project(Vector2(surface.end,0))
+		var margin := get_viewport_rect().size * 0.5
+		var required := maxf(margin.x/1012.0, margin.y/566.0)
+		var fit := 2.0 * margin / (bounds.size + Vector2(144,230))
+		if visible_group:
+			var ramp := smoothstep(surface.end-18.0,surface.end-9.0,desired.x/Surface.SCALE.x)
+			z = maxf(z,lerpf(.64,minf(required,minf(fit.x,fit.y)),ramp))
+		var room := margin / z
+		var corner := step + Vector2(1227,211) - room
+		var goal := (step + Vector2(210,-270)).min(corner)
+		var target := bounds if visible_group else Rect2(tracked,Vector2.ZERO)
+		var low := target.end - room + Vector2(64,44)
+		var high := target.position + room - Vector2(64,164)
+		framing = framing.lerp(goal,approach).clamp(low,high.max(low))
+	camera.position = camera.position.lerp(framing,wgt)
 	camera.zoom = camera.zoom.lerp(Vector2.ONE*z,wgt)
 	var lead := walkers[focus]
 	landscape.goal = lead.path[-1] if lead.next<lead.path.size() else Vector2.INF

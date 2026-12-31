@@ -1,0 +1,200 @@
+{
+	"fps": 6.5,
+	"frames": [
+		{
+			"cell_height": 378,
+			"file": "01.png",
+			"frame": 1,
+			"h_scale": 0.969,
+			"height": 349,
+			"width": 302
+		},
+		{
+			"cell_height": 378,
+			"file": "02.png",
+			"frame": 2,
+			"h_scale": 0.839,
+			"height": 302,
+			"width": 315
+		},
+		{
+			"cell_height": 378,
+			"file": "03.png",
+			"frame": 3,
+			"h_scale": 0.792,
+			"height": 285,
+			"width": 323
+		},
+		{
+			"cell_height": 378,
+			"file": "04.png",
+			"frame": 4,
+			"h_scale": 0.833,
+			"height": 300,
+			"width": 271
+		},
+		{
+			"cell_height": 378,
+			"file": "05.png",
+			"frame": 5,
+			"h_scale": 0.933,
+			"height": 336,
+			"width": 267
+		},
+		{
+			"cell_height": 378,
+			"file": "06.png",
+			"frame": 6,
+			"h_scale": 0.9,
+			"height": 324,
+			"width": 247
+		},
+		{
+			"cell_height": 378,
+			"file": "07.png",
+			"frame": 7,
+			"h_scale": 0.886,
+			"height": 319,
+			"width": 245
+		},
+		{
+			"cell_height": 378,
+			"file": "08.png",
+			"frame": 8,
+			"h_scale": 0.886,
+			"height": 319,
+			"width": 234
+		},
+		{
+			"cell_height": 378,
+			"file": "09.png",
+			"frame": 9,
+			"h_scale": 0.942,
+			"height": 339,
+			"width": 230
+		},
+		{
+			"cell_height": 378,
+			"file": "10.png",
+			"frame": 10,
+			"h_scale": 0.983,
+			"height": 354,
+			"width": 230
+		},
+		{
+			"cell_height": 378,
+			"file": "11.png",
+			"frame": 11,
+			"h_scale": 0.933,
+			"height": 336,
+			"width": 230
+		},
+		{
+			"cell_height": 378,
+			"file": "12.png",
+			"frame": 12,
+			"h_scale": 0.972,
+			"height": 350,
+			"width": 231
+		},
+		{
+			"cell_height": 378,
+			"file": "13.png",
+			"frame": 13,
+			"h_scale": 0.944,
+			"height": 340,
+			"width": 230
+		},
+		{
+			"cell_height": 378,
+			"file": "14.png",
+			"frame": 14,
+			"h_scale": 0.978,
+			"height": 352,
+			"width": 230
+		},
+		{
+			"cell_height": 378,
+			"file": "15.png",
+			"frame": 15,
+			"h_scale": 0.961,
+			"height": 346,
+			"width": 230
+		},
+		{
+			"cell_height": 378,
+			"file": "16.png",
+			"frame": 16,
+			"h_scale": 0.958,
+			"height": 345,
+			"width": 231
+		},
+		{
+			"cell_height": 378,
+			"file": "17.png",
+			"frame": 17,
+			"h_scale": 0.956,
+			"height": 344,
+			"width": 229
+		},
+		{
+			"cell_height": 378,
+			"file": "18.png",
+			"frame": 18,
+			"h_scale": 0.958,
+			"height": 345,
+			"width": 230
+		},
+		{
+			"cell_height": 378,
+			"file": "19.png",
+			"frame": 19,
+			"h_scale": 0.942,
+			"height": 339,
+			"width": 230
+		},
+		{
+			"cell_height": 378,
+			"file": "20.png",
+			"frame": 20,
+			"h_scale": 0.967,
+			"height": 348,
+			"width": 231
+		},
+		{
+			"cell_height": 378,
+			"file": "21.png",
+			"frame": 21,
+			"h_scale": 0.956,
+			"height": 344,
+			"width": 231
+		},
+		{
+			"cell_height": 378,
+			"file": "22.png",
+			"frame": 22,
+			"h_scale": 0.956,
+			"height": 344,
+			"width": 233
+		},
+		{
+			"cell_height": 378,
+			"file": "23.png",
+			"frame": 23,
+			"h_scale": 0.989,
+			"height": 356,
+			"width": 237
+		},
+		{
+			"cell_height": 378,
+			"file": "24.png",
+			"frame": 24,
+			"h_scale": 1.0,
+			"height": 360,
+			"width": 225
+		}
+	],
+	"id": "sw-zombie-crab-hunt-se",
+	"loop": false,
+	"reference_height": 360
+}

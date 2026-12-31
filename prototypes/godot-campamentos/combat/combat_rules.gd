@@ -218,6 +218,17 @@ func declare(id: String, action_id: String, target_id: String="", options: Dicti
 	var point: Vector3=options.get("point",Vector3.ZERO)
 	var range_point: Vector3=options.get("range_point",point)
 	var target_mode:=Targeting.mode(action)
+	# A declared environmental cast never impersonates a creature or starts a multi-hit sequence.
+	if options.has("free_cast"):
+		if active or not sequence.is_empty() or not target_id.is_empty() or not Targeting.allows_free_cast(action):
+			return error("Solo puedes lanzar al entorno durante la exploración.")
+		if options.free_cast not in ["air","surface"] or not options.has("point") or not point.is_finite() or not range_point.is_finite():
+			return error("Elige un punto válido.")
+		target_mode="point"
+		action.resolution="guided"
+		action.guidance="Lanzamiento al aire" if options.free_cast=="air" else "Lanzamiento sobre el entorno"
+		action.erase("attackCount")
+		action.erase("followUpActionId")
 	if target_mode in ["none","self"]:
 		target_id=id; range_point=actors[id].position; point=options.get("point",range_point)
 	elif target_mode in ["point","object"]:
@@ -392,7 +403,7 @@ func _commit_result(amount: int,hit: bool) -> void:
 		if int(sequence.remaining)<=0: sequence.clear()
 		elif action.has("followUpActionId"): sequence.action=action.followUpActionId
 	if hit and p.get("options",{}).get("sneak",false): actors[p.actor].sneak_turn=turn_serial
-	if hit:
+	if hit and not p.get("options",{}).has("free_cast"):
 		if action.id=="ray-of-frost":
 			actors[p.target].speed_effects[p.actor]=-3.0
 			actors[p.target].movement=maxf(0,float(actors[p.target].movement)-3.0)

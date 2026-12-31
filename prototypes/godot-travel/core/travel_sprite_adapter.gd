@@ -12,9 +12,9 @@ static var _foot_offset_cache: Dictionary = {}
 static var _pose_registration_cache: Dictionary = {}
 static var _stature_profiles: Dictionary = {}
 static var _character_heights: Dictionary = {
-	"cleric": 132.0,
-	"wizard": 142.0,
-	"rogue": 120.0,
+	"cleric": 111.0,
+	"wizard": 154.0,
+	"rogue": 90.0,
 	"sw-fume-drake": 110.0,
 	"sw-kobold": 108.0,
 	"sw-winged-kobold": 122.0,
@@ -73,6 +73,15 @@ static func _append_atlas_row(sf: SpriteFrames, anim_name: String, atlas_id: Str
 		sf.add_animation(anim_name)
 	sf.set_animation_speed(anim_name, fps)
 	sf.set_animation_loop(anim_name, loop)
+	if atlas_id.get_slice("-", 0) in ["cleric", "wizard", "rogue"]:
+		var first: Dictionary = all_frames[start_idx]
+		# Registrar el eje una sola vez por ciclo. Las filas de Mike se dibujaron
+		# desplazadas respecto al centro de la celda. La antorcha no es el torso.
+		var center_x := 0.0
+		if atlas_id.ends_with("-walk") or atlas_id.ends_with("-run"):
+			for cell in all_frames.slice(start_idx, start_idx + 8):
+				center_x += (float(cell.clearance[0]) - float(cell.clearance[2])) / 16.0
+		sf.set_meta(anim_name, {"height": float(spec.reference_height), "sole": float(first.height) - float(first.clearance[3]), "center_x": center_x})
 	for entry in all_frames.slice(start_idx, start_idx + 8):
 		var at := AtlasTexture.new()
 		at.atlas = tex
@@ -106,11 +115,11 @@ static func _append_imported_folder(sf: SpriteFrames, anim_name: String, folder_
 
 static func canonical_hero_key(actor_id: String) -> String:
 	var low := actor_id.to_lower()
-	if low in ["mia", "cleric", "cleriga", "clériga"]:
+	if low in ["mia", "mía", "sw-mia", "cleric", "cleriga", "clériga"]:
 		return "cleric"
-	if low in ["mike", "wizard", "mago", "mage"]:
+	if low in ["mike", "sw-mike", "wizard", "mago", "mage"]:
 		return "wizard"
-	if low in ["maria", "trinity", "rogue", "picara", "pícara"]:
+	if low in ["maria", "maría", "sw-maria", "trinity", "rogue", "picara", "pícara"]:
 		return "rogue"
 	return "cleric"
 
@@ -125,35 +134,156 @@ static func _imported_name_for_hero(hero_key: String) -> String:
 		_:
 			return "mia"
 
-static func build_hero_sprite_frames(actor_id: String) -> SpriteFrames:
+# Viaje usa la misma estatura, el mismo apoyo y el mismo arte en ambos escenarios.
+# Las texturas de pie se comparten por apariencia, también entre ida y vuelta.
+static var _trinity_cells: Dictionary = {}
+static var _idle_specs: Dictionary = {}
+static var _ground_textures: Dictionary = {}
+
+static func _trinity_walk_cells() -> Dictionary:
+	if not _trinity_cells.is_empty():
+		return _trinity_cells
+	if TravelResourceResolver.is_unified_table():
+		var catalog := load("res:" + "//scripts/character_sprite_catalog.gd") as Script
+		_trinity_cells = catalog.get_script_constant_map().get("TRINITY_WALK_V2", {})
+	else:
+		# El proyecto independiente no importa el catálogo 3D ni sus dependencias.
+		# Lee sólo los datos JSON originales de audit-player-walks, sin ejecutar TS.
+		var path := ProjectSettings.globalize_path("res://../../engine/client/player-walk-frames.ts")
+		if FileAccess.file_exists(path):
+			var source := FileAccess.get_file_as_string(path)
+			var data: Variant = JSON.parse_string(source.substr(source.find("{"), source.rfind("}") - source.find("{") + 1))
+			if data is Dictionary:
+				for d in DIRECTIONS:
+					var item: Dictionary = data.get("trinity-%s-walk-v2" % d, {})
+					if item.is_empty(): continue
+					var cells := []
+					for f in item.frames:
+						cells.append([f.x, f.y, f.width, f.height, f.anchorX])
+					_trinity_cells[d] = {"frames": cells, "ref_h": roundf(item.referenceHeight)}
+	return _trinity_cells
+
+static func _prepare_ground_image(img: Image, small: bool) -> Image:
+	# Los originales HD son de 416 a 500 px. A escala de viaje se usan 90–155 px.
+	img.shrink_x2()
+	if small: img.shrink_x2()
+	img.fix_alpha_edges()
+	return img
+
+static func _trinity_walk(dir: String) -> Array:
+	if _ground_textures.has(dir):
+		return _ground_textures[dir]
+	var spec: Dictionary = _trinity_walk_cells().get(dir, {})
+	if spec.get("frames", []).size() != 8:
+		return []
+	var base := "res:" + "//" if TravelResourceResolver.is_unified_table() else "res://../godot-retiro/"
+	var path := ProjectSettings.globalize_path(base+"assets/tokens/animations/maria/walks-v2/trinity-%s-walk-v2.png" % dir)
+	if not FileAccess.file_exists(path): return []
+	var sheet := Image.load_from_file(path)
+	if sheet == null: return []
+	sheet.convert(Image.FORMAT_RGBA8)
+	var textures := []
+	for cell in spec.frames:
+		var region := Rect2i(cell[0], cell[1], cell[2], cell[3])
+		var pivot := roundi(region.size.x * float(cell[4]))
+		# Una caja común por ciclo mantiene el centro de cadera y el plano de las botas.
+		var frame := Image.create(384, 512, false, Image.FORMAT_RGBA8)
+		frame.blit_rect(sheet, region, Vector2i(192 - pivot, 512 - region.size.y))
+		textures.append(ImageTexture.create_from_image(_prepare_ground_image(frame, true)))
+	_ground_textures[dir] = textures
+	return textures
+
+static func append_walk(sf: SpriteFrames, anim: String, hero: String, dir: String) -> bool:
+	if hero == "rogue":
+		var source := "w" if dir == "e" else dir
+		var cycle := _trinity_walk(source)
+		if cycle.size() == 8:
+			sf.add_animation(anim)
+			sf.set_animation_speed(anim, 12.0)
+			# Como en Retiro, el espejo invierte el pie adelantado. Compensar media zancada.
+			for i in 8:
+				sf.add_frame(anim, cycle[(i+4)%8 if dir == "e" else i])
+			sf.set_meta(anim, {"height": float(_trinity_cells[source].ref_h)*.25, "flip": dir == "e", "sole": cycle[0].get_height()})
+			return true
+		push_warning("Falta la marcha de Trinity (%s). Se conserva su atlas de movimiento." % dir)
+	return _append_atlas_row(sf, anim, "rogue-run" if hero == "rogue" else hero+"-walk", dir, 11.5)
+
+static func _decode_pose(index: int, files: PackedStringArray, images: Array[Image], small: bool) -> void:
+	# Los trabajadores solo decodifican imágenes independientes. Las texturas
+	# y la caché compartida se crean en el hilo principal, en orden de fase.
+	var image := Image.load_from_file(files[index])
+	if image == null:
+		return
+	images[index] = _prepare_ground_image(image, small)
+
+static func append_rest(sf: SpriteFrames, hero: String) -> void:
+	var imp := _imported_name_for_hero(hero)
+	var folder := "sw-hd-%s-rest" % imp
+	var path := TravelResourceResolver.resolve_character_dir(folder)
+	if not path.is_empty() and _idle_specs.is_empty():
+		_idle_specs = _read_json_dict(path.path_join("../../scopes/idle-hd.json").simplify_path()).get("animations", {})
+	var spec: Dictionary = _idle_specs.get(folder, {})
+	if not path.is_empty() and not _ground_textures.has(folder) and spec.get("runtimeFrames", []).size() == 48:
+		var files := PackedStringArray()
+		for phase in spec.runtimeFrames:
+			files.append(path.path_join(String(phase.file).get_file()))
+		var images: Array[Image] = []
+		images.resize(files.size())
+		var task := WorkerThreadPool.add_group_task(_decode_pose.bind(files, images, hero == "rogue"), files.size(), 4)
+		WorkerThreadPool.wait_for_group_task_completion(task)
+		if not images.has(null):
+			var textures := []
+			for image in images:
+				textures.append(ImageTexture.create_from_image(image))
+			_ground_textures[folder] = textures
+	for dir: String in ["e", "w"]:
+		var anim := "idle_" + dir
+		if _ground_textures.has(folder):
+			sf.add_animation(anim)
+			sf.set_animation_speed(anim, spec.fps)
+			for tex in _ground_textures[folder]:
+				sf.add_frame(anim, tex)
+			var factor := .25 if hero == "rogue" else .5
+			sf.set_meta(anim, {"height": float(spec.referenceHeight)*factor, "flip": spec.directionAliases.get(dir, false),
+				"sole": float(spec.pivot[1]) * sf.get_frame_texture(anim, 0).get_height()})
+		elif _append_imported_folder(sf, anim, "sw-%s-idle8" % imp, 7.0):
+			sf.set_meta(anim, {"flip": dir == "w"})
+		else:
+			sf.add_animation(anim)
+			var walk := "walk_" + dir if sf.has_animation("walk_" + dir) else dir
+			if sf.has_animation(walk):
+				sf.add_frame(anim, sf.get_frame_texture(walk, 1))
+				sf.set_meta(anim, sf.get_meta(walk, {}))
+
+static func mirrored(sf: SpriteFrames, anim: String) -> bool:
+	return bool(sf.get_meta(anim, {}).get("flip", false))
+
+static func ground_frames(actor_id: String) -> SpriteFrames:
 	var hero := canonical_hero_key(actor_id)
 	if _sprite_frames_cache.has("hero:" + hero):
 		return _sprite_frames_cache["hero:" + hero]
-
 	var sf := SpriteFrames.new()
-	if sf.has_animation("default"):
-		sf.remove_animation("default")
-	var imp := _imported_name_for_hero(hero)
+	sf.remove_animation("default")
 
-	# Walk / Run / Torch for both East (outbound) and West (return) using native directional rows!
-	var walk_atlas := hero + "-walk"
-	if hero == "rogue":
-		# Rogue baked set uses rogue-run for movement; still keep distinct walk speed vs run speed
-		walk_atlas = "rogue-run"
-	_append_atlas_row(sf, "walk_e", walk_atlas, "e", 10.0, true)
-	_append_atlas_row(sf, "walk_w", walk_atlas, "w", 10.0, true)
+	append_walk(sf, "walk_e", hero, "e")
+	append_walk(sf, "walk_w", hero, "w")
 	_append_atlas_row(sf, "run_e", hero + "-run", "e", 15.0, true)
 	_append_atlas_row(sf, "run_w", hero + "-run", "w", 15.0, true)
 	_append_atlas_row(sf, "torch_e", hero + "-torch", "e", 10.0, true)
 	_append_atlas_row(sf, "torch_w", hero + "-torch", "w", 10.0, true)
+	append_rest(sf, hero)
+	_sprite_frames_cache["hero:" + hero] = sf
+	return sf
+
+static func build_hero_sprite_frames(actor_id: String) -> SpriteFrames:
+	# La marcha no necesita cargar la tripulación completa y sus 192 fases de remo.
+	var hero := canonical_hero_key(actor_id)
+	var sf := ground_frames(hero)
+	if sf.has_animation("seat_e"):
+		return sf
+	var imp := _imported_name_for_hero(hero)
 	_append_atlas_row(sf, "action_e", hero + "-actions", "e", 10.0, false)
 	_append_atlas_row(sf, "attack_e", hero + "-attack", "e", 11.0, false)
-
-	# Idle animations (prefer real sw-<name>-idle8 frames, fallback to walk frame 0)
-	if not _append_imported_folder(sf, "idle_e", "sw-%s-idle8" % imp, 7.0, true):
-		_append_atlas_row(sf, "idle_e", walk_atlas, "e", 1.0, true)
-	if not _append_imported_folder(sf, "idle_w", "sw-%s-idle8" % imp, 7.0, true):
-		_append_atlas_row(sf, "idle_w", walk_atlas, "w", 1.0, true)
 
 	# Authentic 8-direction seated & rowing animations from original Stormwreck character sheets (ZERO walking fallback / ZERO blind mirroring!)
 	for sdir in DIRECTIONS:
@@ -173,9 +303,8 @@ static func build_hero_sprite_frames(actor_id: String) -> SpriteFrames:
 			sf.set_animation_loop("boat_" + bdir, false)
 			sf.add_frame("boat_" + bdir, sf.get_frame_texture("seat_" + bdir, 0))
 		else:
-			_append_atlas_row(sf, "boat_" + bdir, walk_atlas, bdir, 6.0, true)
+			_append_atlas_row(sf, "boat_" + bdir, "rogue-run" if hero == "rogue" else hero+"-walk", bdir, 6.0, true)
 
-	_sprite_frames_cache["hero:" + hero] = sf
 	return sf
 
 static func build_creature_sprite_frames(creature_id: String) -> SpriteFrames:
@@ -242,12 +371,18 @@ static func compute_uniform_scale_for_sprite(sf: SpriteFrames, anim_name: String
 	var tex := sf.get_frame_texture(anim_name, 0)
 	if tex == null:
 		return 0.65
+	var registration: Dictionary = sf.get_meta(anim_name, {})
+	if registration.has("height"):
+		return desired_height_px / float(registration.height)
 	var h := maxf(32.0, tex.get_height())
 	return clampf(desired_height_px / h, 0.28, 1.45)
 
 static func compute_foot_offset(sf: SpriteFrames, anim_name: String) -> Vector2:
 	if sf == null or not sf.has_animation(anim_name) or sf.get_frame_count(anim_name) == 0:
 		return Vector2(0, -76.0)
+	var registration: Dictionary = sf.get_meta(anim_name, {})
+	if registration.has("sole"):
+		return Vector2(-float(registration.get("center_x", 0.0)), sf.get_frame_texture(anim_name, 0).get_height()*.5 - float(registration.sole))
 	var key := "%d:%s" % [sf.get_instance_id(), anim_name]
 	if _foot_offset_cache.has(key):
 		return _foot_offset_cache[key]

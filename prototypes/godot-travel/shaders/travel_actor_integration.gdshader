@@ -25,11 +25,14 @@ uniform float waterline_slope = 0.0;
 uniform float hull_center_world_x = 0.0;
 uniform bool clip_to_hull_keel = false;
 
+uniform vec4 actor_rect = vec4(0.0);
+varying vec2 actor_uv;
 varying vec4 sprite_modulate;
 varying vec2 world_point;
 
 void vertex() {
 	sprite_modulate = COLOR;
+	actor_uv = actor_rect.z > 0.0 ? (VERTEX - actor_rect.xy) / actor_rect.zw : UV;
 	world_point = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 
@@ -55,16 +58,24 @@ void fragment() {
 	if (tex.a < 0.05) {
 		discard;
 	}
-	vec4 modulation = vessel_sprite ? sprite_modulate : COLOR;
+	// Recover fine eyes and seams after filtering. Keep transparent edges untouched.
+	if (actor_rect.z > 0.0 && tex.a > 0.8) {
+		vec2 px = TEXTURE_PIXEL_SIZE;
+		vec4 nearby = (texture(TEXTURE, UV + vec2(px.x, 0.0)) + texture(TEXTURE, UV - vec2(px.x, 0.0))
+			+ texture(TEXTURE, UV + vec2(0.0, px.y)) + texture(TEXTURE, UV - vec2(0.0, px.y))) * 0.25;
+		tex.rgb = clamp(tex.rgb + (tex.rgb - nearby.rgb) * smoothstep(0.75, 1.0, nearby.a) * 0.46, 0.0, 1.0);
+	}
+	// COLOR in fragment already contains tex. Use vertex tint to sample the hero only once.
+	vec4 modulation = (vessel_sprite || actor_rect.z > 0.0) ? sprite_modulate : COLOR;
 	vec3 col = tex.rgb * modulation.rgb * env_tint.rgb;
 	float tex_luma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
 
 	// Subtle ground-foot / lower-hull ambient occlusion
-	float foot_ao = smoothstep(0.72, 0.99, UV.y);
+	float foot_ao = smoothstep(0.72, 0.99, actor_uv.y);
 	col *= mix(1.0, 0.76, foot_ao * 0.50);
 
 	// Directional key light shading across sprite silhouette (left at dawn, overhead at noon, right at sunset)
-	float side_grad = (UV.x - 0.5) * 2.0 * light_dir_x;
+	float side_grad = (actor_uv.x - 0.5) * 2.0 * light_dir_x;
 	float key_shade = clamp(1.0 + side_grad * 0.15 * (1.0 - darkness * 0.42), 0.83, 1.15);
 	col *= key_shade;
 
@@ -77,6 +88,11 @@ void fragment() {
 	// True nocturnal readability palette (deep cool lunar blue shadows, zero washed-out daytime look)
 	vec3 night_floor = col * vec3(0.40, 0.49, 0.70);
 	col = mix(col, night_floor, darkness * 0.65);
+	if (actor_rect.z > 0.0) {
+		// Avoid multiplying two night tints on faces and travelling clothes.
+		vec3 moon = vec3(0.29, 0.35, 0.48) * darkness * (1.0 - shade_factor * 0.14);
+		col = max(col, tex.rgb * sprite_modulate.rgb * moon);
+	}
 
 	// Contextual directional rim light ONLY when sun backlight, moonlight, or storm flash justifies it!
 	float effective_rim = rim_strength * (1.0 - shade_factor * 0.75);
@@ -84,15 +100,15 @@ void fragment() {
 		vec2 px = TEXTURE_PIXEL_SIZE * 1.6;
 		vec2 sample_dir = normalize(vec2(light_dir_x * 0.85, -0.55));
 		float edge_a = texture(TEXTURE, clamp(UV + sample_dir * px, vec2(0.0), vec2(1.0))).a;
-		float edge_mask = clamp((tex.a - edge_a) * 1.8, 0.0, 1.0) * (1.0 - smoothstep(0.58, 0.95, UV.y));
-		float top_catch = (1.0 - smoothstep(0.04, 0.34, UV.y)) * 0.35;
+		float edge_mask = clamp((tex.a - edge_a) * 1.8, 0.0, 1.0) * (1.0 - smoothstep(0.58, 0.95, actor_uv.y));
+		float top_catch = (1.0 - smoothstep(0.04, 0.34, actor_uv.y)) * 0.35;
 		col += rim_color.rgb * (edge_mask * 0.64 + top_catch * 0.30) * effective_rim;
 	}
 
 	// Warm localized bounce from party torch, trail lanterns, or boat bow lantern on crew
 	float warm_total = clamp(torch_boost * 0.72 + local_warm_light * 0.62, 0.0, 0.75);
 	if (warm_total > 0.02) {
-		float center_glow = 1.0 - clamp(length((UV - vec2(0.5, 0.46)) * vec2(1.15, 1.0)) * 1.25, 0.0, 1.0);
+		float center_glow = 1.0 - clamp(length((actor_uv - vec2(0.5, 0.46)) * vec2(1.15, 1.0)) * 1.25, 0.0, 1.0);
 		vec3 warm_bounce = mix(vec3(1.0, 0.62, 0.24), vec3(1.0, 0.80, 0.44), center_glow);
 		col = mix(col, tex.rgb * vec3(1.08, 0.88, 0.66), warm_total * center_glow * darkness * 0.48);
 		col += warm_bounce * (0.09 + center_glow * 0.17) * warm_total;
@@ -110,7 +126,7 @@ void fragment() {
 
 	// Wet rain / sea-spray specular glint on oak gunwales, clinker lips, armor & cloaks
 	if (wetness > 0.02) {
-		float upper = 1.0 - smoothstep(0.10, 0.68, UV.y);
+		float upper = 1.0 - smoothstep(0.10, 0.68, actor_uv.y);
 		float wet_dark = vessel_sprite ? 0.34 : 0.45;
 		col *= mix(1.0, 0.88, wetness * wet_dark);
 		vec3 spec_tint = mix(vec3(0.32, 0.40, 0.50), vec3(0.45, 0.52, 0.62), 1.0 - darkness);
@@ -119,7 +135,7 @@ void fragment() {
 
 	// Momentary cool lightning rim during storm flash
 	if (storm_flash > 0.02) {
-		float flash_top = 1.0 - smoothstep(0.05, 0.55, UV.y);
+		float flash_top = 1.0 - smoothstep(0.05, 0.55, actor_uv.y);
 		col += vec3(0.68, 0.82, 1.0) * storm_flash * (0.18 + flash_top * 0.35);
 	}
 

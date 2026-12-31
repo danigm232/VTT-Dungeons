@@ -1846,6 +1846,9 @@ static func build_upgraded_rustic_stone_flight(
 		for s_x_v in [-1.0, 1.0]:
 			var s_x := float(s_x_v)
 			var side_vec := side_dir * (s_x * (width * 0.5 + 0.16))
+			if ("ObsNorth" in flight_name and side_vec.x > 0.0 and absf(p.z - 33.8) < 1.55
+				or "ObsCoast" in flight_name and side_vec.x < 0.0 and p.z > 32.4):
+				continue
 			var curb_h := base_drop * 0.55 + 0.32
 			xfs_curb.append(_box_xf(p + side_vec + Vector3(0.0, 0.22 - curb_h * 0.5, 0.0), Vector3(0.36, curb_h, step_depth * 1.04), yaw + rng.randf_range(-0.018, 0.018)))
 			if i % 2 == 0 or i == step_count:
@@ -1893,6 +1896,18 @@ static func build_upgraded_rustic_stone_flight(
 				t_end = 0.96
 			elif "ObsNorth" in flight_name:
 				t_start = 0.08
+			if "ObsNorth" in flight_name and side_dir.x * sgn > 0.0:
+				# Abrir exactamente el ancho del ramal, incluida la barrera invisible.
+				var off := side_dir * (sgn * rail_off) + Vector3.UP * 0.31
+				for interval in [Vector2(t_start, 0.36), Vector2(0.52, t_end)]:
+					var run: Array[Vector3] = []
+					for j in 4:
+						run.append(a.lerp(b, lerpf(interval.x, interval.y, j / 3.0)) + off)
+					_build_perimeter_rope_run(fl, "ObsSpurRail", run, mat_wood_dark, mat_iron, mat_rope, 0.070, 0.88, 0.44, 0.038, false)
+					SceneEnhancer.add_segment_barrier(fl, run.front(), run.back(), 0.20, 1.65)
+				continue
+			if "ObsCoast" in flight_name and side_dir.x * sgn < 0.0:
+				t_start = 0.32
 			for pi in range(post_count + 1):
 				var pf := float(pi) / float(post_count)
 				var eff_t := lerpf(t_start, t_end, pf)

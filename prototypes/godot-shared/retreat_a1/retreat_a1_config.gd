@@ -109,7 +109,7 @@ const BLEPP_LOOKOUT_POS := Vector3(107.4, ELEV_A1_PLAZA, 95.55)
 const REFRESHMENT_TABLE_POS := Vector3(106.4, ELEV_A1_PLAZA, 89.48)
 const PARAPET_BLANKET_POS := Vector3(88.8, ELEV_A1_PLAZA + 0.56, 96.76)
 const FIREWOOD_STACK_POS := Vector3(111.4, ELEV_A1_PLAZA, 95.35)
-const CLOISTER_BENCH_XS: Array[float] = [86.0, 95.3, 117.8]
+const CLOISTER_BENCH_XS: Array[float] = [86.0, 95.3]
 
 # Ajustes artísticos canónicos compartidos (cualquier cambio se refleja en FULL_RETREAT y A1_CAMP)
 static var STYLE_TUNING: Dictionary = {

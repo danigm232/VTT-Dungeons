@@ -28,6 +28,7 @@ var nearby_player: PlayerToken
 var marker_torus: MeshInstance3D
 var _indicator_root: Node3D
 var _chevron_mesh: MeshInstance3D
+var _prompt_backdrop: Sprite3D
 var _prompt_label_3d: Label3D
 var _ring_mat: StandardMaterial3D
 var _chevron_mat: StandardMaterial3D
@@ -40,6 +41,38 @@ var _was_prompt_active: bool = false
 var _cached_vessel: Node3D = null
 var _cached_inv: Node = null
 var _cached_role_ui: Node = null
+
+static var _pill_backdrop_tex: ImageTexture = null
+
+static func _get_pill_backdrop_texture() -> ImageTexture:
+	if _pill_backdrop_tex != null:
+		return _pill_backdrop_tex
+	var w := 256
+	var h := 64
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var rad := 16.0
+	var border := 3.0
+	for y in range(h):
+		for x in range(w):
+			var px := float(x) + 0.5 - float(w) * 0.5
+			var py := float(y) + 0.5 - float(h) * 0.5
+			var qx := absf(px) - (float(w) * 0.5 - rad - 1.0)
+			var qy := absf(py) - (float(h) * 0.5 - rad - 1.0)
+			var dist := Vector2(maxf(qx, 0.0), maxf(qy, 0.0)).length() + minf(maxf(qx, qy), 0.0) - rad
+			if dist > 1.0:
+				img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
+			else:
+				var aa := clampf(0.5 - dist, 0.0, 1.0)
+				var is_border := clampf((dist + border) * 1.15, 0.0, 1.0)
+				var grad_y := clampf(float(y) / float(h), 0.0, 1.0)
+				var bg := Color(0.045, 0.085, 0.115, 0.92).lerp(Color(0.025, 0.048, 0.068, 0.94), grad_y)
+				var rim := Color(0.84, 0.70, 0.38, 0.96)
+				var col := bg.lerp(rim, is_border)
+				col.a *= aa
+				img.set_pixel(x, y, col)
+	img.generate_mipmaps()
+	_pill_backdrop_tex = ImageTexture.create_from_image(img)
+	return _pill_backdrop_tex
 
 func _ready() -> void:
 	add_to_group("interactive_transitions")
@@ -148,23 +181,39 @@ func build_visual_marker() -> void:
 		_chevron_mesh.position = Vector3(0.0, _ring_base_y + 1.44, 0.0)
 		_indicator_root.add_child(_chevron_mesh)
 
+	_prompt_backdrop = Sprite3D.new()
+	_prompt_backdrop.name = "TransitionPromptBackdrop"
+	_prompt_backdrop.texture = _get_pill_backdrop_texture()
+	_prompt_backdrop.fixed_size = true
+	_prompt_backdrop.pixel_size = 0.00054
+	_prompt_backdrop.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_prompt_backdrop.no_depth_test = true
+	_prompt_backdrop.shaded = false
+	_prompt_backdrop.render_priority = 7
+	_prompt_backdrop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_prompt_backdrop.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	_prompt_backdrop.position = Vector3(0.0, _ring_base_y + 1.72, 0.0)
+	_indicator_root.add_child(_prompt_backdrop)
+
 	_prompt_label_3d = Label3D.new()
 	_prompt_label_3d.name = "TransitionPromptLabel"
 	_prompt_label_3d.text = _format_world_label()
 	_prompt_label_3d.font = ThemeKit.get_title_font()
-	_prompt_label_3d.font_size = 22
-	_prompt_label_3d.pixel_size = 0.0072
-	_prompt_label_3d.width = 480.0
+	_prompt_label_3d.font_size = 28
+	_prompt_label_3d.fixed_size = true
+	_prompt_label_3d.pixel_size = 0.00054
+	_prompt_label_3d.width = 520.0
 	_prompt_label_3d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_prompt_label_3d.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_prompt_label_3d.no_depth_test = true
-	_prompt_label_3d.render_priority = 8
-	_prompt_label_3d.modulate = Color(1.0, 0.953, 0.839, 0.0)
-	_prompt_label_3d.outline_modulate = Color(0.04, 0.08, 0.11, 0.0)
-	_prompt_label_3d.outline_size = 9
+	_prompt_label_3d.shaded = false
+	_prompt_label_3d.render_priority = 9
+	_prompt_label_3d.modulate = Color(1.0, 0.968, 0.878, 0.0)
+	_prompt_label_3d.outline_modulate = Color(0.03, 0.06, 0.09, 0.0)
+	_prompt_label_3d.outline_size = 6
 	_prompt_label_3d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt_label_3d.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_prompt_label_3d.position = Vector3(0.0, _ring_base_y + 1.66, 0.0)
+	_prompt_label_3d.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_prompt_label_3d.position = Vector3(0.0, _ring_base_y + 1.72, 0.0)
 	_indicator_root.add_child(_prompt_label_3d)
 
 func _get_vessel() -> Node3D:
@@ -281,8 +330,15 @@ func _update_indicator(delta: float, active_closest: bool) -> void:
 		var lbl := _format_world_label()
 		if _prompt_label_3d.text != lbl:
 			_prompt_label_3d.text = lbl
-		_prompt_label_3d.modulate = Color(1.0, 0.953, 0.839, a)
-		_prompt_label_3d.outline_modulate = Color(0.04, 0.08, 0.11, 0.96 * a)
+		_prompt_label_3d.modulate = Color(1.0, 0.968, 0.878, a)
+		_prompt_label_3d.outline_modulate = Color(0.03, 0.06, 0.09, 0.96 * a)
+		if _prompt_backdrop:
+			var char_n := float(lbl.length())
+			var two_lines := char_n > 32.0
+			var sx := clampf((minf(char_n, 33.0) * 14.5 + 38.0) / 256.0, 0.90, 2.22)
+			var sy := 1.44 if two_lines else 0.86
+			_prompt_backdrop.scale = Vector3(sx, sy, 1.0)
+			_prompt_backdrop.modulate = Color(1.0, 1.0, 1.0, a)
 
 func _sync_nearby_state(force_prompt: bool = false, delta: float = 0.0) -> void:
 	var candidate: PlayerToken = null

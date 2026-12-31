@@ -22,7 +22,7 @@ const CINEMATIC_CATALOG := {
 		"zoom": 1.07,
 		"look_y": -18.0,
 		"look_x_bias": 65.0,
-		"caption": "La luz se tamiza bajo los pinos costeros; el aroma a resina y salitre envuelve la senda.",
+		"caption": "Entre las ramas se cuelan rayos de luz. Huele a resina y tierra húmeda.",
 	},
 	"cin_forest_clearing": {
 		"title": "Claro del Campamento del Bosque",
@@ -38,7 +38,7 @@ const CINEMATIC_CATALOG := {
 		"zoom": 0.90,
 		"look_y": -55.0,
 		"look_x_bias": 90.0,
-		"caption": "Desde la cresta de basalto, el mar rompe sesenta metros abajo y dibuja la costa norte.",
+		"caption": "Desde la cresta se ve la costa de Pleamar. Las olas rompen sesenta metros más abajo.",
 	},
 	"cin_hot_springs_steam": {
 		"title": "Ensenada de las Aguas Termales",
@@ -291,6 +291,10 @@ func update_camera(cam: Camera2D, dt: float, world_x: float, base_y: float, faci
 	var raw_cam_x := anchor_target_x + look_ahead_x
 	if world_length_px > 1800.0:
 		raw_cam_x = clampf(raw_cam_x, 340.0, world_length_px - 320.0)
+		if seg_id in ["P1.4", "P2.4"] and encounter_focus_x < 0.0:
+			# Al bajar, encuadrar a la izquierda el peldaño y a la derecha la gruta.
+			var arrival := smoothstep(world_length_px-945.0, world_length_px-135.0, anchor_target_x)
+			raw_cam_x = lerpf(raw_cam_x, world_length_px+124.0, arrival)
 
 	if smooth_cam_x < -90000.0 or dt >= 0.8 or absf(raw_cam_x - smooth_cam_x) > 420.0:
 		smooth_cam_x = raw_cam_x

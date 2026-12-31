@@ -358,6 +358,7 @@ var budget: Label
 var action_tray: VBoxContainer
 var preview_point:=Vector3.ZERO
 var preview_valid:=false
+var _aim_in_air:=false
 var preview_target: String=""
 var _wheel_origin:=Vector2.INF
 var _last_touch_msec: int=-1000
@@ -734,13 +735,16 @@ func _refresh_action_tray() -> void:
 		return
 	var mode:=Targeting.mode(armed); var geometry:=Targeting.geometry(armed)
 	var instruction: String="Marca la dirección del cono" if geometry.get("placement","")=="direction" else "Marca la zona en el terreno" if mode=="point" else "Toca el objeto en el mapa" if mode=="object" else "Toca una criatura en el mapa"
+	if _can_cast_freely():
+		instruction="Señala una criatura, un objeto o el suelo"
+		_button(action_tray,"Al aire",_cast_upward)
 	if str(armed.get("id",""))=="jump":
 		var jm: Dictionary=Targeting.jump_metrics(_actor_profile_dict(acting_id()))
 		instruction="Saltar (FUE %d) · Elige destino: en parado ≤ %.1f m · carrerilla auto ≤ %.1f m" % [int(jm.fue),float(jm.standing_m),float(jm.running_m)]
 	var label:=ThemeKit.make_label(instruction,14,ThemeKit.COL_HEADING); label.add_theme_constant_override("outline_size",3); label.add_theme_color_override("font_outline_color",Color.BLACK); action_tray.add_child(label)
 	if mode=="object":
 		var field:=LineEdit.new(); field.name="ObjectDescription"; field.placeholder_text="Objeto al alcance (o tócalo en el mapa)"; field.text=action_options.get("object_label",""); field.custom_minimum_size=Vector2(330,36); action_tray.add_child(field); field.text_changed.connect(func(value): action_options.object_label=value)
-	if armed.get("basic",false) or armed.get("resolution","")=="guided" or armed.get("healing",false): return
+	if _can_cast_freely() or armed.get("basic",false) or armed.get("resolution","")=="guided" or armed.get("healing",false): return
 	var options:=HBoxContainer.new(); action_tray.add_child(options)
 	for option in [["advantage","Ventaja"],["knockout","No letal"],["sneak","Furtivo"]]:
 		if option[0]=="knockout" and armed.get("range",{}).get("kind","")!="melee": continue
@@ -999,7 +1003,16 @@ func _actor_profile_dict(actor_id: String) -> Dictionary:
 			return a
 	return rules.actors.get(actor_id, {})
 
-func declare_target(id: String,point:=Vector3.ZERO) -> void:
+func _can_cast_freely() -> bool:
+	return not rules.active and rules.sequence.is_empty() and Targeting.allows_free_cast(armed)
+
+func _cast_upward() -> void:
+	var caster:=token(acting_id())
+	if not caster or not _can_cast_freely(): return
+	var height:=minf(4.5,float(armed.get("range",{}).get("normalMeters",1.5)))
+	declare_target("",caster.global_position+caster.get_parent().global_basis*Vector3.UP*height,"air")
+
+func declare_target(id: String,point:=Vector3.ZERO,free_cast: String="") -> void:
 	if armed.is_empty(): return
 	var actor_id:=acting_id()
 	if str(armed.get("id",""))=="jump":
@@ -1015,7 +1028,7 @@ func declare_target(id: String,point:=Vector3.ZERO) -> void:
 		if rules.request_basic(actor_id,str(armed.id),str(armed.label),"",context): armed.clear()
 		else: ui.notify_mesa(rules.last_error)
 		refresh(); return
-	if not rules.active and Targeting.mode(armed)=="enemy" and not armed.get("healing",false):
+	if free_cast.is_empty() and not rules.active and Targeting.mode(armed)=="enemy" and not armed.get("healing",false):
 		if not rules.actors.has(id) or rules.actors[id].dead: ui.notify_mesa("Elige una criatura válida."); return
 		var range_data: Dictionary=armed.get("range",{})
 		if rules.distance(actor_id,id)>float(range_data.get("longMeters",range_data.get("normalMeters",1.5)))+.15: ui.notify_mesa("Objetivo fuera de alcance."); return
@@ -1027,6 +1040,7 @@ func declare_target(id: String,point:=Vector3.ZERO) -> void:
 	var origin:=token(actor_id)
 	var options: Dictionary={"point":point,"range_point":origin.get_parent().to_local(point) if origin else point,"trigger":trigger}
 	options.merge(action_options,true)
+	if not free_cast.is_empty(): options.free_cast=free_cast
 	if rules.declare(actor_id,str(armed.id),id,options): armed.clear()
 	else: ui.notify_mesa(rules.last_error)
 	refresh()
@@ -1265,13 +1279,30 @@ func update_preview_point(point: Vector3,hovered_id: String="") -> void:
 		var meters:=maxf(maxf(absf(difference.x),absf(difference.z)),absf(difference.y))
 		preview_valid=range_data.is_empty() or meters<=float(range_data.get("longMeters",range_data.get("normalMeters",1.5)))+.15
 	if geometry.get("placement","")=="direction": preview_valid=Vector2(difference.x,difference.z).length()>.01
+	if hovered_id.is_empty() and _can_cast_freely(): return
 	if mode in ["enemy","ally","creature"]: preview_valid=preview_valid and Targeting.accepts(armed,rules.actors[acting_id()],rules.actors.get(hovered_id,{})) and not rules.actors.get(hovered_id,{}).get("dead",true)
 
 func _preview_at(screen: Vector2) -> void:
+	_aim_in_air=false
 	var body: Node3D=ui.map_interaction._token_at(screen)
 	if body and body.has_meta("combat_id"):
 		update_preview_point(body.global_position,str(body.get_meta("combat_id"))); return
 	var hit: Dictionary=ui.map_interaction._pick(screen)
+	if hit.is_empty() and _can_cast_freely():
+		# Intersect the cursor ray with a vertical plane through the caster.
+		var camera: Camera3D=ui.camera
+		var caster:=token(acting_id())
+		if not caster:
+			preview_valid=false
+			preview_target=""
+			return
+		var normal:=camera.global_basis.z.slide(Vector3.UP).normalized()
+		if normal.is_zero_approx(): normal=Vector3.UP
+		var aim=Plane(normal,caster.global_position).intersects_ray(camera.project_ray_origin(screen),camera.project_ray_normal(screen))
+		if aim!=null:
+			_aim_in_air=true
+			update_preview_point(aim)
+			return
 	if hit.is_empty(): preview_valid=false; preview_target=""
 	else: update_preview_point(hit.position)
 
@@ -1316,7 +1347,11 @@ func _select_map_point(screen: Vector2) -> void:
 	_preview_at(screen)
 	var mode:=Targeting.mode(armed)
 	if mode in ["enemy","ally","creature"]:
-		if preview_target.is_empty(): return
+		if preview_target.is_empty():
+			if _can_cast_freely():
+				if preview_valid: declare_target("",preview_point,"air" if _aim_in_air else "surface")
+				else: ui.notify_mesa("Punto fuera de alcance.")
+			return
 		declare_target(preview_target,preview_point)
 	elif mode in ["point","object"]:
 		if not preview_valid: ui.notify_mesa("Zona fuera de alcance o sin superficie válida."); return

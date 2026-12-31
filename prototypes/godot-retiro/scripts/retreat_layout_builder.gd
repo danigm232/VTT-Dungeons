@@ -2051,6 +2051,32 @@ func _build_staircases() -> void:
 	_build_rustic_stone_flight(stairs_node, "RusticStair_ObsCrown", Vector3(145.5, 36.98, 20.2), Vector3(123.0, 36.98, 20.2), 2.85, 14)
 	_build_rustic_stone_flight(stairs_node, "RusticStair_ObsCoast", Vector3(160.5, 29.95, 33.8), Vector3(160.5, 32.55, 28.4), 2.55, 8)
 
+	# Encuentro con la cornisa oriental. Las losas y su soporte siguen la misma rasante.
+	var mat_rope := WinchAndStairs._make_rope_mat(self)
+	var ledge := Node3D.new()
+	ledge.name = "ObservatoryEastLanding"
+	stairs_node.add_child(ledge)
+	for i in 16:
+		var x := 146.95 + i * 0.92
+		var y := lerpf(29.14, 29.94, clampf((x - 146.60) / 2.40, 0.0, 1.0))
+		_create_box_prop(ledge, "SpurTread", Vector3(x, y - 0.075, 33.8), Vector3(0.95, 0.18, 2.12), mat_upper)
+	_create_box_prop(ledge, "SpurKeystone", Vector3(147.7, 28.83, 33.8), Vector3(2.4, 0.78, 2.05), mat_rock_carved)
+	_create_box_prop(ledge, "SpurCornice", Vector3(154.91, 29.50, 33.8), Vector3(12.95, 0.78, 2.05), mat_rock_carved)
+	for side in [-1, 1]:
+		var start := Vector3(147.0, 29.32, 33.8 + side * 1.04)
+		var end := Vector3(158.85 if side < 0 else 161.42, 30.0, start.z)
+		SceneEnhancer.add_segment_barrier(ledge, start, end, 0.16, 1.15)
+		var crest := Vector3(149.0, 29.94, start.z)
+		var run: Array[Vector3] = [start, crest, crest.lerp(end, 0.33), crest.lerp(end, 0.67), end]
+		WinchAndStairs._build_perimeter_rope_run(ledge, "LedgeRail", run, mat_wood_dark, mat_iron, mat_rope, 0.06, 0.90, 0.42, 0.045, false)
+	# Ladera bajo la cornisa y el codo de la subida. La cresta deja libre el cruce.
+	for flank in [
+		[Vector3(150.0, 0, 34.0), 6.4, 8.6, 29.12],
+		[Vector3(157.8, 0, 32.5), 6.3, 8.1, 29.50],
+		[Vector3(144.0, 0, 43.0), 6.2, 6.5, 22.54],
+		[Vector3(146.3, 0, 20.5), 6.3, 7.9, 36.20],
+	]:
+		_create_sculpted_hill_mound(ledge, "SpurBasalt", flank[0], flank[1], flank[2], flank[3], 12.0, mat_rock)
 	# 3.4 Paso 3: Artesanía, contacto rocoso, musgo en juntas, cuerdas estrictamente perimetrales y umbral de entrada Z2
 	_build_z2_stair_craftsmanship(stairs_node)
 	# 3.5 Fase 2: Escalera tallada del Acantilado Este A1 <-> A2 con descansillo intermedio, faroles y cuerdas perimetrales
@@ -2332,14 +2358,14 @@ func _build_safety_colliders() -> void:
 		["Safe_A1_PlazaAndCaves", Vector3(107.2, 8.615, 86.2), Vector3(67.5, 0.80, 23.0)],
 		["Safe_East_Cliff_Foot", Vector3(148.0, 8.615, 92.6), Vector3(14.5, 0.80, 5.2)],
 		["Safe_Cliff_MidLanding", Vector3(154.5, 11.615, 81.75), Vector3(3.4, 0.80, 1.3)],
-		["Safe_A2_WestPorch", Vector3(154.55, 14.615, 68.8), Vector3(3.5, 0.80, 7.0)],
+		["Safe_A2_WestPorch", Vector3(154.55, 14.615, 68.88), Vector3(3.5, 0.80, 7.16)],
 		["Safe_A2_WinchDeck", Vector3(160.5, 14.605, 66.9), Vector3(12.2, 0.80, 8.6)],
 		["Safe_Upper_And_A3A4", Vector3(109.15, 17.605, 60.9), Vector3(72.3, 0.80, 23.8)],
 		["Safe_Upper_ObsApproach", Vector3(140.5, 17.605, 57.0), Vector3(14.0, 0.80, 15.5)],
 		["Safe_A5_Temple", Vector3(40.5, 26.605, 69.5), Vector3(18.8, 0.80, 16.2)],
 		["Safe_A5_UpperJunctionLanding", Vector3(51.80, 26.605, 66.05), Vector3(4.80, 0.80, 5.95)],
 		["Safe_A5_NorthJunctionLanding", Vector3(52.05, 26.605, 63.05), Vector3(3.60, 0.80, 1.40)],
-		["Safe_A5_SummitLanding", Vector3(51.30, 34.345, 45.40), Vector3(4.60, 0.80, 5.60)]
+		["Safe_A5_SummitLanding", Vector3(51.30, 34.345, 45.15), Vector3(4.60, 0.80, 5.10)]
 	]
 	for s in slabs:
 		var m := _create_surface_slab(safe_node, s[0], s[1], s[2], mat_plaza)
@@ -2351,17 +2377,19 @@ func _build_safety_colliders() -> void:
 	_add_safety_ramp(safe_node, "Safe_Ramp_Z2_Flight2", Vector3(48.15, 4.035, 103.5), Vector3(55.35, 6.535, 103.5), 3.4)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Z2_Flight3", Vector3(58.65, 6.535, 100.5), Vector3(65.75, 9.025, 100.5), 3.4)
 	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Upper", Vector3(54.45, 26.905, 66.0), Vector3(76.6, 18.035, 66.0), 5.6)
-	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Mount_N", Vector3(52.05, 27.135, 62.35), Vector3(52.05, 34.685, 48.05), 3.15)
+	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Mount_N", Vector3(52.05, 27.135, 62.35), Vector3(52.05, 34.745, 47.6), 3.15, 0.02)
 	_add_safety_ramp(safe_node, "Safe_Ramp_A5_Mount_W", Vector3(48.72, 34.620, 44.2), Vector3(22.30, 22.76, 44.2), 2.55)
 	_add_safety_ramp(safe_node, "Safe_Ramp_A5_BridgeWest", Vector3(14.30, 22.76, 44.2), Vector3(11.90, 21.26, 43.33), 2.70)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_Base", Vector3(140.25, 18.025, 52.3), Vector3(140.25, 23.025, 45.10), 2.5)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_Turn", Vector3(140.25, 23.025, 44.05), Vector3(145.5, 23.075, 44.05), 2.1)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_North", Vector3(145.5, 23.075, 43.2), Vector3(145.5, 37.025, 21.8), 2.9)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_Crown", Vector3(145.5, 37.025, 20.2), Vector3(123.0, 37.025, 20.2), 2.9)
-	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_Coast", Vector3(160.5, 29.975, 33.8), Vector3(160.5, 32.575, 28.4), 2.6)
-	_add_safety_ramp(safe_node, "Safe_Ramp_Upper_A2", Vector3(145.5, 18.000, 67.5), Vector3(153.6, 15.020, 67.5), 4.2)
+	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_Coast", Vector3(160.5, 29.975, 33.8), Vector3(160.5, 32.52, 28.38), 2.6, 0.06)
+	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_Spur", Vector3(146.60, 29.14, 33.8), Vector3(149.0, 29.94, 33.8), 1.94, 0.05)
+	_add_safety_ramp(safe_node, "Safe_Ramp_Obs_Ledge", Vector3(148.95, 29.94, 33.8), Vector3(161.45, 29.975, 33.8), 1.94)
+	_add_safety_ramp(safe_node, "Safe_Ramp_Upper_A2", Vector3(145.20, 18.005, 67.5), Vector3(153.6, 15.015, 67.5), 4.2, 0.06)
 	_add_safety_ramp(safe_node, "Safe_Ramp_Cliff_East_Low", Vector3(154.5, 9.020, 91.85), Vector3(154.5, 12.015, 82.35), 3.3)
-	_add_safety_ramp(safe_node, "Safe_Ramp_Cliff_East_High", Vector3(154.5, 12.015, 81.15), Vector3(154.5, 15.015, 72.25), 3.3)
+	_add_safety_ramp(safe_node, "Safe_Ramp_Cliff_East_High", Vector3(154.5, 12.015, 81.15), Vector3(154.5, 14.98, 72.36), 3.3, 0.03)
 
 	# Guardarraíles de seguridad perimetrales en bordes de acantilado abiertos (A2, Plaza Sur, Paseo Superior, A5)
 	var edge_barriers := [
@@ -2394,7 +2422,7 @@ func _build_safety_colliders() -> void:
 		var sb := SceneEnhancer.add_box_collider(safe_node, eb[1], eb[2])
 		sb.name = eb[0]
 
-func _add_safety_ramp(parent: Node, ramp_name: String, a: Vector3, b: Vector3, width: float) -> void:
+func _add_safety_ramp(parent: Node, ramp_name: String, a: Vector3, b: Vector3, width: float, overlap := 0.30) -> void:
 	var mid := (a + b) * 0.5
 	var dir := b - a
 	var length := dir.length()
@@ -2407,7 +2435,7 @@ func _add_safety_ramp(parent: Node, ramp_name: String, a: Vector3, b: Vector3, w
 	sb.translate_object_local(Vector3(0.0, -0.22, 0.0))
 	var col := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(width, 0.44, length + 0.6)
+	box.size = Vector3(width, 0.44, length + 2.0 * overlap)
 	col.shape = box
 	sb.add_child(col)
 
@@ -2798,6 +2826,11 @@ func _should_drop_custom_glb_tri(v0: Vector3, v1: Vector3, v2: Vector3, low: Str
 				return true
 	# EXP01-R3: Retirar losa plana sumergida de SAL1 dentro de la laguna abierta (z=62.5..82.0) que producía un escalón recto bajo el agua
 	if low == "sal1__a1_coastal-cliff-v10":
+		# El saliente vertical de la derecha duplicaba el talud de Geo12.
+		# Recortar solo la lámina superior junto al descanso, sin tocar la rampa.
+		for v in [v0, v1, v2]:
+			if v.x > 54.0 and v.x < 59.4 and v.z > 44.85 and v.z < 49.9 and v.y > 28.1:
+				return true
 		var vc := (v0 + v1 + v2) / 3.0
 		if vc.x >= 11.2 and vc.x <= 26.8 and vc.z >= 62.0 and vc.z <= 82.0 and vc.y <= 0.65:
 			return true
@@ -3177,6 +3210,8 @@ func _should_skip_babylon_mesh(mesh_name: String) -> bool:
 		"shore__a1_extension_herbs",
 		"a1bedrock__a1_painted-foliage-sage-v6",
 		# EXP01-R2 Fase 1.2: retirar 3 árboles heredados de Babylon que flotaban sobre el bosque norte (Y=42..49m)
+		# Los dos hitos de los mismos árboles se quedaron en el aire (40–44 m).
+		"g2_3__a1_coastal-cliff-v10",
 		"g2_3__a1_dark-oak-v5",
 		"g2_3__a1_painted-foliage-sage-v6"
 	] or low.begins_with("r2ext__"):
@@ -4181,6 +4216,9 @@ func _build_a1_ambient_fauna_and_sound() -> void:
 		Vector3(78.6, 18.92, 62.6),
 		Vector3(81.0, 18.88, 59.8),
 		Vector3(76.8, 18.95, 58.6),
+		# Visitas breves a las flores del cementerio.
+		Vector3(44.7, 37.55, 34.15),
+		Vector3(46.3, 37.65, 36.22),
 	]
 	for bi in range(bfly_centers.size()):
 		var bf_node := Node3D.new()
@@ -4229,6 +4267,13 @@ func _build_a1_ambient_fauna_and_sound() -> void:
 			"speed": float(fs[3]),
 			"phase": float(fs[4])
 		})
+
+	var carp_body := _make_mat(Color("#c47e36"), 0.26, 0.28)
+	for i in 2:
+		var carp := _create_coastal_fish_node("RiverCarp%d" % i, Vector3.ZERO, 1.28, carp_body, mat_fish_fin, mat_fish_eye)
+		carp.visible = false
+		_a1_fauna_root.add_child(carp)
+		_coastal_fish.append({"node": carp, "tail": carp.get_node("TailPivot"), "river": true, "phase": 0.85 * i})
 
 	# 10.4 Paisaje sonoro ambiental suave de costa y retiro (activo con driver de audio real)
 	if DisplayServer.get_name() != "headless" and AudioServer.get_driver_name() != "Dummy":
@@ -4438,6 +4483,23 @@ func _make_butterfly_wing_mesh(side: float) -> ArrayMesh:
 	st.generate_normals()
 	return st.commit()
 
+# Una pareja cada 38 s. El cauce y la pendiente proceden de la misma curva que el agua.
+func _swim_upstream(fish: Node3D, tail: Node3D, delay: float) -> void:
+	var age := fposmod(_fauna_time - delay, 38.0)
+	fish.visible = age < 6.5
+	if not fish.visible:
+		return
+	var z := 52.0 - age * 2.4
+	var x := CoveHydrology.eval_river_center_x(z) + sin(age * 2.7) * 0.26 + delay - 0.5
+	var dive := 1.0 - smoothstep(0.0, 0.8, minf(age, 6.5 - age))
+	var leap := clampf((age - 2.0) / 0.64, 0.0, 1.0)
+	var y := CoveHydrology.eval_river_surface_y(z) - 0.08 - dive * 0.48 + 1.6 * leap * (1.0 - leap)
+	fish.position = Vector3(x, y, z)
+	var dx := CoveHydrology.eval_river_center_x(z - 0.24) - CoveHydrology.eval_river_center_x(z)
+	fish.rotation.y = atan2(dx + 0.07 * cos(age * 2.7), -0.24)
+	fish.rotation.x = -sin(leap * TAU) * 0.52
+	tail.rotation.y = sin(age * 19.0) * 0.55
+
 func _create_coastal_fish_node(f_name: String, pos: Vector3, sc: float, mat_body: Material, mat_fin: Material, mat_eye: Material) -> Node3D:
 	var root_f := Node3D.new()
 	root_f.name = f_name
@@ -4618,6 +4680,14 @@ func _animate_a1_fauna_and_sound(delta: float) -> void:
 		var ph: float = float(bf.get("phase", 0.0))
 		var t_b := _fauna_time * 1.35 + ph
 		bn.position = bc + Vector3(sin(t_b) * 0.22, absf(cos(t_b * 1.7)) * 0.12, cos(t_b * 0.8) * 0.14)
+		if bc.y > 30.0:
+			var visit := fposmod(_fauna_time + ph, 28.0)
+			bn.visible = visit < 10.0
+			if not bn.visible:
+				continue
+			var arrival := smoothstep(0.0, 1.6, minf(visit, 10.0 - visit))
+			bn.position += Vector3(1.05 * sin(t_b * 0.56), 0.45 * sin(t_b * 0.93), 0.63 * cos(t_b * 0.64))
+			bn.scale = Vector3.ONE * maxf(0.01, arrival * 1.25)
 		bn.rotation.y = sin(t_b * 0.9) * 0.8
 		var wing_ang := sin(_fauna_time * 14.0 + ph) * 0.58
 		var wl: Node3D = bf.get("wl")
@@ -4631,6 +4701,9 @@ func _animate_a1_fauna_and_sound(delta: float) -> void:
 	for cf in _coastal_fish:
 		var fn: Node3D = cf.get("node")
 		if not is_instance_valid(fn):
+			continue
+		if cf.get("river", false):
+			_swim_upstream(fn, cf.tail, float(cf.phase))
 			continue
 		var c: Vector3 = cf.get("center", Vector3.ZERO)
 		var rx: float = float(cf.get("rx", 1.5))
@@ -4772,10 +4845,10 @@ func _build_scenic_transition_paths() -> void:
 			"return_spawn": "from_pleamar_high",
 			"return_pos": Vector3(9.8, 21.25, 42.0),
 			"return_facing": "se",
-			"exit_pos": Vector3(4.3, 20.95, 40.65),
+			"exit_pos": Vector3(-4.6, 18.52, 32.12),
 			"exit_radius": 1.95,
 			"base_width": 2.45,
-			"skirt_depth": 0.35,
+			"skirt_depth": 2.85,
 			"tight_skirt": true,
 			"ridge_height": 2.1,
 			"start_tint": Color("#b49a76"),
@@ -4836,7 +4909,7 @@ func _build_scenic_transition_paths() -> void:
 			"edge_tint": Color("#6d6856"),
 			"mist": false,
 			"pts": [
-				Vector3(160.5, 32.35, 28.4), Vector3(160.5, 32.66, 26.8), Vector3(160.4, 32.76, 25.45),
+				Vector3(160.5, 32.505, 28.38), Vector3(160.5, 32.66, 26.8), Vector3(160.4, 32.76, 25.45),
 				Vector3(161.3, 32.82, 24.7), Vector3(162.3, 32.88, 24.0), Vector3(163.5, 32.93, 23.2),
 				Vector3(164.6, 32.98, 22.4), Vector3(163.2, 33.12, 19.6), Vector3(160.5, 33.30, 16.2),
 				Vector3(157.0, 33.52, 12.4), Vector3(153.5, 33.78, 8.2)
@@ -4890,8 +4963,8 @@ func _build_scenic_transition_paths() -> void:
 				exit_node.signpost_style = "dragon_post"
 				exit_node.sign_short_title = "Collado de Pleamar"
 				exit_node.sign_subtitle = "Camino elevado entre pinos y riscos hasta la aproximación exterior de las cuevas de Pleamar (no depende de la marea)."
-				exit_node.sign_offset = Vector3(1.45, 0.0, -1.85)
-				exit_node.sign_yaw_deg = 15.0
+				exit_node.sign_offset = Vector3(1.65, 0.20, -0.70)
+				exit_node.sign_yaw_deg = -22.0
 			"observatory-inland":
 				exit_node.signpost_style = "dragon_post"
 				exit_node.sign_short_title = "Al Observatorio"
@@ -5084,6 +5157,8 @@ func _create_trail_ribbon_mesh(parent: Node, route_id: String, pts: Array[Vector
 		var tread_lift := lerpf(-0.028 if sandy_merge else 0.001, 0.014 if sandy_merge else 0.005, smoothstep(0.18, 0.45, route_prog) if sandy_merge else blend_t)
 		var verge_drop := lerpf(0.030 if sandy_merge else 0.005, 0.018 if sandy_merge else (0.035 if tight_skirt else 0.14), blend_t)
 		var skirt_drop_cur := lerpf(0.08, skirt, blend_t)
+		if route_id == "pleamar-high":
+			skirt_drop_cur = skirt
 
 		var l_skirt := p - right * (outer_w + skirt_span) - Vector3(0.0, skirt_drop_cur, 0.0)
 		var l_verge := p - right * outer_w - Vector3(0.0, verge_drop, 0.0)
@@ -5169,6 +5244,10 @@ func _create_trail_colliders(parent: Node, route_id: String, pts: Array[Vector3]
 		var yaw := atan2(seg.x, seg.z)
 		var pitch := -atan2(seg.y, horiz)
 		var xf := Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0.0)), mid - Vector3(0.0, 0.70, 0.0))
+		# La tapa inferior del primer tramo no puede sobresalir en mitad del último peldaño.
+		if route_id == "observatory-coast" and i == 0:
+			box.size.z = seg.length() + 0.22
+			xf.origin = mid - xf.basis.y * 0.70 + seg.normalized() * 0.10
 		col.transform = xf
 		sb.add_child(col)
 		if mid.distance_to(exit_pos) < 1.8:
@@ -6971,7 +7050,7 @@ func _populate_trail_framing(parent: Node, pts: Array[Vector3], cfg: Dictionary,
 				var tpos: Vector3 = p + right * (side * tdist) - Vector3(0.0, 0.35, 0.0)
 				if is_obs_coast and tpos.x > 159.5:
 					continue
-				if route_id == "pleamar-high" and tpos.x > 7.5:
+				if route_id == "pleamar-high" and tpos.x > -6.5:
 					continue
 				if _is_near_any_trail_pt(tpos, pts, half_w + 2.15):
 					continue
@@ -7019,7 +7098,7 @@ func _build_horizon_backdrop_shoulders(parent: Node, rng: RandomNumberGenerator,
 		{"name": "BackdropHill_NE_Obs", "center": Vector3(153.0, 0.0, 7.5), "rx": 18.5, "rz": 18.5, "top_y": 33.8, "base_y": -1.5},
 	]
 	for h in hills:
-		_create_sculpted_hill_mound(parent, h["name"], h["center"], float(h["rx"]), float(h["rz"]), float(h["top_y"]), float(h["base_y"]), mound_mat, rng)
+		_create_sculpted_hill_mound(parent, h["name"], h["center"], float(h["rx"]), float(h["rz"]), float(h["top_y"]), float(h["base_y"]), mound_mat)
 
 	# Arboleda asentada directamente sobre la cota exacta de BackdropHill_NW (evitando borde sur empinado y cauce del río)
 	for _k in range(26):
@@ -7027,7 +7106,7 @@ func _build_horizon_backdrop_shoulders(parent: Node, rng: RandomNumberGenerator,
 		var rad := sqrt(rng.randf_range(0.05, 0.68))
 		var px := -8.5 + cos(ang) * 19.5 * rad
 		var pz := 26.5 + sin(ang) * 21.0 * rad
-		if px > -1.0 and pz > 31.5:
+		if px > -10.0 and pz > 27.0:
 			continue
 		if absf(px - CoveHydrology.eval_river_center_x(pz)) < 8.5:
 			continue
@@ -7044,10 +7123,10 @@ func _build_horizon_backdrop_shoulders(parent: Node, rng: RandomNumberGenerator,
 	for _k in range(28):
 		var east := _k >= 16
 		var cx := 153.0 if east else 121.0
-		var cz := 7.5 if east else -5.5
+		var cz := 7.5 if east else 2.5
 		var rx := 15.0 if east else 21.0
 		var rz := 15.0 if east else 14.5
-		var ty := 35.8 if east else 38.6
+		var ty := 33.8 if east else 33.4
 		var ang := rng.randf_range(0.0, TAU)
 		var rad := sqrt(rng.randf_range(0.05, 0.58))
 		var px := cx + cos(ang) * rx * rad
@@ -7055,7 +7134,7 @@ func _build_horizon_backdrop_shoulders(parent: Node, rng: RandomNumberGenerator,
 		# Prohibir cualquier árbol al este de x = 158.8 o sobre la traza misma del sendero
 		if east and (px > 158.8 or (px > 151.0 and pz > 10.5)):
 			continue
-		var py := _eval_hill_y(px, pz, Vector3(cx, 0.0, cz), 18.5 if east else 25.0, 18.5 if east else 18.0, ty, -1.5)
+		var py := _eval_hill_y(px, pz, Vector3(cx, 0.0, cz), 18.5 if east else 24.0, 18.5 if east else 17.0, ty, -1.5)
 		if py < ty - 3.8:
 			continue
 		_append_scenic_pine(Vector3(px, py - 0.45, pz), rng.randf_range(1.0, 1.45), rng, pine_tones, trunks_xf, pine_a_xf, pine_a_col, pine_b_xf, pine_b_col, pine_c_xf, pine_c_col)
@@ -7078,7 +7157,7 @@ func _eval_hill_y(x: float, z: float, center: Vector3, rx: float, rz: float, top
 	var ridge := (0.65 * sin(x * 0.19 + z * 0.09) + 0.42 * cos(z * 0.23 - x * 0.13)) * bell
 	return clampf(raw_h + (strata + ridge) * eff_d2, base_y, top_y + 1.1)
 
-func _create_sculpted_hill_mound(parent: Node, hill_name: String, center: Vector3, rx: float, rz: float, top_y: float, base_y: float, mat: Material, _rng: RandomNumberGenerator) -> void:
+func _create_sculpted_hill_mound(parent: Node, hill_name: String, center: Vector3, rx: float, rz: float, top_y: float, base_y: float, mat: Material) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings := 12
@@ -7099,6 +7178,12 @@ func _create_sculpted_hill_mound(parent: Node, hill_name: String, center: Vector
 			var wx := center.x + cos(ang) * rx * frac * radial_warp
 			var wz := center.z + sin(ang) * rz * frac * radial_warp
 			var wy := _eval_hill_y(wx, wz, center, rx * radial_warp, rz * radial_warp, top_y, base_y)
+			if hill_name == "BackdropHill_NW":
+				wy = _cut_pleamar_pass(wx, wz, wy)
+			if hill_name == "Shoulder_ObsNorthStairFlank":
+				# Tallar el talud por debajo de los peldaños también en la cara delantera.
+				var tread_y := 23.075 + (43.2 - wz) * 13.95 / 21.4
+				wy = minf(wy, tread_y - 0.78 + maxf(0.0, 143.5 - wx) * 1.75)
 			row_pts.append(Vector3(wx, wy, wz))
 			var slope_rock := smoothstep(0.28, 0.78, frac)
 			var c := col_top.lerp(col_mid, slope_rock).lerp(col_base, smoothstep(0.68, 1.0, frac))
@@ -7270,7 +7355,15 @@ func _eval_hinterland_y(wx: float, wz: float) -> float:
 			out_y = lerpf(out_y, target_w, valley_w)
 		else:
 			out_y = maxf(out_y, lerpf(out_y, sculpted_valley_y, valley_w))
-	return clampf(out_y, -6.0, 72.0)
+	return _cut_pleamar_pass(wx, wz, clampf(out_y, -6.0, 72.0))
+
+# El collado y el fondo comparten el corte bajo la senda y el poste.
+# Dejar margen para interpolar las caras de la malla lejana (4,4 m por celda).
+static func _cut_pleamar_pass(x: float, z: float, height: float) -> float:
+	var across := absf(z - x * 0.94 - 36.55)
+	var side := 1.0 - smoothstep(4.0, 8.0, across)
+	var span := smoothstep(-16.0, -10.0, x) * (1.0 - smoothstep(3.0, 8.0, x))
+	return lerpf(height, minf(height, 19.15 + x * 0.275), side * span)
 
 func _build_volcanic_terrain_grid(parent: Node, mesh_name: String, x0: float, x1: float, z0: float, z1: float, nx: int, nz: int, eval_fn: Callable, mat: Material, cast_sh: bool, far_desat: float = 0.0) -> MeshInstance3D:
 	var st := SurfaceTool.new()

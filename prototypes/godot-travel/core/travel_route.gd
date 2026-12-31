@@ -17,6 +17,7 @@ var destination_alt_spawn_id: String = ""
 var total_km: float = 0.0
 var base_minutes: float = 0.0
 var transport_mode: int = TravelTypes.TransportMode.FOOT
+var outbound_screen_dir: int = 1 ## +1 = outbound advances right (+X), -1 = outbound advances left (-X, e.g. R1)
 var bidirectional: bool = true
 var requires_rowboat: bool = false
 var tide_sensitive: bool = false
@@ -42,6 +43,7 @@ static func from_dict(data: Dictionary) -> TravelRoute:
 	r.base_minutes = float(data.get("base_minutes", 0.0))
 	var mode_str := String(data.get("transport_mode", "foot")).to_lower()
 	r.transport_mode = TravelTypes.TransportMode.BOAT if mode_str == "boat" else TravelTypes.TransportMode.FOOT
+	r.outbound_screen_dir = -1 if int(data.get("outbound_screen_dir", 1)) < 0 else 1
 	r.bidirectional = bool(data.get("bidirectional", true))
 	r.requires_rowboat = bool(data.get("requires_rowboat", r.transport_mode == TravelTypes.TransportMode.BOAT))
 	r.tide_sensitive = bool(data.get("tide_sensitive", false))
@@ -118,6 +120,17 @@ func get_target_for_direction(direction: int, chosen_spawn: String = "") -> Dict
 		"exit_id": destination_exit_id,
 	}
 
+func km_to_world_x(outbound_km: float, px_per_km: float) -> float:
+	if outbound_screen_dir < 0:
+		return (total_km - outbound_km) * px_per_km
+	return outbound_km * px_per_km
+
+func world_x_to_km(world_x: float, px_per_km: float) -> float:
+	var ppk := maxf(1.0, px_per_km)
+	if outbound_screen_dir < 0:
+		return clampf(total_km - (world_x / ppk), 0.0, total_km)
+	return clampf(world_x / ppk, 0.0, total_km)
+
 func to_dict() -> Dictionary:
 	var seg_dicts: Array[Dictionary] = []
 	for seg in segments:
@@ -137,6 +150,7 @@ func to_dict() -> Dictionary:
 		"total_km": total_km,
 		"base_minutes": base_minutes,
 		"transport_mode": "boat" if transport_mode == TravelTypes.TransportMode.BOAT else "foot",
+		"outbound_screen_dir": outbound_screen_dir,
 		"bidirectional": bidirectional,
 		"requires_rowboat": requires_rowboat,
 		"tide_sensitive": tide_sensitive,

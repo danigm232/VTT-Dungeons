@@ -178,11 +178,11 @@ func _choose(id: int) -> void:
 		6,7: _explore_layer(id == 7)
 		8:
 			var tok = ui.get_active_token_node() as CharacterBody3D
-			if tok and teleport_token(tok, anchor, false):
+			if tok and teleport_token(tok, anchor, true):
 				ui.notify_mesa("%s trasladado aquí · Ctrl+Z para deshacer" % str(ui.get_active_actor().get("name", "Jugador")))
 		9:
 			if ui.has_method("teleport_party_to_point"):
-				ui.teleport_party_to_point(anchor, false)
+				ui.teleport_party_to_point(anchor, true)
 
 func place_selected(point: Vector3) -> bool:
 	if not is_instance_valid(selected) or not selected is CharacterBody3D: return false
@@ -190,7 +190,7 @@ func place_selected(point: Vector3) -> bool:
 	if selected.get("is_transitioning") == true:
 		ui.notify_mesa("Espera a que termine el acceso antes de trasladar la ficha.")
 		return false
-	var destination := point+Vector3.UP*0.12
+	var destination := resolve_surface_point(point, 0.8)
 	if not can_place(selected, destination):
 		ui.notify_mesa("Ese destino está ocupado o bloqueado.")
 		return false
@@ -212,32 +212,41 @@ func can_place(body: CharacterBody3D, destination: Vector3) -> bool:
 			return false
 	return true
 
-func resolve_surface_point(target: Vector3, max_up: float = 1.6) -> Vector3:
+func _query_floor_hit(target: Vector3, max_up: float = 0.8, max_down: float = 36.0) -> Dictionary:
 	if not camera or not camera.get_world_3d():
-		return target + Vector3.UP * 0.1
+		return {}
 	var space := camera.get_world_3d().direct_space_state
 	var excluded: Array[RID] = []
 	for tok in _all_character_tokens():
 		excluded.append(tok.get_rid())
-	var ray_from := target + Vector3.UP * max_up
-	var ray_to := target + Vector3.DOWN * 12.0
-	var q := PhysicsRayQueryParameters3D.create(ray_from, ray_to)
-	for _attempt in range(8):
+	var q := PhysicsRayQueryParameters3D.create(target + Vector3.UP * max_up, target + Vector3.DOWN * max_down)
+	q.collision_mask = 1
+	q.collide_with_areas = false
+	for _attempt in range(16):
 		q.exclude = excluded
 		var hit := space.intersect_ray(q)
 		if hit.is_empty():
 			break
-		if hit["normal"].y > 0.45:
-			return hit["position"] + Vector3.UP * 0.08
+		if hit.get("collider") is CharacterBody3D:
+			excluded.append(hit["rid"])
+			continue
+		if hit["normal"].y >= 0.55:
+			return hit
 		excluded.append(hit["rid"])
-	return target + Vector3.UP * 0.1
+	return {}
+
+func resolve_surface_point(target: Vector3, max_up: float = 0.8, max_down: float = 36.0) -> Vector3:
+	var hit := _query_floor_hit(target, max_up, max_down)
+	if not hit.is_empty():
+		return hit["position"] + Vector3.UP * 0.01
+	return target
 
 func teleport_token(token: CharacterBody3D, point: Vector3, snap_to_floor: bool = true) -> bool:
 	if not is_instance_valid(token):
 		return false
 	if token.get("is_transitioning") == true:
 		token.set("is_transitioning", false)
-	var dest := resolve_surface_point(point) if snap_to_floor else (point + Vector3.UP * 0.10)
+	var dest := resolve_surface_point(point) if snap_to_floor else (point + Vector3.UP * 0.01)
 	_push_undo([{"token": token, "position": token.global_position}])
 	_relocate(token, dest)
 	return true
@@ -257,6 +266,7 @@ func teleport_party(tokens: Array, point: Vector3, snap_to_floor: bool = true) -
 		Vector3(-2.1, 0.0, -0.4),
 		Vector3(2.1, 0.0, -0.4)
 	]
+	var leader_dest := resolve_surface_point(point, 0.8, 36.0) if snap_to_floor else (point + Vector3.UP * 0.01)
 	var undo_batch: Array[Dictionary] = []
 	var moved := 0
 	for i in range(valid.size()):
@@ -264,9 +274,16 @@ func teleport_party(tokens: Array, point: Vector3, snap_to_floor: bool = true) -
 		if tok.get("is_transitioning") == true:
 			tok.set("is_transitioning", false)
 		undo_batch.append({"token": tok, "position": tok.global_position})
-		var off := offsets[i % offsets.size()]
-		var candidate := point + off
-		var dest := resolve_surface_point(candidate, 1.8) if (snap_to_floor or i > 0) else (candidate + Vector3.UP * 0.10)
+		var dest := leader_dest
+		if i > 0:
+			var off := offsets[i % offsets.size()]
+			var hit := _query_floor_hit(leader_dest + off, 1.4, 12.0)
+			if not hit.is_empty() and absf(hit["position"].y - leader_dest.y) <= 2.2:
+				dest = hit["position"] + Vector3.UP * 0.01
+			else:
+				var tight_hit := _query_floor_hit(leader_dest + off * 0.45, 1.2, 6.0)
+				if not tight_hit.is_empty() and absf(tight_hit["position"].y - leader_dest.y) <= 2.2:
+					dest = tight_hit["position"] + Vector3.UP * 0.01
 		_relocate(tok, dest)
 		moved += 1
 	_push_undo(undo_batch)
@@ -294,9 +311,11 @@ func _relocate(token: CharacterBody3D, destination: Vector3) -> void:
 		if is_instance_valid(boat) and boat.has_method("disembark"): boat.disembark()
 	token.global_position = destination
 	token.velocity = Vector3.ZERO
+	if "current_elevation" in token: token.set("current_elevation", destination.y)
 	if token.get("input_override") != null: token.set("input_override",Vector2.ZERO)
 	if token.get("is_jumping") != null: token.set("is_jumping",false)
 	if token.get("jump_timer") != null: token.set("jump_timer",0.0)
+	if token.has_method("reset_physics_interpolation"): token.reset_physics_interpolation()
 
 func _undo_place() -> void:
 	if _undo.is_empty(): return

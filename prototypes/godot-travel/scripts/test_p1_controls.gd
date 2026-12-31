@@ -33,6 +33,18 @@ func run() -> void:
 		press(jump)
 		for p in stage.points:
 			check(stage.surface.valid(p),"punto inicial %s" % p)
+	check(stage.points[0].distance_to(Vector2(420,0)) < .01,"F10 último peldaño de Pleamar")
+	press(KEY_E)
+	check("oleaje" in stage.detail.text,"observación de la gruta")
+	stage.zoom_factor = .64
+	stage.refresh(0,true)
+	var shore: Sprite2D = stage.landscape.get_node("PleamarB1Headland")
+	var half := stage.get_viewport_rect().size * .5 / stage.camera.zoom
+	var limit := shore.to_global(shore.offset + shore.texture.get_size())
+	print("CALA viewport=",stage.get_viewport_rect().size," zoom=",stage.camera.zoom," view=",stage.camera.position+half," limit=",limit)
+	check(stage.camera.position.x + half.x <= limit.x, "borde derecho al alejar")
+	check(stage.camera.position.y + half.y <= limit.y, "sin reflejo en el borde inferior")
+	stage.zoom_factor = 1.0
 	press(KEY_F6)
 	check(stage.points[0].distance_to(stage.surface.origin)<.05,"F6 campamento")
 	press(KEY_E)

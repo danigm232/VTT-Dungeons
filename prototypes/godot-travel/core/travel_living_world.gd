@@ -175,7 +175,7 @@ func populate_for_segment(seg: TravelSegment, x0: float, x1: float, boat_mode: b
 	if _wildlife_container == null or seg == null:
 		return
 	# Sunlit butterflies over meadows/woods (P1.1, P1.2)
-	if not boat_mode and seg.biome_id in ["retiro_cliffs", "tidal_coves"]:
+	if not boat_mode and (seg.biome_id in ["retiro_cliffs", "tidal_coves"] or seg.id == "P1.2"):
 		for i in range(3):
 			var bx := lerpf(x0 + 200.0, x1 - 200.0, (float(i) + 0.35) / 3.0)
 			var gy := float(_env.call("sample_ground_y", bx)) if _env and _env.has_method("sample_ground_y") else 655.0
@@ -403,8 +403,9 @@ func update_living_world(dt: float, cam_pos: Vector2, seg: TravelSegment, clock:
 				sp.position.y = float(item["anchor_y"]) - absf(sin(t_sec * 14.0)) * 12.0
 			sp.modulate.a = clampf((1.0 - prog) * 3.5, 0.0, 1.0)
 
-	# 6. Cooldown-gated organic contemplative micro-events (only while actively traveling, never spammed!)
-	if is_moving and seg != null and _active_micro_nodes.is_empty():
+	# Los animales del bosque también salen cuando el grupo se detiene.
+	var forest := seg != null and seg.id in ["P1.1","P1.2"]
+	if (is_moving or forest) and seg != null and _active_micro_nodes.is_empty():
 		_micro_cooldown -= dt
 		if _micro_cooldown <= 0.0:
 			_micro_cooldown = _rng.randf_range(22.0, 36.0)
@@ -417,7 +418,7 @@ func update_living_world(dt: float, cam_pos: Vector2, seg: TravelSegment, clock:
 				pool = ["micro_pebble_fall", "micro_wind_gust", "micro_sea_creature"]
 				if darkness < 0.45:
 					pool.append("micro_bird_flock")
-			elif seg.biome_id == "retiro_cliffs":
+			elif forest or seg.biome_id == "retiro_cliffs":
 				pool = ["micro_shy_critter", "micro_wind_gust"]
 				if darkness < 0.45:
 					pool.append("micro_bird_flock")

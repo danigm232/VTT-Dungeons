@@ -78,6 +78,7 @@ var player_root: Control
 var player_bar: PanelContainer
 var player_actor_opt: OptionButton
 var auto_march_btn: Button
+var run_btn: Button
 var stop_btn: Button
 var interact_btn: Button
 var regroup_btn: Button
@@ -489,6 +490,11 @@ func _build_player_desktop_layer() -> void:
 			_controller.call("set_actor_auto_march", _selected_actor_id, not cur_on, "", false)
 	)
 	hbox.add_child(auto_march_btn)
+	run_btn=Button.new()
+	run_btn.name="ToggleRun"
+	run_btn.text="Correr [Mayús]"
+	run_btn.pressed.connect(_toggle_running)
+	hbox.add_child(run_btn)
 
 	stop_btn = Button.new()
 	stop_btn.text = "Detenerse"
@@ -799,6 +805,10 @@ func set_dm_header_clearance(dm_open: bool) -> void:
 	if separation_banner:
 		separation_banner.position.y = 66.0 if dm_open else 52.0
 
+func _toggle_running() -> void:
+	if current_role=="player" and _controller and run_btn.visible:
+		_controller.call("toggle_running",_selected_actor_id)
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kev := event as InputEventKey
@@ -821,6 +831,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif kev.keycode == KEY_D and current_role != "dm" and not _projector_clean:
 			toggle_details()
+			get_viewport().set_input_as_handled()
+		elif kev.keycode == KEY_SHIFT and current_role=="player" and run_btn and run_btn.visible:
+			_toggle_running()
 			get_viewport().set_input_as_handled()
 		elif kev.keycode == KEY_G and current_role == "player" and _controller and _controller.has_method("set_actor_auto_march"):
 			var cur_on := bool(auto_march_btn.get_meta("auto_on", false)) if auto_march_btn else false
@@ -845,7 +858,8 @@ func update_from_snapshot(snap: Dictionary) -> void:
 	if snap.is_empty():
 		return
 	var is_ret := String(snap.get("direction", "outbound")) == "return"
-	var dir_lbl := "Vuelta ←" if is_ret else "Ida →"
+	var out_dir := int(snap.get("outbound_screen_dir", 1))
+	var dir_lbl := ("Vuelta →" if is_ret else "← Ida") if out_dir < 0 else ("Vuelta ←" if is_ret else "Ida →")
 	route_lbl.text = "%s · %s" % [String(snap.get("route_name", "Viaje")), dir_lbl]
 
 	var w_es := weather_label_es(String(snap.get("weather", {}).get("weather_str", "clear")))
@@ -1010,6 +1024,8 @@ func _update_player_controls_and_formation(snap: Dictionary, order: Array) -> vo
 		auto_march_btn.text = "Remo manual [A/D]"
 	else:
 		auto_march_btn.text = ("Navegación auto: ON [G]" if auto_on else "Navegación auto: OFF [G]") if is_boat else ("Marcha auto: ON [G]" if auto_on else "Marcha auto: OFF [G]")
+	run_btn.visible = not is_boat
+	run_btn.text = "Caminar [Mayús]" if my_st.get("running",false) else "Correr [Mayús]"
 	regroup_btn.visible = not is_boat
 	boat_seat_opt.visible = is_boat
 	if is_boat:

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T21:38:40.128Z",
+  "generated_at": "2026-12-23T18:35:14.547Z",
   "pipeline_version": "3D-to-2D-V3",
   "expedition_baseline": "EXP01-R3",
   "runtime_3d_dependency": false,
@@ -94,8 +94,8 @@
       "ref_3d": "retiro_3d_ref_terrestrial.png",
       "source_scene_sha256": "5d43554e2c5f7767398af7ffa3ba2077b6e301afd884a09f19a274af9164d43d",
       "source_script_hashes": {
-        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "3f1639c8bfa8cf76088266d8e93557cdc3b8de322a6523e52ad74fe7912cc75d",
-        "prototypes/godot-retiro/scripts/retreat_temple_and_cliffs.gd": "a8fc8777eb6fb8358309e69a467a9dbf67f569d42cda5863c659f94243cd5fc0"
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "91844f03273e04ec269b32cd42e520b4c85dc9cba0384e159f53faacdd08cadf",
+        "prototypes/godot-retiro/scripts/retreat_temple_and_cliffs.gd": "6fefe525762c51f43be4528bbff68b215aeb72c8645a6979dbad68c6c6ea2c19"
       },
       "raw_sha256": null,
       "derived_sha256": "5a6bc8b972152741b6e97e81f6828d11c8818b77d616a3809c9bde41ce017668",
@@ -125,9 +125,9 @@
       "ref_3d": "retiro_3d_ref_maritime.png",
       "source_scene_sha256": "5d43554e2c5f7767398af7ffa3ba2077b6e301afd884a09f19a274af9164d43d",
       "source_script_hashes": {
-        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "3f1639c8bfa8cf76088266d8e93557cdc3b8de322a6523e52ad74fe7912cc75d",
-        "prototypes/godot-retiro/scripts/retreat_temple_and_cliffs.gd": "a8fc8777eb6fb8358309e69a467a9dbf67f569d42cda5863c659f94243cd5fc0",
-        "prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd": "9c8358f643f91815b7919016f2a15d9c4333520e9869cf9cbcd3703ae2f79c44",
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "91844f03273e04ec269b32cd42e520b4c85dc9cba0384e159f53faacdd08cadf",
+        "prototypes/godot-retiro/scripts/retreat_temple_and_cliffs.gd": "6fefe525762c51f43be4528bbff68b215aeb72c8645a6979dbad68c6c6ea2c19",
+        "prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd": "da48cdc0ca5045109a6feb44ffb7b0a2c9930b062e501be27494d701f0abb66b",
         "prototypes/godot-retiro/scripts/retreat_aquatic_builder.gd": "8dfc176a7a78168e761ab53ecc574a4daa2fc9cde6d743893eb5f0683ba744f5"
       },
       "raw_sha256": "889b1393fe586d0b01b35aeb588237dce3d05b837c3a4877b1f8a7c1c558178b",
@@ -154,7 +154,7 @@
       "ref_3d": "retiro_3d_ref_maritime.png",
       "source_scene_sha256": "5d43554e2c5f7767398af7ffa3ba2077b6e301afd884a09f19a274af9164d43d",
       "source_script_hashes": {
-        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "3f1639c8bfa8cf76088266d8e93557cdc3b8de322a6523e52ad74fe7912cc75d"
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "91844f03273e04ec269b32cd42e520b4c85dc9cba0384e159f53faacdd08cadf"
       },
       "raw_sha256": "10750dcff878f5546fd47f2e3358e702e7c383627a8110f5c19a8746ec1cc84c",
       "derived_sha256": "354315c9527c7f8450be75a22564c30d6e9830b063f8ffedc5edcd31267e4326",
@@ -180,7 +180,7 @@
       "ref_3d": "retiro_3d_ref_maritime.png",
       "source_scene_sha256": "5d43554e2c5f7767398af7ffa3ba2077b6e301afd884a09f19a274af9164d43d",
       "source_script_hashes": {
-        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "3f1639c8bfa8cf76088266d8e93557cdc3b8de322a6523e52ad74fe7912cc75d"
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "91844f03273e04ec269b32cd42e520b4c85dc9cba0384e159f53faacdd08cadf"
       },
       "raw_sha256": "5ba6b86d5544d8a6bba673a62a494c63492a14dd83a6498260841059b748ea48",
       "derived_sha256": "eb3e1cd61ec40587e18c357541b114d01b0b2a9dc715ca1fd078d11fc54ed41a",
@@ -208,8 +208,8 @@
       "ref_3d": "retiro_3d_ref_maritime.png",
       "source_scene_sha256": "5d43554e2c5f7767398af7ffa3ba2077b6e301afd884a09f19a274af9164d43d",
       "source_script_hashes": {
-        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "3f1639c8bfa8cf76088266d8e93557cdc3b8de322a6523e52ad74fe7912cc75d",
-        "prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd": "9c8358f643f91815b7919016f2a15d9c4333520e9869cf9cbcd3703ae2f79c44"
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "91844f03273e04ec269b32cd42e520b4c85dc9cba0384e159f53faacdd08cadf",
+        "prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd": "da48cdc0ca5045109a6feb44ffb7b0a2c9930b062e501be27494d701f0abb66b"
       },
       "raw_sha256": "682b90397df97cbe1ee4f28dd0f879aa6c0363e8a9196f9b47effae19ae329f1",
       "derived_sha256": "a3bb06afe91ec9ad5113611e56578039a8172e06e51ea8ba0b68bd2a177afc09",
@@ -234,7 +234,7 @@
       "ref_3d": "retiro_3d_ref_maritime.png",
       "source_scene_sha256": "5d43554e2c5f7767398af7ffa3ba2077b6e301afd884a09f19a274af9164d43d",
       "source_script_hashes": {
-        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "3f1639c8bfa8cf76088266d8e93557cdc3b8de322a6523e52ad74fe7912cc75d"
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "91844f03273e04ec269b32cd42e520b4c85dc9cba0384e159f53faacdd08cadf"
       },
       "raw_sha256": "10750dcff878f5546fd47f2e3358e702e7c383627a8110f5c19a8746ec1cc84c",
       "derived_sha256": "10b2b9739bc48b27271a0fd04ba5442c60358a69a4017849e015e6d05db4085b",
@@ -261,8 +261,8 @@
       "ref_3d": "retiro_3d_ref_maritime.png",
       "source_scene_sha256": "5d43554e2c5f7767398af7ffa3ba2077b6e301afd884a09f19a274af9164d43d",
       "source_script_hashes": {
-        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "3f1639c8bfa8cf76088266d8e93557cdc3b8de322a6523e52ad74fe7912cc75d",
-        "prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd": "9c8358f643f91815b7919016f2a15d9c4333520e9869cf9cbcd3703ae2f79c44"
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "91844f03273e04ec269b32cd42e520b4c85dc9cba0384e159f53faacdd08cadf",
+        "prototypes/godot-retiro/scripts/retreat_cove_hydrology.gd": "da48cdc0ca5045109a6feb44ffb7b0a2c9930b062e501be27494d701f0abb66b"
       },
       "raw_sha256": "e393b757cdbe74395304615a6e9418435824292a306cb832163efef11da24e86",
       "derived_sha256": "718439ce2c6f820a246cd985bc6e0af291a2a0ebc63703e55c59e188ee92261c",
@@ -289,7 +289,7 @@
       "ref_3d": "retiro_3d_ref_maritime.png",
       "source_scene_sha256": "5d43554e2c5f7767398af7ffa3ba2077b6e301afd884a09f19a274af9164d43d",
       "source_script_hashes": {
-        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "3f1639c8bfa8cf76088266d8e93557cdc3b8de322a6523e52ad74fe7912cc75d",
+        "prototypes/godot-retiro/scripts/retreat_layout_builder.gd": "91844f03273e04ec269b32cd42e520b4c85dc9cba0384e159f53faacdd08cadf",
         "prototypes/godot-retiro/scripts/retreat_aquatic_builder.gd": "8dfc176a7a78168e761ab53ecc574a4daa2fc9cde6d743893eb5f0683ba744f5"
       },
       "raw_sha256": "0fe6ac0958d4dd0fa9318d7d3b1f4eb5e1c55fca09d2bad8bf0c50d01f4873c3",
@@ -314,18 +314,18 @@
       "shore_foam": "v4_camp_playa_foam.png",
       "emissive": null,
       "ref_3d": "camp_playa_3d_ref.png",
-      "source_scene_sha256": "84d429734571935c04d3e78ec981222de8abedb445243519f573c025d2acc7cd",
+      "source_scene_sha256": "ff9ceae2901d0a56a56c852f4dd96069b5e161c349a0298b6ffb8564ce666cb2",
       "source_script_hashes": {
         "prototypes/godot-campamentos/scripts/camp_base_builder.gd": null
       },
-      "raw_sha256": "373707f0c48c1e04c78e5dabbd807a350c314cb6dbe6f9401d40dc0b4ff0f0d9",
-      "derived_sha256": "87733d015f329bf23ad09447f94a1d426fad21bb0139ff5d08b679bccdb0d34a",
-      "derived_bytes": 443124,
+      "raw_sha256": "21682036c03f090cdd2cac0a2f49f322aec67e584a27c9dbbaa0fce4d600f3af",
+      "derived_sha256": "b9bfcbf2df8b2c3940f2075d417d1499893c9de9bf34acea45e89ecb1700d8be",
+      "derived_bytes": 1341141,
       "depth_map_sha256": null,
       "emissive_sha256": null,
       "ghost_sha256": null,
-      "foam_sha256": "9fd9aa432da62ebac3b67b0cc15703ce0bbb859bff5b7a0eb4b3d07e653afdb9",
-      "ref_3d_sha256": "26bacd389709d4e6069ab08a8fb315a0b65db3020fd94fd742886a186ce9d028"
+      "foam_sha256": "4532b65d31737c7bc7327b657a39d730f745bd73ca2ad199a48e20277b06280d",
+      "ref_3d_sha256": "009e6333ce278d101314691cb7869410241da34142eed594f2e21f0630ea0ad2"
     },
     {
       "id": "pecio_ship_3d_v2",
@@ -344,18 +344,18 @@
       "ref_3d": "pecio_3d_ref_full.png",
       "source_scene_sha256": "c910002d394388744435f317c12450136d8da1021efeb336b2ea30f6c2db7582",
       "source_script_hashes": {
-        "prototypes/godot-pecio/scripts/hull_builder.gd": "b7a6f63b3f5fbe48b055290baf747bcb9353dd4eb7722f150ae410768119ce66",
-        "prototypes/godot-pecio/scripts/rigging_builder.gd": "634b8f56d708ea1d1cc66ee19e402666d0cfce7eb05755a64adc8aeef372dfee",
-        "prototypes/godot-pecio/scripts/crows_nest_builder.gd": "8f07d72bceca4714b4ce177f7ba7b107f0956f00f89149f5126391b6f1e658a2"
+        "prototypes/godot-pecio/scripts/hull_builder.gd": "cb1b889e6625e2d0a7e3f56b07956970f9873a585cc7d8a234357f5a982fe1a5",
+        "prototypes/godot-pecio/scripts/rigging_builder.gd": "896ae2e0402f31d7a0bed06341b928378a0cdd34a331919acb7df58c683ff160",
+        "prototypes/godot-pecio/scripts/crows_nest_builder.gd": "17804e5329b8d8691adbc7560cde720b5d39f1eca298b3aa4e18adf2631b5863"
       },
-      "raw_sha256": "74ef05f30555aab7d9d995d21108394ed9366e67bd179f2162c05b6894128ab4",
-      "derived_sha256": "e687ae3175c2bff9b774b3923988a6309c0f721b91abc59896a74cb9536a0654",
-      "derived_bytes": 267861,
+      "raw_sha256": "270246b00040d3fe71a735cc8d481ab0d30dc1ee6d3759f85b62e91e09e0c242",
+      "derived_sha256": "eb92c1360c9216afce00ea1195cae221090e9a999ad446a5de7033746ae035a3",
+      "derived_bytes": 282313,
       "depth_map_sha256": null,
       "emissive_sha256": null,
-      "ghost_sha256": "8a5de221c980151d7c4ea04667cb7cef0f3b709d182bcc04f617f109f612bda6",
-      "foam_sha256": "88d5dfb09f3deb41f5f2d8e87f2cfb0b29800e4400f6f21c202e56cbcbb15023",
-      "ref_3d_sha256": "b30d1b2979add0c49ebc278144ad2337aaf673d9501bfd547912c27486d630d7"
+      "ghost_sha256": "f2ffeb8b81af15cb2ce0b34706465630c31189728f8b0b893d2d4d5939886120",
+      "foam_sha256": "3673e618b860496300e70c226d7f48c582e4f06408a9eba6ee9c903dca74273e",
+      "ref_3d_sha256": "08362e588c93326e692e8cee735fba71897d31b783373a6f7b525464ee8d6e73"
     },
     {
       "id": "pecio_dragon_bones_front_v2",
@@ -370,16 +370,16 @@
       "ref_3d": "pecio_3d_ref_bones.png",
       "source_scene_sha256": "c910002d394388744435f317c12450136d8da1021efeb336b2ea30f6c2db7582",
       "source_script_hashes": {
-        "prototypes/godot-pecio/scripts/dragon_bones_builder.gd": "4fcc6ab6bf1d15f11feff51177ed9d89f3e40a4fdc1fe04abfab17315fdb8682"
+        "prototypes/godot-pecio/scripts/dragon_bones_builder.gd": "2612a7a5f7870ca2d72a9bec38e5c91feecd1de0f0978d9b02c2bd429d4ea0e2"
       },
-      "raw_sha256": "59ee4c09e0ab4dccc5f1bcedd9d6434b7b7ef757de6440b8124f25d8ff10ac40",
-      "derived_sha256": "bca306887f381d3d6a5d9648d088fcd77f86b0388b65d82a08d15136eb5f0140",
-      "derived_bytes": 127490,
+      "raw_sha256": "460fc1d43915bda044a3cbd36975775fd9f65d6530647615a7837fd8a99ec04f",
+      "derived_sha256": "97c695448ce2d30833fbe4edb18fa8386d41d85c6ff1061da8d68e519751cf13",
+      "derived_bytes": 140509,
       "depth_map_sha256": null,
       "emissive_sha256": null,
       "ghost_sha256": null,
       "foam_sha256": null,
-      "ref_3d_sha256": "fd2699ad3ec83efa32ad62230f0263200466905d0f0229a256e272a90e3ebac6"
+      "ref_3d_sha256": "77c17fcb5fe72a25cd093484ab83daeb065d7927c4ec27560ecb2b8f07ba62ed"
     },
     {
       "id": "pecio_dragon_bones_back_v2",
@@ -394,16 +394,16 @@
       "ref_3d": "pecio_3d_ref_bones.png",
       "source_scene_sha256": "c910002d394388744435f317c12450136d8da1021efeb336b2ea30f6c2db7582",
       "source_script_hashes": {
-        "prototypes/godot-pecio/scripts/dragon_bones_builder.gd": "4fcc6ab6bf1d15f11feff51177ed9d89f3e40a4fdc1fe04abfab17315fdb8682"
+        "prototypes/godot-pecio/scripts/dragon_bones_builder.gd": "2612a7a5f7870ca2d72a9bec38e5c91feecd1de0f0978d9b02c2bd429d4ea0e2"
       },
-      "raw_sha256": "661c83a50ece0713dcd9596af3b42896a063f58657eb861f00af1282d5349a58",
-      "derived_sha256": "c0fddbd908efbe312d6297cb034939504bd51617df4b29c717e32c119b5ff60e",
-      "derived_bytes": 147329,
+      "raw_sha256": "02ed3fd0ab4e8224551a9f2b9d805492b577407db1a59b9a1316c1bb9913683e",
+      "derived_sha256": "308d72a21f7dff04c7b27d65d2fcff005ddd45719abcef2aff25c8858efb080c",
+      "derived_bytes": 159846,
       "depth_map_sha256": null,
       "emissive_sha256": null,
       "ghost_sha256": null,
       "foam_sha256": null,
-      "ref_3d_sha256": "fd2699ad3ec83efa32ad62230f0263200466905d0f0229a256e272a90e3ebac6"
+      "ref_3d_sha256": "77c17fcb5fe72a25cd093484ab83daeb065d7927c4ec27560ecb2b8f07ba62ed"
     },
     {
       "id": "pecio_reefs_3d_v2",
@@ -418,16 +418,16 @@
       "ref_3d": "pecio_3d_ref_full.png",
       "source_scene_sha256": "c910002d394388744435f317c12450136d8da1021efeb336b2ea30f6c2db7582",
       "source_script_hashes": {
-        "prototypes/godot-pecio/scripts/reef_builder.gd": "f0d7203919b6ca693bdc04e5ac80ee31b4a66ab9458d3fe9b62e118fdd7069b0"
+        "prototypes/godot-pecio/scripts/reef_builder.gd": "7703f253b1ed7acfe9ba6438d78b815c05da064264d790ec1a8b724592b1e28c"
       },
-      "raw_sha256": "35cce96cf012ad5952831dbc164c201af3e6f61be33ae5bd3a317043cce7b7da",
-      "derived_sha256": "775f8d58b6d095d203b93c4d275d17541a2c5991dfa2e193597cf90f1ccd14a3",
-      "derived_bytes": 109246,
+      "raw_sha256": "3a164dadba2795e7bcc324c21562d71ac36a67c87ce378fd024c49e5390cd244",
+      "derived_sha256": "b44f87635663740b072f99051fafddcdf180cd87509da15dea6910ea5cf5d3b1",
+      "derived_bytes": 144649,
       "depth_map_sha256": null,
       "emissive_sha256": null,
       "ghost_sha256": null,
       "foam_sha256": null,
-      "ref_3d_sha256": "b30d1b2979add0c49ebc278144ad2337aaf673d9501bfd547912c27486d630d7"
+      "ref_3d_sha256": "08362e588c93326e692e8cee735fba71897d31b783373a6f7b525464ee8d6e73"
     },
     {
       "id": "pecio_approach_bones_3d_v2",
@@ -443,17 +443,17 @@
       "ref_3d": "pecio_3d_ref_bones.png",
       "source_scene_sha256": "c910002d394388744435f317c12450136d8da1021efeb336b2ea30f6c2db7582",
       "source_script_hashes": {
-        "prototypes/godot-pecio/scripts/dragon_bones_builder.gd": "4fcc6ab6bf1d15f11feff51177ed9d89f3e40a4fdc1fe04abfab17315fdb8682",
-        "prototypes/godot-pecio/scripts/reef_builder.gd": "f0d7203919b6ca693bdc04e5ac80ee31b4a66ab9458d3fe9b62e118fdd7069b0"
+        "prototypes/godot-pecio/scripts/dragon_bones_builder.gd": "2612a7a5f7870ca2d72a9bec38e5c91feecd1de0f0978d9b02c2bd429d4ea0e2",
+        "prototypes/godot-pecio/scripts/reef_builder.gd": "7703f253b1ed7acfe9ba6438d78b815c05da064264d790ec1a8b724592b1e28c"
       },
-      "raw_sha256": "6cad73f700503e7d7ccf4714c52c71e6ef15f7b35ee8c88e74377e9eb176acc1",
-      "derived_sha256": "8d85a15e232f3d3470c18919b2272e61e0637173ae9dd3d0c921f73a36abd366",
-      "derived_bytes": 140907,
+      "raw_sha256": "1833c21b81e9443886cd0b187cac2d2df36198975bf9762cbe066610f9512167",
+      "derived_sha256": "b7b621bfe0182aa460d3fb2e122d1166c40040e2207cd005c26334d8a637d75a",
+      "derived_bytes": 41301,
       "depth_map_sha256": null,
       "emissive_sha256": null,
       "ghost_sha256": null,
       "foam_sha256": null,
-      "ref_3d_sha256": "fd2699ad3ec83efa32ad62230f0263200466905d0f0229a256e272a90e3ebac6"
+      "ref_3d_sha256": "77c17fcb5fe72a25cd093484ab83daeb065d7927c4ec27560ecb2b8f07ba62ed"
     },
     {
       "id": "pleamar_b1_headland",

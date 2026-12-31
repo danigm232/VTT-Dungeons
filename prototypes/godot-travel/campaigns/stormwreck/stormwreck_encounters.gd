@@ -85,8 +85,8 @@ static func get_all_definitions() -> Dictionary:
 		},
 		"ev_wind_gust": {
 			"id": "ev_wind_gust", "official": false,
-			"title": "Ráfaga salada en la cornisa",
-			"player_prompt": "Una racha violenta sacude los pinos costeros mientras la espuma sube desde las rocas abajo.",
+			"title": "Ráfaga en la senda",
+			"player_prompt": "El viento dobla los pinos y levanta una ráfaga de agujas secas a vuestro paso.",
 			"dm_notes": "Evento 03/18 · Sin daño directo; pone a prueba equilibrio si van en ritmo Rápido.",
 			"routes": ["P1"], "actions": [{"id": "brace_stance", "label": "Afirmar el paso y sujetar capas (Atletismo CD 10)", "skill": "athletics", "dc": 10}],
 		},

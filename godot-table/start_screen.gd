@@ -31,6 +31,7 @@ func setup(table: Node) -> void:
 	box.add_child(Kit.make_label("Entrar como", 18))
 	role.add_item("Jugador")
 	role.add_item("DM · Director de juego")
+	role.item_selected.connect(func(index): table.sync_active_role("dm" if index == 1 else "player"))
 	box.add_child(role)
 	for control in [destination, role, enter]:
 		control.custom_minimum_size = Vector2(420, 50)

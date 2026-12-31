@@ -127,11 +127,17 @@ for (const [map, prefix] of maps) {
     base + 'characters/scopes/retreat-sprite-detail.candidate.json',
     `:(glob)${base}characters/imported/retreat-sprite-detail/**/*.png`,
     `:(glob)${base}characters/imported/retreat-sprite-detail/**/*.png.import`) : [];
+  const localCamp = map === 'campamentos' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'scripts/camp_shipwreck_builder.gd') : [];
   const localTravel = map === 'travel' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
     ...['assets/', 'campaigns/', 'core/', 'scenes/', 'shaders/'].map(directory => base + directory)) : [];
+  const localPleamar = map === 'retiro' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'scripts/pleamar/pleamar_*.gd') : [];
+  const retreatProps = map === 'retiro' ? ['assets/brastos-plank.tres', 'loading/acrobatics-post.res'] : [];
   const files = [...new Set([
+    ...localPleamar, ...retreatProps.map(file => base + file),
     ...git('ls-files', '-z', '--', base), ...localUi, ...localFauna, ...localDeckAudio, ...localPecioShaders,
-    ...rowboatScripts, ...rowingArt, ...runaraTransformation, ...retreatSpriteDetail, ...localTravel,
+    ...rowboatScripts, ...rowingArt, ...runaraTransformation, ...retreatSpriteDetail, ...localCamp, ...localTravel,
   ])]
     .map(file => file.slice(base.length));
   const classes = new Map();
@@ -146,7 +152,7 @@ for (const [map, prefix] of maps) {
     if (file === 'project.godot' || file.startsWith('addons/') || file.startsWith('.') ||
         /(^|\/)(?:test_|capture_|audit_|verify_|benchmark_).*\.(?:gd|uid)$/.test(file) ||
         (prefix && file.endsWith('.gd.uid'))) continue;
-    if (scriptsOnly && !file.endsWith('.gd')) continue;
+    if (scriptsOnly && !file.endsWith('.gd') && !file.endsWith('.gdshader') && !retreatProps.includes(file)) continue;
     // The historical .png alias is the very same JPEG. Godot selects its decoder
     // by extension. Keep the referenced .jpg and leave both source files intact.
     if (map === 'campamentos' && /^assets\/textures\/a1-cliff-rugged-v8\.png(?:\.import)?$/.test(file)) {
@@ -170,7 +176,7 @@ for (const [map, prefix] of maps) {
     if (prefix && /\.(?:tscn|tres)$/.test(file)) data = data.replace(/ uid="uid:\/\/[^"]+"/g, '');
     emit(prefix + file, data);
   }
-  if (['retiro', 'campamentos'].includes(map) && !scriptsOnly) {
+  if (['retiro', 'campamentos'].includes(map)) {
     const shared = 'prototypes/godot-shared/retreat_a1/';
     for (const file of git('ls-files', '-z', '--', shared)) {
       const source = fs.readFileSync(path.join(root, file));
@@ -198,6 +204,12 @@ for (const [scope, validFrame] of [
 ]) {
   const relative = 'characters/scopes/' + scope + '.json';
   const packPath = path.join(root, 'prototypes/godot-shared', relative);
+  // A scope that only exists as `<scope>.candidate.json` has not been reviewed/promoted yet:
+  // keep it out of the table build instead of aborting the whole build.
+  if (!fs.existsSync(packPath)) {
+    console.warn(`Aviso: ${relative} no existe (solo candidata sin revisar); se omite en la mesa.`);
+    continue;
+  }
   const pack = fs.readFileSync(packPath);
   const data = JSON.parse(pack);
   if (data.status !== 'reviewed-candidate' || data.revision !== data.review?.revision)
@@ -225,7 +237,9 @@ const address = process.env.DUNGEONS_TABLE_ADDRESS ||
   adapters[0]?.address || '127.0.0.1';
 const port = Number(process.env.DUNGEONS_TABLE_PORT || 47930);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Puerto de mesa no válido');
-emit('table/network.json', JSON.stringify({ address, port }));
+let commit = 'local';
+try { commit = git('rev-parse', 'HEAD')[0].trim(); } catch { /* instalación sin .git */ }
+emit('table/network.json', JSON.stringify({ address, port, commit }));
 try {
   const { default: qr } = await import('qrcode');
   emit('table/join-qr.png', await qr.toBuffer(`http://${address}:${port}`, { width: 230 }));

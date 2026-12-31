@@ -133,6 +133,8 @@ static func get_character_clips(char_key: String) -> Dictionary:
 	profile["dir_torch_idle"] = inventory.torch_idle
 	profile = preload("res://sprites/sprite_library.gd").apply(char_key, profile)
 	profile = preload("res://sprites/npc_sprite_library.gd").apply(char_key, profile)
+	if char_key == "zombie":
+		_attach_zombie_crab_hunt(profile)
 	_catalog_cache[char_key] = profile
 	return profile
 
@@ -666,6 +668,42 @@ static func _build_zombie_clips(profile: Dictionary) -> void:
 	var z_dead := _load_trimmed_single("res://assets/tokens/animations/zombie/zombie1_muerto.png", 0.40)
 	if not z_dead.is_empty():
 		profile["clips"]["defeated"] = {"frames": [z_dead], "fps": 1.0, "loop": true}
+
+static func _attach_zombie_crab_hunt(profile: Dictionary) -> void:
+	var base_dir := "res://assets/tokens/animations/zombie/crab_hunt"
+	var frames: Array = []
+	for i in range(1, 25):
+		var path := "%s/%02d.png" % [base_dir, i]
+		var abs_path := ProjectSettings.globalize_path(path)
+		if not FileAccess.file_exists(abs_path):
+			return
+		var img := Image.load_from_file(abs_path)
+		if img == null or img.is_empty():
+			return
+		var h_scale := 1.0
+		if i in [2, 5]:
+			h_scale = 0.88
+		elif i in [3, 4]:
+			h_scale = 0.78
+		elif i >= 6 and i <= 22:
+			h_scale = 0.82
+		elif i == 23:
+			h_scale = 0.93
+		frames.append({
+			"tex": ImageTexture.create_from_image(img),
+			"h_scale": h_scale
+		})
+	if frames.size() < 24:
+		return
+	var right_clip := {"frames": frames, "fps": 6.5, "loop": false, "flip_h": false, "drawn_motion": true, "grounded_pose": true}
+	var left_clip := {"frames": frames, "fps": 6.5, "loop": false, "flip_h": true, "drawn_motion": true, "grounded_pose": true}
+	profile["clips"]["crab_hunt"] = right_clip
+	if not profile.has("dir_states") or not (profile["dir_states"] is Dictionary):
+		profile["dir_states"] = {}
+	profile["dir_states"]["crab_hunt"] = {
+		"se": right_clip, "e": right_clip, "s": right_clip, "ne": right_clip, "n": right_clip,
+		"sw": left_clip, "w": left_clip, "nw": left_clip
+	}
 
 static func collect_required_keys(scene_root: Node, extra_keys: Array[String] = []) -> Array[String]:
 	var keys: Array[String] = []

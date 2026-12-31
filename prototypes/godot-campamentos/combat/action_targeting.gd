@@ -21,6 +21,10 @@ static func mode(action: Dictionary) -> String:
 	if action.get("targeting","")=="point" or action.get("target","")=="point": return "point"
 	if BASIC.has(id): return BASIC[id]
 	return "creature" if action.get("resolution","")=="guided" else "enemy"
+static func allows_free_cast(action: Dictionary) -> bool:
+	if mode(action) not in ["enemy","ally","creature"]: return false
+	return action.get("magical",false) or action.get("kind","") in ["spell","cantrip"] or str(action.get("resource",{}).get("id","")).begins_with("spell-slot")
+
 static func label(action: Dictionary) -> String: return LABELS.get(mode(action),"Criatura")
 static func geometry(action: Dictionary) -> Dictionary:
 	var id:=str(action.get("id","")).trim_suffix("-exploration")

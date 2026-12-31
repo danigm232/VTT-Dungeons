@@ -14,6 +14,7 @@ const PropFactory = preload("res://scripts/camp_prop_factory.gd")
 const FaunaKit = preload("res://scripts/camp_fauna_kit.gd")
 const CoastalKit = preload("res://scripts/camp_coastal_kit.gd")
 const MarineEco = preload("res://scripts/camp_marine_ecosystem.gd")
+const ShipwreckKit = preload("res://scripts/camp_shipwreck_builder.gd")
 
 const BEACH_WATER_Y := -0.18
 const CLIFF_SEA_Y := -14.8
@@ -2708,10 +2709,10 @@ func _spawn_fauna_actor(glb_path: String, node_name: String, scale_val: float, w
 func _build_beach_details(scene_def: Dictionary, fx: CampAtmosphereFx, width_m: float, depth_m: float) -> void:
 	# Stormwreck Island unified coastal geology: dark weathered basalt flanking headlands & cliffs + warm coastal rocks on sand + tide-slick wet reef rocks
 	var mat_sand_rock := CoastalKit.make_multimesh_rock_mat("a1-cliff-organic-v7.png", Color("#9a9284"), 0.88, 0.42, true)
-	var mat_bluff_rock := CoastalKit.make_multimesh_rock_mat("basalt-coastal-albedo-v1.webp", Color("#5c6668"), 0.86, 0.46, true)
+	var mat_bluff_rock := CoastalKit.make_multimesh_rock_mat("basalt-coastal-albedo-v1.webp", Color("#6a777a"), 0.88, 0.44, true)
 	var mat_wet_rock := CoastalKit.make_multimesh_rock_mat("basalt-coastal-albedo-v1.webp", Color("#4e5a5f"), 0.44, 0.40, true)
 	var mat_dune_grass := _env_kit.make_alpha_foliage_mat("beach_grass", Color("#6a7a42"))
-	var mat_coastal_shrub := MatKit.create_foliage_wind_shader_material("foliage.webp", Color("#567040"), 0.045, Color("#88a85c"), false, 2.2, true)
+	var mat_coastal_shrub := MatKit.create_foliage_wind_shader_material("foliage.webp", Color("#607e46"), 0.045, Color("#92b462"), false, 2.2, true)
 	var mat_drift := MatKit.make_wood_mat(Color("#a89b84"), true)
 	var mat_drift_mm := CoastalKit.make_multimesh_wood_mat(Color("#a89b84"), true)
 	var mat_wreck := MatKit.make_wood_mat(Color("#826952"), true)
@@ -2781,40 +2782,37 @@ func _build_beach_details(scene_def: Dictionary, fx: CampAtmosphereFx, width_m: 
 		var bp2: Vector2 = ba[0]
 		var bsc: Vector3 = ba[1]
 		var by := _eval_beach_height(bp2.x, bp2.y, width_m, depth_m)
-		var use_keys := bluff_keys if bi % 2 == 0 else dry_keys
-		var col_t := Color(1.0, 0.98, 0.94) if bi % 3 == 0 else (Color(0.94, 0.92, 0.88) if bi % 3 == 1 else Color(0.88, 0.87, 0.84))
-		CoastalKit.append_rock_cluster_mm(_env_kit, use_keys, Vector3(bp2.x, by + bsc.y * 0.22, bp2.y), bsc, float(bi) * 0.85, float(bi) * 2.13, 4, col_t)
+		var use_keys := dry_keys if bi % 3 != 0 else bluff_keys
+		var col_t := Color(0.95, 0.95, 0.90) if bi % 3 == 0 else (Color(0.90, 0.92, 0.87) if bi % 3 == 1 else Color(0.86, 0.89, 0.85))
+		# Embed rock bases deeply into the sandy bluff toe so rocks emerge naturally from the slope (zero sticker boulders!)
+		CoastalKit.append_rock_cluster_mm(_env_kit, use_keys, Vector3(bp2.x, by - bsc.y * 0.24, bp2.y), Vector3(bsc.x * 1.06, bsc.y * 0.62, bsc.z * 1.04), float(bi) * 0.85, float(bi) * 2.13, 4, col_t)
 		if bp2.y > 20.0:
 			foam_sources.append(Vector3(bp2.x, bp2.y, bsc.x * 0.72))
 
-	# Upper asymmetric volcanic Stormwreck backdrop ridges & tapering coastal shoulders (integrates cove into the island!)
+	# Subtle low mossy flank outcrops tucked strictly at the outer hill shoulders (NO dark floating boulders perched on the green hillside!)
 	var ridge_specs := [
-		[Vector2(-28.0, 6.5),  Vector3(8.5, 4.2, 6.8),  Color(0.68, 0.74, 0.76)],
-		[Vector2(-20.0, 1.5),  Vector3(9.4, 6.8, 7.6),  Color(0.72, 0.76, 0.78)],
-		[Vector2(-11.5, -5.5), Vector3(10.8, 9.6, 8.6), Color(0.74, 0.78, 0.78)],
-		[Vector2(-1.5, -10.5), Vector3(11.6, 11.4, 9.2), Color(0.76, 0.80, 0.80)],
-		[Vector2(10.5, -12.5), Vector3(12.2, 12.2, 9.8), Color(0.78, 0.82, 0.80)],
-		[Vector2(22.5, -11.0), Vector3(11.4, 10.6, 9.2), Color(0.74, 0.78, 0.78)],
-		[Vector2(34.5, -8.5),  Vector3(10.8, 9.8, 8.8),  Color(0.72, 0.76, 0.78)],
-		[Vector2(46.0, -3.5),  Vector3(10.2, 8.0, 8.2),  Color(0.70, 0.74, 0.76)],
-		[Vector2(56.5, 3.0),   Vector3(9.2, 5.4, 7.4),   Color(0.68, 0.73, 0.76)],
-		[Vector2(65.0, 10.5),  Vector3(7.6, 3.2, 6.2),   Color(0.64, 0.70, 0.74)],
+		[Vector2(-24.0, 5.5),  Vector3(8.5, 2.0, 6.8),  Color(0.82, 0.87, 0.84)],
+		[Vector2(-16.5, 1.5),  Vector3(8.2, 2.2, 6.4),  Color(0.84, 0.88, 0.84)],
+		[Vector2(44.0, -2.5),  Vector3(8.4, 2.2, 6.8),  Color(0.82, 0.87, 0.84)],
+		[Vector2(54.0, 3.5),   Vector3(8.0, 2.0, 6.4),  Color(0.80, 0.85, 0.83)],
 	]
 	for ui in range(ridge_specs.size()):
 		var rs: Array = ridge_specs[ui]
 		var rp2: Vector2 = rs[0]
 		var usc: Vector3 = rs[1]
 		var uy := _eval_beach_height(rp2.x, rp2.y, width_m, depth_m)
-		CoastalKit.append_rock_cluster_mm(_env_kit, bluff_keys, Vector3(rp2.x, uy + usc.y * 0.16, rp2.y), usc, float(ui) * 0.72, float(ui) * 3.1, 4, rs[2])
+		CoastalKit.append_rock_cluster_mm(_env_kit, bluff_keys, Vector3(rp2.x, uy - usc.y * 0.42, rp2.y), usc, float(ui) * 0.72, float(ui) * 3.1, 3, rs[2])
 
-	# Stormwreck coastal pine stands perched organically across the dark volcanic cliffs behind & flanking the sandy cove!
+	# Stormwreck coastal pine groves rooted deeply into the vegetated hillside with dense basal ferns/shrubs (ZERO sticker pines!)
 	var bluff_tree_spots := [
-		[Vector2(-18.5, 1.5), 1.05], [Vector2(-13.2, -3.2), 1.18], [Vector2(-6.5, 4.2), 0.92],
-		[Vector2(-3.2, -5.8), 1.24], [Vector2(3.8, -1.8), 0.95], [Vector2(7.4, -7.8), 1.28],
-		[Vector2(10.8, -3.2), 0.88], [Vector2(15.2, -8.6), 1.32], [Vector2(21.4, -7.4), 1.16],
-		[Vector2(26.8, -5.2), 1.08], [Vector2(29.8, -1.8), 0.94], [Vector2(35.4, -5.8), 1.22],
-		[Vector2(39.2, 4.8), 0.88], [Vector2(43.5, -2.5), 1.14], [Vector2(49.2, 1.8), 1.02],
-		[Vector2(54.8, 6.2), 0.86],
+		[Vector2(-18.5, 1.5), 1.05], [Vector2(-15.0, -0.8), 0.86], [Vector2(-13.2, -3.2), 1.18],
+		[Vector2(-6.5, 4.2), 0.92],  [Vector2(-3.2, -5.8), 1.24],  [Vector2(0.4, -4.4), 0.88],
+		[Vector2(3.8, -1.8), 0.96],  [Vector2(6.2, -4.6), 0.84],   [Vector2(7.4, -7.8), 1.28],
+		[Vector2(10.8, -3.2), 0.90], [Vector2(13.0, -6.2), 1.08],  [Vector2(15.2, -8.6), 1.30],
+		[Vector2(18.6, -6.4), 0.94], [Vector2(21.4, -7.4), 1.16],  [Vector2(24.6, -4.2), 0.86],
+		[Vector2(26.8, -5.2), 1.08], [Vector2(29.8, -1.8), 0.94],  [Vector2(32.8, -4.6), 0.92],
+		[Vector2(35.4, -5.8), 1.20], [Vector2(39.2, 4.8), 0.88],   [Vector2(43.5, -2.5), 1.14],
+		[Vector2(49.2, 1.8), 1.02],  [Vector2(54.8, 6.2), 0.86],
 	]
 	var mat_c_trunk := MatKit.make_wood_mat(Color("#544334"), true)
 	for bti in range(bluff_tree_spots.size()):
@@ -2822,7 +2820,17 @@ func _build_beach_details(scene_def: Dictionary, fx: CampAtmosphereFx, width_m: 
 		var btp: Vector2 = bt[0]
 		var btsc: float = float(bt[1])
 		var bty := _eval_beach_height(btp.x, btp.y, width_m, depth_m)
-		_env_kit.build_organic_tree(_grp_vegetation, "pine" if bti % 4 != 1 else "oak", Vector3(btp.x, bty - 0.16, btp.y), btsc, mat_c_trunk, mat_coastal_shrub, null, float(bti) * 2.7 + 1.3)
+		# Sink trunk firmly into the hillside & surround base with lush olive coastal shrubs/grass for organic grounding!
+		_env_kit.build_organic_tree(_grp_vegetation, "pine" if bti % 4 != 1 else "oak", Vector3(btp.x, bty - 0.56, btp.y), btsc, mat_c_trunk, mat_coastal_shrub, null, float(bti) * 2.7 + 1.3)
+		for bs_i in range(5):
+			var bsa := float(bti) * 1.9 + float(bs_i) * (TAU / 5.0)
+			var brad := (0.65 + float(bs_i % 2) * 0.65) * btsc
+			var bsx := btp.x + cos(bsa) * brad
+			var bsz := btp.y + sin(bsa) * brad
+			var bsy := _eval_beach_height(bsx, bsz, width_m, depth_m)
+			var bs_sc := rng.randf_range(1.25, 1.95) * btsc
+			var shade_col := Color(0.58, 0.72, 0.52) if bs_i < 2 else Color(0.76, 0.88, 0.68)
+			_env_kit.append_multimesh("beach_shrub_card" if bs_i < 3 else "beach_grass_tuft", Transform3D(Basis(Vector3.UP, bsa).scaled_local(Vector3(bs_sc, bs_sc * 0.82, bs_sc)), Vector3(bsx, bsy - 0.12, bsz)), shade_col)
 
 	# 2. Playable Coastal Boulders along obstacle slots (warm dry sandstone up-beach, dark wet stones at surf)
 	var r_idx := 0
@@ -2898,52 +2906,13 @@ func _build_beach_details(scene_def: Dictionary, fx: CampAtmosphereFx, width_m: 
 				mr.position = Vector3(1.22, 0.11 + float(rti) * 0.028, 0.55)
 				boat.add_child(mr)
 
-	# 4. Reframed Hero OffshoreShipwreck in Eastern Reef Bay (in turquoise reef water, framed cleanly in overview!)
-	var wreck_pos := Vector3(35.6, BEACH_WATER_Y - 0.34, 28.8)
-	var wreck_root := Node3D.new()
-	wreck_root.name = "OffshoreShipwreck"
-	wreck_root.position = wreck_pos
-	wreck_root.rotation = Vector3(-0.14, -0.78, 0.25)
-	_grp_env_geo.add_child(wreck_root)
-	_spawn_prop_glb(wreck_root, "ship-wreck.glb", Vector3.ZERO, 0.0, Vector3.ONE * 1.32, false, "ShipwreckHullModel", mat_wreck)
-	# Dark waterlogged lower hull planking + broken leaning mast, yardarm, rigging & tattered sail
-	var mast_base := Vector3(0.0, 0.52, -0.20)
-	var mast_tip := Vector3(0.36, 5.25, -0.48)
-	CoastalKit.add_oriented_cyl(wreck_root, mast_base, mast_tip, 0.18, 0.09, mat_wreck_wet, 8, true, "BrokenMainMast")
-	var yard_a := Vector3(-1.95, 3.35, -0.35)
-	var yard_b := Vector3(2.05, 4.05, -0.44)
-	CoastalKit.add_oriented_cyl(wreck_root, yard_a, yard_b, 0.075, 0.06, mat_drift, 7, true, "BrokenYardarm")
-	CoastalKit.add_oriented_cyl(wreck_root, Vector3(0.0, 1.15, -1.8), Vector3(-0.22, 2.15, -4.4), 0.11, 0.05, mat_wreck_wet, 7, true, "BrokenBowsprit")
-	for shroud in [
-		[mast_tip + Vector3(0.0, -0.30, 0.0), Vector3(-1.25, 0.88, 0.55)],
-		[mast_tip + Vector3(0.0, -0.30, 0.0), Vector3(1.32, 0.80, 0.45)],
-		[mast_tip + Vector3(0.0, -0.45, 0.0), Vector3(-0.20, 2.05, -4.1)],
-		[yard_a + Vector3(0.30, 0.0, 0.0), Vector3(-1.15, 0.88, -0.70)],
-		[yard_b + Vector3(-0.30, 0.0, 0.0), Vector3(1.15, 0.80, -0.70)],
-	]:
-		CoastalKit.add_oriented_cyl(wreck_root, shroud[0], shroud[1], 0.018, 0.018, mat_rope, 5, false)
-	var st_ts := SurfaceTool.new(); st_ts.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for ti in range(6):
-		var u0 := float(ti) / 6.0; var u1 := float(ti + 1) / 6.0
-		var top0 := yard_a.lerp(yard_b, lerpf(0.18, 0.76, u0))
-		var top1 := yard_a.lerp(yard_b, lerpf(0.18, 0.76, u1))
-		var drop0 := 0.95 + sin(u0 * 9.0) * 0.36
-		var drop1 := 0.95 + sin(u1 * 9.0) * 0.36
-		var bot0 := top0 + Vector3(-0.35, -drop0, -0.30)
-		var bot1 := top1 + Vector3(-0.35, -drop1, -0.30)
-		st_ts.set_uv(Vector2(u0, 0.0)); st_ts.add_vertex(top0)
-		st_ts.set_uv(Vector2(u1, 0.0)); st_ts.add_vertex(top1)
-		st_ts.set_uv(Vector2(u1, 1.0)); st_ts.add_vertex(bot1)
-		st_ts.set_uv(Vector2(u0, 0.0)); st_ts.add_vertex(top0)
-		st_ts.set_uv(Vector2(u1, 1.0)); st_ts.add_vertex(bot1)
-		st_ts.set_uv(Vector2(u0, 1.0)); st_ts.add_vertex(bot0)
-	st_ts.generate_normals()
-	var ts_mi := MeshInstance3D.new(); ts_mi.name = "WreckTatteredSail"
-	ts_mi.mesh = st_ts.commit(); ts_mi.material_override = mat_sail_torn
-	wreck_root.add_child(ts_mi)
-	foam_sources.append(Vector3(wreck_pos.x, wreck_pos.z, 3.6))
-	foam_sources.append(Vector3(wreck_pos.x - 1.6, wreck_pos.z - 1.2, 2.6))
-	foam_sources.append(Vector3(wreck_pos.x + 1.8, wreck_pos.z + 1.4, 2.6))
+	# 4. AAA Procedural Hero OffshoreShipwreck in Eastern Reef Bay (weathered carvel hull, stove-in ribs,
+	#    stern castle with leaded windows, splintered main/fore/mizzen masts, ratlines, anchor & draped tattered sail!)
+	var wreck_pos := Vector3(34.6, BEACH_WATER_Y - 0.18, 28.2)
+	ShipwreckKit.build_offshore_shipwreck(_grp_env_geo, wreck_pos, BEACH_WATER_Y)
+	foam_sources.append(Vector3(wreck_pos.x, wreck_pos.z, 4.4))
+	foam_sources.append(Vector3(wreck_pos.x - 4.2, wreck_pos.z + 1.4, 3.2))
+	foam_sources.append(Vector3(wreck_pos.x + 3.8, wreck_pos.z - 1.2, 3.2))
 
 	# 5. Shared Coastal Marine Ecosystem (Outer Reef Perimeter, Buoys, Kelp, Corals, Reef Fish & Manta Rays) + Depth-Aware Ocean
 	var seab_cb := func(wx: float, wz: float) -> float:

@@ -10,8 +10,10 @@ shader_type canvas_item;
 
 uniform sampler2D tex_basalt : source_color, filter_linear_mipmap, repeat_enable;
 uniform float is_back_layer : hint_range(0.0, 1.0) = 0.0;
+uniform bool pleamar = false;
 uniform float retiro_x = 316.8;
 uniform float playa_x = 2937.6;
+uniform float coast_dir = 1.0;
 uniform vec4 basalt_dark : source_color = vec4(0.21, 0.26, 0.31, 1.0);
 uniform vec4 basalt_mid  : source_color = vec4(0.36, 0.42, 0.47, 1.0);
 uniform vec4 basalt_lit  : source_color = vec4(0.51, 0.57, 0.62, 1.0);
@@ -71,7 +73,9 @@ void fragment() {
 	float cove1_m = exp(-pow((wx - cove1_x) / 115.0, 2.0));
 	float cove2_m = exp(-pow((wx - cove2_x) / 96.0, 2.0));
 	float playa_bowl = exp(-pow((wx - playa_x) / 225.0, 2.0));
-	float cove_m = clamp(max(cove1_m * 0.92, max(cove2_m * 0.75, playa_bowl * 0.95)), 0.0, 1.0) * (1.0 - smoothstep(playa_x + 640.0, playa_x + 980.0, wx));
+	float s = (wx - retiro_x) * coast_dir;
+	float s_playa = (playa_x - retiro_x) * coast_dir;
+	float cove_m = clamp(max(cove1_m * 0.92, max(cove2_m * 0.75, playa_bowl * 0.95)), 0.0, 1.0) * (1.0 - smoothstep(s_playa + 640.0, s_playa + 980.0, s));
 
 	// World-space rock texture sampling matching Retiro D3's crisp volcanic basalt granularity
 	vec2 rock_uv = vec2(wx * 0.0038, (1.0 - vy) * 1.15);
@@ -86,6 +90,21 @@ void fragment() {
 	float col_rib = abs(fract(wx * 0.026 + n_macro * 0.65) - 0.5) * 2.0;
 	float col_crack = 1.0 - smoothstep(0.0, 0.14, col_rib);
 	float strata = sin(vy * 24.0 + n_macro * 4.8 + wx * 0.014) * 0.5 + 0.5;
+	// En Pleamar el frente se fractura por columnas. La junta cambia de
+	// altura en cada bloque en vez de dibujar franjas a través de la isla.
+	float joint = 0.0;
+	float ledge = 0.0;
+	float grain = 0.0;
+	if (pleamar && is_back < 0.5) {
+		float rib = wx * 0.054 + 0.72 * n_macro + 0.24 * n_crag + 0.95 * vy;
+		float seed = hash21(vec2(floor(rib), 1.0));
+		float level = vy * (3.4 + seed * 1.7) + seed * 4.0 + n_macro * 0.55 + n_crag * 0.12;
+		float seam = min(fract(rib), 1.0 - fract(rib));
+		joint = 1.0 - smoothstep(0.0, 0.105, seam);
+		ledge = (1.0 - smoothstep(0.0, 0.067, fract(level))) * smoothstep(0.28, 0.64, n_col);
+		grain = vnoise(vec2(wx * 0.53, vy * 96.0 + n_crag));
+		strata = mix(seed, fract(level), 0.38);
+	}
 	float facet = smoothstep(0.26, 0.72, n_col * 0.44 + n_col_fine * 0.24 + strata * 0.20 + n_crag * 0.12);
 
 	vec3 rock = mix(basalt_dark.rgb, basalt_mid.rgb, clamp(facet * 0.68 + tex_luma * 0.42, 0.0, 1.0));
@@ -93,17 +112,30 @@ void fragment() {
 	rock = mix(rock, basalt_lit.rgb, smoothstep(0.46, 0.86, sun_face) * 0.62);
 	rock *= (1.0 - col_crack * 0.34);
 
-	// Crisp stepped basalt-to-moss cliff lip & warm dappled Stormwreck olive turf (matches Retiro D3!)
+	// Crisp stepped basalt-to-moss cliff lip & warm dappled Stormwreck olive turf with painterly grass brushwork (matches boat detail!)
 	float moss_line = 0.54 + (n_macro - 0.5) * 0.24 + (n_col - 0.5) * 0.09 - cove_m * 0.22;
+	if (pleamar) {
+		moss_line += 0.17 + 0.12*sin(wx*0.008) + 0.10*(n_col_fine-0.5);
+		rock *= mix(vec3(0.67,0.72,0.76), vec3(1.20,1.11,0.99), facet);
+		if (is_back < 0.5) {
+			moss_line += 0.11 * (grain - 0.5) + 0.09 * (strata - 0.5);
+			rock *= (0.82 + 0.36 * grain) * (1.0 - joint * 0.58);
+			rock += sun_color * ledge * 0.15 * (1.0 - darkness);
+		}
+	}
 	float moss_w = smoothstep(moss_line - 0.045, moss_line + 0.075, vy);
 	float lip_shadow = exp(-pow((vy - (moss_line - 0.025)) / 0.032, 2.0)) * (1.0 - cove_m * 0.7);
 	vec3 moss = mix(moss_dark.rgb, moss_lit.rgb, clamp(n_macro * 0.55 + slope_v * 0.38 + n_crag * 0.22, 0.0, 1.0));
-	float moss_grain = vnoise(vec2(wx * 0.16, vy * 26.0));
-	float rock_rib = smoothstep(0.58, 0.88, n_col_fine) * (1.0 - vy * 0.35);
-	moss = mix(moss * mix(0.82, 1.14, moss_grain), rock * 0.96, rock_rib * 0.38);
+	float moss_grain = vnoise(vec2(wx * 0.22, vy * 34.0));
+	float tuft_micro = vnoise(vec2(wx * 0.48 + n_macro * 2.2, vy * 58.0));
+	float rock_rib = smoothstep(0.56, 0.86, n_col_fine) * (1.0 - vy * 0.32);
+	moss = mix(moss * mix(0.78, 1.16, moss_grain * 0.58 + tuft_micro * 0.42), rock * 0.94, rock_rib * 0.42);
 
+	if (pleamar && is_back < 0.5) {
+		moss *= mix(0.58, 1.28, smoothstep(0.24, 0.76, 0.34 * tuft_micro + 0.66 * n_crag));
+	}
 	vec3 col = mix(rock, moss, moss_w * (1.0 - is_back * 0.65));
-	col *= (1.0 - lip_shadow * 0.24 * (1.0 - is_back));
+	col *= (1.0 - lip_shadow * 0.28 * (1.0 - is_back));
 
 	// Natural continuation of Retiro's West Coastal Trail (golden-ochre stepped cliffside ledge heading west!)
 	if (is_back < 0.5) {

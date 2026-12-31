@@ -92,8 +92,11 @@ const BOAT_LANE_PX_PER_M := 73.9        ## Measured from v3_rowboat_hull.png (34
 ##    rising to `moor_waterline_y` and shrinking naturally to `moor_boat_scale`.
 ##  - Only in Phase 2 (depth_ratio > 0.72) does Camera2D gently accompany the boat
 ##    with a restrained whole-scene coherent dolly (`phase2_zoom_boost`).
-static func build_destinations_for_route(route_id: String, px_per_km: float = 960.0) -> Array[Dictionary]:
+static func build_destinations_for_route(route_id: String, px_per_km: float = 960.0, outbound_screen_dir: int = 0, total_km: float = -1.0) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var eff_dir := outbound_screen_dir if outbound_screen_dir != 0 else (-1 if route_id == "R1" else 1)
+	var r1_total := total_km if total_km > 0.0 else 4.0
+	var r1_wx := func(km: float) -> float: return ((r1_total - km) * px_per_km) if eff_dir < 0 else (km * px_per_km)
 	match route_id:
 		"R1":
 			out = [
@@ -103,7 +106,7 @@ static func build_destinations_for_route(route_id: String, px_per_km: float = 96
 					"route_id": "R1",
 					"kind": "origin_harbor",
 					"along_km": 0.22,
-					"world_x": 0.22 * px_per_km,
+					"world_x": r1_wx.call(0.22),
 					"offshore_lane_m": 88.0,
 					"mooring_depth_m": 74.0,
 					"sighting_radius_km": 0.85,
@@ -127,15 +130,15 @@ static func build_destinations_for_route(route_id: String, px_per_km: float = 96
 					"route_id": "R1",
 					"kind": "lateral_camp",
 					"along_km": 2.04,
-					"world_x": 2.04 * px_per_km,
+					"world_x": r1_wx.call(2.04),
 					"offshore_lane_m": 96.0,
 					"mooring_depth_m": 80.0,
 					"sighting_radius_km": 0.68,
 					"approach_half_km": 0.42,
 					"real_width_m": METRICS_3D["camp_playa_cove_width_m"],
 					"real_height_m": METRICS_3D["camp_playa_cliff_height_m"],
-					"base_scale": 0.62,
-					"base_anchor_y": 648.0,
+					"base_scale": 0.56,
+					"base_anchor_y": 646.0,
 					"moor_waterline_y": 604.0,     ## Measured sheltered cove mouth between breakwater rocks
 					"moor_world_x_offset": -12.0,
 					"moor_boat_scale": 0.38,       ## 3D calibrated: 4.60m boat vs 37.50m beach / 129.50m cove
@@ -151,16 +154,16 @@ static func build_destinations_for_route(route_id: String, px_per_km: float = 96
 					"route_id": "R1",
 					"kind": "destination_wreck",
 					"along_km": 3.74,
-					"world_x": 3.74 * px_per_km,
+					"world_x": r1_wx.call(3.74),
 					"offshore_lane_m": 132.0,
 					"mooring_depth_m": 106.0,
 					"sighting_radius_km": 1.15,
 					"approach_half_km": 0.42,
 					"real_width_m": METRICS_3D["pecio_total_length_m"],
 					"real_height_m": METRICS_3D["pecio_mast_total_m"],
-					"base_scale": 0.76,            ## 1160px*0.76=882px total (758px hull = 12.33px/m, fixed!)
-					"base_anchor_y": 540.0,        ## Real hull waterline sits cleanly at 522.7px in open sea
-					"moor_waterline_y": 530.0,     ## 7.3px seaward of starboard C1 hull -> +222px depth climb!
+					"base_scale": 0.88,            ## Monumental Rosa de los Vientos scale (1440px*0.88, fixed lateral!)
+					"base_anchor_y": 552.0,        ## Real hull waterline sits cleanly in open sea with imposing presence
+					"moor_waterline_y": 534.0,     ## Seaward of starboard C1 hull -> preserves >200px depth climb!
 					"moor_world_x_offset": 18.0,   ## Aligned cleanly with C1 midship starboard shrouds
 					"moor_boat_scale": 0.28,       ## 3D calibrated: 4.60m boat vs 61.50m hull (8:1 visual ratio)
 					"phase2_zoom_boost": 0.16,     ## Coherent scene-wide Camera2D dolly only after depth > 0.72
@@ -212,9 +215,9 @@ static func build_destinations_for_route(route_id: String, px_per_km: float = 96
 					"real_height_m": 22.0,
 					"base_scale": 0.78,
 					"base_anchor_y": 592.0,
-					"moor_waterline_y": 576.0,
-					"moor_world_x_offset": 0.0,
-					"moor_boat_scale": 0.36,
+					"moor_waterline_y": 540.0,
+					"moor_world_x_offset": 378.0,
+					"moor_boat_scale": 0.28,
 					"phase2_zoom_boost": 0.14,
 					"phase2_look_y_shift": -12.0,
 					"target_map_id": "pleamar",
@@ -264,8 +267,8 @@ var turn_facing: int = TravelTypes.Direction.OUTBOUND
 var is_reversing_depth: bool = false
 var last_mooring_triggered_id: String = ""
 
-func configure_for_route(route_id: String, px_per_km: float = 960.0, initial_facing: int = TravelTypes.Direction.OUTBOUND) -> void:
-	destinations = build_destinations_for_route(route_id, px_per_km)
+func configure_for_route(route_id: String, px_per_km: float = 960.0, initial_facing: int = TravelTypes.Direction.OUTBOUND, outbound_screen_dir: int = 0, total_km: float = -1.0) -> void:
+	destinations = build_destinations_for_route(route_id, px_per_km, outbound_screen_dir, total_km)
 	active_dest_id = ""
 	stage = ApproachStage.LATERAL
 	heading_deg = 0.0

@@ -173,13 +173,14 @@ func _play_now(event: Dictionary) -> float:
 	actor.play_action_animation(pose,duration)
 	duration = maxf(duration, float(actor.action_lock_timer))
 	var reduced := _reduced_motion()
-	var projectile: bool = is_instance_valid(target) and target != actor and cues.has_projectile(animation) and action.id not in ["burning-hands", "sacred-flame"]
+	var free_cast: bool = event.get("options",{}).has("free_cast")
+	var projectile: bool = (free_cast or (is_instance_valid(target) and target != actor)) and cues.has_projectile(animation) and action.id not in ["burning-hands", "sacred-flame"]
 	var release := clampf(duration * .38, .12, .62)
 	if actor.char_profile.get("combat_gestures",false) and pose in ["attack_throw","attack_arrow","attack_unarmed","attack"]:
 		release = duration*.5
 	if pose=="spell" and actor.char_profile.get("idle_hd",false): release = duration*.5
 	var flight := 0.0
-	if projectile and not reduced: flight = clampf(actor.global_position.distance_to(target.global_position) / 22.0, .16, .36)
+	if projectile and not reduced: flight = clampf(actor.global_position.distance_to(event.point if free_cast else target.global_position) / 22.0, .16, .36)
 	if (projectile or animation in ["spell", "fireProjectile", "magicalProjectile", "radiantArrow"]) and actor.action_vfx_sprite:
 		actor.vfx_timer = 0.0
 		actor.action_vfx_sprite.hide()
@@ -188,10 +189,12 @@ func _play_now(event: Dictionary) -> float:
 	sequence_tween.tween_callback(func():
 		if not is_instance_valid(actor) or not actor.is_visible_in_tree(): return
 		cues.area(action, actor, event.get("point", actor.global_position), reduced)
-		var contact := func(): _contact(event, actor, target, pose, reduced)
-		if projectile and is_instance_valid(target) and target.is_visible_in_tree():
+		var contact := func():
+			if free_cast: cues.spell_impact(action,event.point,event.point,reduced)
+			else: _contact(event, actor, target, pose, reduced)
+		if projectile and (free_cast or (is_instance_valid(target) and target.is_visible_in_tree())):
 			var start := _body_center(actor)
-			var finish := _body_center(target)
+			var finish: Vector3 = event.point if free_cast else _body_center(target)
 			if not event.get("hit", false) and event.get("kind", "") != "blocked":
 				var side := (finish - start).cross(Vector3.UP).normalized()
 				finish += side * .48 + Vector3.UP * .12

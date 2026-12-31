@@ -11,10 +11,12 @@ const PecioSfxKit = preload("res://scripts/pecio_sfx_kit.gd")
 var sway_materials: Array[ShaderMaterial] = []
 var front_rim_nodes: Array[Node3D] = []
 var flex_branch_nodes: Array[Node3D] = []
+var treasure_glints: Array[Dictionary] = []
 var nest_center_local: Vector3 = Vector3(0.35, 15.02, -0.48)
 
 var _sfx_player: AudioStreamPlayer3D
 var _landing_flex: float = 0.0
+var _glint_time: float = 0.0
 var _camera: Camera3D
 var _tokens: Array[Node3D] = []
 var _is_headless := false
@@ -61,8 +63,26 @@ func _set_landing_flex(v: float) -> void:
 		if is_instance_valid(fn):
 			fn.position.y = -v * 0.032
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_update_camera_rim_occlusion()
+	_update_treasure_glints(delta)
+
+func _update_treasure_glints(delta: float) -> void:
+	if treasure_glints.is_empty():
+		return
+	_glint_time += delta
+	for entry in treasure_glints:
+		var spr: Sprite3D = entry["node"] as Sprite3D
+		if not is_instance_valid(spr) or not spr.is_visible_in_tree():
+			continue
+		var phase: float = float(entry["phase"])
+		var tint: Color = entry["tint"]
+		var wave := 0.5 + 0.5 * sin(_glint_time * 2.15 + phase)
+		var glint := pow(wave, 2.2)
+		var alpha := lerpf(0.18, 0.88, glint)
+		var sc := lerpf(0.65, 1.32, glint) * float(entry["base_scale"])
+		spr.scale = Vector3(sc, sc, sc)
+		spr.modulate = Color(tint.r, tint.g, tint.b, alpha)
 
 func _update_camera_rim_occlusion() -> void:
 	if not is_instance_valid(_camera) or front_rim_nodes.is_empty():
