@@ -1,0 +1,89 @@
+{
+  "id": "sw-spore-octopus-pleamar-flowscarwide",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_flowscarwide",
+  "direction": "se",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 239,
+  "pivot": [
+    0.5,
+    0.9543726235741445
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "B1 waterline",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/01.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/02.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/03.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/04.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/05.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/06.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/07.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/08.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/09.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/10.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/11.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/12.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/13.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/14.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/15.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/16.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/17.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/18.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/19.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/20.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/21.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/22.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/23.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/24.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/25.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/26.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/27.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/28.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/29.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/30.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/31.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/32.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/33.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/34.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/35.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/36.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/37.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/38.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/39.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscarwide/40.webp"
+  ],
+  "production": {
+    "base": "sw-spore-octopus-pleamar-scarwide",
+    "baseHashes": [
+      "92a9891730cc35b64a81f637ab4e8826773675c70715fc956436da4304f3761a",
+      "a04890ed1e195f8f2d57b0488ba89552c134df7d9b08a35cb0f622cc4142b7c4",
+      "33990b186c9c9bb6e8de5e5b1d5309d80611c68dcd0bd717e7eb63ca41815b42",
+      "68131fc6a46b6fed20b6871e24494ae6372d6e7175d3f50f859652864e8e8ed4",
+      "305e92f84454080aadc04e1cea8bf743715ba79980f6e677c11e308dcd140d55",
+      "92747abdd2c8dd1c9124f0eb4281b8cb5d537ffb515b32614361376d0896fe90",
+      "d6e6707b713bd318dc9da57fc68188cee35c3100fca9ce42b7cd0fd016fa4563",
+      "b16d6be1e8f15ac2825022770479a734ab1e696a759bd40744869338682104c3",
+      "39973368204c0f9cb4967fda56d1e236fcf7bca3ad80b6552a343674b7d8d328",
+      "09b97abae725596af800f4e6ca705dec433fc2b7989bd279753c7a049efd911a"
+    ],
+    "method": "Bidirectional DIS, cyclic premultiplied RGBA"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "minimumDistinctFrames": 40
+}

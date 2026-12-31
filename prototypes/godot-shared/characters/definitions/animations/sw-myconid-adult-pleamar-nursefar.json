@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-myconid-adult-pleamar-nursefar",
+  "character": "sw-myconid-adult",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_nursefar",
+  "direction": "ne",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 220,
+  "pivot": [
+    0.5,
+    0.96875
+  ],
+  "dependencies": [
+    "sw-myconid-adult"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/12.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/13.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/14.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/15.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/16.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/17.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/18.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/19.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/20.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/21.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/22.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/23.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/24.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/25.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/26.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/27.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/28.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/29.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/nursefar/30.webp"
+  ],
+  "minimumDistinctFrames": 30,
+  "production": {
+    "base": "sw-myconid-adult-pleamar-idle",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/masters/extra-myconid-adult.png",
+    "sourceHash": "95da73279e270fd24acf5c44308d0f5cc5986d24154b4bbe1e1c345a5208fca6",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

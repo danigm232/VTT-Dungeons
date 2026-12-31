@@ -1,0 +1,62 @@
+{
+  "id": "sw-spore-octopus-pleamar-squeeze",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_squeeze",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 7,
+  "loop": false,
+  "minimumDistinctFrames": 8,
+  "referenceHeight": 278,
+  "pivot": [
+    0.5,
+    0.976027397260274
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/08.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+    "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+    "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+    "masters": [
+      {
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-1.png",
+        "sha256": "b94ff664a08c30dda6bbec24cc93b4b683b635001dce95b9f0812324c672c55d"
+      }
+    ],
+    "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "pending"
+  }
+}

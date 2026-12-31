@@ -110,6 +110,12 @@ for (const [map, prefix] of maps) {
     base + 'shaders/pecio_air_pocket.gdshader', base + 'shaders/pecio_air_pocket.gdshader.uid',
     base + 'shaders/pecio_kelp_sway.gdshader', base + 'shaders/pecio_kelp_sway.gdshader.uid',
     base + 'shaders/pecio_portal_glow.gdshader', base + 'shaders/pecio_portal_glow.gdshader.uid') : [];
+  const localCombatSfx = ['retiro', 'pecio', 'campamentos'].includes(map) ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'combat/action_sfx.gd', base + 'combat/action_sfx.gd.uid') : [];
+  const localPecioDestruction = map === 'pecio' ? git('ls-files', '-z', '--others', '--exclude-standard', '--',
+    base + 'scripts/pecio_debris_physics.gd', base + 'scripts/pecio_debris_physics.gd.uid',
+    base + 'scripts/pecio_destruction_controller.gd', base + 'scripts/pecio_destruction_controller.gd.uid',
+    base + 'scripts/pecio_destruction_hud.gd', base + 'scripts/pecio_destruction_hud.gd.uid') : [];
   const hasRowboat = ['retiro', 'pecio'].includes(map);
   const rowboatScripts = hasRowboat ? ['rowboat_model.gd', 'rowboat_motion.gd'].map(name => base + 'scripts/' + name) : [];
   const rowingArt = !hasRowboat ? [] : git('ls-files', '-z', '--others', '--exclude-standard', '--',
@@ -144,6 +150,9 @@ for (const [map, prefix] of maps) {
   const files = [...new Set([
     ...localPleamar, ...retreatProps.map(file => base + file),
     ...git('ls-files', '-z', '--', base), ...localUi, ...localFauna, ...localDeckAudio, ...localPecioShaders,
+    ...(map === 'travel' ? [] : [base + 'characters/compass_idle.gd']),
+    ...(map === 'retiro' ? [base + 'scripts/pleamar/pleamar_fauna_actions.gd', base + 'scripts/pleamar/pleamar_violet_tendril.gd'] : []),
+    ...localCombatSfx, ...localPecioDestruction,
     ...rowboatScripts, ...rowingArt, ...runaraTransformation, ...retreatSpriteDetail, ...localCamp, ...localTravel,
   ])]
     .map(file => file.slice(base.length));
@@ -232,6 +241,18 @@ for (const cue of ['rise', 'whip', 'impact', 'dive']) {
 for (const [scope, validFrame] of [
   ['pleamar-octopus', /^characters\/imported\/sw-spore-octopus-pleamar-[a-z]+\/\d{2}-[a-z0-9-]+\.png$/],
   ['pleamar-idles', /^characters\/imported\/sw-[a-z-]+-pleamar-[a-z]+\/\d{2}-[a-z0-9-]+\.png$/],
+  ['pleamar-duels', /^characters\/imported\/(?:mia|mike|maria|sw-spore-octopus)-pleamar-(?:brace|stagger|evade|whip|hook)\/\d{2}-\d{2}\.png$/],
+  ['pleamar-sweep', /^characters\/imported\/(?:mia|mike|maria|sw-spore-octopus)-pleamar-sweep\/\d{2}-\d{2}\.png$/],
+  ['pleamar-rescue', /^characters\/imported\/(?:mia|mike|maria)-pleamar-(?:hold|struggle|haul|recover)\/\d{2}-\d{2}\.png$/],
+  ['pleamar-presa', /^characters\/imported\/sw-spore-octopus-pleamar-(?:coil|pulse|squeeze|tow|plunge|wrestle|resist|uncoil|snap)\/\d{2}-\d{2}\.png$/],
+  ['pleamar-sever', /^characters\/imported\/sw-spore-octopus-pleamar-sever\/\d{2}-\d{2}\.png$/],
+  ['pleamar-scar', /^characters\/imported\/sw-spore-octopus-pleamar-scar[a-z]+\/\d{2}-\d{2}\.png$/],
+  ['pleamar-current', /^characters\/imported\/sw-spore-octopus-pleamar-flow[a-z]+\/\d{2}-\d{2}\.webp$/],
+  ['pleamar-fauna', /^characters\/imported\/(?:sw-stirge|sw-fume-drake|sw-fire-snake|sw-violet-fungus|maria|mia|mike)-pleamar-[a-z]+\/\d{2}-\d{2}\.webp$/],
+  ['pleamar-colony', /^characters\/imported\/(?:sw-sinensa|sw-myconid-adult|sw-myconid-sprout|maria|mia|mike)-pleamar-[a-z]+\/\d{2}-\d{2}\.webp$/],
+  ['idle-compass', /^characters\/imported\/sw-compass-(?:mia|mike|maria)-(?:rest|guard)-(?:n|s|e|w|ne|nw|se|sw)\/\d{2}-\d{2}\.webp$/],
+  ['pleamar-fall', /^characters\/imported\/sw-spore-octopus-pleamar-fall\/\d{2}-\d{2}\.png$/],
+  ['pleamar-grip', /^characters\/imported\/(?:mia|mike|maria|sw-spore-octopus)-pleamar-grip\/\d{2}-\d{2}\.png$/],
   ['trinity-combat', /^characters\/imported\/sw-maria-combat-[a-z]+\/\d+-\d+\.png$/],
   ['idle-hd', /^characters\/imported\/sw-hd-(?:maria-(?:guard|rest)|(?:mia|mike)-(?:guard|rest|spell|hit)|zombie(?:-[234])?)\/\d+-\d+\.webp$/],
 ]) {
@@ -248,6 +269,10 @@ for (const [scope, validFrame] of [
   if (data.status !== 'reviewed-candidate' || data.revision !== data.review?.revision)
     throw new Error('Pending sprite review for ' + scope);
   emit(relative, pack);
+  if (scope === 'idle-compass') {
+    // The map scripts are relocated. Keep the texture paths in the shared root.
+    for (const prefix of ['pecio/', 'campamentos/']) emit(prefix + relative, pack);
+  }
   for (const clip of Object.values(data.animations)) {
     for (const frame of clip.runtimeFrames) {
       const file = frame.file.slice('res://'.length);

@@ -1,0 +1,71 @@
+{
+  "action": "idle",
+  "anatomy": "humanoid-dwarf",
+  "campaign": "stormwreck-isle",
+  "character": "mia",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "ne",
+  "fps": 10,
+  "frames": [
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/01.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/02.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/03.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/04.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/05.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/06.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/07.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/08.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/09.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/10.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/11.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/12.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/13.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/14.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/15.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/16.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/17.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/18.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/19.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/20.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/21.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/22.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/23.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/24.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/25.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/26.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/27.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/28.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/29.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/30.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/31.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/32.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/33.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-ne/34.webp"
+  ],
+  "id": "sw-compass-mia-rest-ne",
+  "kind": "animation",
+  "loop": true,
+  "minimumDistinctFrames": 34,
+  "pivot": [
+    0.5,
+    1.0
+  ],
+  "production": {
+    "method": "Directional joint bake with fixed soles",
+    "profile": "mia",
+    "direction": "ne",
+    "base": "assets/tokens/cleric-rest-v1.png",
+    "sourceHash": "278d463db03cf2270483d15720232f33085a9f635cad3a13ed576991769888c5",
+    "rig": "scripts/bake-compass-idles.py"
+  },
+  "referenceHeight": 280,
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "version": 1
+}

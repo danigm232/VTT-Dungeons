@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-myconid-sprout-pleamar-flinchfar",
+  "character": "sw-myconid-sprout",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_flinchfar",
+  "direction": "ne",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 165,
+  "pivot": [
+    0.5,
+    0.9583333333333334
+  ],
+  "dependencies": [
+    "sw-myconid-sprout"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/flinchfar/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/flinchfar/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/flinchfar/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/flinchfar/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/flinchfar/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/flinchfar/06.webp"
+  ],
+  "minimumDistinctFrames": 6,
+  "production": {
+    "base": "sw-myconid-sprout-pleamar-idle",
+    "extraSheet": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/masters/myconid-sprout.png",
+    "extraHash": "ad4f417ac530d54cba37ae2f503d4d182daca079b0bec5dad6baba13e8403ab8",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/masters/extra-myconid-sprout.png",
+    "sourceHash": "7dc00729baf18d140e24064bbd6bd2c1767e5b5f33a946e1370c6b38c4f38fc9",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

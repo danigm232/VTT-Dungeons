@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-stirge-pleamar-roost",
+  "character": "sw-stirge",
+  "campaign": "stormwreck-isle",
+  "anatomy": "winged-insect",
+  "action": "pleamar_roost",
+  "direction": "e",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 142,
+  "pivot": [
+    0.5,
+    0.9375
+  ],
+  "dependencies": [
+    "sw-stirge"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/12.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/13.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/14.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/15.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/16.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/17.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/18.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/19.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/20.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/21.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/22.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/23.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/24.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/25.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/26.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/27.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/28.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/29.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/roost/30.webp"
+  ],
+  "minimumDistinctFrames": 30,
+  "production": {
+    "base": "sw-stirge-pleamar-idle",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/masters/stirge.png",
+    "sourceHash": "f1946fcb7aa0952872272bbd7fce7e1e3c38fb0ac0f078f9ca180d1826bd1ae2",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

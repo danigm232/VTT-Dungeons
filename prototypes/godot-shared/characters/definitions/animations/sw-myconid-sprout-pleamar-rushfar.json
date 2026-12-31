@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-myconid-sprout-pleamar-rushfar",
+  "character": "sw-myconid-sprout",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_rushfar",
+  "direction": "ne",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 165,
+  "pivot": [
+    0.5,
+    0.9583333333333334
+  ],
+  "dependencies": [
+    "sw-myconid-sprout"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rushfar/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rushfar/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rushfar/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rushfar/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rushfar/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rushfar/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rushfar/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rushfar/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rushfar/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rushfar/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rushfar/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rushfar/12.webp"
+  ],
+  "minimumDistinctFrames": 12,
+  "production": {
+    "base": "sw-myconid-sprout-pleamar-idle",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/masters/myconid-sprout.png",
+    "sourceHash": "ad4f417ac530d54cba37ae2f503d4d182daca079b0bec5dad6baba13e8403ab8",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

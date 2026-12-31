@@ -1,0 +1,56 @@
+{
+  "id": "mia-pleamar-recover",
+  "version": 1,
+  "kind": "animation",
+  "character": "mia",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-dwarf",
+  "action": "pleamar_recover",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 5,
+  "loop": false,
+  "minimumDistinctFrames": 6,
+  "referenceHeight": 291,
+  "pivot": [
+    0.5,
+    0.9678456591639871
+  ],
+  "dependencies": [
+    "mia"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/13.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/14.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/15.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/16.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mia/idle-05.png",
+    "originalSha256": "98950fa5c8756f7637523963f3f53837118bf580250b60586f7afe4e086df0c4",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-mia.png",
+    "sha256": "da8d0971ef7b48b5dcb9f0075bd79660d93b81ae8954f228fec9cf5a8454611c",
+    "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+    "method": "ImageGen from originals, fixed baseline RGBA atlas",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "pending"
+  }
+}

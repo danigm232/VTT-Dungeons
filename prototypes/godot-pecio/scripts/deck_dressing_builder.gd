@@ -568,14 +568,35 @@ func build_zone_c2_forecastle() -> void:
 	ballista_node.rotation_degrees = Vector3(0, -65, 0)
 	c2_node.add_child(ballista_node)
 
-	# Cureña / afuste de madera con pivote de bronce
+	# Cureña / afuste de madera con pivote de bronce, carriles, cajas de torsión y trinquete de hierro (AAA C2)
 	var carriage = MeshInstance3D.new()
 	var car_box = BoxMesh.new()
-	car_box.size = Vector3(1.8, 0.65, 0.7)
+	car_box.size = Vector3(1.82, 0.56, 0.68)
 	carriage.mesh = car_box
-	carriage.material_override = PbrMaterialKit.create_oak_furniture_pbr("#423525")
-	carriage.position = Vector3(0, 0.32, 0)
+	carriage.material_override = PbrMaterialKit.create_oak_furniture_pbr("#584531")
+	carriage.position = Vector3(0, 0.30, 0)
 	ballista_node.add_child(carriage)
+
+	var bal_st_wood := ShipGeometry.begin(PbrMaterialKit.create_oak_furniture_pbr("#483726"))
+	var bal_st_iron := ShipGeometry.begin(mat_iron)
+	var bal_st_rope := ShipGeometry.begin(mat_rope)
+	# Carriles superiores del afuste + refuerzos metálicos + tambor de tensión roto
+	for rz in [-0.26, 0.26]:
+		ShipGeometry.beam(bal_st_wood, Vector3(-0.92, 0.64, rz), Vector3(0.95, 0.64, rz), 0.09, 0.10)
+		ShipGeometry.beam(bal_st_iron, Vector3(-0.88, 0.30, rz * 1.32), Vector3(0.88, 0.30, rz * 1.32), 0.04, 0.06)
+	# Cajas de madejas de torsión (una intacta a babor, una partida a estribor)
+	for tz in [-0.46, 0.46]:
+		ShipGeometry.beam(bal_st_wood, Vector3(0.72, 0.56, tz), Vector3(0.72, 1.08, tz), 0.22, 0.22)
+		ShipGeometry.beam(bal_st_iron, Vector3(0.72, 0.60, tz), Vector3(0.72, 0.66, tz), 0.26, 0.26)
+		ShipGeometry.beam(bal_st_iron, Vector3(0.72, 1.00, tz), Vector3(0.72, 1.06, tz), 0.26, 0.26)
+	# Trinquete de hierro trasero y cuerda de cáñamo destensada colgando
+	ShipGeometry.beam(bal_st_iron, Vector3(-0.84, 0.66, -0.34), Vector3(-0.84, 0.66, 0.34), 0.08, 0.08)
+	ShipGeometry.tube(bal_st_rope, [Vector3(0.68, 0.86, -1.06), Vector3(0.24, 0.62, -0.45), Vector3(-0.22, 0.54, 0.08), Vector3(0.18, 0.22, 0.48)], 0.024, 5)
+	# Brazo partido de estribor caído al pie de la cureña
+	ShipGeometry.beam(bal_st_wood, Vector3(0.45, 0.14, 0.58), Vector3(1.18, 0.08, 1.02), 0.14, 0.14, 0.45)
+	ShipGeometry.commit(ballista_node, "BallistaWoodDetails", bal_st_wood)
+	ShipGeometry.commit(ballista_node, "BallistaIronHardware", bal_st_iron)
+	ShipGeometry.commit(ballista_node, "BallistaSlackString", bal_st_rope)
 
 	var pivot = MeshInstance3D.new()
 	var piv_cyl = CylinderMesh.new()
@@ -587,14 +608,12 @@ func build_zone_c2_forecastle() -> void:
 	pivot.position = Vector3(0, 0.75, 0)
 	ballista_node.add_child(pivot)
 
-	# Brazos curvados de tensión de la balista
+	# Brazo babor conservado (el distal de estribor está partido, fiel al canon)
 	var bow_beam = MeshInstance3D.new()
 	var bow_box = BoxMesh.new()
-	bow_box.size = Vector3(0.18, 0.22, 2.4)
+	bow_box.size = Vector3(0.18, 0.22, 1.35)
 	bow_beam.mesh = bow_box
-	bow_beam.material_override = PbrMaterialKit.create_oak_furniture_pbr("#362b1e")
-	# Broken distal starboard arm: keep the original object and collision envelope.
-	bow_box.size.z = 1.35
+	bow_beam.material_override = PbrMaterialKit.create_oak_furniture_pbr("#4c3a28")
 	bow_beam.position = Vector3(0.7, 0.85, -0.45)
 	ballista_node.add_child(bow_beam)
 
@@ -932,14 +951,12 @@ func build_zone_c3_poop_deck() -> void:
 	mat_skylight_well.roughness = 0.96
 
 	var mat_skylight_glass := StandardMaterial3D.new()
-	mat_skylight_glass.albedo_color = Color(0.11, 0.22, 0.25, 0.72)
+	mat_skylight_glass.albedo_color = Color(0.08, 0.16, 0.19, 0.76)
 	mat_skylight_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat_skylight_glass.roughness = 0.10
-	mat_skylight_glass.metallic = 0.15
+	mat_skylight_glass.roughness = 0.12
+	mat_skylight_glass.metallic = 0.14
 	mat_skylight_glass.metallic_specular = 0.88
-	mat_skylight_glass.emission_enabled = true
-	mat_skylight_glass.emission = Color("#7a4b1f")
-	mat_skylight_glass.emission_energy_multiplier = 0.55
+	mat_skylight_glass.emission_enabled = false
 
 	var mat_skylight_frame := PbrMaterialKit.create_oak_furniture_pbr("#484234", 0.48)
 	mat_skylight_frame.roughness = 0.74
@@ -1744,6 +1761,21 @@ func _build_deck_skeleton(parent: Node3D, skel_name: String, world_pos: Vector3,
 	var mat_sock := StandardMaterial3D.new()
 	mat_sock.albedo_color = Color("#121211")
 	mat_sock.roughness = 0.96
+	# Jirones de casaca marinera podrida y hebilla de latón oxidado para romper el aspecto geométrico del esqueleto
+	var mat_rag := PbrMaterialKit.create_moldy_cloth_pbr("#2f3c42" if pose_seed % 2 == 0 else "#4c362c")
+	mat_rag.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var rag_st := ShipGeometry.begin(mat_rag)
+	ShipGeometry.quad(rag_st, Vector3(-0.14, 0.09, -0.17), Vector3(0.36, 0.13, -0.16), Vector3(0.34, 0.12, 0.16), Vector3(-0.18, 0.08, 0.18))
+	ShipGeometry.quad(rag_st, Vector3(-0.18, 0.08, 0.16), Vector3(0.24, 0.11, 0.15), Vector3(0.14, 0.03, 0.31), Vector3(-0.24, 0.02, 0.26))
+	ShipGeometry.commit(skel, "SailorCoatTatters", rag_st)
+	var buckle := MeshInstance3D.new()
+	var bk_b := BoxMesh.new()
+	bk_b.size = Vector3(0.06, 0.025, 0.07)
+	buckle.mesh = bk_b
+	buckle.material_override = mat_bronze
+	buckle.position = Vector3(-0.16, 0.10, 0.0)
+	skel.add_child(buckle)
+	PbrMaterialKit.add_contact_ao_disc(skel, Vector3(-0.15, 0.014, 0.0), 0.78, 0.38, 0.56, 0.0)
 	for ez in [-0.042, 0.042]:
 		var eye := MeshInstance3D.new()
 		var es := SphereMesh.new()

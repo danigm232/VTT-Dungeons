@@ -11,6 +11,7 @@ uniform float wind_amplitude : hint_range(0.02, 0.5) = 0.18;
 uniform float tear_flutter : hint_range(0.05, 1.0) = 0.35;
 uniform float rain_wetness = 0.0;
 uniform float tear_seed = 1.3;
+uniform float burn_amount : hint_range(0.0, 1.0) = 0.0;
 
 float hash21(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -64,13 +65,22 @@ void fragment() {
 	float slit_width_factor = smoothstep(v_slit_height, 0.96, UV.y);
 	bool vertical_rip = (UV.y > v_slit_height) && (v_ribbon_wave > (0.72 - slit_width_factor * 0.44) || v_ribbon_wave2 > (0.82 - slit_width_factor * 0.32));
 
-	// Desgarros laterales irregulares y rasgaduras verticales alargadas interiores
-	float side_fray = fbm(vec2(UV.y * 6.5 + s_off, UV.x * 2.0 + 4.1)) * 0.12;
-	float hole_field = fbm(UV * vec2(8.5, 3.2) + vec2(2.1 + s_off, 6.4));
-	float hole_mask = smoothstep(0.16, 0.76, UV.y) * smoothstep(0.06, 0.22, UV.x) * smoothstep(0.94, 0.78, UV.x);
-	bool torn_hole = (hole_field < 0.29) && (hole_mask > 0.34);
+	// Desgarros laterales irregulares y agujeros contenidos en zona alta/sólida (evita jirones flotando sueltos en el aire!)
+	float side_fray = fbm(vec2(UV.y * 6.5 + s_off, UV.x * 2.0 + 4.1)) * 0.10;
+	float hole_field = fbm(UV * vec2(7.5, 3.4) + vec2(2.1 + s_off, 6.4));
+	float safe_above_bottom = smoothstep(0.20, 0.34, bottom_cutoff - UV.y);
+	float hole_mask = smoothstep(0.14, 0.56, UV.y) * safe_above_bottom * smoothstep(0.12, 0.28, UV.x) * smoothstep(0.88, 0.72, UV.x);
+	bool torn_hole = (hole_field < 0.27) && (hole_mask > 0.42) && (UV.y < v_slit_height + 0.06);
 
-	if (UV.y > bottom_cutoff || vertical_rip || UV.x < side_fray * 0.65 || UV.x > (1.0 - side_fray * 0.65) || torn_hole) {
+	// Consumo progresivo por fuego (Fase 4 ShipFireSystem): arde desde los bordes inferiores con brasa naranja
+	float burn_noise = fbm(UV * vec2(6.5, 5.0) + vec2(s_off * 2.3, 1.4));
+	float burn_line = (1.0 - UV.y) * 0.78 + burn_noise * 0.32;
+	float burn_thresh = burn_amount * 1.18;
+	bool burned_away = (burn_amount > 0.01) && (burn_line < burn_thresh);
+	float char_band = (burn_amount > 0.01) ? smoothstep(burn_thresh + 0.24, burn_thresh + 0.02, burn_line) : 0.0;
+	float ember_band = (burn_amount > 0.02 && burn_amount < 0.98) ? smoothstep(burn_thresh + 0.085, burn_thresh + 0.005, burn_line) : 0.0;
+
+	if (UV.y > bottom_cutoff || vertical_rip || UV.x < side_fray * 0.65 || UV.x > (1.0 - side_fray * 0.65) || torn_hole || burned_away) {
 		discard;
 	}
 
@@ -89,7 +99,11 @@ void fragment() {
 	// Blanqueo salino cerca de la verga superior
 	base_rgb = mix(base_rgb, vec3(0.76, 0.74, 0.68), (1.0 - smoothstep(0.0, 0.24, UV.y)) * 0.22);
 
+	// Carbonizado y borde de brasas incandescentes cuando la vela arde
+	base_rgb = mix(base_rgb, vec3(0.06, 0.05, 0.04), char_band * 0.92);
+
 	ALBEDO = base_rgb * mix(1.0, 0.72, rain_wetness);
+	EMISSION = vec3(1.0, 0.34, 0.04) * ember_band * (1.8 + 0.6 * sin(TIME * 9.0 + UV.x * 18.0));
 	ROUGHNESS = mix(0.92, 0.62, rain_wetness);
 	METALLIC = 0.0;
 	SPECULAR = mix(0.14, 0.28, rain_wetness);

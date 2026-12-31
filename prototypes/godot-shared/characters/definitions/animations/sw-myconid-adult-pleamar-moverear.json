@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-myconid-adult-pleamar-moverear",
+  "character": "sw-myconid-adult",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_moverear",
+  "direction": "n",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 220,
+  "pivot": [
+    0.5,
+    0.96875
+  ],
+  "dependencies": [
+    "sw-myconid-adult"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/moverear/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/moverear/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/moverear/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/moverear/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/moverear/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/moverear/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/moverear/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/moverear/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/moverear/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/moverear/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "sw-myconid-adult-pleamar-idle",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/masters/myconid-adult.png",
+    "sourceHash": "ec1394d022d7566a62b41c94bd9ec0e9b3f3f7214af31385606994ae77c9fa7c",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

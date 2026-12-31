@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-stirge-pleamar-near",
+  "character": "sw-stirge",
+  "campaign": "stormwreck-isle",
+  "anatomy": "winged-insect",
+  "action": "pleamar_near",
+  "direction": "se",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 142,
+  "pivot": [
+    0.5,
+    0.9375
+  ],
+  "dependencies": [
+    "sw-stirge"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/12.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/13.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/14.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/15.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/16.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/17.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/18.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/19.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/near/20.webp"
+  ],
+  "minimumDistinctFrames": 20,
+  "production": {
+    "base": "sw-stirge-pleamar-idle",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/masters/stirge.png",
+    "sourceHash": "f1946fcb7aa0952872272bbd7fce7e1e3c38fb0ac0f078f9ca180d1826bd1ae2",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

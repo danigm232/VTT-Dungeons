@@ -1,0 +1,71 @@
+{
+  "action": "idle",
+  "anatomy": "humanoid-dwarf",
+  "campaign": "stormwreck-isle",
+  "character": "mia",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "se",
+  "fps": 10,
+  "frames": [
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/01.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/02.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/03.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/04.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/05.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/06.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/07.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/08.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/09.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/10.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/11.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/12.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/13.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/14.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/15.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/16.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/17.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/18.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/19.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/20.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/21.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/22.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/23.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/24.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/25.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/26.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/27.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/28.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/29.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/30.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/31.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/32.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/33.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-se/34.webp"
+  ],
+  "id": "sw-compass-mia-rest-se",
+  "kind": "animation",
+  "loop": true,
+  "minimumDistinctFrames": 34,
+  "pivot": [
+    0.5,
+    0.9773049645390072
+  ],
+  "production": {
+    "method": "Directional joint bake with fixed soles",
+    "profile": "mia",
+    "direction": "se",
+    "base": "sw-mia-idle8",
+    "sourceHash": "51ed9413a59b49229bf17b4bc14cc7a4072e8e8851c9cdaea96de068adad4e44",
+    "rig": "scripts/bake-compass-idles.py"
+  },
+  "referenceHeight": 181.10638297872342,
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "version": 1
+}

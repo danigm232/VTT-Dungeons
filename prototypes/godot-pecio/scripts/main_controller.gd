@@ -24,6 +24,7 @@ var party: Array[CharacterBody3D] = []
 var active_party_index: int = 0
 var vtt_ui: VttRoleUi
 var canon_ctrl: Node
+var destruction_ctrl: Node
 var _ui_capture_step: int = 0
 
 var capture_timer: float = 0.5
@@ -113,6 +114,10 @@ func _ready() -> void:
 	add_child(canon_ctrl)
 	if vtt_ui:
 		vtt_ui.set("canon_ctrl", canon_ctrl)
+
+	destruction_ctrl = preload("res://scripts/pecio_destruction_controller.gd").new()
+	destruction_ctrl.name = "PecioDestructionController"
+	add_child(destruction_ctrl)
 
 	# Según el PDF (pág. 23), en partida normal nueva la arpía comienza fuera cazando
 	if mode == "normal" and not has_audit_flag and DisplayServer.get_name() != "headless" and vtt_ui.world_state:

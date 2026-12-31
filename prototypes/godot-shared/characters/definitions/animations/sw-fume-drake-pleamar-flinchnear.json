@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-fume-drake-pleamar-flinchnear",
+  "character": "sw-fume-drake",
+  "campaign": "stormwreck-isle",
+  "anatomy": "limbless-winged",
+  "action": "pleamar_flinchnear",
+  "direction": "se",
+  "fps": 12,
+  "loop": false,
+  "referenceHeight": 244,
+  "pivot": [
+    0.5,
+    0.96
+  ],
+  "dependencies": [
+    "sw-fume-drake"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/flinchnear/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/flinchnear/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/flinchnear/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/flinchnear/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/flinchnear/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/flinchnear/06.webp"
+  ],
+  "minimumDistinctFrames": 6,
+  "production": {
+    "base": "sw-fume-drake-pleamar-idle",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/masters/fume-drake.png",
+    "sourceHash": "97162ccefd94a5d353667f7f29ed349480d0b24ae2b1f5b3264c1c31b98e497e",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

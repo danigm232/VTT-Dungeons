@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-myconid-adult-pleamar-near",
+  "character": "sw-myconid-adult",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_near",
+  "direction": "se",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 220,
+  "pivot": [
+    0.5,
+    0.96875
+  ],
+  "dependencies": [
+    "sw-myconid-adult"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/12.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/13.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/14.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/15.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/16.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/17.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/18.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/19.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/20.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/21.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/22.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/23.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/24.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/25.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/26.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/27.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/28.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/29.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/30.webp"
+  ],
+  "minimumDistinctFrames": 30,
+  "production": {
+    "base": "sw-myconid-adult-pleamar-idle",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/masters/myconid-adult.png",
+    "sourceHash": "ec1394d022d7566a62b41c94bd9ec0e9b3f3f7214af31385606994ae77c9fa7c",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

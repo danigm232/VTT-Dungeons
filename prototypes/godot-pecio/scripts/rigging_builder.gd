@@ -57,23 +57,103 @@ func build_main_mast_and_crow() -> void:
 	mast_node.name = "MainMastRigging"
 	add_child(mast_node)
 
-	# 1. Columna del mástil mayor de pino (de y=-6.5 a y=+16.5m, inclinado 1.5° hacia babor)
+	var pivot_pos := Vector3(0.35, 0.05, -0.48)
+
+	# 0. Tramo inferior del palo mayor (bajo cubierta C8/C9 + muñón astillado interior) y fogonadura octogonal en C1
+	var lower_mast := MeshInstance3D.new()
+	lower_mast.name = "MainMastBelowDeck"
+	var lm_cyl := CylinderMesh.new()
+	lm_cyl.top_radius = 0.56
+	lm_cyl.bottom_radius = 0.64
+	lm_cyl.height = 7.05
+	lm_cyl.radial_segments = 12
+	lower_mast.mesh = lm_cyl
+	lower_mast.material_override = mat_mast
+	lower_mast.position = Vector3(0.35, -3.02, -0.48)
+	lower_mast.rotation_degrees = Vector3(1.5, 0, -1.2)
+	mast_node.add_child(lower_mast)
+	lower_mast.create_trimesh_collision()
+
+	# Fogonadura de roble octogonal y zunchos de refuerzo en la base sobre cubierta C1 (detalle AAA a ras de héroe)
+	var partners := Node3D.new()
+	partners.name = "MainMastDeckPartners"
+	partners.position = pivot_pos
+	mast_node.add_child(partners)
+	var part_cyl := MeshInstance3D.new()
+	var pc_m := CylinderMesh.new()
+	pc_m.top_radius = 0.66
+	pc_m.bottom_radius = 0.78
+	pc_m.height = 0.44
+	pc_m.radial_segments = 8
+	part_cyl.mesh = pc_m
+	part_cyl.material_override = mat_cofa_trim
+	part_cyl.position = Vector3(0.0, 0.18, 0.0)
+	partners.add_child(part_cyl)
+	var base_iron := MeshInstance3D.new()
+	var bi_m := CylinderMesh.new()
+	bi_m.top_radius = 0.68
+	bi_m.bottom_radius = 0.72
+	bi_m.height = 0.09
+	bi_m.radial_segments = 8
+	base_iron.mesh = bi_m
+	base_iron.material_override = mat_cofa_iron
+	base_iron.position = Vector3(0.0, 0.36, 0.0)
+	partners.add_child(base_iron)
+
+	# Muñón astillado oculto en la base que se revela cuando el palo mayor cae físicamente (Fase 3)
+	var stump_splinters := Node3D.new()
+	stump_splinters.name = "MainMastBrokenStump"
+	stump_splinters.position = pivot_pos
+	stump_splinters.visible = false
+	mast_node.add_child(stump_splinters)
+	var st_stump := ShipGeometry.begin(PbrMaterialKit.create_wood_shaving_pbr("#6d5b41"))
+	for si in range(9):
+		var a := float(si) / 9.0 * TAU
+		var h_s := 0.55 + float((si * 3) % 4) * 0.24
+		ShipGeometry.beam(st_stump, Vector3(cos(a) * 0.46, 0.25, sin(a) * 0.46), Vector3(cos(a) * 0.28, h_s, sin(a) * 0.28), 0.18, 0.14, 0.22)
+	ShipGeometry.commit(stump_splinters, "BrokenStumpSplinters", st_stump)
+
+	# Pivote físico superior del palo mayor (Fase 3 MastCollapseSystem rota este conjunto íntegro)
+	var fall_pivot := Node3D.new()
+	fall_pivot.name = "MastFallPivot"
+	fall_pivot.position = pivot_pos
+	mast_node.add_child(fall_pivot)
+
+	# 1. Fuste superior del mástil mayor de pino (y=0.05..+16.5m sobre cubierta, inclinado por escora)
 	var mast_mesh = CylinderMesh.new()
 	mast_mesh.top_radius = 0.36
-	mast_mesh.bottom_radius = 0.62
-	mast_mesh.height = 23.0
+	mast_mesh.bottom_radius = 0.56
+	mast_mesh.height = 16.5
 	mast_mesh.radial_segments = 12
 
 	var mast_inst = MeshInstance3D.new()
 	mast_inst.name = "MainMastSpar"
 	mast_inst.mesh = mast_mesh
 	mast_inst.material_override = mat_mast
-	mast_inst.position = Vector3(0.35, 5.0, -0.48)
+	mast_inst.position = Vector3(0.0, 8.25, 0.0)
 	mast_inst.rotation_degrees = Vector3(1.5, 0, -1.2) # Inclinación física de escora
-	mast_node.add_child(mast_inst)
+	fall_pivot.add_child(mast_inst)
 	mast_inst.create_trimesh_collision()
 
-	# 2. Verga mayor transversal a y = 11.5m
+	# 7 zunchos forjados de hierro abrazando el fuste del palo mayor (hijos de MainMastSpar para alineación exacta con la escora)
+	var hoop_node := Node3D.new()
+	hoop_node.name = "MastIronHoops"
+	mast_inst.add_child(hoop_node)
+	for hy in [1.1, 2.8, 4.7, 6.6, 8.6, 10.6, 12.8]:
+		var t_h: float = clampf(hy / 16.5, 0.0, 1.0)
+		var r_h := lerpf(0.56, 0.36, t_h)
+		var hoop := MeshInstance3D.new()
+		var hm := CylinderMesh.new()
+		hm.top_radius = r_h + 0.022
+		hm.bottom_radius = r_h + 0.026
+		hm.height = 0.12
+		hm.radial_segments = 12
+		hoop.mesh = hm
+		hoop.material_override = mat_cofa_iron
+		hoop.position = Vector3(0.0, hy - 8.25, 0.0)
+		hoop_node.add_child(hoop)
+
+	# 2. Verga mayor transversal a y = 11.45m sobre el pivote
 	var yard_mesh = CylinderMesh.new()
 	yard_mesh.top_radius = 0.14
 	yard_mesh.bottom_radius = 0.22
@@ -84,11 +164,11 @@ func build_main_mast_and_crow() -> void:
 	yard_inst.name = "MainYard"
 	yard_inst.mesh = yard_mesh
 	yard_inst.material_override = mat_mast
-	yard_inst.position = Vector3(0.35, 11.5, -0.48)
+	yard_inst.position = Vector3(0.0, 11.45, 0.0)
 	yard_inst.rotation_degrees = Vector3(90, 0, 0)
-	mast_node.add_child(yard_inst)
+	fall_pivot.add_child(yard_inst)
 
-	# Verga superior (gavia) a y = 14.2m
+	# Verga superior (gavia) a y = 14.15m sobre el pivote
 	var top_yard_mesh = CylinderMesh.new()
 	top_yard_mesh.top_radius = 0.10
 	top_yard_mesh.bottom_radius = 0.16
@@ -99,22 +179,22 @@ func build_main_mast_and_crow() -> void:
 	top_yard.name = "TopYard"
 	top_yard.mesh = top_yard_mesh
 	top_yard.material_override = mat_mast
-	top_yard.position = Vector3(0.35, 14.2, -0.48)
+	top_yard.position = Vector3(0.0, 14.15, 0.0)
 	top_yard.rotation_degrees = Vector3(90, 0, 0)
-	mast_node.add_child(top_yard)
+	fall_pivot.add_child(top_yard)
 
 	# Amantillos (yardarm lifts) desde el tope del palo mayor hasta los penoles de ambas vergas
 	var lift_st := ShipGeometry.begin(mat_rope)
-	var mast_cap := Vector3(0.35, 16.05, -0.48)
+	var mast_cap := Vector3(0.0, 16.00, 0.0)
 	for side_l in [-1.0, 1.0]:
-		ShipGeometry.tube(lift_st, [mast_cap, Vector3(0.35, 11.55, -0.48 + side_l * 6.8)], 0.024, 5)
-		ShipGeometry.tube(lift_st, [Vector3(0.35, 15.85, -0.48), Vector3(0.35, 14.24, -0.48 + side_l * 4.4)], 0.020, 5)
-	ShipGeometry.commit(mast_node, "YardarmLifts", lift_st)
+		ShipGeometry.tube(lift_st, [mast_cap, Vector3(0.0, 11.50, side_l * 6.8)], 0.024, 5)
+		ShipGeometry.tube(lift_st, [Vector3(0.0, 15.80, 0.0), Vector3(0.0, 14.19, side_l * 4.4)], 0.020, 5)
+	ShipGeometry.commit(fall_pivot, "YardarmLifts", lift_st)
 
 	# 3. La Cofa del Vigía (+15 m) con barandilla de tablones y nido de harpías
-	build_crows_nest(mast_node, Vector3(0.35, WreckStructure.CROW_HEIGHT, -0.48))
+	build_crows_nest(fall_pivot, Vector3(0.0, WreckStructure.CROW_HEIGHT - pivot_pos.y, 0.0))
 
-	# 4. Escalas de cuerda (flechastes) laterales de subida P10
+	# 4. Escalas de cuerda (flechastes) laterales de subida P10 separadas por banda para corte/rotura en Fase 3
 	build_shrouds_and_ratlines(mast_node)
 
 func build_crows_nest(parent: Node3D, pos: Vector3) -> void:
@@ -351,8 +431,12 @@ func build_crows_nest(parent: Node3D, pos: Vector3) -> void:
 	crow_node.add_child(cofa_sky)
 
 func build_shrouds_and_ratlines(parent: Node3D) -> void:
-	# Obenques principales con grosor real visibles desde cámara táctica
+	# Obenques principales agrupados por banda (cortables/rotura física en Fase 3)
 	for side in [-1.0, 1.0]:
+		var shroud_grp := Node3D.new()
+		shroud_grp.name = "Shrouds_Port" if side < 0.0 else "Shrouds_Stbd"
+		parent.add_child(shroud_grp)
+
 		var deck_z = side * (WreckStructure.get_beam_at(-0.5) + 0.36)
 		var num_ropes = 4
 		for i in range(num_ropes):
@@ -370,7 +454,7 @@ func build_shrouds_and_ratlines(parent: Node3D) -> void:
 			var rope_inst = MeshInstance3D.new()
 			rope_inst.mesh = rope_cyl
 			rope_inst.material_override = mat_rope
-			parent.add_child(rope_inst)
+			shroud_grp.add_child(rope_inst)
 			rope_inst.look_at_from_position((p_deck + p_top) * 0.5, p_top, Vector3.UP)
 			rope_inst.rotate_object_local(Vector3.RIGHT, deg_to_rad(90))
 
@@ -393,9 +477,12 @@ func build_shrouds_and_ratlines(parent: Node3D) -> void:
 			rung_inst.material_override = mat_rope
 			rung_inst.position = Vector3((x0 + x1) * 0.5, y, z)
 			rung_inst.rotation_degrees = Vector3(0, 0, 90)
-			parent.add_child(rung_inst)
+			shroud_grp.add_child(rung_inst)
 
 	# Escala de cuerda colgante de 15 m desde cubierta C1 directamente hasta la muesca exterior de entrada P10
+	var ladder_grp := Node3D.new()
+	ladder_grp.name = "CrowsNestRopeLadder"
+	parent.add_child(ladder_grp)
 	var ladder_rope_st := ShipGeometry.begin(mat_rope)
 	var ladder_rung_st := ShipGeometry.begin(mat_cofa_trim)
 	var notch_ang := 3.0 / 16.0 * TAU # Centro entre i=2 y i=3 (67.5°)
@@ -420,8 +507,8 @@ func build_shrouds_and_ratlines(parent: Node3D) -> void:
 		pc.z += sin(t * PI) * 0.14
 		pc.x += sin(t * PI) * 0.08
 		ShipGeometry.beam(ladder_rung_st, pc - rung_dir * 1.12, pc + rung_dir * 1.12, 0.046, 0.042)
-	ShipGeometry.commit(parent, "CrowsNestRopeLadder_Ropes", ladder_rope_st)
-	ShipGeometry.commit(parent, "CrowsNestRopeLadder_Rungs", ladder_rung_st)
+	ShipGeometry.commit(ladder_grp, "CrowsNestRopeLadder_Ropes", ladder_rope_st)
+	ShipGeometry.commit(ladder_grp, "CrowsNestRopeLadder_Rungs", ladder_rung_st)
 
 func build_fallen_foremast() -> void:
 	# Mástil trinquete partido en proa que descansa sobre el arrecife
@@ -455,10 +542,13 @@ func build_fallen_foremast() -> void:
 	fallen.create_trimesh_collision()
 
 func build_hanging_tattered_sails() -> void:
-	# Velamen ampliado, asimétrico y desgarrado verticalmente colgando de ambas vergas sin colisionar
+	# Velamen ampliado, asimétrico y desgarrado verticalmente acoplado a MastFallPivot (acompaña al mástil si cae!)
+	var pivot := find_child("MastFallPivot", true, false) as Node3D
+	var host: Node3D = pivot if pivot else self
+	var p_off := Vector3(0.35, 0.05, -0.48) if pivot else Vector3.ZERO
 	var sails_node = Node3D.new()
 	sails_node.name = "TatteredSails"
-	add_child(sails_node)
+	host.add_child(sails_node)
 
 	# PlaneMesh.size = Vector2(ancho_en_Z, alto_en_Y) tras rotation_degrees = Vector3(90, 90, 0)
 	# Verga mayor en y=11.5 (z:-7.7..6.8), verga superior en y=14.2 (z:-5.2..4.3), palo en z=-0.48
@@ -481,7 +571,7 @@ func build_hanging_tattered_sails() -> void:
 		var sail_inst = MeshInstance3D.new()
 		sail_inst.mesh = sail_mesh
 		sail_inst.material_override = sail_mat
-		sail_inst.position = s["pos"]
+		sail_inst.position = (s["pos"] as Vector3) - p_off
 		sail_inst.name = "SailPatch_%d" % sails_node.get_child_count()
 		sail_inst.rotation_degrees = Vector3(90, 90, 0)
 		sails_node.add_child(sail_inst)

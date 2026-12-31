@@ -1,0 +1,59 @@
+{
+  "id": "sw-spore-octopus-pleamar-sweep",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_sweep",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 10,
+  "loop": false,
+  "minimumDistinctFrames": 8,
+  "referenceHeight": 230,
+  "pivot": [
+    0.5,
+    0.96
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/08.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+    "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+    "master2": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep2.png",
+    "sha256b": "86883c87e969250fa7a76628294f4a8f7fa882aee5af3a334ccd32d0c200831e",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep.png",
+    "sha256": "e04bca28749b54916ae1ee23a29210ab2e8703211ad4d3d06ce5870b7734605e",
+    "method": "ImageGen from original, RGBA extraction on fixed baseline",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  }
+}

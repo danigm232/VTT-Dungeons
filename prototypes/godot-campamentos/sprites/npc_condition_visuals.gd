@@ -20,7 +20,7 @@ static func sync(body: Node3D, actor: Dictionary, options: Dictionary={}) -> voi
 	var modular=body.get_node_or_null("CharacterVisual")
 	if modular==null: modular=preload("res://characters/visual_runtime.gd").attach(body,str(actor.get("id","")))
 	if modular: modular.from_rules(actor,options)
-	var modular_conditions: Array=["envenenada","petrificada","invisible","paralizada","hechizada","asustada","restringida","apresada","agarrada","cegada","ensordecida","aturdida","inconsciente","agotamiento","incapacitada","derribada","oculta"]
+	var modular_conditions: Array=["envenenada","petrificada","congelada","helada","quemada","ardiendo","maldita","invisible","paralizada","hechizada","asustada","restringida","apresada","agarrada","cegada","ensordecida","aturdida","inconsciente","agotamiento","incapacitada","derribada","oculta"]
 	if modular: keys=keys.filter(func(key): return key not in modular_conditions)
 	var nodes: Dictionary=body.get_meta("condition_layers",{})
 	for node in nodes.values():

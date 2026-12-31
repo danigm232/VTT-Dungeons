@@ -5,10 +5,12 @@ const NPC = preload("res://sprites/npc_sprite_library.gd")
 const Cues = preload("res://combat/combat_cues.gd")
 const Catalog = preload("res://combat/combat_catalogue.gd")
 const Library = preload("res://sprites/sprite_library.gd")
+const ActionSfx = preload("res://combat/action_sfx.gd")
 const STEP_SECONDS := .26
 const Party = preload("res://table/party_motion.gd")
 const Motion = preload("res://table/combat_motion.gd")
 var cues := Cues.new()
+var sfx := ActionSfx.new()
 var cast := {}
 var encounter
 var audio
@@ -22,6 +24,7 @@ func setup(e,director) -> void:
 	encounter = e
 	audio = director
 	add_child(cues)
+	add_child(sfx)
 	slash_mat.vertex_color_use_as_albedo = true
 	slash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	slash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -119,6 +122,9 @@ func pose(id: String,key: String,seconds: float) -> void:
 func clip_for(item: Dictionary,key: String) -> Dictionary:
 	var profile: Dictionary = item.profile
 	var dir := Facing.view_direction(item.sprite,item.dir)
+	if key.begins_with("hit") and profile.get("idle_hd", false) and not profile.has("npc_species"):
+		var reaction := Facing.impact_clip(profile, dir, key)
+		if not reaction.is_empty(): return reaction
 	if key in ["attack","walk","run"] and profile.get("dir_"+key,{}).has(dir): return profile["dir_"+key][dir]
 	if profile.get("dir_states",{}).get(key,{}).has(dir): return profile.dir_states[key][dir]
 	return profile.clips.get(key,profile.clips.get("combat_idle",{}))
@@ -160,11 +166,13 @@ func _process(delta: float) -> void:
 		var sprite: Sprite3D = item.sprite
 		sprite.texture = f.tex
 		sprite.flip_h = f.get("flip_h",false) or clip.get("flip_h",false)
-		if key in ["attack_arrow","attack_throw","attack_unarmed","dodge","stealth","hit","stand","fortitude","fall","prone","defeated","death"] and not item.profile.get("dir_states",{}).has(key) and Facing.view_direction(sprite,item.dir) in ["w","nw","sw"]:
+		if (key == "hit" and a.kind != "player" or key in ["attack_arrow","attack_throw","attack_unarmed","dodge","stealth","stand","fortitude","fall","prone","defeated","death"]) and not item.profile.get("dir_states",{}).has(key) and Facing.view_direction(sprite,item.dir) in ["w","nw","sw"]:
 			sprite.flip_h = not sprite.flip_h
 		var h: float = a.height*f.height_scale
 		sprite.pixel_size = h/maxf(1,f.tex.get_height())
 		sprite.position = item.feet+Vector3.UP*h*(.5+f.get("floor_offset",0))
+		if key.begins_with("hit"):
+			sprite.position += Facing.recoil(item.get("push", Vector3.ZERO), item.elapsed)
 		item.badge.position = item.feet+Vector3.UP*(a.height+.38)
 		item.badge.visible = not a.defeated or item.get("waiting",false)
 
@@ -211,6 +219,8 @@ func play(event: Dictionary) -> void:
 				var duration := clampf(clip.frames.size()/float(clip.fps),.36,1.25)
 				pose(event.actor,key,duration)
 				if event.action.id not in ["dash","disengage","hide","dodge","improvise"]: busy = duration
+			cues.explore_cue(str(event.action.id), item.feet, dest, false)
+			sfx.play_basic_or_explore(str(event.action.id), muted)
 		"end": sound("res://combat/audio/spell.ogg",.78)
 		"area": contact(event)
 		"action":
@@ -233,7 +243,7 @@ func play(event: Dictionary) -> void:
 				start += (finish-start).normalized()*.32
 			if key.ends_with("attack_throw"):
 				start += (finish-start).normalized()*.41
-			var flight := clampf(start.distance_to(finish)/23,.13,.65) if event.action.id!="sacred-flame" and cues.has_projectile(event.action.animationType) else 0.0
+			var flight := clampf(start.distance_to(finish)/(12.5 if key.ends_with("attack_throw") else 21.0),.20,.65) if event.action.id!="sacred-flame" and cues.has_projectile(event.action.animationType) else 0.0
 			busy = maxf(length,release+flight+.62)
 			pose(a.id,key,length)
 			if a.get("voice","")=="undead": sound("res://pecio/assets/audio/pecio/zombie-moaning.ogg")
@@ -243,8 +253,7 @@ func play(event: Dictionary) -> void:
 			tween.tween_callback(func():
 				if key=="spell":
 					halo(start,cues.color_for(event.action),1.0)
-					sound("res://combat/audio/spell.ogg",1.18)
-				else: sound("res://combat/audio/weapon.ogg",1.14 if flight else .96)
+				sfx.play_release(event.action, key, muted)
 				if flight:
 					cues.launch(event.action,start,finish,flight,false,contact.bind(event))
 				else:
@@ -348,7 +357,15 @@ func contact(event: Dictionary) -> void:
 		reaction = "hit_fire" if action.get("damageType","")=="fuego" or event.type=="area" else "hit_arcane" if action.get("magical",false) else "hit_physical"
 	if a.defeated: reaction = "fall"
 	elif not hit: reaction = "dodge"
-	if not healing: pose(a.id,reaction,.58)
+	if not healing:
+		var seconds := 0.58
+		if reaction.begins_with("hit") and a.kind == "player":
+			var clip := clip_for(cast[a.id], reaction)
+			if not clip.is_empty(): seconds = clip.frames.size() / maxf(12.0, clip.fps)
+			var source: Dictionary = encounter.rules.actors.get(event.get("actor", ""), a)
+			var push: Vector3 = a.position - source.position
+			cast[a.id].push = Vector3(push.x,0,push.z)
+		pose(a.id,reaction,seconds)
 	var label := Label3D.new()
 	label.text = (("¡Crítico!  " if critical else "")+"−%d"%event.amount) if hit else "Fallo"
 	label.modulate = Color("ffd579") if critical else Color("ffac8c") if hit else Color("b8deee")
@@ -366,11 +383,13 @@ func contact(event: Dictionary) -> void:
 		var tint := Color("78ffce") if healing else Color("ff9f45") if event.type=="area" else cues.color_for(effect)
 		var point: Vector3 = a.position+Vector3.UP*(a.eye*.74)
 		cues.spell_impact(effect,a.position,point,false)
-		halo(point,tint,1.65 if critical else 1.06)
+		halo(point,tint,1.10 if critical else 0.68)
 		if effect.get("magical",false) or effect.get("animationType","")=="magicalProjectile" or critical or event.type=="area" or healing:
 			ripple(a.position+Vector3.UP*.13,tint,healing)
 		sparks(a.position+Vector3.UP*.25 if healing else point,tint,.95 if critical or healing else .66,healing)
-		if not healing: sound("res://combat/audio/weapon.ogg",.65 if critical else .84,-14)
+		sfx.play_contact(effect, "heal" if healing else "hit", muted, critical)
+	else:
+		sfx.play_contact(event.get("action", {}), "miss", muted, false)
 	var tween := label.create_tween().set_parallel()
 	tween.tween_property(label,"position:y",label.position.y+.9,.85)
 	tween.tween_property(label,"modulate:a",0.0,.44).set_delay(.43)

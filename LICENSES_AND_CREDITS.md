@@ -222,3 +222,53 @@ Tres láminas derivadas con ImageGen integrada a partir de los diseños existent
 ### Incorporación del gul · 12/12/2026
 
 Siete láminas de ImageGen integrada, derivadas de la caída en cada rumbo y de la incorporación N del mismo personaje. [Procedencia](campaigns/stormwreck-isle/public/art/characters/pecio-gul-reposo-recuperacion/provenance.json).
+
+### Pleamar B1 · 30/12/2026
+
+Arte de la mesa de Dungeons derivado de las referencias originales de Mike, Mía, Trinity y el pulpo mediante ImageGen, con preparación de atlas por Codex, Node y FFmpeg. Cuatro láminas y 48 PNG en `campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/`. [Fuentes y modificaciones](docs/governance/tasks/20261228-codex-auditoria-sinensa-pulpo.md). Uso privado de la mesa sujeto a los derechos de los originales. Sin licencia abierta añadida.
+
+### Barrido bajo · 30/12/2026
+
+Arte privado de Dungeons preparado con ImageGen y Codex a partir de las referencias de los cuatro actores de B1. En `campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/`, láminas `masters/sweep.png` y `masters/sweep2.png`, 32 derivados en `sweep/`. Extracción RGBA con Node y FFmpeg, ajuste del alfa, anclaje y secuenciación. Se mantienen los derechos de los originales. Sin licencia de redistribución.
+
+### Pleamar B1 · Agarre y barca · 2026-12-30
+
+Arte de la mesa de Dungeons, preparado por Codex con ImageGen desde los cuatro originales locales. Lámina en campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/grip.png. Dieciséis poses y ocho transiciones derivadas del barrido de los mismos actores, separadas y alineadas en grip/. Fuentes y hashes en las definiciones de animación pleamar-grip. Uso interno conforme a los permisos de los originales, sin nueva licencia de redistribución. Casco y fragmentos derivados del modelo local retiro_rowboat_01 y la textura oak-v4.webp, sin nuevos recursos externos.
+
+### Pleamar · Rescate en B1
+
+Dungeons, Codex e ImageGen. Tres originales de personaje y tentáculo registrados en las definiciones pleamar-hold, struggle, haul y recover. Láminas en campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-*.png. Extracción RGBA con Node y FFmpeg, 48 imágenes en rescue/. Uso interno de la mesa conforme a las fuentes originales. Equipo integrado en el dibujo.
+
+### Pulpo P1 · 2026-12-30
+
+Codex e ImageGen para la mesa Dungeons a partir de pleamar-octopus-v1/breach/06.png y pleamar-duels-v1/grip/arm/03.png. En campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1 se conservan masters/p1-0.png a p1-4.png y 80 recortes p1/ con anclaje en la base. Node y FFmpeg para extracción RGBA. Huellas en las nueve definiciones de animación. Uso interno según los permisos originales.
+
+### Pulpo de B1 · Derrota · 30/12/2026
+
+Dungeons, Codex e ImageGen a partir de base-v1/spore-octopus.png y pleamar-idle-v2/wide/01.png de la propia campaña. Original en campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/fall.png, doce recortes con referencia de agua común en fall/. Extracción con FFmpeg. Huellas en sw-spore-octopus-pleamar-fall.json. Uso interno según los permisos originales.
+
+### Pleamar B1 · Tentáculo desprendido · 30/12/2026
+
+Codex e ImageGen para Dungeons. Referencias de la campaña en pleamar-octopus-v1/breach/06.png y pleamar-duels-v1/grip/arm/03.png. Lámina campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sever.png. Seis fases RGBA en sever/ separadas y reducidas con FFmpeg. Huellas en sw-spore-octopus-pleamar-sever.json. Uso interno sujeto a los permisos originales.
+
+### Pleamar B1 · Brazo amputado · 31/12/2026
+
+Codex e ImageGen para Dungeons. Originales de campaña spore-octopus.png, pleamar-idle-v2/wide/01.png y pleamar-duels-v1/sever/06.png. Derivado campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/wounded.png. Máscaras por ángulo con Node y FFmpeg sobre poses originales en scar/. Huellas y bases en las definiciones sw-spore-octopus-pleamar-scar*. Uso interno sujeto a los permisos originales.
+
+### Pleamar y protagonistas · Reposo direccional · 31/12/2026
+
+Dungeons y Codex. Arte de la campaña con los mismos permisos de uso interno. Derivados WebP sin pérdida en prototypes/godot-shared/characters/sources/idle-compass y pleamar-current. Orígenes y huellas en definitions/animations/sw-compass-* y sw-spore-octopus-pleamar-flow*. scripts/export-compass-idles.gd usa las poses del perfil nativo. scripts/bake-compass-idles.py adapta la articulación de bake-idle-hd.gd y calcula fases intermedias del pulpo mediante flujo óptico. No se distribuyen las herramientas de producción.
+
+### Pleamar · Fauna B1/B3/B6 · 31/12/2026
+
+Codex e ImageGen para Dungeons. Originales de la campaña en campaigns/stormwreck-isle/public/art/characters/base-v1/{stirge,fume-drake,fire-snake}/idle-01.png. Láminas derivadas en pleamar-fauna-v1/masters. Reacciones de héroes basadas en sw-compass-{mia,mike,maria}-guard-se. Recorte, limpieza del mate, animación y registro mediante scripts/bake-pleamar-fauna.mjs y FFmpeg. WebP sin pérdida en pleamar-fauna-v1. Huellas en las definiciones de pleamar-fauna. Uso interno sujeto a los permisos originales.
+
+### Pleamar · Desplazamiento y ataques de fauna · 31/12/2026
+
+Codex e ImageGen para Dungeons. Láminas derivadas de campañas propias en campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/masters/*-motion.png a partir de base-v1/{stirge,fume-drake,fire-snake}/idle-01.png. Mismos permisos internos. Animaciones direccionales mediante scripts/bake-pleamar-fauna.mjs --motion y FFmpeg. Huellas en las definiciones de cada secuencia. Sin distribución de las fuentes originales fuera del proyecto.
+
+### Pleamar · Hongo violeta B2 · 31/12/2026
+
+Codex e ImageGen para Dungeons. Lámina campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/masters/violet-fungus.png a partir de base-v1/violet-fungus/idle-01.png y pleamar-idle-v2/rest/violet-fungus-01.png y violet-fungus-wake-08.png. Animaciones derivadas y reacciones wither basadas en sw-compass-*-guard-se, mediante scripts/bake-pleamar-fauna.mjs --violet y FFmpeg. Huellas en las definiciones. Uso interno sujeto a los permisos originales.
+
+2026-12-31 · Pleamar, colonia. Arte original del proyecto y derivados con ImageGen, Node y FFmpeg. Uso interno bajo las condiciones de los originales, sin licencia abierta añadida. campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1. Véase docs/evidence/PLEAMAR_COLONY_20261231.md.

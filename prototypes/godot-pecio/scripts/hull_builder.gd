@@ -230,19 +230,23 @@ func build_transom() -> void:
 	mesh_inst.mesh = st.commit()
 	add_child(mesh_inst)
 
-	# Tablones astillados irregulares enmarcando la brecha submarina P16 (manteniendo paso libre central)
+	# Tablones astillados irregulares enmarcando la brecha submarina P16 (manteniendo paso libre central y rompiendo el corte rectangular)
 	var splinters := Node3D.new()
 	splinters.name = "SternBreachSplinters"
 	mesh_inst.add_child(splinters)
 	for sp_cfg in [
 		{"pos": Vector3(x + 0.08, -2.55, -1.62), "rot": Vector3(8, 12, -20),  "size": Vector3(0.28, 1.55, 0.24)},
 		{"pos": Vector3(x + 0.06, -3.55, -1.72), "rot": Vector3(-6, 15, -12), "size": Vector3(0.24, 1.25, 0.22)},
+		{"pos": Vector3(x + 0.14, -4.45, -1.65), "rot": Vector3(11, 22, -16), "size": Vector3(0.26, 1.35, 0.22)},
 		{"pos": Vector3(x + 0.08, -2.55, 1.62),  "rot": Vector3(-8, -10, 18), "size": Vector3(0.28, 1.55, 0.24)},
 		{"pos": Vector3(x + 0.06, -3.45, 1.70),  "rot": Vector3(6, -14, 12),  "size": Vector3(0.24, 1.15, 0.22)},
+		{"pos": Vector3(x + 0.14, -4.35, 1.64),  "rot": Vector3(-9, -20, 14), "size": Vector3(0.26, 1.28, 0.22)},
 		{"pos": Vector3(x + 0.08, -2.76, -0.75), "rot": Vector3(12, 8, 18),   "size": Vector3(0.28, 0.34, 1.65)},
 		{"pos": Vector3(x + 0.05, -2.92, -1.18), "rot": Vector3(5, -6, 14),   "size": Vector3(0.24, 0.52, 0.42)},
 		{"pos": Vector3(x + 0.08, -2.78, 0.78),  "rot": Vector3(-10, -8, 14), "size": Vector3(0.28, 0.32, 1.55)},
 		{"pos": Vector3(x + 0.05, -2.96, 1.15),  "rot": Vector3(-4, 7, 16),   "size": Vector3(0.24, 0.48, 0.38)},
+		{"pos": Vector3(x - 0.02, -2.84, -0.15), "rot": Vector3(6, -12, 24),  "size": Vector3(0.22, 0.44, 0.30)},
+		{"pos": Vector3(x - 0.02, -2.88, 0.55),  "rot": Vector3(-7, 10, 22),  "size": Vector3(0.22, 0.38, 0.28)},
 	]:
 		var sp := MeshInstance3D.new()
 		var sbx := BoxMesh.new()
@@ -253,7 +257,7 @@ func build_transom() -> void:
 		sp.rotation_degrees = sp_cfg["rot"]
 		splinters.add_child(sp)
 
-	# Galería acristalada de popa + coronamiento (taffrail) sobre el espejo
+	# Galería acristalada de popa + coronamiento (taffrail) + moldura de bovedilla y placa del navío
 	var gallery = Node3D.new()
 	gallery.name = "SternGallery"
 	mesh_inst.add_child(gallery)
@@ -266,12 +270,50 @@ func build_transom() -> void:
 	taffrail.position = WreckStructure.get_world_pos(x - 0.08, 3.85, 0.0)
 	gallery.add_child(taffrail)
 
+	# Moldura inferior de bovedilla, ménsulas laterales talladas y placa de nombre envejecida («El Rosa de los Vientos»)
+	var lower_fascia := MeshInstance3D.new()
+	var lf_box := BoxMesh.new()
+	lf_box.size = Vector3(0.34, 0.26, beam * 1.72)
+	lower_fascia.mesh = lf_box
+	lower_fascia.material_override = mat_oak_trim
+	lower_fascia.position = WreckStructure.get_world_pos(x - 0.10, 0.52, 0.0)
+	gallery.add_child(lower_fascia)
+
+	for kz in [-beam * 0.78, -beam * 0.38, beam * 0.38, beam * 0.78]:
+		var knee := MeshInstance3D.new()
+		var kn_box := BoxMesh.new()
+		kn_box.size = Vector3(0.28, 1.38, 0.18)
+		knee.mesh = kn_box
+		knee.material_override = mat_oak_trim
+		knee.position = WreckStructure.get_world_pos(x - 0.12, -0.20, kz)
+		knee.rotation_degrees = Vector3(0.0, 0.0, -14.0)
+		gallery.add_child(knee)
+
+	var mat_brass_aged := PbrMaterialKit.create_aged_copper_pbr("#8a703c")
+	mat_brass_aged.metallic = 0.62
+	mat_brass_aged.roughness = 0.48
+	var nameplate := MeshInstance3D.new()
+	nameplate.name = "SternNameplate"
+	var np_box := BoxMesh.new()
+	np_box.size = Vector3(0.08, 0.42, 3.25)
+	nameplate.mesh = np_box
+	nameplate.material_override = mat_oak_trim
+	nameplate.position = WreckStructure.get_world_pos(x - 0.14, 0.96, 0.0)
+	gallery.add_child(nameplate)
+	for np_y in [0.76, 1.16]:
+		var ntrim := MeshInstance3D.new()
+		var nt_box := BoxMesh.new()
+		nt_box.size = Vector3(0.11, 0.05, 3.30)
+		ntrim.mesh = nt_box
+		ntrim.material_override = mat_brass_aged
+		ntrim.position = WreckStructure.get_world_pos(x - 0.16, np_y, 0.0)
+		gallery.add_child(ntrim)
+
+	# Contravidrio oscuro real de camarote abandonado (sin brillo cálido artificial de faroles apagados)
 	var mat_win_backing = StandardMaterial3D.new()
-	mat_win_backing.albedo_color = Color("#1c1109")
-	mat_win_backing.emission_enabled = true
-	mat_win_backing.emission = Color("#592d0c")
-	mat_win_backing.emission_energy_multiplier = 0.42
-	mat_win_backing.roughness = 0.92
+	mat_win_backing.albedo_color = Color("#0c1418")
+	mat_win_backing.emission_enabled = false
+	mat_win_backing.roughness = 0.94
 
 	var mat_iron_mullion = mat_iron
 

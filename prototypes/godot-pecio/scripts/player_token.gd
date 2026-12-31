@@ -87,6 +87,7 @@ var active_clip_fps: float = 4.0
 var active_clip_loop: bool = true
 var active_clip_flip_h: bool = false
 var active_clip_drawn_motion: bool = false
+var _compass_idle := false
 var anim_frame_idx: int = 0
 var anim_timer: float = 0.0
 var action_lock_timer: float = 0.0
@@ -125,7 +126,8 @@ var jump_duration: float = 0.56
 var jump_peak_height: float = 1.05
 var walk_cycle: float = 0.0
 var idle_breath_time: float = 0.0
-var hit_flash_timer: float = 0.0
+var hit_elapsed := 1.0
+var hit_direction := Vector3.ZERO
 var vfx_timer: float = 0.0
 var vfx_duration: float = 0.38
 var vfx_mode: String = ""
@@ -137,6 +139,7 @@ var current_floor_offset: float = 0.0
 
 # Sistema de Antorcha Viva
 var is_torch_lit: bool = false
+var is_arcane_light: bool = false
 var flicker_time: float = 0.0
 var is_transitioning: bool = false
 var input_override: Vector2 = Vector2.ZERO
@@ -265,21 +268,54 @@ func set_active(active: bool) -> void:
 		carried_light.light_energy = (2.6 if is_active_player else 1.4) if is_torch_lit else 0.0
 	_sync_torch_sparks()
 
+func toggle_torch() -> void:
+	set_torch_mode(not is_torch_lit, true)
+
+func _is_underwater_for_light() -> bool:
+	if in_water:
+		return true
+	var vessel := get_parent() as Node3D
+	var lp := position if (vessel and vessel.name == "ShipVessel") else global_position
+	return lp.y < -4.15
+
 func set_torch_mode(lit: bool, animate: bool = true) -> void:
 	is_torch_lit = lit
+	var underwater_now := _is_underwater_for_light()
+	is_arcane_light = lit and underwater_now
 	if animate and is_active_player and not is_npc:
 		play_action_animation("interact", 0.42)
 	if carried_light:
 		carried_light.visible = is_torch_lit
 		if is_torch_lit:
-			carried_light.light_color = Color("#ff9a35")
-			carried_light.omni_range = 20.0
-			carried_light.omni_attenuation = 1.1
-			carried_light.shadow_enabled = false
-			carried_light.light_energy = 2.6 if is_active_player else 1.4
+			if is_arcane_light:
+				# Luz mágica / farol hermético submarino (ilumina C9 sin violar física del fuego bajo el agua)
+				carried_light.light_color = Color("#74e0ee")
+				carried_light.omni_range = 20.5
+				carried_light.omni_attenuation = 1.02
+				carried_light.shadow_enabled = false
+				carried_light.light_energy = 4.4 if is_active_player else 2.2
+				if torch_flame_mesh and torch_flame_mesh.material_override is StandardMaterial3D:
+					var mf := torch_flame_mesh.material_override as StandardMaterial3D
+					mf.albedo_color = Color("#c8f8ff")
+					mf.emission = Color("#58d6ec")
+					mf.emission_energy_multiplier = 3.6
+			else:
+				carried_light.light_color = Color("#ff9a35")
+				carried_light.omni_range = 20.0
+				carried_light.omni_attenuation = 1.1
+				carried_light.shadow_enabled = false
+				carried_light.light_energy = 2.6 if is_active_player else 1.4
+				if torch_flame_mesh and torch_flame_mesh.material_override is StandardMaterial3D:
+					var mf := torch_flame_mesh.material_override as StandardMaterial3D
+					mf.albedo_color = Color("#fff4c4")
+					mf.emission = Color("#ffa630")
+					mf.emission_energy_multiplier = 3.2
 		else:
 			carried_light.light_energy = 0.0
 	_sync_torch_sparks()
+	if torch_sparks and is_arcane_light:
+		torch_sparks.emitting = false
+		torch_sparks.visible = false
 
 func play_action_animation(action: String, duration: float = 0.62) -> void:
 	var norm := action.to_lower()
@@ -332,8 +368,10 @@ func play_action_animation(action: String, duration: float = 0.62) -> void:
 
 	if norm.begins_with("attack") or norm == "spell":
 		_trigger_action_vfx(norm)
-	elif norm == "hit":
-		hit_flash_timer = 0.35
+	elif norm.begins_with("hit"):
+		hit_elapsed = 0.0
+		var octant := preload("res://sprites/sprite_facing.gd").DIRECTIONS.find(facing_dir)
+		hit_direction = -Vector3(cos(octant * PI / 4), 0, sin(octant * PI / 4))
 
 func set_stance(stance: String) -> void:
 	match stance:
@@ -462,6 +500,18 @@ func _physics_process(delta: float) -> void:
 	var in_c9_submerged := not in_boat and inside_hull and local_pos.y < -4.15
 	in_shallow_water = not in_boat and inside_hull and local_pos.y >= -4.05 and local_pos.y <= -1.45
 	in_water = in_open_ocean or in_c9_submerged
+	# Física realista: una antorcha de fuego normal se apaga al sumergirse (la Luz mágica / farol hermético sí aguanta)
+	if in_water and is_torch_lit and not is_arcane_light and not is_npc:
+		set_torch_mode(false, false)
+		var inv_ext := get_tree().root.find_child("InventoryManager", true, false)
+		if inv_ext:
+			if inv_ext.has_method("show_notification"):
+				inv_ext.show_notification("💧 La antorcha de fuego se apaga bajo el agua. Pulsa [L] para encender Luz arcana / farol hermético.")
+			if "is_torch_lit" in inv_ext:
+				inv_ext.is_torch_lit = false
+	if not in_water and is_torch_lit and is_arcane_light:
+		# Al salir del agua con luz arcana se mantiene operativa hasta que el jugador la apague o cambie
+		pass
 	if not is_npc:
 		if not is_instance_valid(_aquatic_environment):
 			_aquatic_environment = get_tree().root.find_child("VttRoleUi", true, false)
@@ -491,8 +541,7 @@ func _physics_process(delta: float) -> void:
 			_process_pose_visuals(delta, Vector2.ZERO, _resolve_desired_state(Vector2.ZERO))
 		return
 	idle_breath_time += delta
-	if hit_flash_timer > 0.0:
-		hit_flash_timer = maxf(0.0, hit_flash_timer - delta)
+	hit_elapsed = minf(1.0, hit_elapsed + delta)
 	_update_action_vfx(delta)
 
 	if in_boat:
@@ -812,7 +861,7 @@ func play_object_action(action: String, target: Vector3) -> void:
 	play_action_animation(action, maxf(0.72, seconds))
 
 func _needs_direction_refresh(state: String) -> bool:
-	return not char_profile.get("dir_states", {}).get(state, {}).is_empty() or state in ["idle", "combat_idle", "walk", "run", "attack", "stealth", "swim", "dive", "open_door", "open_chest", "dive_chest", "stow_item", "crawl", "jump", "torch_walk", "torch_run", "torch_idle"]
+	return state.begins_with("hit") or not char_profile.get("dir_states", {}).get(state, {}).is_empty() or state in ["idle", "combat_idle", "walk", "run", "attack", "stealth", "swim", "dive", "open_door", "open_chest", "dive_chest", "stow_item", "crawl", "jump", "torch_walk", "torch_run", "torch_idle"]
 
 func enter_boat(boat: Node3D) -> void:
 	in_boat = true
@@ -886,6 +935,8 @@ func _resolve_and_apply_clip(state: String, dir: String, reset_idx: bool) -> voi
 	current_anim = state
 	if clip.is_empty():
 		return
+	var keep_breath: bool = _compass_idle and bool(clip.get("compass_idle", false)) and (reset_idx or active_clip_frames.size() != clip.frames.size())
+	_compass_idle = bool(clip.get("compass_idle", false))
 	active_clip_frames = clip.get("frames", [])
 	active_clip_fps = float(clip.get("fps", 4.0))
 	active_clip_loop = bool(clip.get("loop", true))
@@ -900,7 +951,7 @@ func _resolve_and_apply_clip(state: String, dir: String, reset_idx: bool) -> voi
 	if (state == "attack_arrow" or state == "attack_throw") and (view_dir == "w" or view_dir == "nw" or view_dir == "sw"):
 		active_clip_flip_h = true
 
-	if (preserve_stride or preserve_registered_idle) and not active_clip_frames.is_empty():
+	if (preserve_stride or preserve_registered_idle or keep_breath) and not active_clip_frames.is_empty():
 		var progress := fmod(previous_phase, 1.0) * active_clip_frames.size()
 		anim_frame_idx = int(progress)
 		anim_timer = (progress - anim_frame_idx) / maxf(1.0, active_clip_fps)
@@ -912,8 +963,14 @@ func _resolve_and_apply_clip(state: String, dir: String, reset_idx: bool) -> voi
 	update_sprite_frame()
 
 func _pick_clip_from_profile(state: String, dir: String) -> Dictionary:
+	if state.begins_with("hit") and char_key in ["cleric", "wizard", "rogue"]:
+		var reaction := preload("res://sprites/sprite_facing.gd").impact_clip(char_profile, dir, state)
+		if not reaction.is_empty(): return reaction
 	var modular_visual=get_node_or_null("CharacterVisual")
 	if modular_visual: state=modular_visual.animation_for(state)
+	if not is_npc and state in ["idle", "combat_idle"]:
+		var rest := preload("res://characters/compass_idle.gd").resolve(char_key, state, dir)
+		if not rest.is_empty(): return rest
 	var authored: Dictionary = char_profile.get("dir_states", {}).get(state, {})
 	if state == "row":
 		return CharacterRegistry.load_water_clip(authored.get(dir, {}))
@@ -1009,6 +1066,8 @@ func update_sprite_frame() -> void:
 	if not sprite or active_clip_frames.size() == 0:
 		return
 	var idx := clampi(anim_frame_idx, 0, active_clip_frames.size() - 1)
+	if _compass_idle and not preload("res://characters/compass_idle.gd").materialize(active_clip_frames, idx):
+		return
 	var fdata: Dictionary = active_clip_frames[idx]
 	var tex := fdata.get("tex", null) as Texture2D
 	if not tex:
@@ -1059,7 +1118,7 @@ func _apply_procedural_motion(delta: float, input_dir: Vector2, state: String) -
 
 	# Respiración sutil en reposo y pose sentada para todos los personajes
 	if state == "idle" or state == "combat_idle" or state == "sit":
-		var breath := sin(idle_breath_time * (3.4 if state == "combat_idle" else 2.2))
+		var breath := 0.0 if _compass_idle else sin(idle_breath_time * (3.4 if state == "combat_idle" else 2.2))
 		sy = 1.0 + breath * 0.015
 		sx = 1.0 - breath * 0.008
 		if is_npc and char_key == "harpy":
@@ -1116,11 +1175,6 @@ func _apply_procedural_motion(delta: float, input_dir: Vector2, state: String) -
 			rot_z = -dir_sign * lunge * 0.18
 			bob_y = lunge * 0.08
 			sx = 1.0 + lunge * 0.06
-	elif state == "hit":
-		var flash := hit_flash_timer / 0.35
-		mod = Color(1.45, 0.62, 0.62) if flash > 0.0 else Color.WHITE
-		rot_z = dir_sign * 0.18 * flash
-		bob_y = 0.06 * flash
 	elif (state == "prone" or state == "crawl" or state == "defeated") and char_key != "rogue":
 		var drawn_lying: bool=sprite.texture!=null and sprite.texture.get_width()>sprite.texture.get_height()*1.2
 		rot_z = 0.0 if drawn_lying else deg_to_rad(-74.0)
@@ -1163,10 +1217,12 @@ func _apply_procedural_motion(delta: float, input_dir: Vector2, state: String) -
 	if in_water and state not in ["swim", "dive"]:
 		mod = mod * Color(0.84, 0.95, 1.0)
 
-	sprite.position.y = base_y + jump_y + bob_y
+	sprite.position = Vector3(0, base_y + jump_y + bob_y, 0)
 	sprite.rotation.z = rot_z
 	sprite.scale = Vector3(sx, sy, 1.0)
 	if has_meta("npc_condition_color"): mod = mod * get_meta("npc_condition_color")
+	if state.begins_with("hit") and not is_npc:
+		sprite.position += preload("res://sprites/sprite_facing.gd").recoil(hit_direction, hit_elapsed)
 	sprite.modulate = mod
 	if not is_npc:
 		_sync_sprite_wetness()

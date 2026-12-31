@@ -1,0 +1,3152 @@
+{
+  "version": 1,
+  "status": "inspection-only",
+  "revision": "94bd28d5e5e728d0b4e7325525ef888cd718b4884603bcd3dcf491d9b75d004c",
+  "characters": {
+    "sw-spore-octopus": {
+      "version": 1,
+      "kind": "character",
+      "id": "sw-spore-octopus",
+      "name": "Pulpo siervo espora",
+      "campaign": "stormwreck-isle",
+      "anatomy": "cephalopod",
+      "heightMeters": 1.5,
+      "heightBasis": "visual staging estimate consistent with PDF size category; not an asserted canonical individual height",
+      "aliases": [
+        "spore-octopus"
+      ],
+      "source": {
+        "kind": "individual-frames",
+        "files": [
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-01.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-02.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-03.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-04.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-05.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-06.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-07.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-08.png"
+        ],
+        "fps": 2.5,
+        "animation": "idle",
+        "directions": [
+          "se"
+        ],
+        "minimumDistinctFrames": 8,
+        "baseFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus.png",
+        "preserveCanvas": true,
+        "referenceHeightPixels": 364,
+        "pivot": [
+          0.5,
+          0.9748743718592965
+        ],
+        "frames": [
+          "res://characters/imported/sw-spore-octopus/00-idle-01.png",
+          "res://characters/imported/sw-spore-octopus/01-idle-02.png",
+          "res://characters/imported/sw-spore-octopus/02-idle-03.png",
+          "res://characters/imported/sw-spore-octopus/03-idle-04.png",
+          "res://characters/imported/sw-spore-octopus/04-idle-05.png",
+          "res://characters/imported/sw-spore-octopus/05-idle-06.png",
+          "res://characters/imported/sw-spore-octopus/06-idle-07.png",
+          "res://characters/imported/sw-spore-octopus/07-idle-08.png"
+        ]
+      },
+      "embeddedSlots": [],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle"
+      ],
+      "frameOverrides": {},
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "visualStyle": "painted inked fantasy VTT character; clear material planes and adult proportions; coherent with existing Stormwreck heroes",
+      "orientation": "Eight idle phases in one authored base view (se); no other views or locomotion claimed",
+      "scale": "calibrate standing body, not total wings/tail envelope",
+      "pivot": "ground support, relative visible bounds; fitted after artwork exists",
+      "dependencies": [],
+      "mechanicalReference": {
+        "pdf": "OneDrive_1_12-9-2026/Aventura Los Dragones de la Isla de las Tempestades.pdf",
+        "pdfSha256": "26a700407a3878f27428755e40fdb8d8a933a9bbd2aeaa9461e33fc6fae2fc69",
+        "pages": [
+          18,
+          46
+        ]
+      },
+      "production": {
+        "stage": "generated-and-technically-extracted",
+        "expectedFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus-idle8.png",
+        "method": "built-in ImageGen; one isolated full-body asset per call",
+        "brief": "dead giant octopus reanimated by fungal spores, bluish grey mantle covered with small fungal growths, exactly EIGHT distinct arms with suckers; whole body exposed, no water/scenery",
+        "background": "true RGBA transparency",
+        "margin": "all anatomy inside canvas with clear gutter; no collage",
+        "referenceStyle": [
+          "campaigns/stormwreck-isle/public/art/m3/trinity/maria_base.png",
+          "prototypes/godot-pecio/assets/tokens/wizard-rest-v1.png"
+        ],
+        "designInterpretation": "Features not specified in the adventure are an art proposal, not added rules or lore",
+        "idleAtlas": {
+          "columns": 4,
+          "rows": 2,
+          "order": "left-to-right then next row",
+          "count": 8,
+          "action": "idle",
+          "direction": "se",
+          "mustKeep": [
+            "identity",
+            "anatomy",
+            "body proportions",
+            "scale",
+            "foot support",
+            "transparent gutters"
+          ]
+        },
+        "promptFile": "output/stormwreck-characters-20261117/spore-octopus-idle8.prompt.txt",
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/spore-octopus-idle8.png",
+        "originalSha256": "e0f283458dfd66f1c5f0be9db57c3d533091e4dc511a471e7cef2acf8f9df564",
+        "importReport": "output/stormwreck-characters-20261117/imports/spore-octopus.json"
+      },
+      "limitations": [
+        "Eight distinct idle phases in one base view. Other directions and actions are not yet claimed.",
+        "New clothing/equipment swapping is deferred; outfit belongs to this base illustration."
+      ],
+      "review": {
+        "technical": "atlas-extraction-passed; native test pending",
+        "visual": "internally reviewed: complete isolated phases, stable identity and anatomy; live-loop and user acceptance tracked separately",
+        "userAcceptance": "pending",
+        "evidence": [
+          "output/stormwreck-characters-20261117/imports/spore-octopus.json",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/spore-octopus-idle8.png"
+        ]
+      }
+    }
+  },
+  "variants": {},
+  "equipment": {},
+  "animations": {
+    "sw-spore-octopus-pleamar-coil": {
+      "id": "sw-spore-octopus-pleamar-coil",
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-spore-octopus",
+      "campaign": "stormwreck-isle",
+      "anatomy": "cephalopod",
+      "action": "pleamar_coil",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 11,
+      "loop": false,
+      "minimumDistinctFrames": 10,
+      "referenceHeight": 278,
+      "pivot": [
+        0.5,
+        0.976027397260274
+      ],
+      "dependencies": [
+        "sw-spore-octopus"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/08.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/09.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/10.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+        "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+        "masters": [
+          {
+            "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-0.png",
+            "sha256": "fa3cd89536d402ddf6bc78e96510376a369047136ba762f15d0c4ce4c44affb9"
+          }
+        ],
+        "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-coil/00-01.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-coil/01-02.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-coil/02-03.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-coil/03-04.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-coil/04-05.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-coil/05-06.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-coil/06-07.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-coil/07-08.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-coil/08-09.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-coil/09-10.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        }
+      ]
+    },
+    "sw-spore-octopus-pleamar-plunge": {
+      "id": "sw-spore-octopus-pleamar-plunge",
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-spore-octopus",
+      "campaign": "stormwreck-isle",
+      "anatomy": "cephalopod",
+      "action": "pleamar_plunge",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 10,
+      "loop": false,
+      "minimumDistinctFrames": 10,
+      "referenceHeight": 278,
+      "pivot": [
+        0.5,
+        0.976027397260274
+      ],
+      "dependencies": [
+        "sw-spore-octopus"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/08.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/09.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/10.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+        "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+        "masters": [
+          {
+            "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-2.png",
+            "sha256": "d08f73976422f2dc99a949af9ea302406621b080d2e86ffa26e1dc1e80a60e83"
+          }
+        ],
+        "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-plunge/00-01.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-plunge/01-02.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-plunge/02-03.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-plunge/03-04.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-plunge/04-05.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-plunge/05-06.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-plunge/06-07.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-plunge/07-08.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-plunge/08-09.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-plunge/09-10.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        }
+      ]
+    },
+    "sw-spore-octopus-pleamar-pulse": {
+      "id": "sw-spore-octopus-pleamar-pulse",
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-spore-octopus",
+      "campaign": "stormwreck-isle",
+      "anatomy": "cephalopod",
+      "action": "pleamar_pulse",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": true,
+      "minimumDistinctFrames": 8,
+      "referenceHeight": 278,
+      "pivot": [
+        0.5,
+        0.976027397260274
+      ],
+      "dependencies": [
+        "sw-spore-octopus"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/08.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+        "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+        "masters": [
+          {
+            "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-0.png",
+            "sha256": "fa3cd89536d402ddf6bc78e96510376a369047136ba762f15d0c4ce4c44affb9"
+          },
+          {
+            "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-1.png",
+            "sha256": "b94ff664a08c30dda6bbec24cc93b4b683b635001dce95b9f0812324c672c55d"
+          }
+        ],
+        "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-pulse/00-01.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-pulse/01-02.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-pulse/02-03.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-pulse/03-04.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-pulse/04-05.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-pulse/05-06.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-pulse/06-07.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-pulse/07-08.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        }
+      ]
+    },
+    "sw-spore-octopus-pleamar-resist": {
+      "id": "sw-spore-octopus-pleamar-resist",
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-spore-octopus",
+      "campaign": "stormwreck-isle",
+      "anatomy": "cephalopod",
+      "action": "pleamar_resist",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 8,
+      "loop": false,
+      "minimumDistinctFrames": 8,
+      "referenceHeight": 278,
+      "pivot": [
+        0.5,
+        0.976027397260274
+      ],
+      "dependencies": [
+        "sw-spore-octopus"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/08.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+        "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+        "masters": [
+          {
+            "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-3.png",
+            "sha256": "b17cdb9f5264aeb03d9c8555009072ae3053b31989cb2137a3f23f13ad77f57d"
+          }
+        ],
+        "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-resist/00-01.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-resist/01-02.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-resist/02-03.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-resist/03-04.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-resist/04-05.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-resist/05-06.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-resist/06-07.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-resist/07-08.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        }
+      ]
+    },
+    "sw-spore-octopus-pleamar-snap": {
+      "id": "sw-spore-octopus-pleamar-snap",
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-spore-octopus",
+      "campaign": "stormwreck-isle",
+      "anatomy": "cephalopod",
+      "action": "pleamar_snap",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 14,
+      "loop": false,
+      "minimumDistinctFrames": 8,
+      "referenceHeight": 278,
+      "pivot": [
+        0.5,
+        0.976027397260274
+      ],
+      "dependencies": [
+        "sw-spore-octopus"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/08.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+        "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+        "masters": [
+          {
+            "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-4.png",
+            "sha256": "afdbd8c7070094a4b56c5784d5a26ab2b40cb1ce53edfdf87dc659e2caa06ea2"
+          }
+        ],
+        "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-snap/00-01.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-snap/01-02.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-snap/02-03.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-snap/03-04.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-snap/04-05.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-snap/05-06.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-snap/06-07.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-snap/07-08.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        }
+      ]
+    },
+    "sw-spore-octopus-pleamar-squeeze": {
+      "id": "sw-spore-octopus-pleamar-squeeze",
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-spore-octopus",
+      "campaign": "stormwreck-isle",
+      "anatomy": "cephalopod",
+      "action": "pleamar_squeeze",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 7,
+      "loop": false,
+      "minimumDistinctFrames": 8,
+      "referenceHeight": 278,
+      "pivot": [
+        0.5,
+        0.976027397260274
+      ],
+      "dependencies": [
+        "sw-spore-octopus"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/08.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+        "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+        "masters": [
+          {
+            "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-1.png",
+            "sha256": "b94ff664a08c30dda6bbec24cc93b4b683b635001dce95b9f0812324c672c55d"
+          }
+        ],
+        "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-squeeze/00-01.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-squeeze/01-02.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-squeeze/02-03.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-squeeze/03-04.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-squeeze/04-05.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-squeeze/05-06.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-squeeze/06-07.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-squeeze/07-08.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        }
+      ]
+    },
+    "sw-spore-octopus-pleamar-tow": {
+      "id": "sw-spore-octopus-pleamar-tow",
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-spore-octopus",
+      "campaign": "stormwreck-isle",
+      "anatomy": "cephalopod",
+      "action": "pleamar_tow",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 10,
+      "loop": false,
+      "minimumDistinctFrames": 10,
+      "referenceHeight": 278,
+      "pivot": [
+        0.5,
+        0.976027397260274
+      ],
+      "dependencies": [
+        "sw-spore-octopus"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/08.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/09.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/10.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+        "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+        "masters": [
+          {
+            "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-1.png",
+            "sha256": "b94ff664a08c30dda6bbec24cc93b4b683b635001dce95b9f0812324c672c55d"
+          },
+          {
+            "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-2.png",
+            "sha256": "d08f73976422f2dc99a949af9ea302406621b080d2e86ffa26e1dc1e80a60e83"
+          }
+        ],
+        "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-tow/00-01.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-tow/01-02.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-tow/02-03.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-tow/03-04.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-tow/04-05.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-tow/05-06.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-tow/06-07.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-tow/07-08.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-tow/08-09.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-tow/09-10.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        }
+      ]
+    },
+    "sw-spore-octopus-pleamar-uncoil": {
+      "id": "sw-spore-octopus-pleamar-uncoil",
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-spore-octopus",
+      "campaign": "stormwreck-isle",
+      "anatomy": "cephalopod",
+      "action": "pleamar_uncoil",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 7,
+      "loop": false,
+      "minimumDistinctFrames": 8,
+      "referenceHeight": 278,
+      "pivot": [
+        0.5,
+        0.976027397260274
+      ],
+      "dependencies": [
+        "sw-spore-octopus"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/08.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+        "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+        "masters": [
+          {
+            "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-4.png",
+            "sha256": "afdbd8c7070094a4b56c5784d5a26ab2b40cb1ce53edfdf87dc659e2caa06ea2"
+          }
+        ],
+        "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-uncoil/00-01.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-uncoil/01-02.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-uncoil/02-03.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-uncoil/03-04.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-uncoil/04-05.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-uncoil/05-06.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-uncoil/06-07.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-uncoil/07-08.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        }
+      ]
+    },
+    "sw-spore-octopus-pleamar-wrestle": {
+      "id": "sw-spore-octopus-pleamar-wrestle",
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-spore-octopus",
+      "campaign": "stormwreck-isle",
+      "anatomy": "cephalopod",
+      "action": "pleamar_wrestle",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 8,
+      "loop": false,
+      "minimumDistinctFrames": 10,
+      "referenceHeight": 278,
+      "pivot": [
+        0.5,
+        0.976027397260274
+      ],
+      "dependencies": [
+        "sw-spore-octopus"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/08.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/09.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/10.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+        "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+        "masters": [
+          {
+            "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-2.png",
+            "sha256": "d08f73976422f2dc99a949af9ea302406621b080d2e86ffa26e1dc1e80a60e83"
+          },
+          {
+            "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-3.png",
+            "sha256": "b17cdb9f5264aeb03d9c8555009072ae3053b31989cb2137a3f23f13ad77f57d"
+          }
+        ],
+        "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-wrestle/00-01.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-wrestle/01-02.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-wrestle/02-03.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-wrestle/03-04.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-wrestle/04-05.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-wrestle/05-06.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-wrestle/06-07.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-wrestle/07-08.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-wrestle/08-09.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-wrestle/09-10.png",
+          "pivot": [
+            0.5,
+            0.976027397260274
+          ]
+        }
+      ]
+    }
+  },
+  "overlays": {},
+  "bindings": {},
+  "anatomies": {
+    "cephalopod": {
+      "version": 1,
+      "id": "cephalopod",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.23
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "mantle": [
+          0.5,
+          0.28
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "arm_1": [
+          0.12,
+          0.64
+        ],
+        "arm_2": [
+          0.2,
+          0.82
+        ],
+        "arm_3": [
+          0.35,
+          0.94
+        ],
+        "arm_4": [
+          0.48,
+          0.98
+        ],
+        "arm_5": [
+          0.62,
+          0.94
+        ],
+        "arm_6": [
+          0.77,
+          0.82
+        ],
+        "arm_7": [
+          0.88,
+          0.64
+        ],
+        "arm_8": [
+          0.82,
+          0.44
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "mantle",
+        "root",
+        "arm_1",
+        "arm_2",
+        "arm_3",
+        "arm_4",
+        "arm_5",
+        "arm_6",
+        "arm_7",
+        "arm_8"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "dragon-quadruped": {
+      "version": 1,
+      "id": "dragon-quadruped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.35,
+          0.35
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ],
+        "jaw": [
+          0.22,
+          0.35
+        ],
+        "wing_left": [
+          0.22,
+          0.2
+        ],
+        "wing_right": [
+          0.78,
+          0.2
+        ],
+        "tail_root": [
+          0.72,
+          0.55
+        ],
+        "tail_tip": [
+          0.96,
+          0.84
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "fungal-biped": {
+      "version": 1,
+      "id": "fungal-biped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "crown": [
+          0.5,
+          0.15
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "humanoid-dwarf": {
+      "id": "humanoid-dwarf",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-small": {
+      "id": "humanoid-small",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-tall": {
+      "id": "humanoid-tall",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "limbless-winged": {
+      "version": 1,
+      "id": "limbless-winged",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "wing_left": [
+          0.13,
+          0.29
+        ],
+        "wing_right": [
+          0.86,
+          0.29
+        ],
+        "tail_root": [
+          0.63,
+          0.66
+        ],
+        "tail_tip": [
+          0.83,
+          0.88
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "plant": {
+      "id": "plant",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "crown": [
+          0.5,
+          0.18
+        ],
+        "stem": [
+          0.5,
+          0.5
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "branch_left": [
+          0.2,
+          0.45
+        ],
+        "branch_right": [
+          0.8,
+          0.45
+        ]
+      },
+      "requiredAnchors": [
+        "crown",
+        "stem",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "quadruped": {
+      "id": "quadruped",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.7,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [
+        "back",
+        "waist"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "reptilian-small": {
+      "version": 1,
+      "id": "reptilian-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "reptilian-winged-small": {
+      "version": 1,
+      "id": "reptilian-winged-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ],
+        "wing_left": [
+          0.16,
+          0.35
+        ],
+        "wing_right": [
+          0.84,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "serpentine": {
+      "version": 1,
+      "id": "serpentine",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.18
+        ],
+        "neck": [
+          0.45,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.56
+        ],
+        "tail_root": [
+          0.61,
+          0.7
+        ],
+        "tail_tip": [
+          0.86,
+          0.9
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "neck",
+        "torso",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged-insect": {
+      "version": 1,
+      "id": "winged-insect",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.26
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "proboscis": [
+          0.5,
+          0.76
+        ],
+        "wing_left": [
+          0.15,
+          0.34
+        ],
+        "wing_right": [
+          0.85,
+          0.34
+        ],
+        "leg_1": [
+          0.28,
+          0.6
+        ],
+        "leg_2": [
+          0.3,
+          0.73
+        ],
+        "leg_3": [
+          0.36,
+          0.87
+        ],
+        "leg_4": [
+          0.72,
+          0.6
+        ],
+        "leg_5": [
+          0.7,
+          0.73
+        ],
+        "leg_6": [
+          0.64,
+          0.87
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "proboscis",
+        "wing_left",
+        "wing_right",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4",
+        "leg_5",
+        "leg_6",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged": {
+      "id": "winged",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "wing_left": [
+          0.15,
+          0.35
+        ],
+        "wing_right": [
+          0.85,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    }
+  },
+  "provenance": [
+    {
+      "id": "sw-spore-octopus-pleamar-coil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-coil/00-01.png",
+      "sha256": "36878db1a83aa65685ed46101bc14c4e2bbe8ec0dcb60c8a6eac901686b43f1d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-coil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-coil/01-02.png",
+      "sha256": "2c1d748ac5ec28e0c69c22ffe3ee9208657c661eb9adde756a2e8fc917435714",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-coil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-coil/02-03.png",
+      "sha256": "9b6322d17cd633dccd7170cf27518d6339294e22429f2805faf570d7a921c0b5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-coil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-coil/03-04.png",
+      "sha256": "fd5d538d83cd06e7d73ae460142bd07b4758d86870c1d331046d6d22a806bcf1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-coil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-coil/04-05.png",
+      "sha256": "931e155863a1d4c9b459691f939a8133058963cf98fde904fa4f162f37afff5c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-coil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-coil/05-06.png",
+      "sha256": "362f4352649fcb3f524a34f053f89159795584bac8bfe49c947e95ccc55e790d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-coil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-coil/06-07.png",
+      "sha256": "e9f22c145b290424f419a69be63bebb18c59111605a3e6fe34c3aee5ad9bcfc6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-coil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-coil/07-08.png",
+      "sha256": "4655817d2a2a74b7715555aad20a3b0a66afa6f40cab207b823d49dc7f1e488f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-coil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/09.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-coil/08-09.png",
+      "sha256": "595bf67cf5bf513152217ea42eac90166aa4d41923a18e9a13bc0232b9de5269",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-coil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/coil/10.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-coil/09-10.png",
+      "sha256": "ed458acfc89f34a947de468bbe8cd1834653e5b5ad2e0e5481469aa916f2406b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-coil",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-spore-octopus-pleamar-coil.json",
+      "sha256": "1a6f69bb35387bd9e967c2b886ce5e6f47ee93910e5ae87a4798e43b7b6fa573"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-plunge",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-plunge/00-01.png",
+      "sha256": "b6857f137240be21b510cdb6e60692e833204e466735be65cfe80125df49bf32",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-plunge",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-plunge/01-02.png",
+      "sha256": "7e3e8a34603187801304e571fe89d1d904f21904413b61fcfcfe363723d542e0",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-plunge",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-plunge/02-03.png",
+      "sha256": "0b8d99546f6ef715fec347d77633e9d74c93452a0c19808625d04b38c31e2846",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-plunge",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-plunge/03-04.png",
+      "sha256": "ac50ed356ca044edd00b5f343ff0a4a089d2811606b4936aff403df7b8e0b8fc",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-plunge",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-plunge/04-05.png",
+      "sha256": "6ffbf8aefccc5210329d861ab339eba6c86b10cfd089bec7cbeead8fba02ea41",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-plunge",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-plunge/05-06.png",
+      "sha256": "474c07e1b86dffee24c80c6905d39c7933c36a14127afb743c0865f5b0769636",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-plunge",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-plunge/06-07.png",
+      "sha256": "688397640d68d5edd631757110970b49047637c13ec2f6ee80ecdc4139d111b1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-plunge",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-plunge/07-08.png",
+      "sha256": "6006b554b4969bbef5043b7db3afb22f42867a438de0e93c49b8ba411faf7972",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-plunge",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/09.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-plunge/08-09.png",
+      "sha256": "876a607fd1cfe3c88ca4d74b741bf48cf545eac4658bf59f5beee33907e3cc30",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-plunge",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/10.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-plunge/09-10.png",
+      "sha256": "0e1de3d74989276c9a0da12dec141a31cc09b293743c6e3f05aec5e8df7703f8",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-plunge",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-spore-octopus-pleamar-plunge.json",
+      "sha256": "247fb114b21dacda05c5e5ca75093e3682d07e6e2ae8465b13d049e74c73f2fd"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-pulse",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-pulse/00-01.png",
+      "sha256": "bc499f02a396b67c5e165f07da58ac2d2b399a11d5a54142a79ead50673f9e32",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-pulse",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-pulse/01-02.png",
+      "sha256": "68e406990e2a9743c0b4754d11bf0775eaeee5f2e8453699c44453dcdf795195",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-pulse",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-pulse/02-03.png",
+      "sha256": "36b65c52689d07834640e1736122e5d8865a1649a52127d9c61c9d4d4e4479c0",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-pulse",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-pulse/03-04.png",
+      "sha256": "d3888c2ddb276d8650f78aaf695c760b4a5b030bc2f0eccc2a55d496b3fd83f4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-pulse",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-pulse/04-05.png",
+      "sha256": "a443d5a08e7f203bb6be4ce67250923ffba2a3c30d07ea2bfd9418539f1cdfd0",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-pulse",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-pulse/05-06.png",
+      "sha256": "3adf18cdb6a8e56ab7f3e4f3afa09d372006497c3802b80d5ec10fbb215acfd4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-pulse",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-pulse/06-07.png",
+      "sha256": "58963a2008943f566abd34ff755c74e0e9acacd1c30f10dbee42af3613c75e15",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-pulse",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/pulse/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-pulse/07-08.png",
+      "sha256": "ed16530a5ea370d182e328cbc79067cab3f6df53c24dcb4a817311724370e714",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-pulse",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-spore-octopus-pleamar-pulse.json",
+      "sha256": "ea57fbbe1ddb29fd83aa9a82f72451bf68f08254ac0b5c0fe9518e443c2dda1a"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-resist",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-resist/00-01.png",
+      "sha256": "96db76f02d72863ab14df87dcc5c8a9515f4591488a1aab0dee62b2261255225",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-resist",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-resist/01-02.png",
+      "sha256": "948230b5373a75958821b436ebbae8e92c426d0a614e08a630d6541872e5ff74",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-resist",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-resist/02-03.png",
+      "sha256": "3cce2e3ae3ffafa5678a832f4cf9a5cabea0ccfcded34c9d8b6e4fd48e279641",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-resist",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-resist/03-04.png",
+      "sha256": "c5fc568eb26605cc66a4ff72b3627f93f778b34c45581d7f2d2e8aca7a32a616",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-resist",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-resist/04-05.png",
+      "sha256": "213a7d40fe2a076f690cb57335f0e5476859ee33140c2157d88aa72b2d9ec331",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-resist",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-resist/05-06.png",
+      "sha256": "575b82232e32b051d3a32e7fc2fe36f07b8e081718672d913625133e26bd6491",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-resist",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-resist/06-07.png",
+      "sha256": "b7527b0509806c1c76aa2f4d2ffe0811386c24cb6817a81fb5cae75817495c00",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-resist",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-resist/07-08.png",
+      "sha256": "dca879fca126b511172c3c77b38d5c1b1843e6ca07b78fd39713a066a18a511c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-resist",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-spore-octopus-pleamar-resist.json",
+      "sha256": "68d43ec81a2b19d684cf86ec854b3dc9805a14d781963e98b829a2cded6e3ee1"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-snap",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-snap/00-01.png",
+      "sha256": "bcc2dd2daf69891ef4467c4c3736bce3bbe07d4d85ae69fef2b4d007dc8c2459",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-snap",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-snap/01-02.png",
+      "sha256": "38b11318c569c8a4d0a1d66ff799c708bafb77626e93c3838e6387919d3ee637",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-snap",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-snap/02-03.png",
+      "sha256": "889279e51a77184e733cb8c11c5fc418d271c963f07da7d108b1328d299b01bb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-snap",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-snap/03-04.png",
+      "sha256": "60a59518669c3462660f9bb3c60a0aa9134f82aeb805f65c309157646edf4a82",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-snap",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-snap/04-05.png",
+      "sha256": "574e1384de2ced70f64635feecbf865c57740e16af8e5dbbafe07a841dd4d714",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-snap",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-snap/05-06.png",
+      "sha256": "f45e7dc96619b0d22d70c8e947d8a198687c77305ae3187d447cc59f5b69e630",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-snap",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-snap/06-07.png",
+      "sha256": "cf69225c6ff9017d265604f30f3e78b6314d26a6b9056b40f07c0916cc7eddde",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-snap",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-snap/07-08.png",
+      "sha256": "6c9c8138ba0271393980388b2aa0ef069ccb46743c2d6d7c6a1f95a79cd1f3dc",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-snap",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-spore-octopus-pleamar-snap.json",
+      "sha256": "67e755788825e6f0e20d3ddbf027c5b05114655cb2eaab19c0f818c7344560da"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-squeeze",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-squeeze/00-01.png",
+      "sha256": "68df49b0bd8a70b14f46f7422e831e243c4d182c0a6d9681ab2599be64eaa473",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-squeeze",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-squeeze/01-02.png",
+      "sha256": "c070762e2f546dc67694decb687f1dd9a9958bb73b28858a62384d3a5be10329",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-squeeze",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-squeeze/02-03.png",
+      "sha256": "0b3876866f8e030da3220e6ba212c2f2faaa85953bba4663f43a1f2ccbf1b8d9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-squeeze",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-squeeze/03-04.png",
+      "sha256": "71e99542549508081c59dfed4124c4be7ada1b0d24303872886b04b95b3b97cb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-squeeze",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-squeeze/04-05.png",
+      "sha256": "ab797fcd64e8255ef694e3223e1f199e1ce0a4b86e1d780aed70d2b105a11d75",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-squeeze",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-squeeze/05-06.png",
+      "sha256": "93216a1b4d49acec4464b810db213e4ffb95a055733ed29883d7d84f1f2a18fa",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-squeeze",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-squeeze/06-07.png",
+      "sha256": "e928077cbba2f64b7d84af647110ce70ee8b2c085630b9ac6151f2fef662d8f3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-squeeze",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/squeeze/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-squeeze/07-08.png",
+      "sha256": "50dcfd4725c31f8466d7ce6e7c115cdc4d90a10c0b323f5463271475d3d47f5a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-squeeze",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-spore-octopus-pleamar-squeeze.json",
+      "sha256": "e2771bbba5a6797f02f45d1530d435789440722591a0cbcbd122e4e0f1a28708"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-tow",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-tow/00-01.png",
+      "sha256": "2a89fbe07c6fdbcc73fed23fb8a80103ac3c856e179e68cf84e0bb351be0c5ab",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-tow",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-tow/01-02.png",
+      "sha256": "0439158b556c8a0fed735d64caae61a78827458d0ec1a169b39c676f03c53ae8",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-tow",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-tow/02-03.png",
+      "sha256": "d550f9525f37a2fd5bcc2db94d2cd61effefa21d4b0c5e1b79c17c463209d4a6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-tow",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-tow/03-04.png",
+      "sha256": "a264e26a4df42688e72910a81834363b1ac9d013ecf55ffb23efdd34e8f7ab7d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-tow",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-tow/04-05.png",
+      "sha256": "079055ffc45353412bcf69cd23d02115d1b66fb3da444721e81b777caf7f0f7e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-tow",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-tow/05-06.png",
+      "sha256": "faa5f21eb0f14a0b55cd05e31c40f80d37e997671561f0e12d3d3d8e9ae7b2c1",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-tow",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-tow/06-07.png",
+      "sha256": "caf7ce2a2ce0a040abd31b5bdb463655cf7381e43e13bbb6e7b077eec8b25720",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-tow",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-tow/07-08.png",
+      "sha256": "48e5c7a36736d46ac1b09dd3146ec65b1680940256a6b3df10c5571fccd36512",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-tow",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/09.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-tow/08-09.png",
+      "sha256": "da5ba779b7b5c1a68546c7b3623bdbce0f04d83312f33924f33845371866e798",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-tow",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/tow/10.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-tow/09-10.png",
+      "sha256": "b7e0485d36626e8b2bbb84a17176e49738f7ab9e842bda8ff7c936a712488585",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-tow",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-spore-octopus-pleamar-tow.json",
+      "sha256": "3616790f167b73157617b319b1f0f25b2acbd056af3460b0e3df0a7529134026"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-uncoil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-uncoil/00-01.png",
+      "sha256": "eaa0b2e9ca400b276505fe10ab81960d7e5d4825220934c742eb8e443aa394fe",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-uncoil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-uncoil/01-02.png",
+      "sha256": "40db3aa19c58c6d928878efdcd42aa1805652a8c3e09d5dae2779631c01453d3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-uncoil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-uncoil/02-03.png",
+      "sha256": "201772821b20bfa258869381af11c490d482b7aab06a4e98f41c78e840a14904",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-uncoil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-uncoil/03-04.png",
+      "sha256": "9dfd24b7deddcb253f73f99cfc2b16f829636a3fbf29d465bd85248ed0743d58",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-uncoil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-uncoil/04-05.png",
+      "sha256": "b220a36b997ac3ca64de233bd1dc288408c2d3d7f915934ace9e116801b21a04",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-uncoil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-uncoil/05-06.png",
+      "sha256": "04ac678f4dadc941dec8c1a56b3355b89196e1685b01a76e9e6b945b6b121088",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-uncoil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-uncoil/06-07.png",
+      "sha256": "892c168bfcf02ae4fccc1ccb4f7f43ed3b92fe3e74dc31d72ea76b94aad66e11",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-uncoil",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/uncoil/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-uncoil/07-08.png",
+      "sha256": "64e43134dac618106d35a70a9d963bbe0e22c5b30beaecd5c843194fecac5900",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-uncoil",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-spore-octopus-pleamar-uncoil.json",
+      "sha256": "d5f73c898f10fc98bb58c796f785c2cb5f066b41d60590846fde5f6f0d4231ad"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-wrestle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-wrestle/00-01.png",
+      "sha256": "72acda879dfd493bed900a2b458f16dd0e4d00a52a67d3c3438dd09e2bc5d387",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-wrestle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-wrestle/01-02.png",
+      "sha256": "39cae6138bef8e41a39a6ff36da56284d3f9773e95c071ffcd940e916d6d99f7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-wrestle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-wrestle/02-03.png",
+      "sha256": "ac3ebeabacf1eafd1d5b6e610649c01282fce8c2024b31790a6a2db1d247462a",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-wrestle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-wrestle/03-04.png",
+      "sha256": "4e371f88170c2d28dc1e3524bd1c8094b53d381bb1e7dadae2f3a1a9a0d1fcf5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-wrestle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-wrestle/04-05.png",
+      "sha256": "14c8e72cc77670f10a5ec313ffbc82d81e9a3854b4253c7458dfc34851942f48",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-wrestle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-wrestle/05-06.png",
+      "sha256": "2709165553586d2d174e88da90283067904f8f087a9a3032b0c126e9b41ecb9b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-wrestle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-wrestle/06-07.png",
+      "sha256": "4c5c833169a400ede90a1802deb1647a8cf629443b4c001e994665674758a9df",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-wrestle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-wrestle/07-08.png",
+      "sha256": "4bddd7389cd8cfd94f03a35fad4a26bd815158de3946dca638fb84383aef3773",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-wrestle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/09.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-wrestle/08-09.png",
+      "sha256": "b60e826630f93b859d2759ed27270fb03ef9b1a5e94a9863a1710500ad204d6c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-wrestle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/wrestle/10.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-wrestle/09-10.png",
+      "sha256": "b9231023289642294212a46325a259845a68402149884e1934f15f5c07a7f001",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-wrestle",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-spore-octopus-pleamar-wrestle.json",
+      "sha256": "329b777783f476738e267c316bdc8f0c9964ac979356414e1367e40c22227436"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/00-idle-01.png",
+      "sha256": "18cb9aabd5147fa3fe9f5e9df8122cb96dfaca0a7f76a6e31716547577b7740c",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/01-idle-02.png",
+      "sha256": "d33de7a1d3a81447ea4db4abfcc85c5b39845ef97406580c34b14e572e49021a",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/02-idle-03.png",
+      "sha256": "706f47a290347d591156cd6822d99c3a355bfad1a6f7113f7113f13a398e8b81",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/03-idle-04.png",
+      "sha256": "2f3fd1d9b923e783f466881ed2422eaa799686c0b007c55d96688be85760e7c6",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/04-idle-05.png",
+      "sha256": "e9e22e4964e685093ae422b04a93a9ac1ce0ff5c14fb04299019837b3ce4eb0d",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/05-idle-06.png",
+      "sha256": "d7a696a4007b46da58240d4c5cd08eb99d189dcd95ccaba50c8c330ccff68d54",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/06-idle-07.png",
+      "sha256": "4d6e20da8c93489e074dc0ea5df2a1ce1f5be4ed35df2c2eceb57f5b48e7961e",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/07-idle-08.png",
+      "sha256": "4cb2cdd2e47bea7d6b67e72d61fd297205ea65a00aed50c0407b11bf9c9172be",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/sw-spore-octopus.json",
+      "sha256": "d50bf2d7edb95082b1d1f97040fa15a046c8950e3638ba3b15d8d2d3348394fd"
+    }
+  ],
+  "review": null,
+  "scope": {
+    "name": "pleamar-presa",
+    "ids": [
+      "sw-spore-octopus",
+      "sw-spore-octopus-pleamar-coil",
+      "sw-spore-octopus-pleamar-pulse",
+      "sw-spore-octopus-pleamar-squeeze",
+      "sw-spore-octopus-pleamar-tow",
+      "sw-spore-octopus-pleamar-plunge",
+      "sw-spore-octopus-pleamar-wrestle",
+      "sw-spore-octopus-pleamar-resist",
+      "sw-spore-octopus-pleamar-uncoil",
+      "sw-spore-octopus-pleamar-snap"
+    ]
+  }
+}

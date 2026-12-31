@@ -1,0 +1,69 @@
+{
+  "action": "idle",
+  "anatomy": "humanoid-small",
+  "campaign": "stormwreck-isle",
+  "character": "maria",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "nw",
+  "fps": 10,
+  "frames": [
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/01.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/02.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/03.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/04.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/05.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/06.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/07.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/08.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/09.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/10.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/11.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/12.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/13.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/14.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/15.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/16.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/17.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/18.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/19.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/20.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/21.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/22.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/23.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/24.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/25.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/26.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/27.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/28.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/29.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/30.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/31.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-nw/32.webp"
+  ],
+  "id": "sw-compass-maria-rest-nw",
+  "kind": "animation",
+  "loop": true,
+  "minimumDistinctFrames": 32,
+  "pivot": [
+    0.5,
+    0.9865467892376681
+  ],
+  "production": {
+    "method": "Directional joint bake with fixed soles",
+    "profile": "maria",
+    "direction": "nw",
+    "base": "sw-retreat-maria-idle-nw",
+    "sourceHash": "bcae167d74e49986a7f651b4f9f3094fa4818da481a21503fe0e047930f6cfdf",
+    "rig": "scripts/bake-compass-idles.py"
+  },
+  "referenceHeight": 291.94618834080717,
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "version": 1
+}

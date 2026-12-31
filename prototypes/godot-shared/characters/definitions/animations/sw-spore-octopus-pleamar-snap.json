@@ -1,0 +1,62 @@
+{
+  "id": "sw-spore-octopus-pleamar-snap",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_snap",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 14,
+  "loop": false,
+  "minimumDistinctFrames": 8,
+  "referenceHeight": 278,
+  "pivot": [
+    0.5,
+    0.976027397260274
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/snap/08.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+    "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+    "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+    "masters": [
+      {
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-4.png",
+        "sha256": "afdbd8c7070094a4b56c5784d5a26ab2b40cb1ce53edfdf87dc659e2caa06ea2"
+      }
+    ],
+    "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "pending"
+  }
+}

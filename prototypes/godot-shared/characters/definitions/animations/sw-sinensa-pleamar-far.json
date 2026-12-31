@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-sinensa-pleamar-far",
+  "character": "sw-sinensa",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_far",
+  "direction": "ne",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 275,
+  "pivot": [
+    0.5,
+    0.975
+  ],
+  "dependencies": [
+    "sw-sinensa"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/12.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/13.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/14.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/15.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/16.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/17.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/18.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/19.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/20.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/21.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/22.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/23.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/24.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/25.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/26.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/27.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/28.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/29.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/30.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/31.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/32.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/33.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/34.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/35.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/36.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/37.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/38.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/39.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/40.webp"
+  ],
+  "minimumDistinctFrames": 40,
+  "production": {
+    "base": "sw-sinensa-pleamar-recovered",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/masters/sinensa.png",
+    "sourceHash": "4bbacb24f4301fc8beb5a888476d847ead4b75419c2695d3ba351e1ded845965",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

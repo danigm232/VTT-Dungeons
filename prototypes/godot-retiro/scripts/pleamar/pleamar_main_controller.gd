@@ -30,6 +30,7 @@ const ThemeKit = preload("res://scripts/vtt_ui_theme.gd")
 
 var cave_builder: Node3D
 var phase2_art: Node3D
+var colony := preload("res://scripts/pleamar/pleamar_colony.gd").new()
 var npcs_builder: Node3D
 var poison_controller: Node
 var interactables_controller: Node3D
@@ -44,8 +45,8 @@ var vtt_ui: VttRoleUi
 
 var party: Array[Node3D] = []
 var active_party_idx: int = 0
-const HERO_STRIKES := ["lash", "double_lash", "miss"]
-const STRIKE_LABELS := ["Latigazo", "Doble latigazo", "Esquiva"]
+const HERO_STRIKES := ["lash", "double_lash", "miss", "sweep", "grip"]
+const STRIKE_LABELS := ["Latigazo", "Doble latigazo", "Esquiva", "Barrido bajo", "Agarre y liberación"]
 const HERO_NAMES := {"cleric":"Mía", "rogue":"Trinity", "wizard":"Mike"}
 var player: Node3D = null
 
@@ -183,6 +184,9 @@ func _ready() -> void:
 	ledge_climb.call("setup", tide_controller, vtt_ui, party, player, _cli_hide_ui)
 
 	# Entorno táctico interactivo estilo BG3 (Núcleo compartido multi-mapa + Bloques 1, 2 y 3 de Pleamar)
+	colony.name="PleamarColony"
+	add_child(colony)
+	colony.setup(self)
 	tactical_environment = TacticalEnvScript.new()
 	tactical_environment.name = "PleamarTacticalEnvironment"
 	add_child(tactical_environment)
@@ -548,21 +552,45 @@ func _build_dm_pleamar_bar() -> void:
 	ThemeKit.style_button(btn_phase3_events, "secondary", 6, 8, 4)
 	btn_phase3_events.add_theme_font_size_override("font_size", 12)
 	var p3_pop := btn_phase3_events.get_popup()
-	p3_pop.add_item("B1 · Activar emboscada Pulpo", 1)
+	p3_pop.add_item("B1 · Iniciar encuentro", 1)
+	var advanced := PopupMenu.new()
+	advanced.name = "B1Narrative"
+	p3_pop.add_child(advanced)
+	p3_pop.add_submenu_item("B1 · Narración y cámara",advanced.name,8)
+	advanced.add_item("Mostrar al guardián",1)
+	var camera_menu := PopupMenu.new()
+	camera_menu.name = "ChannelCamera"
+	advanced.add_child(camera_menu)
+	advanced.add_submenu_item("Cámara",camera_menu.name,91)
+	camera_menu.id_pressed.connect(_on_octopus_command)
 	var octo_menu := PopupMenu.new()
 	octo_menu.name = "OctopusMenu"
-	p3_pop.add_child(octo_menu)
-	p3_pop.add_submenu_item("B1 · Pulpo · Acciones y cámara", "OctopusMenu", 8)
-	for label in ["Asomar medio cuerpo", "Golpe izquierdo", "Golpe derecho", "Doble golpe", "Sumergirse", "Volver al reposo", "Rutinas", "Cámara · frente", "Cámara · perfil", "Cámara · espalda", "Cámara · cenital oblicua", "Desde el agua · izquierda", "Desde el agua · derecha", "Desde el agua · pinza doble"]:
-		var index := octo_menu.item_count
+	advanced.add_child(octo_menu)
+	advanced.add_submenu_item("Animaciones libres · Fuera de combate","OctopusMenu",90)
+	advanced.add_separator("Intervenciones del DM · Afectan al mapa")
+	advanced.add_item("Golpear la barca",101)
+	advanced.add_item("Romper el borde de la rampa",102)
+	advanced.add_item("Lanzar un objeto",103)
+	advanced.add_item("Barrer la pasarela",104)
+	advanced.id_pressed.connect(func(id: int):
+		if not vtt_ui or vtt_ui.current_role != "dm": return
+		if id == 1: interactables_controller.call("trigger_b1_octopus_ambush",true)
+		elif id >= 101: _on_octopus_command(id)
+	)
+	var index := -1
+	for label in ["Asomar medio cuerpo", "Golpe izquierdo", "Golpe derecho", "Doble golpe", "Sumergirse", "Volver al reposo", "Rutinas", "Frente", "Perfil", "Espalda", "Cenital oblicua", "Desde el agua · izquierda", "Desde el agua · derecha", "Desde el agua · pinza doble"]:
+		index += 1
+		if index in [7,8,9,10]:
+			camera_menu.add_item(label,index)
+			continue
 		if OCTOPUS_COMMANDS[index] == "routine":
 			octo_menu.add_check_item(label, index)
 		else:
 			octo_menu.add_item(label, index)
 	octo_menu.add_item("Desde el agua · aplastamiento simultáneo", OCTOPUS_COMMANDS.find("surge"))
 	octo_menu.add_item("Replegarse al recibir un golpe", OCTOPUS_COMMANDS.find("recoil"))
-	octo_menu.add_item("Cámara · girar a la izquierda", OCTOPUS_COMMANDS.find("orbit_left"))
-	octo_menu.add_item("Cámara · girar a la derecha", OCTOPUS_COMMANDS.find("orbit_right"))
+	camera_menu.add_item("Girar a la izquierda", OCTOPUS_COMMANDS.find("orbit_left"))
+	camera_menu.add_item("Girar a la derecha", OCTOPUS_COMMANDS.find("orbit_right"))
 	octo_menu.add_item("Acechar bajo el agua", OCTOPUS_COMMANDS.find("stalk"))
 	octo_menu.add_item("Desde el agua · barrido de tres brazos", OCTOPUS_COMMANDS.find("rake"))
 	octo_menu.add_item("Desde el agua · cerrar la pinza", OCTOPUS_COMMANDS.find("trap"))
@@ -571,7 +599,7 @@ func _build_dm_pleamar_bar() -> void:
 	octo_menu.add_child(targets)
 	for idx in party.size():
 		var hero := party[idx]
-		_install_hero_hit(hero)
+		_install_hero_reactions(hero)
 		var name_label: String = HERO_NAMES.get(hero.char_key,hero.token_name)
 		for choice in HERO_STRIKES.size():
 			targets.add_item(name_label + " · " + STRIKE_LABELS[choice],idx*HERO_STRIKES.size()+choice)
@@ -582,19 +610,20 @@ func _build_dm_pleamar_bar() -> void:
 			for choice in HERO_STRIKES.size():
 				targets.set_item_disabled(idx*HERO_STRIKES.size()+choice,not ready)
 	)
-	octo_menu.add_submenu_item("Atacar a un personaje junto al canal",targets.name)
-	octo_menu.add_separator("Desde el agua · Cambios en el entorno")
-	octo_menu.add_item("Embestir / romper el bote", 101)
-	octo_menu.add_item("Derrumbar borde de la rampa B1→B2", 102)
-	octo_menu.add_item("Arrancar y lanzar roca / madero", 103)
-	octo_menu.add_item("Barrer pasarela hacia el canal", 104)
+	octo_menu.add_submenu_item("Ensayar reacciones · Sin tiradas",targets.name)
+	if npcs_builder._clips.has("mia-pleamar-hold"):
+		_add_rescue_menu(octo_menu)
 	p3_pop.about_to_popup.connect(func():
 		var action: Node = npcs_builder.octopus_action
+		var active: bool = vtt_ui.combat_controller and vtt_ui.combat_controller.rules.active
+		p3_pop.set_item_disabled(p3_pop.get_item_index(1),active or not action)
+		advanced.set_item_disabled(advanced.get_item_index(90),active)
+		advanced.set_item_disabled(advanced.get_item_index(1),active or npcs_builder.octopus_ambushed)
 		p3_pop.set_item_disabled(p3_pop.get_item_index(8), not action)
 		if action:
-			for index in 7:
-				octo_menu.set_item_disabled(index, not npcs_builder.octopus_ambushed)
-			octo_menu.set_item_disabled(OCTOPUS_COMMANDS.find("recoil"), not npcs_builder.octopus_ambushed)
+			for i in 7:
+				octo_menu.set_item_disabled(i, not npcs_builder.octopus_ambushed)
+			octo_menu.set_item_disabled(octo_menu.get_item_index(OCTOPUS_COMMANDS.find("recoil")), not npcs_builder.octopus_ambushed)
 			octo_menu.set_item_checked(OCTOPUS_COMMANDS.find("routine"), action.routines)
 	)
 	octo_menu.id_pressed.connect(_on_octopus_command)
@@ -602,7 +631,7 @@ func _build_dm_pleamar_bar() -> void:
 	p3_pop.add_item("B3 · Disparar enjambre Estirges", 3)
 	p3_pop.add_item("B3 · Quemar / destruir Nido", 4)
 	p3_pop.add_item("B5 · Cosechar Colmenilla Rubí", 5)
-	p3_pop.add_check_item("B5 · Sinensa recuperado", 7)
+	p3_pop.add_check_item("B5 · Sinensa despierta (mañana tras destruir el cristal naranja)", 7)
 	p3_pop.add_item("B6 · Romper Cristal Naranja (Luz solar + Serpiente)", 6)
 	p3_pop.id_pressed.connect(_on_dm_phase3_event_selected)
 	top_row.add_child(btn_phase3_events)
@@ -616,11 +645,18 @@ func _build_dm_pleamar_bar() -> void:
 	p4_pop.add_radio_check_item("Escalado · Nivel 1 (Grupo inicial)", 1)
 	p4_pop.add_radio_check_item("Escalado · Nivel 2 (Canon completo)", 2)
 	p4_pop.add_separator("Auras y Overlays DM")
-	p4_pop.add_check_item("Aura · Esporas de la comprensión (9 m)", 10)
-	p4_pop.add_check_item("Aura · Esporas de auxilio (alerta)", 11)
+	p4_pop.add_check_item("Comprensión · nube 3/6/9 m y enlace 9 m", 10)
+	p4_pop.add_check_item("Último auxilio · 72 m", 11)
 	p4_pop.add_check_item("Aura · Gas sulfúrico (B6 / B4 oeste)", 12)
 	p4_pop.add_check_item("Marcadores 3D de Spawn (B1–B6)", 13)
+	p4_pop.add_separator("Colonia")
+	p4_pop.add_check_item("Pausar desplazamientos de auxilio",14)
+	p4_pop.add_item("Estado de la colonia",15)
+	p4_pop.set_item_disabled(p4_pop.get_item_index(15),true)
 	p4_pop.about_to_popup.connect(func():
+		if vtt_ui.current_role=="dm":
+			p4_pop.set_item_checked(p4_pop.get_item_index(14),colony.paused)
+			p4_pop.set_item_text(p4_pop.get_item_index(15),colony.report())
 		if not is_instance_valid(dm_phase4_controller):
 			return
 		var tier: int = int(dm_phase4_controller.get("encounter_tier"))
@@ -691,6 +727,24 @@ func _sync_dm_bar_visibility() -> void:
 	var is_dm := vtt_ui != null and vtt_ui.current_role == "dm" and not _cli_hide_ui
 	dm_bar_layer.visible = is_dm
 
+# Una ficha recolocada por el DM puede conservar is_on_floor() de su casilla
+# anterior. Solo corregir la caída sin apoyo en el canal, nunca un salto o asiento.
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(tactical_environment): return
+	var sea: float = cave_builder.current_sea_level_y
+	for hero in party:
+		if not is_instance_valid(hero) or hero.is_jumping or hero.is_transitioning or hero.has_meta("b1_grapple"): continue
+		if hero.has_meta("rowboat_pose") or hero.has_meta("prop_seat_pos") or hero.has_meta("_jump_plan"): continue
+		var pos := hero.global_position
+		if pos.y<=sea-0.44 or pos.y>sea+1.25 or hero.aquatic.wants_dive: continue
+		var cell := PleamarStruct.world_to_cell(pos)
+		if PleamarStruct.get_cell_kind(cell.x,cell.y)!=PleamarStruct.CellKind.B1_CHANNEL: continue
+		if cave_builder.rowboat_present:
+			var aboard: Vector3 = cave_builder.rowboat_node.to_local(pos)
+			if absf(aboard.x)<2.35 and absf(aboard.z)<0.88: continue
+		if tactical_environment._query_pleamar_floor_y(pos)>=sea-0.4: continue
+		hero.global_position.y = move_toward(pos.y,sea-0.46,delta*3.2)
+
 func _on_tide_changed(_is_high: bool, _water_y: float, _tide_id: String) -> void:
 	_refresh_tide_ui()
 
@@ -700,32 +754,51 @@ func _on_poison_state_changed(_poisoned_ids: Array[String], _vent_open: bool) ->
 func get_tactical_environment() -> Node3D:
 	return tactical_environment
 
-func _install_hero_hit(hero: Node3D) -> void:
-	# La mesa unificada instala estos ciclos al preparar el grupo. El prototipo
-	# independiente necesita únicamente el golpe del mismo catálogo revisado.
-	if hero.char_key not in ["cleric","wizard"] or hero.char_profile.clips.has("hit"):
-		return
-	var base := "res://"
-	var loader_path := "res://table/idle_motion.gd"
-	if not FileAccess.file_exists(base+"characters/scopes/idle-hd.json"):
-		base = ProjectSettings.globalize_path("res://").path_join("../godot-shared/").simplify_path()+"/"
-		loader_path = ProjectSettings.globalize_path("res://").path_join("../../godot-table/idle_motion.gd").simplify_path()
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base+"characters/scopes/idle-hd.json"))
-	var id := "sw-hd-mia-hit" if hero.char_key == "cleric" else "sw-hd-mike-hit"
-	var entry: Dictionary = pack.animations[id]
-	for frame in entry.runtimeFrames:
-		frame.file = base.path_join(frame.file.trim_prefix("res://"))
-	var clip: Dictionary = load(loader_path).load_clip(entry)
-	if not clip.is_empty():
-		hero.char_profile.clips.hit = clip
+func _install_hero_reactions(hero: Node3D) -> void:
+	var key: String = {"cleric":"mia","wizard":"mike","rogue":"maria"}.get(hero.char_key,"")
+	for reaction in ["brace","stagger","evade","sweep","grip","hold","struggle","haul","recover"]:
+		var id := key + "-pleamar-" + str(reaction)
+		var entry: Dictionary = npcs_builder._clips.get(id,{})
+		if entry.is_empty() or hero.char_profile.clips.has(entry.action):
+			continue
+		var frames := preload("res://characters/registry.gd")._animation_frames(entry)
+		if frames.size() != entry.runtimeFrames.size():
+			continue
+		var clip := {"frames":frames,"fps":entry.fps,"loop":false,"modular_definition":id,"drawn_motion":true}
+		hero.char_profile.clips[entry.action] = clip
 		var reverse := clip.duplicate()
 		reverse.flip_h = true
 		var views := {entry.direction:clip}
 		for dir in entry.directionAliases:
 			views[dir] = reverse if entry.directionAliases[dir] else clip
-		hero.char_profile.dir_states.hit = views
+		hero.char_profile.dir_states[entry.action] = views
+
+func _add_rescue_menu(parent: PopupMenu) -> void:
+	var menu := PopupMenu.new()
+	menu.name = "ChannelRescue"
+	parent.add_child(menu)
+	parent.add_submenu_item("Variante opcional · Agarre y rescate",menu.name)
+	for idx in party.size():
+		menu.add_item("Atrapar a " + str(HERO_NAMES.get(party[idx].char_key,party[idx].token_name)),idx)
+	menu.add_item("Apretar la presa",13)
+	menu.add_item("Arrastrar bajo el agua",10)
+	menu.add_item("Forcejear",11)
+	menu.add_item("Liberarse y volver a la orilla",12)
+	menu.add_item("Soltar de golpe por daño",14)
+	for idx in party.size():
+		menu.add_item("Rescatar con " + str(HERO_NAMES.get(party[idx].char_key,party[idx].token_name)),20+idx)
+	menu.add_item("Cancelar y restituir posiciones",30)
+	menu.about_to_popup.connect(func():
+		for i in menu.item_count:
+			menu.set_item_disabled(i,not npcs_builder.octopus_action.can_grapple_command(menu.get_item_id(i)))
+	)
+	menu.id_pressed.connect(func(id: int):
+		if vtt_ui and vtt_ui.current_role=="dm" and not vtt_ui.combat_controller.rules.active:
+			npcs_builder.octopus_action.grapple_command(id)
+	)
 
 func _on_hero_strike(id: int) -> void:
+	if vtt_ui and vtt_ui.combat_controller and vtt_ui.combat_controller.rules.active: return
 	if not vtt_ui or vtt_ui.current_role != "dm" or id < 0 or id >= party.size()*HERO_STRIKES.size():
 		return
 	var hero := party[floori(float(id)/HERO_STRIKES.size())]
@@ -743,15 +816,32 @@ func _on_octopus_command(id: int) -> void:
 	if not action:
 		return
 	var cmd: String = OCTOPUS_COMMANDS[id]
+	if vtt_ui.combat_controller and vtt_ui.combat_controller.rules.active and cmd not in ["front","side","rear","high","orbit_left","orbit_right"]: return
 	if cmd in ["deep_left", "deep_right", "pincer", "surge", "stalk", "rake", "trap"] and not npcs_builder.octopus_ambushed:
 		interactables_controller.call("trigger_b1_octopus_ambush", true, true)
 	action.command(cmd)
 
+func encounter_reinforcements(ids: Array) -> Array:
+	if "pleamar_b1_octopus" in ids and dm_phase4_controller.encounter_tier==2:
+		return npcs_builder.b1_reinforcements()
+	return []
+
 func _on_dm_phase3_event_selected(id: int) -> void:
+	if not vtt_ui or vtt_ui.current_role != "dm": return
 	if not is_instance_valid(interactables_controller):
 		return
 	match id:
-		1: interactables_controller.call("trigger_b1_octopus_ambush", true)
+		1:
+			var cc = vtt_ui.combat_controller
+			if not cc or cc.rules.active: return
+			var act = npcs_builder.octopus_action
+			if act and act.state=="duel": act.command("rest")
+			interactables_controller.call("trigger_b1_octopus_ambush",true)
+			var enemy: String = cc._ensure_pleamar_npc_registered(npcs_builder.octopus_node)
+			var participants := [enemy]
+			for key in cc.rules.actors:
+				if cc.rules.actors[key].kind=="player" and not cc.rules.actors[key].defeated: participants.append(key)
+			cc.show_roster(participants)
 		2: interactables_controller.call("reveal_violet_fungus", 0, true)
 		3: interactables_controller.call("trigger_b3_stirge_swarm", "orden del DM")
 		4: interactables_controller.call("destroy_stirge_nest", true)
@@ -773,6 +863,7 @@ func _on_dm_phase4_tool_selected(id: int) -> void:
 		10: dm_phase4_controller.call("set_aura_enabled", "rapport", not bool(dm_phase4_controller.call("get_aura_enabled", "rapport")))
 		11: dm_phase4_controller.call("set_aura_enabled", "distress", not bool(dm_phase4_controller.call("get_aura_enabled", "distress")))
 		12: dm_phase4_controller.call("set_aura_enabled", "sulfur", not bool(dm_phase4_controller.call("get_aura_enabled", "sulfur")))
+		14: colony.paused=not colony.paused
 		13: dm_phase4_controller.call("set_aura_enabled", "markers", not bool(dm_phase4_controller.call("get_aura_enabled", "markers")))
 
 func _refresh_poison_dm_buttons() -> void:

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-fume-drake-pleamar-far",
+  "character": "sw-fume-drake",
+  "campaign": "stormwreck-isle",
+  "anatomy": "limbless-winged",
+  "action": "pleamar_far",
+  "direction": "ne",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 244,
+  "pivot": [
+    0.5,
+    0.96
+  ],
+  "dependencies": [
+    "sw-fume-drake"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/12.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/13.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/14.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/15.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/16.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/17.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/18.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/19.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/20.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/21.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/22.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/23.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/24.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/25.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/26.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/27.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/28.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/29.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fume-drake/far/30.webp"
+  ],
+  "minimumDistinctFrames": 30,
+  "production": {
+    "base": "sw-fume-drake-pleamar-idle",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/masters/fume-drake.png",
+    "sourceHash": "97162ccefd94a5d353667f7f29ed349480d0b24ae2b1f5b3264c1c31b98e497e",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

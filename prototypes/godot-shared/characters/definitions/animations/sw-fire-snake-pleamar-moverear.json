@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-fire-snake-pleamar-moverear",
+  "character": "sw-fire-snake",
+  "campaign": "stormwreck-isle",
+  "anatomy": "serpentine",
+  "action": "pleamar_moverear",
+  "direction": "n",
+  "fps": 12,
+  "loop": true,
+  "referenceHeight": 244,
+  "pivot": [
+    0.5,
+    0.96
+  ],
+  "dependencies": [
+    "sw-fire-snake"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/12.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/13.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/moverear/14.webp"
+  ],
+  "minimumDistinctFrames": 14,
+  "production": {
+    "base": "sw-fire-snake-pleamar-idle",
+    "extraSheet": "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/masters/fire-snake.png",
+    "extraHash": "b62ee9b8d650fdc34ab7944537c8527576c4dcd1d5921c0c53cf195bb5740425",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/masters/fire-snake-motion.png",
+    "sourceHash": "fc05d5bd7044f956ac148b2cb881d8df1af5c27dfca4d721c95e606fbf7587aa",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

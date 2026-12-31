@@ -4,6 +4,8 @@ var cutout_mode := "exterior"
 var _last_clip_mat_id: int = 0
 var _last_clip_mode: String = ""
 
+var _base_source_cells: Array = []
+
 func _ready() -> void:
 	var source: Array=[]
 	# Canonical hull bounds; physics rejects hatches, voids and furniture.
@@ -25,7 +27,29 @@ func _ready() -> void:
 			var x0: float=lerpf(ends[0],ends[1],a); var x1: float=lerpf(ends[0],ends[1],b)
 			var y0: float=lerpf(ends[2],ends[3],a); var y1: float=lerpf(ends[2],ends[3],b)
 			source.append({"corners":[Vector3(x0,y0,ends[4]-ends[5]),Vector3(x1,y1,ends[4]-ends[5]),Vector3(x1,y1,ends[4]+ends[5]),Vector3(x0,y0,ends[4]+ends[5])],"material":"wood"})
+	_base_source_cells = source.duplicate(true)
 	configure(source)
+
+func rebuild_dynamic_map(extra_cells: Array = [], excluded_holes: Array = []) -> void:
+	# Recalcula WALKABLE_GRID en caliente tras caer el palo mayor, romper puertas o abrir boquetes en cubierta
+	var merged: Array = []
+	for cell in _base_source_cells:
+		if not excluded_holes.is_empty():
+			var c: Array = cell["corners"]
+			var ctr: Vector3 = (c[0] + c[1] + c[2] + c[3]) * 0.25
+			var skip := false
+			for hole in excluded_holes:
+				var hp: Vector3 = hole["pos"]
+				var hr: float = float(hole.get("radius", 0.95))
+				if absf(ctr.y - hp.y) < 0.75 and Vector2(ctr.x - hp.x, ctr.z - hp.z).length() <= hr:
+					skip = true
+					break
+			if skip:
+				continue
+		merged.append(cell)
+	for ec in extra_cells:
+		merged.append(ec)
+	configure(merged)
 
 func _process(delta: float) -> void:
 	super._process(delta)
@@ -53,12 +77,12 @@ func _apply_cutout_clip() -> void:
 			alpha_mul = 0.42
 		"lower_c8_bilge":
 			y_min = -4.15
-			y_max = -0.06
+			y_max = -0.45
 			hull_scale = 0.90
 			alpha_mul = 0.85
 		"lower_c8_c9":
 			y_min = -7.40
-			y_max = -0.06
+			y_max = -0.45
 			hull_scale = 0.90
 			alpha_mul = 0.80
 		"aft_c4_port", "aft_c5_stbd", "aft_c4_c5", "fore_c6_port", "fore_c7_stbd", "fore_c6_c7":

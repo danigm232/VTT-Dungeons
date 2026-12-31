@@ -1,0 +1,67 @@
+{
+  "action": "combat_idle",
+  "anatomy": "humanoid-dwarf",
+  "campaign": "stormwreck-isle",
+  "character": "mia",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "w",
+  "fps": 10,
+  "frames": [
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/01.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/02.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/03.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/04.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/05.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/06.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/07.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/08.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/09.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/10.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/11.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/12.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/13.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/14.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/15.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/16.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/17.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/18.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/19.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/20.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/21.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/22.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/23.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/24.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/25.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/26.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/27.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/28.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/29.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-guard-w/30.webp"
+  ],
+  "id": "sw-compass-mia-guard-w",
+  "kind": "animation",
+  "loop": true,
+  "minimumDistinctFrames": 30,
+  "pivot": [
+    0.5,
+    1.0
+  ],
+  "production": {
+    "method": "Directional joint bake with fixed soles",
+    "profile": "mia",
+    "direction": "w",
+    "base": "assets/tokens/cleric-rest-v1.png",
+    "sourceHash": "0969267ee682823f509bed06145e2c6dd57b81976d657f75435066de215fa7f2",
+    "rig": "scripts/bake-compass-idles.py"
+  },
+  "referenceHeight": 280,
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "version": 1
+}

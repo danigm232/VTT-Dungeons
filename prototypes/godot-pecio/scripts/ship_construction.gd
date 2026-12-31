@@ -130,28 +130,31 @@ func _build_mast_joinery() -> void:
 			Geometry.beam(st, Vector3(cos(a) * 0.50, -0.75, sin(a) * 0.50), Vector3(cos(a) * 2.5, -0.12, sin(a) * 2.5), 0.13)
 	Geometry.commit(crow, "CrowRimAndKnees", st)
 	var mast := owner_node("MainMastSpar")
-	for y in [-8.0, -4.5, -1.0, 2.5, 6.0, 9.0]:
+	for y in [-7.2, -4.0, -0.8, 2.4, 5.6, 7.6]:
 		var band := MeshInstance3D.new()
 		var torus := TorusMesh.new()
-		var radius := lerpf(0.62, 0.36, (y + 11.5) / 23.0)
+		var radius := lerpf(0.56, 0.36, clampf((y + 8.25) / 16.5, 0.0, 1.0))
 		torus.inner_radius = radius - 0.015
-		torus.outer_radius = radius + 0.035
+		torus.outer_radius = radius + 0.032
 		torus.rings = 12
 		torus.ring_segments = 6
 		band.mesh = torus
 		band.material_override = iron
 		band.position.y = y
 		mast.add_child(band)
-	# Upper edge lashings run along the same transverse axis as the yards.
+	# Upper edge lashings run along the same transverse axis as the yards and ride MastFallPivot when the mast falls.
+	var pivot := owner_node("MastFallPivot")
+	var lash_owner := pivot if pivot else owner_node("MainMastRigging")
+	var p_off := Vector3(0.35, 0.05, -0.48) if pivot else Vector3.ZERO
 	var ties := Geometry.begin(rope)
 	for config in [[-4.5, 4.5, 11.40], [3.8, 4.8, 11.30], [-2.0, 3.2, 14.0]]:
 		var z: float = config[0]
 		var half: float = config[1] * 0.5
-		Geometry.beam(ties, Vector3(0.36, config[2], z - half), Vector3(0.36, config[2], z + half), 0.035)
+		Geometry.beam(ties, Vector3(0.36, config[2], z - half) - p_off, Vector3(0.36, config[2], z + half) - p_off, 0.035)
 		for k in range(4):
 			var knot_z := lerpf(z - half, z + half, float(k) / 3.0)
-			Geometry.beam(ties, Vector3(0.35, config[2], knot_z), Vector3(0.35, config[2] + 0.20, knot_z), 0.025)
-	Geometry.commit(owner_node("MainMastRigging"), "SailHeadLashings", ties)
+			Geometry.beam(ties, Vector3(0.35, config[2], knot_z) - p_off, Vector3(0.35, config[2] + 0.20, knot_z) - p_off, 0.025)
+	Geometry.commit(lash_owner, "SailHeadLashings", ties)
 
 func _build_prop_joinery() -> void:
 	var ballista := owner_node("NavalBallista_C2")

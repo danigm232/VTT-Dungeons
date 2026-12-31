@@ -10,6 +10,8 @@ const VALID_C6_STATES := ["hidden", "discovered", "disarmed", "triggered", "loot
 const VALID_C9_STATES := ["submerged", "opened_underwater", "hoisted", "looted"]
 const VALID_TALISMAN_STATES := ["in_chest", "held", "shown_runara", "destroyed_aboard", "buried_brastos"]
 const VALID_HARPY_STATES := ["absent", "returned", "negotiated", "fled", "defeated"]
+const VALID_MAST_STATES := ["intact", "cracked", "fallen"]
+const VALID_MAST_DIRS := ["", "bow", "stern", "port", "stbd"]
 
 # Campos históricos conservados por retrocompatibilidad con tests existentes
 var helm_state: String = "attached"
@@ -40,6 +42,14 @@ var harpy_return_triggered: bool = false
 var boat_moored: bool = true
 var c1_weak_planks_broken: Dictionary = {}
 var lit_lanterns: Dictionary = {}
+# Persistencia de destrucción estructural, caída del palo mayor y fuego (Fases 2-4)
+var mast_state: String = "intact"
+var mast_fall_dir: String = ""
+var shrouds_cut: Dictionary = {}
+var destroyed_doors: Dictionary = {}
+var destroyed_props: Dictionary = {}
+var burned_zones: Dictionary = {}
+var stove_lit: bool = false
 
 var _save_path: String = DEFAULT_SAVE_PATH
 var _persistence_enabled: bool = true
@@ -76,6 +86,13 @@ func reset_defaults() -> void:
 	boat_moored = true
 	c1_weak_planks_broken = {}
 	lit_lanterns = {}
+	mast_state = "intact"
+	mast_fall_dir = ""
+	shrouds_cut = {}
+	destroyed_doors = {}
+	destroyed_props = {}
+	burned_zones = {}
+	stove_lit = false
 
 func to_dict() -> Dictionary:
 	return {
@@ -105,6 +122,13 @@ func to_dict() -> Dictionary:
 		"boat_moored": boat_moored,
 		"c1_weak_planks_broken": c1_weak_planks_broken.duplicate(),
 		"lit_lanterns": lit_lanterns.duplicate(),
+		"mast_state": mast_state,
+		"mast_fall_dir": mast_fall_dir,
+		"shrouds_cut": shrouds_cut.duplicate(),
+		"destroyed_doors": destroyed_doors.duplicate(),
+		"destroyed_props": destroyed_props.duplicate(),
+		"burned_zones": burned_zones.duplicate(),
+		"stove_lit": stove_lit,
 	}
 
 func apply_dict(data: Dictionary) -> void:
@@ -139,6 +163,15 @@ func apply_dict(data: Dictionary) -> void:
 	boat_moored = bool(data.get("boat_moored", true))
 	c1_weak_planks_broken = data.get("c1_weak_planks_broken", {}).duplicate() if data.get("c1_weak_planks_broken") is Dictionary else {}
 	lit_lanterns = data.get("lit_lanterns", {}).duplicate() if data.get("lit_lanterns") is Dictionary else {}
+	var ms := str(data.get("mast_state", "intact"))
+	mast_state = ms if ms in VALID_MAST_STATES else "intact"
+	var md := str(data.get("mast_fall_dir", ""))
+	mast_fall_dir = md if md in VALID_MAST_DIRS else ""
+	shrouds_cut = data.get("shrouds_cut", {}).duplicate() if data.get("shrouds_cut") is Dictionary else {}
+	destroyed_doors = data.get("destroyed_doors", {}).duplicate() if data.get("destroyed_doors") is Dictionary else {}
+	destroyed_props = data.get("destroyed_props", {}).duplicate() if data.get("destroyed_props") is Dictionary else {}
+	burned_zones = data.get("burned_zones", {}).duplicate() if data.get("burned_zones") is Dictionary else {}
+	stove_lit = bool(data.get("stove_lit", false))
 
 func load_state() -> bool:
 	reset_defaults()

@@ -1,0 +1,73 @@
+{
+  "action": "idle",
+  "anatomy": "humanoid-tall",
+  "campaign": "stormwreck-isle",
+  "character": "mike",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "s",
+  "fps": 10,
+  "frames": [
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/01.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/02.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/03.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/04.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/05.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/06.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/07.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/08.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/09.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/10.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/11.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/12.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/13.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/14.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/15.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/16.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/17.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/18.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/19.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/20.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/21.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/22.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/23.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/24.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/25.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/26.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/27.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/28.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/29.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/30.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/31.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/32.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/33.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/34.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/35.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-s/36.webp"
+  ],
+  "id": "sw-compass-mike-rest-s",
+  "kind": "animation",
+  "loop": true,
+  "minimumDistinctFrames": 36,
+  "pivot": [
+    0.5,
+    1.0
+  ],
+  "production": {
+    "method": "Directional joint bake with fixed soles",
+    "profile": "mike",
+    "direction": "s",
+    "base": "assets/tokens/wizard-rest-v1.png",
+    "sourceHash": "9b94b4ec941d5b294d7d2e5a0b810ef2f557bdebf83d577c565d1c9c62bfeaff",
+    "rig": "scripts/bake-compass-idles.py"
+  },
+  "referenceHeight": 280,
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "version": 1
+}

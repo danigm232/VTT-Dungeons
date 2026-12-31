@@ -926,25 +926,39 @@ func build_cabins_aft() -> void:
 	ShipGeometry.commit(stove_node, "GalleyFirewoodStack", logs_st)
 
 	var ember_bed = MeshInstance3D.new()
+	ember_bed.name = "GalleyStoveEmberBed"
 	var emb_box = BoxMesh.new()
 	emb_box.size = Vector3(0.04, 0.30, 0.46)
 	ember_bed.mesh = emb_box
+	# Fogón apagado por defecto en pecio abandonado (encendible dinámicamente en Fase 4)
 	var mat_ember := StandardMaterial3D.new()
-	mat_ember.albedo_color = Color("#4a180a")
-	mat_ember.emission_enabled = true
-	mat_ember.emission = Color("#982a0a")
-	mat_ember.emission_energy_multiplier = 0.85
+	mat_ember.albedo_color = Color("#1e1a18")
+	mat_ember.roughness = 0.96
+	mat_ember.emission_enabled = false
+	mat_ember.emission = Color("#d84c10")
+	mat_ember.emission_energy_multiplier = 2.4
 	ember_bed.material_override = mat_ember
 	ember_bed.position = Vector3(0.69, 0.44, 0)
 	stove_node.add_child(ember_bed)
 
 	var ash_slot = MeshInstance3D.new()
+	ash_slot.name = "GalleyStoveAshSlot"
 	var ash_box = BoxMesh.new()
 	ash_box.size = Vector3(0.44, 0.08, 0.04)
 	ash_slot.mesh = ash_box
 	ash_slot.material_override = mat_ember
 	ash_slot.position = Vector3(0.10, 0.28, -0.585)
 	stove_node.add_child(ash_slot)
+
+	var stove_light := OmniLight3D.new()
+	stove_light.name = "GalleyStoveFireLight"
+	stove_light.position = Vector3(0.82, 0.56, 0.0)
+	stove_light.light_color = Color("#ff8a34")
+	stove_light.light_energy = 0.0
+	stove_light.omni_range = 7.5
+	stove_light.omni_attenuation = 1.2
+	stove_light.shadow_enabled = false
+	stove_node.add_child(stove_light)
 
 	var stove_door = MeshInstance3D.new()
 	var std_box = BoxMesh.new()
@@ -1363,18 +1377,34 @@ func build_cabins_fore() -> void:
 
 			var blanket = MeshInstance3D.new()
 			var bl_box = BoxMesh.new()
-			bl_box.size = Vector3(1.05, 0.045, 0.84)
+			bl_box.size = Vector3(1.02, 0.045, 0.86)
 			blanket.mesh = bl_box
 			blanket.material_override = mat_blanket
-			blanket.position = Vector3(0.42, tier_y + 0.19, 0)
+			blanket.position = Vector3(0.40, tier_y + 0.19, 0.01)
+			blanket.rotation_degrees = Vector3(1.5, -2.5 if tier_y < 1.0 else 3.0, -1.2)
 			bunk.add_child(blanket)
 
+			# Pliegue colgante de manta sobre el borde frontal de la litera (rompe la caja rígida)
+			var bl_drape = MeshInstance3D.new()
+			var bld_box = BoxMesh.new()
+			bld_box.size = Vector3(0.62, 0.22, 0.035)
+			bl_drape.mesh = bld_box
+			bl_drape.material_override = mat_blanket
+			bl_drape.position = Vector3(0.44, tier_y + 0.08, 0.45)
+			bl_drape.rotation_degrees = Vector3(10.0, 0.0, -4.0)
+			bunk.add_child(bl_drape)
+
 			var pillow_b = MeshInstance3D.new()
-			var pb_box = BoxMesh.new()
-			pb_box.size = Vector3(0.34, 0.08, 0.56)
-			pillow_b.mesh = pb_box
+			var pb_cyl = CylinderMesh.new()
+			pb_cyl.top_radius = 0.075
+			pb_cyl.bottom_radius = 0.085
+			pb_cyl.height = 0.54
+			pb_cyl.radial_segments = 8
+			pillow_b.mesh = pb_cyl
 			pillow_b.material_override = mat_chart
-			pillow_b.position = Vector3(-0.72, tier_y + 0.21, 0)
+			pillow_b.position = Vector3(-0.72, tier_y + 0.21, 0.02)
+			pillow_b.rotation_degrees = Vector3(90.0, 6.0 if tier_y < 1.0 else -7.0, 0.0)
+			pillow_b.scale = Vector3(1.65, 1.0, 0.72)
 			bunk.add_child(pillow_b)
 
 			var guard = MeshInstance3D.new()
@@ -3703,20 +3733,23 @@ func build_hole_rim(parent: Node3D, pos: Vector3, half_size: float) -> void:
 	var mat_splint := PbrMaterialKit.create_wood_shaving_pbr("#5a4732")
 	var rim_st := ShipGeometry.begin(mat_furniture)
 	var splint_st := ShipGeometry.begin(mat_splint)
-	var sides := 10
+	var sides := 12
 	for i in range(sides):
 		var a0 := TAU * float(i) / float(sides)
 		var a1 := TAU * float(i + 1) / float(sides)
-		var r0 := half_size * (0.94 + sin(float(i) * 2.7) * 0.14)
-		var r1 := half_size * (0.94 + sin(float((i + 1) % sides) * 2.7) * 0.14)
-		var p0 := Vector3(cos(a0) * r0, 0.03, sin(a0) * r0)
-		var p1 := Vector3(cos(a1) * r1, 0.03, sin(a1) * r1)
-		ShipGeometry.beam(rim_st, p0, p1, 0.15, 0.09)
-		# Dientes de tablas rotas apuntando hacia el abismo de la sentina C8
+		var r0 := half_size * (0.90 + sin(float(i) * 3.1) * 0.18)
+		var r1 := half_size * (0.90 + sin(float((i + 1) % sides) * 3.1) * 0.18)
+		var p0 := Vector3(cos(a0) * r0, 0.025 + sin(float(i) * 1.9) * 0.015, sin(a0) * r0)
+		var p1 := Vector3(cos(a1) * r1, 0.025 + sin(float((i + 1) % sides) * 1.9) * 0.015, sin(a1) * r1)
+		ShipGeometry.beam(rim_st, p0, p1, 0.11, 0.055)
+		# Dientes de tablas rotas y astillas largas rompiendo el borde circular hacia el vacío
 		var mid := (p0 + p1) * 0.5
-		var inward := Vector3(-mid.x, -0.26, -mid.z).normalized()
-		var jag_len := 0.24 + float((i * 3) % 3) * 0.09
-		ShipGeometry.beam(splint_st, mid + Vector3(0.0, 0.02, 0.0), mid + inward * jag_len, 0.13, 0.045, 0.22)
+		var inward := Vector3(-mid.x, -0.32, -mid.z).normalized()
+		var jag_len := 0.28 + float((i * 3) % 4) * 0.09
+		ShipGeometry.beam(splint_st, mid + Vector3(0.0, 0.02, 0.0), mid + inward * jag_len, 0.11, 0.038, 0.18)
+		if i % 2 == 0:
+			var outward := Vector3(mid.x, 0.04, mid.z).normalized()
+			ShipGeometry.beam(splint_st, mid, mid + outward * 0.34, 0.13, 0.030, 0.42)
 	ShipGeometry.commit(rim_node, "BreachRimBeams", rim_st)
 	ShipGeometry.commit(rim_node, "BreachBrokenPlanks", splint_st)
 

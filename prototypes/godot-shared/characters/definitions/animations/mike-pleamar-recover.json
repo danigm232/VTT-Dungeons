@@ -1,0 +1,56 @@
+{
+  "id": "mike-pleamar-recover",
+  "version": 1,
+  "kind": "animation",
+  "character": "mike",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "pleamar_recover",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 5,
+  "loop": false,
+  "minimumDistinctFrames": 6,
+  "referenceHeight": 300,
+  "pivot": [
+    0.5,
+    0.96875
+  ],
+  "dependencies": [
+    "mike"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/13.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/14.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/15.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/16.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mike/idle-05.png",
+    "originalSha256": "5b9aaa618689504be383ffead7417faef978b0338f66ad5544d070a4e4c95c32",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-mike.png",
+    "sha256": "93843db52e0b4566fdaf0540b529f8ed8dc36775dbf707be62b7b6a04c3f833f",
+    "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+    "method": "ImageGen from originals, fixed baseline RGBA atlas",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "pending"
+  }
+}

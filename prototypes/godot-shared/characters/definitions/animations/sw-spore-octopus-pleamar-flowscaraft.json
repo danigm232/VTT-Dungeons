@@ -1,0 +1,82 @@
+{
+  "id": "sw-spore-octopus-pleamar-flowscaraft",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_flowscaraft",
+  "direction": "ne",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 355,
+  "pivot": [
+    0.5,
+    0.9683377308707124
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment, visual action only"
+  },
+  "frames": [
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/01.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/02.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/03.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/04.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/05.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/06.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/07.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/08.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/09.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/10.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/11.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/12.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/13.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/14.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/15.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/16.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/17.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/18.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/19.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/20.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/21.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/22.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/23.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/24.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/25.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/26.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/27.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/28.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/29.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/30.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/31.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/32.webp",
+    "prototypes/godot-shared/characters/sources/pleamar-current/sw-spore-octopus-pleamar-flowscaraft/33.webp"
+  ],
+  "production": {
+    "base": "sw-spore-octopus-pleamar-scaraft",
+    "baseHashes": [
+      "df834fdc2aa98f4b9d1b65328338800a7f9f2d77194fae01de4239295c2360c6",
+      "fb5d079051e8aa41188c848b3a3df4fea34b2f63f8529520544ed0b7562a5786",
+      "88455dc8a9f8367b1e7fb203fb860a587deb2c780c9ac76e9ab2de91114ebe87",
+      "a7e5fb3cef08e06c7999a3d95e9e55e28bd65c1dad972c6fc253d01121e2d5ff",
+      "8df0a5f36c47b94cf2c017b6ab54da5e0d15685b0dd1d18e163e97069f66c0a1",
+      "06066c26e39935ff872bb1d5af6c28cb7d160c4006a14f3ac5f70fb084701491",
+      "f91541115f21f4f24b7f68ff552a1666280e65bc2dc58649bfe078932af99f06",
+      "e1ace9d6530f15abdc44084c330a4da1cc430369bb49fb048949964dd9ad1eba",
+      "243fde6565975eaec195732f826388c19c6125802f0081c54d47604d547b485a",
+      "dfa8916041bf99beec7013f819317eb30a4dcef07fd0d1fb6048ce6bd5385bf0"
+    ],
+    "method": "Bidirectional DIS, cyclic premultiplied RGBA"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "minimumDistinctFrames": 33
+}

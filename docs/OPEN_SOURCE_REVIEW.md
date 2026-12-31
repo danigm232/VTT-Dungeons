@@ -238,3 +238,26 @@ Reutiliza los diseños propios, el registro de rumbos y el adaptador de recupera
 ### Incorporación del gul · ocho rumbos · 12/12/2026
 
 Se reutilizaron el registro de rumbos y el adaptador de recuperación. Los recortes de las siete láminas se conservaron a escala nativa. [Evidencia y fuentes](evidence/STORMWRECK_GUL_INCORPORACION_20261212.md).
+
+### Pleamar B1 · 30/12/2026
+
+Se reutilizan los originales de los cuatro actores y el inspector de personajes. No se incorpora ninguna biblioteca externa ni material audiovisual de terceros. Los 48 derivados de ImageGen, Node y FFmpeg conservan el uso privado del proyecto. [Procedencia, ruta y revisión](governance/tasks/20261228-codex-auditoria-sinensa-pulpo.md).
+
+### Pleamar · Barrido bajo · 30/12/2026
+
+La consulta de reutilización no encontró una secuencia de barrido compatible. Se adaptaron las referencias propias mediante ImageGen, Node y FFmpeg y se reutilizaron los sonidos, el agua y las acciones del DM. Sin dependencias nuevas. [Fuentes y uso privado](../LICENSES_AND_CREDITS.md).
+
+### 2026-12-30 · B1, agarre y barca
+
+Se reutilizan los personajes originales, el barrido, la malla de Retiro, roble y sonidos locales. Las poses específicas del agarre requieren mantener la identidad del reparto. Lámina nueva con ImageGen. Sin nueva dependencia o licencia externa. Procedencia y rutas en LICENSES_AND_CREDITS.md.
+Pleamar B1 · Rescate. Se reutilizan las referencias y los sonidos locales. Láminas derivadas con ImageGen, sin nuevas bibliotecas ni activos externos. Véase LICENSES_AND_CREDITS.md.
+2026-12-30 · Tentáculos P1 de Pleamar. Referencias propias de ataque y agarre con poses nuevas de ImageGen. Sin nuevas dependencias externas. Procedencia en LICENSES_AND_CREDITS.md.
+2026-12-30 · Derrota del pulpo. Dos fuentes gráficas de la campaña, ImageGen y FFmpeg. Sin nuevos activos de terceros. Véase LICENSES_AND_CREDITS.md.
+2026-12-30 · Tentáculo desprendido. Se reutilizan dos referencias de la campaña y el material del océano. ImageGen y FFmpeg. Sin nuevos activos de terceros. Véase LICENSES_AND_CREDITS.md.
+2026-12-31 · Pulpo herido. Reutilización de arte propio con ImageGen y FFmpeg. Sin activos externos nuevos. Véase LICENSES_AND_CREDITS.md.
+2026-12-31 · Reposo direccional. Arte interno y movimiento derivado en producción con OpenCV 5.1.0.95 y NumPy 2.6.0 en carpeta temporal. Sin dependencias nuevas en el juego ni arte de terceros. Véase LICENSES_AND_CREDITS.md.
+2026-12-31 · Pleamar fauna. Se reutilizan diseños originales y poses de los jugadores con ImageGen, Node y FFmpeg. Sin nuevos recursos de terceros ni dependencias de ejecución. Véase LICENSES_AND_CREDITS.md.
+2026-12-31 · Movimiento direccional, ataque y daño de la fauna de Pleamar. Referencias de campaña, ImageGen, Node y FFmpeg. Sin activos externos adicionales. Véase LICENSES_AND_CREDITS.md.
+2026-12-31 · Hongo violeta B2. Referencias de campaña, ImageGen, Node y FFmpeg. Malla propia del apéndice en Godot. Sin recursos externos nuevos. Véase LICENSES_AND_CREDITS.md.
+
+2026-12-31 · Colonia de Pleamar. Reutilización de personajes base-v1, pleamar-idle-v2 y guard-se del proyecto. Sin activos externos nuevos. Véase docs/evidence/PLEAMAR_COLONY_20261231.md.

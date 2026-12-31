@@ -1,0 +1,71 @@
+{
+  "action": "idle",
+  "anatomy": "humanoid-dwarf",
+  "campaign": "stormwreck-isle",
+  "character": "mia",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "e",
+  "fps": 10,
+  "frames": [
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/01.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/02.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/03.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/04.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/05.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/06.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/07.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/08.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/09.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/10.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/11.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/12.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/13.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/14.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/15.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/16.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/17.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/18.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/19.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/20.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/21.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/22.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/23.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/24.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/25.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/26.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/27.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/28.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/29.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/30.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/31.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/32.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/33.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mia-rest-e/34.webp"
+  ],
+  "id": "sw-compass-mia-rest-e",
+  "kind": "animation",
+  "loop": true,
+  "minimumDistinctFrames": 34,
+  "pivot": [
+    0.5,
+    1.0
+  ],
+  "production": {
+    "method": "Directional joint bake with fixed soles",
+    "profile": "mia",
+    "direction": "e",
+    "base": "assets/tokens/cleric-rest-v1.png",
+    "sourceHash": "b3dcabfa122cdb3836f5cc5cfb8956d494771ad4663d079beba366c8ac0532d7",
+    "rig": "scripts/bake-compass-idles.py"
+  },
+  "referenceHeight": 280,
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "version": 1
+}

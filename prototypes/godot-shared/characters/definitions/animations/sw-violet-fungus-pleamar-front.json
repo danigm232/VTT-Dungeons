@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-violet-fungus-pleamar-front",
+  "character": "sw-violet-fungus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "plant",
+  "action": "pleamar_front",
+  "direction": "s",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 244,
+  "pivot": [
+    0.5,
+    0.96
+  ],
+  "dependencies": [
+    "sw-violet-fungus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/12.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/13.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/14.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/15.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/16.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/17.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/18.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/19.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/20.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/21.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/22.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/23.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/24.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/25.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/26.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/27.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/28.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/29.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/30.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/31.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-violet-fungus/front/32.webp"
+  ],
+  "minimumDistinctFrames": 32,
+  "production": {
+    "base": "sw-violet-fungus-pleamar-idle",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/masters/violet-fungus.png",
+    "sourceHash": "7422e35f9ac2f6c9f681d855313b1133597305c0bb80f793639099f094959236",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

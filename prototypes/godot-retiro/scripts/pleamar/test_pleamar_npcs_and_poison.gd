@@ -341,37 +341,76 @@ func _run() -> void:
 	tide_ctrl.set_tide(false, true)
 	await _step_frames(4)
 
+	var dry_positions := []
+	for j in 3:
+		dry_positions.append(scene.party[j].global_position)
+		scene.party[j].global_position = Vector3(14.475-1.5*j,0.59,20.625)
+	for step in 65: await physics_frame
+	tide_ctrl.set_tide(true,false)
+	check(scene.party[0].global_position.y < 0.0, "La ficha no anticipa la pleamar")
+	tide_ctrl._process(0.35)
+	check(absf(scene.party[0].global_position.y - (tide_ctrl.current_water_y-0.45))<0.03,"Flotación al subir la marea")
+	tide_ctrl._process(1.0)
+	tide_ctrl.set_tide(false,false)
+	tide_ctrl._process(0.35)
+	check(absf(scene.party[0].global_position.y - (tide_ctrl.current_water_y-0.45))<0.03,"Flotación al bajar la marea")
+	tide_ctrl._process(1.0)
+	await _step_frames(4)
+	for j in 3:
+		var swimmer = scene.party[j]
+		check(swimmer.aquatic.in_water and swimmer.global_position.y < -0.3, "Sin apoyo entra en natación " + swimmer.token_name)
+		swimmer.global_position = dry_positions[j]
+	await _step_frames(4)
+
 	# Contactos sincronizados sin cambiar casilla, PG ni condiciones de la mesa.
 	var received := []
 	action.hero_contact.connect(func(who, avoided): received.append([who.name,avoided]))
 	var targets := scene.find_child("HeroStrikes",true,false) as PopupMenu
-	check(targets != null and targets.item_count == 9, "Tres acciones por héroe")
+	check(targets != null and targets.item_count == 15, "Cinco acciones por héroe")
 	for idx in 3:
 		var hero = scene.party[idx]
 		var saved_pos: Vector3 = hero.global_position
-		var mark := PleamarStruct.cell_to_world(36.15,33.25,0.59)
+		hero.global_position=Vector3(14.475,0.59,20.625)
+		check(not action.can_target(hero),"Rechaza apoyo falso sobre el canal")
+		var mark := PleamarStruct.cell_to_world(37,34,0.55)
+		check(absf(scene.tactical_environment._query_pleamar_floor_y(mark,-99.0)-mark.y)<0.02,"Apoyo físico en basalto")
 		hero.global_position = mark
 		vtt_ui.set_role("player")
-		targets.id_pressed.emit(idx*3)
+		targets.id_pressed.emit(idx*5)
 		check(not octo.visible, "Jugador sin autoridad sobre el latigazo")
 		vtt_ui.set_role("dm")
-		for mode in 3:
+		for mode in 5:
 			received.clear()
-			targets.id_pressed.emit(idx*3+mode)
+			targets.id_pressed.emit(idx*5+mode)
 			action.set_process(false)
 			check(action.state == "duel" and action.defender == hero, "Objetivo %s · %d" % [hero.name,mode])
 			action._process(1.09)
 			check(received.is_empty() and not action.sprite.visible, "Anticipación con manto oculto")
 			action._process(0.18)
-			check(received == [[hero.name,mode==2]], "Contacto en el turno del personaje")
-			if mode == 2:
-				check(hero.current_anim == "dodge", "Esquiva antes del impacto")
+			check(received == [[hero.name,mode==2 or (mode==3 and hero.char_key!="cleric")]], "Contacto en el turno del personaje")
+			if mode == 4:
+				check(hero.current_anim=="pleamar_grip" and hero.active_clip_frames.size()==6,"Agarre individual")
+				check(action.arms[0].texture==action.grip_clip.frames[3],"Extensión del agarre")
+			elif mode == 3:
+				check(hero.current_anim=="pleamar_sweep" and hero.active_clip_frames.size()==8,"Defensa contra barrido")
+				check(action.arms[0].texture==action.sweep_clip.frames[5],"Extensión del barrido")
+				var tip: Sprite3D = action.arms[0]
+				var toward: Vector3 = (mark-action.arm_origin).slide(Vector3.UP).normalized()
+				check(tip.global_basis.y.dot(toward)<-0.15,"Extremo del brazo por encima del borde de basalto")
+				check(tip.get_node("Waterline").global_basis.y.is_equal_approx(Vector3.UP),"Espuma horizontal durante el barrido")
+			elif mode == 2:
+				check(hero.current_anim == "pleamar_evade" and hero.active_clip_frames.size()==6, "Esquiva propia antes del impacto")
 			else:
-				check(hero.current_anim in ["hit_physical","hit"] and hero.active_clip_frames.size() >= 4, "Impacto dibujado de %s" % hero.name)
-			action._process(2.1)
+				check(hero.current_anim == "pleamar_brace" and hero.active_clip_frames.size() == 6, "Impacto dibujado de %s" % hero.name)
+			if mode < 3:
+				check(action.arms[0].texture == action.duel_clips[0].frames[4],"Fotograma del latigazo")
+			action._process(0.82)
+			if mode == 1:
+				check(hero.current_anim == "pleamar_stagger" and action.arms[1].texture == action.duel_clips[1].frames[3],"Segundo impacto con poses distintas")
+			action._process(1.28)
 			check(received.size() == (2 if mode == 1 else 1) and not octo.visible and hero.global_position == mark, "Contactos exactos y casilla conservada")
 		received.clear()
-		targets.id_pressed.emit(idx*3)
+		targets.id_pressed.emit(idx*5)
 		action.set_process(false)
 		hero.global_position = saved_pos
 		action._process(1.4)

@@ -62,7 +62,8 @@ func set_tide(high_tide: bool, instant: bool = false) -> void:
 		_animating = true
 
 	if changed:
-		_adapt_tokens_in_tidal_zone(high_tide)
+		if not _animating:
+			_adapt_tokens_in_tidal_zone(high_tide)
 		if is_instance_valid(grid_overlay) and grid_overlay.has_method("rebuild_for_tide"):
 			grid_overlay.call("rebuild_for_tide", is_high_tide)
 
@@ -83,6 +84,7 @@ func _process(delta: float) -> void:
 		return
 	current_water_y = move_toward(current_water_y, target_water_y, 3.8 * delta)
 	_apply_water_height(current_water_y)
+	_adapt_tokens_in_tidal_zone(is_high_tide)
 	if is_equal_approx(current_water_y, target_water_y):
 		current_water_y = target_water_y
 		_apply_water_height(current_water_y)
@@ -106,14 +108,15 @@ func _adapt_tokens_in_tidal_zone(high_tide: bool) -> void:
 		var cell := PleamarStruct.world_to_cell(tok.global_position)
 		var kind := PleamarStruct.get_cell_kind(cell.x, cell.y)
 		if kind in [PleamarStruct.CellKind.TIDAL_WALKWAY, PleamarStruct.CellKind.B1_CHANNEL, PleamarStruct.CellKind.OPEN_SEA]:
-			if high_tide and tok.global_position.y < PleamarStruct.ELEV_TIDE_HIGH - 0.55:
-				tok.global_position.y = PleamarStruct.ELEV_TIDE_HIGH - 0.45
-			elif not high_tide:
-				var floor_y := PleamarStruct.get_floor_height_at_cell(cell.x, cell.y)
-				if kind == PleamarStruct.CellKind.TIDAL_WALKWAY:
-					tok.global_position.y = floor_y + 0.05
-				elif tok.global_position.y > PleamarStruct.ELEV_TIDE_LOW:
-					tok.global_position.y = PleamarStruct.ELEV_TIDE_LOW - 0.45
+			if tok.has_meta("rowboat_pose") or tok.has_meta("prop_seat_pos") or tok.has_meta("_jump_plan"): continue
+			if tok is PlayerToken and (tok.is_jumping or tok.is_transitioning or tok.aquatic.wants_dive): continue
+			var surface := current_water_y - 0.45
+			if kind == PleamarStruct.CellKind.TIDAL_WALKWAY:
+				surface = maxf(surface,PleamarStruct.get_floor_height_at_cell(cell.x, cell.y)+0.05)
+			if high_tide:
+				tok.global_position.y = maxf(tok.global_position.y,surface)
+			elif tok.global_position.y > surface or kind == PleamarStruct.CellKind.TIDAL_WALKWAY:
+				tok.global_position.y = surface
 
 func _on_external_mt_tide_changed(new_tide: String) -> void:
 	if _syncing_mt:

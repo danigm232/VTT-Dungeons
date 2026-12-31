@@ -33,6 +33,9 @@ var _stirge_entries: Array[Dictionary] = []
 var _octopus_y_offset: float = -0.045
 
 var _frame_cache: Dictionary = {}    # char_id -> { "frames": Array[Texture2D], "fps": float, "height_m": float, "ref_h": float, "pivot": Vector2, "orig_h": float, "loaded_h": float }
+var _rest_cache_keys: Array[String] = []
+var _fauna_cache_keys: Array[String] = []
+const FAUNA_CACHE_LIMIT := 12
 var _dir_idle_cache: Dictionary = {} # char_id -> { dir_id -> Array[Texture2D] }
 const DIR_ORDER_8 := ["s", "se", "e", "ne", "n", "nw", "w", "sw"]
 var _contact_shadow_mat: StandardMaterial3D
@@ -44,11 +47,34 @@ var _sea_level_y: float = PleamarStruct.ELEV_TIDE_LOW
 
 func build_all() -> void:
 	PleamarStruct.ensure_grid()
-	for path in [IDLES, OCTOPUS_CLIPS]:
+	var rescue := "res://characters/scopes/pleamar-rescue.json"
+	var presa := "res://characters/scopes/pleamar-presa.json"
+	if not FileAccess.file_exists(presa) and OS.has_feature("editor"):
+		presa = "res://characters/scopes/pleamar-presa.candidate.json"
+	if not FileAccess.file_exists(rescue) and OS.has_feature("editor"):
+		rescue = "res://characters/scopes/pleamar-rescue.candidate.json"
+	var fall := "res://characters/scopes/pleamar-fall.json"
+	if not FileAccess.file_exists(fall) and OS.has_feature("editor"):
+		fall = "res://characters/scopes/pleamar-fall.candidate.json"
+	var sever := "res://characters/scopes/pleamar-sever.json"
+	if not FileAccess.file_exists(sever) and OS.has_feature("editor"):
+		sever = "res://characters/scopes/pleamar-sever.candidate.json"
+	var scar := "res://characters/scopes/pleamar-scar.json"
+	if not FileAccess.file_exists(scar) and OS.has_feature("editor"):
+		scar = "res://characters/scopes/pleamar-scar.candidate.json"
+	for path in [IDLES, OCTOPUS_CLIPS, "res://characters/scopes/pleamar-duels.json", "res://characters/scopes/pleamar-sweep.json", "res://characters/scopes/pleamar-grip.json", rescue, presa, fall, sever, scar]:
 		if FileAccess.file_exists(path):
 			var pack = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if pack is Dictionary:
 				_clips.merge(pack.get("animations", {}))
+	for scope in ["pleamar-fauna","pleamar-colony"]:
+		var fauna := "res://characters/scopes/%s.json" % scope
+		if not FileAccess.file_exists(fauna) and OS.has_feature("editor"):
+			fauna = "res://characters/scopes/%s.candidate.json" % scope
+		if FileAccess.file_exists(fauna):
+			var animals = JSON.parse_string(FileAccess.get_file_as_string(fauna))
+			if animals is Dictionary: _clips.merge(animals.get("animations", {}))
+	_load_rest_cycles()
 	_init_shared_materials()
 
 	for rid: String in PleamarStruct.ROOM_IDS:
@@ -105,9 +131,25 @@ func _init_shared_materials() -> void:
 		rm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 		_ring_mats[k] = rm
 
+func _load_rest_cycles() -> void:
+	var path := "res://characters/scopes/pleamar-current.json"
+	if not FileAccess.file_exists(path) and OS.has_feature("editor"):
+		path = "res://characters/scopes/pleamar-current.candidate.json"
+	if not FileAccess.file_exists(path): return
+	var pack = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not pack is Dictionary: return
+	# Keep pose names, waterline, and camera logic of the original set.
+	for clip in pack.get("animations", {}).values():
+		var base := str(clip.production.base)
+		if _clips.has(base) and clip.fps == 10 and clip.runtimeFrames.size() >= 30:
+			_clips[base] = clip
+
 func _load_character_asset(char_id: String, pose: String = "idle") -> Dictionary:
 	var key := char_id + "-pleamar-" + pose
 	if _frame_cache.has(key):
+		if _fauna_cache_keys.has(key):
+			_fauna_cache_keys.erase(key)
+			_fauna_cache_keys.append(key)
 		return _frame_cache[key]
 	var clip: Dictionary = _clips.get(key, {})
 
@@ -140,7 +182,12 @@ func _load_character_asset(char_id: String, pose: String = "idle") -> Dictionary
 	else:
 		for idx in range(8):
 			paths.append({"file": "%s/%02d-idle-%02d.png" % [base_dir, idx, idx + 1]})
+	var rest_cycle := str(clip.get("id", "")).begins_with("sw-spore-octopus-pleamar-flow")
+	var fauna_cycle: bool = clip.get("production", {}).get("rig") == "scripts/bake-pleamar-fauna.mjs"
 	for frame in paths:
+		if (rest_cycle or fauna_cycle) and not frames.is_empty():
+			frames.resize(paths.size())
+			break
 		var fpath: String = frame.file
 		if not ResourceLoader.exists(fpath) and not FileAccess.file_exists(ProjectSettings.globalize_path(fpath)):
 			continue
@@ -160,16 +207,10 @@ func _load_character_asset(char_id: String, pose: String = "idle") -> Dictionary
 			img.convert(Image.FORMAT_RGBA8)
 		if orig_h <= 0.0:
 			orig_h = float(img.get_height())
-		# Resolución HD-2D nítida (máx 320 px) con bajo consumo de VRAM en MX350
 		var limit := 192 if char_id in ["sw-stirge", "sw-myconid-sprout"] else 320
-		if img.get_height() > limit:
-			var sc := float(limit) / float(img.get_height())
-			img.resize(maxi(4, roundi(float(img.get_width()) * sc)), limit, Image.INTERPOLATE_BILINEAR)
-		img.fix_alpha_edges()
-		img.generate_mipmaps()
+		frames.append(_frame_texture(img, limit))
 		if loaded_h <= 0.0:
 			loaded_h = float(img.get_height())
-		frames.append(ImageTexture.create_from_image(img))
 
 	var bundle := {
 		"pose": pose if not clip.is_empty() and frames.size() == paths.size() else "legacy",
@@ -181,8 +222,35 @@ func _load_character_asset(char_id: String, pose: String = "idle") -> Dictionary
 		"loaded_h": maxf(16.0, loaded_h),
 		"pivot": pivot,
 	}
+	# Bound the number of long cycles retained when rotating around the octopus.
+	if rest_cycle:
+		if _rest_cache_keys.size() >= 4:
+			_frame_cache.erase(_rest_cache_keys.pop_front())
+		_rest_cache_keys.append(key)
+	if fauna_cycle:
+		# Current actors retain their own frame arrays while a pose is visible.
+		if _fauna_cache_keys.size() >= FAUNA_CACHE_LIMIT:
+			_frame_cache.erase(_fauna_cache_keys.pop_front())
+		_fauna_cache_keys.append(key)
 	_frame_cache[key] = bundle
 	return bundle
+
+func _frame_texture(img: Image, limit: int) -> Texture2D:
+	if img.get_height() > limit:
+		var sc := float(limit) / float(img.get_height())
+		img.resize(maxi(4, roundi(float(img.get_width()) * sc)), limit, Image.INTERPOLATE_BILINEAR)
+	img.fix_alpha_edges()
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+func rest_frame(char_id: String, pose: String, frames: Array, index: int) -> Texture2D:
+	if frames[index] == null:
+		var clip: Dictionary = _clips[char_id + "-pleamar-" + pose]
+		var img := Image.load_from_file(ProjectSettings.globalize_path(clip.runtimeFrames[index].file))
+		if img == null or img.is_empty(): return frames[0]
+		if img.get_format() != Image.FORMAT_RGBA8: img.convert(Image.FORMAT_RGBA8)
+		frames[index] = _frame_texture(img, 320)
+	return frames[index]
 
 ## Carga los 8 ciclos de reposo direccionales (`s`, `se`, `e`, `ne`, `n`, `nw`, `w`, `sw`, 8 fases c/u) si existen en `characters/imported/<char_id>-dir-idle/`.
 func _load_directional_idle(char_id: String) -> Dictionary:
@@ -261,12 +329,25 @@ func set_sinensa_recovered(recovered: bool) -> void:
 	var e: Dictionary = spawned_npcs.get("NPC_B5_Sinensa", {})
 	if e.is_empty() or not _switch_pose(e, "recovered" if recovered else "ill"):
 		return
+	if e.has("fauna"): e.fauna.set_role("recovered" if recovered else "ill")
 	sinensa_recovered = recovered
 	e.prone = not recovered
+	var controller = e.node.get_meta("combat_controller",null) if e.node.has_meta("combat_controller") else null
+	if is_instance_valid(controller):
+		var id: String = e.node.get_meta("combat_id","")
+		var actor: Dictionary = controller.rules.actors.get(id,{})
+		if not actor.is_empty() and not actor.defeated:
+			if recovered: actor.conditions.erase("inconsciente")
+			else: controller.rules.add_condition(id,"inconsciente")
+			controller.rules.changed.emit()
 	e.node.set_meta("display_name", "Sinensa (Líder micónido · %s)" % ("Recuperado" if recovered else "Inconsciente"))
+	if is_instance_valid(controller) and controller.rules.actors.has(e.node.get_meta("combat_id","")):
+		controller.rules.actors[e.node.get_meta("combat_id")].name=e.node.get_meta("display_name")
 	e.node.set_meta("role_note", "Recuperado" if recovered else "Inconsciente con manchas moradas de la plaga")
 	for id in ["NPC_B5_Auranta", "NPC_B5_Enoc"]:
-		_switch_pose(spawned_npcs[id], "idle" if recovered else "healer")
+		var healer: Dictionary = spawned_npcs[id]
+		_switch_pose(healer, "idle" if recovered else "healer")
+		if healer.has("fauna"): healer.fauna.set_role(healer.pose)
 
 func _spawn_npc(
 	room_id: String,
@@ -298,6 +379,7 @@ func _spawn_npc(
 	if root_n.get_meta("size_category") == "Grande":
 		root_n.set_meta("space_cells", Vector2i(2, 2))
 		root_n.set_meta("space_meters", Vector2(2, 2) * PleamarStruct.TILE_METERS)
+	if char_id in ["sw-myconid-adult","sw-myconid-sprout","sw-sinensa"]: root_n.set_meta("faction",faction)
 	root_n.set_meta("role_note", str(opts.get("role", "")))
 	parent.add_child(root_n)
 
@@ -374,7 +456,7 @@ func _spawn_npc(
 	if bool(opts.get("start_hidden", false)):
 		root_n.visible = false
 
-	var dir_idle_sets: Dictionary = _load_directional_idle(char_id)
+	var dir_idle_sets: Dictionary = {} if _clips.has(char_id+"-pleamar-front") else _load_directional_idle(char_id)
 	var has_dir8 := dir_idle_sets.size() == 8
 	var facing_yaw: float = float(opts.get("facing_yaw", -0.785 if bool(opts.get("flip_h", false)) else 0.785))
 	var active_dir8 := "se"
@@ -404,7 +486,15 @@ func _spawn_npc(
 		"height_m": height_m,
 		"room_id": room_id,
 	}
+	if char_id in ["sw-myconid-adult","sw-myconid-sprout"]:
+		preload("res://scripts/pleamar/pleamar_colony_appearance.gd").assign(entry)
 	_anim_entries.append(entry)
+	if _clips.has(char_id+"-pleamar-front"):
+		var fauna := preload("res://scripts/pleamar/pleamar_fauna_actions.gd").new()
+		fauna.name = "FaunaActions"
+		root_n.add_child(fauna)
+		fauna.setup(self,entry)
+		entry.fauna = fauna
 	spawned_npcs[node_name] = entry
 	return root_n
 
@@ -433,6 +523,7 @@ func _spawn_b1_creatures() -> void:
 		"tint": Color(1.0, 1.08, 1.17, 1.0),
 	})
 	if octopus_node:
+		octopus_node.set_meta("combat_swimming",true)
 		_add_waterline()
 		if _clips.has("sw-spore-octopus-pleamar-slam"):
 			octopus_action = Octopus.new()
@@ -764,8 +855,22 @@ func _attach_elemental_enemy_vfx(host: Node3D, col_a: Color, col_b: Color, count
 func set_fire_snake_hatched(hatched: bool) -> void:
 	if is_instance_valid(fire_snake_node):
 		fire_snake_node.visible = hatched
+		if not hatched and fire_snake_node.has_node("FaunaActions"):
+			fire_snake_node.get_node("FaunaActions").last_visible = false
 
 ## Fase 3 (B1): Alterna el Pulpo siervo espora entre acecho sumergido y emboscada activa emergida.
+func b1_reinforcements() -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	for i in 2:
+		var key := "NPC_B1_Stirge_%d" % (i+1)
+		var node: Node3D = spawned_npcs.get(key,{}).get("node")
+		if not is_instance_valid(node):
+			var at := PleamarStruct.cell_to_world(36.2+i*2.15,32.9,_sea_level_y+1.45)
+			node = _spawn_npc("b1",key,"Estirge del túnel %d" % (i+1),"sw-stirge",at,"hostile",
+				{"size_cat":"Diminuto","role":"Refuerzo del túnel","bob_amp":0.09,"bob_speed":3.8,"no_shadow":true})
+		if is_instance_valid(node): result.append(node)
+	return result
+
 func set_octopus_ambushed(active: bool, submerged: bool = false) -> void:
 	octopus_ambushed = active
 	# Hundir el ancla en -0.14 m al emerger en agua para garantizar que permanezca medio sumergido sin flotar (5e058bc9)
@@ -789,10 +894,11 @@ func set_violet_fungus_revealed(idx: int, revealed: bool) -> void:
 	if not is_instance_valid(node) or not is_instance_valid(spr):
 		return
 	node.set_meta("combat_revealed", revealed)
+	if e.has("fauna"): e.fauna.reset_ambush()
 	node.scale = Vector3(1.10, 1.12, 1.10) if revealed else Vector3.ONE
 	spr.modulate = Color(1.36, 1.06, 1.44, 1.0) if revealed else Color(1.06, 1.00, 1.12, 1.0)
 	_switch_pose(e, "wake" if revealed else "camo")
-	e["bob_amp"] = 0.06 if revealed else 0.0
+	e["bob_amp"] = 0.06 if revealed and not e.has("fauna") else 0.0
 	e["bob_speed"] = 4.2
 
 ## Estado intermedio canónico (5b0d3e20): las estirges se despegan de las paredes y revolotean
@@ -929,6 +1035,10 @@ func get_stirges_fluttering() -> bool:
 	return stirges_fluttering or stirges_alerted
 
 func apply_sea_level_y(new_y: float) -> void:
+	var rise := new_y-_sea_level_y
+	for i in 2:
+		var flyer: Node3D = spawned_npcs.get("NPC_B1_Stirge_%d" % (i+1),{}).get("node")
+		if is_instance_valid(flyer): flyer.position.y += rise
 	_sea_level_y = new_y
 	if is_instance_valid(octopus_node):
 		octopus_node.position.y = new_y + _octopus_y_offset
@@ -945,6 +1055,13 @@ func _process(delta: float) -> void:
 		var node: Node3D = e["node"]
 		if not is_instance_valid(node) or not node.is_visible_in_tree() or (node == octopus_node and octopus_action):
 			continue
+		if e.has("fauna"):
+			# Preserve the original hidden prop and the one-shot reveal in B2.
+			if e.char_id == "sw-violet-fungus" and not node.get_meta("combat_revealed",false):
+				continue
+			if e.pose != "wake" or not e.fauna.state.is_empty():
+				e.fauna.tick(delta)
+				continue
 		var spr: Sprite3D = e["sprite"]
 		# Selección viva de dirección 8-vías en reposo (`idle`) relativa a la cámara (micónidos adultos)
 		var dir_sets: Dictionary = e.get("dir_idle_sets", {})

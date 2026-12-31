@@ -1,0 +1,3256 @@
+{
+  "version": 1,
+  "status": "inspection-only",
+  "revision": "d292107c799cc95a628b2312ea110e2b7c9fc2221cf1219750d604d53445044d",
+  "characters": {
+    "maria": {
+      "version": 1,
+      "visualStyle": "existing painted D&D character art; coherent map lighting",
+      "orientation": "camera-relative eight directions where authored",
+      "scale": "character_stature.json or explicit source setting; never pose-envelope normalisation",
+      "pivot": "logical feet; preserve source frame floor offset",
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "dependencies": [],
+      "review": {
+        "technical": "pending current run",
+        "visual": "sample review pending",
+        "userAcceptance": "pending",
+        "evidence": []
+      },
+      "kind": "character",
+      "id": "maria",
+      "name": "Trinity · María Pies Ligeros",
+      "anatomy": "humanoid-small",
+      "source": {
+        "kind": "legacy-profile",
+        "key": "rogue"
+      },
+      "aliases": [
+        "maria",
+        "Trinity",
+        "María Pies Ligeros",
+        "Maria Piesligeros"
+      ],
+      "statureRef": "rogue",
+      "embeddedSlots": [
+        "clothing",
+        "main_hand",
+        "off_hand",
+        "waist"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "swim",
+        "dive",
+        "open_door",
+        "open_chest",
+        "dive_chest",
+        "stow_item"
+      ],
+      "combatMotionReuse": {
+        "catalogue": "prototypes/godot-shared/combat/catalogue.json#frames.rogue",
+        "source": "tokens/generated-20261004/rogue-rise.png",
+        "actions": [
+          "fall",
+          "stand"
+        ],
+        "framesPerAction": 4,
+        "compatibility": "Legacy painted clothing and equipment, logical feet unchanged. Existing recovery and fall sequences, no new atlas or fitted equipment.",
+        "exception": "Existing four-frame sequences are retained through the legacy adapter. This is not a newly drawn Stormwreck cycle."
+      },
+      "limitations": [
+        "Compatibility adapter: existing animations are retained; anatomical seeds are editable and are not approved equipment fitting.",
+        "Combat gestures replace full frames only, no fitted equipment."
+      ],
+      "compatibility": "legacy body preserved; modular candidate",
+      "frameOverrides": {},
+      "equipmentPoseOverrides": {},
+      "migration": {
+        "body": "reused",
+        "overlays": "current-frame alpha adapter",
+        "equipment": "deferred by user; no slots enabled"
+      },
+      "aquaticCompatibility": {
+        "campaign": "stormwreck-isle",
+        "vfx": "independent",
+        "bodyWetness": "depth-and-weather",
+        "dedicatedSwimmingSpeed": false
+      },
+      "combatGestures": {
+        "campaign": "stormwreck-isle",
+        "source": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png",
+        "actions": [
+          "drink_potion",
+          "shove",
+          "grapple",
+          "attack_offhand",
+          "stabilize",
+          "thieves_tools",
+          "dodge",
+          "attack_throw",
+          "disengage",
+          "attack_unarmed"
+        ],
+        "orientation": "Right-facing action sheets mirrored at runtime, logical feet",
+        "equipment": "No new slots. Full-body gesture replaces the frame, no overlay on painted hands.",
+        "review": "See trinity-combat scope, native report and docs/evidence/TRINITY_COMBATE_20261217.md"
+      },
+      "tacticalMotionReuse": {
+        "scope": "godot-table/tactical_performance.gd",
+        "melee": "rogue-attack, 8 directions x 8 frames",
+        "evade": "sw-maria-combat-dodge and sw-maria-combat-disengage, 8 frames each",
+        "ground": "Original Maria 07 and 12 trimmed at 0.50 and 0.38, death holds fall frame 4",
+        "exception": "Retain bow 6, hit and fall/rise 4 from combat catalogue. Side actions mirror where needed.",
+        "equipment": "Existing painted gear only",
+        "review": "Sampled candidate, acceptance pending. See docs/evidence/COMBATE_20261215.md"
+      }
+    },
+    "mia": {
+      "version": 1,
+      "visualStyle": "existing painted D&D character art; coherent map lighting",
+      "orientation": "camera-relative eight directions where authored",
+      "scale": "character_stature.json or explicit source setting; never pose-envelope normalisation",
+      "pivot": "logical feet; preserve source frame floor offset",
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "dependencies": [],
+      "review": {
+        "technical": "pending current run",
+        "visual": "sample review pending",
+        "userAcceptance": "pending",
+        "evidence": []
+      },
+      "kind": "character",
+      "id": "mia",
+      "name": "Mía",
+      "anatomy": "humanoid-dwarf",
+      "source": {
+        "kind": "legacy-profile",
+        "key": "cleric"
+      },
+      "aliases": [
+        "Mia",
+        "Mía",
+        "cleric"
+      ],
+      "statureRef": "cleric",
+      "embeddedSlots": [
+        "clothing",
+        "armor",
+        "main_hand",
+        "off_hand"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "swim",
+        "dive",
+        "open_door",
+        "open_chest",
+        "dive_chest",
+        "stow_item"
+      ],
+      "limitations": [
+        "Compatibility adapter: existing animations are retained; anatomical seeds are editable and are not approved equipment fitting.",
+        "No newly authored animation or clothing is implied."
+      ],
+      "compatibility": "legacy body preserved; modular candidate",
+      "frameOverrides": {},
+      "equipmentPoseOverrides": {},
+      "migration": {
+        "body": "reused",
+        "overlays": "current-frame alpha adapter",
+        "equipment": "deferred by user; no slots enabled"
+      },
+      "aquaticCompatibility": {
+        "campaign": "stormwreck-isle",
+        "vfx": "independent",
+        "bodyWetness": "depth-and-weather",
+        "dedicatedSwimmingSpeed": false
+      }
+    },
+    "mike": {
+      "version": 1,
+      "visualStyle": "existing painted D&D character art; coherent map lighting",
+      "orientation": "camera-relative eight directions where authored",
+      "scale": "character_stature.json or explicit source setting; never pose-envelope normalisation",
+      "pivot": "logical feet; preserve source frame floor offset",
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "dependencies": [],
+      "review": {
+        "visual": "pending",
+        "userAcceptance": "pending",
+        "evidence": []
+      },
+      "kind": "character",
+      "id": "mike",
+      "name": "Mike",
+      "anatomy": "humanoid-tall",
+      "source": {
+        "kind": "legacy-profile",
+        "key": "wizard"
+      },
+      "aliases": [
+        "wizard",
+        "Mike",
+        "Mago"
+      ],
+      "statureRef": "wizard",
+      "embeddedSlots": [
+        "clothing",
+        "off_hand"
+      ],
+      "equipmentSlots": [
+        "head",
+        "armor",
+        "main_hand",
+        "off_hand",
+        "back",
+        "waist"
+      ],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "run",
+        "combat_idle",
+        "attack",
+        "spell",
+        "swim",
+        "dive",
+        "open_door",
+        "open_chest",
+        "dive_chest",
+        "stow_item"
+      ],
+      "limitations": [
+        "Robes are baked. Replacing clothing requires an authored replacement mask; optional outer armour is separate."
+      ],
+      "compatibility": "legacy body preserved; modular candidate",
+      "frameOverrides": {},
+      "equipmentPoseOverrides": {
+        "attack": "attack_unarmed"
+      },
+      "bindingFit": {
+        "torsoHalfWidth": 0.15
+      },
+      "aquaticCompatibility": {
+        "campaign": "stormwreck-isle",
+        "vfx": "independent",
+        "bodyWetness": "depth-and-weather",
+        "dedicatedSwimmingSpeed": false
+      }
+    }
+  },
+  "variants": {},
+  "equipment": {},
+  "animations": {
+    "maria-pleamar-haul": {
+      "id": "maria-pleamar-haul",
+      "version": 1,
+      "kind": "animation",
+      "character": "maria",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-small",
+      "action": "pleamar_haul",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": false,
+      "minimumDistinctFrames": 6,
+      "referenceHeight": 303,
+      "pivot": [
+        0.5,
+        0.9690402476780186
+      ],
+      "dependencies": [
+        "maria"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/16.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/15.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/09.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/10.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/11.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/12.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png",
+        "originalSha256": "fd25b962b9285a59fa4010cc60b67108fe58463c1950d3128b64ea2041e1137b",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-maria.png",
+        "sha256": "216eec9c02a4a7d0d6460eb5743818cb532718ea429b801435b1eef677aef6c6",
+        "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "method": "ImageGen from originals, fixed baseline RGBA atlas",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/maria-pleamar-haul/00-16.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-haul/01-15.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-haul/02-09.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-haul/03-10.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-haul/04-11.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-haul/05-12.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        }
+      ]
+    },
+    "maria-pleamar-hold": {
+      "id": "maria-pleamar-hold",
+      "version": 1,
+      "kind": "animation",
+      "character": "maria",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-small",
+      "action": "pleamar_hold",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": false,
+      "minimumDistinctFrames": 6,
+      "referenceHeight": 303,
+      "pivot": [
+        0.5,
+        0.9690402476780186
+      ],
+      "dependencies": [
+        "maria"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/06.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png",
+        "originalSha256": "fd25b962b9285a59fa4010cc60b67108fe58463c1950d3128b64ea2041e1137b",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-maria.png",
+        "sha256": "216eec9c02a4a7d0d6460eb5743818cb532718ea429b801435b1eef677aef6c6",
+        "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "method": "ImageGen from originals, fixed baseline RGBA atlas",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/maria-pleamar-hold/00-01.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-hold/01-02.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-hold/02-03.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-hold/03-04.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-hold/04-05.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-hold/05-06.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        }
+      ]
+    },
+    "maria-pleamar-recover": {
+      "id": "maria-pleamar-recover",
+      "version": 1,
+      "kind": "animation",
+      "character": "maria",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-small",
+      "action": "pleamar_recover",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": false,
+      "minimumDistinctFrames": 6,
+      "referenceHeight": 303,
+      "pivot": [
+        0.5,
+        0.9690402476780186
+      ],
+      "dependencies": [
+        "maria"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/13.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/14.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/15.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/16.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png",
+        "originalSha256": "fd25b962b9285a59fa4010cc60b67108fe58463c1950d3128b64ea2041e1137b",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-maria.png",
+        "sha256": "216eec9c02a4a7d0d6460eb5743818cb532718ea429b801435b1eef677aef6c6",
+        "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "method": "ImageGen from originals, fixed baseline RGBA atlas",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/maria-pleamar-recover/00-07.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-recover/01-06.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-recover/02-13.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-recover/03-14.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-recover/04-15.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-recover/05-16.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        }
+      ]
+    },
+    "maria-pleamar-struggle": {
+      "id": "maria-pleamar-struggle",
+      "version": 1,
+      "kind": "animation",
+      "character": "maria",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-small",
+      "action": "pleamar_struggle",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": false,
+      "minimumDistinctFrames": 6,
+      "referenceHeight": 303,
+      "pivot": [
+        0.5,
+        0.9690402476780186
+      ],
+      "dependencies": [
+        "maria"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/08.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/03.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png",
+        "originalSha256": "fd25b962b9285a59fa4010cc60b67108fe58463c1950d3128b64ea2041e1137b",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-maria.png",
+        "sha256": "216eec9c02a4a7d0d6460eb5743818cb532718ea429b801435b1eef677aef6c6",
+        "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "method": "ImageGen from originals, fixed baseline RGBA atlas",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/maria-pleamar-struggle/00-04.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-struggle/01-05.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-struggle/02-06.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-struggle/03-07.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-struggle/04-08.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-struggle/05-03.png",
+          "pivot": [
+            0.5,
+            0.9690402476780186
+          ]
+        }
+      ]
+    },
+    "mia-pleamar-haul": {
+      "id": "mia-pleamar-haul",
+      "version": 1,
+      "kind": "animation",
+      "character": "mia",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-dwarf",
+      "action": "pleamar_haul",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": false,
+      "minimumDistinctFrames": 6,
+      "referenceHeight": 291,
+      "pivot": [
+        0.5,
+        0.9678456591639871
+      ],
+      "dependencies": [
+        "mia"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/16.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/15.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/09.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/10.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/11.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/12.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mia/idle-05.png",
+        "originalSha256": "98950fa5c8756f7637523963f3f53837118bf580250b60586f7afe4e086df0c4",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-mia.png",
+        "sha256": "da8d0971ef7b48b5dcb9f0075bd79660d93b81ae8954f228fec9cf5a8454611c",
+        "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "method": "ImageGen from originals, fixed baseline RGBA atlas",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/mia-pleamar-haul/00-16.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-haul/01-15.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-haul/02-09.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-haul/03-10.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-haul/04-11.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-haul/05-12.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        }
+      ]
+    },
+    "mia-pleamar-hold": {
+      "id": "mia-pleamar-hold",
+      "version": 1,
+      "kind": "animation",
+      "character": "mia",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-dwarf",
+      "action": "pleamar_hold",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": false,
+      "minimumDistinctFrames": 6,
+      "referenceHeight": 291,
+      "pivot": [
+        0.5,
+        0.9678456591639871
+      ],
+      "dependencies": [
+        "mia"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/06.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mia/idle-05.png",
+        "originalSha256": "98950fa5c8756f7637523963f3f53837118bf580250b60586f7afe4e086df0c4",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-mia.png",
+        "sha256": "da8d0971ef7b48b5dcb9f0075bd79660d93b81ae8954f228fec9cf5a8454611c",
+        "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "method": "ImageGen from originals, fixed baseline RGBA atlas",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/mia-pleamar-hold/00-01.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-hold/01-02.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-hold/02-03.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-hold/03-04.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-hold/04-05.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-hold/05-06.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        }
+      ]
+    },
+    "mia-pleamar-recover": {
+      "id": "mia-pleamar-recover",
+      "version": 1,
+      "kind": "animation",
+      "character": "mia",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-dwarf",
+      "action": "pleamar_recover",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": false,
+      "minimumDistinctFrames": 6,
+      "referenceHeight": 291,
+      "pivot": [
+        0.5,
+        0.9678456591639871
+      ],
+      "dependencies": [
+        "mia"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/13.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/14.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/15.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/16.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mia/idle-05.png",
+        "originalSha256": "98950fa5c8756f7637523963f3f53837118bf580250b60586f7afe4e086df0c4",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-mia.png",
+        "sha256": "da8d0971ef7b48b5dcb9f0075bd79660d93b81ae8954f228fec9cf5a8454611c",
+        "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "method": "ImageGen from originals, fixed baseline RGBA atlas",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/mia-pleamar-recover/00-07.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-recover/01-06.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-recover/02-13.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-recover/03-14.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-recover/04-15.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-recover/05-16.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        }
+      ]
+    },
+    "mia-pleamar-struggle": {
+      "id": "mia-pleamar-struggle",
+      "version": 1,
+      "kind": "animation",
+      "character": "mia",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-dwarf",
+      "action": "pleamar_struggle",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": false,
+      "minimumDistinctFrames": 6,
+      "referenceHeight": 291,
+      "pivot": [
+        0.5,
+        0.9678456591639871
+      ],
+      "dependencies": [
+        "mia"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/08.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/03.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mia/idle-05.png",
+        "originalSha256": "98950fa5c8756f7637523963f3f53837118bf580250b60586f7afe4e086df0c4",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-mia.png",
+        "sha256": "da8d0971ef7b48b5dcb9f0075bd79660d93b81ae8954f228fec9cf5a8454611c",
+        "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "method": "ImageGen from originals, fixed baseline RGBA atlas",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/mia-pleamar-struggle/00-04.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-struggle/01-05.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-struggle/02-06.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-struggle/03-07.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-struggle/04-08.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-struggle/05-03.png",
+          "pivot": [
+            0.5,
+            0.9678456591639871
+          ]
+        }
+      ]
+    },
+    "mike-pleamar-haul": {
+      "id": "mike-pleamar-haul",
+      "version": 1,
+      "kind": "animation",
+      "character": "mike",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "pleamar_haul",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": false,
+      "minimumDistinctFrames": 6,
+      "referenceHeight": 300,
+      "pivot": [
+        0.5,
+        0.96875
+      ],
+      "dependencies": [
+        "mike"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/16.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/15.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/09.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/10.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/11.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/12.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mike/idle-05.png",
+        "originalSha256": "5b9aaa618689504be383ffead7417faef978b0338f66ad5544d070a4e4c95c32",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-mike.png",
+        "sha256": "93843db52e0b4566fdaf0540b529f8ed8dc36775dbf707be62b7b6a04c3f833f",
+        "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "method": "ImageGen from originals, fixed baseline RGBA atlas",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/mike-pleamar-haul/00-16.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-haul/01-15.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-haul/02-09.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-haul/03-10.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-haul/04-11.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-haul/05-12.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        }
+      ]
+    },
+    "mike-pleamar-hold": {
+      "id": "mike-pleamar-hold",
+      "version": 1,
+      "kind": "animation",
+      "character": "mike",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "pleamar_hold",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": false,
+      "minimumDistinctFrames": 6,
+      "referenceHeight": 300,
+      "pivot": [
+        0.5,
+        0.96875
+      ],
+      "dependencies": [
+        "mike"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/06.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mike/idle-05.png",
+        "originalSha256": "5b9aaa618689504be383ffead7417faef978b0338f66ad5544d070a4e4c95c32",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-mike.png",
+        "sha256": "93843db52e0b4566fdaf0540b529f8ed8dc36775dbf707be62b7b6a04c3f833f",
+        "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "method": "ImageGen from originals, fixed baseline RGBA atlas",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/mike-pleamar-hold/00-01.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-hold/01-02.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-hold/02-03.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-hold/03-04.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-hold/04-05.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-hold/05-06.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        }
+      ]
+    },
+    "mike-pleamar-recover": {
+      "id": "mike-pleamar-recover",
+      "version": 1,
+      "kind": "animation",
+      "character": "mike",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "pleamar_recover",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": false,
+      "minimumDistinctFrames": 6,
+      "referenceHeight": 300,
+      "pivot": [
+        0.5,
+        0.96875
+      ],
+      "dependencies": [
+        "mike"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/13.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/14.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/15.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/16.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mike/idle-05.png",
+        "originalSha256": "5b9aaa618689504be383ffead7417faef978b0338f66ad5544d070a4e4c95c32",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-mike.png",
+        "sha256": "93843db52e0b4566fdaf0540b529f8ed8dc36775dbf707be62b7b6a04c3f833f",
+        "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "method": "ImageGen from originals, fixed baseline RGBA atlas",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/mike-pleamar-recover/00-07.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-recover/01-06.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-recover/02-13.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-recover/03-14.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-recover/04-15.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-recover/05-16.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        }
+      ]
+    },
+    "mike-pleamar-struggle": {
+      "id": "mike-pleamar-struggle",
+      "version": 1,
+      "kind": "animation",
+      "character": "mike",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "pleamar_struggle",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 5,
+      "loop": false,
+      "minimumDistinctFrames": 6,
+      "referenceHeight": 300,
+      "pivot": [
+        0.5,
+        0.96875
+      ],
+      "dependencies": [
+        "mike"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/08.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/03.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mike/idle-05.png",
+        "originalSha256": "5b9aaa618689504be383ffead7417faef978b0338f66ad5544d070a4e4c95c32",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/rescue-mike.png",
+        "sha256": "93843db52e0b4566fdaf0540b529f8ed8dc36775dbf707be62b7b6a04c3f833f",
+        "tentacle": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "method": "ImageGen from originals, fixed baseline RGBA atlas",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "pending"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/mike-pleamar-struggle/00-04.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-struggle/01-05.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-struggle/02-06.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-struggle/03-07.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-struggle/04-08.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-struggle/05-03.png",
+          "pivot": [
+            0.5,
+            0.96875
+          ]
+        }
+      ]
+    }
+  },
+  "overlays": {},
+  "bindings": {},
+  "anatomies": {
+    "cephalopod": {
+      "version": 1,
+      "id": "cephalopod",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.23
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "mantle": [
+          0.5,
+          0.28
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "arm_1": [
+          0.12,
+          0.64
+        ],
+        "arm_2": [
+          0.2,
+          0.82
+        ],
+        "arm_3": [
+          0.35,
+          0.94
+        ],
+        "arm_4": [
+          0.48,
+          0.98
+        ],
+        "arm_5": [
+          0.62,
+          0.94
+        ],
+        "arm_6": [
+          0.77,
+          0.82
+        ],
+        "arm_7": [
+          0.88,
+          0.64
+        ],
+        "arm_8": [
+          0.82,
+          0.44
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "mantle",
+        "root",
+        "arm_1",
+        "arm_2",
+        "arm_3",
+        "arm_4",
+        "arm_5",
+        "arm_6",
+        "arm_7",
+        "arm_8"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "dragon-quadruped": {
+      "version": 1,
+      "id": "dragon-quadruped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.35,
+          0.35
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ],
+        "jaw": [
+          0.22,
+          0.35
+        ],
+        "wing_left": [
+          0.22,
+          0.2
+        ],
+        "wing_right": [
+          0.78,
+          0.2
+        ],
+        "tail_root": [
+          0.72,
+          0.55
+        ],
+        "tail_tip": [
+          0.96,
+          0.84
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "fungal-biped": {
+      "version": 1,
+      "id": "fungal-biped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "crown": [
+          0.5,
+          0.15
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "humanoid-dwarf": {
+      "id": "humanoid-dwarf",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-small": {
+      "id": "humanoid-small",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-tall": {
+      "id": "humanoid-tall",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "limbless-winged": {
+      "version": 1,
+      "id": "limbless-winged",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "wing_left": [
+          0.13,
+          0.29
+        ],
+        "wing_right": [
+          0.86,
+          0.29
+        ],
+        "tail_root": [
+          0.63,
+          0.66
+        ],
+        "tail_tip": [
+          0.83,
+          0.88
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "plant": {
+      "id": "plant",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "crown": [
+          0.5,
+          0.18
+        ],
+        "stem": [
+          0.5,
+          0.5
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "branch_left": [
+          0.2,
+          0.45
+        ],
+        "branch_right": [
+          0.8,
+          0.45
+        ]
+      },
+      "requiredAnchors": [
+        "crown",
+        "stem",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "quadruped": {
+      "id": "quadruped",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.7,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [
+        "back",
+        "waist"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "reptilian-small": {
+      "version": 1,
+      "id": "reptilian-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "reptilian-winged-small": {
+      "version": 1,
+      "id": "reptilian-winged-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ],
+        "wing_left": [
+          0.16,
+          0.35
+        ],
+        "wing_right": [
+          0.84,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "serpentine": {
+      "version": 1,
+      "id": "serpentine",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.18
+        ],
+        "neck": [
+          0.45,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.56
+        ],
+        "tail_root": [
+          0.61,
+          0.7
+        ],
+        "tail_tip": [
+          0.86,
+          0.9
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "neck",
+        "torso",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged-insect": {
+      "version": 1,
+      "id": "winged-insect",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.26
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "proboscis": [
+          0.5,
+          0.76
+        ],
+        "wing_left": [
+          0.15,
+          0.34
+        ],
+        "wing_right": [
+          0.85,
+          0.34
+        ],
+        "leg_1": [
+          0.28,
+          0.6
+        ],
+        "leg_2": [
+          0.3,
+          0.73
+        ],
+        "leg_3": [
+          0.36,
+          0.87
+        ],
+        "leg_4": [
+          0.72,
+          0.6
+        ],
+        "leg_5": [
+          0.7,
+          0.73
+        ],
+        "leg_6": [
+          0.64,
+          0.87
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "proboscis",
+        "wing_left",
+        "wing_right",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4",
+        "leg_5",
+        "leg_6",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged": {
+      "id": "winged",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "wing_left": [
+          0.15,
+          0.35
+        ],
+        "wing_right": [
+          0.85,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    }
+  },
+  "provenance": [
+    {
+      "id": "maria-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/16.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-haul/00-16.png",
+      "sha256": "59c90cb2d053cda4a364387ebea17d972c3bff04081c431d5088c6e2785f0027",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/15.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-haul/01-15.png",
+      "sha256": "dc885ef9133efafcc72d09a37e2853f82277ab8ff74a8c2755f23bd5d9aaab5c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/09.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-haul/02-09.png",
+      "sha256": "0c145194f3e23867183bb644a34c9fdb6e533b34e8dc23e37bb234ee45272c11",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/10.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-haul/03-10.png",
+      "sha256": "c2d30c9f6491ac6ce0f3f7ef2c6d6fa976fa107a38efc5feb3985989e71cab89",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/11.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-haul/04-11.png",
+      "sha256": "1667e5e8fd14fc420ca770127231f9a5e79800975138f0535026de2acd0e843c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/12.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-haul/05-12.png",
+      "sha256": "361a14b01d85040918c7c689493f130f37a1901dbac88881c2eac5551cb15f0e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-haul",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/maria-pleamar-haul.json",
+      "sha256": "746ef109be24f186a8d08103119dff31c8a49034f8f50bc2ecd8fb18ab721173"
+    },
+    {
+      "id": "maria-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-hold/00-01.png",
+      "sha256": "c74938801b8d883fd9d136073f52bd1f5e2da197545ddc8adef257debc7963b0",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-hold/01-02.png",
+      "sha256": "096a637999ad40ee168875997f31a696b31af923bd0ecff49a37ffd9d1a2d1a6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-hold/02-03.png",
+      "sha256": "f2a4f2ccdd2af7ae270d8710a557b2426d355de14da370180527547768f6217d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-hold/03-04.png",
+      "sha256": "d05b6239960d5769d799b38f32c2ee45934efb1dcde7e407706f5cd04965b12f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-hold/04-05.png",
+      "sha256": "0ff579a5d79552c0e12aa9dc415f4849f6cc2f212e7759883077414266c57aba",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-hold/05-06.png",
+      "sha256": "05797cef60952d620dfca19e1ff11a26137e3b82d794f3d6bfde532534e22644",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-hold",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/maria-pleamar-hold.json",
+      "sha256": "6dfacf2472bc65ba960b7d542db22cc66e2895b71eba82ef260f749d2a076688"
+    },
+    {
+      "id": "maria-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-recover/00-07.png",
+      "sha256": "a1541332767e54f1ee10958280b9ef0c9dd5dea10567afea44c235d2194d7486",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-recover/01-06.png",
+      "sha256": "05797cef60952d620dfca19e1ff11a26137e3b82d794f3d6bfde532534e22644",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/13.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-recover/02-13.png",
+      "sha256": "7a39345c950df5157c0971a74549ce80ed83fe9bbee71b1253e4af0432b1cae4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/14.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-recover/03-14.png",
+      "sha256": "1a2824c7d577b374c9915841c6b2d96606c84f80bd02bccf84cc44aeb5958d2e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/15.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-recover/04-15.png",
+      "sha256": "dc885ef9133efafcc72d09a37e2853f82277ab8ff74a8c2755f23bd5d9aaab5c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/16.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-recover/05-16.png",
+      "sha256": "59c90cb2d053cda4a364387ebea17d972c3bff04081c431d5088c6e2785f0027",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-recover",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/maria-pleamar-recover.json",
+      "sha256": "6a52c1df742340d2bf21c7348c6c7b185fa961f87244479208700d408961a44a"
+    },
+    {
+      "id": "maria-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-struggle/00-04.png",
+      "sha256": "d05b6239960d5769d799b38f32c2ee45934efb1dcde7e407706f5cd04965b12f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-struggle/01-05.png",
+      "sha256": "0ff579a5d79552c0e12aa9dc415f4849f6cc2f212e7759883077414266c57aba",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-struggle/02-06.png",
+      "sha256": "05797cef60952d620dfca19e1ff11a26137e3b82d794f3d6bfde532534e22644",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-struggle/03-07.png",
+      "sha256": "a1541332767e54f1ee10958280b9ef0c9dd5dea10567afea44c235d2194d7486",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-struggle/04-08.png",
+      "sha256": "e37eacb48e422a676b5e1318c020df262ae10e88596f2121147ecf0f0ace1c08",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/maria/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-struggle/05-03.png",
+      "sha256": "f2a4f2ccdd2af7ae270d8710a557b2426d355de14da370180527547768f6217d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-struggle",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/maria-pleamar-struggle.json",
+      "sha256": "4e1f366e35667d06886f2544c97f9aa2ad636a361e870081ba04b0812b8a3383"
+    },
+    {
+      "id": "mia-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/16.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-haul/00-16.png",
+      "sha256": "b6f0b37bf225a4d49d9162486da2001c22cdc8d050898f15727ddf4d777375ab",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/15.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-haul/01-15.png",
+      "sha256": "e6c4ea121afe665f31fee341d14b3387dd99cbf59e5cd42fb3c4aff53aa4fb6e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/09.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-haul/02-09.png",
+      "sha256": "608c7878885aae60e6d808e6ebd5d115c3ca98a6c7f8848333daf45639bc2b4b",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/10.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-haul/03-10.png",
+      "sha256": "42f674e9fd4cb1b53b805067cd6b9094be538b8b83ec56c1dd990d5e88b9299c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/11.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-haul/04-11.png",
+      "sha256": "3fb5aa265a9b5bbda932c958455ed98aec739891d6cedebfb1903cd5601794d6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/12.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-haul/05-12.png",
+      "sha256": "48f73d6fdc1283e785e24813c8f283c3b386b15e9aa1c7e696c349b8f6c3a9d8",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-haul",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/mia-pleamar-haul.json",
+      "sha256": "d10eb7e46ff4c626f085490907d67a7b2b87d3aca73beaf9a0cdc7afee791607"
+    },
+    {
+      "id": "mia-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-hold/00-01.png",
+      "sha256": "cdc8f503180befc7f55395c715d285c19780820f38ee756c1947ae457e90efe5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-hold/01-02.png",
+      "sha256": "dcd2f264250fcd88e47484399ed8e7b849edba62b14e8c0efbae79eeade8aafc",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-hold/02-03.png",
+      "sha256": "1c01127dd9afc87aae45b6863e179dc6f6dd9ba4cbb810114e5ed4e94016492e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-hold/03-04.png",
+      "sha256": "4a6b996377405fc929b5c0400e282db06f52da32464788d086046aa7fdd7b51e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-hold/04-05.png",
+      "sha256": "2990ed2a9b096854789bab7d8088da2f0d92555005b5add7cb9adbceebde8274",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-hold/05-06.png",
+      "sha256": "0cc9ed1718958d671c8f344877157038cd6ed3d399fbb7ce64353821d44a3c09",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-hold",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/mia-pleamar-hold.json",
+      "sha256": "d0d69978ac92ae190bb5983eb8771483094903df0979057ea92f750fee29abb8"
+    },
+    {
+      "id": "mia-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-recover/00-07.png",
+      "sha256": "2c3c933ff6ddb182ec2aff8aa9d16aa360252a7bbe9990c7eb6d4ffe89d79c9f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-recover/01-06.png",
+      "sha256": "0cc9ed1718958d671c8f344877157038cd6ed3d399fbb7ce64353821d44a3c09",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/13.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-recover/02-13.png",
+      "sha256": "2cf8bc97ad231ed75910c36c5f78154fe84b7eeb411ad472fb9b3856232c616f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/14.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-recover/03-14.png",
+      "sha256": "41ea1e236ca632071f24e43b68021f88c55ad6b8add759d81275305346e6a8ce",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/15.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-recover/04-15.png",
+      "sha256": "e6c4ea121afe665f31fee341d14b3387dd99cbf59e5cd42fb3c4aff53aa4fb6e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/16.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-recover/05-16.png",
+      "sha256": "b6f0b37bf225a4d49d9162486da2001c22cdc8d050898f15727ddf4d777375ab",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-recover",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/mia-pleamar-recover.json",
+      "sha256": "236209308edff33f90f06cbec0233786435d20d5a29dbdc84ba94eb3333adf92"
+    },
+    {
+      "id": "mia-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-struggle/00-04.png",
+      "sha256": "4a6b996377405fc929b5c0400e282db06f52da32464788d086046aa7fdd7b51e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-struggle/01-05.png",
+      "sha256": "2990ed2a9b096854789bab7d8088da2f0d92555005b5add7cb9adbceebde8274",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-struggle/02-06.png",
+      "sha256": "0cc9ed1718958d671c8f344877157038cd6ed3d399fbb7ce64353821d44a3c09",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-struggle/03-07.png",
+      "sha256": "2c3c933ff6ddb182ec2aff8aa9d16aa360252a7bbe9990c7eb6d4ffe89d79c9f",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-struggle/04-08.png",
+      "sha256": "72a9fc5d6168f7a265b98714eb572382b04e66f2ce7b7546c5832379875bb745",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mia/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-struggle/05-03.png",
+      "sha256": "1c01127dd9afc87aae45b6863e179dc6f6dd9ba4cbb810114e5ed4e94016492e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-struggle",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/mia-pleamar-struggle.json",
+      "sha256": "b995b9559dba52aeb43452d2bd7c7deb455afae9799a9dddf27f534be4844a7c"
+    },
+    {
+      "id": "mike-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/16.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-haul/00-16.png",
+      "sha256": "7e8f1805deefb7b1c26cc6c0249a0b1255396f13ead134858c26f4597ece5848",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/15.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-haul/01-15.png",
+      "sha256": "a89e635286ff0c08fe76089876fbe5da667a70b8b861a3680e8eb480c220eba6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/09.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-haul/02-09.png",
+      "sha256": "e9ec3aa984fdbd40c87f8ecce1e0cf2562d996d8c802a9a67c0b24f5266835d9",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/10.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-haul/03-10.png",
+      "sha256": "cc30f52d3de94a9cbacdc33869e2f6b74d277dfdf9f5d032570cbe26eecd844d",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/11.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-haul/04-11.png",
+      "sha256": "4f1c6605c3d2b938248be3799ca4bf1114b7d529c10c6ccf3c6b37956c2c12dc",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-haul",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/12.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-haul/05-12.png",
+      "sha256": "dcbdb4dd9b3c1bd6a87b6f932b37a525e443345e184c50197b87f1a94296bdda",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-haul",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/mike-pleamar-haul.json",
+      "sha256": "568910714408e109afc05d519e6e30be616d326bb15fa6513db925788d6047da"
+    },
+    {
+      "id": "mike-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-hold/00-01.png",
+      "sha256": "535d863ab0caca11c3ebf8ea86a91d01ed97c8404c4a9b7a7f68625f986ab87c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-hold/01-02.png",
+      "sha256": "027248b93d412aea52b1a6aae12ae0b48073056a0712f22bc50cca2f3cc910b0",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-hold/02-03.png",
+      "sha256": "64fbe0979d2b4ac52b658da5bd2511e56e59d5a24d83c3ff546ac07d834ecc2c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-hold/03-04.png",
+      "sha256": "7ecd40262f790b995e2fdcb75210dd2804751767129b05036167c5999caee087",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-hold/04-05.png",
+      "sha256": "9b2cec0f56220a73d4c5a897b1bbad59ebc618884a3b81c12f8a5f6796867378",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-hold",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-hold/05-06.png",
+      "sha256": "e5e8d967025d252f82d8bffcb7c65c2ac449b1f99b99e22113f74d61c2b96ab3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-hold",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/mike-pleamar-hold.json",
+      "sha256": "08c1f92cc2855e1023700593e518f7b6d4e6789e5bf8cf04a47f6d6817289aa2"
+    },
+    {
+      "id": "mike-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-recover/00-07.png",
+      "sha256": "5c566ed2e66151a02b59611f73f8cd946dc25e9e476bb6c0fab458d7b5402b04",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-recover/01-06.png",
+      "sha256": "e5e8d967025d252f82d8bffcb7c65c2ac449b1f99b99e22113f74d61c2b96ab3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/13.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-recover/02-13.png",
+      "sha256": "4c3a71d45056a7ec43a2a5147edaab3e8a97740bbf785c35da2ace38b88b44a6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/14.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-recover/03-14.png",
+      "sha256": "0b6c91dd0dc6ef0b60e50b58a18bdc745723c9412d8f74f6e8680c828d9fc150",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/15.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-recover/04-15.png",
+      "sha256": "a89e635286ff0c08fe76089876fbe5da667a70b8b861a3680e8eb480c220eba6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-recover",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/16.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-recover/05-16.png",
+      "sha256": "7e8f1805deefb7b1c26cc6c0249a0b1255396f13ead134858c26f4597ece5848",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-recover",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/mike-pleamar-recover.json",
+      "sha256": "394b249e1e276556471887a1c01e7964ebf81a3c47c1f6d83a27503d1b63dc2c"
+    },
+    {
+      "id": "mike-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-struggle/00-04.png",
+      "sha256": "7ecd40262f790b995e2fdcb75210dd2804751767129b05036167c5999caee087",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-struggle/01-05.png",
+      "sha256": "9b2cec0f56220a73d4c5a897b1bbad59ebc618884a3b81c12f8a5f6796867378",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-struggle/02-06.png",
+      "sha256": "e5e8d967025d252f82d8bffcb7c65c2ac449b1f99b99e22113f74d61c2b96ab3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-struggle/03-07.png",
+      "sha256": "5c566ed2e66151a02b59611f73f8cd946dc25e9e476bb6c0fab458d7b5402b04",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-struggle/04-08.png",
+      "sha256": "156ba43f479c306021a6f76876d872e68fb2f85ea73106e891af4946e14b2df7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-struggle",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/rescue/mike/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-struggle/05-03.png",
+      "sha256": "64fbe0979d2b4ac52b658da5bd2511e56e59d5a24d83c3ff546ac07d834ecc2c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-struggle",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/mike-pleamar-struggle.json",
+      "sha256": "3739c9d1824cbb1773999cd6e6cdc4af3ea6f466d3e35cb4efb32c2e4a60adf2"
+    },
+    {
+      "id": "maria",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/maria.json",
+      "sha256": "791deb5172166b06b11e8c7d13be94da6003c482c2369520de08adf514f62326"
+    },
+    {
+      "id": "mia",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/mia.json",
+      "sha256": "80fa586a63401eeb62a52f9145c150e65d2d1a8fde85504356d2b5ca3ac435d0"
+    },
+    {
+      "id": "mike",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/mike.json",
+      "sha256": "e5baa47bd6d886a64241365b763b3946f2ab9b241e16c81497d3edb61d142a46"
+    }
+  ],
+  "review": null,
+  "scope": {
+    "name": "pleamar-rescue",
+    "ids": [
+      "mia",
+      "mia-pleamar-hold",
+      "mia-pleamar-struggle",
+      "mia-pleamar-haul",
+      "mia-pleamar-recover",
+      "maria",
+      "maria-pleamar-hold",
+      "maria-pleamar-struggle",
+      "maria-pleamar-haul",
+      "maria-pleamar-recover",
+      "mike",
+      "mike-pleamar-hold",
+      "mike-pleamar-struggle",
+      "mike-pleamar-haul",
+      "mike-pleamar-recover"
+    ]
+  }
+}

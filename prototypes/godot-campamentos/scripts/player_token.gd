@@ -79,6 +79,7 @@ var active_clip_fps: float = 4.0
 var active_clip_loop: bool = true
 var active_clip_flip_h: bool = false
 var active_clip_drawn_motion: bool = false
+var _compass_idle := false
 var anim_frame_idx: int = 0
 var anim_timer: float = 0.0
 var action_lock_timer: float = 0.0
@@ -127,7 +128,8 @@ var jump_duration: float = 0.56
 var jump_peak_height: float = 1.05
 var walk_cycle: float = 0.0
 var idle_breath_time: float = 0.0
-var hit_flash_timer: float = 0.0
+var hit_elapsed := 1.0
+var hit_direction := Vector3.ZERO
 var vfx_timer: float = 0.0
 var vfx_duration: float = 0.38
 var vfx_mode: String = ""
@@ -306,8 +308,10 @@ func play_action_animation(action: String, duration: float = 0.62) -> void:
 
 	if norm in ["attack", "attack_arrow", "attack_throw", "spell"]:
 		_trigger_action_vfx(norm)
-	elif norm == "hit":
-		hit_flash_timer = 0.35
+	elif norm.begins_with("hit"):
+		hit_elapsed = 0.0
+		var octant := preload("res://sprites/sprite_facing.gd").DIRECTIONS.find(facing_dir)
+		hit_direction = -Vector3(cos(octant * PI / 4), 0, sin(octant * PI / 4))
 
 func set_stance(stance: String) -> void:
 	if not resting_on.is_empty():
@@ -537,8 +541,7 @@ func _physics_process(delta: float) -> void:
 			_process_pose_visuals(delta, Vector2.ZERO, _resolve_desired_state(Vector2.ZERO))
 		return
 	idle_breath_time += delta
-	if hit_flash_timer > 0.0:
-		hit_flash_timer = maxf(0.0, hit_flash_timer - delta)
+	hit_elapsed = minf(1.0, hit_elapsed + delta)
 	_update_action_vfx(delta)
 
 	var active_sid := Structure.get_active_scene_id()
@@ -819,7 +822,7 @@ func _resolve_desired_state(input_dir: Vector2) -> String:
 func _needs_direction_refresh(state: String) -> bool:
 	if state == "rest_on_prop":
 		return false
-	return not char_profile.get("dir_states", {}).get(state, {}).is_empty() or state in ["idle", "combat_idle", "walk", "run", "attack", "stealth", "swim", "dive", "crawl", "jump", "torch_walk", "torch_run", "torch_idle"]
+	return state.begins_with("hit") or not char_profile.get("dir_states", {}).get(state, {}).is_empty() or state in ["idle", "combat_idle", "walk", "run", "attack", "stealth", "swim", "dive", "crawl", "jump", "torch_walk", "torch_run", "torch_idle"]
 
 func _process_npc_ambience(delta: float) -> void:
 	# Authored NPCs retain their heading; ambient timers cannot trigger flight.
@@ -856,6 +859,8 @@ func _resolve_and_apply_clip(state: String, dir: String, reset_idx: bool) -> voi
 	current_anim = state
 	if clip.is_empty():
 		return
+	var keep_breath: bool = _compass_idle and bool(clip.get("compass_idle", false)) and (reset_idx or active_clip_frames.size() != clip.frames.size())
+	_compass_idle = bool(clip.get("compass_idle", false))
 	active_clip_frames = clip.get("frames", [])
 	active_clip_fps = float(clip.get("fps", 4.0))
 	active_clip_loop = bool(clip.get("loop", true))
@@ -871,7 +876,7 @@ func _resolve_and_apply_clip(state: String, dir: String, reset_idx: bool) -> voi
 	if (state in ["interact", "crouch_work", "pray"]) and view_dir in ["w", "nw", "sw"]:
 		active_clip_flip_h = true
 
-	if (preserve_stride or preserve_registered_idle) and not active_clip_frames.is_empty():
+	if (preserve_stride or preserve_registered_idle or keep_breath) and not active_clip_frames.is_empty():
 		var progress := fmod(previous_phase, 1.0) * active_clip_frames.size()
 		anim_frame_idx = int(progress)
 		anim_timer = (progress - anim_frame_idx) / maxf(1.0, active_clip_fps)
@@ -883,8 +888,14 @@ func _resolve_and_apply_clip(state: String, dir: String, reset_idx: bool) -> voi
 	update_sprite_frame()
 
 func _pick_clip_from_profile(state: String, dir: String) -> Dictionary:
+	if state.begins_with("hit") and char_key in ["cleric", "wizard", "rogue"]:
+		var reaction := preload("res://sprites/sprite_facing.gd").impact_clip(char_profile, dir, state)
+		if not reaction.is_empty(): return reaction
 	var modular_visual=get_node_or_null("CharacterVisual")
 	if modular_visual: state=modular_visual.animation_for(state)
+	if not is_npc and state in ["idle", "combat_idle"]:
+		var rest := preload("res://characters/compass_idle.gd").resolve(char_key, state, dir)
+		if not rest.is_empty(): return rest
 	var authored: Dictionary = char_profile.get("dir_states", {}).get(state, {})
 	if authored.has(dir):
 		var directional: Dictionary = authored[dir]
@@ -982,6 +993,8 @@ func update_sprite_frame() -> void:
 	if not sprite or active_clip_frames.is_empty():
 		return
 	var idx := clampi(anim_frame_idx, 0, active_clip_frames.size() - 1)
+	if _compass_idle and not preload("res://characters/compass_idle.gd").materialize(active_clip_frames, idx):
+		return
 	var fdata: Dictionary = active_clip_frames[idx]
 	var tex := fdata.get("tex", null) as Texture2D
 	if not tex:
@@ -1019,7 +1032,7 @@ func _apply_procedural_motion(delta: float, input_dir: Vector2, state: String) -
 	var is_directional_sprite_cycle := state.begins_with("torch_") or state.begins_with("backpack_") or state in ["crouch_work", "pray", "sit_on_prop", "rest_on_prop"] or (char_key == "rogue" and state in ["walk", "run", "attack", "stealth", "swim", "dive", "climb", "jump", "interact"])
 
 	if state in ["idle", "combat_idle", "sit"]:
-		var breath := sin(idle_breath_time * (3.4 if state == "combat_idle" else 2.2))
+		var breath := 0.0 if _compass_idle else sin(idle_breath_time * (3.4 if state == "combat_idle" else 2.2))
 		sy = 1.0 + breath * 0.015
 		sx = 1.0 - breath * 0.008
 		if is_npc and char_key == "harpy":
@@ -1075,11 +1088,6 @@ func _apply_procedural_motion(delta: float, input_dir: Vector2, state: String) -
 			rot_z = -dir_sign * lunge * 0.18
 			bob_y = lunge * 0.08
 			sx = 1.0 + lunge * 0.06
-	elif state == "hit":
-		var flash := hit_flash_timer / 0.35
-		mod = Color(1.45, 0.62, 0.62) if flash > 0.0 else Color.WHITE
-		rot_z = dir_sign * 0.18 * flash
-		bob_y = 0.06 * flash
 	elif state in ["prone", "crawl", "defeated"] and char_key != "rogue":
 		var drawn_lying: bool=sprite.texture!=null and sprite.texture.get_width()>sprite.texture.get_height()*1.2
 		rot_z = 0.0 if drawn_lying else deg_to_rad(-74.0)
@@ -1125,6 +1133,8 @@ func _apply_procedural_motion(delta: float, input_dir: Vector2, state: String) -
 		sprite.rotation = Vector3(0.0, 0.0, rot_z)
 	sprite.scale = Vector3(sx, sy, 1.0)
 	if has_meta("npc_condition_color"): mod = mod * get_meta("npc_condition_color")
+	if state.begins_with("hit") and not is_npc:
+		sprite.position += preload("res://sprites/sprite_facing.gd").recoil(hit_direction, hit_elapsed)
 	sprite.modulate = mod * (Color(1.20, 1.18, 1.14) if (sprite.shaded and mod == Color.WHITE) else Color.WHITE)
 	_update_seat_surface(state)
 	_update_rest_surface(state)

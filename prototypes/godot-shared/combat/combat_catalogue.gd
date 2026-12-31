@@ -4,19 +4,43 @@ static var data: Dictionary={}
 static var textures: Dictionary={}
 static var baked: Dictionary={}
 static var _prewarmed_images: Dictionary={}
-const BASIC := {"dash":"Correr","disengage":"Destrabarse","dodge":"Esquivar","help":"Ayudar","hide":"Esconderse","grapple":"Agarrar","shove":"Empujar / Derribar","drink-potion":"Beber poción","stabilize":"Estabilizar","short-rest":"Descanso corto","ready":"Preparar","search":"Buscar","study":"Estudiar","influence":"Influir","use-object":"Usar objeto","improvise":"Improvisar"}
+const BASIC := {"dash":"Correr","disengage":"Destrabarse","dodge":"Esquivar","help":"Ayudar","hide":"Esconderse","grapple":"Agarrar","shove":"Empujar / Derribar","throw-object":"Lanzar objeto","dip-weapon":"Imbuir arma","drink-potion":"Beber poción","stabilize":"Estabilizar","short-rest":"Descanso corto","ready":"Preparar","search":"Buscar / Percibir","study":"Estudiar","influence":"Influir","use-object":"Usar objeto","improvise":"Improvisar","sleight-of-hand":"Juego de manos"}
 const EXPLORE := [
-	{"id":"jump","label":"Saltar","explore":true,"detail":"Elige destino (en parado o con carrerilla auto)"},
-	{"id":"talk","label":"Hablar / Interactuar","explore":true,"instant":"talk","detail":"Hablar con un PNJ cercano o el grupo [T]"},
-	{"id":"torch","label":"Antorcha","explore":true,"instant":"torch","detail":"Encender o apagar la antorcha [V]"},
-	{"id":"stealth","label":"Sigilo","explore":true,"instant":"stealth","detail":"Agacharse en modo sigilo [Ctrl]"},
+	{"id":"jump","label":"Saltar","explore":true,"detail":"Salta a un destino (parado o carrerilla auto · [Espacio])"},
+	{"id":"throw-object","label":"Lanzar objeto","explore":true,"detail":"Lanza piedra u objeto del entorno según FUE (estilo BG3)"},
+	{"id":"dip-weapon","label":"Imbuir arma","explore":true,"instant":"dip-weapon","detail":"Moja el arma en fuego, antorcha o esporas (+1d4 daño · 3 turnos)"},
+	{"id":"shove","label":"Empujar","explore":true,"detail":"Empuja a una criatura o PNJ hasta 1,5 m / al vacío (BG3)"},
+	{"id":"stealth","label":"Sigilo","explore":true,"instant":"stealth","detail":"Esconderse en sigilo para emboscada / sorpresa D&D 5e [Ctrl]"},
+	{"id":"search","label":"Buscar / Percibir","explore":true,"instant":"search","detail":"Pulso de Percepción: revela peligros ocultos, hongos y trampas"},
+	{"id":"torch","label":"Antorcha","explore":true,"instant":"torch","detail":"Encender o apagar la antorcha (clave para visión normal) [V]"},
+	{"id":"talk","label":"Hablar / Interactuar","explore":true,"instant":"talk","detail":"Hablar o interactuar con el objeto/PNJ cercano [T/E]"},
+	{"id":"dash","label":"Esprintar","explore":true,"instant":"dash","detail":"Aceleración rápida fuera de combate o acción Correr"},
+	{"id":"short-rest","label":"Descanso corto","explore":true,"instant":"short-rest","detail":"Reposo breve (1 h): recupera PG/rasgos de descanso corto"},
 	{"id":"sit","label":"Sentarse","explore":true,"instant":"sit","detail":"Sentarse o levantarse [Z]"},
-	{"id":"prone","label":"Tumbarse","explore":true,"instant":"prone","detail":"Tumbarse o incorporarse [X]"},
-	{"id":"pick-lock","label":"Forzar cerradura","basic":true,"detail":"Herramientas de ladrón / Fuerza"},
-	{"id":"disarm-trap","label":"Desarmar trampa","basic":true,"detail":"Inspeccionar o inutilizar mecanismo"},
-	{"id":"climb","label":"Trepar","basic":true,"detail":"Escalar superficie o cuerda"},
-	{"id":"swim","label":"Nadar","basic":true,"detail":"Desplazarse por el agua"},
+	{"id":"prone","label":"Tumbarse","explore":true,"instant":"prone","detail":"Tumbarse cuerpo a tierra o incorporarse [X]"},
+	{"id":"climb","label":"Trepar","basic":true,"detail":"Escalar superficie, repisa o cuerda"},
+	{"id":"swim","label":"Nadar / Bucear","explore":true,"instant":"swim","detail":"Sumergirse o salir a superficie estando en el agua [U]"},
 ]
+
+static func explore_actions_for(actor_id: String) -> Array:
+	var out: Array = []
+	for ex in EXPLORE:
+		out.append(ex.duplicate(true))
+	match actor_id:
+		"mia":
+			out.insert(2, {"id":"light-cantrip","label":"Luz (Truco)","explore":true,"instant":"light-cantrip","detail":"Clériga · Ilumina 6 m brillante + 6 m penumbra sin antorcha"})
+			out.insert(3, {"id":"guidance","label":"Guía (Truco)","explore":true,"instant":"guidance","detail":"Clériga · +1d4 a la siguiente prueba de característica"})
+			out.insert(4, {"id":"thaumaturgy","label":"Taumaturgia","explore":true,"instant":"thaumaturgy","detail":"Clériga · Retumba voz, abre puertas o agita llamas/esporas a 9 m"})
+		"mike":
+			out.insert(2, {"id":"mage-hand","label":"Mano de mago","explore":true,"detail":"Mago · Manipula objetos, sacos o mecanismos a 9 m de distancia"})
+			out.insert(3, {"id":"prestidigitation","label":"Prestidigitación","explore":true,"instant":"prestidigitation","detail":"Mago · Enciende/apaga antorchas, chispas o distracción a 3 m"})
+			out.insert(4, {"id":"detect-magic","label":"Detectar magia","explore":true,"instant":"detect-magic","detail":"Mago (Ritual) · Revela auras mágicas y elementales a 9 m"})
+		"maria", "trinity":
+			out.insert(2, {"id":"pick-lock","label":"Forzar cerradura","explore":true,"instant":"pick-lock","detail":"Pícara · Herramientas de ladrón (DES + competencia)"})
+			out.insert(3, {"id":"disarm-trap","label":"Desarmar trampa","explore":true,"instant":"disarm-trap","detail":"Pícara · Inspecciona e inutiliza trampas o mecanismos"})
+			out.insert(4, {"id":"sleight-of-hand","label":"Juego de manos","explore":true,"instant":"sleight-of-hand","detail":"Pícara · Hurto sutil o manipulación discreta sobre PNJ/objeto"})
+			out.insert(5, {"id":"cunning-dash","label":"Acción astuta","explore":true,"instant":"dash","detail":"Pícara · Esprintar o esconderse con agilidad adicional"})
+	return out
 static var _tick_regex: RegEx
 
 static func load_data() -> Dictionary:
@@ -94,7 +118,10 @@ static func icon(id: String) -> Texture2D:
 	key={
 		"weapons":"attacks","cantrips":"cat-cantrips","spells":"spells","other":"actions",
 		"explore":"cat-explore","withdraw":"withdraw","shove":"shove-action",
-		"talk":"message","torch":"light","sit":"sit","prone":"feign-death","stealth":"stealth",
+		"talk":"message","torch":"light","light-cantrip":"light","guidance":"bless","thaumaturgy":"spells",
+		"mage-hand":"spells","prestidigitation":"cat-cantrips","detect-magic":"dispel-magic",
+		"throw-object":"thrown-handaxe","dip-weapon":"burning-hands","sleight-of-hand":"stealth","cunning-dash":"dash",
+		"sit":"sit","prone":"feign-death","stealth":"stealth",
 		"channel-life":"channel-life","stabilize":"stabilize","short-rest":"catnap",
 		"pick-lock":"pick-lock","disarm-trap":"disarm-trap",
 		"climb":"climb","swim":"swim","jump":"jump","drink-potion":"drink-potion",
@@ -182,6 +209,16 @@ static func apply_cpu_images(imgs: Dictionary) -> void:
 		if not textures.has(k):
 			_prewarmed_images[k] = imgs[k]
 
+static func _make_combat_tex(img: Image) -> ImageTexture:
+	if img.get_height() > 280:
+		var scale := 280.0 / float(img.get_height())
+		img = img.duplicate()
+		img.resize(maxi(4, int(round(img.get_width() * scale))), 280, Image.INTERPOLATE_BILINEAR)
+		img.fix_alpha_edges()
+	if not img.has_mipmaps():
+		img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
 static func sprite_profile(token_id: String,only_states: Array=[]) -> Dictionary:
 	var states: Dictionary=load_data().get("frames",{}).get(token_id,{})
 	var result := {"dir_idle":{},"dir_walk":{},"dir_run":{},"dir_attack":{},"clips":{},"sneak_fx":[]}
@@ -198,13 +235,12 @@ static func sprite_profile(token_id: String,only_states: Array=[]) -> Dictionary
 			if _prewarmed_images.has(key):
 				var pre_img: Image = _prewarmed_images[key]
 				_prewarmed_images.erase(key)
-				if not pre_img.has_mipmaps(): pre_img.generate_mipmaps()
-				textures[key] = ImageTexture.create_from_image(pre_img)
+				textures[key] = _make_combat_tex(pre_img)
 				frames.append({"tex":textures[key],"height_scale":float(f.get("logicalHeight",92.0))/92.0,"flip_h":entry.get("flipX",false)}); continue
 			var path: String=f.url
 			if baked.has(key) and FileAccess.file_exists(str(baked[key])):
 				var prepared:=Image.load_from_file(ProjectSettings.globalize_path(str(baked[key])))
-				prepared.generate_mipmaps(); textures[key]=ImageTexture.create_from_image(prepared)
+				textures[key]=_make_combat_tex(prepared)
 				frames.append({"tex":textures[key],"height_scale":float(f.get("logicalHeight",92.0))/92.0,"flip_h":entry.get("flipX",false)}); continue
 			if not images.has(path): images[path]=Image.load_from_file(ProjectSettings.globalize_path(path))
 			var image: Image=images[path]
@@ -217,8 +253,7 @@ static func sprite_profile(token_id: String,only_states: Array=[]) -> Dictionary
 			var bounds := isolated.get_used_rect()
 			if bounds.size.x<1 or bounds.size.y<1: continue
 			var trimmed: Image=isolated.get_region(bounds)
-			trimmed.generate_mipmaps()
-			textures[key]=ImageTexture.create_from_image(trimmed)
+			textures[key]=_make_combat_tex(trimmed)
 			frames.append({"tex":textures[key],"height_scale":float(f.get("logicalHeight",92.0))/92.0,"flip_h":entry.get("flipX",false)})
 		if frames.is_empty(): continue
 		var clip := {"frames":frames,"fps":float(entry.get("fps",8)),"loop":state in ["idle","moving","running","combat-idle"]}

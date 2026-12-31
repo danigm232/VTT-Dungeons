@@ -394,6 +394,10 @@ func setup(owner_ui: Node) -> void:
 		rules.register(a,Catalogue.actions(str(a.id)),p)
 	for source in ui.enemies:
 		var a: Dictionary=source.duplicate(true); a.kind="enemy"
+		var npc: Node3D = ui.tokens_by_node.get(a.get("node_name",""))
+		if is_instance_valid(npc) and npc.name == &"NPC_B1_SporeOctopus":
+			_ensure_pleamar_npc_registered(npc)
+			continue
 		rules.register(a,Catalogue.actions(str(a.id)),Catalogue.profile(str(a.id)))
 	for id in rules.actors:
 		var body:=token(id)
@@ -403,7 +407,14 @@ func setup(owner_ui: Node) -> void:
 	visuals=preload("res://combat/combat_visuals.gd").new(); visuals.controller=self; ui.main_ctrl.add_child(visuals)
 	var overlay:=preload("res://combat/combat_overlay.gd").new(); overlay.controller=self; layer.add_child(overlay); layer.move_child(overlay,0)
 	rules.changed.connect(refresh)
+	rules.round_elapsed.connect(_round_elapsed)
 	rules.resolved.connect(_resolved)
+	if rules.has_signal("turn_ending"):
+		rules.turn_ending.connect(func(id: String):
+			var body := token(id)
+			if is_instance_valid(body) and body.has_method("_update_aquatic_breath"):
+				body._update_aquatic_breath(6.0, true)
+		)
 	ui.role_changed.connect(func(_role): dialog.hide(); _clear(dialog); refresh())
 	var button: Button=ui.player_hud.action_toggle_btn
 	for container in [button.get_parent().get_parent(),ui.player_hud.toast_panel.get_parent()]: container.minimum_size_changed.connect(func(): _layout.call_deferred())
@@ -674,6 +685,7 @@ func _initiative_prompt() -> void:
 		if ui.current_role!="dm" and id!=str(ui.selected_actor_id): continue
 		if ui.current_role=="dm" and a.kind=="player": continue
 		var row:=HBoxContainer.new(); list.add_child(row); row.add_child(ThemeKit.make_label(str(a.name),14,ThemeKit.COL_INK))
+		if a.get("sunlight",false): row.add_child(ThemeKit.make_label("Sol · menor de 2d20",12,ThemeKit.COL_MUTED))
 		var input:=SpinBox.new(); input.min_value=-20; input.max_value=100; input.value=10; row.add_child(input)
 		_button(row,"Registrar",func(): rules.submit_initiative(id,int(input.value)); _after_start())
 	list.add_child(ThemeKit.make_label("Cada jugador registra su iniciativa; el DM registra PNJ.\nLos empates conservan el orden de participantes elegido por el DM.",11,ThemeKit.COL_MUTED))
@@ -683,11 +695,15 @@ func _initiative_prompt() -> void:
 		for pid in rules.order:
 			if rules.actors[pid].init == null:
 				var ib := int(rules.actors[pid].get("initiative_bonus", 1))
-				rules.submit_initiative(pid, rng_i.randi_range(1, 20) + ib)
+				rules.submit_initiative(pid, _ability_die(rng_i, pid) + ib)
 		_after_start()
 	)
 	if ui.current_role=="dm": _button(list,"Cancelar combate",func(): end_combat())
 	prompt.show()
+
+func _ability_die(rng: RandomNumberGenerator, id: String) -> int:
+	var first := rng.randi_range(1,20)
+	return mini(first,rng.randi_range(1,20)) if rules.actors.get(id,{}).get("sunlight",false) else first
 
 func _roll_prompt() -> void:
 	_clear(prompt); var list:=VBoxContainer.new(); prompt.add_child(list)
@@ -695,6 +711,8 @@ func _roll_prompt() -> void:
 	var roll_label: String=str(p.get("label","Tirada física"))
 	if owner.get("kind","")=="enemy" and not _is_known(str(p.owner)): roll_label="El DM resuelve los dados de "+str(owner.name)
 	elif p.kind=="attack" and rules.actors[p.target].kind=="enemy" and not _is_known(str(p.target)): roll_label=roll_label.split("contra CA")[0]+"· defensa no investigada"
+	if ui.current_role=="dm" and owner.get("sunlight",false) and p.kind in ["save","concentration","death","fortitude"] and not p.get("sun_checked",false):
+		roll_label+=" · sol, menor de 2d20"
 	list.add_child(ThemeKit.make_label(roll_label,14,ThemeKit.COL_HEADING))
 	list.add_child(ThemeKit.make_label("Tira: "+str(owner.get("name","DM")),13,ThemeKit.COL_INK))
 	if p.kind=="death": list.add_child(ThemeKit.make_label("Éxitos %d/3 · Fallos %d/3" % [owner.death_success,owner.death_failure],13,ThemeKit.COL_HEADING))
@@ -775,6 +793,7 @@ func _refresh_wheel() -> void:
 	_wheel_slots = 3 if slots_val <= 3 else (7 if slots_val >= 7 else 5)
 	var items: Array=[]
 	var tactical_basic := ["dash","disengage","dodge","help","hide","grapple","shove","drink-potion","stabilize","short-rest","ready","influence","improvise"]
+	for unavailable in actor.traits.get("excludedActions",[]): tactical_basic.erase(unavailable)
 	var explore_basic := ["search","study","use-object"]
 	var explore_list: Array = Catalogue.explore_actions_for(id)
 	var inv_tactical: Array = _tactical_inventory_actions(id)
@@ -785,7 +804,11 @@ func _refresh_wheel() -> void:
 			counts[cat] = int(counts.get(cat, 0)) + 1
 		counts["other"] += tactical_basic.size() + inv_tactical.size() + (1 if rules.active else 0)
 		for group in [["weapons","Ataques"],["cantrips","Trucos"],["spells","Conjuros"],["other","Tácticas"],["explore","Exploración"]]:
-			items.append({"id":group[0],"label":group[1],"category":true,"count":int(counts.get(group[0],0))})
+			if int(counts[group[0]]) == 0: continue
+			if group[0]=="weapons" and actor.kind=="enemy" and actor.actions.size()==1:
+				items.append(actor.actions[0])
+			else:
+				items.append({"id":group[0],"label":group[1],"category":true,"count":int(counts.get(group[0],0))})
 	else:
 		for action in actor.actions:
 			if _action_category(action)==category: items.append(action)
@@ -988,9 +1011,12 @@ func _explore_action(kind: String) -> void:
 				ui.perform_player_exploration_action("interact")
 		"torch":
 			if ui.has_method("toggle_torch"): ui.toggle_torch()
+			if is_instance_valid(visuals): visuals.play_basic_sfx("torch")
 			refresh()
 		"stealth", "sit", "prone":
 			if tok and tok.has_method("set_stance"): tok.set_stance(kind)
+			if kind == "stealth" and tok and is_instance_valid(visuals):
+				visuals.play_explore_cue("stealth", tok.global_position)
 			wheel_open = false; refresh()
 		"jump", "shove", "throw-object", "mage-hand":
 			_basic(kind)
@@ -1007,20 +1033,20 @@ func _explore_action(kind: String) -> void:
 			if tok:
 				tok.set_meta("guidance_bonus_active", true)
 				if tok.has_method("play_action_animation"): tok.play_action_animation("pray", 0.65)
-				_spawn_bg3_pulse_ring(tok.global_position, 2.4, Color(1.0, 0.88, 0.36, 0.85))
+				if is_instance_valid(visuals): visuals.play_explore_cue("guidance", tok.global_position)
 			ui.notify_mesa("✨ %s lanza Guía (Truco): +1d4 a la siguiente prueba de característica." % hero_name)
 			wheel_open = false; refresh()
 		"thaumaturgy":
 			if tok:
 				if tok.has_method("play_action_animation"): tok.play_action_animation("spell", 0.72)
-				_spawn_bg3_pulse_ring(tok.global_position, 9.0, Color(1.0, 0.76, 0.28, 0.85))
+				if is_instance_valid(visuals): visuals.play_explore_cue("thaumaturgy", tok.global_position)
 				_disturb_pleamar_creatures_by_noise(tok.global_position, 9.5, "Taumaturgia")
 			ui.notify_mesa("⚡ %s usa Taumaturgia (9 m): su voz retumba y las llamas tiemblan." % hero_name)
 			wheel_open = false; refresh()
 		"prestidigitation":
 			if tok:
 				if tok.has_method("play_action_animation"): tok.play_action_animation("spell", 0.58)
-				_spawn_bg3_pulse_ring(tok.global_position, 3.2, Color(0.42, 0.82, 1.0, 0.85))
+				if is_instance_valid(visuals): visuals.play_explore_cue("prestidigitation", tok.global_position)
 				if tok.has_method("set_torch_mode"):
 					tok.set_torch_mode(not bool(tok.get("is_torch_lit")), false)
 			ui.notify_mesa("✨ %s usa Prestidigitación: chispas arcanas encienden/apagan llamas cercanas." % hero_name)
@@ -1038,6 +1064,7 @@ func _explore_action(kind: String) -> void:
 				if tok:
 					tok.set_meta("bg3_sprint_until_msec", Time.get_ticks_msec() + 6000)
 					if tok.has_method("play_action_animation"): tok.play_action_animation("run", 0.45)
+					if is_instance_valid(visuals): visuals.play_explore_cue(kind, tok.global_position)
 				ui.notify_mesa("💨 %s esprinta a máxima velocidad (Acción Correr · 6 s)." % hero_name)
 				wheel_open = false; refresh()
 		"short-rest":
@@ -1148,6 +1175,8 @@ func declare_target(id: String,point:=Vector3.ZERO,free_cast: String="") -> void
 			tok_th.facing_dir = tok_th._dir_from_vector(Vector2(dir_th.x, dir_th.z))
 		if tok_th.has_method("play_action_animation"):
 			tok_th.play_action_animation("attack_throw", 0.58)
+		if is_instance_valid(visuals):
+			visuals.play_basic_sfx("throw-object")
 		if tcore_th:
 			tcore_th.call("launch_projectile", {
 				"kind": "boulder",
@@ -1173,7 +1202,8 @@ func declare_target(id: String,point:=Vector3.ZERO,free_cast: String="") -> void
 			ui.notify_mesa("Mano de mago alcanza hasta 9,0 m."); return
 		if tok_mh.has_method("play_action_animation"):
 			tok_mh.play_action_animation("spell", 0.65)
-		_spawn_bg3_pulse_ring(point, 1.25, Color(0.35, 0.88, 1.0, 0.90))
+		if is_instance_valid(visuals):
+			visuals.play_explore_cue("mage-hand", tok_mh.global_position, point)
 		var handled_mh := false
 		if tcore_mh:
 			var p_mh: Dictionary = tcore_mh.call("find_nearest_prop", point, 1.65, true)
@@ -1198,12 +1228,14 @@ func declare_target(id: String,point:=Vector3.ZERO,free_cast: String="") -> void
 			"source_actor": actor_id,
 		})
 		if tok_o.has_method("play_action_animation"): tok_o.play_action_animation("interact", 0.5)
+		if is_instance_valid(visuals): visuals.play_basic_sfx(aid_now)
 		armed.clear(); wheel_open=false; preview_valid=false; ui.refresh_all(); refresh(); return
 	if str(armed.get("id",""))=="jump":
 		var tok:=token(actor_id)
 		var jm:=Targeting.jump_metrics(_actor_profile_dict(actor_id))
 		var err:=Targeting.start_jump_to(tok, point, jm, self, actor_id)
 		if not err.is_empty(): ui.notify_mesa(err); return
+		if is_instance_valid(visuals): visuals.play_basic_sfx("jump")
 		var dist:=Vector2(point.x - tok.global_position.x, point.z - tok.global_position.z).length() if tok else 0.0
 		ui.notify_mesa("%s salta (%.1f m%s)" % [rules.actors.get(actor_id,{}).get("name",actor_id), dist, " · carrerilla automática" if dist > float(jm.standing_m) + 0.08 else " · en parado"])
 		armed.clear(); wheel_open=false; preview_valid=false; refresh(); return
@@ -1212,7 +1244,7 @@ func declare_target(id: String,point:=Vector3.ZERO,free_cast: String="") -> void
 		if rules.request_basic(actor_id,str(armed.id),str(armed.label),"",context): armed.clear()
 		else: ui.notify_mesa(rules.last_error)
 		refresh(); return
-	if free_cast.is_empty() and not rules.active and Targeting.mode(armed)=="enemy" and not armed.get("healing",false):
+	if free_cast.is_empty() and not rules.active and not armed.has("secondaryDamage") and Targeting.mode(armed)=="enemy" and not armed.get("healing",false):
 		if not rules.actors.has(id) or rules.actors[id].dead: ui.notify_mesa("Elige una criatura válida."); return
 		var range_data: Dictionary=armed.get("range",{})
 		var max_rng := float(range_data.get("longMeters",range_data.get("normalMeters",1.5)))
@@ -1283,6 +1315,16 @@ func _choose_ready() -> void:
 	)
 	_button(list,"Cancelar",func(): dialog.hide(); refresh()); dialog.show(); refresh()
 
+func _start_encounter(ids: Array) -> bool:
+	if not rules.active and rules.pending.is_empty() and ids.size()>=2 and ui.main_ctrl.has_method("encounter_reinforcements"):
+		for id in ids:
+			if not rules.actors.has(id) or rules.actors[id].dead or ids.count(id)>1: return rules.start(ids)
+		for body in ui.main_ctrl.call("encounter_reinforcements",ids):
+			var extra := _ensure_pleamar_npc_registered(body)
+			if extra not in ids and rules.actors.has(extra) and not rules.actors[extra].defeated:
+				ids.append(extra)
+	return rules.start(ids)
+
 func show_roster(preselected: Array=[]) -> void:
 	if ui.current_role!="dm": return
 	if rules.active: ui.notify_mesa("Termina el encuentro actual antes de elegir otro."); return
@@ -1297,7 +1339,7 @@ func show_roster(preselected: Array=[]) -> void:
 		var ids: Array=[]
 		for id in checks:
 			if checks[id].button_pressed: ids.append(id)
-		if rules.start(ids): dialog.hide(); wheel_open=true; category=""; _fit_encounter(); ui.refresh_all(); refresh()
+		if _start_encounter(ids): dialog.hide(); wheel_open=true; category=""; _fit_encounter(); ui.refresh_all(); refresh()
 		else: ui.notify_mesa(rules.last_error)
 	)
 	_button(list,"Cancelar",func(): dialog.hide()); dialog.show()
@@ -1309,15 +1351,13 @@ func _after_start() -> void:
 		_opening.clear()
 	ui.refresh_all(); refresh()
 
+func _round_elapsed() -> void:
+	ui.advance_clock_seconds(6)
+	var tcore := _tactical_core()
+	if tcore and tcore.has_method("advance_round"): tcore.call("advance_round",1)
+
 func next_turn() -> void:
-	var previous_round: int=rules.round_number
 	if not rules.next_turn(str(ui.selected_actor_id),ui.current_role=="dm"): ui.notify_mesa(rules.last_error)
-	if rules.round_number>previous_round:
-		var elapsed_r: int = int(rules.round_number) - previous_round
-		ui.advance_clock_seconds(elapsed_r * 6)
-		var tcore := _tactical_core()
-		if tcore and tcore.has_method("advance_round"):
-			tcore.call("advance_round", elapsed_r)
 	armed.clear(); wheel_open=true; page=0; ui.refresh_all(); refresh()
 
 func end_combat() -> void:
@@ -1333,16 +1373,22 @@ func _resolved(event: Dictionary) -> void:
 	elif event.get("type","")=="action":
 		visuals.play(event)
 		wheel_open=true; category=""; page=0
-		ui.notify_mesa("%s · %s%s" % [rules.actors[event.actor].name,str(event.action.label).split("·")[0]," · %d" % event.amount if int(event.amount)>0 else ""])
+		var result: String = event.get("outcome",rules.presentation_result(event))
+		var label: String = {"hit":"Impacto","critical":"Crítico","blocked":"Bloqueo","heal":"Curación","miss":"Fallo","saved":"Salvación superada","absorbed":"Sin daño"}.get(result,"")
+		if event.get("saved",false) and int(event.amount)>0: label = "Salvación · Daño reducido"
+		var summary := str(rules.actors[event.actor].name)+" · "+str(event.action.label).split("·")[0]
+		if not label.is_empty(): summary += " · "+label
+		if int(event.amount)>0: summary += " · %d" % event.amount
+		ui.notify_mesa(summary)
 		var tcore_a := _tactical_core()
 		if tcore_a:
 			var act_d: Dictionary = event.get("action", {})
 			var pt_a: Vector3 = event.get("point", Vector3.INF)
 			if not pt_a.is_finite() and event.has("target") and token(str(event.target)):
 				pt_a = token(str(event.target)).global_position
-			if pt_a.is_finite():
+			if pt_a.is_finite() and rules.causes_impact(event):
 				var rad_a := 2.4 if str(act_d.get("id","")) == "burning-hands" else 1.25
-				tcore_a.call("apply_element_at_point", pt_a, str(act_d.get("damageType","")), rad_a, maxi(4, int(event.get("amount", 6))), str(event.get("actor","")), str(act_d.get("id","")))
+				tcore_a.call("apply_element_at_point", pt_a, str(act_d.get("damageType","")), rad_a, int(event.amount), str(event.actor), str(act_d.get("id","")))
 	elif event.get("type","")=="basic":
 		if str(event.get("action",{}).get("id","")) == "shove":
 			var tcore_s := _tactical_core()
@@ -1352,6 +1398,8 @@ func _resolved(event: Dictionary) -> void:
 				tcore_s.call("execute_tactical_shove", att_b, tgt_b, 1.65, false, false)
 		var body:=token(str(event.actor))
 		if body:
+			if body.get("char_key") == "sw-ghoul" and event.action.id == "dash":
+				body.set_meta("ghoul_dash_turn", rules.turn_serial)
 			var poses: Dictionary = body.char_profile.get("combat_basic",{})
 			var key: String = poses.get(event.action.id,{"ready":"combat_idle","dash":"run","hide":"stealth","disengage":"disengage","dodge":"dodge","help":"help","influence":"influence","use-object":"interact"}.get(event.action.id,"interact"))
 			var other := token(str(event.get("target","")))
@@ -1362,7 +1410,19 @@ func _resolved(event: Dictionary) -> void:
 			var clip: Dictionary = body.char_profile.clips.get(key,{})
 			var duration := .65 if clip.is_empty() or poses.is_empty() else clampf(clip.frames.size()/float(clip.fps),.42,1.2)
 			body.play_action_animation(key,duration)
+			if is_instance_valid(visuals):
+				visuals.play_explore_cue(str(event.action.id), body.global_position, goal)
 	ui.refresh_all(); refresh()
+
+func ghoul_motion_for_turn(body: Node3D) -> String:
+	var id := str(body.get_meta("combat_id", ""))
+	if not rules.active or rules.current_id() != id:
+		return ""
+	if int(body.get_meta("ghoul_dash_turn", -1)) == rules.turn_serial:
+		return "run"
+	if rules.actors[id].get("stance", "") == "hide":
+		return "stealth"
+	return ""
 
 func _process(delta: float) -> void:
 	if ui==null: return
@@ -1384,7 +1444,10 @@ func _budget_values() -> Array:
 func _sync_positions() -> void:
 	for id in rules.actors:
 		var body:=token(id)
-		if body: rules.actors[id].position=body.get_parent().to_local(body.global_position)
+		if body:
+			rules.actors[id].position=body.get_parent().to_local(body.global_position)
+			if body.has_meta("combat_swimming"):
+				rules.actors[id].swimming = body.get_meta("combat_swimming")
 
 func _fit_encounter() -> void:
 	if not ui.camera: return
@@ -1801,7 +1864,14 @@ func _pick_pleamar_npc_at_screen(screen: Vector2) -> Node3D:
 func _pleamar_npc_statblock(npc_name: String, label: String, faction: String) -> Dictionary:
 	var nlow := (npc_name + " " + label).to_lower()
 	if nlow.contains("octopus") or nlow.contains("pulpo"):
-		return {"ac": 11, "hp": 52, "speed": 3.0, "init": 1, "pp": 14, "atk": [Catalogue.weapon("octo-tentacle","Tentáculo",5,"2d6",3,"contundente",4.5)]}
+		var blow := Catalogue.weapon("octo-tentacle","Tentáculos",5,"1d8",3,"contundente",4.5)
+		blow.range.kind = "melee"
+		blow["presentation"] = "tentacle"
+		return {"ac":11,"hp":52,"speed":1.5,"init":1,"pp":8,"atk":[blow],
+			"abilities":{"FUE":17,"DES":13,"CON":13,"INT":2,"SAB":6,"CAR":1},
+			"conditionImmunities":["asustada","cegada","hechizada","paralizada","asustado","cegado","hechizado","paralizado"],
+			"ruleTraits":{"swimSpeedMeters":15.0,"blindsightMeters":9.0,"blindBeyond":true,
+				"waterBreathing":true,"holdBreathSeconds":3600,"excludedActions":["grapple","drink-potion","stabilize","influence"]}}
 	if nlow.contains("violet") or nlow.contains("violeta"):
 		return {"ac": 5, "hp": 18, "speed": 1.5, "init": -5, "pp": 6, "atk": [Catalogue.weapon("violet-touch","Toque putrefacto",2,"1d8",0,"necrótico",3.0)]}
 	if nlow.contains("stirge") or nlow.contains("estirge"):
@@ -1810,11 +1880,32 @@ func _pleamar_npc_statblock(npc_name: String, label: String, faction: String) ->
 		return {"ac": 12, "hp": 22, "speed": 9.0, "init": 2, "pp": 10, "atk": [Catalogue.weapon("drake-bite","Mordisco sulfúrico",4,"1d4",2,"fuego",1.5)]}
 	if nlow.contains("firesnake") or nlow.contains("serpiente"):
 		return {"ac": 14, "hp": 22, "speed": 9.0, "init": 2, "pp": 10, "atk": [Catalogue.weapon("snake-bite","Mordisco ardiente",3,"1d4",1,"fuego",1.5)]}
-	if nlow.contains("sinensa"):
-		return {"ac": 12, "hp": 60, "speed": 9.0, "init": 0, "pp": 12, "atk": [Catalogue.weapon("myconid-fist","Puño fúngico",3,"2d4",1,"contundente",1.5)]}
-	if nlow.contains("sprout") or nlow.contains("brote"):
-		return {"ac": 10, "hp": 7, "speed": 3.0, "init": 0, "pp": 10, "atk": [Catalogue.weapon("sprout-fist","Puño",1,"1d4",0,"contundente",1.5)]}
-	return {"ac": 12, "hp": 22, "speed": 6.0, "init": 0, "pp": 11, "atk": [Catalogue.weapon("myconid-fist","Puño micónido",2,"2d4",0,"contundente",1.5)]}
+	var king := nlow.contains("sinensa")
+	var sprout := nlow.contains("sprout") or nlow.contains("brote")
+	var fist := Catalogue.weapon("sprout-fist" if sprout else "myconid-fist","Puñetazo",3 if king else (1 if sprout else 2),"3d4" if king else ("1d4" if sprout else "2d4"),1 if king else (-1 if sprout else 0),"contundente",1.5)
+	fist.secondaryDamage={"damageDice":"1d4" if sprout else "2d4","damageType":"veneno"}
+	var radius := 9 if king else (3 if sprout else 6)
+	var rapport := {"radius":radius,"id":"myconid-rapport","label":"Esporas de la comprensión · %d m" % radius,"resolution":"guided","target_mode":"self","guidance":"Radio %d m, incluso tras esquinas. INT 2 o más, salvo autómatas, elementales y muertos vivientes. Telepatía entre afectados a 9 m durante 1 h." % radius}
+	var actions := [fist,rapport]
+	var resources := {}
+	if sprout:
+		rapport.resource={"id":"rapport"}
+		resources.rapport={"current":3,"max":3}
+	else:
+		var spores := {"id":"myconid-hallucination" if king else "myconid-pacify","label":"Esporas alucinógenas" if king else "Esporas pacificadoras","target_mode":"creature","range":{"kind":"melee","normalMeters":1.5},"save":{"ability":"con","dc":12 if king else 11,"turnConditions":["envenenada","incapacitada"] if king else ["aturdida"]},"requiresSight":true}
+		actions.append(spores)
+		if king:
+			var multi := fist.duplicate(true)
+			multi.merge({"id":"sinensa-multi","label":"Ataque múltiple · puñetazo y esporas","attackCount":2,"followUpActionId":spores.id},true)
+			actions.push_front(multi)
+		else:
+			spores.resource={"id":"pacify"}
+			resources.pacify={"current":3,"max":3}
+	var stats := [12,10,14,13,15,10] if king else ([8,10,10,8,11,5] if sprout else [10,10,12,10,13,7])
+	return {"ac":13 if king else (10 if sprout else 12),"hp":60 if king else (7 if sprout else 22),"speed":9.0 if king else (3.0 if sprout else 6.0),"init":0,"pp":12 if king else (10 if sprout else 11),"atk":actions,"resources":resources,
+		"abilities":{"FUE":stats[0],"DES":stats[1],"CON":stats[2],"INT":stats[3],"SAB":stats[4],"CAR":stats[5]},
+		"ruleTraits":{"myconid":true,"darkvisionMeters":36,"distressMeters":72}}
+
 
 func _ensure_pleamar_npc_registered(npc_node: Node3D) -> String:
 	if not is_instance_valid(npc_node):
@@ -1826,6 +1917,13 @@ func _ensure_pleamar_npc_registered(npc_node: Node3D) -> String:
 	var label := str(npc_node.get_meta("display_name", str(npc_node.name)))
 	var faction := str(npc_node.get_meta("faction", "hostile"))
 	var sb := _pleamar_npc_statblock(str(npc_node.name), label, faction)
+	var hp := int(sb.hp)
+	if npc_node.name == &"NPC_B1_SporeOctopus":
+		for entry in ui.enemies:
+			if entry.get("node_name","") == str(npc_node.name):
+				cid = entry.id
+				hp = sb.hp if entry.hp == entry.hp_max else mini(entry.hp,sb.hp)
+				break
 	var actor := {
 		"id": cid,
 		"node_name": str(npc_node.name),
@@ -1833,7 +1931,7 @@ func _ensure_pleamar_npc_registered(npc_node: Node3D) -> String:
 		"kind": "enemy",
 		"faction": faction,
 		"color": Color("#d87858") if faction in ["hostile", "elemental"] else Color("#72c8a2"),
-		"hp": int(sb["hp"]),
+		"hp": hp,
 		"hp_max": int(sb["hp"]),
 		"ac": int(sb["ac"]),
 		"speed": float(sb["speed"]),
@@ -1845,7 +1943,12 @@ func _ensure_pleamar_npc_registered(npc_node: Node3D) -> String:
 	ui.tokens_by_node[str(npc_node.name)] = npc_node
 	npc_node.set_meta("combat_id", cid)
 	npc_node.set_meta("combat_controller", self)
-	rules.register(actor, sb["atk"], {"maxHp": int(sb["hp"]), "armorClass": int(sb["ac"]), "speedMeters": float(sb["speed"]), "initiativeBonus": int(sb["init"])})
+	actor["abilities"] = sb.get("abilities",{})
+	actor["swimming"] = npc_node.get_meta("combat_swimming",false)
+	if sb.get("ruleTraits",{}).get("myconid",false):
+		if faction=="sinensa" and label.to_lower().contains("inconsciente"): actor["conditions"]=["inconsciente"]
+	actor["sunlight"]=npc_node.get_meta("sunlight",false)
+	rules.register(actor, sb["atk"], sb)
 	return cid
 
 func _roll_dice_expr(expr: String, bonus: int = 0) -> int:
@@ -1883,12 +1986,12 @@ func _execute_dnd5e_opening_attack(actor_id: String, target_id: String, point: V
 	var surprised := false
 	if is_hidden:
 		var des_val := int(_actor_profile_dict(actor_id).get("abilities", {}).get("DES", 12))
-		var stealth_roll := rng_c.randi_range(1, 20) + floori(float(des_val - 10) / 2.0) + (2 if actor_id in ["maria", "trinity"] else 0)
+		var stealth_roll := _ability_die(rng_c, actor_id) + floori(float(des_val - 10) / 2.0) + (2 if actor_id in ["maria", "trinity"] else 0)
 		surprised = stealth_roll >= target_pp
 		act_tok.set("is_stealth", false)
 
 	var adv := surprised or bool(action_options.get("advantage", false))
-	var disadv := is_long_range
+	var disadv: bool = is_long_range or att.get("sunlight",false)
 	var d1 := rng_c.randi_range(1, 20)
 	var d2 := rng_c.randi_range(1, 20)
 	var nat_d20 := maxi(d1, d2) if (adv and not disadv) else (mini(d1, d2) if (disadv and not adv) else d1)
@@ -1905,19 +2008,18 @@ func _execute_dnd5e_opening_attack(actor_id: String, target_id: String, point: V
 			dmg += _roll_dice_expr(dice_s, 0)
 		if is_instance_valid(act_tok) and not str(act_tok.get_meta("dipped_element", "")).is_empty():
 			dmg += rng_c.randi_range(1, 4)
-		tgt["hp"] = maxi(0, int(tgt.get("hp", 10)) - dmg)
-		if int(tgt["hp"]) <= 0:
-			tgt["defeated"] = true
-			tgt["dead"] = (str(tgt.get("kind", "")) == "enemy")
+		dmg = rules.damage(target_id,dmg,str(action_d.get("damageType","")),nat_d20==20)
+		_sync_ui_state()
 
-	# 2. Reproducir animación y proyectil reales (ej. Hacha de mano girando en el aire + audio!)
+	# 2. Reproducir animación, proyectil, impacto y audio reales (P0-1 corregido: pasar hit/critical sin free_cast)
 	var hit_pt := tgt_tok.global_position if is_instance_valid(tgt_tok) else point
-	visuals.play({"type":"action","actor":actor_id,"target":target_id,"action":action_d,"point":hit_pt,"amount":dmg,"options":{"free_cast":"surface"}})
+	visuals.play({"type":"action","actor":actor_id,"target":target_id,"action":action_d,"point":hit_pt,"hit":hit,"critical":nat_d20 == 20,"amount":dmg})
 
 	# 3. Consecuencias tácticas en Pleamar (despertar enemigos camuflados, reacción micónida, efectos elementales)
 	var tcore := _tactical_core()
 	if tcore:
-		tcore.call("apply_element_at_point", hit_pt, str(action_d.get("damageType", "")), 1.35, maxi(4, dmg), actor_id, str(action_d.get("id", "")))
+		if hit and dmg > 0 and not action_d.get("healing",false):
+			tcore.call("apply_element_at_point", hit_pt, str(action_d.get("damageType", "")), 1.35, dmg, actor_id, str(action_d.get("id", "")))
 		if str(tgt.get("faction", "")) in ["myconid", "meld", "sinensa"]:
 			tcore.call("adjust_faction_attitude", "myconid_colony", -35, "%s atacó a %s" % [str(att.get("name", actor_id)), str(tgt.get("name", target_id))])
 	_disturb_pleamar_creatures_by_noise(hit_pt, 10.0, str(action_d.get("label", "Ataque")))
@@ -1948,12 +2050,12 @@ func _execute_dnd5e_opening_attack(actor_id: String, target_id: String, point: V
 			ui.notify_mesa("⚔️ Apertura: %s → %s (%s): %s%s%s · Selecciona implicados para Iniciativa." % [str(att.name), str(tgt.name), lbl_clean, res_txt, range_tag, surp_tag])
 			show_roster(involved)
 		else:
-			if rules.start(involved):
+			if _start_encounter(involved):
 				# Registrar automáticamente la iniciativa de los PNJ enemigos (el jugador introduce su d20 o pulsa auto)
 				for pid in involved:
 					if str(rules.actors[pid].get("kind", "")) == "enemy":
 						var ib_e := int(rules.actors[pid].get("initiative_bonus", 0))
-						rules.submit_initiative(pid, rng_c.randi_range(1, 20) + ib_e)
+						rules.submit_initiative(pid, _ability_die(rng_c, pid) + ib_e)
 				ui.notify_mesa("⚔️ %s usa %s contra %s: %s%s%s · ¡Combate D&D 5e iniciado! Tira Iniciativa." % [str(att.name), lbl_clean, str(tgt.name), res_txt, range_tag, surp_tag])
 			else:
 				ui.notify_mesa("⚔️ %s usa %s contra %s: %s%s%s" % [str(att.name), lbl_clean, str(tgt.name), res_txt, range_tag, surp_tag])
@@ -2018,7 +2120,8 @@ func _execute_bg3_dip(actor_id: String, tok: Node3D, hero_name: String) -> void:
 	tok.set_meta("dipped_until_msec", Time.get_ticks_msec() + 18000)
 	if tok.has_method("play_action_animation"):
 		tok.play_action_animation("crouch_work", 0.55)
-	_spawn_bg3_pulse_ring(tok.global_position, 1.5, Color(1.0, 0.45, 0.12, 0.9) if element == "fire" else Color(0.55, 0.95, 0.25, 0.9))
+	if is_instance_valid(visuals):
+		visuals.play_explore_cue("dip-weapon", tok.global_position, Vector3.INF, Color(1.0, 0.45, 0.12, 0.95) if element == "fire" else Color(0.55, 0.95, 0.25, 0.95))
 	ui.notify_mesa("🔥 %s imbuye su arma en %s." % [hero_name, label_es])
 
 func _execute_bg3_search(actor_id: String, tok: Node3D, hero_name: String) -> void:
@@ -2026,12 +2129,13 @@ func _execute_bg3_search(actor_id: String, tok: Node3D, hero_name: String) -> vo
 		return
 	if tok.has_method("play_action_animation"):
 		tok.play_action_animation("interact", 0.55)
-	_spawn_bg3_pulse_ring(tok.global_position, 7.5, Color(0.98, 0.84, 0.34, 0.88))
+	if is_instance_valid(visuals):
+		visuals.play_explore_cue("search", tok.global_position)
 	var rng_s := RandomNumberGenerator.new()
 	rng_s.randomize()
 	var sab := int(_actor_profile_dict(actor_id).get("abilities", {}).get("SAB", 12))
 	var mod := floori(float(sab - 10) / 2.0) + (2 if actor_id in ["mia", "mike"] else 0)
-	var d20 := rng_s.randi_range(1, 20)
+	var d20 := _ability_die(rng_s, actor_id)
 	var total := d20 + mod
 	var findings: Array[String] = []
 	if ui.main_ctrl:
@@ -2065,11 +2169,12 @@ func _execute_bg3_light_cantrip(tok: Node3D, hero_name: String) -> void:
 			tok.add_child(lamp)
 		lamp.visible = true
 		if tok.has_method("play_action_animation"): tok.play_action_animation("spell", 0.62)
-		_spawn_bg3_pulse_ring(tok.global_position, 4.5, Color(1.0, 0.95, 0.72, 0.85))
+		if is_instance_valid(visuals): visuals.play_explore_cue("light-cantrip", tok.global_position)
 		ui.notify_mesa("☀️ %s lanza Luz (Truco): 6 m luz brillante + 6 m penumbra (sin gastar antorcha)." % hero_name)
 	else:
 		if is_instance_valid(lamp):
 			lamp.visible = false
+		if is_instance_valid(visuals): visuals.play_basic_sfx("prestidigitation")
 		ui.notify_mesa("🌑 %s extingue el truco Luz." % hero_name)
 
 func _execute_bg3_detect_magic(tok: Node3D, hero_name: String) -> void:
@@ -2077,7 +2182,8 @@ func _execute_bg3_detect_magic(tok: Node3D, hero_name: String) -> void:
 		return
 	if tok.has_method("play_action_animation"):
 		tok.play_action_animation("spell", 0.72)
-	_spawn_bg3_pulse_ring(tok.global_position, 9.0, Color(0.45, 0.62, 1.0, 0.90))
+	if is_instance_valid(visuals):
+		visuals.play_explore_cue("detect-magic", tok.global_position)
 	ui.notify_mesa("🔮 %s concentra Detectar magia (9 m): resuenan auras elementales, bioluminiscencia y cristales volcánicos." % hero_name)
 
 func _execute_bg3_rogue_skill(actor_id: String, tok: Node3D, hero_name: String, kind: String) -> void:
@@ -2085,11 +2191,13 @@ func _execute_bg3_rogue_skill(actor_id: String, tok: Node3D, hero_name: String, 
 		return
 	if tok.has_method("play_action_animation"):
 		tok.play_action_animation("crouch_work" if kind != "sleight-of-hand" else "interact", 0.6)
+	if is_instance_valid(visuals):
+		visuals.play_explore_cue(kind, tok.global_position)
 	var rng_r := RandomNumberGenerator.new()
 	rng_r.randomize()
 	var des := int(_actor_profile_dict(actor_id).get("abilities", {}).get("DES", 14))
 	var mod := floori(float(des - 10) / 2.0) + (4 if actor_id in ["maria", "trinity"] else 0)
-	var d20 := rng_r.randi_range(1, 20)
+	var d20 := _ability_die(rng_r, actor_id)
 	var verb := "Herramientas de ladrón (Forzar cerradura)" if kind == "pick-lock" else ("Desarmar trampa" if kind == "disarm-trap" else "Juego de manos")
 	ui.notify_mesa("🗝️ %s realiza %s: %d%+d = %d." % [hero_name, verb, d20, mod, d20 + mod])
 
@@ -2108,6 +2216,8 @@ func _execute_bg3_short_rest(actor_id: String, tok: Node3D, hero_name: String) -
 		slot["current"] = mini(int(slot.get("max", 2)), int(slot.get("current", 0)) + 1)
 	if ui.has_method("advance_clock_seconds"):
 		ui.advance_clock_seconds(3600)
+	if is_instance_valid(tok) and is_instance_valid(visuals):
+		visuals.play_explore_cue("short-rest", tok.global_position)
 	_sync_ui_state()
 	ui.refresh_all()
 	ui.notify_mesa("⛺ %s completa un Descanso corto (1 h): recupera +%d PG%s." % [hero_name, heal, " y 1 espacio de conjuro (Recuperación arcana)" if actor_id == "mike" else ""])

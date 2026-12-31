@@ -417,7 +417,7 @@ func apply_damage_to_prop(prop_id: String, raw_damage_type: String, amount: int 
 		elif next_state == "destroyed":
 			_collapse_prop_visual(p, true)
 			var deb_kind := "wood_debris" if mat in ["wood_hull", "wood_plank"] else "rubble"
-			spawn_surface(deb_kind, pos, maxf(1.5, rad), 0, {"cover_ac": 2, "source": source_actor})
+			spawn_surface(deb_kind, pos, maxf(1.5, rad), 0, {"cover_ac": 2, "source": source_actor, "custom_wreck": p.get("custom_wreck",false)})
 			outcome["surface"] = deb_kind
 			outcome["message"] = "¡%s queda destrozado, dejando %s!" % [p["title"], "maderos flotantes" if deb_kind == "wood_debris" else "escombros y cobertura parcial"]
 		_notify(outcome["message"])
@@ -530,7 +530,10 @@ func spawn_surface(kind: String, world_pos: Vector3, radius_m: float = 1.5, dura
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root_n.add_child(disc)
 
-	_populate_surface_3d_details(root_n, kind, radius_m)
+	if not meta.get("custom_wreck",false):
+		_populate_surface_3d_details(root_n, kind, radius_m)
+	else:
+		disc.hide()
 
 	var entry := {
 		"id": sid,
@@ -946,6 +949,7 @@ func _tint_prop_visual(p: Dictionary, col: Color) -> void:
 		(vn as GeometryInstance3D).material_override = frost_mat
 
 func _damage_prop_visual(p: Dictionary) -> void:
+	if p.get("custom_wreck",false): return
 	var vn := p.get("visual_node", null) as Node3D
 	if is_instance_valid(vn):
 		vn.rotation.z += deg_to_rad(14.0)

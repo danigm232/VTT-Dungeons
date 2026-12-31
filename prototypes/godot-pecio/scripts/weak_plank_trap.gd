@@ -15,7 +15,9 @@ const WreckStructure = preload("res://scripts/wreck_structure.gd")
 @export var trap_x: float = -4.2
 @export var trap_z: float = -1.6
 @export var trigger_radius: float = 0.78
+@export var max_hp: int = 10
 
+var hp: int = 10
 var intact_visual: Node3D
 var broken_visual: Node3D
 var trigger_area: Area3D
@@ -23,6 +25,8 @@ var is_broken: bool = false
 var _sfx_player: AudioStreamPlayer
 
 func _ready() -> void:
+	hp = max_hp
+	add_to_group("destructible_floors")
 	position = WreckStructure.get_world_pos(trap_x, 0.0, trap_z)
 	_sfx_player = AudioStreamPlayer.new()
 	_sfx_player.name = "WeakPlankSfx"
@@ -155,6 +159,44 @@ func _build_broken_hole() -> void:
 		splinters_node.rotation.x = tilt_x
 	if rim_node:
 		rim_node.rotation.x = tilt_x
+
+	# Vigas/baos rotos hundidos 0.14–0.28 m dentro del vano para dar profundidad 3D real a ras de cubierta
+	var st_joist := ShipGeometry.begin(mat_dark_rim)
+	ShipGeometry.beam(st_joist, Vector3(-0.34, -0.16, -0.36), Vector3(-0.34, -0.16, 0.36), 0.10, 0.14)
+	ShipGeometry.beam(st_joist, Vector3(0.32, -0.18, -0.36), Vector3(0.32, -0.18, 0.36), 0.10, 0.14)
+	ShipGeometry.beam(st_joist, Vector3(-0.54, -0.09, -0.12), Vector3(-0.08, -0.26, -0.08), 0.11, 0.035, 0.35)
+	ShipGeometry.beam(st_joist, Vector3(0.52, -0.09, 0.14), Vector3(0.10, -0.28, 0.10), 0.11, 0.035, 0.35)
+	var joists_node := ShipGeometry.commit(broken_visual, "BrokenUnderJoists", st_joist)
+	if joists_node:
+		joists_node.rotation.x = tilt_x
+
+func apply_damage(amount: int, damage_type: String = "bludgeoning") -> bool:
+	if is_broken:
+		return false
+	var mult := 1.5 if damage_type in ["bludgeoning", "fire"] else 1.0
+	hp = maxi(0, hp - maxi(1, int(round(float(amount) * mult))))
+	if hp <= 0:
+		break_without_actor()
+		return true
+	return false
+
+func break_without_actor() -> void:
+	if is_broken:
+		return
+	_set_broken_visual(true)
+	var ui := get_tree().root.find_child("VttRoleUi", true, false)
+	if ui and "world_state" in ui and ui.world_state and ui.world_state.has_method("mark_weak_plank_broken"):
+		ui.world_state.mark_weak_plank_broken(trap_id)
+	var c8_shaft := get_tree().root.find_child("C8TrapLightShaft_" + trap_id, true, false) as Node3D
+	if c8_shaft:
+		c8_shaft.visible = true
+
+func restore_intact() -> void:
+	hp = max_hp
+	_set_broken_visual(false)
+	var c8_shaft := get_tree().root.find_child("C8TrapLightShaft_" + trap_id, true, false) as Node3D
+	if c8_shaft:
+		c8_shaft.visible = false
 
 func _build_trigger() -> void:
 	trigger_area = Area3D.new()

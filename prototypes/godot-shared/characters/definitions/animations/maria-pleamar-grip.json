@@ -1,0 +1,57 @@
+{
+  "id": "maria-pleamar-grip",
+  "version": 1,
+  "kind": "animation",
+  "character": "maria",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-small",
+  "action": "pleamar_grip",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 5,
+  "loop": false,
+  "minimumDistinctFrames": 6,
+  "referenceHeight": 299,
+  "pivot": [
+    0.5,
+    0.9686520376175548
+  ],
+  "dependencies": [
+    "maria"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/maria/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/maria/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/maria/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/maria/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/maria/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/maria/06.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png",
+    "originalSha256": "fd25b962b9285a59fa4010cc60b67108fe58463c1950d3128b64ea2041e1137b",
+    "master2": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep2.png",
+    "sha256b": "86883c87e969250fa7a76628294f4a8f7fa882aee5af3a334ccd32d0c200831e",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/grip.png",
+    "sha256": "975333f6a6d588c73ecfb690bfaa3cb8f311dc6039b7e1e70a628255bba4478e",
+    "method": "ImageGen from original, RGBA extraction on fixed baseline",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  }
+}

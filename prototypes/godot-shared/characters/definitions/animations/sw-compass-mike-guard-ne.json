@@ -1,0 +1,67 @@
+{
+  "action": "combat_idle",
+  "anatomy": "humanoid-tall",
+  "campaign": "stormwreck-isle",
+  "character": "mike",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "ne",
+  "fps": 10,
+  "frames": [
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/01.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/02.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/03.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/04.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/05.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/06.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/07.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/08.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/09.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/10.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/11.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/12.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/13.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/14.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/15.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/16.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/17.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/18.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/19.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/20.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/21.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/22.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/23.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/24.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/25.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/26.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/27.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/28.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/29.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-ne/30.webp"
+  ],
+  "id": "sw-compass-mike-guard-ne",
+  "kind": "animation",
+  "loop": true,
+  "minimumDistinctFrames": 30,
+  "pivot": [
+    0.5,
+    1.0
+  ],
+  "production": {
+    "method": "Directional joint bake with fixed soles",
+    "profile": "mike",
+    "direction": "ne",
+    "base": "assets/tokens/wizard-rest-v1.png",
+    "sourceHash": "cd32958de2e660132b636ef7c7a90137686c0ebc13fe5f06d0f2dac831d444f8",
+    "rig": "scripts/bake-compass-idles.py"
+  },
+  "referenceHeight": 280,
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "version": 1
+}

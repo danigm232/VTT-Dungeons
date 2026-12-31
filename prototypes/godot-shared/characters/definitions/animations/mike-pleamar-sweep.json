@@ -1,0 +1,59 @@
+{
+  "id": "mike-pleamar-sweep",
+  "version": 1,
+  "kind": "animation",
+  "character": "mike",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "pleamar_sweep",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 10,
+  "loop": false,
+  "minimumDistinctFrames": 8,
+  "referenceHeight": 287,
+  "pivot": [
+    0.5,
+    0.9674267100977199
+  ],
+  "dependencies": [
+    "mike"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/08.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mike/idle-05.png",
+    "originalSha256": "5b9aaa618689504be383ffead7417faef978b0338f66ad5544d070a4e4c95c32",
+    "master2": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep2.png",
+    "sha256b": "86883c87e969250fa7a76628294f4a8f7fa882aee5af3a334ccd32d0c200831e",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep.png",
+    "sha256": "e04bca28749b54916ae1ee23a29210ab2e8703211ad4d3d06ce5870b7734605e",
+    "method": "ImageGen from original, RGBA extraction on fixed baseline",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  }
+}

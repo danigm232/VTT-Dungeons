@@ -14,6 +14,7 @@ const PbrMaterialKit = preload("res://scripts/pbr_material_kit.gd")
 # - Prompt interactivo contextual "[E] Abrir / Cerrar"
 
 signal door_state_changed(is_open: bool)
+signal door_destroyed(door_id: String)
 
 @export var door_id: String = "c4-barred-door"
 @export var door_title: String = "Puerta del Camarote"
@@ -21,6 +22,14 @@ signal door_state_changed(is_open: bool)
 @export var swing_angle: float = 90.0
 @export var swing_side: float = -1.0 # -1.0 abre hacia -X (camarotes de popa), +1.0 hacia +X (camarotes de proa)
 @export var hinge_side: float = -1.0 # -1.0 bisagra en -Z (babor), +1.0 bisagra en +Z (estribor)
+@export var max_hp: int = 18
+@export var armor_class: int = 15
+
+var hp: int = 18
+var is_destroyed: bool = false
+var is_burning: bool = false
+var _broken_splinters: Node3D
+var _damage_cracks: Node3D
 
 var door_frame: Node3D
 var door_leaf: Node3D
@@ -35,8 +44,10 @@ var _cutaway_visuals: Array[Node3D] = []
 var _cutaway_hidden: bool = false
 
 func _ready() -> void:
+	hp = max_hp
 	build_door_frame()
 	build_door_leaf()
+	_build_broken_splinters()
 	build_interaction_trigger()
 	update_door_state(true)
 
@@ -44,9 +55,103 @@ func set_cutaway_hidden(cutaway: bool) -> void:
 	_cutaway_hidden = cutaway
 	for vis in _cutaway_visuals:
 		if is_instance_valid(vis):
-			vis.visible = not cutaway
+			if vis == door_leaf and is_destroyed:
+				vis.visible = false
+			else:
+				vis.visible = not cutaway
 	if is_instance_valid(door_bar_mesh):
-		door_bar_mesh.visible = (not has_bar_removed) and (not cutaway)
+		door_bar_mesh.visible = (not has_bar_removed) and (not is_destroyed) and (not cutaway)
+	if is_instance_valid(_broken_splinters):
+		_broken_splinters.visible = is_destroyed and (not cutaway)
+
+func _build_broken_splinters() -> void:
+	# Astillas rotas ancladas al nodo raíz de la puerta (fuera de DoorFrameAssembly para conservar sus 9 hijos exactos)
+	_broken_splinters = Node3D.new()
+	_broken_splinters.name = "BrokenDoorSplinters"
+	_broken_splinters.visible = false
+	add_child(_broken_splinters)
+	var mat_sp := PbrMaterialKit.create_wood_shaving_pbr("#6b533a")
+	var h_z := -0.46 if hinge_side < 0.0 else 0.46
+	var inward_z := 1.0 if hinge_side < 0.0 else -1.0
+	for sy in [0.35, 0.92, 1.55]:
+		var sp := MeshInstance3D.new()
+		var bx := BoxMesh.new()
+		bx.size = Vector3(0.06, 0.22, 0.26)
+		sp.mesh = bx
+		sp.material_override = mat_sp
+		sp.position = Vector3(0.0, sy, h_z + inward_z * 0.12)
+		sp.rotation_degrees = Vector3(14.0 * inward_z, 18.0 * swing_side, -9.0)
+		_broken_splinters.add_child(sp)
+
+	_damage_cracks = Node3D.new()
+	_damage_cracks.name = "DoorDamageCracks"
+	_damage_cracks.visible = false
+	if door_leaf:
+		door_leaf.add_child(_damage_cracks)
+	var mat_cr := StandardMaterial3D.new()
+	mat_cr.albedo_color = Color("#16100b")
+	mat_cr.roughness = 0.98
+	var lz := 0.47 if hinge_side < 0.0 else -0.47
+	for ci in range(3):
+		var cr := MeshInstance3D.new()
+		var cbx := BoxMesh.new()
+		cbx.size = Vector3(0.075, 0.42, 0.035)
+		cr.mesh = cbx
+		cr.material_override = mat_cr
+		cr.position = Vector3(0.0, 0.65 + float(ci) * 0.42, lz + float(ci - 1) * 0.18)
+		cr.rotation_degrees = Vector3(24.0 if ci % 2 == 0 else -19.0, 0.0, 0.0)
+		_damage_cracks.add_child(cr)
+
+func apply_damage(amount: int, damage_type: String = "bludgeoning") -> Dictionary:
+	if is_destroyed:
+		return {"destroyed": true, "hp": 0, "newly_destroyed": false}
+	var mult := 1.5 if damage_type in ["fire", "bludgeoning"] else 1.0
+	var dmg := maxi(1, int(round(float(amount) * mult)))
+	hp = maxi(0, hp - dmg)
+	if hp > 0 and hp <= int(max_hp * 0.5):
+		if is_instance_valid(_damage_cracks):
+			_damage_cracks.visible = true
+		if is_instance_valid(door_leaf):
+			door_leaf.rotation_degrees.x = 2.8 * hinge_side
+	if hp <= 0:
+		set_destroyed(true)
+		return {"destroyed": true, "hp": 0, "newly_destroyed": true}
+	return {"destroyed": false, "hp": hp, "newly_destroyed": false}
+
+func set_destroyed(destroyed_flag: bool) -> void:
+	is_destroyed = destroyed_flag
+	if destroyed_flag:
+		hp = 0
+		is_open = true
+		has_bar_removed = true
+		if is_instance_valid(door_leaf):
+			door_leaf.visible = false
+		if is_instance_valid(door_bar_mesh):
+			door_bar_mesh.visible = false
+		if is_instance_valid(_broken_splinters):
+			_broken_splinters.visible = not _cutaway_hidden
+		if is_instance_valid(static_body):
+			for ch in static_body.get_children():
+				if ch is CollisionShape3D:
+					(ch as CollisionShape3D).set_deferred("disabled", true)
+		emit_signal("door_destroyed", door_id)
+		emit_signal("door_state_changed", true)
+	else:
+		hp = max_hp
+		is_burning = false
+		is_open = false
+		if is_instance_valid(door_leaf):
+			door_leaf.visible = not _cutaway_hidden
+			door_leaf.rotation_degrees = Vector3.ZERO
+		if is_instance_valid(_damage_cracks):
+			_damage_cracks.visible = false
+		if is_instance_valid(_broken_splinters):
+			_broken_splinters.visible = false
+		if is_instance_valid(static_body):
+			for ch in static_body.get_children():
+				if ch is CollisionShape3D:
+					(ch as CollisionShape3D).set_deferred("disabled", false)
+		update_door_state(true)
 
 func build_door_frame() -> void:
 	door_frame = Node3D.new()

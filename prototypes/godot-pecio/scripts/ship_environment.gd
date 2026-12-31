@@ -374,13 +374,13 @@ func apply_state(_immediate: bool = true) -> void:
 	var night := time_of_day == "night"
 	var dusk := time_of_day == "dusk"
 	var overcast := weather in ["rain", "storm", "fog"]
-	# Atmósfera marina de mayor contraste y profundidad (sol cálido vs sombra atlántica fría y bruma costera ligera)
+	# Atmósfera marina de mayor contraste y profundidad (sol cálido vs sombra atlántica fría, golden-hour más expresivo y bruma costera)
 	var overcast_mul := (0.76 if night else 0.58) if overcast else 1.0
-	sun.light_energy = (0.48 if night else (1.05 if dusk else 1.48)) * overcast_mul
-	sun.light_color = Color("#9ec2eb") if night else (Color("#ffc98c") if dusk else Color("#fff2dc"))
-	sun.rotation_degrees = Vector3(-22 if dusk else (-44 if night else -46), -34 if night else -40, 0)
-	_ext_ambient_color = Color("#5b7da6") if night else (Color("#8f9cb0") if dusk else Color("#7ea2b8"))
-	_ext_ambient_energy = 0.36 if night else (0.44 if dusk else 0.50)
+	sun.light_energy = (0.48 if night else (1.24 if dusk else 1.48)) * overcast_mul
+	sun.light_color = Color("#9ec2eb") if night else (Color("#ffbe76") if dusk else Color("#fff2dc"))
+	sun.rotation_degrees = Vector3(-19 if dusk else (-44 if night else -46), -34 if night else (-32 if dusk else -40), 0)
+	_ext_ambient_color = Color("#5b7da6") if night else (Color("#7b8fa6") if dusk else Color("#7ea2b8"))
+	_ext_ambient_energy = 0.36 if night else (0.40 if dusk else 0.50)
 	environment.ambient_light_color = _ext_ambient_color
 	environment.ambient_light_energy = _ext_ambient_energy
 	environment.ssao_intensity = 0.96
@@ -559,6 +559,7 @@ func sync_zone_lighting(from_process: bool = false) -> void:
 	if weather != "clear":
 		fill_tint = fill_tint.lerp(Color("#b8c9d2"), .45)
 		fill_energy *= 0.84
+	var c9_has_carried_light := false
 	for actor: PlayerToken in actors:
 		var lp := vessel.to_local(actor.global_position)
 		var room := mask_at(lp)
@@ -568,11 +569,13 @@ func sync_zone_lighting(from_process: bool = false) -> void:
 		var lamp_mask := room | 128
 		if light and light.light_cull_mask != lamp_mask:
 			light.light_cull_mask = lamp_mask
+		if room == 64 and light and light.visible and light.light_energy > 0.25:
+			c9_has_carried_light = true
 		var tint := fill_tint
 		var energy := fill_energy
 		if room == 64:
 			tint = Color("#284e60") if time_of_day == "night" else (Color("#3a6a7c") if time_of_day == "dusk" else Color("#4a8092"))
-			energy = 0.06 if time_of_day == "night" else (0.10 if time_of_day == "dusk" else 0.14)
+			energy = (0.28 if c9_has_carried_light else (0.06 if time_of_day == "night" else (0.10 if time_of_day == "dusk" else 0.14)))
 		elif room == 32:
 			tint = Color("#7c9eb8") if time_of_day == "night" else (Color("#c8b69e") if time_of_day == "dusk" else Color("#a8cec6"))
 			energy = 0.15 if time_of_day == "night" else (0.24 if time_of_day == "dusk" else 0.32)
@@ -580,6 +583,10 @@ func sync_zone_lighting(from_process: bool = false) -> void:
 			tint = Color("#eedbc4")
 			energy = 0.22
 		actor.set_area_lighting(room, tint, energy)
+	if _c9_caustic_mat and roof.current_interior_state == "lower_c9_hold":
+		var wx_c9 := 0.56 if weather == "storm" else (0.70 if weather in ["rain", "fog"] else 1.0)
+		var base_c9_e := (0.06 if time_of_day == "night" else (0.18 if time_of_day == "dusk" else 0.34)) * wx_c9
+		_c9_caustic_mat.set_shader_parameter("light_energy", base_c9_e + (0.18 if c9_has_carried_light else 0.0))
 
 func _build_horizon(ocean: MeshInstance3D) -> void:
 	var st := Geometry.begin(ocean.get_active_material(0))

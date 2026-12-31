@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-fire-snake-pleamar-rear",
+  "character": "sw-fire-snake",
+  "campaign": "stormwreck-isle",
+  "anatomy": "serpentine",
+  "action": "pleamar_rear",
+  "direction": "n",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 244,
+  "pivot": [
+    0.5,
+    0.96
+  ],
+  "dependencies": [
+    "sw-fire-snake"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/12.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/13.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/14.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/15.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/16.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/17.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/18.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/19.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/20.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/21.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/22.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/23.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/24.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/25.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/26.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/27.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/28.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/29.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-fire-snake/rear/30.webp"
+  ],
+  "minimumDistinctFrames": 30,
+  "production": {
+    "base": "sw-fire-snake-pleamar-idle",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/masters/fire-snake.png",
+    "sourceHash": "b62ee9b8d650fdc34ab7944537c8527576c4dcd1d5921c0c53cf195bb5740425",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

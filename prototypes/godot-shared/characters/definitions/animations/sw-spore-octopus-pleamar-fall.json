@@ -1,0 +1,54 @@
+{
+  "id": "sw-spore-octopus-pleamar-fall",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_fall",
+  "direction": "se",
+  "fps": 8,
+  "loop": false,
+  "referenceHeight": 210,
+  "pivot": [
+    0.5,
+    0.9563492063492064
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "B1 waterline",
+    "overlay": "no new equipment or combat actions"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/fall/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/fall/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/fall/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/fall/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/fall/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/fall/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/fall/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/fall/08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/fall/09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/fall/10.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/fall/11.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/fall/12.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus.png",
+    "originalSha256": "18cb9aabd5147fa3fe9f5e9df8122cb96dfaca0a7f76a6e31716547577b7740c",
+    "wide": "campaigns/stormwreck-isle/public/art/characters/pleamar-idle-v2/wide/01.png",
+    "wideSha256": "c69b6620d3b0cc1b54a0f6e48f9764a8fcdff9f021a756a7c0810c26eae38cdd",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/fall.png",
+    "sha256": "0d69e6cec22e08d82ea9c30770d373b37c8f5bcf48eca7625e5e17dfafb97826",
+    "method": "ImageGen from original and waterline sprite. FFmpeg crop, transparent padding, shared baseline."
+  },
+  "minimumDistinctFrames": 12,
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

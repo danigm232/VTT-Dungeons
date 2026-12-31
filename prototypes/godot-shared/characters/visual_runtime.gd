@@ -6,7 +6,7 @@ const Surface=preload("res://characters/body_surface.gd")
 const Equipment=preload("res://characters/equipment_layer.gd")
 const Binding=preload("res://characters/binding_layer.gd")
 const GearShader=preload("res://characters/gear_effects.gdshader")
-const CONDITION_EFFECTS={"envenenada":"poisoned","petrificada":"petrified","invisible":"invisible","paralizada":"paralysed","hechizada":"charmed","asustada":"frightened","cegada":"blinded","ensordecida":"deafened","aturdida":"stunned","inconsciente":"unconscious","agotamiento":"exhaustion","incapacitada":"incapacitated","derribada":"prone","oculta":"hidden"}
+const CONDITION_EFFECTS={"envenenada":"poisoned","petrificada":"petrified","congelada":"frosted","helada":"frosted","quemada":"burned","ardiendo":"burned","maldita":"cursed","invisible":"invisible","paralizada":"paralysed","hechizada":"charmed","asustada":"frightened","cegada":"blinded","ensordecida":"deafened","aturdida":"stunned","inconsciente":"unconscious","agotamiento":"exhaustion","incapacitada":"incapacitated","derribada":"prone","oculta":"hidden"}
 var body: Node3D
 var definition: Dictionary={}
 var surface

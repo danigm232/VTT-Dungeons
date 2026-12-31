@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "mike-pleamar-drain",
+  "character": "mike",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "pleamar_drain",
+  "direction": "e",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 182.4228028503563,
+  "pivot": [
+    0.5,
+    0.9771971496437055
+  ],
+  "dependencies": [
+    "mike"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/12.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/mike/drain/13.webp"
+  ],
+  "minimumDistinctFrames": 13,
+  "production": {
+    "base": "sw-compass-mike-guard-se",
+    "source": "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/01.webp",
+    "sourceHash": "357a2d230c26f373099f8d7e38b3c19c66c6c0c2e3dabdff06eaae59e569d294",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

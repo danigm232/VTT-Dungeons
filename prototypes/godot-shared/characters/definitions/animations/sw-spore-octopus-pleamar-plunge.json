@@ -1,0 +1,64 @@
+{
+  "id": "sw-spore-octopus-pleamar-plunge",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_plunge",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 10,
+  "loop": false,
+  "minimumDistinctFrames": 10,
+  "referenceHeight": 278,
+  "pivot": [
+    0.5,
+    0.976027397260274
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/plunge/10.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+    "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+    "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+    "masters": [
+      {
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-2.png",
+        "sha256": "d08f73976422f2dc99a949af9ea302406621b080d2e86ffa26e1dc1e80a60e83"
+      }
+    ],
+    "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "pending"
+  }
+}

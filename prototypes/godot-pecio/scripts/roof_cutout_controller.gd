@@ -272,12 +272,15 @@ func set_interior_mode(new_mode: String, lock_mode: bool = false) -> void:
 	var bulwark_waist_front = get_tree().root.find_child("Bulwark_Waist_Front", true, false) as Node3D
 	var breach_aft_front = get_tree().root.find_child("BreachSplinters_AftFront", true, false) as Node3D
 	var breach_fore_front = get_tree().root.find_child("BreachSplinters_ForeFront", true, false) as Node3D
+	var ship_fire_root = get_tree().root.find_child("ShipFireRoot", true, false) as Node3D
+	var dest_debris_root = get_tree().root.find_child("DestructionDebris", true, false) as Node3D
 	_set_vis(frames_low, true)
 	_set_vis(hull_core_occ, true)
 	_set_vis(hull_up_aft_front, true); _set_vis(hull_up_aft_port, true)
 	_set_vis(hull_up_fore_front, true); _set_vis(hull_up_fore_port, true)
 	_set_vis(bulwark_waist_front, true)
 	_set_vis(breach_aft_front, true); _set_vis(breach_fore_front, true)
+	_set_vis(ship_fire_root, true); _set_vis(dest_debris_root, true)
 	var vtt_ui_ref := get_tree().root.find_child("VttRoleUi", true, false)
 	var strict_on := vtt_ui_ref != null and ("world_state" in vtt_ui_ref) and vtt_ui_ref.world_state != null and bool(vtt_ui_ref.world_state.strict_canon_mode)
 	var strict_extras := ["PickupPotionC5", "PickupTorchC1", "PickupTorchC4", "PickupTorchC7"]
@@ -346,6 +349,7 @@ func set_interior_mode(new_mode: String, lock_mode: bool = false) -> void:
 			_set_vis(dressing_c1, false); _set_vis(dressing_c2, false); _set_vis(dressing_c3, false); _set_vis(dressing_c10, false)
 			_set_vis(lantern_c1, false); _set_vis(lantern_c2, false)
 			_set_vis(rigging, false); _set_vis(aft_cabins, false); _set_vis(fore_cabins, false)
+			_set_vis(ship_fire_root, false); _set_vis(dest_debris_root, false)
 			_set_vis(dragon_bones, false)
 			_set_vis(chainwales_port, false); _set_vis(chainwales_front, false); _set_vis(boarding_ladder, false)
 			_set_vis(soaring_gulls, false)

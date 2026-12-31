@@ -122,7 +122,7 @@ const SFX_LIBRARY := [
 	{"id": "sfx-creature-defeat", "label": "Criatura derrotada", "description": "Final de amenaza monstruosa.", "category": "creature", "loopable": false, "files": ["sfx/d8-night-sfx-creature-defeat.ogg"]},
 	# Objects
 	{"id": "sfx-door-open", "label": "Puerta o escotilla", "description": "Apertura de puerta o acceso.", "category": "object", "loopable": false, "files": ["sfx/pixabay-door.mp3", "sfx/sfx-door-creak.mp3"]},
-	{"id": "sfx-door-shut", "label": "Portazo", "description": "Cierre brusco de puerta.", "category": "object", "loopable": false, "files": ["sfx/sfx-door-shut.mp3"]},
+	{"id": "sfx-door-shut", "label": "Portazo", "description": "Cierre brusco de puerta.", "category": "object", "loopable": false, "files": ["sfx-door-shut.mp3", "sfx/sfx-door-shut.mp3"]},
 	{"id": "sfx-lock", "label": "Cerradura y ganzúas", "description": "Forzar cierre o trampa.", "category": "object", "loopable": false, "files": ["sfx/d8-night-sfx-world-lock.ogg"]},
 	{"id": "sfx-chain", "label": "Cadena y cabrestante", "description": "Anclas, aparejos o grilletes.", "category": "object", "loopable": false, "files": ["sfx/pixabay-chain.mp3", "sfx/sfx-chain.mp3"]},
 	{"id": "sfx-boat-creak", "label": "Crujido de casco", "description": "Un crujido breve de madera bajo tensión.", "category": "object", "loopable": false, "files": ["pecio/hull-creak-cue.ogg"]},

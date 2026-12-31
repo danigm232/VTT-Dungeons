@@ -1,0 +1,62 @@
+{
+  "id": "sw-spore-octopus-pleamar-resist",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_resist",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 8,
+  "loop": false,
+  "minimumDistinctFrames": 8,
+  "referenceHeight": 278,
+  "pivot": [
+    0.5,
+    0.976027397260274
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/p1/resist/08.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+    "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+    "grip": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+    "masters": [
+      {
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/p1-3.png",
+        "sha256": "b17cdb9f5264aeb03d9c8555009072ae3053b31989cb2137a3f23f13ad77f57d"
+      }
+    ],
+    "method": "ImageGen from original arm and grip. Fixed waterline origin, RGBA.",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "pending"
+  }
+}

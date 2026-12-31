@@ -1,0 +1,56 @@
+{
+  "id": "sw-spore-octopus-pleamar-sever",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_sever",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 7,
+  "loop": false,
+  "minimumDistinctFrames": 6,
+  "referenceHeight": 210,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sever/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sever/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sever/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sever/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sever/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sever/06.png"
+  ],
+  "production": {
+    "reference": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+    "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+    "sourceSha256": "00915075582d8e775c263b0c2ac5fac147a4265f5a8e828329fe8e3b6a1708f3",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sever.png",
+    "sha256": "3a363a1880df1eda18797a69c0af1ffb8d679aee8252e18ceb96b531c91b5be0",
+    "method": "ImageGen from two local references, FFmpeg RGBA frames around a shared centre."
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

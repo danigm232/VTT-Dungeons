@@ -1,0 +1,57 @@
+{
+  "id": "mia-pleamar-grip",
+  "version": 1,
+  "kind": "animation",
+  "character": "mia",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-dwarf",
+  "action": "pleamar_grip",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 5,
+  "loop": false,
+  "minimumDistinctFrames": 6,
+  "referenceHeight": 287,
+  "pivot": [
+    0.5,
+    0.9674267100977199
+  ],
+  "dependencies": [
+    "mia"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/mia/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/mia/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/mia/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/mia/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/mia/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/mia/06.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mia/idle-05.png",
+    "originalSha256": "98950fa5c8756f7637523963f3f53837118bf580250b60586f7afe4e086df0c4",
+    "master2": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep2.png",
+    "sha256b": "86883c87e969250fa7a76628294f4a8f7fa882aee5af3a334ccd32d0c200831e",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/grip.png",
+    "sha256": "975333f6a6d588c73ecfb690bfaa3cb8f311dc6039b7e1e70a628255bba4478e",
+    "method": "ImageGen from original, RGBA extraction on fixed baseline",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  }
+}

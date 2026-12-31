@@ -394,6 +394,10 @@ func setup(owner_ui: Node) -> void:
 		rules.register(a,Catalogue.actions(str(a.id)),p)
 	for source in ui.enemies:
 		var a: Dictionary=source.duplicate(true); a.kind="enemy"
+		var npc: Node3D = ui.tokens_by_node.get(a.get("node_name",""))
+		if is_instance_valid(npc) and npc.name == &"NPC_B1_SporeOctopus":
+			_ensure_pleamar_npc_registered(npc)
+			continue
 		rules.register(a,Catalogue.actions(str(a.id)),Catalogue.profile(str(a.id)))
 	for id in rules.actors:
 		var body:=token(id)
@@ -403,12 +407,14 @@ func setup(owner_ui: Node) -> void:
 	visuals=preload("res://combat/combat_visuals.gd").new(); visuals.controller=self; ui.main_ctrl.add_child(visuals)
 	var overlay:=preload("res://combat/combat_overlay.gd").new(); overlay.controller=self; layer.add_child(overlay); layer.move_child(overlay,0)
 	rules.changed.connect(refresh)
+	rules.round_elapsed.connect(_round_elapsed)
 	rules.resolved.connect(_resolved)
-	rules.turn_ending.connect(func(id: String):
-		var body := token(id)
-		if body is PlayerToken:
-			body._update_aquatic_breath(6.0, true)
-	)
+	if rules.has_signal("turn_ending"):
+		rules.turn_ending.connect(func(id: String):
+			var body := token(id)
+			if is_instance_valid(body) and body.has_method("_update_aquatic_breath"):
+				body._update_aquatic_breath(6.0, true)
+		)
 	ui.role_changed.connect(func(_role): dialog.hide(); _clear(dialog); refresh())
 	var button: Button=ui.player_hud.action_toggle_btn
 	for container in [button.get_parent().get_parent(),ui.player_hud.toast_panel.get_parent()]: container.minimum_size_changed.connect(func(): _layout.call_deferred())
@@ -679,11 +685,25 @@ func _initiative_prompt() -> void:
 		if ui.current_role!="dm" and id!=str(ui.selected_actor_id): continue
 		if ui.current_role=="dm" and a.kind=="player": continue
 		var row:=HBoxContainer.new(); list.add_child(row); row.add_child(ThemeKit.make_label(str(a.name),14,ThemeKit.COL_INK))
+		if a.get("sunlight",false): row.add_child(ThemeKit.make_label("Sol · menor de 2d20",12,ThemeKit.COL_MUTED))
 		var input:=SpinBox.new(); input.min_value=-20; input.max_value=100; input.value=10; row.add_child(input)
 		_button(row,"Registrar",func(): rules.submit_initiative(id,int(input.value)); _after_start())
 	list.add_child(ThemeKit.make_label("Cada jugador registra su iniciativa; el DM registra PNJ.\nLos empates conservan el orden de participantes elegido por el DM.",11,ThemeKit.COL_MUTED))
+	_button(list,"Tirar iniciativas auto (1d20 + DES)",func():
+		var rng_i := RandomNumberGenerator.new()
+		rng_i.randomize()
+		for pid in rules.order:
+			if rules.actors[pid].init == null:
+				var ib := int(rules.actors[pid].get("initiative_bonus", 1))
+				rules.submit_initiative(pid, _ability_die(rng_i, pid) + ib)
+		_after_start()
+	)
 	if ui.current_role=="dm": _button(list,"Cancelar combate",func(): end_combat())
 	prompt.show()
+
+func _ability_die(rng: RandomNumberGenerator, id: String) -> int:
+	var first := rng.randi_range(1,20)
+	return mini(first,rng.randi_range(1,20)) if rules.actors.get(id,{}).get("sunlight",false) else first
 
 func _roll_prompt() -> void:
 	_clear(prompt); var list:=VBoxContainer.new(); prompt.add_child(list)
@@ -691,6 +711,8 @@ func _roll_prompt() -> void:
 	var roll_label: String=str(p.get("label","Tirada física"))
 	if owner.get("kind","")=="enemy" and not _is_known(str(p.owner)): roll_label="El DM resuelve los dados de "+str(owner.name)
 	elif p.kind=="attack" and rules.actors[p.target].kind=="enemy" and not _is_known(str(p.target)): roll_label=roll_label.split("contra CA")[0]+"· defensa no investigada"
+	if ui.current_role=="dm" and owner.get("sunlight",false) and p.kind in ["save","concentration","death","fortitude"] and not p.get("sun_checked",false):
+		roll_label+=" · sol, menor de 2d20"
 	list.add_child(ThemeKit.make_label(roll_label,14,ThemeKit.COL_HEADING))
 	list.add_child(ThemeKit.make_label("Tira: "+str(owner.get("name","DM")),13,ThemeKit.COL_INK))
 	if p.kind=="death": list.add_child(ThemeKit.make_label("Éxitos %d/3 · Fallos %d/3" % [owner.death_success,owner.death_failure],13,ThemeKit.COL_HEADING))
@@ -723,9 +745,17 @@ func selected_action_id() -> String:
 	if rules.pending.get("actor","")==acting_id() and not rules.pending.get("committed",false): return str(rules.pending.get("action",{}).get("id",rules.pending.get("basic","withdraw" if rules.pending.get("kind","")=="withdraw" else "")))
 	return ""
 
+func _pecio_dest() -> Node:
+	if ui == null or ui.main_ctrl == null:
+		return null
+	return ui.main_ctrl.find_child("PecioDestructionController", true, false)
+
 func cancel_selection() -> void:
 	if not rules.pending.is_empty():
 		if rules.pending.get("actor","")!=acting_id() or not rules.cancel(): ui.notify_mesa("Termina de resolver el resultado confirmado."); return
+	var pd := _pecio_dest()
+	if pd and pd.has_method("clear_aim_preview"):
+		pd.call("clear_aim_preview")
 	armed.clear(); action_options.clear(); preview_valid=false; preview_target=""; wheel_open=true; refresh()
 
 func _refresh_action_tray() -> void:
@@ -771,30 +801,38 @@ func _refresh_wheel() -> void:
 	_wheel_slots = 3 if slots_val <= 3 else (7 if slots_val >= 7 else 5)
 	var items: Array=[]
 	var tactical_basic := ["dash","disengage","dodge","help","hide","grapple","shove","drink-potion","stabilize","short-rest","ready","influence","improvise"]
+	for unavailable in actor.traits.get("excludedActions",[]): tactical_basic.erase(unavailable)
 	var explore_basic := ["search","study","use-object"]
+	var explore_list: Array = Catalogue.explore_actions_for(id)
+	var inv_tactical: Array = _tactical_inventory_actions(id)
 	if category.is_empty():
-		var counts := {"weapons": 0, "cantrips": 0, "spells": 0, "other": 0, "explore": Catalogue.EXPLORE.size() + explore_basic.size()}
+		var counts := {"weapons": 0, "cantrips": 0, "spells": 0, "other": 0, "explore": explore_list.size() + explore_basic.size() + inv_tactical.size()}
 		for action in actor.actions:
 			var cat := _action_category(action)
 			counts[cat] = int(counts.get(cat, 0)) + 1
-		counts["other"] += tactical_basic.size() + (1 if rules.active else 0)
+		counts["other"] += tactical_basic.size() + inv_tactical.size() + (1 if rules.active else 0)
 		for group in [["weapons","Ataques"],["cantrips","Trucos"],["spells","Conjuros"],["other","Tácticas"],["explore","Exploración"]]:
-			items.append({"id":group[0],"label":group[1],"category":true,"count":int(counts.get(group[0],0))})
+			if int(counts[group[0]]) == 0: continue
+			if group[0]=="weapons" and actor.kind=="enemy" and actor.actions.size()==1:
+				items.append(actor.actions[0])
+			else:
+				items.append({"id":group[0],"label":group[1],"category":true,"count":int(counts.get(group[0],0))})
 	else:
 		for action in actor.actions:
 			if _action_category(action)==category: items.append(action)
 		if category=="other":
 			for key in tactical_basic:
 				if Catalogue.BASIC.has(key): items.append({"id":key,"label":Catalogue.BASIC[key],"basic":true})
-			for inv_act in _tactical_inventory_actions(id):
+			for inv_act in inv_tactical:
 				items.append(inv_act)
 			if rules.active: items.append({"id":"end-turn","label":"Terminar turno","basic":true,"instant":"end-turn"})
 			if rules.active: items.append({"id":"withdraw","label":"Huir","basic":true})
 			if not str(actor.concentration).is_empty(): items.append({"id":"end-concentration","label":"Terminar concentración","basic":true})
 		elif category=="explore":
-			for ex in Catalogue.EXPLORE: items.append(ex.duplicate(true))
+			for ex in explore_list: items.append(ex)
+			for inv_act in inv_tactical: items.append(inv_act)
 			for key in explore_basic:
-				if Catalogue.BASIC.has(key): items.append({"id":key,"label":Catalogue.BASIC[key],"basic":true})
+				if Catalogue.BASIC.has(key) and key != "search": items.append({"id":key,"label":Catalogue.BASIC[key],"basic":true})
 	_wheel_items_count = items.size()
 	var viewport:=layer.get_viewport_rect().size
 	var origin: Vector2=ui.player_hud.action_toggle_btn.get_global_rect().get_center()
@@ -966,7 +1004,10 @@ func _rotate_wheel(dir: int) -> void:
 	refresh()
 
 func _explore_action(kind: String) -> void:
-	var tok := token(acting_id())
+	var aid := acting_id()
+	var tok := token(aid)
+	var actor_d := _actor_profile_dict(aid)
+	var hero_name := str(actor_d.get("name", aid.capitalize()))
 	match kind:
 		"talk":
 			wheel_open = false; category = ""; refresh()
@@ -978,12 +1019,80 @@ func _explore_action(kind: String) -> void:
 				ui.perform_player_exploration_action("interact")
 		"torch":
 			if ui.has_method("toggle_torch"): ui.toggle_torch()
+			if is_instance_valid(visuals): visuals.play_basic_sfx("torch")
 			refresh()
 		"stealth", "sit", "prone":
 			if tok and tok.has_method("set_stance"): tok.set_stance(kind)
+			if kind == "stealth" and tok and is_instance_valid(visuals):
+				visuals.play_explore_cue("stealth", tok.global_position)
 			wheel_open = false; refresh()
-		"jump":
-			_basic("jump")
+		"jump", "shove", "throw-object", "mage-hand":
+			_basic(kind)
+		"dip-weapon":
+			_execute_bg3_dip(aid, tok, hero_name)
+			wheel_open = false; refresh()
+		"search":
+			_execute_bg3_search(aid, tok, hero_name)
+			wheel_open = false; refresh()
+		"light-cantrip":
+			_execute_bg3_light_cantrip(tok, hero_name)
+			wheel_open = false; refresh()
+		"guidance":
+			if tok:
+				tok.set_meta("guidance_bonus_active", true)
+				if tok.has_method("play_action_animation"): tok.play_action_animation("pray", 0.65)
+				if is_instance_valid(visuals): visuals.play_explore_cue("guidance", tok.global_position)
+			ui.notify_mesa("✨ %s lanza Guía (Truco): +1d4 a la siguiente prueba de característica." % hero_name)
+			wheel_open = false; refresh()
+		"thaumaturgy":
+			var th_extra := ""
+			if tok:
+				if tok.has_method("play_action_animation"): tok.play_action_animation("spell", 0.72)
+				if is_instance_valid(visuals): visuals.play_explore_cue("thaumaturgy", tok.global_position)
+				_disturb_pleamar_creatures_by_noise(tok.global_position, 9.5, "Taumaturgia")
+				var pd_th := _pecio_dest()
+				if pd_th and pd_th.has_method("resolve_wheel_instant_action"):
+					th_extra = str(pd_th.call("resolve_wheel_instant_action", "thaumaturgy", tok))
+			ui.notify_mesa("⚡ %s usa Taumaturgia (9 m): %s" % [hero_name, th_extra if not th_extra.is_empty() else "su voz retumba y las llamas tiemblan."])
+			wheel_open = false; refresh()
+		"prestidigitation":
+			var pr_extra := ""
+			if tok:
+				if tok.has_method("play_action_animation"): tok.play_action_animation("spell", 0.58)
+				if is_instance_valid(visuals): visuals.play_explore_cue("prestidigitation", tok.global_position)
+				var pd_pr := _pecio_dest()
+				if pd_pr and pd_pr.has_method("resolve_wheel_instant_action"):
+					pr_extra = str(pd_pr.call("resolve_wheel_instant_action", "prestidigitation", tok))
+				if pr_extra.is_empty() and tok.has_method("set_torch_mode"):
+					tok.set_torch_mode(not bool(tok.get("is_torch_lit")), false)
+			ui.notify_mesa("✨ %s usa Prestidigitación: %s" % [hero_name, pr_extra if not pr_extra.is_empty() else "chispas arcanas encienden/apagan llamas cercanas."])
+			wheel_open = false; refresh()
+		"detect-magic":
+			_execute_bg3_detect_magic(tok, hero_name)
+			wheel_open = false; refresh()
+		"pick-lock", "disarm-trap", "sleight-of-hand":
+			_execute_bg3_rogue_skill(aid, tok, hero_name, kind)
+			wheel_open = false; refresh()
+		"dash", "cunning-dash":
+			if rules.active:
+				_basic("dash")
+			else:
+				if tok:
+					tok.set_meta("bg3_sprint_until_msec", Time.get_ticks_msec() + 6000)
+					if tok.has_method("play_action_animation"): tok.play_action_animation("run", 0.45)
+					if is_instance_valid(visuals): visuals.play_explore_cue(kind, tok.global_position)
+				ui.notify_mesa("💨 %s esprinta a máxima velocidad (Acción Correr · 6 s)." % hero_name)
+				wheel_open = false; refresh()
+		"short-rest":
+			_execute_bg3_short_rest(aid, tok, hero_name)
+			wheel_open = false; refresh()
+		"swim":
+			if tok and tok.has_method("toggle_dive") and bool(tok.get("in_water")):
+				tok.toggle_dive()
+				ui.notify_mesa("🌊 %s cambia entre superficie y buceo." % hero_name)
+			else:
+				ui.notify_mesa("Entra en aguas profundas para nadar o bucear [U].")
+			wheel_open = false; refresh()
 
 func _action_category(action: Dictionary) -> String:
 	if str(action.get("resource",{}).get("id","")).begins_with("spell-slot") or action.get("kind","")=="spell": return "spells"
@@ -1068,6 +1177,60 @@ func declare_target(id: String,point:=Vector3.ZERO,free_cast: String="") -> void
 	if armed.is_empty(): return
 	var actor_id:=acting_id()
 	var aid_now:=str(armed.get("id",""))
+	if aid_now == "throw-object":
+		var tok_th := token(actor_id)
+		var tcore_th := _tactical_core()
+		if tok_th == null:
+			return
+		var th_dist := tok_th.global_position.distance_to(point)
+		var max_th := float(armed.get("range", {}).get("longMeters", 9.0)) + 0.35
+		if th_dist > max_th:
+			ui.notify_mesa("Demasiado lejos para lanzar (máx. %.1f m)." % max_th); return
+		var dir_th := point - tok_th.global_position
+		if Vector2(dir_th.x, dir_th.z).length_squared() > 0.01:
+			tok_th.facing_dir = tok_th._dir_from_vector(Vector2(dir_th.x, dir_th.z))
+		if tok_th.has_method("play_action_animation"):
+			tok_th.play_action_animation("attack_throw", 0.58)
+		if is_instance_valid(visuals):
+			visuals.play_basic_sfx("throw-object")
+		if tcore_th:
+			tcore_th.call("launch_projectile", {
+				"kind": "boulder",
+				"from": tok_th.global_position + Vector3(0.0, 1.05, 0.0),
+				"to": point,
+				"duration": clampf(0.24 + th_dist * 0.04, 0.28, 0.58),
+				"arc_height": clampf(0.95 + th_dist * 0.14, 1.0, 2.2),
+				"radius": 1.15,
+				"damage": 4,
+				"damage_type": "bludgeoning",
+				"source_actor": actor_id,
+			})
+		_disturb_pleamar_creatures_by_noise(point, 6.5, "Lanzar objeto")
+		var pd_th := _pecio_dest()
+		if pd_th and pd_th.has_method("resolve_wheel_action_at_world_point"):
+			pd_th.call("resolve_wheel_action_at_world_point", point, armed.duplicate(true), tok_th, 6)
+		ui.notify_mesa("🪨 %s lanza una piedra/objeto del entorno (%.1f m · 1d4 contundente)." % [rules.actors.get(actor_id,{}).get("name",actor_id), th_dist])
+		armed.clear(); wheel_open=false; preview_valid=false; refresh(); return
+	if aid_now == "mage-hand":
+		var tok_mh := token(actor_id)
+		var tcore_mh := _tactical_core()
+		if tok_mh == null:
+			return
+		var mh_dist := tok_mh.global_position.distance_to(point)
+		if mh_dist > 9.35:
+			ui.notify_mesa("Mano de mago alcanza hasta 9,0 m."); return
+		if tok_mh.has_method("play_action_animation"):
+			tok_mh.play_action_animation("spell", 0.65)
+		if is_instance_valid(visuals):
+			visuals.play_explore_cue("mage-hand", tok_mh.global_position, point)
+		var handled_mh := false
+		if tcore_mh:
+			var p_mh: Dictionary = tcore_mh.call("find_nearest_prop", point, 1.65, true)
+			if not p_mh.is_empty():
+				tcore_mh.call("apply_damage_to_prop", str(p_mh["id"]), "force", 4, actor_id, "mage-hand")
+				handled_mh = true
+		ui.notify_mesa("🖐️ %s manipula el objetivo con Mano de mago a %.1f m%s." % [rules.actors.get(actor_id,{}).get("name",actor_id), mh_dist, " (objeto desplazado/activado)" if handled_mh else ""])
+		armed.clear(); wheel_open=false; preview_valid=false; refresh(); return
 	if aid_now in ["throw-oil", "throw-ball-bearings"]:
 		var tcore := _tactical_core()
 		var tok_o := token(actor_id)
@@ -1084,12 +1247,18 @@ func declare_target(id: String,point:=Vector3.ZERO,free_cast: String="") -> void
 			"source_actor": actor_id,
 		})
 		if tok_o.has_method("play_action_animation"): tok_o.play_action_animation("interact", 0.5)
+		if is_instance_valid(visuals): visuals.play_basic_sfx(aid_now)
+		if aid_now == "throw-oil":
+			var pd_oil := _pecio_dest()
+			if pd_oil and pd_oil.has_method("resolve_wheel_action_at_world_point"):
+				pd_oil.call("resolve_wheel_action_at_world_point", point, armed.duplicate(true), tok_o, 8)
 		armed.clear(); wheel_open=false; preview_valid=false; ui.refresh_all(); refresh(); return
 	if str(armed.get("id",""))=="jump":
 		var tok:=token(actor_id)
 		var jm:=Targeting.jump_metrics(_actor_profile_dict(actor_id))
 		var err:=Targeting.start_jump_to(tok, point, jm, self, actor_id)
 		if not err.is_empty(): ui.notify_mesa(err); return
+		if is_instance_valid(visuals): visuals.play_basic_sfx("jump")
 		var dist:=Vector2(point.x - tok.global_position.x, point.z - tok.global_position.z).length() if tok else 0.0
 		ui.notify_mesa("%s salta (%.1f m%s)" % [rules.actors.get(actor_id,{}).get("name",actor_id), dist, " · carrerilla automática" if dist > float(jm.standing_m) + 0.08 else " · en parado"])
 		armed.clear(); wheel_open=false; preview_valid=false; refresh(); return
@@ -1098,14 +1267,12 @@ func declare_target(id: String,point:=Vector3.ZERO,free_cast: String="") -> void
 		if rules.request_basic(actor_id,str(armed.id),str(armed.label),"",context): armed.clear()
 		else: ui.notify_mesa(rules.last_error)
 		refresh(); return
-	if free_cast.is_empty() and not rules.active and Targeting.mode(armed)=="enemy" and not armed.get("healing",false):
+	if free_cast.is_empty() and not rules.active and not armed.has("secondaryDamage") and Targeting.mode(armed)=="enemy" and not armed.get("healing",false):
 		if not rules.actors.has(id) or rules.actors[id].dead: ui.notify_mesa("Elige una criatura válida."); return
 		var range_data: Dictionary=armed.get("range",{})
-		if rules.distance(actor_id,id)>float(range_data.get("longMeters",range_data.get("normalMeters",1.5)))+.15: ui.notify_mesa("Objetivo fuera de alcance."); return
-		_opening={"actor":actor_id,"action":str(armed.id),"target":id,"point":point}
-		if ui.current_role=="dm": show_roster([actor_id,id])
-		else:
-			ui.dm_requests.insert(0,{"id":"combat-opening","actor":rules.actors[actor_id].name,"action":"Declarar ataque y pedir iniciativa","skill":str(armed.label),"zone":ui.get_current_zone_display()}); ui.notify_mesa("Ataque declarado: el DM selecciona implicados e inicia iniciativa.")
+		var max_rng := float(range_data.get("longMeters",range_data.get("normalMeters",1.5)))
+		if rules.distance(actor_id,id) > max_rng + 0.25: ui.notify_mesa("Objetivo fuera de alcance (máx. %.1f m)." % max_rng); return
+		_execute_dnd5e_opening_attack(actor_id, id, point)
 		return
 	var origin:=token(actor_id)
 	var options: Dictionary={"point":point,"range_point":origin.get_parent().to_local(point) if origin else point,"trigger":trigger}
@@ -1127,9 +1294,9 @@ func _basic(kind: String) -> void:
 			if str(ta.id) == kind:
 				armed = ta.duplicate(true)
 				action_options.clear(); preview_valid=false; wheel_open=true; refresh(); return
-	if kind in ["help","influence","use-object","search","grapple","shove","stabilize","pick-lock","disarm-trap","climb","swim","jump"]:
+	if kind in ["help","influence","use-object","search","grapple","shove","stabilize","pick-lock","disarm-trap","climb","swim","jump","throw-object","mage-hand"]:
 		var lbl_txt := str(Catalogue.BASIC.get(kind, kind))
-		for ex in Catalogue.EXPLORE:
+		for ex in Catalogue.explore_actions_for(acting_id()):
 			if str(ex.id) == kind:
 				lbl_txt = str(ex.label)
 				break
@@ -1137,6 +1304,12 @@ func _basic(kind: String) -> void:
 		if kind == "jump":
 			var jm := Targeting.jump_metrics(_actor_profile_dict(acting_id()))
 			armed["range"] = {"normalMeters": float(jm.standing_m), "longMeters": float(jm.running_m)}
+		elif kind == "throw-object":
+			var fue_t := int(_actor_profile_dict(acting_id()).get("abilities", {}).get("FUE", 10))
+			var rng_t := clampf(5.0 + float(fue_t - 8) * 0.65, 5.0, 12.0)
+			armed["range"] = {"normalMeters": rng_t * 0.65, "longMeters": rng_t}
+		elif kind == "mage-hand":
+			armed["range"] = {"normalMeters": 9.0, "longMeters": 9.0}
 		action_options.clear(); preview_valid=false; wheel_open=true; refresh(); return
 	if kind == "drink-potion":
 		if not rules.request_basic(acting_id(),kind,Catalogue.BASIC[kind],"",{"target":acting_id()}): ui.notify_mesa(rules.last_error)
@@ -1165,6 +1338,16 @@ func _choose_ready() -> void:
 	)
 	_button(list,"Cancelar",func(): dialog.hide(); refresh()); dialog.show(); refresh()
 
+func _start_encounter(ids: Array) -> bool:
+	if not rules.active and rules.pending.is_empty() and ids.size()>=2 and ui.main_ctrl.has_method("encounter_reinforcements"):
+		for id in ids:
+			if not rules.actors.has(id) or rules.actors[id].dead or ids.count(id)>1: return rules.start(ids)
+		for body in ui.main_ctrl.call("encounter_reinforcements",ids):
+			var extra := _ensure_pleamar_npc_registered(body)
+			if extra not in ids and rules.actors.has(extra) and not rules.actors[extra].defeated:
+				ids.append(extra)
+	return rules.start(ids)
+
 func show_roster(preselected: Array=[]) -> void:
 	if ui.current_role!="dm": return
 	if rules.active: ui.notify_mesa("Termina el encuentro actual antes de elegir otro."); return
@@ -1179,7 +1362,7 @@ func show_roster(preselected: Array=[]) -> void:
 		var ids: Array=[]
 		for id in checks:
 			if checks[id].button_pressed: ids.append(id)
-		if rules.start(ids): dialog.hide(); wheel_open=true; category=""; _fit_encounter(); ui.refresh_all(); refresh()
+		if _start_encounter(ids): dialog.hide(); wheel_open=true; category=""; _fit_encounter(); ui.refresh_all(); refresh()
 		else: ui.notify_mesa(rules.last_error)
 	)
 	_button(list,"Cancelar",func(): dialog.hide()); dialog.show()
@@ -1191,15 +1374,13 @@ func _after_start() -> void:
 		_opening.clear()
 	ui.refresh_all(); refresh()
 
+func _round_elapsed() -> void:
+	ui.advance_clock_seconds(6)
+	var tcore := _tactical_core()
+	if tcore and tcore.has_method("advance_round"): tcore.call("advance_round",1)
+
 func next_turn() -> void:
-	var previous_round: int=rules.round_number
 	if not rules.next_turn(str(ui.selected_actor_id),ui.current_role=="dm"): ui.notify_mesa(rules.last_error)
-	if rules.round_number>previous_round:
-		var elapsed_r: int = int(rules.round_number) - previous_round
-		ui.advance_clock_seconds(elapsed_r * 6)
-		var tcore := _tactical_core()
-		if tcore and tcore.has_method("advance_round"):
-			tcore.call("advance_round", elapsed_r)
 	armed.clear(); wheel_open=true; page=0; ui.refresh_all(); refresh()
 
 func end_combat() -> void:
@@ -1215,16 +1396,30 @@ func _resolved(event: Dictionary) -> void:
 	elif event.get("type","")=="action":
 		visuals.play(event)
 		wheel_open=true; category=""; page=0
-		ui.notify_mesa("%s · %s%s" % [rules.actors[event.actor].name,str(event.action.label).split("·")[0]," · %d" % event.amount if int(event.amount)>0 else ""])
+		var result: String = event.get("outcome",rules.presentation_result(event))
+		var label: String = {"hit":"Impacto","critical":"Crítico","blocked":"Bloqueo","heal":"Curación","miss":"Fallo","saved":"Salvación superada","absorbed":"Sin daño"}.get(result,"")
+		if event.get("saved",false) and int(event.amount)>0: label = "Salvación · Daño reducido"
+		var summary := str(rules.actors[event.actor].name)+" · "+str(event.action.label).split("·")[0]
+		if not label.is_empty(): summary += " · "+label
+		if int(event.amount)>0: summary += " · %d" % event.amount
+		ui.notify_mesa(summary)
 		var tcore_a := _tactical_core()
 		if tcore_a:
 			var act_d: Dictionary = event.get("action", {})
 			var pt_a: Vector3 = event.get("point", Vector3.INF)
 			if not pt_a.is_finite() and event.has("target") and token(str(event.target)):
 				pt_a = token(str(event.target)).global_position
-			if pt_a.is_finite():
+			if pt_a.is_finite() and rules.causes_impact(event):
 				var rad_a := 2.4 if str(act_d.get("id","")) == "burning-hands" else 1.25
-				tcore_a.call("apply_element_at_point", pt_a, str(act_d.get("damageType","")), rad_a, maxi(4, int(event.get("amount", 6))), str(event.get("actor","")), str(act_d.get("id","")))
+				tcore_a.call("apply_element_at_point", pt_a, str(act_d.get("damageType","")), rad_a, int(event.amount), str(event.actor), str(act_d.get("id","")))
+		var pd_res := _pecio_dest()
+		if pd_res and pd_res.has_method("resolve_wheel_action_at_world_point"):
+			var act_r: Dictionary = event.get("action", {})
+			var pt_r: Vector3 = event.get("point", Vector3.INF)
+			if not pt_r.is_finite() and event.has("target") and token(str(event.target)):
+				pt_r = token(str(event.target)).global_position
+			if pt_r.is_finite() and rules.causes_impact(event):
+				pd_res.call("resolve_wheel_action_at_world_point", pt_r, act_r, token(str(event.get("actor", ""))), int(event.get("amount", 0)))
 	elif event.get("type","")=="basic":
 		if str(event.get("action",{}).get("id","")) == "shove":
 			var tcore_s := _tactical_core()
@@ -1246,6 +1441,8 @@ func _resolved(event: Dictionary) -> void:
 			var clip: Dictionary = body.char_profile.clips.get(key,{})
 			var duration := .65 if clip.is_empty() or poses.is_empty() else clampf(clip.frames.size()/float(clip.fps),.42,1.2)
 			body.play_action_animation(key,duration)
+			if is_instance_valid(visuals):
+				visuals.play_explore_cue(str(event.action.id), body.global_position, goal)
 	ui.refresh_all(); refresh()
 
 func ghoul_motion_for_turn(body: Node3D) -> String:
@@ -1278,7 +1475,10 @@ func _budget_values() -> Array:
 func _sync_positions() -> void:
 	for id in rules.actors:
 		var body:=token(id)
-		if body: rules.actors[id].position=body.get_parent().to_local(body.global_position)
+		if body:
+			rules.actors[id].position=body.get_parent().to_local(body.global_position)
+			if body.has_meta("combat_swimming"):
+				rules.actors[id].swimming = body.get_meta("combat_swimming")
 
 func _fit_encounter() -> void:
 	if not ui.camera: return
@@ -1386,8 +1586,23 @@ func update_preview_point(point: Vector3,hovered_id: String="") -> void:
 		var meters:=maxf(maxf(absf(difference.x),absf(difference.z)),absf(difference.y))
 		preview_valid=range_data.is_empty() or meters<=float(range_data.get("longMeters",range_data.get("normalMeters",1.5)))+.15
 	if geometry.get("placement","")=="direction": preview_valid=Vector2(difference.x,difference.z).length()>.01
-	if hovered_id.is_empty() and _can_cast_freely(): return
-	if mode in ["enemy","ally","creature"]: preview_valid=preview_valid and Targeting.accepts(armed,rules.actors[acting_id()],rules.actors.get(hovered_id,{})) and not rules.actors.get(hovered_id,{}).get("dead",true)
+	if hovered_id.is_empty() and _can_cast_freely():
+		var pd_pv := _pecio_dest()
+		if pd_pv and pd_pv.has_method("preview_wheel_action_at_world_point"):
+			var pv_ctx: Dictionary = pd_pv.call("preview_wheel_action_at_world_point", point, armed, origin)
+			if not pv_ctx.is_empty() and bool(pv_ctx.get("in_range", false)):
+				preview_valid = true
+		return
+	if mode in ["enemy","ally","creature"]:
+		preview_valid=preview_valid and Targeting.accepts(armed,rules.actors[acting_id()],rules.actors.get(hovered_id,{})) and not rules.actors.get(hovered_id,{}).get("dead",true)
+	var pd_pv2 := _pecio_dest()
+	if pd_pv2 and pd_pv2.has_method("preview_wheel_action_at_world_point"):
+		if hovered_id.is_empty():
+			var pv_ctx2: Dictionary = pd_pv2.call("preview_wheel_action_at_world_point", point, armed, origin)
+			if not pv_ctx2.is_empty() and bool(pv_ctx2.get("in_range", false)):
+				preview_valid = true
+		else:
+			pd_pv2.call("clear_aim_preview")
 
 func _preview_at(screen: Vector2) -> void:
 	_aim_in_air=false
@@ -1455,12 +1670,25 @@ func _select_map_point(screen: Vector2) -> void:
 	var mode:=Targeting.mode(armed)
 	if mode in ["enemy","ally","creature"]:
 		if preview_target.is_empty():
-			var tcore := _tactical_core()
-			var tenv := _tactical_env()
+			# 1. Detectar PNJ / criaturas de Pleamar bajo el cursor y registrarlas en combate D&D 5e al instante (a43f3417)
 			var act_tok := token(acting_id())
 			var aid := str(armed.get("id",""))
 			var range_d: Dictionary = armed.get("range", {})
 			var max_r := float(range_d.get("longMeters", range_d.get("normalMeters", 1.8))) + 0.35
+			var pleamar_npc := _pick_pleamar_npc_at_screen(screen)
+			if is_instance_valid(pleamar_npc) and act_tok:
+				if aid == "shove":
+					var tcore_sh := _tactical_core()
+					if tcore_sh and act_tok.global_position.distance_to(pleamar_npc.global_position) <= 2.4:
+						tcore_sh.call("execute_tactical_shove", act_tok, pleamar_npc, 1.85, false, false)
+						armed.clear(); wheel_open=false; refresh(); return
+				var cid := _ensure_pleamar_npc_registered(pleamar_npc)
+				if not cid.is_empty():
+					declare_target(cid, pleamar_npc.global_position)
+					return
+			# 2. Interacción estilo BG3: disparar armas/conjuros contra props destructibles, superficies o empujar PNJs del mapa
+			var tcore := _tactical_core()
+			var tenv := _tactical_env()
 			if tcore and act_tok:
 				if aid == "shove" and tenv and tenv.has_method("find_pleamar_npc_at_point"):
 					var npc_n: Node3D = tenv.call("find_pleamar_npc_at_point", preview_point, 1.75)
@@ -1473,24 +1701,56 @@ func _select_map_point(screen: Vector2) -> void:
 				if not prop_hit.is_empty():
 					var ppos: Vector3 = prop_hit["pos"]
 					if act_tok.global_position.distance_to(ppos) <= max_r:
-						tcore.call("apply_damage_to_prop", str(prop_hit["id"]), str(armed.get("damageType","")), 8, acting_id(), aid)
-						if act_tok.has_method("play_action_animation"): act_tok.play_action_animation("interact", 0.5)
+						visuals.play({"type":"action","actor":acting_id(),"target":"","action":armed.duplicate(true),"point":ppos,"amount":0,"options":{"free_cast":"surface"}})
+						var dmg_type := str(armed.get("damageType",""))
+						tcore.call("apply_damage_to_prop", str(prop_hit["id"]), dmg_type, 8, acting_id(), aid)
+						if not str(act_tok.get_meta("dipped_element","")).is_empty():
+							tcore.call("apply_element_at_point", ppos, str(act_tok.get_meta("dipped_element","")), 1.2, 4, acting_id(), aid)
 						armed.clear(); wheel_open=false; refresh(); return
 					else:
 						ui.notify_mesa("Objeto fuera de alcance (máx. %.1f m)." % max_r); return
-				if preview_point.is_finite() and act_tok.global_position.distance_to(preview_point) <= max_r and aid in ["ray-of-frost", "sacred-flame", "fire-bolt", "magic-missile"]:
-					var env_res: Dictionary = tcore.call("apply_element_at_point", preview_point, str(armed.get("damageType","")), 1.6, 6, acting_id(), aid)
-					if not (env_res.get("created_surfaces", []) as Array).is_empty() or not (env_res.get("affected_props", []) as Array).is_empty():
-						armed.clear(); wheel_open=false; refresh(); return
-			if _can_cast_freely():
-				if preview_valid: declare_target("",preview_point,"air" if _aim_in_air else "surface")
-				else: ui.notify_mesa("Punto fuera de alcance.")
+			# 2b. Estructuras destructibles/inflamables de El Pecio (puertas, mástil, obenques, tablones, claraboyas, velas, fuegos)
+			var pd_click := _pecio_dest()
+			if pd_click and act_tok and preview_point.is_finite() and pd_click.has_method("preview_wheel_action_at_world_point"):
+				var pd_ctx: Dictionary = pd_click.call("preview_wheel_action_at_world_point", preview_point, armed, act_tok)
+				if not pd_ctx.is_empty():
+					if not bool(pd_ctx.get("in_range", false)):
+						ui.notify_mesa("Estructura fuera de alcance (máx. %.1f m)." % max_r)
+						return
+					var act_copy := armed.duplicate(true)
+					visuals.play({"type":"action","actor":acting_id(),"target":"","action":act_copy,"point":preview_point,"amount":0,"options":{"free_cast":"surface"}})
+					pd_click.call("resolve_wheel_action_at_world_point", preview_point, act_copy, act_tok, 0)
+					armed.clear(); wheel_open=false; preview_valid=false; refresh(); return
+			# 3. Ataque o lanzamiento libre sobre el entorno / aire fuera de combate (incl. lanzar hacha, arco, cuerpo a cuerpo, trucos · a43f3417)
+			if _can_cast_freely() and act_tok:
+				if preview_valid and preview_point.is_finite():
+					visuals.play({"type":"action","actor":acting_id(),"target":"","action":armed.duplicate(true),"point":preview_point,"amount":0,"options":{"free_cast":"air" if _aim_in_air else "surface"}})
+					if tcore and not _aim_in_air:
+						var dtype := str(armed.get("damageType",""))
+						tcore.call("apply_element_at_point", preview_point, dtype, 1.45, 6, acting_id(), aid)
+						if not str(act_tok.get_meta("dipped_element","")).is_empty():
+							tcore.call("apply_element_at_point", preview_point, str(act_tok.get_meta("dipped_element","")), 1.45, 4, acting_id(), aid)
+					_disturb_pleamar_creatures_by_noise(preview_point, 7.0, str(armed.get("label","Ataque")))
+					var dist_f := act_tok.global_position.distance_to(preview_point)
+					var lbl_f := str(armed.get("label","Ataque")).split("·")[0].strip_edges()
+					ui.notify_mesa("⚔️ %s ejecuta %s sobre el entorno (%.1f m)." % [rules.actors.get(acting_id(),{}).get("name",acting_id()), lbl_f, dist_f])
+					armed.clear(); wheel_open=false; preview_valid=false; refresh()
+				else:
+					ui.notify_mesa("Objetivo fuera de alcance (máx. %.1f m)." % max_r)
 			return
 		declare_target(preview_target,preview_point)
 	elif mode in ["point","object"]:
 		if not preview_valid: ui.notify_mesa("Zona fuera de alcance o sin superficie válida."); return
 		if not rules.active and str(armed.get("id","")) == "burning-hands" and _tactical_core() != null:
 			_tactical_core().call("apply_element_at_point", preview_point, "fuego", 2.8, 10, acting_id(), "burning-hands")
+		var pd_pt := _pecio_dest()
+		if not rules.active and pd_pt and pd_pt.has_method("resolve_wheel_action_at_world_point"):
+			var act_pt := armed.duplicate(true)
+			var tok_pt := token(acting_id())
+			var res_pt: Dictionary = pd_pt.call("resolve_wheel_action_at_world_point", preview_point, act_pt, tok_pt, 10 if str(act_pt.get("id","")) == "burning-hands" else 0)
+			if bool(res_pt.get("handled", false)):
+				visuals.play({"type":"action","actor":acting_id(),"target":"","action":act_pt,"point":preview_point,"amount":0,"options":{"free_cast":"surface"}})
+				armed.clear(); wheel_open=false; preview_valid=false; refresh(); return
 		if mode=="object" and str(action_options.get("object_label","")).strip_edges().is_empty():
 			var hit: Dictionary=ui.map_interaction._pick(screen)
 			var node: Node=hit.get("collider")
@@ -1635,3 +1895,404 @@ func restore_local(path: String="user://combat-local.v1.save") -> void:
 			if record.has(key): actor[key]=record[key].duplicate(true) if record[key] is Dictionary or record[key] is Array else record[key]
 			elif key in ["classes","feats","skill_proficiencies","spellcasting","level_history"]: actor.erase(key)
 	ui.refresh_all(); refresh(); ui.notify_mesa("Mesa local restaurada")
+
+# ==============================================================================
+# REGLAS D&D 5e DE ATAQUE FUERA DE COMBATE / SORPRESA + ACCIONES BG3 (a43f3417 / 080951fc)
+# ==============================================================================
+
+func _pick_pleamar_npc_at_screen(screen: Vector2) -> Node3D:
+	if ui == null or ui.main_ctrl == null or ui.camera == null:
+		return null
+	var npcs_b: Node = ui.main_ctrl.get_node_or_null("PleamarNpcsBuilder")
+	if not is_instance_valid(npcs_b):
+		return null
+	var spawned_v = npcs_b.get("spawned_npcs")
+	if not (spawned_v is Dictionary):
+		return null
+	var best_n: Node3D = null
+	var best_px := 72.0
+	for k in (spawned_v as Dictionary):
+		var entry: Dictionary = (spawned_v as Dictionary)[k]
+		var node := entry.get("node") as Node3D
+		if not is_instance_valid(node) or not node.is_visible_in_tree():
+			continue
+		var h_m := clampf(float(entry.get("height_m", 1.2)), 0.45, 2.8)
+		var center := node.global_position + Vector3(0.0, h_m * 0.52, 0.0)
+		if ui.camera.is_position_behind(center):
+			continue
+		var sp: Vector2 = ui.camera.unproject_position(center)
+		var px: float = sp.distance_to(screen)
+		if px < best_px:
+			best_px = px
+			best_n = node
+	return best_n
+
+func _pleamar_npc_statblock(npc_name: String, label: String, faction: String) -> Dictionary:
+	var nlow := (npc_name + " " + label).to_lower()
+	if nlow.contains("octopus") or nlow.contains("pulpo"):
+		var blow := Catalogue.weapon("octo-tentacle","Tentáculos",5,"1d8",3,"contundente",4.5)
+		blow.range.kind = "melee"
+		blow["presentation"] = "tentacle"
+		return {"ac":11,"hp":52,"speed":1.5,"init":1,"pp":8,"atk":[blow],
+			"abilities":{"FUE":17,"DES":13,"CON":13,"INT":2,"SAB":6,"CAR":1},
+			"conditionImmunities":["asustada","cegada","hechizada","paralizada","asustado","cegado","hechizado","paralizado"],
+			"ruleTraits":{"swimSpeedMeters":15.0,"blindsightMeters":9.0,"blindBeyond":true,
+				"waterBreathing":true,"holdBreathSeconds":3600,"excludedActions":["grapple","drink-potion","stabilize","influence"]}}
+	if nlow.contains("violet") or nlow.contains("violeta"):
+		return {"ac": 5, "hp": 18, "speed": 1.5, "init": -5, "pp": 6, "atk": [Catalogue.weapon("violet-touch","Toque putrefacto",2,"1d8",0,"necrótico",3.0)]}
+	if nlow.contains("stirge") or nlow.contains("estirge"):
+		return {"ac": 14, "hp": 2, "speed": 12.0, "init": 3, "pp": 9, "atk": [Catalogue.weapon("stirge-drain","Drenar sangre",5,"1d4",3,"perforante",1.5)]}
+	if nlow.contains("fumedrake") or nlow.contains("draco"):
+		return {"ac": 12, "hp": 22, "speed": 9.0, "init": 2, "pp": 10, "atk": [Catalogue.weapon("drake-bite","Mordisco sulfúrico",4,"1d4",2,"fuego",1.5)]}
+	if nlow.contains("firesnake") or nlow.contains("serpiente"):
+		return {"ac": 14, "hp": 22, "speed": 9.0, "init": 2, "pp": 10, "atk": [Catalogue.weapon("snake-bite","Mordisco ardiente",3,"1d4",1,"fuego",1.5)]}
+	var king := nlow.contains("sinensa")
+	var sprout := nlow.contains("sprout") or nlow.contains("brote")
+	var fist := Catalogue.weapon("sprout-fist" if sprout else "myconid-fist","Puñetazo",3 if king else (1 if sprout else 2),"3d4" if king else ("1d4" if sprout else "2d4"),1 if king else (-1 if sprout else 0),"contundente",1.5)
+	fist.secondaryDamage={"damageDice":"1d4" if sprout else "2d4","damageType":"veneno"}
+	var radius := 9 if king else (3 if sprout else 6)
+	var rapport := {"radius":radius,"id":"myconid-rapport","label":"Esporas de la comprensión · %d m" % radius,"resolution":"guided","target_mode":"self","guidance":"Radio %d m, incluso tras esquinas. INT 2 o más, salvo autómatas, elementales y muertos vivientes. Telepatía entre afectados a 9 m durante 1 h." % radius}
+	var actions := [fist,rapport]
+	var resources := {}
+	if sprout:
+		rapport.resource={"id":"rapport"}
+		resources.rapport={"current":3,"max":3}
+	else:
+		var spores := {"id":"myconid-hallucination" if king else "myconid-pacify","label":"Esporas alucinógenas" if king else "Esporas pacificadoras","target_mode":"creature","range":{"kind":"melee","normalMeters":1.5},"save":{"ability":"con","dc":12 if king else 11,"turnConditions":["envenenada","incapacitada"] if king else ["aturdida"]},"requiresSight":true}
+		actions.append(spores)
+		if king:
+			var multi := fist.duplicate(true)
+			multi.merge({"id":"sinensa-multi","label":"Ataque múltiple · puñetazo y esporas","attackCount":2,"followUpActionId":spores.id},true)
+			actions.push_front(multi)
+		else:
+			spores.resource={"id":"pacify"}
+			resources.pacify={"current":3,"max":3}
+	var stats := [12,10,14,13,15,10] if king else ([8,10,10,8,11,5] if sprout else [10,10,12,10,13,7])
+	return {"ac":13 if king else (10 if sprout else 12),"hp":60 if king else (7 if sprout else 22),"speed":9.0 if king else (3.0 if sprout else 6.0),"init":0,"pp":12 if king else (10 if sprout else 11),"atk":actions,"resources":resources,
+		"abilities":{"FUE":stats[0],"DES":stats[1],"CON":stats[2],"INT":stats[3],"SAB":stats[4],"CAR":stats[5]},
+		"ruleTraits":{"myconid":true,"darkvisionMeters":36,"distressMeters":72}}
+
+
+func _ensure_pleamar_npc_registered(npc_node: Node3D) -> String:
+	if not is_instance_valid(npc_node):
+		return ""
+	var cid := str(npc_node.get_meta("combat_id", ""))
+	if not cid.is_empty() and rules.actors.has(cid):
+		return cid
+	cid = "pleamar_" + str(npc_node.name).to_lower()
+	var label := str(npc_node.get_meta("display_name", str(npc_node.name)))
+	var faction := str(npc_node.get_meta("faction", "hostile"))
+	var sb := _pleamar_npc_statblock(str(npc_node.name), label, faction)
+	var hp := int(sb.hp)
+	if npc_node.name == &"NPC_B1_SporeOctopus":
+		for entry in ui.enemies:
+			if entry.get("node_name","") == str(npc_node.name):
+				cid = entry.id
+				hp = sb.hp if entry.hp == entry.hp_max else mini(entry.hp,sb.hp)
+				break
+	var actor := {
+		"id": cid,
+		"node_name": str(npc_node.name),
+		"name": label,
+		"kind": "enemy",
+		"faction": faction,
+		"color": Color("#d87858") if faction in ["hostile", "elemental"] else Color("#72c8a2"),
+		"hp": hp,
+		"hp_max": int(sb["hp"]),
+		"ac": int(sb["ac"]),
+		"speed": float(sb["speed"]),
+		"initiative_bonus": int(sb["init"]),
+		"passive_perception": int(sb["pp"]),
+		"revealed": true,
+		"position": npc_node.get_parent().to_local(npc_node.global_position) if npc_node.get_parent() else npc_node.global_position,
+	}
+	ui.tokens_by_node[str(npc_node.name)] = npc_node
+	npc_node.set_meta("combat_id", cid)
+	npc_node.set_meta("combat_controller", self)
+	actor["abilities"] = sb.get("abilities",{})
+	actor["swimming"] = npc_node.get_meta("combat_swimming",false)
+	if sb.get("ruleTraits",{}).get("myconid",false):
+		if faction=="sinensa" and label.to_lower().contains("inconsciente"): actor["conditions"]=["inconsciente"]
+	actor["sunlight"]=npc_node.get_meta("sunlight",false)
+	rules.register(actor, sb["atk"], sb)
+	return cid
+
+func _roll_dice_expr(expr: String, bonus: int = 0) -> int:
+	var rng_r := RandomNumberGenerator.new()
+	rng_r.randomize()
+	var clean := expr.strip_edges().to_lower()
+	var parts := clean.split("d")
+	if parts.size() != 2:
+		return maxi(1, bonus + 3)
+	var cnt := maxi(1, int(parts[0]))
+	var faces := maxi(2, int(parts[1]))
+	var total := bonus
+	for _i in range(cnt):
+		total += rng_r.randi_range(1, faces)
+	return maxi(1, total)
+
+func _execute_dnd5e_opening_attack(actor_id: String, target_id: String, point: Vector3) -> void:
+	var act_tok := token(actor_id)
+	var tgt_tok := token(target_id)
+	var att: Dictionary = rules.actors.get(actor_id, {})
+	var tgt: Dictionary = rules.actors.get(target_id, {})
+	if att.is_empty() or tgt.is_empty():
+		return
+	var action_d := armed.duplicate(true)
+	var rng_c := RandomNumberGenerator.new()
+	rng_c.randomize()
+
+	# 1. Regla D&D 5e PHB Cap. 9: Alcance normal vs alcance largo (desventaja) + Sorpresa (Sigilo vs Percepción pasiva)
+	var range_data: Dictionary = action_d.get("range", {})
+	var normal_m := float(range_data.get("normalMeters", 1.5))
+	var dist_m := rules.distance(actor_id, target_id)
+	var is_long_range := dist_m > normal_m + 0.15
+	var is_hidden := is_instance_valid(act_tok) and bool(act_tok.get("is_stealth"))
+	var target_pp := int(tgt.get("passive_perception", 11))
+	var surprised := false
+	if is_hidden:
+		var des_val := int(_actor_profile_dict(actor_id).get("abilities", {}).get("DES", 12))
+		var stealth_roll := _ability_die(rng_c, actor_id) + floori(float(des_val - 10) / 2.0) + (2 if actor_id in ["maria", "trinity"] else 0)
+		surprised = stealth_roll >= target_pp
+		act_tok.set("is_stealth", false)
+
+	var adv := surprised or bool(action_options.get("advantage", false))
+	var disadv: bool = is_long_range or att.get("sunlight",false)
+	var d1 := rng_c.randi_range(1, 20)
+	var d2 := rng_c.randi_range(1, 20)
+	var nat_d20 := maxi(d1, d2) if (adv and not disadv) else (mini(d1, d2) if (disadv and not adv) else d1)
+	var atk_bonus := int(action_d.get("attackBonus", 4))
+	var atk_total := nat_d20 + atk_bonus
+	var tgt_ac := int(tgt.get("ac", 12))
+	var hit := bool(action_d.get("automaticHit", false)) or nat_d20 == 20 or (nat_d20 != 1 and atk_total >= tgt_ac)
+	var dmg := 0
+	if hit:
+		var dice_s := str(action_d.get("damageDice", "1d6"))
+		var dmg_b := int(action_d.get("damageBonus", 2))
+		dmg = _roll_dice_expr(dice_s, dmg_b)
+		if nat_d20 == 20:
+			dmg += _roll_dice_expr(dice_s, 0)
+		if is_instance_valid(act_tok) and not str(act_tok.get_meta("dipped_element", "")).is_empty():
+			dmg += rng_c.randi_range(1, 4)
+		dmg = rules.damage(target_id,dmg,str(action_d.get("damageType","")),nat_d20==20)
+		_sync_ui_state()
+
+	# 2. Reproducir animación, proyectil, impacto y audio reales (P0-1 corregido: pasar hit/critical sin free_cast)
+	var hit_pt := tgt_tok.global_position if is_instance_valid(tgt_tok) else point
+	visuals.play({"type":"action","actor":actor_id,"target":target_id,"action":action_d,"point":hit_pt,"hit":hit,"critical":nat_d20 == 20,"amount":dmg})
+
+	# 3. Consecuencias tácticas en Pleamar (despertar enemigos camuflados, reacción micónida, efectos elementales)
+	var tcore := _tactical_core()
+	if tcore:
+		if hit and dmg > 0 and not action_d.get("healing",false):
+			tcore.call("apply_element_at_point", hit_pt, str(action_d.get("damageType", "")), 1.35, dmg, actor_id, str(action_d.get("id", "")))
+		if str(tgt.get("faction", "")) in ["myconid", "meld", "sinensa"]:
+			tcore.call("adjust_faction_attitude", "myconid_colony", -35, "%s atacó a %s" % [str(att.get("name", actor_id)), str(tgt.get("name", target_id))])
+	_disturb_pleamar_creatures_by_noise(hit_pt, 10.0, str(action_d.get("label", "Ataque")))
+
+	if surprised:
+		rules.add_condition(target_id, "sorprendido")
+
+	var lbl_clean := str(action_d.get("label", "Ataque")).split("·")[0].strip_edges()
+	var range_tag := " [Alcance largo: desventaja]" if is_long_range else ""
+	var surp_tag := " · ¡SORPRESA D&D 5e (ventaja)!" if surprised else ""
+	var res_txt := "¡Impacto (%d vs CA %d · %d daño %s)!" % [atk_total, tgt_ac, dmg, str(action_d.get("damageType", ""))] if hit else "Fallo (%d vs CA %d)" % [atk_total, tgt_ac]
+
+	# 4. Iniciar Combate / Iniciativa según D&D 5e si el objetivo sigue vivo o hay aliados hostiles cerca
+	var involved: Array[String] = [actor_id]
+	for a_item in ui.actors:
+		var aid_p := str(a_item.get("id", ""))
+		if aid_p != actor_id and rules.actors.has(aid_p) and not bool(rules.actors[aid_p].get("dead", false)):
+			var pt_p := token(aid_p)
+			if is_instance_valid(pt_p) and is_instance_valid(act_tok) and pt_p.global_position.distance_to(act_tok.global_position) <= 18.0:
+				involved.append(aid_p)
+	if not bool(tgt.get("dead", false)):
+		involved.append(target_id)
+
+	armed.clear(); wheel_open = false; preview_valid = false; preview_target = ""
+	if involved.size() >= 2 and not bool(tgt.get("dead", false)):
+		_opening = {"actor": actor_id, "action": str(action_d.get("id", "")), "target": target_id, "point": hit_pt}
+		if ui.current_role == "dm":
+			ui.notify_mesa("⚔️ Apertura: %s → %s (%s): %s%s%s · Selecciona implicados para Iniciativa." % [str(att.name), str(tgt.name), lbl_clean, res_txt, range_tag, surp_tag])
+			show_roster(involved)
+		else:
+			if _start_encounter(involved):
+				# Registrar automáticamente la iniciativa de los PNJ enemigos (el jugador introduce su d20 o pulsa auto)
+				for pid in involved:
+					if str(rules.actors[pid].get("kind", "")) == "enemy":
+						var ib_e := int(rules.actors[pid].get("initiative_bonus", 0))
+						rules.submit_initiative(pid, _ability_die(rng_c, pid) + ib_e)
+				ui.notify_mesa("⚔️ %s usa %s contra %s: %s%s%s · ¡Combate D&D 5e iniciado! Tira Iniciativa." % [str(att.name), lbl_clean, str(tgt.name), res_txt, range_tag, surp_tag])
+			else:
+				ui.notify_mesa("⚔️ %s usa %s contra %s: %s%s%s" % [str(att.name), lbl_clean, str(tgt.name), res_txt, range_tag, surp_tag])
+	else:
+		ui.notify_mesa("⚔️ %s usa %s contra %s: %s%s%s" % [str(att.name), lbl_clean, str(tgt.name), res_txt, range_tag, surp_tag])
+	ui.refresh_all(); refresh()
+
+func _spawn_bg3_pulse_ring(center: Vector3, max_radius: float, col: Color) -> void:
+	if ui == null or ui.main_ctrl == null:
+		return
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.88
+	tm.outer_radius = 1.0
+	tm.rings = 28
+	tm.ring_segments = 6
+	ring.mesh = tm
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = col
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	ring.material_override = mat
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = center + Vector3(0.0, 0.14, 0.0)
+	ring.scale = Vector3(0.35, 0.08, 0.35)
+	ui.main_ctrl.add_child(ring)
+	var tw := ring.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(ring, "scale", Vector3(max_radius, 0.08, max_radius), 0.72).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.72)
+	tw.chain().tween_callback(ring.queue_free)
+
+func _disturb_pleamar_creatures_by_noise(world_pos: Vector3, radius_m: float, source_label: String) -> void:
+	if ui == null or ui.main_ctrl == null:
+		return
+	var npcs_b: Node = ui.main_ctrl.get_node_or_null("PleamarNpcsBuilder")
+	if is_instance_valid(npcs_b) and npcs_b.has_method("disturb_stirges_near"):
+		npcs_b.call("disturb_stirges_near", world_pos, radius_m, source_label)
+
+func _execute_bg3_dip(actor_id: String, tok: Node3D, hero_name: String) -> void:
+	if not is_instance_valid(tok):
+		return
+	var element := ""
+	var label_es := ""
+	if bool(tok.get("is_torch_lit")):
+		element = "fire"
+		label_es = "fuego (antorcha · +1d4 fuego · 3 turnos)"
+	var tcore := _tactical_core()
+	if element.is_empty() and tcore and tcore.has_method("find_surfaces_near"):
+		var surfs: Array = tcore.call("find_surfaces_near", tok.global_position, 2.8)
+		for s_d in surfs:
+			var sk := str(s_d.get("kind", ""))
+			if sk in ["fire", "embers"]:
+				element = "fire"; label_es = "fuego (superficie · +1d4 fuego · 3 turnos)"; break
+			elif sk in ["spore_cloud", "blight_spores", "web_slime"]:
+				element = "poison"; label_es = "esporas tóxicas (+1d4 veneno · 3 turnos)"; break
+	var pd_dip := _pecio_dest()
+	if element.is_empty() and pd_dip and pd_dip.has_method("has_nearby_fire_source") and bool(pd_dip.call("has_nearby_fire_source", tok.global_position, 3.2)):
+		element = "fire"
+		label_es = "fuego del barco (+1d4 fuego · 3 turnos)"
+	if element.is_empty():
+		ui.notify_mesa("🔥 Imbuir arma (BG3): acércate a fuego/esporas o enciende tu antorcha [L] primero.")
+		return
+	tok.set_meta("dipped_element", element)
+	tok.set_meta("dipped_until_msec", Time.get_ticks_msec() + 18000)
+	if tok.has_method("play_action_animation"):
+		tok.play_action_animation("crouch_work", 0.55)
+	if is_instance_valid(visuals):
+		visuals.play_explore_cue("dip-weapon", tok.global_position, Vector3.INF, Color(1.0, 0.45, 0.12, 0.95) if element == "fire" else Color(0.55, 0.95, 0.25, 0.95))
+	ui.notify_mesa("🔥 %s imbuye su arma en %s." % [hero_name, label_es])
+
+func _execute_bg3_search(actor_id: String, tok: Node3D, hero_name: String) -> void:
+	if not is_instance_valid(tok):
+		return
+	if tok.has_method("play_action_animation"):
+		tok.play_action_animation("interact", 0.55)
+	if is_instance_valid(visuals):
+		visuals.play_explore_cue("search", tok.global_position)
+	var rng_s := RandomNumberGenerator.new()
+	rng_s.randomize()
+	var sab := int(_actor_profile_dict(actor_id).get("abilities", {}).get("SAB", 12))
+	var mod := floori(float(sab - 10) / 2.0) + (2 if actor_id in ["mia", "mike"] else 0)
+	var d20 := _ability_die(rng_s, actor_id)
+	var total := d20 + mod
+	var findings: Array[String] = []
+	if ui.main_ctrl:
+		var inter: Node = ui.main_ctrl.get_node_or_null("PleamarInteractablesController")
+		if is_instance_valid(inter) and inter.get("interactables") is Dictionary:
+			var imap: Dictionary = inter.get("interactables")
+			for iid in imap:
+				var it: Dictionary = imap[iid]
+				var ip: Vector3 = it.get("pos", Vector3.INF)
+				if ip.is_finite() and ip.distance_to(tok.global_position) <= 8.5:
+					findings.append(str(it.get("title", iid)))
+	var found_txt := " · Detecta: %s" % ", ".join(findings.slice(0, 3)) if not findings.is_empty() else " · Sin mecanismos ni trampas ocultas a 7,5 m."
+	var pd_sr := _pecio_dest()
+	if pd_sr and pd_sr.has_method("resolve_wheel_instant_action"):
+		var sr_extra := str(pd_sr.call("resolve_wheel_instant_action", "search", tok))
+		if not sr_extra.is_empty():
+			found_txt = sr_extra
+	ui.notify_mesa("👁️ %s inspecciona el entorno (Percepción %d%+d = %d)%s" % [hero_name, d20, mod, total, found_txt])
+
+func _execute_bg3_light_cantrip(tok: Node3D, hero_name: String) -> void:
+	if not is_instance_valid(tok):
+		return
+	var active_now := not bool(tok.get_meta("light_cantrip_active", false))
+	tok.set_meta("light_cantrip_active", active_now)
+	var lamp := tok.get_node_or_null("LightCantripOmni") as OmniLight3D
+	if active_now:
+		if not is_instance_valid(lamp):
+			lamp = OmniLight3D.new()
+			lamp.name = "LightCantripOmni"
+			lamp.light_color = Color(1.0, 0.94, 0.78)
+			lamp.omni_range = 12.0
+			lamp.omni_attenuation = 1.15
+			lamp.light_energy = 2.4
+			lamp.shadow_enabled = false
+			lamp.position = Vector3(0.0, 1.55, 0.0)
+			tok.add_child(lamp)
+		lamp.visible = true
+		if tok.has_method("play_action_animation"): tok.play_action_animation("spell", 0.62)
+		if is_instance_valid(visuals): visuals.play_explore_cue("light-cantrip", tok.global_position)
+		ui.notify_mesa("☀️ %s lanza Luz (Truco): 6 m luz brillante + 6 m penumbra (sin gastar antorcha)." % hero_name)
+	else:
+		if is_instance_valid(lamp):
+			lamp.visible = false
+		if is_instance_valid(visuals): visuals.play_basic_sfx("prestidigitation")
+		ui.notify_mesa("🌑 %s extingue el truco Luz." % hero_name)
+
+func _execute_bg3_detect_magic(tok: Node3D, hero_name: String) -> void:
+	if not is_instance_valid(tok):
+		return
+	if tok.has_method("play_action_animation"):
+		tok.play_action_animation("spell", 0.72)
+	if is_instance_valid(visuals):
+		visuals.play_explore_cue("detect-magic", tok.global_position)
+	ui.notify_mesa("🔮 %s concentra Detectar magia (9 m): resuenan auras elementales, bioluminiscencia y cristales volcánicos." % hero_name)
+
+func _execute_bg3_rogue_skill(actor_id: String, tok: Node3D, hero_name: String, kind: String) -> void:
+	if not is_instance_valid(tok):
+		return
+	if tok.has_method("play_action_animation"):
+		tok.play_action_animation("crouch_work" if kind != "sleight-of-hand" else "interact", 0.6)
+	if is_instance_valid(visuals):
+		visuals.play_explore_cue(kind, tok.global_position)
+	var rng_r := RandomNumberGenerator.new()
+	rng_r.randomize()
+	var des := int(_actor_profile_dict(actor_id).get("abilities", {}).get("DES", 14))
+	var mod := floori(float(des - 10) / 2.0) + (4 if actor_id in ["maria", "trinity"] else 0)
+	var d20 := _ability_die(rng_r, actor_id)
+	var verb := "Herramientas de ladrón (Forzar cerradura)" if kind == "pick-lock" else ("Desarmar trampa" if kind == "disarm-trap" else "Juego de manos")
+	ui.notify_mesa("🗝️ %s realiza %s: %d%+d = %d." % [hero_name, verb, d20, mod, d20 + mod])
+
+func _execute_bg3_short_rest(actor_id: String, tok: Node3D, hero_name: String) -> void:
+	if rules.active:
+		ui.notify_mesa("No puedes hacer un Descanso corto en pleno combate.")
+		return
+	var a: Dictionary = rules.actors.get(actor_id, {})
+	if a.is_empty():
+		return
+	var con_s := int(_actor_profile_dict(actor_id).get("abilities", {}).get("CON", 12))
+	var heal := maxi(2, 5 + floori(float(con_s - 10) / 2.0))
+	a["hp"] = mini(int(a.get("hp_max", 10)), int(a.get("hp", 10)) + heal)
+	if actor_id == "mike" and a.get("resources", {}).has("spell-slot-1"):
+		var slot: Dictionary = a["resources"]["spell-slot-1"]
+		slot["current"] = mini(int(slot.get("max", 2)), int(slot.get("current", 0)) + 1)
+	if ui.has_method("advance_clock_seconds"):
+		ui.advance_clock_seconds(3600)
+	if is_instance_valid(tok) and is_instance_valid(visuals):
+		visuals.play_explore_cue("short-rest", tok.global_position)
+	_sync_ui_state()
+	ui.refresh_all()
+	ui.notify_mesa("⛺ %s completa un Descanso corto (1 h): recupera +%d PG%s." % [hero_name, heal, " y 1 espacio de conjuro (Recuperación arcana)" if actor_id == "mike" else ""])

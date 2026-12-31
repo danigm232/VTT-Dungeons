@@ -63,3 +63,83 @@
 
 - P3. Revisar el solapamiento de la roca con el brazo derecho de la pinza frontal, el relieve tridimensional de los tentáculos y la espuma alrededor de las ventosas.
 - P2. Mantener anotada la incidencia previa de visión nocturna de Mía y Trinity en la suite de entorno. No modificarla durante los ataques.
+
+### Reacciones propias de B1 · 30/12/2026
+
+- El paquete `pleamar-duels` reemplaza las reacciones genéricas para los duelos de B1. Fuentes y derivados en `campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/`. Mike y Mía parten de `base-v1/*/idle-05.png`, Trinity de `m3/trinity/maria_combate_idle_01.png` y el brazo de `pleamar-octopus-v1/breach/06.png`. Cada definición conserva original, maestro y SHA-256. Equipo pintado sin solapes nuevos. Perfil lateral y espejo para el contraplano. Referencia HD-2D de Octopath Traveler II. No se han dibujado ocho rumbos diferentes.
+- `pleamar_octopus.gd` y `pleamar_main_controller.gd` usan 12 poses de brazo para latigazo y gancho y 12 por héroe para defensa, desequilibrio y esquiva. La orden del DM permite el segundo golpe. El arma reglada usa solo golpe o esquiva. La señal de contacto nunca aplica daño. El movimiento reducido mantiene el efecto genérico. El brazo comprueba colisiones en cinco puntos antes de emerger. El cuerpo puede seguir sumergido tras resolver un ataque.
+- P1 resueltos en prueba aislada. El registro al seleccionar al pulpo usa la ficha B1 de 24/37 PG. Los resultados de la tirada llegan a la presentación. Los personajes de la simulación tienen soporte de basalto verificado por rayos. P2 corregidos en la nueva candidata. La segunda subida no borra el primer destello, el sonido comprueba el origen del brazo y la onda sigue avanzando bajo el agua.
+- Inspector nativo 136/136. Prueba de PNJ 366/366. Verificación de 319 archivos con hashes idénticos en la copia de revisión, 277 imágenes únicas en 35 secuencias. Web local revisada a 1366 y 390 px con 92 imágenes y cinco vídeos. Archivo privado verificado con 365 entradas. El vídeo de ejemplos F3 muestra cuatro demostraciones con audio sincronizado en edición. La sonda independiente de audio de Godot aisló los cuatro reproductores en un bus de prueba, con picos lineales 0,503 y 0,254 en doble golpe y esquiva. Queda la escucha en mesa.
+- Auditorías anteriores al ajuste en `output/audit-sinensa-pulpo-28/heroes/auditoria-combate.md` y `heroes/audit-map/informe.md`. El nuevo barrido `heroes/audit-map/post.txt` registra 210 posiciones válidas a bajamar y 281 a pleamar sin interferencias en los tres puntos medidos. Se descartaron diez posiciones de bajamar sin salida segura. No implica cobertura continua.
+- Nivel A. Se conservaron los originales y los cambios concurrentes. Aprobación artística y prueba en mesa pendientes. Se mantienen los aplazamientos anteriores.
+
+#### Simulación de mesa en Godot 4.7.2
+
+Se ejecutó `prototypes/godot-retiro/scripts/pleamar/test_pleamar_octopus_rounds.gd` con `--headless --fixed-fps 30 --quit-after 1600` y argumentos de usuario `--table-local-only --loading-review --tide=low` en la copia de revisión, y con `--underwater` en el prototipo. Para ambas se usaron posiciones sobre basalto, iniciativa 18/15/12/9, selección de jugador, elección de acción y objetivo mediante el controlador y tiradas físicas simuladas por entradas fijas. El pulpo lo dirige el rol DM. No se usaron guardados reales. En una ejecución previa sin `--table-local-only` la copia intentó abrir 47930 y dio un aviso de puerto no disponible. El registro final de la copia en modo local no contiene ese aviso.
+
+En las dos pruebas pasaron los quince turnos. Mike atacó con rayo de escarcha, Mía lanzó el hacha y Trinity disparó con arco corto. El pulpo pasó de 37 a 26, 21, 19 y 0 PG en cuatro rondas. Mía terminó con 6 de 11, Mike con 8 de 8 y Trinity con 4 de 9. Un único contacto por ataque resuelto, incluida la esquiva. La prueba comprueba derrota, retirada del nodo y final de combate. Registros privados `heroes/local.txt` y `heroes/depth.txt` bajo `output/audit-sinensa-pulpo-28/`. La galería extrae los quince turnos de ambos registros y exige resultados iguales. Es una regresión determinista a bajamar, sin estimación de dificultad. No se ha probado con dispositivos físicos ni con partida LAN.
+
+### Barrido bajo · 30/12/2026
+
+Paquete `pleamar-sweep` con 32 imágenes propias en cuatro secuencias de ocho fases. [Procedencia](../../../LICENSES_AND_CREDITS.md). Los originales de los cuatro actores son los de la entrada anterior. Las definiciones guardan las dos láminas y sus hashes. Misma dirección HD-2D, con equipo pintado y orientación lateral espejada. Menú F3 en B1, cuarto gesto de cada personaje. La visualización representa un bloqueo de Mía y saltos de Mike y Trinity sin alterar los PG. No añade un ataque reglado. En `pleamar_octopus.gd` la inclinación del extremo tiene en cuenta la altura del basalto, con espuma horizontal independiente y raíz sumergida.
+
+Inspector 64/64, prueba de PNJ 390/390 en la copia de revisión local, 352 archivos de ejecución comparados sin diferencias, 309 imágenes únicas. Revisión en Godot Forward+ de los tres contactos a bajamar. [Galería](../../../output/audit-sinensa-pulpo-28/index.html) con comparación de los fotogramas 27, 91 y 155 en la misma cámara a 1280 × 720, hashes en sha256.json y sonido sincronizado en edición. Seis vídeos, 39 fichas y 102 imágenes comprobados con Playwright a 1366 y 390 px. ZIP privado verificado con 405 entradas. Nivel A con diff sin errores. Sin despliegue. Queda la aceptación artística, el barrido a pleamar en render y la mesa física.
+
+### B1 · Apoyo, barca y agarre · 30/12/2026
+
+VA-01–VA-18, revisión de silueta, escala y contacto HD-2D según la biblioteca visual. Referencia de lectura de turnos en altura de Triangle Strategy. Candidata local sin aprobación artística ni prueba en mesa.
+
+- B1_CHANNEL y B1MouthIrregularLedges en pleamar_cave_builder.gd, pleamar_main_controller.gd y pleamar_octopus.gd. Antes bastaba la coordenada del mapa. Ahora se comprueban cinco apoyos y la superficie visible en las órdenes de personaje, nueve muestras de agua por disco y el repliegue. pleamar_tide_controller.gd sigue la altura animada de la marea.
+- retiro_rowboat_01 en pleamar_cave_builder.gd y pleamar_tactical_environment.gd. Roble con UV locales, luz cálida, sombra, proa y popa derivadas de la malla, 14 fragmentos. custom_wreck en tactical_environment_core.gd evita duplicar la escora y los restos. El objetivo de la rampa queda sobre basalto. Se suprime la deformación genérica duplicada en golpes dirigidos.
+- pleamar-grip añade cuatro clips de seis fases en pleamar_npcs_builder.gd y el ensamblador. F3 permite mostrar agarre y liberación sin alterar PG ni condiciones. Accesorios pintados, sin equipo superpuesto. Inspector nativo 48/48, 377 archivos cotejados, 333 fotogramas únicos. En la copia local de revisión pasaron 417 controles de PNJ y 15 turnos de combate. Evidencia y límites en [auditoría B1](../../../output/audit-sinensa-pulpo-28/Auditoria-B1.md).
+
+### B1 · Presa y rescate · candidata sin auditoría
+
+F3 → Pulpo → Agarre prolongado y rescate. En el prototipo local se carga pleamar-rescue.candidate.json desde el editor. Doce clips de seis fases combinan 48 poses de Mía, Mike y Trinity. El DM decide cuándo ordenar el arrastre, forcejeo, liberación o rescate. Un aliado en roca firme a 3,1 m o menos del punto de captura puede tirar del personaje con una cuerda visual. Se restituyen posiciones al terminar. No se descuentan PG ni se resuelven tiradas. No se guarda la presa al salir de la escena. Pendientes inspector, auditoría, simulación y promoción por indicación del usuario.
+
+### Pulpo B1 · Nueve secuencias P1 · 30/12/2026
+
+80 dibujos de brazo en pleamar-presa.candidate.json. F3 → Pulpo → Agarre prolongado y rescate. coil inicia, pulse mantiene, squeeze aprieta, tow y plunge desplazan y sumergen, wrestle responde, resist precede a la liberación con ayuda, uncoil afloja y snap interrumpe por daño decidido por el DM. El ataque breve conserva grip. Archivos propietarios pleamar_octopus.gd, pleamar_main_controller.gd y pleamar_npcs_builder.gd. Candidata de editor y [visor local](../../../output/pleamar-pulpo-p1/index.html). Formato y sintaxis comprobados, sin simulación, auditoría, promoción o aceptación visual.
+
+### Reglas del guardián y presentación compartida · 30/12/2026
+
+Fuente privada consultada en la aventura, páginas del PDF 18–19 y 46. La ficha de B1 reemplaza las cifras anteriores de las pruebas históricas. CA 11, 52 PG en ambos niveles, movimiento 1,5 m y nado 15 m, percepción pasiva 8, ataque de tentáculos cuerpo a cuerpo +5 hasta 4,5 m, 1d8 + 3 contundente, sin presa. Nivel 2 suma dos estirges del túnel al iniciar el encuentro por la interfaz. Rasgos sensoriales y respiratorios consignados como datos. Sin nueva automatización de asfixia ni de visión ciega. Las reglas no añaden presas ni daño de decorado por fallo.
+
+En combat_rules.gd, combat_visuals.gd y combat_controller.gd el resultado determina la presentación, sin nuevas tiradas de animación. Menos categorías en la rueda. Variantes de narración y cámara en F3, ensayo y agarre opcionales fuera de combate. Alcance compartido en Retiro, Pecio y Campamentos. El controlador de Pecio mantiene sus extensiones. Un crítico del pulpo emplea la reacción de desequilibrio en un único impacto si el héroe tiene apoyo válido. Para posiciones sin apoyo se conserva la reacción genérica.
+
+test_pleamar_sheet.gd en la mesa aislada de revisión con ficha, menú y resultados sintéticos, sin iniciar turnos, SHEET failures=0. El registro anterior de 15 turnos no valida esta versión. Sin partida, revisión visual ni prueba física por petición del usuario.
+
+Candidata pleamar-fall, doce imágenes frontales con línea de agua para el final de la derrota. pleamar_octopus.gd selecciona la secuencia automáticamente si existe y el cuerpo está visible en el agua. Conserva la retirada corta sin arte promovido o con movimiento reducido. Se comprobó formato y sintaxis. Pendiente inspector y aprobación. [Lámina](../../../output/pleamar-pulpo-derrota/lamina.png).
+
+### B1 · Sangre luminiscente y tentáculo desprendido · 30/12/2026
+
+El contacto resuelto se comunica desde combat_visuals.gd a pleamar_octopus.gd. La muerte confirmada activa b1_ichor en el material oceánico de pleamar_cave_builder.gd. Mancha verde emisiva animada con la marea que se extiende durante 3,8 s. El primer impacto cortante de arma crítico, letal o de al menos 6 puntos genera el objeto SeveredTentacle en pleamar_octopus_remains.gd. Criterio visual de la candidata, sin modificar la ficha, los PG o las tiradas. Trayectoria y reposo sobre basalto o flotación. Un objeto por escena, sin persistencia al salir ni colisión. La visibilidad del guardián no condiciona la vida de los restos. No se repintan los ocho brazos de las otras poses.
+
+Arte en pleamar-sever.candidate.json, sin promoción. Godot 4.7.2 cargó seis texturas y reconoció el uniforme en Forward+ MX350. Sintaxis y formato comprobados. Sin simulación de combate ni auditoría visual por instrucción del usuario.
+
+### Pleamar B1 · 31/12/2026 · sw-spore-octopus-pleamar-scar* conserva el brazo amputado desde el desprendimiento durante la instancia. Se omite el brazo 4 en agua. Candidata de editor, 14 secuencias y 142 fotogramas cargados en Godot 4.7.2. Pendientes revisión integrada y aceptación.
+
+pleamar_octopus.gd selecciona las variantes de scar/ según pose y espejo. Se mantienen los pivotes, tiempos y reglas. Nivel A con validación de definiciones, carga aislada y sintaxis. Sin simulación ni auditoría.
+
+### 31/12/2026 · Reposo de Pleamar a 10 FPS
+
+- sw-spore-octopus-pleamar-flow* en pleamar_npcs_builder.gd y pleamar_octopus.gd. De 10 imágenes a 2,5 o 3 FPS a 40 o 33 a 10 FPS. Vistas opuestas del pulpo herido independientes. 608 fotogramas en 18 secuencias. Sin cambiar la altura del agua ni los ataques.
+- sw-compass-* en characters/compass_idle.gd y scripts/player_token.gd de los tres mapas. Antes 7 vistas fijas y una animada por héroe en reposo. Guardia sin distinción de orientación para Trinity. Ahora 8 direcciones por estado. Descanso de Mike 36 fases, Mía 34 y Trinity 32. Guardia 30 cada uno. 1536 fotogramas en 48 secuencias. Se reutilizan las poses nativas registradas en cada dirección. No incluye antorchas ni acciones.
+- Nivel A. Validación e importación acotadas idle-compass y pleamar-current, sin promover. scripts/test-compass-idles.gd con Godot 4.7.2 sin escena en Retiro, Pecio y Campamentos. Coinciden 24/24 PNG de exportación. Muestra de primera carga sin render en ms, grupo más pulpo en tres orientaciones sucesivas. Antes 929, 778 y 771. Con carga por fase 66, 32 y 26. No mide tiempo de cuadro en mesa. Se conservan seis ciclos de héroes y cuatro del pulpo en caché.
+- Referencia de movimiento STORMWRECK_MOTION_MATRIX y dirección HD-2D. Muestra de sprites en output/pleamar-pulpo-herido/reposo10.mp4. Pendientes revisión en escena, aceptación y prueba física. Sin simulación de combate ni auditoría por encargo.
+
+### 31/12/2026 · B1, B3 y B6 · Estirges, dracos de humo y serpiente de fuego
+
+- P1. sw-stirge, sw-fume-drake y sw-fire-snake en pleamar_fauna_actions.gd y pleamar_npcs_builder.gd. Antes una pose de descanso con variaciones, ahora cinco direcciones dibujadas y tres reflejadas a 10 FPS. Conservar tamaño y posiciones de ficha. Poses de pared y techo, vuelo, drenaje y separación de estirge. Aterrizaje, despegue, mordisco y humo de draco. Guardia al eclosionar, reptación y mordisco de serpiente. Reacción al daño y derrota. Ataques laterales con orientación al objetivo.
+- En combat_visuals.gd el contacto se alinea a 0,5 s. El drenaje solo conecta durante la presentación del impacto y no genera estado persistente. Mike, Mía y Trinity tienen tres nuevas reacciones cada uno. No cambian reglas ni controles.
+- Nivel A. scripts/test-pleamar-fauna.gd, Godot 4.7.2, 41 secuencias y 661 texturas. Validación de 47 definiciones e importación acotada pleamar-fauna. Compilación de los tres prototipos y comprobación de formato. Vista previa de sprites en output/pleamar-fauna/pleamar.mp4. Candidata sin promover, pendientes inspección de contacto en escena, aceptación y prueba física. Sin simulación de combate ni auditoría por encargo.
+
+### 31/12/2026 · Pleamar · Movimiento, ataque y daño por dirección
+
+- P1. En pleamar_fauna_actions.gd, sw-stirge, sw-fume-drake y sw-fire-snake pasan de reposo durante el vuelo, reptación y ataque laterales a cinco vistas y tres reflejos. Nuevas series move*, rush*, flinch* y drink*. El reposo sigue a 10 FPS. Desplazamiento de estirge a 16, draco a 14 y serpiente a 12 FPS. Se mantiene la ficha en la casilla de juego y se interpola su representación en un salto de una casilla. Salida y retorno de las estirges desde los muros de B3. Sin reglas adicionales para el DM.
+- Nivel A. scripts/test-pleamar-fauna.gd en Godot 4.7.2, 84 secuencias, 1087 fotogramas, 104/104 asignaciones de dirección, incluidas las reflejadas. Carga secuencial de la colección completa en el mismo orden sin render. 1000 texturas de criaturas retenidas en caché antes, 174 después con límite de 12 secuencias. No mide la VRAM en ejecución. Sintaxis del controlador, la fauna y la presentación de combate correcta. Vista previa directa de sprites en output/pleamar-fauna/direcciones.mp4. Pendientes revisión integrada, ajuste de contactos, aprobación y prueba física. Sin simulación de combate ni auditoría.
+
+### 31/12/2026 · Pleamar B2 · Hongo violeta
+
+- P1. sw-violet-fungus conserva camo y wake de pleamar-idles. El reposo activo anterior de 10 fases se sustituye, al completar el despertar, por 32 fases a 10 FPS. pleamar_fauna_actions.gd selecciona cinco vistas y tres reflejos para reposo, marcha, toque putrefacto y daño. La derrota es común. pleamar_violet_tendril.gd prolonga el apéndice a partir de la pose de ataque durante la presentación de violet-touch, con extensión reducida al fallar. No cambia la ficha ni la posición de las raíces. Se añaden las reacciones wither de los tres héroes.
+- Nivel A. Validación del alcance pleamar-fauna con 115 definiciones. scripts/test-pleamar-fauna.gd en Godot 4.7.2, 108 secuencias, 1451 fotogramas totales y 136/136 asignaciones por ángulo, incluidos 340 fotogramas nuevos del hongo y 24 de jugadores. Generación y retirada de la malla aislada en cuatro ejes. Muestra de sprites en output/pleamar-fauna/hongos.mp4. Sin simulación de combate ni auditoría. Pendientes contacto en escena, aceptación y prueba física. Sin promoción.

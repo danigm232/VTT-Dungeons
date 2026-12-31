@@ -1,0 +1,60 @@
+{
+  "id": "sw-spore-octopus-pleamar-scarrecoil",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_scarrecoil",
+  "direction": "s",
+  "fps": 8,
+  "loop": false,
+  "referenceHeight": 340,
+  "pivot": [
+    0.5,
+    0.967032967032967
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "placement": "fixed local baseline",
+    "overlay": "no new equipment, visual action only"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/scar/recoil/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/scar/recoil/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/scar/recoil/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/scar/recoil/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/scar/recoil/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/scar/recoil/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/scar/recoil/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/scar/recoil/08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/scar/recoil/09.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/scar/recoil/10.png"
+  ],
+  "production": {
+    "base": "sw-spore-octopus-pleamar-recoil",
+    "baseHashes": [
+      "6fe5f61db5e57f5e73f62dda27e12aa05851aefec1de519c6081e3c30b0bd847",
+      "3040e4d422e69137febe7fb629f49eb5701fd712a19077745ce594e16f5a077e",
+      "6af19185fef19e19ac229716a1f4a59862cca275816dd4d26c3ed947d34d15c0",
+      "5e2314abf6f7d1ac0ae1f96f0a7cf338a831f1132fd1798c8d9b9a65658dc25f",
+      "12d27366b683f3a232e222a6b358c04eb76832637146ce7b4f1976a1b92408da",
+      "6b5aa7c7f743ced9ea5d5db916c2dba8fd87398cfb3ceecd566e6940321bfeb9",
+      "d35c10d6731eff4f73e6807189492750fc703b2c2c6f867a7f612f40a1d11005",
+      "c20fb03dcc56ba92fc387022319f17a00f718e85173a80eade7574848fcb1d29",
+      "119bf8dfa8c5e2d75d02ca17ba581134b9831f746dbf8f2c0f29a3f6404907b6",
+      "365faeccbe3963e889b803fe6eb939d06680670db1dd68d4cbf4cc68d776f164"
+    ],
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/wounded.png",
+    "sha256": "0471d8c851d510f5713a0480a4b430bafba73165d7b0b32fde761a7319a1e4a7",
+    "method": "ImageGen wound replacement from original and detached tip; anatomical side mask per view, base timing and pivot retained"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

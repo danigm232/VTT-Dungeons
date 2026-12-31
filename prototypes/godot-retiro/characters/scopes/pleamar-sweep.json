@@ -1,0 +1,2390 @@
+{
+  "version": 1,
+  "status": "reviewed-candidate",
+  "revision": "b9d86240d036738270e22ec7ac6e7e44717a622f3a71f51b16645f2e1f456e12",
+  "characters": {
+    "maria": {
+      "version": 1,
+      "visualStyle": "existing painted D&D character art; coherent map lighting",
+      "orientation": "camera-relative eight directions where authored",
+      "scale": "character_stature.json or explicit source setting; never pose-envelope normalisation",
+      "pivot": "logical feet; preserve source frame floor offset",
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "dependencies": [],
+      "review": {
+        "technical": "pending current run",
+        "visual": "sample review pending",
+        "userAcceptance": "pending",
+        "evidence": []
+      },
+      "kind": "character",
+      "id": "maria",
+      "name": "Trinity · María Pies Ligeros",
+      "anatomy": "humanoid-small",
+      "source": {
+        "kind": "legacy-profile",
+        "key": "rogue"
+      },
+      "aliases": [
+        "maria",
+        "Trinity",
+        "María Pies Ligeros",
+        "Maria Piesligeros"
+      ],
+      "statureRef": "rogue",
+      "embeddedSlots": [
+        "clothing",
+        "main_hand",
+        "off_hand",
+        "waist"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "swim",
+        "dive",
+        "open_door",
+        "open_chest",
+        "dive_chest",
+        "stow_item"
+      ],
+      "combatMotionReuse": {
+        "catalogue": "prototypes/godot-shared/combat/catalogue.json#frames.rogue",
+        "source": "tokens/generated-20261004/rogue-rise.png",
+        "actions": [
+          "fall",
+          "stand"
+        ],
+        "framesPerAction": 4,
+        "compatibility": "Legacy painted clothing and equipment, logical feet unchanged. Existing recovery and fall sequences, no new atlas or fitted equipment.",
+        "exception": "Existing four-frame sequences are retained through the legacy adapter. This is not a newly drawn Stormwreck cycle."
+      },
+      "limitations": [
+        "Compatibility adapter: existing animations are retained; anatomical seeds are editable and are not approved equipment fitting.",
+        "Combat gestures replace full frames only, no fitted equipment."
+      ],
+      "compatibility": "legacy body preserved; modular candidate",
+      "frameOverrides": {},
+      "equipmentPoseOverrides": {},
+      "migration": {
+        "body": "reused",
+        "overlays": "current-frame alpha adapter",
+        "equipment": "deferred by user; no slots enabled"
+      },
+      "aquaticCompatibility": {
+        "campaign": "stormwreck-isle",
+        "vfx": "independent",
+        "bodyWetness": "depth-and-weather",
+        "dedicatedSwimmingSpeed": false
+      },
+      "combatGestures": {
+        "campaign": "stormwreck-isle",
+        "source": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png",
+        "actions": [
+          "drink_potion",
+          "shove",
+          "grapple",
+          "attack_offhand",
+          "stabilize",
+          "thieves_tools",
+          "dodge",
+          "attack_throw",
+          "disengage",
+          "attack_unarmed"
+        ],
+        "orientation": "Right-facing action sheets mirrored at runtime, logical feet",
+        "equipment": "No new slots. Full-body gesture replaces the frame, no overlay on painted hands.",
+        "review": "See trinity-combat scope, native report and docs/evidence/TRINITY_COMBATE_20261217.md"
+      },
+      "tacticalMotionReuse": {
+        "scope": "godot-table/tactical_performance.gd",
+        "melee": "rogue-attack, 8 directions x 8 frames",
+        "evade": "sw-maria-combat-dodge and sw-maria-combat-disengage, 8 frames each",
+        "ground": "Original Maria 07 and 12 trimmed at 0.50 and 0.38, death holds fall frame 4",
+        "exception": "Retain bow 6, hit and fall/rise 4 from combat catalogue. Side actions mirror where needed.",
+        "equipment": "Existing painted gear only",
+        "review": "Sampled candidate, acceptance pending. See docs/evidence/COMBATE_20261215.md"
+      }
+    },
+    "mia": {
+      "version": 1,
+      "visualStyle": "existing painted D&D character art; coherent map lighting",
+      "orientation": "camera-relative eight directions where authored",
+      "scale": "character_stature.json or explicit source setting; never pose-envelope normalisation",
+      "pivot": "logical feet; preserve source frame floor offset",
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "dependencies": [],
+      "review": {
+        "technical": "pending current run",
+        "visual": "sample review pending",
+        "userAcceptance": "pending",
+        "evidence": []
+      },
+      "kind": "character",
+      "id": "mia",
+      "name": "Mía",
+      "anatomy": "humanoid-dwarf",
+      "source": {
+        "kind": "legacy-profile",
+        "key": "cleric"
+      },
+      "aliases": [
+        "Mia",
+        "Mía",
+        "cleric"
+      ],
+      "statureRef": "cleric",
+      "embeddedSlots": [
+        "clothing",
+        "armor",
+        "main_hand",
+        "off_hand"
+      ],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "run",
+        "attack",
+        "swim",
+        "dive",
+        "open_door",
+        "open_chest",
+        "dive_chest",
+        "stow_item"
+      ],
+      "limitations": [
+        "Compatibility adapter: existing animations are retained; anatomical seeds are editable and are not approved equipment fitting.",
+        "No newly authored animation or clothing is implied."
+      ],
+      "compatibility": "legacy body preserved; modular candidate",
+      "frameOverrides": {},
+      "equipmentPoseOverrides": {},
+      "migration": {
+        "body": "reused",
+        "overlays": "current-frame alpha adapter",
+        "equipment": "deferred by user; no slots enabled"
+      },
+      "aquaticCompatibility": {
+        "campaign": "stormwreck-isle",
+        "vfx": "independent",
+        "bodyWetness": "depth-and-weather",
+        "dedicatedSwimmingSpeed": false
+      }
+    },
+    "mike": {
+      "version": 1,
+      "visualStyle": "existing painted D&D character art; coherent map lighting",
+      "orientation": "camera-relative eight directions where authored",
+      "scale": "character_stature.json or explicit source setting; never pose-envelope normalisation",
+      "pivot": "logical feet; preserve source frame floor offset",
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "dependencies": [],
+      "review": {
+        "visual": "pending",
+        "userAcceptance": "pending",
+        "evidence": []
+      },
+      "kind": "character",
+      "id": "mike",
+      "name": "Mike",
+      "anatomy": "humanoid-tall",
+      "source": {
+        "kind": "legacy-profile",
+        "key": "wizard"
+      },
+      "aliases": [
+        "wizard",
+        "Mike",
+        "Mago"
+      ],
+      "statureRef": "wizard",
+      "embeddedSlots": [
+        "clothing",
+        "off_hand"
+      ],
+      "equipmentSlots": [
+        "head",
+        "armor",
+        "main_hand",
+        "off_hand",
+        "back",
+        "waist"
+      ],
+      "safeAnimations": [
+        "idle",
+        "walk",
+        "run",
+        "combat_idle",
+        "attack",
+        "spell",
+        "swim",
+        "dive",
+        "open_door",
+        "open_chest",
+        "dive_chest",
+        "stow_item"
+      ],
+      "limitations": [
+        "Robes are baked. Replacing clothing requires an authored replacement mask; optional outer armour is separate."
+      ],
+      "compatibility": "legacy body preserved; modular candidate",
+      "frameOverrides": {},
+      "equipmentPoseOverrides": {
+        "attack": "attack_unarmed"
+      },
+      "bindingFit": {
+        "torsoHalfWidth": 0.15
+      },
+      "aquaticCompatibility": {
+        "campaign": "stormwreck-isle",
+        "vfx": "independent",
+        "bodyWetness": "depth-and-weather",
+        "dedicatedSwimmingSpeed": false
+      }
+    },
+    "sw-spore-octopus": {
+      "version": 1,
+      "kind": "character",
+      "id": "sw-spore-octopus",
+      "name": "Pulpo siervo espora",
+      "campaign": "stormwreck-isle",
+      "anatomy": "cephalopod",
+      "heightMeters": 1.5,
+      "heightBasis": "visual staging estimate consistent with PDF size category; not an asserted canonical individual height",
+      "aliases": [
+        "spore-octopus"
+      ],
+      "source": {
+        "kind": "individual-frames",
+        "files": [
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-01.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-02.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-03.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-04.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-05.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-06.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-07.png",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-08.png"
+        ],
+        "fps": 2.5,
+        "animation": "idle",
+        "directions": [
+          "se"
+        ],
+        "minimumDistinctFrames": 8,
+        "baseFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus.png",
+        "preserveCanvas": true,
+        "referenceHeightPixels": 364,
+        "pivot": [
+          0.5,
+          0.9748743718592965
+        ],
+        "frames": [
+          "res://characters/imported/sw-spore-octopus/00-idle-01.png",
+          "res://characters/imported/sw-spore-octopus/01-idle-02.png",
+          "res://characters/imported/sw-spore-octopus/02-idle-03.png",
+          "res://characters/imported/sw-spore-octopus/03-idle-04.png",
+          "res://characters/imported/sw-spore-octopus/04-idle-05.png",
+          "res://characters/imported/sw-spore-octopus/05-idle-06.png",
+          "res://characters/imported/sw-spore-octopus/06-idle-07.png",
+          "res://characters/imported/sw-spore-octopus/07-idle-08.png"
+        ]
+      },
+      "embeddedSlots": [],
+      "equipmentSlots": [],
+      "safeAnimations": [
+        "idle"
+      ],
+      "frameOverrides": {},
+      "states": [
+        "poisoned",
+        "petrified",
+        "frosted",
+        "burned",
+        "cursed",
+        "invisible"
+      ],
+      "visualStyle": "painted inked fantasy VTT character; clear material planes and adult proportions; coherent with existing Stormwreck heroes",
+      "orientation": "Eight idle phases in one authored base view (se); no other views or locomotion claimed",
+      "scale": "calibrate standing body, not total wings/tail envelope",
+      "pivot": "ground support, relative visible bounds; fitted after artwork exists",
+      "dependencies": [],
+      "mechanicalReference": {
+        "pdf": "OneDrive_1_12-9-2026/Aventura Los Dragones de la Isla de las Tempestades.pdf",
+        "pdfSha256": "26a700407a3878f27428755e40fdb8d8a933a9bbd2aeaa9461e33fc6fae2fc69",
+        "pages": [
+          18,
+          46
+        ]
+      },
+      "production": {
+        "stage": "generated-and-technically-extracted",
+        "expectedFile": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus-idle8.png",
+        "method": "built-in ImageGen; one isolated full-body asset per call",
+        "brief": "dead giant octopus reanimated by fungal spores, bluish grey mantle covered with small fungal growths, exactly EIGHT distinct arms with suckers; whole body exposed, no water/scenery",
+        "background": "true RGBA transparency",
+        "margin": "all anatomy inside canvas with clear gutter; no collage",
+        "referenceStyle": [
+          "campaigns/stormwreck-isle/public/art/m3/trinity/maria_base.png",
+          "prototypes/godot-pecio/assets/tokens/wizard-rest-v1.png"
+        ],
+        "designInterpretation": "Features not specified in the adventure are an art proposal, not added rules or lore",
+        "idleAtlas": {
+          "columns": 4,
+          "rows": 2,
+          "order": "left-to-right then next row",
+          "count": 8,
+          "action": "idle",
+          "direction": "se",
+          "mustKeep": [
+            "identity",
+            "anatomy",
+            "body proportions",
+            "scale",
+            "foot support",
+            "transparent gutters"
+          ]
+        },
+        "promptFile": "output/stormwreck-characters-20261117/spore-octopus-idle8.prompt.txt",
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/spore-octopus-idle8.png",
+        "originalSha256": "e0f283458dfd66f1c5f0be9db57c3d533091e4dc511a471e7cef2acf8f9df564",
+        "importReport": "output/stormwreck-characters-20261117/imports/spore-octopus.json"
+      },
+      "limitations": [
+        "Eight distinct idle phases in one base view. Other directions and actions are not yet claimed.",
+        "New clothing/equipment swapping is deferred; outfit belongs to this base illustration."
+      ],
+      "review": {
+        "technical": "atlas-extraction-passed; native test pending",
+        "visual": "internally reviewed: complete isolated phases, stable identity and anatomy; live-loop and user acceptance tracked separately",
+        "userAcceptance": "pending",
+        "evidence": [
+          "output/stormwreck-characters-20261117/imports/spore-octopus.json",
+          "campaigns/stormwreck-isle/public/art/characters/base-v1/originals/spore-octopus-idle8.png"
+        ]
+      }
+    }
+  },
+  "variants": {},
+  "equipment": {},
+  "animations": {
+    "maria-pleamar-sweep": {
+      "id": "maria-pleamar-sweep",
+      "version": 1,
+      "kind": "animation",
+      "character": "maria",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-small",
+      "action": "pleamar_sweep",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 10,
+      "loop": false,
+      "minimumDistinctFrames": 8,
+      "referenceHeight": 281,
+      "pivot": [
+        0.5,
+        0.9667774086378738
+      ],
+      "dependencies": [
+        "maria"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/08.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/m3/trinity/maria_combate_idle_01.png",
+        "originalSha256": "fd25b962b9285a59fa4010cc60b67108fe58463c1950d3128b64ea2041e1137b",
+        "master2": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep2.png",
+        "sha256b": "86883c87e969250fa7a76628294f4a8f7fa882aee5af3a334ccd32d0c200831e",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep.png",
+        "sha256": "e04bca28749b54916ae1ee23a29210ab2e8703211ad4d3d06ce5870b7734605e",
+        "method": "ImageGen from original, RGBA extraction on fixed baseline",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/maria-pleamar-sweep/00-01.png",
+          "pivot": [
+            0.5,
+            0.9667774086378738
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-sweep/01-05.png",
+          "pivot": [
+            0.5,
+            0.9667774086378738
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-sweep/02-02.png",
+          "pivot": [
+            0.5,
+            0.9667774086378738
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-sweep/03-03.png",
+          "pivot": [
+            0.5,
+            0.9667774086378738
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-sweep/04-06.png",
+          "pivot": [
+            0.5,
+            0.9667774086378738
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-sweep/05-07.png",
+          "pivot": [
+            0.5,
+            0.9667774086378738
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-sweep/06-04.png",
+          "pivot": [
+            0.5,
+            0.9667774086378738
+          ]
+        },
+        {
+          "file": "res://characters/imported/maria-pleamar-sweep/07-08.png",
+          "pivot": [
+            0.5,
+            0.9667774086378738
+          ]
+        }
+      ]
+    },
+    "mia-pleamar-sweep": {
+      "id": "mia-pleamar-sweep",
+      "version": 1,
+      "kind": "animation",
+      "character": "mia",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-dwarf",
+      "action": "pleamar_sweep",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 10,
+      "loop": false,
+      "minimumDistinctFrames": 8,
+      "referenceHeight": 275,
+      "pivot": [
+        0.5,
+        0.9661016949152542
+      ],
+      "dependencies": [
+        "mia"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/08.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/05.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mia/idle-05.png",
+        "originalSha256": "98950fa5c8756f7637523963f3f53837118bf580250b60586f7afe4e086df0c4",
+        "master2": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep2.png",
+        "sha256b": "86883c87e969250fa7a76628294f4a8f7fa882aee5af3a334ccd32d0c200831e",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep.png",
+        "sha256": "e04bca28749b54916ae1ee23a29210ab2e8703211ad4d3d06ce5870b7734605e",
+        "method": "ImageGen from original, RGBA extraction on fixed baseline",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/mia-pleamar-sweep/00-01.png",
+          "pivot": [
+            0.5,
+            0.9661016949152542
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-sweep/01-02.png",
+          "pivot": [
+            0.5,
+            0.9661016949152542
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-sweep/02-06.png",
+          "pivot": [
+            0.5,
+            0.9661016949152542
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-sweep/03-03.png",
+          "pivot": [
+            0.5,
+            0.9661016949152542
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-sweep/04-07.png",
+          "pivot": [
+            0.5,
+            0.9661016949152542
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-sweep/05-04.png",
+          "pivot": [
+            0.5,
+            0.9661016949152542
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-sweep/06-08.png",
+          "pivot": [
+            0.5,
+            0.9661016949152542
+          ]
+        },
+        {
+          "file": "res://characters/imported/mia-pleamar-sweep/07-05.png",
+          "pivot": [
+            0.5,
+            0.9661016949152542
+          ]
+        }
+      ]
+    },
+    "mike-pleamar-sweep": {
+      "id": "mike-pleamar-sweep",
+      "version": 1,
+      "kind": "animation",
+      "character": "mike",
+      "campaign": "stormwreck-isle",
+      "anatomy": "humanoid-tall",
+      "action": "pleamar_sweep",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 10,
+      "loop": false,
+      "minimumDistinctFrames": 8,
+      "referenceHeight": 287,
+      "pivot": [
+        0.5,
+        0.9674267100977199
+      ],
+      "dependencies": [
+        "mike"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/08.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mike/idle-05.png",
+        "originalSha256": "5b9aaa618689504be383ffead7417faef978b0338f66ad5544d070a4e4c95c32",
+        "master2": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep2.png",
+        "sha256b": "86883c87e969250fa7a76628294f4a8f7fa882aee5af3a334ccd32d0c200831e",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep.png",
+        "sha256": "e04bca28749b54916ae1ee23a29210ab2e8703211ad4d3d06ce5870b7734605e",
+        "method": "ImageGen from original, RGBA extraction on fixed baseline",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/mike-pleamar-sweep/00-01.png",
+          "pivot": [
+            0.5,
+            0.9674267100977199
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-sweep/01-02.png",
+          "pivot": [
+            0.5,
+            0.9674267100977199
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-sweep/02-05.png",
+          "pivot": [
+            0.5,
+            0.9674267100977199
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-sweep/03-03.png",
+          "pivot": [
+            0.5,
+            0.9674267100977199
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-sweep/04-06.png",
+          "pivot": [
+            0.5,
+            0.9674267100977199
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-sweep/05-07.png",
+          "pivot": [
+            0.5,
+            0.9674267100977199
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-sweep/06-04.png",
+          "pivot": [
+            0.5,
+            0.9674267100977199
+          ]
+        },
+        {
+          "file": "res://characters/imported/mike-pleamar-sweep/07-08.png",
+          "pivot": [
+            0.5,
+            0.9674267100977199
+          ]
+        }
+      ]
+    },
+    "sw-spore-octopus-pleamar-sweep": {
+      "id": "sw-spore-octopus-pleamar-sweep",
+      "version": 1,
+      "kind": "animation",
+      "character": "sw-spore-octopus",
+      "campaign": "stormwreck-isle",
+      "anatomy": "cephalopod",
+      "action": "pleamar_sweep",
+      "direction": "e",
+      "directionAliases": {
+        "n": false,
+        "ne": false,
+        "se": false,
+        "s": false,
+        "sw": true,
+        "w": true,
+        "nw": true
+      },
+      "fps": 10,
+      "loop": false,
+      "minimumDistinctFrames": 8,
+      "referenceHeight": 230,
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "dependencies": [
+        "sw-spore-octopus"
+      ],
+      "compatibility": {
+        "preservesAppearance": true,
+        "embeddedSlotsRetained": true,
+        "overlay": "none"
+      },
+      "frames": [
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/05.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/01.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/02.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/06.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/03.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/07.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/04.png",
+        "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/08.png"
+      ],
+      "production": {
+        "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+        "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+        "master2": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep2.png",
+        "sha256b": "86883c87e969250fa7a76628294f4a8f7fa882aee5af3a334ccd32d0c200831e",
+        "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep.png",
+        "sha256": "e04bca28749b54916ae1ee23a29210ab2e8703211ad4d3d06ce5870b7734605e",
+        "method": "ImageGen from original, RGBA extraction on fixed baseline",
+        "preserveNativeResolution": true
+      },
+      "review": {
+        "userAcceptance": "pending",
+        "visual": "see scoped native review"
+      },
+      "runtimeFrames": [
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-sweep/00-05.png",
+          "pivot": [
+            0.5,
+            0.96
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-sweep/01-01.png",
+          "pivot": [
+            0.5,
+            0.96
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-sweep/02-02.png",
+          "pivot": [
+            0.5,
+            0.96
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-sweep/03-06.png",
+          "pivot": [
+            0.5,
+            0.96
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-sweep/04-03.png",
+          "pivot": [
+            0.5,
+            0.96
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-sweep/05-07.png",
+          "pivot": [
+            0.5,
+            0.96
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-sweep/06-04.png",
+          "pivot": [
+            0.5,
+            0.96
+          ]
+        },
+        {
+          "file": "res://characters/imported/sw-spore-octopus-pleamar-sweep/07-08.png",
+          "pivot": [
+            0.5,
+            0.96
+          ]
+        }
+      ]
+    }
+  },
+  "overlays": {},
+  "bindings": {},
+  "anatomies": {
+    "cephalopod": {
+      "version": 1,
+      "id": "cephalopod",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.23
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "mantle": [
+          0.5,
+          0.28
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "arm_1": [
+          0.12,
+          0.64
+        ],
+        "arm_2": [
+          0.2,
+          0.82
+        ],
+        "arm_3": [
+          0.35,
+          0.94
+        ],
+        "arm_4": [
+          0.48,
+          0.98
+        ],
+        "arm_5": [
+          0.62,
+          0.94
+        ],
+        "arm_6": [
+          0.77,
+          0.82
+        ],
+        "arm_7": [
+          0.88,
+          0.64
+        ],
+        "arm_8": [
+          0.82,
+          0.44
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "mantle",
+        "root",
+        "arm_1",
+        "arm_2",
+        "arm_3",
+        "arm_4",
+        "arm_5",
+        "arm_6",
+        "arm_7",
+        "arm_8"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "dragon-quadruped": {
+      "version": 1,
+      "id": "dragon-quadruped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.35,
+          0.35
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ],
+        "jaw": [
+          0.22,
+          0.35
+        ],
+        "wing_left": [
+          0.22,
+          0.2
+        ],
+        "wing_right": [
+          0.78,
+          0.2
+        ],
+        "tail_root": [
+          0.72,
+          0.55
+        ],
+        "tail_tip": [
+          0.96,
+          0.84
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "fungal-biped": {
+      "version": 1,
+      "id": "fungal-biped",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "crown": [
+          0.5,
+          0.15
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "humanoid-dwarf": {
+      "id": "humanoid-dwarf",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-small": {
+      "id": "humanoid-small",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "humanoid-tall": {
+      "id": "humanoid-tall",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "limbless-winged": {
+      "version": 1,
+      "id": "limbless-winged",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "wing_left": [
+          0.13,
+          0.29
+        ],
+        "wing_right": [
+          0.86,
+          0.29
+        ],
+        "tail_root": [
+          0.63,
+          0.66
+        ],
+        "tail_tip": [
+          0.83,
+          0.88
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "plant": {
+      "id": "plant",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "crown": [
+          0.5,
+          0.18
+        ],
+        "stem": [
+          0.5,
+          0.5
+        ],
+        "root": [
+          0.5,
+          0.98
+        ],
+        "branch_left": [
+          0.2,
+          0.45
+        ],
+        "branch_right": [
+          0.8,
+          0.45
+        ]
+      },
+      "requiredAnchors": [
+        "crown",
+        "stem",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "quadruped": {
+      "id": "quadruped",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.83,
+          0.22
+        ],
+        "neck": [
+          0.7,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.4
+        ],
+        "back": [
+          0.43,
+          0.23
+        ],
+        "waist": [
+          0.32,
+          0.48
+        ],
+        "hip": [
+          0.23,
+          0.5
+        ],
+        "knee_front_left": [
+          0.72,
+          0.72
+        ],
+        "knee_front_right": [
+          0.65,
+          0.72
+        ],
+        "knee_hind_left": [
+          0.22,
+          0.72
+        ],
+        "knee_hind_right": [
+          0.3,
+          0.72
+        ],
+        "foot_front_left": [
+          0.75,
+          0.97
+        ],
+        "foot_front_right": [
+          0.65,
+          0.97
+        ],
+        "foot_hind_left": [
+          0.2,
+          0.97
+        ],
+        "foot_hind_right": [
+          0.3,
+          0.97
+        ],
+        "tail": [
+          0.11,
+          0.4
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "back",
+        "foot_front_left",
+        "foot_front_right",
+        "foot_hind_left",
+        "foot_hind_right"
+      ],
+      "slots": [
+        "back",
+        "waist"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    },
+    "reptilian-small": {
+      "version": 1,
+      "id": "reptilian-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "reptilian-winged-small": {
+      "version": 1,
+      "id": "reptilian-winged-small",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "tail_root": [
+          0.52,
+          0.72
+        ],
+        "tail_tip": [
+          0.9,
+          0.86
+        ],
+        "wing_left": [
+          0.16,
+          0.35
+        ],
+        "wing_right": [
+          0.84,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "hand_right",
+        "hand_left",
+        "back",
+        "waist"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "serpentine": {
+      "version": 1,
+      "id": "serpentine",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.38,
+          0.18
+        ],
+        "neck": [
+          0.45,
+          0.32
+        ],
+        "torso": [
+          0.5,
+          0.56
+        ],
+        "tail_root": [
+          0.61,
+          0.7
+        ],
+        "tail_tip": [
+          0.86,
+          0.9
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "neck",
+        "torso",
+        "tail_root",
+        "tail_tip",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged-insect": {
+      "version": 1,
+      "id": "winged-insect",
+      "kind": "anatomy",
+      "coordinates": "normalised visible image bounds; x right/y down; seed anchors require per-frame review",
+      "anchors": {
+        "head": [
+          0.5,
+          0.26
+        ],
+        "torso": [
+          0.5,
+          0.5
+        ],
+        "proboscis": [
+          0.5,
+          0.76
+        ],
+        "wing_left": [
+          0.15,
+          0.34
+        ],
+        "wing_right": [
+          0.85,
+          0.34
+        ],
+        "leg_1": [
+          0.28,
+          0.6
+        ],
+        "leg_2": [
+          0.3,
+          0.73
+        ],
+        "leg_3": [
+          0.36,
+          0.87
+        ],
+        "leg_4": [
+          0.72,
+          0.6
+        ],
+        "leg_5": [
+          0.7,
+          0.73
+        ],
+        "leg_6": [
+          0.64,
+          0.87
+        ],
+        "root": [
+          0.5,
+          0.98
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "proboscis",
+        "wing_left",
+        "wing_right",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4",
+        "leg_5",
+        "leg_6",
+        "root"
+      ],
+      "slots": [],
+      "frameOverrides": {},
+      "status": "seed; one base pose, no directional animation inferred"
+    },
+    "winged": {
+      "id": "winged",
+      "kind": "anatomy",
+      "version": 1,
+      "coordinates": "normalised visible frame bounds; x right, y down; original and mirrored frames share source-space coordinates",
+      "anchors": {
+        "head": [
+          0.5,
+          0.12
+        ],
+        "neck": [
+          0.5,
+          0.23
+        ],
+        "shoulder_left": [
+          0.33,
+          0.28
+        ],
+        "shoulder_right": [
+          0.67,
+          0.28
+        ],
+        "torso": [
+          0.5,
+          0.42
+        ],
+        "back": [
+          0.5,
+          0.39
+        ],
+        "elbow_left": [
+          0.27,
+          0.44
+        ],
+        "elbow_right": [
+          0.73,
+          0.44
+        ],
+        "hand_left": [
+          0.27,
+          0.59
+        ],
+        "hand_right": [
+          0.73,
+          0.59
+        ],
+        "waist": [
+          0.5,
+          0.58
+        ],
+        "hip": [
+          0.5,
+          0.65
+        ],
+        "knee_left": [
+          0.41,
+          0.78
+        ],
+        "knee_right": [
+          0.59,
+          0.78
+        ],
+        "ankle_left": [
+          0.39,
+          0.93
+        ],
+        "ankle_right": [
+          0.61,
+          0.93
+        ],
+        "foot_left": [
+          0.37,
+          0.99
+        ],
+        "foot_right": [
+          0.63,
+          0.99
+        ],
+        "wing_left": [
+          0.15,
+          0.35
+        ],
+        "wing_right": [
+          0.85,
+          0.35
+        ]
+      },
+      "requiredAnchors": [
+        "head",
+        "torso",
+        "wing_left",
+        "wing_right"
+      ],
+      "slots": [
+        "head",
+        "clothing",
+        "armor",
+        "shoulders",
+        "hands",
+        "feet",
+        "back",
+        "waist",
+        "main_hand",
+        "off_hand"
+      ],
+      "frameOverrides": {},
+      "status": "seed; per-frame corrections require visual review"
+    }
+  },
+  "provenance": [
+    {
+      "id": "maria-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-sweep/00-01.png",
+      "sha256": "43859566259e2e0c1bc8288cb958d3f1afd2b5aeb9030e69ebc01197ff8b35e7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-sweep/01-05.png",
+      "sha256": "8d312d357875df534aeb32ff5b06c721d8a294321e632db7a80766b04ba40990",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-sweep/02-02.png",
+      "sha256": "7fd0565d07b421d3dded36bb8c53e1342bdc635767663921ef5ed03772e17730",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-sweep/03-03.png",
+      "sha256": "6e2bd605d7a19e079cf588da9c1ffd56ff7d406a8e0d4a6e32b4540058d791d7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-sweep/04-06.png",
+      "sha256": "8e2273a1aefa8a6ed65086499da8bf5971e0363c137ba7fa8cc153f9139f2958",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-sweep/05-07.png",
+      "sha256": "4890499015318e1523b127c3b037c4c7a4854abc5f5fb0fecaacce3d5e66efbc",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-sweep/06-04.png",
+      "sha256": "a9e3fc68eb1448e3f1c4284431f787263c2436e15ef0aee01d1e3912a0c724cb",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/maria/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/maria-pleamar-sweep/07-08.png",
+      "sha256": "a607465f3fb15d26b804cd5aa465e8d4ceb37a6d665856a410c5173162a84052",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "maria-pleamar-sweep",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/maria-pleamar-sweep.json",
+      "sha256": "e1eb2040084a67c93b8bd11714cf52fed1ef91e0a9ec90c84ab6cad106f0f6cc"
+    },
+    {
+      "id": "mia-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-sweep/00-01.png",
+      "sha256": "44ceb7c6ed729214ecd7d7e86a531610996a8623c1b55941d200b2031c0e8ad4",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-sweep/01-02.png",
+      "sha256": "2ffd68456a252515991fd00c7d79bb60af0c9514aa1a2bd80eef1235cfb75b46",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-sweep/02-06.png",
+      "sha256": "90c1c0cec4b4a8350ee29135f7ad0a7ab62781ec83d45c8d9cc719f21f4c44d0",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-sweep/03-03.png",
+      "sha256": "00f0954e7d675ab3435ffc3703833c7108c91e1af500aea9a1cd8c74ffac5475",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-sweep/04-07.png",
+      "sha256": "a1bb4cbfe2a7e9c9f01d6c680bdaadcb9f0c6512b10d768cf913d8546e6339fa",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-sweep/05-04.png",
+      "sha256": "adf1488e00030bea92973e77b2c44039c213ca459fe2151f4a3f73de0ab36db3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-sweep/06-08.png",
+      "sha256": "0853cf401a3719e362c7ed81614e99b095557be7cd7839e64c6795329e655fcc",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/mia-pleamar-sweep/07-05.png",
+      "sha256": "26de3cf08a25cad575e4346c926791e77495eab38e0604a9e30eb323acb4c84e",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mia-pleamar-sweep",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/mia-pleamar-sweep.json",
+      "sha256": "c735a13191e8698e2604fd21eddfd99edb83fd260c3401704c7069ec3d2c169d"
+    },
+    {
+      "id": "mike-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-sweep/00-01.png",
+      "sha256": "6ade99fbe96d7b840bd39ec285cb544ba2d4366c10552931d31440ba7cc661a2",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-sweep/01-02.png",
+      "sha256": "8fbb1d636666e39e19e570ff1d22f0ae60189b4b26d06c8a507ff26f0d3e1448",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-sweep/02-05.png",
+      "sha256": "688f930eb2eb272d2f9dab77e9fa26736da7603ffca9c6663012cfcf588dad60",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-sweep/03-03.png",
+      "sha256": "8142fda3af4eda3a9d76ae9017eb8bd6a576950bebc200398c0cbb75347861d6",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-sweep/04-06.png",
+      "sha256": "a6b02e275a7f3df7dccdca2f842fcb431d94408f36b69e12c9833eaf94a594d3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-sweep/05-07.png",
+      "sha256": "0501a5cad23b3c5a4965e9d10dbd12b8ae931caadfc648dabd7f53dace03bc09",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-sweep/06-04.png",
+      "sha256": "74f1779a74793d59f986a0fc205205cb1c4e179ad175d7200922e69f9fed3441",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mike/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/mike-pleamar-sweep/07-08.png",
+      "sha256": "ae6d4d2aa3de44784dace713da41d5f4c1671c52b5478f90c7f5f3072e48fde5",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "mike-pleamar-sweep",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/mike-pleamar-sweep.json",
+      "sha256": "a105cad3f16284a935222cc8604d965f629345d118562935898ae2a3e746b021"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-sweep/00-05.png",
+      "sha256": "a32643698cba716527eb94708cb3a192cfdd303286b8a54591d446a1b91e5af8",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-sweep/01-01.png",
+      "sha256": "fea449d4e9822196790b0be9cf45be1491acf5e051a78afc578f19bde53f40fe",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-sweep/02-02.png",
+      "sha256": "6835cf7f0a535f037f1784e0d3e4f5e90b3f4b4e10698537008cd9dd363aeb15",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-sweep/03-06.png",
+      "sha256": "60fc78cea2ea0a89641e57467c45faedf8f8c498965aa3cff7fa6179780054b7",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-sweep/04-03.png",
+      "sha256": "e677ab9f3bc634cd32f4cae40dca713065456c047aebe86b2475e55420eb836c",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-sweep/05-07.png",
+      "sha256": "86939a401bffd1e8a14ab68f9f8697a28e04a68cefd1020241342b427d97b1fc",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-sweep/06-04.png",
+      "sha256": "d5ccfd7c2c7b17ad012de24033c1420bab3203bc8eebecdef7473f2c3a7d87d3",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-sweep",
+      "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/arm/08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus-pleamar-sweep/07-08.png",
+      "sha256": "f9bb590c250ce1add16aac523cc7eebbe90651c4afdadd0894dcbb4e3cb537f0",
+      "operation": "byte-exact animation source copy; scale uses explicit standing reference height"
+    },
+    {
+      "id": "sw-spore-octopus-pleamar-sweep",
+      "definition": "prototypes/godot-shared/characters/definitions/animations/sw-spore-octopus-pleamar-sweep.json",
+      "sha256": "50b737b3c18d146c951dfdd5a7fffd6b73724dc5b7b538a98c8c28b84ee3e5b8"
+    },
+    {
+      "id": "maria",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/maria.json",
+      "sha256": "791deb5172166b06b11e8c7d13be94da6003c482c2369520de08adf514f62326"
+    },
+    {
+      "id": "mia",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/mia.json",
+      "sha256": "80fa586a63401eeb62a52f9145c150e65d2d1a8fde85504356d2b5ca3ac435d0"
+    },
+    {
+      "id": "mike",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/mike.json",
+      "sha256": "e5baa47bd6d886a64241365b763b3946f2ab9b241e16c81497d3edb61d142a46"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-01.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/00-idle-01.png",
+      "sha256": "18cb9aabd5147fa3fe9f5e9df8122cb96dfaca0a7f76a6e31716547577b7740c",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-02.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/01-idle-02.png",
+      "sha256": "d33de7a1d3a81447ea4db4abfcc85c5b39845ef97406580c34b14e572e49021a",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-03.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/02-idle-03.png",
+      "sha256": "706f47a290347d591156cd6822d99c3a355bfad1a6f7113f7113f13a398e8b81",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-04.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/03-idle-04.png",
+      "sha256": "2f3fd1d9b923e783f466881ed2422eaa799686c0b007c55d96688be85760e7c6",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-05.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/04-idle-05.png",
+      "sha256": "e9e22e4964e685093ae422b04a93a9ac1ce0ff5c14fb04299019837b3ce4eb0d",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-06.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/05-idle-06.png",
+      "sha256": "d7a696a4007b46da58240d4c5cd08eb99d189dcd95ccaba50c8c330ccff68d54",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-07.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/06-idle-07.png",
+      "sha256": "4d6e20da8c93489e074dc0ea5df2a1ce1f5be4ed35df2c2eceb57f5b48e7961e",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "source": "campaigns/stormwreck-isle/public/art/characters/base-v1/spore-octopus/idle-08.png",
+      "derived": "prototypes/godot-shared/characters/imported/sw-spore-octopus/07-idle-08.png",
+      "sha256": "4cb2cdd2e47bea7d6b67e72d61fd297205ea65a00aed50c0407b11bf9c9172be",
+      "operation": "byte-exact source copy; original preserved"
+    },
+    {
+      "id": "sw-spore-octopus",
+      "definition": "prototypes/godot-shared/characters/definitions/characters/sw-spore-octopus.json",
+      "sha256": "d50bf2d7edb95082b1d1f97040fa15a046c8950e3638ba3b15d8d2d3348394fd"
+    }
+  ],
+  "review": {
+    "evidence": [
+      "output/audit-sinensa-pulpo-28/sweep/final/preview.jpg",
+      "output/audit-sinensa-pulpo-28/sweep/final/inspect.txt"
+    ],
+    "revision": "b9d86240d036738270e22ec7ac6e7e44717a622f3a71f51b16645f2e1f456e12",
+    "nativeReport": "output/audit-sinensa-pulpo-28/sweep/final/duels-native.json",
+    "scope": "pleamar-sweep",
+    "visual": "reviewed",
+    "technical": "passed"
+  },
+  "scope": {
+    "name": "pleamar-sweep",
+    "ids": [
+      "mia",
+      "mia-pleamar-sweep",
+      "mike",
+      "mike-pleamar-sweep",
+      "maria",
+      "maria-pleamar-sweep",
+      "sw-spore-octopus",
+      "sw-spore-octopus-pleamar-sweep"
+    ]
+  }
+}

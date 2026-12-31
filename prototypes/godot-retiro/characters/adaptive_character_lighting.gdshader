@@ -29,6 +29,9 @@ varying vec3 v_view_right;
 varying vec3 v_view_up;
 varying vec3 v_view_front;
 varying vec2 v_body_xy;
+uniform vec4 cap_pigment : source_color = vec4(1.0);
+uniform vec4 root_pigment : source_color = vec4(1.0);
+uniform float cap_edge = 0.0;
 varying vec2 v_tex_uv;
 
 float bayer4x4(vec2 frag_xy) {
@@ -97,6 +100,16 @@ void fragment() {
 	}
 
 	vec3 paint = frame.rgb * COLOR.rgb;
+	if (cap_edge > 0.0) {
+		float local_y = (uv.y-frame_region.y)/max(0.001,frame_region.w);
+		float crown = 1.0-smoothstep(cap_edge-0.085,cap_edge+0.045,local_y);
+		vec3 pigment = mix(root_pigment.rgb,cap_pigment.rgb,crown);
+		vec3 weights = vec3(0.2126,0.7152,0.0722);
+		float value = dot(paint,weights);
+		vec3 hue = pigment/max(dot(pigment,weights),0.065);
+		float strength = mix(0.58,0.93,crown)*(1.0-smoothstep(0.52,1.0,value));
+		paint = mix(paint,hue*value,strength);
+	}
 	float wet = 0.0;
 	if (dot(wet_lower + wet_upper, vec4(1.0)) > 0.045) {
 		vec2 frame_uv = (UV - frame_region.xy) / max(frame_region.zw, vec2(0.0001));

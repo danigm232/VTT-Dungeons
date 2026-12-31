@@ -71,6 +71,7 @@ func _run() -> void:
 	scene.call("_on_octopus_command", 101)
 	act.set_process(false)
 	act._process(0.82)
+	check(act._open_water(act.prop_root,0.54), "El brazo sale de agua libre junto al bote")
 	check(act.actor.pose == "breach" and tenv.boat_state == "intact", "El bote sigue intacto al alzar el brazo")
 	scene.call("_on_octopus_command", 5)
 	act._process(0.1)
@@ -82,6 +83,7 @@ func _run() -> void:
 	act._process(0.12)
 	act._process(0.11)
 	check(tenv.ramp_state != "damaged", "Una orden simultánea no cambia el objetivo")
+	check(tenv.b1_deformation_count == 1, "Un solo impacto, sin salpicadura en otra roca")
 	check(str(tenv.get("boat_state")) == "damaged",
 		"Bloque 1: Primer impacto del Pulpo daña y escora el bote ('damaged')")
 	act._process(1.65)
@@ -89,6 +91,10 @@ func _run() -> void:
 	var r2: Dictionary = tenv.call("octopus_smash_boat", true)
 	check(str(tenv.get("boat_state")) == "destroyed" and scene.find_child("ShatteredRowboatWreck", true, false) != null,
 		"Bloque 1: Segundo impacto del Pulpo destroza el bote en tablones flotantes ('destroyed')")
+
+	var wreck = scene.find_child("ShatteredRowboatWreck", true, false)
+	check(wreck != null and wreck.has_node("Bow") and wreck.has_node("Stern") and wreck.get_child_count()==16,
+		"Proa y popa separadas con catorce fragmentos")
 
 	# Derrumbe parcial de la rampa B1->B2 + bloqueo de salto corto para FUE 8 + reparación con 'Anclar' cuerda
 	var rr: Dictionary = tenv.call("octopus_break_ramp", true)

@@ -1,0 +1,67 @@
+{
+  "action": "combat_idle",
+  "anatomy": "humanoid-small",
+  "campaign": "stormwreck-isle",
+  "character": "maria",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "sw",
+  "fps": 10,
+  "frames": [
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/01.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/02.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/03.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/04.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/05.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/06.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/07.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/08.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/09.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/10.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/11.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/12.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/13.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/14.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/15.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/16.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/17.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/18.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/19.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/20.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/21.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/22.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/23.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/24.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/25.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/26.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/27.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/28.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/29.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-guard-sw/30.webp"
+  ],
+  "id": "sw-compass-maria-guard-sw",
+  "kind": "animation",
+  "loop": true,
+  "minimumDistinctFrames": 30,
+  "pivot": [
+    0.5,
+    0.98666656
+  ],
+  "production": {
+    "method": "Directional joint bake with fixed soles",
+    "profile": "maria",
+    "direction": "sw",
+    "base": "sw-retreat-maria-idle-sw",
+    "sourceHash": "067b6750dbf9d22a04a383e6203d6a215be494bac680270f161e7f513b42fd9f",
+    "rig": "scripts/bake-compass-idles.py"
+  },
+  "referenceHeight": 291.2,
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "version": 1
+}

@@ -20,3 +20,24 @@ static func view_direction(body: Node3D, direction: String) -> String:
 	if right.length_squared()<.01 or back.length_squared()<.01: return direction
 	var octant:=posmod(roundi(atan2(heading.dot(back),heading.dot(right))/(PI/4)),8)
 	return DIRECTIONS[octant]
+
+# Preserve a side-on hit drawing where available. Other views brace on the
+# planted half of their own directional stride, then recover in reverse.
+static func impact_clip(profile: Dictionary, dir: String, key: String) -> Dictionary:
+	var bank: Dictionary = profile.get("dir_states", {}).get(key, {})
+	var side: Dictionary = bank.get(dir, profile.clips.get(key, {}))
+	var step: Array = profile.get("dir_walk", {}).get(dir, {}).get("frames", [])
+	if step.size() >= 4 and (dir not in ["e", "w"] or side.is_empty() or side.get("loop", false)):
+		return {"frames":[step[0],step[1],step[2],step[3],step[2],step[1],step[0]],
+			"fps":14.0,"loop":false,"drawn_motion":true}
+	if side.is_empty(): return {}
+	var clip := side.duplicate()
+	clip.fps = maxf(12.0, clip.get("fps", 12.0))
+	clip.loop = false
+	if not bank.has(dir) and dir in ["w", "nw", "sw"]: clip.flip_h = true
+	return clip
+
+static func recoil(direction: Vector3, elapsed: float) -> Vector3:
+	var t := clampf(elapsed / 0.38, 0.0, 1.0)
+	var pulse := smoothstep(0.0, 0.21, t) * (1.0 - smoothstep(0.21, 1.0, t))
+	return direction.normalized() * (0.105 * pulse)

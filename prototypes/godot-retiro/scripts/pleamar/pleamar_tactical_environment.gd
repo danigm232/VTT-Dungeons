@@ -37,6 +37,8 @@ var ledge_climb: Node = null
 var vtt_ui: Node = null
 
 var boat_wreck_visual: Node3D = null
+var wreck_age := 0.0
+var damage_age := 0.0
 var ramp_breach_visual: Node3D = null
 var ramp_rope_anchor_visual: Node3D = null
 var tactical_props_root: Node3D = null
@@ -200,6 +202,7 @@ func _register_block1_octopus_targets() -> void:
 		"radius": 2.0,
 		"aim_height": 0.45,
 		"visual_node": boat_node,
+		"custom_wreck": true,
 		"verb": "Romper",
 	})
 
@@ -233,6 +236,7 @@ func attack_from_water(id: int) -> bool:
 		104: effect = _sweep.bind(false)
 		_: return false
 	if id == 101:
+		if boat_state=="destroyed": return false
 		if is_instance_valid(cave_builder) and "rowboat_present" in cave_builder and not bool(cave_builder.get("rowboat_present")):
 			_notify_mesa("No hay ningún bote en la boca de B1 (el grupo llegó a pie).")
 			return false
@@ -240,14 +244,15 @@ func attack_from_water(id: int) -> bool:
 		interactables_controller.call("trigger_b1_octopus_ambush", true, true)
 	var target := Vector3.INF
 	if id == 101:
-		target = core.call("get_prop", "b1_approach_rowboat").get("pos", Vector3.INF)
+		target = cave_builder.rowboat_node.global_position
 	elif id == 102:
-		target = PleamarStruct.cell_to_world(40.65, 30.35, 0.2)
+		target = PleamarStruct.cell_to_world(40.65, 29.88, 0.7)
+		target.y = _query_pleamar_floor_y(target,0.7)
 	var started: bool = act.strike_from_water(-1 if id in [101, 104] else 1, effect, target)
 	if started and target.is_finite():
 		# La cámara abarca el punto de contacto y la raíz del brazo, sin mover la ficha.
 		var focus := target + Vector3.UP * (_get_octopus_world_pos().y + 1.0 - target.y)
-		main_ctrl.call("_set_manual_camera", focus, 11.5, 37.0, -22.0 if id == 101 else -49.0, id != 101, "b1")
+		main_ctrl.call("_set_manual_camera", focus, 11.5, 37.0, -22.0 if id == 101 else 49.0, id != 101, "b1")
 	return started
 
 func octopus_smash_boat(instant: bool = false) -> Dictionary:
@@ -255,7 +260,8 @@ func octopus_smash_boat(instant: bool = false) -> Dictionary:
 	return _hit_boat()
 
 func _hit_boat() -> Dictionary:
-	var bpos: Vector3 = core.call("get_prop", "b1_approach_rowboat").get("pos", Vector3.ZERO)
+	var bpos: Vector3 = cave_builder.rowboat_node.global_position
+	bpos.y = _get_pleamar_water_y(bpos)
 	var res: Dictionary = core.call("apply_damage_to_prop", "b1_approach_rowboat", "bludgeoning", 10, "Pulpo Siervo Espora", "octopus-slam")
 	_pulse_water_wave_at(bpos)
 	_spawn_b1_impact_deformation(bpos, "timber")
@@ -266,7 +272,8 @@ func octopus_break_ramp(instant: bool = false) -> Dictionary:
 	return _hit_ramp()
 
 func _hit_ramp() -> Dictionary:
-	var rpos := PleamarStruct.cell_to_world(41.6, 28.4, PleamarStruct.B1_RAMP_LIP_Y)
+	var rpos := PleamarStruct.cell_to_world(40.65,29.88,0.7)
+	rpos.y = _query_pleamar_floor_y(rpos,0.7)
 	var res: Dictionary = core.call("apply_damage_to_prop", "b1_to_b2_ramp_lip", "bludgeoning", 18, "Pulpo Siervo Espora", "octopus-slam")
 	_pulse_water_wave_at(PleamarStruct.cell_to_world(41.2, 29.8, 0.2))
 	_spawn_b1_impact_deformation(rpos, "basalt")
@@ -687,21 +694,24 @@ func _handle_rowboat_state_transition(new_state: String) -> void:
 	var boat_node: Node3D = cave_builder.get("rowboat_node") as Node3D if is_instance_valid(cave_builder) else null
 	if new_state == "damaged":
 		if is_instance_valid(boat_node):
-			boat_node.rotation.z = deg_to_rad(17.0)
-			boat_node.rotation.x = deg_to_rad(-7.0)
-			boat_node.position.y -= 0.11
+			damage_age = 0.0
+			boat_node.rotation.z = deg_to_rad(4.0)
+			boat_node.rotation.x = deg_to_rad(-6.0)
 		_notify_mesa("¡CRUJE EL BOTE! El impacto abre una vía de agua en el casco (Dañado · sirve de cobertura precaria, un golpe más lo partirá).")
 	elif new_state == "destroyed":
 		if is_instance_valid(boat_node):
 			boat_node.visible = false
 		_spawn_shattered_boat_wreck()
+		cave_builder.call("set_rowboat_present",false)
 		# Cualquier héroe subido/pegado al bote cae al agua
 		var bpos: Vector3 = core.call("get_prop", "b1_approach_rowboat").get("pos", Vector3.ZERO)
 		if main_ctrl and main_ctrl.get("party") is Array:
 			for tok_v in main_ctrl.get("party"):
 				var tok := tok_v as Node3D
-				if is_instance_valid(tok) and Vector2(tok.global_position.x - bpos.x, tok.global_position.z - bpos.z).length() <= 2.4:
-					tok.global_position.y = _get_pleamar_water_y(bpos) - 0.15
+				if not is_instance_valid(tok) or not boat_node: continue
+				var local := (tok.global_position-bpos).rotated(Vector3.UP,-boat_node.rotation.y)
+				if absf(local.x)<2.3 and absf(local.z)<0.85 and _query_pleamar_floor_y(tok.global_position)<_get_pleamar_water_y(bpos):
+					tok.global_position.y = _get_pleamar_water_y(bpos) - 0.45
 					tok.set_meta("tactical_wet", true)
 		# Bloquear salida marítima en bote si estaba activa
 		if main_ctrl:
@@ -721,20 +731,101 @@ func _spawn_shattered_boat_wreck() -> void:
 	boat_wreck_visual.position = Vector3(bpos.x, _get_pleamar_water_y(bpos) + 0.05, bpos.z)
 	add_child(boat_wreck_visual)
 
-	var wood_mat := StandardMaterial3D.new()
-	wood_mat.albedo_color = Color("#74563a")
-	wood_mat.roughness = 0.86
-	var plank := BoxMesh.new()
-	plank.size = Vector3(1.35, 0.09, 0.24)
-	for i in range(7):
-		var mi := MeshInstance3D.new()
-		mi.mesh = plank
-		mi.material_override = wood_mat
-		var a := float(i) * 0.92
-		var r := 0.35 + float(i % 3) * 0.42
-		mi.position = Vector3(cos(a) * r, 0.02 * float(i % 2), sin(a) * r)
-		mi.rotation = Vector3(0.12 * sin(float(i)), a + 0.4, 0.16 * cos(float(i)))
-		boat_wreck_visual.add_child(mi)
+	var boat: Node3D = cave_builder.rowboat_node
+	boat_wreck_visual.rotation.y = boat.rotation.y
+	# Conservar el color, la veta y los remaches del modelo real en dos mitades.
+	for sign_x in [-1.0,1.0]:
+		var half := Node3D.new()
+		half.name = "Bow" if sign_x>0 else "Stern"
+		boat_wreck_visual.add_child(half)
+		for key in ["BoatHullMesh","BoatGunwaleTrimMesh"]:
+			var source := boat.get_node(key) as MeshInstance3D
+			var arrays := source.mesh.surface_get_arrays(0)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var triangles := PackedInt32Array()
+			for j in range(0,vertices.size(),3):
+				if sign_x*(vertices[j].x+vertices[j+1].x+vertices[j+2].x)>0:
+					triangles.append_array(PackedInt32Array([j,j+1,j+2]))
+			arrays[Mesh.ARRAY_INDEX] = triangles
+			var fragment := MeshInstance3D.new()
+			var mesh := ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+			fragment.mesh = mesh
+			fragment.material_override = source.material_override
+			half.add_child(fragment)
+	var wood := StandardMaterial3D.new()
+	wood.albedo_texture = load("res://assets/textures/oak-v4.webp")
+	wood.vertex_color_use_as_albedo = true
+	wood.cull_mode = BaseMaterial3D.CULL_DISABLED
+	wood.roughness = 0.6
+	for i in 14:
+		var chip := MeshInstance3D.new()
+		chip.mesh = _broken_board(i)
+		chip.material_override = wood
+		boat_wreck_visual.add_child(chip)
+	_animate_boat(0.0)
+
+func _broken_board(i: int) -> ArrayMesh:
+	# Listones con dos caras, cantos y testas astilladas.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var length := 0.42+float((i*7)%11)*0.107
+	var width := 0.085+float(i%5)*0.028
+	var tone := Color("#d4a674").darkened(0.06*(i%6))
+	for j in 6:
+		var strip: Array[Vector3] = []
+		for row in [j,j+1]:
+			var z := width*(float(row)/6.0-0.5)
+			var a := length*(-0.5+0.15*sin(row*4.8+i))
+			var b := length*(0.5+0.12*cos(row*4.1-i))
+			strip.append_array([Vector3(a,0,z),Vector3(b,0,z),Vector3(b,0.055,z),Vector3(a,0.055,z)])
+		for k in 4:
+			var n := (k+1)%4
+			st.set_color(tone if k==2 else tone.darkened(0.33))
+			for idx in [k,n,n+4,k,n+4,k+4]:
+				var v := strip[idx]
+				st.set_uv(Vector2(v.x,v.z*2+v.y))
+				st.add_vertex(v)
+		for end in [0,4]:
+			if (end==0 and j==0) or (end==4 and j==5):
+				for idx in [0,1,2,0,2,3]:
+					var v := strip[end+idx]
+					st.set_uv(Vector2(v.x,v.y))
+					st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
+
+func _animate_boat(delta: float) -> void:
+	if boat_state=="damaged" and is_instance_valid(cave_builder.rowboat_node):
+		damage_age += delta
+		var boat: Node3D = cave_builder.rowboat_node
+		var sway := sin(9.0*damage_age)*exp(-2.2*damage_age)
+		boat.rotation.z = 0.07+0.18*sway
+		boat.rotation.x = -0.10-0.20*sway
+		boat.position.y = _get_pleamar_water_y(boat.position)-0.055*smoothstep(0.0,0.8,damage_age)-0.12*sway
+	if not is_instance_valid(boat_wreck_visual): return
+	var old := wreck_age
+	wreck_age += delta
+	var t := wreck_age
+	boat_wreck_visual.position.y = _get_pleamar_water_y(boat_wreck_visual.position)
+	for i in boat_wreck_visual.get_child_count():
+		var part := boat_wreck_visual.get_child(i) as Node3D
+		if i<2:
+			var side := 1.0 if i==0 else -1.0
+			var split := 1.0-exp(-2.7*t)
+			part.position = Vector3(side*0.52*split,0.16*sin(t*8)*exp(-2*t)-0.42*split,side*0.26*split)
+			part.rotation = Vector3(side*0.35*split,side*0.17*split,0.07+side*0.21*split)
+			continue
+		var phase := i*2.4
+		var duration := 0.57+0.067*(i%7)
+		var u := minf(1.0,t/duration)
+		var drift := 1.0-exp(-0.74*maxf(0,t-duration))
+		var radius := (0.44+0.28*(i%6))*u+drift*0.39
+		var height := 0.27*(1.0-u)+4.9*t*maxf(0,duration-t)
+		part.position = Vector3(radius*cos(phase),height+0.022*sin(2.4*t+phase),radius*sin(phase))
+		part.rotation = Vector3(0.12*cos(t+phase)+TAU*u,phase+0.18*drift,0.08*sin(t+phase)+PI*2*u)
+		if old<duration and t>=duration:
+			_spawn_burst_particles(part.global_position,Color("#bfebfc"),6,1.6)
 
 func _handle_ramp_fractured() -> void:
 	if ramp_state != "intact":
@@ -962,6 +1053,9 @@ func _connect_octopus_battle_deformations() -> void:
 			act.connect("strike_contact", Callable(self, "_on_octopus_strike_contact"))
 
 func _on_octopus_strike_contact(side_dir: int) -> void:
+	# El impacto dirigido ya generó la deformación en _hit_boat o _hit_ramp.
+	var act = npcs_builder.get("octopus_action")
+	if is_instance_valid(act) and act.contact_target.is_finite(): return
 	var octo_p := _get_octopus_world_pos()
 	var impact_p := octo_p + Vector3(float(side_dir) * 2.1, 0.0, -0.8 if side_dir < 0 else 0.8)
 	_spawn_b1_impact_deformation(impact_p, "water_slam")
@@ -980,7 +1074,7 @@ func _spawn_b1_impact_deformation(world_pos: Vector3, kind: String = "basalt") -
 	battle_deformations_root.add_child(host)
 
 	# 1. Cráter / grieta oscura de impacto + fragmentos angulosos de basalto (o astillas del bote)
-	if on_land or kind == "basalt":
+	if (on_land and kind!="timber") or kind == "basalt":
 		var crater := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
 		cm.top_radius = 1.15
@@ -1010,8 +1104,13 @@ func _spawn_b1_impact_deformation(world_pos: Vector3, kind: String = "basalt") -
 			host.add_child(chunk)
 
 	# 2. Géiser de espuma / esquirlas de piedra + lluvia de guijarros del techo de B1
-	_spawn_burst_particles(base_p + Vector3(0.0, 0.25, 0.0), Color(0.62, 0.95, 1.0) if kind == "water_slam" else Color(0.46, 0.58, 0.66), 34, 4.8)
-	_spawn_burst_particles(base_p + Vector3(0.0, 5.2, 0.0), Color(0.34, 0.42, 0.48), 16, 1.6)
+	if kind=="timber":
+		for flank in [-1.0,1.0]:
+			_spawn_burst_particles(base_p+Vector3(-0.4*flank,0.14,0.74*flank),Color("#c5f6ff"),24,3.8)
+		_spawn_burst_particles(base_p+Vector3.UP*0.41,Color("#af7941"),12,4.4)
+	else:
+		_spawn_burst_particles(base_p + Vector3(0.0, 0.25, 0.0), Color(0.62, 0.95, 1.0) if kind == "water_slam" else Color(0.46, 0.58, 0.66), 34, 4.8)
+		_spawn_burst_particles(base_p + Vector3(0.0, 5.2, 0.0), Color(0.34, 0.42, 0.48), 16, 1.6)
 	_pulse_camera_shake(0.28 if kind == "basalt" else 0.18)
 	_play_procedural_battle_sfx("timber_crack" if kind == "timber" else ("rock_shatter" if kind == "basalt" else "water_slam"))
 
@@ -1268,6 +1367,7 @@ func _play_procedural_battle_sfx(kind: String) -> void:
 	_battle_sfx_player.play()
 
 func _process(delta: float) -> void:
+	_animate_boat(delta)
 	if DisplayServer.get_name() == "headless":
 		return
 	# Física ambiental viva: goteo en B1 + llamaradas periódicas en las grietas sulfúricas de B6 (850e3aa4 & 806712a6)

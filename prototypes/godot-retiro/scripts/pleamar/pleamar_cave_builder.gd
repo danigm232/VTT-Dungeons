@@ -51,6 +51,33 @@ var room_shells: Dictionary = {} # room_id ("b1".."b6") -> Node3D (techo + frent
 var scenic_continuations_root: Node3D
 var rowboat_node: Node3D
 var rowboat_present: bool = false
+var _b1_stone_faces := {}
+
+# Proyección de las caras superiores visibles. Las cajas de navegación cubren
+# casillas enteras y no describen las muescas ni el vuelo de cada cornisa.
+func _index_b1_stones(surface: MeshInstance3D) -> void:
+	_b1_stone_faces.clear()
+	var faces := surface.mesh.get_faces()
+	for i in range(0,faces.size(),3):
+		var tri := PackedVector2Array()
+		var top := INF
+		for j in 3:
+			var v := surface.global_transform*faces[i+j]
+			top = minf(top,v.y)
+			tri.append(Vector2(v.x,v.z))
+		if top < PleamarStruct.ELEV_WALKWAY_SUBMERGED-0.11: continue
+		var bounds := Rect2(tri[0],Vector2.ZERO).expand(tri[1]).expand(tri[2])
+		for x in range(floori(bounds.position.x),floori(bounds.end.x)+1):
+			for y in range(floori(bounds.position.y),floori(bounds.end.y)+1):
+				var key := Vector2i(x,y)
+				if not _b1_stone_faces.has(key): _b1_stone_faces[key]=[]
+				_b1_stone_faces[key].append(tri)
+
+func has_b1_stone(point: Vector3) -> bool:
+	var p := Vector2(point.x,point.z)
+	for tri in _b1_stone_faces.get(Vector2i(p.floor()),[]):
+		if Geometry2D.is_point_in_polygon(p,tri): return true
+	return false
 var _waterfall_sfx_player: AudioStreamPlayer3D = null
 
 var _hex_unit_mesh: ArrayMesh
@@ -434,6 +461,7 @@ uniform vec3 boat_world_pos = vec3(2.85, 0.08, 27.45);
 // B1: centro XZ, segundos desde el contacto e intensidad. Cero en acecho.
 uniform vec4 b1_impact = vec4(0.0);
 uniform vec4 b1_mantle = vec4(0.0);
+uniform vec4 b1_ichor = vec4(0.0);
 uniform vec4 b1_arms[8];
 uniform float wave_amp = 0.085;
 uniform float wave_speed = 1.05;
@@ -506,7 +534,7 @@ void fragment() {
 	// Espuma y ondas elípticas alrededor del casco del bote de aproximación
 	vec2 boat_rel = v_world_pos.xz - boat_world_pos.xz;
 	float ca = cos(0.541);
-	float sa = sin(0.541);
+	float sa = -sin(0.541);
 	vec2 boat_loc = vec2(boat_rel.x * ca - boat_rel.y * sa, boat_rel.x * sa + boat_rel.y * ca);
 	float boat_hull_d = length(boat_loc / vec2(2.35, 0.98));
 	float boat_ring_wave = sin(boat_hull_d * 9.5 - t * 2.8 + n2 * 1.4);
@@ -521,7 +549,7 @@ void fragment() {
 	));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nxz, 0.0)).xyz);
 
-	float foam = clamp(cliff_surf * 0.82 + inner_splash * 0.55 + crest_foam + boat_foam * 0.92 + boat_ripples * 0.42, 0.0, 0.94);
+	float foam = clamp(cliff_surf * 0.72 + inner_splash * 0.48 + crest_foam + boat_foam * 0.46 + boat_ripples * 0.22, 0.0, 0.94);
 	float wake = 0.0;
 	if (b1_impact.w > 0.0) {
 		vec2 delta = v_world_pos.xz - b1_impact.xy;
@@ -585,6 +613,7 @@ void fragment() {
 		float ripples = 0.0;
 		for (int k=0; k<8; k++) {
 			vec4 arm = b1_arms[k];
+			if (dot(arm.xy,arm.xy) < 0.0001) { continue; }
 			float u = clamp(dot(p,arm.xy)/max(0.01,dot(arm.xy,arm.xy)),0.0,1.0);
 			vec2 bend = vec2(-arm.y,arm.x)*arm.z*u*(1.0-u);
 			float d = length(p-arm.xy*u-bend);
@@ -611,11 +640,25 @@ void fragment() {
 		foam = clamp(foam*(1.0-shade*0.8)+ripples*0.74,0.0,1.0);
 		wake += ripples*0.34;
 	}
-	col = mix(col, spore_col * 0.42, irid_strength * 0.52);
+	float hull_shadow = 1.0-smoothstep(0.63,1.18,boat_hull_d);
+	irid_strength *= 0.48*(1.0-hull_shadow);
+	col = mix(col, spore_col * 0.42, irid_strength * 0.52) * (1.0-0.64*hull_shadow);
 
 	ALBEDO = mix(col, foam_col, foam);
 	EMISSION = vec3(0.008, 0.030, 0.046)*(1.0-depth_shadow) + spore_col * irid_strength * 0.56 + vec3(0.24, 0.83, 0.90) * wake;
 	EMISSION += vec3(0.018,0.23,0.25)*bow_wave*(0.35+n3);
+	// La mancha pertenece al agua y sigue su cota aunque se oculte el guardián.
+	vec2 ichor_delta = v_world_pos.xz - b1_ichor.xy;
+	if (b1_ichor.z > 0.0 && dot(ichor_delta,ichor_delta) < 20.25) {
+		vec2 eddy = (vec2(n1,n2)-0.5)*0.55;
+		float radius = length((ichor_delta + eddy)*vec2(0.84,1.08));
+		float edge = radius/max(b1_ichor.z,0.01) + (n2-0.5)*0.29 + (n3-0.5)*0.12;
+		float density = (1.0-smoothstep(0.52,1.17,edge))*b1_ichor.w;
+		float lace = 1.0-smoothstep(0.01,0.11,abs(edge-0.84));
+		float flecks = smoothstep(0.72,0.90,n3);
+		ALBEDO = mix(ALBEDO,vec3(0.028,0.32,0.024),density*0.86);
+		EMISSION = EMISSION*(1.0-0.86*density) + vec3(0.26,1.0,0.045)*density*(0.27+n1*0.53+lace*0.75+flecks*1.6);
+	}
 	ROUGHNESS = mix(0.10, 0.72, foam);
 	SPECULAR = 0.74*(1.0-depth_shadow);
 	METALLIC = 0.06;
@@ -864,6 +907,7 @@ func _build_tidal_walkways_and_stairs() -> void:
 	BasaltKit.spawn_hex_multimesh(walkway_body, "MM_ShorePath", BasaltKit.create_sea_worn_mesh(true), mat_basalt_exterior, shore_xforms, shore_cols, true)
 	BasaltKit.add_coastal_treads(walkway_body, "ShoreLedges", ledges, mat_basalt_stair_worn)
 	BasaltKit.add_coastal_treads(walkway_body, "B1MouthIrregularLedges", b1_ledges, mat_basalt_stair_worn)
+	_index_b1_stones(walkway_body.get_node("B1MouthIrregularLedges"))
 
 	# Escaleras exteriores OESTE y SURESTE ensanchadas a 2,65 m con peldaños desgastados (cero musgo plano · 01 y 03)
 	BasaltKit.build_basalt_staircase(
@@ -2230,7 +2274,20 @@ func _build_exterior_sea_stacks_and_spawns() -> void:
 	mat_iron.albedo_color = Color("#3a4046")
 	mat_iron.roughness = 0.52
 	mat_iron.metallic = 0.72
+	for wood in [mat_wood_hull, mat_wood_inner, mat_wood_trim]:
+		wood.normal_enabled = false
+		wood.uv1_world_triplanar = false
+		wood.uv1_scale = Vector3(0.44,2.4,1.3)
+		wood.albedo_color = wood.albedo_color.lightened(0.35)
+	mat_wood_hull.albedo_color = Color.WHITE
 	RowboatModel.populate(rowboat_node, mat_wood_hull, mat_wood_inner, mat_wood_trim, mat_iron)
+	var lantern := OmniLight3D.new()
+	lantern.name = "BowLanternBounce"
+	lantern.position = Vector3(1.44,0.96,0)
+	lantern.light_color = Color("#ffc884")
+	lantern.light_energy = 1.6
+	lantern.omni_range = 3.2
+	rowboat_node.add_child(lantern)
 	var boat_pos := PleamarStruct.cell_to_world(28.4, 37.8, current_sea_level_y + 0.08)
 	rowboat_node.position = boat_pos
 	rowboat_node.rotation.y = deg_to_rad(-31.0)

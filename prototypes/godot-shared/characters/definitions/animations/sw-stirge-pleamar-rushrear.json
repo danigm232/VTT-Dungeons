@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-stirge-pleamar-rushrear",
+  "character": "sw-stirge",
+  "campaign": "stormwreck-isle",
+  "anatomy": "winged-insect",
+  "action": "pleamar_rushrear",
+  "direction": "n",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 142,
+  "pivot": [
+    0.5,
+    0.9375
+  ],
+  "dependencies": [
+    "sw-stirge"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/rushrear/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/rushrear/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/rushrear/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/rushrear/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/rushrear/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/rushrear/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/rushrear/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/rushrear/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/rushrear/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/rushrear/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/rushrear/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/sw-stirge/rushrear/12.webp"
+  ],
+  "minimumDistinctFrames": 12,
+  "production": {
+    "base": "sw-stirge-pleamar-idle",
+    "extraSheet": "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/masters/stirge.png",
+    "extraHash": "f1946fcb7aa0952872272bbd7fce7e1e3c38fb0ac0f078f9ca180d1826bd1ae2",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-fauna-v1/masters/stirge-motion.png",
+    "sourceHash": "b2d033ed7d858fa8125419e1e2755b7d4e285a130968535c6566fa095199227f",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "action": "combat_idle",
+  "anatomy": "humanoid-tall",
+  "campaign": "stormwreck-isle",
+  "character": "mike",
+  "compatibility": {
+    "embeddedSlotsRetained": true,
+    "overlay": "none",
+    "preservesAppearance": true
+  },
+  "direction": "se",
+  "fps": 10,
+  "frames": [
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/01.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/02.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/03.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/04.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/05.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/06.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/07.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/08.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/09.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/10.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/11.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/12.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/13.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/14.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/15.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/16.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/17.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/18.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/19.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/20.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/21.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/22.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/23.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/24.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/25.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/26.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/27.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/28.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/29.webp",
+    "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-guard-se/30.webp"
+  ],
+  "id": "sw-compass-mike-guard-se",
+  "kind": "animation",
+  "loop": true,
+  "minimumDistinctFrames": 30,
+  "pivot": [
+    0.5,
+    0.9771971496437055
+  ],
+  "production": {
+    "method": "Directional joint bake with fixed soles",
+    "profile": "mike",
+    "direction": "se",
+    "base": "sw-mike-idle8",
+    "sourceHash": "61f7a8a935286a174b15c3ef8646e158e5202ce1fc99aa90d0156b62be4952fc",
+    "rig": "scripts/bake-compass-idles.py"
+  },
+  "referenceHeight": 182.4228028503563,
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  },
+  "version": 1
+}

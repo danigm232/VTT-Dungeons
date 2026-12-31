@@ -1168,6 +1168,27 @@ func _rebuild_map_pop() -> void:
 				lan_off.pressed.connect(func(): ui.set_all_lanterns(false))
 				lan_row.add_child(lan_off)
 
+				# Utilidad DM de restauración del estado físico del barco (las acciones de rotura/fuego las ejecutan los jugadores desde su rueda)
+				var dest_ctrl: Node = ui.get_tree().root.find_child("PecioDestructionController", true, false)
+				if dest_ctrl:
+					var rst_row := HBoxContainer.new()
+					rst_row.add_theme_constant_override("separation", 6)
+					map_tools_pop_body.add_child(rst_row)
+					var ext_b := Button.new()
+					ext_b.text = "💧 Apagar fuegos"
+					ext_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					ThemeKit.style_button(ext_b, "secondary", 6, 8, 4)
+					ext_b.pressed.connect(func(): dest_ctrl.call("extinguish_all_fires", false))
+					rst_row.add_child(ext_b)
+
+					var heal_b := Button.new()
+					heal_b.name = "DmRestoreShipIntegrityBtn"
+					heal_b.text = "♻ Restaurar barco"
+					heal_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					ThemeKit.style_button(heal_b, "primary", 6, 8, 4)
+					heal_b.pressed.connect(func(): dest_ctrl.call("restore_ship_integrity", false))
+					rst_row.add_child(heal_b)
+
 func _rebuild_players_list() -> void:
 	var portraits: Array = []
 	for actor in ui.actors:

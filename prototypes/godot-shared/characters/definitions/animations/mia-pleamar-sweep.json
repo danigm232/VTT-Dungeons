@@ -1,0 +1,59 @@
+{
+  "id": "mia-pleamar-sweep",
+  "version": 1,
+  "kind": "animation",
+  "character": "mia",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-dwarf",
+  "action": "pleamar_sweep",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 10,
+  "loop": false,
+  "minimumDistinctFrames": 8,
+  "referenceHeight": 275,
+  "pivot": [
+    0.5,
+    0.9661016949152542
+  ],
+  "dependencies": [
+    "mia"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/06.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/07.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/08.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/sweep/mia/05.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/base-v1/mia/idle-05.png",
+    "originalSha256": "98950fa5c8756f7637523963f3f53837118bf580250b60586f7afe4e086df0c4",
+    "master2": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep2.png",
+    "sha256b": "86883c87e969250fa7a76628294f4a8f7fa882aee5af3a334ccd32d0c200831e",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep.png",
+    "sha256": "e04bca28749b54916ae1ee23a29210ab2e8703211ad4d3d06ce5870b7734605e",
+    "method": "ImageGen from original, RGBA extraction on fixed baseline",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  }
+}

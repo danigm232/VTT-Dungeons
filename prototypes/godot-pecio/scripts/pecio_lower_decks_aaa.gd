@@ -758,17 +758,44 @@ static func build_c9_aaa_dressing(_builder: Node, c9_node: Node3D) -> void:
 		for ki in range(3):
 			_add_swaying_kelp_frond(st_kelp, WreckStructure.get_world_pos(sx - 0.35 - float(ki) * 0.32, -6.38, side_z * (1.35 + float(ki) * 0.28)), 2.15 + float(ki) * 0.25, 0.30, float(ki) * 0.9, Vector3(0.28, 0.0, -side_z * 0.18))
 
-	# Rocas esculpidas reales (rocks-a/b/c.glb) formando arco marino tras P16 a la altura del corte diorama de C9
-	var reef_specs := [
-		{"p": Vector3(-32.8, -6.55, -2.35), "rot": Vector3(0.0, 22.0, 8.0),    "sc": Vector3(2.4, 1.95, 2.2), "i": 0},
-		{"p": Vector3(-32.7, -6.55,  2.40), "rot": Vector3(0.0, -48.0, -6.0),  "sc": Vector3(2.3, 1.80, 2.2), "i": 1},
-		{"p": Vector3(-34.6, -6.55, -1.55), "rot": Vector3(4.0, 75.0, 12.0),   "sc": Vector3(2.7, 2.35, 2.4), "i": 2},
-		{"p": Vector3(-34.8, -6.55,  1.75), "rot": Vector3(-3.0, -82.0, -9.0), "sc": Vector3(2.6, 2.15, 2.3), "i": 0},
-		{"p": Vector3(-33.6, -6.70,  0.00), "rot": Vector3(0.0, 15.0, 0.0),    "sc": Vector3(4.4, 0.70, 4.0), "i": 1},
+	# Farallones volcánicos orgánicos batcheados formando el arco marino tras P16 (cero bloques cúbicos en silueta!)
+	var st_p16_reef := SurfaceTool.new()
+	st_p16_reef.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var reef_node_ref := c9_node.get_tree().root.find_child("Reefs", true, false) if c9_node.is_inside_tree() else null
+	var p16_crag_specs := [
+		{"p": Vector3(-32.8, -6.45, -2.55), "sz": Vector3(3.4, 3.6, 3.2), "yaw": 0.42,  "sd": 301.0},
+		{"p": Vector3(-32.7, -6.45,  2.55), "sz": Vector3(3.3, 3.3, 3.1), "yaw": -0.78, "sd": 317.0},
+		{"p": Vector3(-34.7, -6.45, -1.70), "sz": Vector3(3.8, 4.1, 3.4), "yaw": 1.25,  "sd": 331.0},
+		{"p": Vector3(-34.8, -6.45,  1.85), "sz": Vector3(3.6, 3.9, 3.3), "yaw": -1.42, "sd": 347.0},
+		{"p": Vector3(-33.8, -6.85,  0.00), "sz": Vector3(4.6, 1.35, 4.2), "yaw": 0.25, "sd": 361.0},
 	]
-	for rs: Dictionary in reef_specs:
-		var rp: Vector3 = rs["p"]
-		_spawn_glb(aaa, rock_glbs[int(rs["i"])], WreckStructure.get_world_pos(rp.x, rp.y, rp.z), rs["rot"], rs["sc"], mat_basalt, false)
+	if reef_node_ref and reef_node_ref.has_method("_append_volcanic_crag_cluster"):
+		for rs: Dictionary in p16_crag_specs:
+			var rp: Vector3 = rs["p"]
+			reef_node_ref.call("_append_volcanic_crag_cluster", st_p16_reef, WreckStructure.get_world_pos(rp.x, rp.y, rp.z), rs["sz"], float(rs["yaw"]), float(rs["sd"]))
+		st_p16_reef.generate_normals()
+		st_p16_reef.generate_tangents()
+		var p16_reef_mi := MeshInstance3D.new()
+		p16_reef_mi.name = "C9_P16OrganicReefArch"
+		p16_reef_mi.mesh = st_p16_reef.commit()
+		p16_reef_mi.material_override = mat_basalt
+		p16_reef_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		aaa.add_child(p16_reef_mi)
+	else:
+		# Fallback si se instancia fuera del árbol principal (tests unitarios aislados)
+		var rb_tmp := preload("res://scripts/reef_builder.gd").new()
+		for rs: Dictionary in p16_crag_specs:
+			var rp: Vector3 = rs["p"]
+			rb_tmp._append_volcanic_crag_cluster(st_p16_reef, WreckStructure.get_world_pos(rp.x, rp.y, rp.z), rs["sz"], float(rs["yaw"]), float(rs["sd"]))
+		rb_tmp.free()
+		st_p16_reef.generate_normals()
+		st_p16_reef.generate_tangents()
+		var p16_reef_mi := MeshInstance3D.new()
+		p16_reef_mi.name = "C9_P16OrganicReefArch"
+		p16_reef_mi.mesh = st_p16_reef.commit()
+		p16_reef_mi.material_override = mat_basalt
+		p16_reef_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		aaa.add_child(p16_reef_mi)
 
 	# Fondo oceánico contenido tras el arco rocoso de P16 (controlado por ShipEnvironment según hora/clima; sin neón cian)
 	var portal_mat := ShaderMaterial.new()

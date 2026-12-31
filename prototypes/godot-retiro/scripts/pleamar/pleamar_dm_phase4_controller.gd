@@ -8,7 +8,7 @@ extends Node3D
 ##   notas tácticas y criaturas de refuerzo activas (2 vs 3 Hongos violetas; 4 vs 6 Estirges).
 ## - Auras / overlays opcionales privados del DM (ocultos por defecto y en Jugador/Proyector):
 ##   * Esporas de la comprensión (telepatía · radio 9,0 m / 30 pies).
-##   * Esporas de auxilio (alerta comunitaria micónida · 18 m táctico + enlace entre cámaras).
+##   * Esporas de auxilio (alerta comunitaria micónida · 72 m desde el herido).
 ##   * Aura de Gas sulfúrico (B6 + filtración oeste B4; se apaga al abrir el respiradero B6).
 ##   * Marcadores 3D de spawn por zona (B1–B6).
 ## - Auditoría ligera de navegación (WalkableGrid) y presupuesto de luces/partículas por sala.
@@ -124,11 +124,11 @@ func _build_pleamar_encounter_roster() -> Array[Dictionary]:
 			"name": "Pulpo siervo espora (Grande)",
 			"zone": "B1 · Canal de Pleamar",
 			"ac": 11,
-			"hp": 24 if is_l1 else 37,
-			"hp_max": 24 if is_l1 else 37,
+			"hp": 52,
+			"hp_max": 52,
 			"revealed": false,
 			"node_name": "NPC_B1_SporeOctopus",
-			"note": "Nivel %d · Guardián fúngico semisumergido en B1 (emboscada en agua / marea)." % encounter_tier,
+			"note": "Tentáculos +5 · 4,5 m · 1d8 + 3 contundente · Sin agarre. Nadar 15 m, tierra 1,5 m. Visión ciega 9 m. Percepción pasiva 8. Respira en el agua y aguanta 1 h fuera." + (" Se suman dos estirges." if not is_l1 else ""),
 		},
 		{
 			"id": "pleamar_b2_violet_fungi",
@@ -161,7 +161,7 @@ func _build_pleamar_encounter_roster() -> Array[Dictionary]:
 			"hp_max": 22,
 			"revealed": true,
 			"node_name": "NPC_B4_Agric",
-			"note": "Aliados · Agric y Omphalo vigían; 4 adultos en trance de Esporas de la comprensión (9 m).",
+			"note": "Aliados · Agric y Omphalo vigían; 4 adultos en unión.",
 		},
 		{
 			"id": "pleamar_b5_sinensa",
@@ -206,11 +206,19 @@ func _sync_pleamar_enemies_into_vtt_ui() -> void:
 	if vtt_ui.get("enemies") is Array:
 		for old_e in vtt_ui.enemies:
 			if old_e is Dictionary and str(old_e.get("id", "")).begins_with("pleamar_"):
+				if old_e.id == "pleamar_b1_octopus" and old_e.hp == old_e.hp_max:
+					continue
 				prev_hp_by_id[str(old_e["id"])] = int(old_e.get("hp", -1))
 	for e in roster:
 		var eid := str(e["id"])
 		if prev_hp_by_id.has(eid) and int(prev_hp_by_id[eid]) >= 0:
 			e["hp"] = mini(int(prev_hp_by_id[eid]), int(e["hp_max"]))
+		if eid == "pleamar_b1_octopus" and vtt_ui.combat_controller:
+			var sheet: Dictionary = vtt_ui.combat_controller.rules.actors.get(eid,{})
+			if not sheet.is_empty():
+				sheet.hp = e.hp_max if sheet.hp == sheet.hp_max else mini(sheet.hp,e.hp_max)
+				sheet.hp_max = e.hp_max
+				e.hp = sheet.hp
 	vtt_ui.set("enemies", roster)
 
 	var tmap = vtt_ui.get("tokens_by_node")
@@ -342,6 +350,22 @@ func _add_aura_disc(parent: Node3D, node_name: String, world_pos: Vector3, radiu
 	parent.add_child(mi)
 	return mi
 
+func _process(_delta: float) -> void:
+	if not is_instance_valid(main_ctrl) or not _is_dm_view() or not (aura_rapport_enabled or aura_distress_enabled): return
+	var colony = main_ctrl.get("colony")
+	if not is_instance_valid(colony): return
+	if aura_distress_enabled:
+		var ring := _distress_group.get_node("Distress") as MeshInstance3D
+		ring.visible=not colony.last_alarm.is_empty()
+		ring.global_position=colony.last_origin+Vector3.UP*0.085
+	if aura_rapport_enabled:
+		for disc in _rapport_group.get_children():
+			var key := str(disc.name)
+			var node: Node3D=colony.members.get(key,{}).get("node")
+			if not node: node=main_ctrl.get_node_or_null(NodePath(key))
+			disc.visible=is_instance_valid(node) and node.is_visible_in_tree() and (colony.members.has(key) or colony.links.has(key))
+			if disc.visible: disc.global_position=node.global_position+Vector3.UP*0.085
+
 func _build_dm_auras_and_markers() -> void:
 	_auras_root = Node3D.new()
 	_auras_root.name = "PleamarDmAurasAndSpawnsRoot"
@@ -353,18 +377,18 @@ func _build_dm_auras_and_markers() -> void:
 	_rapport_group.name = "DmAura_EsporasComprension"
 	_rapport_group.visible = false
 	_auras_root.add_child(_rapport_group)
-	_add_aura_disc(_rapport_group, "Rapport_B2_Lower", PleamarStruct.cell_to_world(44.5, 23.2, PleamarStruct.ELEV_CAVE_MAIN), 9.0, _mat_rapport)
-	_add_aura_disc(_rapport_group, "Rapport_B2_Upper", PleamarStruct.cell_to_world(45.0, 15.8, PleamarStruct.ELEV_B2_UPPER), 9.0, _mat_rapport)
-	_add_aura_disc(_rapport_group, "Rapport_B4_Circle", PleamarStruct.cell_to_world(29.2, 11.8, PleamarStruct.ELEV_CAVE_MAIN), 9.0, _mat_rapport)
-	_add_aura_disc(_rapport_group, "Rapport_B5_Sanctuary", PleamarStruct.cell_to_world(38.4, 4.5, PleamarStruct.ELEV_B5_SANCTUARY), 9.0, _mat_rapport)
-
-	# 2. Esporas de auxilio (alerta comunitaria micónida · 18 m táctico por núcleo + aviso de propagación 240 pies / 72 m)
+	for key in npcs_builder.spawned_npcs:
+		var e: Dictionary=npcs_builder.spawned_npcs[key]
+		var radius: float={"sw-myconid-adult":6.0,"sw-myconid-sprout":3.0,"sw-sinensa":9.0}.get(e.char_id,0.0)
+		if radius>0:
+			_add_aura_disc(_rapport_group,key,e.node.global_position,radius,_mat_rapport)
+	for hero in main_ctrl.party:
+		_add_aura_disc(_rapport_group,hero.name,hero.global_position,9.0,_mat_rapport)
 	_distress_group = Node3D.new()
 	_distress_group.name = "DmAura_EsporasAuxilio"
 	_distress_group.visible = false
 	_auras_root.add_child(_distress_group)
-	_add_aura_disc(_distress_group, "Distress_B4_ColonyCore", PleamarStruct.cell_to_world(29.2, 11.8, PleamarStruct.ELEV_CAVE_MAIN), 18.0, _mat_distress)
-	_add_aura_disc(_distress_group, "Distress_B2_FarmLink", PleamarStruct.cell_to_world(44.8, 20.5, PleamarStruct.ELEV_CAVE_MAIN), 16.0, _mat_distress)
+	_add_aura_disc(_distress_group,"Distress",Vector3.ZERO,72.0,_mat_distress).hide()
 
 	# 3. Aura de Gas sulfúrico (zona tóxica densa en B6 + filtración oeste hacia B4)
 	_sulfur_group = Node3D.new()

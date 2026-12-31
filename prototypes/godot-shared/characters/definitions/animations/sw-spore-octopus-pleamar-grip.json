@@ -1,0 +1,57 @@
+{
+  "id": "sw-spore-octopus-pleamar-grip",
+  "version": 1,
+  "kind": "animation",
+  "character": "sw-spore-octopus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "cephalopod",
+  "action": "pleamar_grip",
+  "direction": "e",
+  "directionAliases": {
+    "n": false,
+    "ne": false,
+    "se": false,
+    "s": false,
+    "sw": true,
+    "w": true,
+    "nw": true
+  },
+  "fps": 5,
+  "loop": false,
+  "minimumDistinctFrames": 6,
+  "referenceHeight": 195,
+  "pivot": [
+    0.5,
+    0.9534883720930233
+  ],
+  "dependencies": [
+    "sw-spore-octopus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/05.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/01.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/02.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/03.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/04.png",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/grip/arm/06.png"
+  ],
+  "production": {
+    "original": "campaigns/stormwreck-isle/public/art/characters/pleamar-octopus-v1/breach/06.png",
+    "originalSha256": "68c2db9f19417cd9e6c4479bc458a9c35f4a514129e2e0e187cdc246b963a1ac",
+    "master2": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/sweep2.png",
+    "sha256b": "86883c87e969250fa7a76628294f4a8f7fa882aee5af3a334ccd32d0c200831e",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-duels-v1/masters/grip.png",
+    "sha256": "975333f6a6d588c73ecfb690bfaa3cb8f311dc6039b7e1e70a628255bba4478e",
+    "method": "ImageGen from original, RGBA extraction on fixed baseline",
+    "preserveNativeResolution": true
+  },
+  "review": {
+    "userAcceptance": "pending",
+    "visual": "see scoped native review"
+  }
+}
