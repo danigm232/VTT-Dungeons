@@ -303,11 +303,12 @@ if(!colonyOnly&&!process.argv.includes('--motion')&&!process.argv.includes('--he
 
 // Directional key poses. Isolate the principal silhouette before sampling near cell boundaries.
 function colonySheet(name,cols=5){
- const path=art+'/masters/'+name+'.png', pixels=rgba(path),[w,h]=ffProbe(path);
- const rows=name==='union'?[0,.328,.665,1]:name==='extra-sinensa'?[0,.279,.513,.796,1]:[0,.25,.5,.75,1];
+ const path=art+'/masters/'+name+(name==='spread'?'.webp':'.png'), pixels=rgba(path),[w,h]=ffProbe(path);
+ const rows=name==="flee"?[0,.201,.417,.602,.8,1]:name==="sovereign"?[0,.201,.415,.606,.8,1]:name==="protect"?[0,.201,.404,.606,.802,1]:name==='tend'?[0,.37,.657,1]:['spread','ruby','emission'].includes(name)?[0,1/3,2/3,1]:name==='union'?[0,.328,.665,1]:name==='extra-sinensa'?[0,.279,.513,.796,1]:[0,.25,.5,.75,1];
  return (row,col)=>{
-  const X=Math.round(col*w/cols),Y=Math.round(rows[row]*h);
-  const W=Math.round((col+1)*w/cols)-X,H=Math.round(rows[row+1]*h)-Y;
+  const boundary=k=>name==='tend'?[0,480,822,1160,1510,2000][k]:Math.round(k*w/cols);
+  const X=boundary(col),Y=Math.round(rows[row]*h);
+  const W=boundary(col+1)-X,H=Math.round(rows[row+1]*h)-Y;
   const a=Buffer.alloc(W*H*4),seen=new Uint8Array(W*H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
    const j=4*((Y+y)*w+X+x),i=4*(y*W+x);
@@ -339,6 +340,12 @@ function colonySheet(name,cols=5){
 function colony(animal){
  const king=animal==='sinensa',small=animal==='myconid-sprout';
  const base=load('sw-'+animal+'-pleamar-'+(king?'recovered':'idle'));
+ const spread=small&&colonySheet('spread');
+ const special=(small||king)&&colonySheet(king?'sovereign':'flee');
+ const protect=!king&&!small&&colonySheet('protect');
+ const emission=!king&&!small&&colonySheet('emission');
+ const ruby=!king&&!small&&colonySheet('ruby');
+ const tend=!king&&!small&&colonySheet('tend');
  const union=!king&&!small&&colonySheet('union');
  const primary=colonySheet(animal),extra=colonySheet('extra-'+animal),reverse=king&&colonySheet('extra-reverse',3);
  const H=king?320:small?192:256,W=H+32,ref=Math.round(H*.86);
@@ -350,6 +357,12 @@ function colony(animal){
   const [hurt,rest,work,dead]=[0,1,2,3].map(r=>extra(r,left?c+1:c));
   base.sourceDirection=['s','se','e','ne','n','sw','w','nw'][i];
   function cycle(prefix,n,loop,keys,draw){
+   if(process.argv.includes('--last')&&!['alarm','escape','listen','welcome','visions'].includes(prefix))return;
+   if(process.argv.includes('--protect')&&prefix!=='protect')return;
+   if(process.argv.includes('--emission')&&!['rapport','pacify'].includes(prefix))return;
+   if(process.argv.includes('--ruby')&&prefix!=='ruby')return;
+   if(process.argv.includes('--tend')&&prefix!=='tend')return;
+   if(process.argv.includes('--spread')&&prefix!=='spread')return;
    if(process.argv.includes('--union')&&!prefix.startsWith('dream'))return;
    if(process.argv.includes('--reactions')&&!['flinch','trance'].includes(prefix))return;
    const frames=[];
@@ -382,12 +395,49 @@ function colony(animal){
   cycle('fallen',10,false,[hurt],(j,p,t)=>({key:j<4?hurt:dead,size:j<4?1-j*.12:(king?.50:.42),dip:j<4?0:.025*sin(t*2)*(1-p),lean:.035*sin(t+.18),mirror:left}));
   if(left)continue;
   if(king){
+   const kingKeys=[0,1,2,3,4].map(row=>special(row,c));
+   for(const [name,poses] of [['listen',[4,0,0,4]],['welcome',[0,1,1,4]],['visions',[2,3,3,4]]]){
+    cycle(name,16,false,kingKeys,(j,p,t)=>({
+     key:kingKeys[poses[Math.floor(j/4)]],size:name==='visions'&&j<4?.85:1,
+     lean:-side*.021*cos(t+.13),swing:.014*sin(t+.14),dip:.014*sin(t+.33)
+    }));
+   }
    cycle('sick',50,true,[rest],(j,p,t)=>({key:rest,size:.76,breath:.007*sin(t),dip:.006*sin(t),lean:.003*cos(t)}));
    cycle('rise',16,false,[rest,stand],(j,p,t)=>({key:j<5?rest:j<12?work:stand,size:j<5?.76:j<12?.84+.016*(j-5):1,lean:.03*sin(t),dip:-.024*sin(t),swing:.012*sin(t)}));
   }else if(small){
+   const flight=[0,1,2,3,4].map(row=>special(row,c));
+   cycle('alarm',8,false,flight,(j,p,t)=>({key:flight[j<2?0:j<5?1:2],size:j>=5?.91:1,lean:.024*side*sin(t+.25),dip:.019*cos(t+.18)}));
+   cycle('escape',8,true,flight,(j,p,t)=>({key:flight[j%4===0?2:j<4?3:4],size:j%4===0?.91:1,lift:.065*sin(t),dip:-.029*cos(2*t+.3),lean:.018*sin(t+.19)}));
+   const sow=[0,1,2].map(row=>spread(row,c));
+   cycle('spread',24,true,sow,(j,p,t)=>{
+    const phase=j<6||j>=21?0:j<11||j>=18?1:2;
+    return {key:sow[phase],size:[1,.93,1][phase],lean:.022*side*sin(t),breath:.012*sin(t+.2),swing:.023*cos(t+.33),dip:-.018*sin(t+.12)};
+   });
    cycle('carry',20,true,[rest],(j,p,t)=>({key:rest,lean:.018*sin(t),breath:.02*cos(t),swing:.01*sin(t)}));
    cycle('gather',18,false,[work],(j,p,t)=>({key:work,size:.78,lean:.045*sin(t),dip:-.09*sin(PI*p),swing:.035*sin(t)}));
   }else{
+   const shield=[0,1,2,3,4].map(row=>protect(row,c));
+   cycle('protect',20,false,shield,(j,p,t)=>{
+    const phase=j<3?0:j<6?1:j<9?2:j<17?3:4;
+    return {key:shield[phase],size:[1,.94,.98,.98,1][phase],lean:-side*.021*cos(t+.13),swing:.014*sin(t+.14),dip:.014*sin(t+.33)};
+   });
+   const signals=[0,1,2].map(row=>emission(row,c));
+   for(const [name,index] of [['rapport',1],['pacify',2]]){
+    cycle(name,12,false,signals,(j,p,t)=>({
+     key:signals[j<4||j>9?0:index],lean:(index===2?side*.034:.01)*sin(t+.3),
+     dip:-.023*cos(t+.13),swing:.022*sin(t+.22),breath:.012*sin(t+.19)
+    }));
+   }
+   const heal=[0,1,2].map(row=>ruby(row,c));
+   cycle('ruby',36,true,heal,(j,p,t)=>{
+    const phase=j<11||j>=33?0:j<23?1:2;
+    return {key:heal[phase],size:phase===2?.965:1,lean:-.028*side*sin(t+.18),breath:.012*sin(t+.33),swing:.016*cos(t+.28),dip:.012*cos(t+.41)};
+   });
+   const crop=[0,1,2].map(row=>tend(row,c));
+   cycle('tend',30,true,crop,(j,p,t)=>{
+    const phase=j<5||j>=26?0:j<10||j>=21?1:2;
+    return {key:crop[phase],size:[1,.875,.86][phase],lean:.024*side*sin(t+.18),breath:.009*sin(t+.4),swing:.021*cos(t*2+.32),dip:-.029*sin(t+.08)**2};
+   });
    for(const [row,prefix] of ['dreamfold','dreambow','dreamopen'].entries()){
     const key=union(row,c);
     cycle(prefix,6,true,[key],()=>({key}));

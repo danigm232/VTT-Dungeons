@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "maria-pleamar-gathern",
+  "character": "maria",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-small",
+  "action": "pleamar_gathern",
+  "direction": "n",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 218,
+  "pivot": [
+    0.5,
+    0.9714285714285714
+  ],
+  "dependencies": [
+    "maria"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-gathern/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-gathern/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-gathern/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-gathern/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-gathern/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-gathern/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-gathern/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-gathern/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-gathern/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-gathern/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "maria-pleamar-scorch",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/maria-cave.png",
+    "sourceHash": "bf5eb539eb4cb3ee29572438e2a97149ad6eb3a92c39133b3535bd953d882849",
+    "rig": "scripts/bake-pleamar-shores.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

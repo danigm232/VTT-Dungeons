@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "mia-pleamar-samplen",
+  "character": "mia",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-dwarf",
+  "action": "pleamar_samplen",
+  "direction": "n",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 218,
+  "pivot": [
+    0.5,
+    0.9714285714285714
+  ],
+  "dependencies": [
+    "mia"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-samplen/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-samplen/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-samplen/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-samplen/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-samplen/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-samplen/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-samplen/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-samplen/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-samplen/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-samplen/10.webp"
+  ],
+  "minimumDistinctFrames": 9,
+  "production": {
+    "base": "mia-pleamar-scorch",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/mia-cave.png",
+    "sourceHash": "55eb4172a919a9060d714d6a243531abff84339dced52dec42cf27cd57f83af8",
+    "rig": "scripts/bake-pleamar-shores.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

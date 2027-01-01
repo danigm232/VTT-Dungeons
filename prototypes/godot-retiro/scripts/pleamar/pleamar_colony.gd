@@ -19,6 +19,12 @@ var last_origin := Vector3.ZERO
 var last_cloud := ""
 var next_morning := -1
 var warned := false
+var b3_fled := false
+var protected_child := ""
+var rescued := false
+var fallen_fungi := {}
+var work_time := 0.0
+const CULTIVATION := {"NPC_B2_Molen":Vector2i(41,22),"NPC_B2_Kraz":Vector2i(48,23),"NPC_B2_Hipsiz":Vector2i(42,15),"NPC_B2_Rugoso":Vector2i(48,15)}
 var cooldown := 0.0
 var paused := false
 var last_day := 0
@@ -29,7 +35,14 @@ func setup(host) -> void:
 	builder=scene.npcs_builder
 	for key in builder.spawned_npcs:
 		var e: Dictionary=builder.spawned_npcs[key]
-		if RADII.has(e.char_id): members[key]=e
+		if RADII.has(e.char_id):
+			members[key]=e
+			e.origin_cell=Cave.world_to_cell(e.node.global_position)
+			e.work_due=3.0+float(str(key).hash()%90)/10.0
+			e.work_away=false
+			if e.has("fauna") and CULTIVATION.has(key):
+				e.fauna.set_role("spread" if e.char_id==SMALL else "tend")
+				e.work_yaw=PI/2 if e.origin_cell.x<45 else -PI/2
 	last_day=int(ui.clock_seconds/86400)
 	scene.interactables_controller.b6_crystal_shattered.connect(_opened)
 	_bind()
@@ -59,16 +72,43 @@ func _room(node: Node3D) -> String:
 	var c := Cave.world_to_cell(node.global_position)
 	return Cave.get_room_id_for_cell(c.x,c.y)
 
+func _attitude() -> int:
+	return scene.tactical_environment.core.get_faction_attitude("myconid_colony")
+
+func fungus_down(key: String) -> void:
+	fallen_fungi[key]=true
+	if rescued or fallen_fungi.size()<3: return
+	rescued=true
+	protected_child=""
+	for id in routes.keys():
+		if routes[id].protect: routes.erase(id)
+	if _attitude()<0:
+		scene.tactical_environment.core.adjust_faction_attitude("myconid_colony",-_attitude(),"proteger a los brotes de B2")
+	warned=false
+
 func _resolved(event: Dictionary) -> void:
 	if event.get("type","")!="action": return
 	var id := str(event.get("action",{}).get("id",""))
 	if id=="myconid-rapport" and event.get("hit",false):
 		var key := str(rules.actors.get(event.actor,{}).get("node_name",""))
-		if members.has(key): cloud(key)
-	if id=="violet-touch" and not paused:
+		if members.has(key):
+			cloud(key)
+			if members[key].has("fauna"): members[key].fauna.emit_spores("rapport",null)
+	elif id in ["myconid-pacify","myconid-hallucination"]:
+		var key := str(rules.actors.get(event.actor,{}).get("node_name",""))
+		if members.has(key) and members[key].has("fauna"):
+			members[key].fauna.emit_spores("pacify" if id=="myconid-pacify" else "visions",ui.combat_controller.token(event.target))
+	var victim := str(rules.actors.get(event.get("target",""),{}).get("node_name",""))
+	if victim.begins_with("NPC_B2_VioletFungus_") and event.get("target_defeated",false): fungus_down(victim)
+	if not rescued and (id=="violet-touch" or victim.begins_with("NPC_B2_VioletFungus_")):
 		var target := str(rules.actors.get(event.target,{}).get("node_name",""))
 		if members.has(target) and members[target].char_id==SMALL and _room(members[target].node)=="b2":
 			_protect(members[target].node)
+		else:
+			for child in ["NPC_B2_Molen","NPC_B2_Kraz"]:
+				if not _dead(members[child].node) and _room(members[child].node)=="b2":
+					_protect(members[child].node)
+					break
 
 static func eligible(intelligence: int, species: String) -> bool:
 	return intelligence>=2 and species.to_lower() not in ["construct","constructo","autómata","automata","elemental","undead","muerto viviente","no muerto"]
@@ -96,6 +136,10 @@ func cloud(key: String) -> void:
 	for id in actors:
 		if e.node.global_position.distance_to(actors[id].global_position)<=radius:
 			actors[id].set_meta("rapport_seconds",3600.0)
+	if key!="NPC_B5_Sinensa" and builder.sinensa_recovered:
+		var leader: Dictionary=members["NPC_B5_Sinensa"]
+		if leader.has("fauna") and leader.fauna.state.is_empty() and leader.node.global_position.distance_to(e.node.global_position)<=radius:
+			leader.fauna.emit_spores("listen",e.node)
 	last_cloud=key
 	_refresh_links()
 
@@ -115,14 +159,16 @@ func _greet() -> void:
 	for key in members:
 		var e: Dictionary=members[key]
 		if e.char_id!=ADULT or e.pose=="meld" or e.room_id not in ["b2","b4"]: continue
-		if e.node.get_meta("faction","")=="meld": continue
+		if e.node.get_meta("faction","")=="meld" or routes.has(key): continue
 		if not e.node.is_visible_in_tree() or _actor(e.node).get("defeated",false): continue
 		for hero in scene.party:
 			if not hero.is_visible_in_tree() or _dead(hero) or e.node.global_position.distance_to(hero.global_position)>6.0: continue
+			if e.room_id=="b2" and e.node.global_position.y-hero.global_position.y>2.0: continue
 			cloud(key)
 			if not str(hero.name) in links.get(key,[]): continue
 			warned=true
-			if ui.current_role=="dm": ui.notify_mesa("Comprensión activa · Los adultos piden que los visitantes se marchen.")
+			if e.has("fauna"): e.fauna.emit_spores("rapport",hero)
+			if ui.current_role=="dm": ui.notify_mesa("Comprensión activa · Los adultos piden que los visitantes se marchen." if _attitude()<0 else "Comprensión activa · Los adultos están dispuestos a hablar.")
 			return
 
 func _hurt(id: String, amount: int) -> void:
@@ -137,12 +183,26 @@ func _hurt(id: String, amount: int) -> void:
 		var other: Dictionary=members[key]
 		if key==source or _dead(other.node) or last_origin.distance_to(other.node.global_position)>72.0: continue
 		other.node.set_meta("distress_from",source)
+		if other.char_id==SMALL and other.has("fauna") and other.fauna.state=="" and other.fauna.role!="flight" and other.fauna._plate("help","s","")!="":
+			other.fauna._start("help",1.0)
 		listeners+=1
-		if paused or _room(other.node) not in ["b2","b3"]: continue
+		if _room(other.node) not in ["b2","b3"]: continue
 		if protect and _room(other.node)=="b2" and other.char_id==ADULT: continue
 		_plan(key,Vector2i(29,12),false)
-	if protect and not paused: _protect(e.node)
+	if protect: _protect(e.node)
 	if ui.current_role=="dm": ui.notify_mesa("Auxilio de %s · %d micónidos lo perciben" % [source.get_slice("_",2),listeners])
+
+func _guard(entry: Dictionary) -> void:
+	if not entry.has("fauna") or rescued: return
+	var nearest: Node3D
+	var best := INF
+	for fungus in builder.spawned_npcs.values():
+		if fungus.char_id!="sw-violet-fungus" or not fungus.node.get_meta("combat_revealed",false) or _actor(fungus.node).get("defeated",false): continue
+		var distance: float=entry.node.global_position.distance_squared_to(fungus.node.global_position)
+		if distance<best:
+			best=distance
+			nearest=fungus.node
+	entry.fauna.protect_brood(nearest)
 
 func _fungi_active() -> bool:
 	for e in builder.spawned_npcs.values():
@@ -150,6 +210,8 @@ func _fungi_active() -> bool:
 	return false
 
 func _protect(child: Node3D) -> void:
+	if rescued or protected_child==str(child.name): return
+	protected_child=str(child.name)
 	for key in members:
 		var e: Dictionary=members[key]
 		if e.char_id==ADULT and _room(e.node)=="b2" and not _dead(e.node):
@@ -186,6 +248,7 @@ static func path_to(start: Vector2i, goal: Vector2i, occupied: Dictionary, prote
 
 func _plan(key: String, goal: Vector2i, protect: bool) -> void:
 	var occupied := {}
+	routes.erase(key)
 	for entry in builder.spawned_npcs.values(): occupied[Cave.world_to_cell(entry.node.global_position)]=true
 	for hero in scene.party: occupied[Cave.world_to_cell(hero.global_position)]=true
 	for r in routes.values():
@@ -193,7 +256,50 @@ func _plan(key: String, goal: Vector2i, protect: bool) -> void:
 	var start := Cave.world_to_cell(members[key].node.global_position)
 	occupied.erase(start)
 	var steps := path_to(start,goal,occupied,protect)
+	if members[key].has("fauna"):
+		if members[key].char_id==SMALL and not steps.is_empty():
+			members[key].fauna.flee()
+		else: members[key].fauna.set_role("idle")
+	if steps.is_empty() and protect: _guard(members[key])
 	if not steps.is_empty(): routes[key]={"steps":steps,"credit":0.0,"protect":protect}
+
+func _routines(seconds: float) -> void:
+	if paused: return
+	if not b3_fled:
+		for hero in scene.party:
+			var c := Cave.world_to_cell(hero.global_position)
+			if _dead(hero) or Cave.get_cell_kind(c.x,c.y)!=Cave.CellKind.B3_FLOOR: continue
+			b3_fled=true
+			for key in members:
+				var e: Dictionary=members[key]
+				if e.home_room=="b3" and _room(e.node)=="b3" and not _dead(e.node):
+					_plan(key,Vector2i(29,12),false)
+			break
+	if rules.active or not last_alarm.is_empty() or not protected_child.is_empty(): return
+	work_time+=seconds
+	for key in CULTIVATION:
+		var e: Dictionary=members[key]
+		if not e.has("fauna") or routes.has(key) or _dead(e.node) or _actor(e.node).get("defeated",false): continue
+		var cell := Cave.world_to_cell(e.node.global_position)
+		if cell!=e.origin_cell and cell!=CULTIVATION[key]: continue
+		e.fauna.set_role("spread" if e.char_id==SMALL else "tend")
+		if work_time<e.work_due: continue
+		e.work_due=work_time+8.0+float(str(key).hash()%5)
+		var dest: Vector2i=e.origin_cell if e.work_away else CULTIVATION[key]
+		if not Cave.is_walkable_cell_for_tide(dest.x,dest.y,true) or _occupied(dest,key): continue
+		e.work_away=not e.work_away
+		e.node.global_position=Cave.cell_to_world(dest.x,dest.y,_floor(dest))
+		var pond := Vector2(45.4,16.4) if e.char_id==ADULT else Vector2(45.2,23.4)
+		e.work_yaw=atan2(pond.x-dest.x-0.5,pond.y-dest.y-0.5)
+		var a := _actor(e.node)
+		if not a.is_empty(): a.position=e.node.position
+
+func _occupied(dest: Vector2i, key: String) -> bool:
+	for hero in scene.party:
+		if Cave.world_to_cell(hero.global_position)==dest: return true
+	for id in builder.spawned_npcs:
+		if id!=key and Cave.world_to_cell(builder.spawned_npcs[id].node.global_position)==dest: return true
+	return false
 
 func _move(seconds: float) -> void:
 	if paused: return
@@ -202,9 +308,12 @@ func _move(seconds: float) -> void:
 		var a := _actor(e.node)
 		var r: Dictionary=routes[key]
 		if _dead(e.node) or r.steps.is_empty():
+			if r.protect and not _dead(e.node): _guard(e)
+			if e.has("fauna") and e.fauna.role=="flight": e.fauna.set_role("idle")
 			routes.erase(key)
 			continue
 		if a.get("defeated",false): continue
+		if e.has("fauna") and e.fauna.state=="alarm" and seconds<=0: continue
 		var in_order: bool=rules.active and a.get("id","") in rules.order
 		var speed := 3.0 if e.char_id==SMALL else 6.0
 		if in_order:
@@ -215,6 +324,9 @@ func _move(seconds: float) -> void:
 			var dest: Vector2i=r.steps.front()
 			var now := Cave.world_to_cell(e.node.global_position)
 			if now.distance_squared_to(dest)!=1:
+				routes.erase(key)
+				break
+			if r.steps.size()==1 and _occupied(dest,key):
 				routes.erase(key)
 				break
 			if in_order and (speed<=0 or not rules.spend_movement(a.id,Cave.TILE_METERS)): break
@@ -247,7 +359,11 @@ func _sun(seconds: float, clock: int) -> void:
 		var a := _actor(e.node)
 		e.node.set_meta("sunlight",level>0)
 		if not a.is_empty(): a.sunlight=level>0
-		exposures[key]=float(exposures.get(key,0.0))+seconds if level==2 else 0.0
+		var previous_seconds := float(exposures.get(key,0.0))
+		exposures[key]=previous_seconds+seconds if level==2 else 0.0
+		# Visual cue halfway through direct exposure, without changing damage or conditions.
+		if previous_seconds<1800 and exposures[key]>=1800 and exposures[key]<=3600 and e.char_id==ADULT and e.has("fauna") and e.fauna.state=="" and e.fauna.role!="meld" and e.fauna._plate("illness","s","")!="":
+			e.fauna._start("illness",1.0)
 		if exposures[key]>3600.0:
 			e.node.set_meta("sun_dead",true)
 			if not a.is_empty():
@@ -275,6 +391,7 @@ func _advance(seconds: float) -> void:
 			var left := maxf(0,float(node.get_meta("rapport_seconds"))-seconds)
 			if left==0: node.remove_meta("rapport_seconds")
 			else: node.set_meta("rapport_seconds",left)
+	_routines(seconds)
 	_move(seconds)
 	_refresh_links()
 	_calendar(now)
@@ -301,7 +418,9 @@ func _process(delta: float) -> void:
 	_sun(0,ui.clock_seconds)
 	_greet()
 	_refresh_links()
-	if rules.active: _move(0)
+	if rules.active:
+		_routines(0)
+		_move(0)
 
 func report() -> String:
 	var lines := PackedStringArray()

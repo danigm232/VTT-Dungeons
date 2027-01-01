@@ -18,6 +18,47 @@ const Octopus := preload("res://scripts/pleamar/pleamar_octopus.gd")
 var octopus_action: Node3D
 const LIGHTING := preload("res://characters/adaptive_character_lighting.gdshader")
 var _clips: Dictionary = {}
+
+# Sample the target across its shoulders. Only solid cave walls count,
+# independent of camera cutaways or cosmetic props.
+func combat_sight(origin: Vector3, destination: Vector3) -> Dictionary:
+	var delta:=destination-origin
+	delta.y=0
+	var tile: float=PleamarStruct.TILE_METERS
+	if delta.length()<tile*.5: return {}
+	var side:=delta.normalized().cross(Vector3.UP)*tile*.28
+	var steps:=ceili(delta.length()/(tile*.12))
+	var first:=PleamarStruct.world_to_cell(origin)
+	var last:=PleamarStruct.world_to_cell(destination)
+	var obstacles:=0
+	for offset in [-1,0,1]:
+		var ray: Vector3=delta+side*offset
+		for i in range(1,steps):
+			var cell:=PleamarStruct.world_to_cell(origin+ray*(float(i)/steps))
+			if cell==first or cell==last: continue
+			if PleamarStruct.get_cell_kind(cell.x,cell.y)==PleamarStruct.CellKind.ROCK_WALL:
+				obstacles+=1
+				break
+	return {"blocked":obstacles==3,"cover":2 if obstacles==2 else 0}
+
+# Presentation only. Call after the wheel or map has resolved the action.
+func party_action_clip(body: Node3D, pose: String) -> String:
+	if not body is PlayerToken or body.is_npc or body.is_defeated: return ""
+	if pose not in ["study","sample","gather","mineral","fracture"]: return ""
+	var hero: String = {"cleric":"mia","wizard":"mike","rogue":"maria"}.get(body.char_key,"")
+	if hero.is_empty() or not body.char_profile.has("clips"): return ""
+	var view := preload("res://sprites/sprite_facing.gd").view_direction(body,body.facing_dir)
+	var variant := pose+view.replace("w","e")
+	var definition: Dictionary = _clips.get(hero+"-pleamar-"+variant,{})
+	if definition.is_empty(): return ""
+	var key := "pleamar_"+variant
+	var library: Dictionary = body.char_profile.clips
+	if not library.has(key):
+		var frames := preload("res://characters/registry.gd")._animation_frames(definition)
+		if frames.is_empty() or frames.size()!=definition.runtimeFrames.size(): return ""
+		library[key]={"frames":frames,"fps":10.0,"loop":false,"drawn_motion":true}
+	library[key].flip_h=view in ["sw","w","nw"]
+	return key
 var sinensa_recovered := false
 
 var room_npc_groups: Dictionary = {} # room_id -> Node3D
@@ -67,7 +108,7 @@ func build_all() -> void:
 			var pack = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if pack is Dictionary:
 				_clips.merge(pack.get("animations", {}))
-	for scope in ["pleamar-fauna","pleamar-colony"]:
+	for scope in ["pleamar-fauna","pleamar-colony","pleamar-plates","pleamar-embers","pleamar-shore","pleamar-cave","pleamar-care"]:
 		var fauna := "res://characters/scopes/%s.json" % scope
 		if not FileAccess.file_exists(fauna) and OS.has_feature("editor"):
 			fauna = "res://characters/scopes/%s.candidate.json" % scope
@@ -183,7 +224,7 @@ func _load_character_asset(char_id: String, pose: String = "idle") -> Dictionary
 		for idx in range(8):
 			paths.append({"file": "%s/%02d-idle-%02d.png" % [base_dir, idx, idx + 1]})
 	var rest_cycle := str(clip.get("id", "")).begins_with("sw-spore-octopus-pleamar-flow")
-	var fauna_cycle: bool = clip.get("production", {}).get("rig") == "scripts/bake-pleamar-fauna.mjs"
+	var fauna_cycle: bool = clip.get("production", {}).get("rig") in ["scripts/bake-pleamar-fauna.mjs","scripts/bake-pleamar-plates.mjs","scripts/bake-pleamar-embers.mjs","scripts/bake-pleamar-shores.mjs"]
 	for frame in paths:
 		if (rest_cycle or fauna_cycle) and not frames.is_empty():
 			frames.resize(paths.size())
@@ -249,7 +290,7 @@ func rest_frame(char_id: String, pose: String, frames: Array, index: int) -> Tex
 		var img := Image.load_from_file(ProjectSettings.globalize_path(clip.runtimeFrames[index].file))
 		if img == null or img.is_empty(): return frames[0]
 		if img.get_format() != Image.FORMAT_RGBA8: img.convert(Image.FORMAT_RGBA8)
-		frames[index] = _frame_texture(img, 320)
+		frames[index] = _frame_texture(img, 192 if char_id in ["sw-stirge","sw-myconid-sprout"] else 320)
 	return frames[index]
 
 ## Carga los 8 ciclos de reposo direccionales (`s`, `se`, `e`, `ne`, `n`, `nw`, `w`, `sw`, 8 fases c/u) si existen en `characters/imported/<char_id>-dir-idle/`.
@@ -327,9 +368,14 @@ func _switch_pose(e: Dictionary, pose: String) -> bool:
 
 func set_sinensa_recovered(recovered: bool) -> void:
 	var e: Dictionary = spawned_npcs.get("NPC_B5_Sinensa", {})
-	if e.is_empty() or not _switch_pose(e, "recovered" if recovered else "ill"):
+	if e.is_empty(): return
+	var next := "recovered" if recovered else "ill"
+	if e.has("fauna"):
+		# Do not flash the standing sprite before the first seated frame.
+		e.fauna.set_role(next)
+		e.fauna.tick(0.0)
+	elif not _switch_pose(e,next):
 		return
-	if e.has("fauna"): e.fauna.set_role("recovered" if recovered else "ill")
 	sinensa_recovered = recovered
 	e.prone = not recovered
 	var controller = e.node.get_meta("combat_controller",null) if e.node.has_meta("combat_controller") else null
@@ -467,6 +513,7 @@ func _spawn_npc(
 		_set_frame(spr, frames[0])
 
 	var entry := {
+		"home_room": room_id,
 		"visual_height": visual_height,
 		"pose": asset.pose,
 		"elapsed": -1.0,
@@ -489,6 +536,9 @@ func _spawn_npc(
 	if char_id in ["sw-myconid-adult","sw-myconid-sprout"]:
 		preload("res://scripts/pleamar/pleamar_colony_appearance.gd").assign(entry)
 	_anim_entries.append(entry)
+	if opts.has("roost_mode"):
+		entry.roost_mode = opts.roost_mode
+		entry.roost_rot = opts.roost_rot
 	if _clips.has(char_id+"-pleamar-front"):
 		var fauna := preload("res://scripts/pleamar/pleamar_fauna_actions.gd").new()
 		fauna.name = "FaunaActions"
@@ -623,18 +673,18 @@ void fragment() {
 func _spawn_b2_inhabitants() -> void:
 	# B2 Inferior: 2 Brotes micónidos (Pequeño · 0,75 m): Molen y Kraz en claros visibles junto al estanque inferior
 	_spawn_npc("b2", "NPC_B2_Molen", "Molen (Brote micónido)", "sw-myconid-sprout",
-		PleamarStruct.cell_to_world(41.9, 23.0, PleamarStruct.ELEV_CAVE_MAIN), "myconid",
+		PleamarStruct.cell_to_world(41.0, 23.0, PleamarStruct.ELEV_CAVE_MAIN), "myconid",
 		{"size_cat": "Pequeño", "role": "Esparce fertilizante junto al estanque inferior", "ring_radius": 0.38, "flip_h": false, "tint": Color(1.18, 1.20, 1.18, 1.0)})
 	_spawn_npc("b2", "NPC_B2_Kraz", "Kraz (Brote micónido)", "sw-myconid-sprout",
-		PleamarStruct.cell_to_world(47.2, 23.5, PleamarStruct.ELEV_CAVE_MAIN), "myconid",
+		PleamarStruct.cell_to_world(48.0, 24.0, PleamarStruct.ELEV_CAVE_MAIN), "myconid",
 		{"size_cat": "Pequeño", "role": "Cuida los hongos del borde oriental", "ring_radius": 0.38, "flip_h": true, "tint": Color(1.18, 1.20, 1.18, 1.0)})
 
 	# B2 Terraza Norte (+3 m): 2 Micónidos adultos (Mediano · 1,65 m): Hipsiz y Rugoso junto al estanque superior
 	_spawn_npc("b2", "NPC_B2_Hipsiz", "Hipsiz (Micónido adulto)", "sw-myconid-adult",
-		PleamarStruct.cell_to_world(42.4, 15.8, PleamarStruct.ELEV_B2_UPPER), "myconid",
+		PleamarStruct.cell_to_world(41, 16, PleamarStruct.ELEV_B2_UPPER), "myconid",
 		{"size_cat": "Mediano", "role": "Cuida los hongos del estanque superior", "ring_radius": 0.56, "flip_h": false, "facing_yaw": deg_to_rad(68.0), "tint": Color(1.18, 1.18, 1.16, 1.0)})
 	_spawn_npc("b2", "NPC_B2_Rugoso", "Rugoso (Micónido adulto)", "sw-myconid-adult",
-		PleamarStruct.cell_to_world(47.6, 15.9, PleamarStruct.ELEV_B2_UPPER), "myconid",
+		PleamarStruct.cell_to_world(49, 16, PleamarStruct.ELEV_B2_UPPER), "myconid",
 		{"size_cat": "Mediano", "role": "Vigila la terraza norte", "ring_radius": 0.56, "flip_h": true, "facing_yaw": deg_to_rad(-110.0), "tint": Color(1.18, 1.18, 1.16, 1.0)})
 
 	# B2: 3 Hongos violetas (Mediano · 1,40 m) entremezclados en los parterres (listos para emboscada Fase 3)
@@ -712,8 +762,6 @@ func _spawn_b3_inhabitants() -> void:
 				s_node.add_child(rim_l)
 			var se: Dictionary = spawned_npcs[s_name]
 			se["roost_pos"] = roost_wp
-			se["roost_rot"] = st["rot"]
-			se["roost_mode"] = str(st["mode"])
 			se["swarm_pos"] = PleamarStruct.cell_to_world(float(st["swarm_c"]), float(st["swarm_r"]), PleamarStruct.ELEV_CAVE_MAIN)
 			se["swarm_hy"] = float(st["swarm_hy"])
 			se["orbit_radius"] = 0.55 + float(i % 3) * 0.28
@@ -839,14 +887,18 @@ func _attach_elemental_enemy_vfx(host: Node3D, col_a: Color, col_b: Color, count
 	gp.scale_amount_max = 1.15
 	gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var sm := SphereMesh.new()
-	sm.radius = 0.055
-	sm.height = 0.11
+	sm.radius = 0.018
+	sm.height = 0.036
 	sm.radial_segments = 6
 	sm.rings = 3
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(col_a.r, col_a.g, col_a.b, 0.82)
+	mat.albedo_color = Color(col_a.r, col_a.g, col_a.b, 0.48)
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0,0.18,0.55,1.0])
+	fade.colors = PackedColorArray([Color.TRANSPARENT,Color.WHITE,Color.WHITE,Color.TRANSPARENT])
+	gp.color_ramp = fade
 	sm.material = mat
 	gp.mesh = sm
 	gp.position = Vector3(0.0, 0.65, 0.0)
@@ -898,6 +950,8 @@ func set_violet_fungus_revealed(idx: int, revealed: bool) -> void:
 	node.scale = Vector3(1.10, 1.12, 1.10) if revealed else Vector3.ONE
 	spr.modulate = Color(1.36, 1.06, 1.44, 1.0) if revealed else Color(1.06, 1.00, 1.12, 1.0)
 	_switch_pose(e, "wake" if revealed else "camo")
+	if revealed and e.has("fauna") and _clips.has("sw-violet-fungus-pleamar-plateawakens"):
+		e.fauna._start("wake",1.0)
 	e["bob_amp"] = 0.06 if revealed and not e.has("fauna") else 0.0
 	e["bob_speed"] = 4.2
 
@@ -921,7 +975,8 @@ func set_stirges_fluttering(fluttering: bool) -> void:
 			node.set_meta("roost_state", "fluttering")
 			spr.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 			spr.rotation = Vector3.ZERO
-			spr.modulate = Color(1.58, 1.32, 1.14, 1.0)
+			spr.shaded = false
+			spr.modulate = Color(0.82, 0.74, 0.72, 1.0)
 			e["hover_y"] = 0.0
 			e["bob_amp"] = 0.22
 			e["bob_speed"] = 5.2 + float(i) * 0.45
@@ -932,6 +987,7 @@ func set_stirges_fluttering(fluttering: bool) -> void:
 			spr.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 			spr.rotation = e["roost_rot"] as Vector3
 			spr.position = Vector3.ZERO
+			spr.shaded = true
 			spr.modulate = Color(1.52, 1.24, 1.08, 1.0)
 			e["hover_y"] = 0.0
 			e["bob_amp"] = 0.032
@@ -1009,7 +1065,8 @@ func set_stirges_alerted(alerted: bool) -> void:
 			node.set_meta("roost_state", "swarming")
 			spr.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 			spr.rotation = Vector3.ZERO
-			spr.modulate = Color(1.58, 1.32, 1.16, 1.0)
+			spr.shaded = false
+			spr.modulate = Color(0.91, 0.82, 0.80, 1.0)
 			e["hover_y"] = float(e["swarm_hy"])
 			e["bob_amp"] = 0.20
 			e["bob_speed"] = 4.6 + float(i) * 0.40
@@ -1020,6 +1077,7 @@ func set_stirges_alerted(alerted: bool) -> void:
 			spr.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 			spr.rotation = e["roost_rot"] as Vector3
 			spr.position = Vector3.ZERO
+			spr.shaded = true
 			spr.modulate = Color(1.52, 1.24, 1.08, 1.0)
 			e["hover_y"] = 0.0
 			e["bob_amp"] = 0.032

@@ -282,6 +282,16 @@ for (const [scope, validFrame] of [
   }
 }
 
+// Native hero reactions and weapon sequences. Only the requested view is decoded.
+const heroSprites = path.join(root, 'prototypes/godot-shared/sprites');
+for (const prefix of ['', 'pecio/', 'campamentos/']) {
+  emit(prefix + 'sprites/hero_combat.gd', relocate(fs.readFileSync(path.join(heroSprites, 'hero_combat.gd'), 'utf8'), prefix));
+  for (const name of fs.readdirSync(path.join(heroSprites, 'hero_combat'))) {
+    if (!/\.(?:webp|json)$/.test(name)) continue;
+    emitBinary(prefix + 'sprites/hero_combat/' + name, path.join(heroSprites, 'hero_combat', name));
+  }
+}
+
 const integration = path.join(root, 'godot-table');
 for (const file of fs.readdirSync(integration)) {
   emit(`table/${file}`, fs.readFileSync(path.join(integration, file)));

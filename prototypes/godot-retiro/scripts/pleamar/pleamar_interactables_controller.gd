@@ -662,6 +662,15 @@ func trigger_b1_octopus_ambush(force: bool = false, submerged: bool = false) -> 
 	return true
 
 ## B2: Recolección de Hongos con sombrero de corazón (Naturaleza / Supervivencia CD 12)
+func _resolved_pose(pose: String) -> void:
+	if not is_instance_valid(active_token) or not active_token is PlayerToken: return
+	if not is_instance_valid(npcs_builder) or not npcs_builder.has_method("party_action_clip"): return
+	if is_instance_valid(vtt_ui):
+		var prefs = vtt_ui.get("preferences")
+		if prefs and prefs.values.get("reducedMotion",false): return
+	var clip: String = npcs_builder.call("party_action_clip",active_token,pose)
+	if not clip.is_empty(): active_token.play_action_animation(clip,1.0)
+
 func attempt_harvest_heartcap(interact_id: String, manual_d20: int = 0) -> Dictionary:
 	if not interactables.has(interact_id):
 		return {"ok": false, "reason": "unknown"}
@@ -690,6 +699,7 @@ func attempt_harvest_heartcap(interact_id: String, manual_d20: int = 0) -> Dicti
 		_notify("%s falla la recolección (%s %d+%d=%d < CD 12): el sombrero de corazón se deshace en esporas." % [
 			roll["actor_name"], roll["skill_label"], roll["d20"], roll["mod"], roll["total"]
 		])
+	_resolved_pose("gather" if roll["passed"] else "sample")
 	interactable_state_changed.emit(interact_id, str(it["state"]))
 	return roll
 
@@ -711,6 +721,7 @@ func inspect_withered_mushrooms(interact_id: String, manual_d20: int = 0) -> Dic
 		msg = "Inspección (%d+%d=%d): los hongos están cubiertos de manchas negras aceitosas y desprenden un leve hedor sulfúrico." % [roll["d20"], roll["mod"], roll["total"]]
 	roll["clue"] = msg
 	_notify(msg)
+	_resolved_pose("study")
 	interactable_state_changed.emit(interact_id, "inspected")
 	return roll
 
@@ -760,6 +771,7 @@ func inspect_stirge_nest(manual_d20: int = 0) -> Dictionary:
 		msg = "Naturaleza (%d+%d=%d < CD 15): una masa bulbosa húmeda y tibia que palpita levemente en la esquina suroeste; algo diminuto se agita en las sombras superiores." % [roll["d20"], roll["mod"], roll["total"]]
 	roll["clue"] = msg
 	_notify(msg)
+	_resolved_pose("study")
 	return roll
 
 ## B3: Disparar enjambre de 6 estirges (por proximidad <= 1,5 m o acción DM)
@@ -884,6 +896,7 @@ func inspect_purple_crystals(manual_d20: int = 0) -> Dictionary:
 	]
 	roll["clue"] = msg
 	_notify(msg)
+	_resolved_pose("mineral")
 	interactable_state_changed.emit("b6_purple_crystals", "inspected")
 	return roll
 
@@ -942,6 +955,7 @@ func shatter_orange_crystal() -> bool:
 	_notify("¡Cristal naranja roto! Humo sulfúrico disipado · Entra luz solar brillante · ¡Eclosiona la Serpiente de fuego (+25 obsidianas)!")
 	b6_crystal_shattered.emit()
 	ambush_triggered.emit("b6_fire_snake_hatch", "b6")
+	_resolved_pose("fracture")
 	interactable_state_changed.emit("b6_orange_crystal", "shattered")
 	return true
 
@@ -961,6 +975,7 @@ func collect_obsidian_fragments() -> bool:
 			r.visible = false
 	_add_loot("obsidian_fragments", "Fragmentos de obsidiana (10 po c/u)", 25)
 	_notify("Botín recogido: 25 fragmentos de obsidiana (valor total 250 po).")
+	_resolved_pose("sample")
 	interactable_state_changed.emit("b6_obsidian_loot", "collected")
 	return true
 

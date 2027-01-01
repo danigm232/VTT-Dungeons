@@ -1014,9 +1014,8 @@ func _resolve_and_apply_clip(state: String, dir: String, reset_idx: bool) -> voi
 	update_sprite_frame()
 
 func _pick_clip_from_profile(state: String, dir: String) -> Dictionary:
-	if state.begins_with("hit") and char_key in ["cleric", "wizard", "rogue"]:
-		var reaction := preload("res://sprites/sprite_facing.gd").impact_clip(char_profile, dir, state)
-		if not reaction.is_empty(): return reaction
+	var authored_action := preload("res://sprites/hero_combat.gd").clip(char_key, dir, state)
+	if not authored_action.is_empty(): return authored_action
 	var modular_visual=get_node_or_null("CharacterVisual")
 	if modular_visual: state=modular_visual.animation_for(state)
 	if not is_npc and state in ["idle", "combat_idle"]:

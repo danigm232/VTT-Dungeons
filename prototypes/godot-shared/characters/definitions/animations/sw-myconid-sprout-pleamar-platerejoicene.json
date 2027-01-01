@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-myconid-sprout-pleamar-platerejoicene",
+  "character": "sw-myconid-sprout",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_platerejoicene",
+  "direction": "ne",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 215,
+  "pivot": [
+    0.5,
+    0.9714285714285714
+  ],
+  "dependencies": [
+    "sw-myconid-sprout"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "sw-myconid-sprout-pleamar-front",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+    "sourceHash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4",
+    "rig": "scripts/bake-pleamar-shores.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

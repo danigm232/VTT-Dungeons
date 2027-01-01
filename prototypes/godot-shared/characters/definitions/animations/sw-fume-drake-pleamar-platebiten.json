@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-fume-drake-pleamar-platebiten",
+  "character": "sw-fume-drake",
+  "campaign": "stormwreck-isle",
+  "anatomy": "limbless-winged",
+  "action": "pleamar_platebiten",
+  "direction": "n",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 183,
+  "pivot": [
+    0.5,
+    0.96
+  ],
+  "dependencies": [
+    "sw-fume-drake"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-fume-drake-pleamar-platebiten/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-fume-drake-pleamar-platebiten/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-fume-drake-pleamar-platebiten/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-fume-drake-pleamar-platebiten/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-fume-drake-pleamar-platebiten/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-fume-drake-pleamar-platebiten/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-fume-drake-pleamar-platebiten/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-fume-drake-pleamar-platebiten/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-fume-drake-pleamar-platebiten/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-fume-drake-pleamar-platebiten/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "sw-fume-drake-pleamar-front",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/masters/revised-18.webp",
+    "sourceHash": "4df5ba45480cfce9c15bdb104b6ec547f1e347cade8c4d14b6ebb0320c2d89de",
+    "rig": "scripts/bake-pleamar-plates.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

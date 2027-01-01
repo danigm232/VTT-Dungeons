@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "mike-pleamar-fanghit",
+  "character": "mike",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "pleamar_fanghit",
+  "direction": "se",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 182.4228028503563,
+  "pivot": [
+    0.5,
+    0.9714285714285714
+  ],
+  "dependencies": [
+    "mike"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-fanghit/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-fanghit/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-fanghit/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-fanghit/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-fanghit/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-fanghit/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-fanghit/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-fanghit/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-fanghit/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-fanghit/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "mike-pleamar-scorch",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/masters/mike.png",
+    "sourceHash": "6fbf83443014dffc75f4a2b995ddc2c514d74b56e2424df5ae5615c2596023d8",
+    "rig": "scripts/bake-pleamar-embers.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

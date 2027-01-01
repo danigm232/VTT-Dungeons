@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-myconid-adult-pleamar-platesunlightse",
+  "character": "sw-myconid-adult",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_platesunlightse",
+  "direction": "se",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 183,
+  "pivot": [
+    0.5,
+    0.9638009049773756
+  ],
+  "dependencies": [
+    "sw-myconid-adult"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-myconid-adult-pleamar-platesunlightse/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-myconid-adult-pleamar-platesunlightse/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-myconid-adult-pleamar-platesunlightse/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-myconid-adult-pleamar-platesunlightse/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-myconid-adult-pleamar-platesunlightse/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-myconid-adult-pleamar-platesunlightse/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-myconid-adult-pleamar-platesunlightse/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-myconid-adult-pleamar-platesunlightse/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-myconid-adult-pleamar-platesunlightse/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-myconid-adult-pleamar-platesunlightse/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "sw-myconid-adult-pleamar-front",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/masters/revised-05.webp",
+    "sourceHash": "c2299beedb31f2cd528cb574d621afb25ade5bf216f6f0d7d52ca532d9b0c8b7",
+    "rig": "scripts/bake-pleamar-plates.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-sinensa-pleamar-platerecoveryn",
+  "character": "sw-sinensa",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_platerecoveryn",
+  "direction": "n",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 286,
+  "pivot": [
+    0.5,
+    0.9700374531835206
+  ],
+  "dependencies": [
+    "sw-sinensa"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-sinensa-pleamar-platerecoveryn/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-sinensa-pleamar-platerecoveryn/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-sinensa-pleamar-platerecoveryn/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-sinensa-pleamar-platerecoveryn/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-sinensa-pleamar-platerecoveryn/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-sinensa-pleamar-platerecoveryn/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-sinensa-pleamar-platerecoveryn/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-sinensa-pleamar-platerecoveryn/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-sinensa-pleamar-platerecoveryn/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-sinensa-pleamar-platerecoveryn/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "sw-sinensa-pleamar-front",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/masters/sinensa-04.png",
+    "sourceHash": "9c445c99ae734cb21cd2fc3ef0070de41d42c27d1b74b094c1c27ae7ded43e48",
+    "rig": "scripts/bake-pleamar-plates.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "mike-pleamar-unhook",
+  "character": "mike",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "pleamar_unhook",
+  "direction": "se",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 182.42280285035628,
+  "pivot": [
+    0.5,
+    0.9764705882352941
+  ],
+  "dependencies": [
+    "mike"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-unhook/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-unhook/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-unhook/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-unhook/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-unhook/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-unhook/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-unhook/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-unhook/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-unhook/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mike-pleamar-unhook/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "mike-pleamar-scorch",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/masters/mike-aid.png",
+    "sourceHash": "de37b2ce2c033614942dcf286ff5d1e7b5b6552d404b4b54bbd4236950c70b03",
+    "rig": "scripts/bake-pleamar-embers.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "source": "258c25ea-0c90-4516-88b0-a84780400504.webp",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/masters/revised-03b.webp",
+    "sha256": "afe86927191e03a52247a75cc445ae6fc111128ba2669c643b4c6a8e929ddb25"
+  },
+  {
+    "source": "562d62d1-a219-46b2-bb0b-ea2af0c268be.webp",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/masters/revised-18.webp",
+    "sha256": "4df5ba45480cfce9c15bdb104b6ec547f1e347cade8c4d14b6ebb0320c2d89de"
+  },
+  {
+    "source": "5b3365aa-ab4f-4abc-911f-2888da5a5494.webp",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/masters/revised-03.webp",
+    "sha256": "f3cbc485660c4660392085d245e75a18166a77f5099e7958d3e7bcd48cd8eccf"
+  },
+  {
+    "source": "5f861699-91f7-4712-b81d-20808b6ad192.webp",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/masters/revised-05.webp",
+    "sha256": "c2299beedb31f2cd528cb574d621afb25ade5bf216f6f0d7d52ca532d9b0c8b7"
+  },
+  {
+    "source": "74d3379b-6965-42c9-aa31-820f5df68be9.webp",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/masters/revised-02.webp",
+    "sha256": "922db45938089b0cd97d36d4e137813a3157cda0a7985b17849ca5c74263f43c"
+  },
+  {
+    "source": "bc84d95c-f252-4d37-9358-6daeb3e68016.webp",
+    "master": "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/masters/revised-01.webp",
+    "sha256": "cb22db20279d335497688e7484ac3aa52890ae409dd8910318f3741fe38913e7"
+  }
+]

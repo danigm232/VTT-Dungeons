@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-stirge-pleamar-platedetachn",
+  "character": "sw-stirge",
+  "campaign": "stormwreck-isle",
+  "anatomy": "winged-insect",
+  "action": "pleamar_platedetachn",
+  "direction": "n",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 183,
+  "pivot": [
+    0.5,
+    0.9375
+  ],
+  "dependencies": [
+    "sw-stirge"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-stirge-pleamar-platedetachn/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-stirge-pleamar-platedetachn/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-stirge-pleamar-platedetachn/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-stirge-pleamar-platedetachn/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-stirge-pleamar-platedetachn/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-stirge-pleamar-platedetachn/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-stirge-pleamar-platedetachn/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-stirge-pleamar-platedetachn/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-stirge-pleamar-platedetachn/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-stirge-pleamar-platedetachn/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "sw-stirge-pleamar-front",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/masters/15.webp",
+    "sourceHash": "913b4bb4444c820da153b22fc3b6eb82be8a2ec5dabeeb858a5ce22be4d7784e",
+    "rig": "scripts/bake-pleamar-plates.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

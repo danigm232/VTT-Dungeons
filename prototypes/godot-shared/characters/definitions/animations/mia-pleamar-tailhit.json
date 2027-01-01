@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "mia-pleamar-tailhit",
+  "character": "mia",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-dwarf",
+  "action": "pleamar_tailhit",
+  "direction": "se",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 181.10638297872342,
+  "pivot": [
+    0.5,
+    0.9714285714285714
+  ],
+  "dependencies": [
+    "mia"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-tailhit/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-tailhit/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-tailhit/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-tailhit/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-tailhit/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-tailhit/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-tailhit/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-tailhit/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-tailhit/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-tailhit/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "mia-pleamar-scorch",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/masters/mia.png",
+    "sourceHash": "718e48d146bbf70366fde9a36b232e37d973b4c79a80f73e0772da945b14c959",
+    "rig": "scripts/bake-pleamar-embers.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

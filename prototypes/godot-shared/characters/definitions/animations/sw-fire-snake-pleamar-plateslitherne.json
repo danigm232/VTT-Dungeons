@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-fire-snake-pleamar-plateslitherne",
+  "character": "sw-fire-snake",
+  "campaign": "stormwreck-isle",
+  "anatomy": "serpentine",
+  "action": "pleamar_plateslitherne",
+  "direction": "ne",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 215,
+  "pivot": [
+    0.5,
+    0.9714285714285714
+  ],
+  "dependencies": [
+    "sw-fire-snake"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-fire-snake-pleamar-plateslitherne/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-fire-snake-pleamar-plateslitherne/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-fire-snake-pleamar-plateslitherne/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-fire-snake-pleamar-plateslitherne/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-fire-snake-pleamar-plateslitherne/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-fire-snake-pleamar-plateslitherne/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-fire-snake-pleamar-plateslitherne/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-fire-snake-pleamar-plateslitherne/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-fire-snake-pleamar-plateslitherne/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-fire-snake-pleamar-plateslitherne/10.webp"
+  ],
+  "minimumDistinctFrames": 9,
+  "production": {
+    "base": "sw-fire-snake-pleamar-front",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/snake.png",
+    "sourceHash": "dac2d8fd3dabf0505c3bf6d17448c9c64520bd8a62551813b0fe8b3705fbfd39",
+    "rig": "scripts/bake-pleamar-shores.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

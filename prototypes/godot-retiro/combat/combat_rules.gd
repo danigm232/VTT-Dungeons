@@ -1,5 +1,6 @@
 extends RefCounted
 const Targeting = preload("res://combat/action_targeting.gd")
+const CHECK_ACTIONS=["shove","grapple","stabilize","pick-lock","disarm-trap","search","study","influence","climb","swim"]
 ## Local Godot authority. Physical dice only; no RNG or UI dependencies.
 signal changed
 signal resolved(event: Dictionary)
@@ -228,6 +229,63 @@ func availability(id: String, action: Dictionary, trigger := "") -> String:
 		if a.has("ammunition") and int(a.ammunition.get(item,0))<1: return "No queda munición"
 	return ""
 
+# Use the actual declaration checks in an isolated context. Declaration reads
+# actor sheets but only submit() can spend resources or roll damage.
+func forecast(id: String, action_id: String, target_id: String, options: Dictionary, known: bool) -> Dictionary:
+	if not active or not actors.has(id) or not actors.has(target_id): return {}
+	var action := action_for(id,action_id)
+	if action.is_empty() or Targeting.mode(action) not in ["ally","enemy","creature"]: return {}
+	var scratch = get_script().new()
+	scratch.active=true
+	scratch.actors=actors
+	scratch.order=order
+	scratch.turn_index=turn_index
+	scratch.turn_serial=turn_serial
+	scratch.initiative_pending=initiative_pending
+	scratch.pending=pending.duplicate(true)
+	scratch.sequence=sequence.duplicate(true)
+	scratch.interrupted=interrupted.duplicate(true)
+	scratch.sight_check=sight_check
+	var meters:=distance(id,target_id)
+	var reach:=float(action.get("range",{}).get("normalMeters",1.5))
+	var limit:=float(action.get("range",{}).get("longMeters",reach))
+	var cost: String={"bonus":"Adicional","reaction":"Reacción","action":"Acción"}.get(action.get("actionCost","action"),"Acción")
+	if sequence.get("actor","")==id and sequence.get("action","")==action_id and sequence.get("remaining",0)>0:
+		cost="Continuación"
+	var info: Dictionary={"valid":false,"cost":cost,"meters":meters,"limit":limit,"movement":float(actors[id].movement)}
+	if not scratch.declare(id,action_id,target_id,options.duplicate(true)):
+		info.note=str(scratch.last_error)
+		if meters>limit+.15 and info.note=="Objetivo fuera de alcance.":
+			info.note="Faltan %.1f m en línea directa" % (meters-limit)
+		return info
+	var p: Dictionary=scratch.pending
+	info.valid=true
+	match p.kind:
+		"attack":
+			if not known:
+				info.note="Defensa desconocida"
+			else:
+				var threshold:=int(actors[target_id].ac)+int(p.cover)-_attack_modifier(id,action)
+				var chance:=clampi(21-threshold,1,19)/20.0
+				var mode:=int(p.roll_mode)
+				if mode>0: chance=1.0-(1.0-chance)*(1.0-chance)
+				if mode<0: chance*=chance
+				info.percent=chance*100.0
+				info.note="%s%% · %s" % [str(snappedf(info.percent,.01)),["Desventaja","Impacto","Ventaja"][mode+1]]
+				if p.cover>0: info.note+=" · Cobertura +%d"%p.cover
+		"save": info.note="Salvación · "+str(action.save.ability).to_upper()
+		"guided": info.note="Resolución del DM"
+		"blocked":
+			info.note="Fallo bajo el agua" if p.long_range and not action.get("automaticHit",false) else ("Bloqueado" if known else "Impacto automático")
+			if known or not action.get("automaticHit",false): info.warning=true
+		"damage": info.note="Impacto automático"
+		_: info.note="Confirmar objetivo"
+	if (p.kind in ["attack","damage","save"] or (not known and action.get("automaticHit",false))) and action.has("damageDice") and not action.get("healing",false):
+		var bounds:=damage_bounds(action,false,options.get("sneak",false),id)
+		var bonus:=int(action.get("damageBonus",0))
+		info.damage="Base %d–%d" % [maxi(0,bounds.x+bonus),maxi(0,bounds.y+bonus)]
+	return info
+
 func declare(id: String, action_id: String, target_id: String="", options: Dictionary = {}) -> bool:
 	var action := action_for(id,action_id).duplicate(true)
 	if action.is_empty(): return error("La ficha no tiene esa acción.")
@@ -247,7 +305,7 @@ func declare(id: String, action_id: String, target_id: String="", options: Dicti
 		var ray: Dictionary = sight_check.call(id,target_id)
 		if ray.get("blocked",false): return error("Línea de visión bloqueada.")
 		options = options.duplicate(true)
-		options.cover = ray.get("cover",0)
+		options.cover = maxi(int(options.get("cover",0)),int(ray.get("cover",0)))
 	var point: Vector3=options.get("point",Vector3.ZERO)
 	var range_point: Vector3=options.get("range_point",point)
 	var target_mode:=Targeting.mode(action)
@@ -352,6 +410,24 @@ func cancel() -> bool:
 	else: pending.clear()
 	changed.emit(); return true
 
+func request_prop_attack(id: String, action_id: String, prop_id: String, point: Vector3, meters: float) -> bool:
+	var action:=action_for(id,action_id).duplicate(true)
+	if action.is_empty() or prop_id.is_empty() or not point.is_finite() or not is_finite(meters) or meters<0: return error("Objetivo no válido.")
+	if Targeting.mode(action)!="enemy" or action.get("healing",false) or not action.has("damageDice"):
+		return error("Elige un ataque que pueda dañar el objeto.")
+	if not sequence.is_empty(): return error("Termina primero la secuencia de ataques.")
+	var issue:=availability(id,action)
+	if not issue.is_empty(): return error(issue)
+	var reach: Dictionary=action.get("range",{})
+	if meters>float(reach.get("longMeters",reach.get("normalMeters",1.5)))+.15: return error("Objeto fuera de alcance.")
+	# The DM adjudicates the whole cast against scenery in a single total.
+	action.erase("attackCount")
+	serial+=1
+	pending={"id":serial,"kind":"prop","actor":id,"owner":id,"target":"","point":point,"action":action,"committed":false,
+		"options":{"prop_id":prop_id},"label":str(action.label)+" · Daño total del objeto tras la tirada física"}
+	changed.emit()
+	return true
+
 func submit(value: int, owner: String, command_id: String) -> bool:
 	if completed.has(command_id): return true
 	if pending.is_empty(): return error("No hay tirada pendiente.")
@@ -403,6 +479,9 @@ func submit(value: int, owner: String, command_id: String) -> bool:
 			return true
 		if pending.get("saved",false): damage=floori(damage/2.0)
 		_commit_result(damage,true)
+	elif kind=="prop":
+		if value<0 or value>10000: return error("Revisa el daño al objeto.")
+		_commit_result(value,value>0)
 	elif kind=="guided":
 		if value!=1: return error("El DM debe confirmar el efecto.")
 		_commit_result(0,true)
@@ -410,10 +489,11 @@ func submit(value: int, owner: String, command_id: String) -> bool:
 		if value!=1: return error("Confirma el bloqueo sin tirar daño.")
 		_commit_result(0,false)
 	elif kind=="basic":
-		if value!=1: return error("El DM debe confirmar la resolución.")
+		if value!=1 and not (value==0 and pending.basic in CHECK_ACTIONS): return error("El DM debe confirmar la resolución.")
 		var requested := pending.duplicate(true)
 		pending.clear()
 		var context: Dictionary=requested.get("context",{}).duplicate(true); context["dm_confirmed"]=true; context["prepared_action"]=requested.get("prepared_action","")
+		context["failed_check"]=value==0
 		if not basic(str(requested.owner),str(requested.basic),context): pending=requested; return false
 	elif kind=="withdraw":
 		if value!=1: return error("La retirada la confirma el DM.")
@@ -481,7 +561,7 @@ func _commit_result(amount: int,hit: bool) -> void:
 		if int(sequence.remaining)<=0: sequence.clear()
 		elif action.has("followUpActionId"): sequence.action=action.followUpActionId
 	if hit and p.get("options",{}).get("sneak",false): actors[p.actor].sneak_turn=turn_serial
-	if hit and not p.get("options",{}).has("free_cast"):
+	if hit and not p.get("options",{}).has("free_cast") and p.kind!="prop":
 		if action.id=="ray-of-frost":
 			actors[p.target].speed_effects[p.actor]=-3.0
 			actors[p.target].movement=maxf(0,float(actors[p.target].movement)-3.0)
@@ -619,8 +699,8 @@ func basic(id: String,kind: String,extra: Dictionary={}) -> bool:
 			end_concentration(id); actors[id].readied_spell=true; actors[id].concentration="ready:"+str(selected.id)
 	else: _spend(id,action)
 	if kind=="dash": actors[id].movement+=effective_speed(id)
-	else: actors[id].stance=kind
-	resolved.emit({"type":"basic","actor":id,"action":action,"target":extra.get("target",""),"point":extra.get("point",actors[id].position)}); changed.emit(); return true
+	elif not extra.get("failed_check",false): actors[id].stance=kind
+	resolved.emit({"type":"basic","actor":id,"action":action,"success":not extra.get("failed_check",false),"target":extra.get("target",""),"point":extra.get("point",actors[id].position)}); changed.emit(); return true
 
 func _valid_basic_context(id: String,kind: String,context: Dictionary) -> bool:
 	if kind=="short-rest" and active: return error("El descanso corto requiere salir del combate.")
@@ -650,16 +730,41 @@ func request_basic(id: String,kind: String,label: String,prepared_action: String
 	pending={"kind":"basic","basic":kind,"prepared_action":prepared_action,"actor":id,"owner":id,"context":context.duplicate(true),"label":label+" · "+Targeting.label({"id":kind})+". Describe la intención; el DM resuelve la prueba física y confirma el efecto.","committed":false}
 	changed.emit(); return true
 
-func spend_movement(id: String,meters: float,difficult := false) -> bool:
-	if meters<0 or not actors.has(id): return false
+func movement_factor(id: String,difficult: bool) -> float:
+	var a: Dictionary = actors[id]
+	var swimming := bool(a.get("swimming", false)) and float(a.traits.get("swimSpeedMeters", 0.0)) <= 0.0
+	return 1.0 + float(difficult) + float(swimming) + float("derribada" in a.conditions)
+
+func can_step(id: String,meters: float,difficult := false) -> bool:
+	if not is_finite(meters) or meters<0 or not actors.has(id): return false
 	if not active: return true
 	if initiative_pending or current_id()!=id or not pending.is_empty() or actors[id].defeated: return false
 	if sequence.get("actor","")==id and sequence.get("action","")=="magic-missile": return false
-	if "apresada" in actors[id].conditions or "restringida" in actors[id].conditions or "paralizada" in actors[id].conditions: return false
-	var a: Dictionary = actors[id]
-	var swimming := bool(a.get("swimming", false)) and float(a.traits.get("swimSpeedMeters", 0.0)) <= 0.0
-	var cost := meters * (1.0 + float(difficult) + float(swimming) + float("derribada" in a.conditions))
-	if cost>float(actors[id].movement)+.001: return false
+	if _incapacitated(actors[id]) or actors[id].dead or actors[id].hp<=0: return false
+	if "apresada" in actors[id].conditions or "restringida" in actors[id].conditions: return false
+	return meters*movement_factor(id,difficult)<=float(actors[id].movement)+.001
+
+func opportunity_weapon(reactor: String, mover: String, before: float, after: float, prior_sight: Callable=Callable()) -> Dictionary:
+	if not active or initiative_pending or not pending.is_empty() or after<=before: return {}
+	if reactor not in order or mover!=current_id(): return {}
+	var enemy: Dictionary=actors[reactor]
+	var walker: Dictionary=actors[mover]
+	if enemy.kind==walker.kind or enemy.reaction_used or enemy.defeated or enemy.dead or enemy.hp<=0 or _incapacitated(enemy): return {}
+	if walker.get("stance","")=="disengage" or "invisible" in walker.conditions or "cegada" in enemy.conditions: return {}
+	for action in enemy.actions:
+		var reach: Dictionary=action.get("range",{})
+		if reach.get("kind","")!="melee" or not action.has("attackBonus") or action.get("magical",false): continue
+		var radius:=float(reach.get("normalMeters",1.5))+.05
+		if before<=radius and after>radius:
+			var check:=prior_sight if prior_sight.is_valid() else sight_check
+			if check.is_valid() and check.call(reactor,mover).get("blocked",false): return {}
+			return action
+	return {}
+
+func spend_movement(id: String,meters: float,difficult := false) -> bool:
+	if not can_step(id,meters,difficult): return false
+	if not active: return true
+	var cost:=meters*movement_factor(id,difficult)
 	actors[id].movement=maxf(0,float(actors[id].movement)-cost)
 	return true
 

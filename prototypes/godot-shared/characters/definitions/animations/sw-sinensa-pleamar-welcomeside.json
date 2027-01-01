@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-sinensa-pleamar-welcomeside",
+  "character": "sw-sinensa",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_welcomeside",
+  "direction": "e",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 275,
+  "pivot": [
+    0.5,
+    0.975
+  ],
+  "dependencies": [
+    "sw-sinensa"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/12.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/13.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/14.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/15.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/welcomeside/16.webp"
+  ],
+  "minimumDistinctFrames": 16,
+  "production": {
+    "base": "sw-sinensa-pleamar-recovered",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/masters/sovereign.png",
+    "sourceHash": "fe4592290ecd43fabf7ae162e5a42985f34111c937bf7bc120dbaa961513027d",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

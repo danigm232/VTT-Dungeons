@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-sinensa-pleamar-visionsfront",
+  "character": "sw-sinensa",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_visionsfront",
+  "direction": "s",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 275,
+  "pivot": [
+    0.5,
+    0.975
+  ],
+  "dependencies": [
+    "sw-sinensa"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/10.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/11.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/12.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/13.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/14.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/15.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/visionsfront/16.webp"
+  ],
+  "minimumDistinctFrames": 16,
+  "production": {
+    "base": "sw-sinensa-pleamar-recovered",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/masters/sovereign.png",
+    "sourceHash": "fe4592290ecd43fabf7ae162e5a42985f34111c937bf7bc120dbaa961513027d",
+    "rig": "scripts/bake-pleamar-fauna.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

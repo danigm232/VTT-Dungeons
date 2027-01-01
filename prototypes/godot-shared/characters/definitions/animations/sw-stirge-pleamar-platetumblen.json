@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-stirge-pleamar-platetumblen",
+  "character": "sw-stirge",
+  "campaign": "stormwreck-isle",
+  "anatomy": "winged-insect",
+  "action": "pleamar_platetumblen",
+  "direction": "n",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 215,
+  "pivot": [
+    0.5,
+    0.9714285714285714
+  ],
+  "dependencies": [
+    "sw-stirge"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-stirge-pleamar-platetumblen/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-stirge-pleamar-platetumblen/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-stirge-pleamar-platetumblen/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-stirge-pleamar-platetumblen/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-stirge-pleamar-platetumblen/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-stirge-pleamar-platetumblen/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-stirge-pleamar-platetumblen/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-stirge-pleamar-platetumblen/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-stirge-pleamar-platetumblen/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-stirge-pleamar-platetumblen/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "sw-stirge-pleamar-front",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/stirge.png",
+    "sourceHash": "a98fde9c10a216e63e2f6141bb406a424db1500fe2a88491e4b9736a12dbb162",
+    "rig": "scripts/bake-pleamar-shores.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

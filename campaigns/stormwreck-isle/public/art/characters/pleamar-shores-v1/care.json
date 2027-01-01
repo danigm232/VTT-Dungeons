@@ -1,0 +1,1712 @@
+[
+  {
+    "id": "sw-myconid-adult-pleamar-platetriages",
+    "direction": "s",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/front/01.webp",
+        "hash": "40ae47186c280e434f33be7eb16aef34b318dca6850ff65504e454a57eff594e"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriages/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriages/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriages/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriages/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriages/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriages/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriages/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriages/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriages/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriages/10.webp"
+    ],
+    "hashes": [
+      "9989191f0b3de6510228441be6452a751f06d83c2045ff8a21c10fc5f26fe5d4",
+      "b774bfe41f91770f654e31f1332957addec8f296c19dcc1a7525e7c9c7a5910e",
+      "b156976bd505d4906465e024ddf452129c6cf923b6704b754a67f7d00b9867c5",
+      "89f508056c20db1e3d231c8d73796cd0feee24e0f3cccb6256019dfc0dadf4ca",
+      "e1c6af65d9e77454c4c5804c5b4efd762faf75ea74d6753277301eddf631a9b9",
+      "68e3018f168a4a8cd78e5828d9a786bbd066e4181e608711da9fe751403fab5a",
+      "28761fdaaa58d236c5b0b812b1280e8262fe96c54cbb5c4696464ecee0c10f97",
+      "93cf4770481939d93c0c657b3b728d2b08a533e435641a538f44d1be54cab50d",
+      "e515b0e9d74a4f09cd272e40de5644dafe75d3cc3acd9452fbda7f33203d8b6f",
+      "f2ad1f99483457ab8249558cf37c99c02cb7cc744b734d19253ec5fe14a4afba"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-plateprepares",
+    "direction": "s",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/front/01.webp",
+        "hash": "40ae47186c280e434f33be7eb16aef34b318dca6850ff65504e454a57eff594e"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateprepares/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateprepares/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateprepares/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateprepares/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateprepares/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateprepares/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateprepares/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateprepares/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateprepares/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateprepares/10.webp"
+    ],
+    "hashes": [
+      "f2ad1f99483457ab8249558cf37c99c02cb7cc744b734d19253ec5fe14a4afba",
+      "0f565262127e1fbe9aa403955ea17d5bbb5154917f27e8cd92759f56886e2eb7",
+      "07e19f87f1371f49338defb652ad6e0b6ed6f1376ee09831552948a3cd530556",
+      "a0343643098b85c8b44e2df492286c5b3d882d4caf9566ab499b274bfb34a82f",
+      "b00d08e6330f0319502f70080ba69077b091e3b333fad59b4b8d4e2bb49206f3",
+      "0616f36f81f590c4e25fb64a7451f7f2051230e7b5fa2e6d4d793164c2f6967b",
+      "39adc4d069971a268aaddcfbae612da134f64e023639ee0335630db1895ebbe3",
+      "e02caad394aca6ae28881ca2a9962d9f5574be2da0f477e44a1a7dc42ad38ff2",
+      "cb6ec613e40646c3e11bd0e6c5f9031b4499b55f6978ed32597411371a6b8eca",
+      "19261b2c960660306530d50f94f5ef240c5a4e9a63b2c55c98f0b65704eaec9e"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-plateadministers",
+    "direction": "s",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/front/01.webp",
+        "hash": "40ae47186c280e434f33be7eb16aef34b318dca6850ff65504e454a57eff594e"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministers/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministers/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministers/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministers/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministers/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministers/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministers/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministers/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministers/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministers/10.webp"
+    ],
+    "hashes": [
+      "19261b2c960660306530d50f94f5ef240c5a4e9a63b2c55c98f0b65704eaec9e",
+      "a20764f51e5e78cb25045132a0898b4f183050c0332b6b89445d1d9367e15309",
+      "e465385206e986b26c419816e02c77a2aa6ca1384d998f5ba1564d74bd5a8be6",
+      "6d65158bac9401c5cd15b622dfa5e4dcf4ccca0ca2704d0d79168afd4459a66e",
+      "4173a340ad6b9dabbee29a7ae2105d884d06d65eea8713fd5498c9a842629d2d",
+      "40dfd4ae1e59f1878a5bf0ad3cf0177d2bfa68194ba1674995ee5910e8b23bfd",
+      "66d01a8f3de83f8fb6f02ebdfe7557de0be72af64b430cfcce5fce93147f28b1",
+      "cf4f3b6842f5f44438ae8b5c64906a1fc416552e64ecfea991e34354071c5a66",
+      "e515b0e9d74a4f09cd272e40de5644dafe75d3cc3acd9452fbda7f33203d8b6f",
+      "f2ad1f99483457ab8249558cf37c99c02cb7cc744b734d19253ec5fe14a4afba"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-platetriagese",
+    "direction": "se",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/01.webp",
+        "hash": "7d1741e49478d3cfc207d04b5bde4e2668ce104634e0603bdc7e904d3c841e7f"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagese/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagese/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagese/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagese/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagese/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagese/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagese/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagese/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagese/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagese/10.webp"
+    ],
+    "hashes": [
+      "cfd921201702e02b3f895ad2f38da97030a56bb287fd1c5157cf6ca3dfc6e94a",
+      "c09064689c9b7c2d1b0ce6c8786046d1b306fe6a8e89ec62eb5e90287fa85762",
+      "b720d7053a079ca1477db9c361d1c091e31cc4e85f5320ae35d348a2cf40cfb9",
+      "357774a961a530040178ff92637f1136ba71be178f4c656b41525b540997e86b",
+      "420b042099bc3bf0c21a0f0faca2cef4139e7fa4053a6c8322a932fe74689715",
+      "40850f0db35428143e0ffe6c9e94bf0ab960f58a872635bf8d1ca097ad66035b",
+      "5e8e41257ad2e5e469f60b684142166d89dee8fedcd05ab72fa3d8c394e9708a",
+      "379d4e874a40aca7790a2effe0364da62d30497681715ae5024677ac422a8140",
+      "6d2650665e52b7659c85e4ce847c375db54a7f8133dc8d80f5ed176eb3490f9d",
+      "e058388f540bd707d27973d87ca8893ddd102bd7ae6f90ea171e1b2236996ff7"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-platepreparese",
+    "direction": "se",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/01.webp",
+        "hash": "7d1741e49478d3cfc207d04b5bde4e2668ce104634e0603bdc7e904d3c841e7f"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparese/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparese/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparese/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparese/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparese/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparese/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparese/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparese/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparese/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparese/10.webp"
+    ],
+    "hashes": [
+      "e058388f540bd707d27973d87ca8893ddd102bd7ae6f90ea171e1b2236996ff7",
+      "50371efade3534d17956cf0bf915d56d5da57be6464f7cfd2002f33f2ed33da8",
+      "b7958dcde797768ef08b0f0560b6b12a2a1b8ffcb00e6ceee318ace9ba86450f",
+      "c09ac8ff80ad610d0fa3cd2da22716cfde71e419f90db9d3af6da14dd14ba2a4",
+      "5b8ea466819d7c8890fdf03b84d34981fa883062b2e225bcd7dff921842bbfe7",
+      "b856ef29244e8f1c5d249395c501491b2cfd9fc1fb68ad1f9eff344b22603589",
+      "3fe47e009768d7718824d242fbe233021b457ecc5ac52651ec686b41ed1f93cf",
+      "30508aa1953975ffacf1de59a63e53f6ec6c2cf7c27cdcd6d897d5c266a2258c",
+      "ad3ffd66abbcb59cb16f6b8ae0e0426b2b54510958896b5fc077d8c365d472f9",
+      "698b4c8dca9e86747ab79741224b44638abccef1d0c32aee3ed11ea6a2219b10"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-plateadministerse",
+    "direction": "se",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/near/01.webp",
+        "hash": "7d1741e49478d3cfc207d04b5bde4e2668ce104634e0603bdc7e904d3c841e7f"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerse/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerse/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerse/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerse/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerse/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerse/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerse/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerse/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerse/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerse/10.webp"
+    ],
+    "hashes": [
+      "698b4c8dca9e86747ab79741224b44638abccef1d0c32aee3ed11ea6a2219b10",
+      "88658ad2bd7d032396fc824d36f39e11acb020633a82dfd9d154f13cb80f0945",
+      "77a91c136c558557b67f83de140c1df477eb6fc1115b5996c41a89b31a1568a9",
+      "4b6510f59a5968d219868f8c7124eb97061a00a2a95288e3e6cc4822b39a3221",
+      "8434eae0ed9e098b8eb29a118d350a964a43c3bf04a8acf8fae0c315a4fe0b11",
+      "0a4c10145330111834c88cec34adfe9dff643f90f4bf37f89d14f6a043fbf442",
+      "87e3df3e76d5e3038f9f78921a16ad7052b026701e963a53bddfa23cbb7237ed",
+      "fa2585490d952e7aba5137a88c77fff451c41a4e77fb9ec5a29efcae30b2e276",
+      "6d2650665e52b7659c85e4ce847c375db54a7f8133dc8d80f5ed176eb3490f9d",
+      "e058388f540bd707d27973d87ca8893ddd102bd7ae6f90ea171e1b2236996ff7"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-platetriagee",
+    "direction": "e",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/side/01.webp",
+        "hash": "c70bd117938aeadd0d7cc37e19834cc542ae0a889f929287c5666c9575ae5583"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagee/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagee/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagee/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagee/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagee/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagee/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagee/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagee/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagee/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagee/10.webp"
+    ],
+    "hashes": [
+      "490185ed35e21e37032a7f237f8f8a4493b24832d899714170ffcc7e295aaee0",
+      "c3dc79bd4b4a06dcae45818f03e0beb38507a558a49ffe29c5ac5852b53c2665",
+      "4cfc10c449da4421e6e5e7d0b1b05e3245d154530c42b6d209041977b6768965",
+      "d742bd0410c13bfaa26c34165478e33a11b1f5aaf16f9f6017fc726039e4af09",
+      "0218372e54bcd96927bbcedaa4dfdd7af8e8ac1073f0e3fd162ccb2218972aa6",
+      "dad2dccb8460f601e647beca5acc07fc068d8306556fd39d8323e43c8e5b3543",
+      "3c946cdf89761593b947ca757f872f93830c7e1a4c130df3452ebb8f7c432251",
+      "dba5fe2aaff25c915a2249acfbc9bd648d78657d7faf4ddc7c10a7f9334b1c64",
+      "bc8cc73190f9fcc404e4169d2608b8b289d279ae7d73add60770bccd8f0b5be8",
+      "b6ce9fcfd16a0788846344c948ceb39a3a70736bf1ab065fc661a1ccb259082d"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-platepreparee",
+    "direction": "e",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/side/01.webp",
+        "hash": "c70bd117938aeadd0d7cc37e19834cc542ae0a889f929287c5666c9575ae5583"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/10.webp"
+    ],
+    "hashes": [
+      "b6ce9fcfd16a0788846344c948ceb39a3a70736bf1ab065fc661a1ccb259082d",
+      "6b4821896edeb13b04c67996d05db5b19ba3f4fe7ecca1c7b62f2124628ed8cd",
+      "9084eb438758a617b4dd89b1eda7e01e7625287eb2165906010e678ca8d407a1",
+      "6d052bdac82bb7dadbfb92f46dcb270da68f678efd585d25d4af7b62905f0cb6",
+      "56ff7c08847a097d04d36dd116d6b053b552b3ec0621a9d3ff46f481f44ba115",
+      "47a3806888544ba48ca09f2383181032021ce592bd885b7b301e38e27bc8bdf1",
+      "09f79a060e2854e4fd61415c134966f21e8e025efed8777aff70dd93b6207560",
+      "2e245eedce6b9be1303f46ba9fc8f69f7b2756239fe50e82a4fc8febf6a0fa9c",
+      "fe7e18f0bfd1703f874bf9584ad30a2cb95f2bc910b85d5856efb80bde5ada86",
+      "340152615bf4c418fea95247d1861f22a4070d17959e0bd629516ee51d141d24"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-plateadministere",
+    "direction": "e",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/side/01.webp",
+        "hash": "c70bd117938aeadd0d7cc37e19834cc542ae0a889f929287c5666c9575ae5583"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministere/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministere/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministere/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministere/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministere/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministere/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministere/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministere/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministere/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministere/10.webp"
+    ],
+    "hashes": [
+      "340152615bf4c418fea95247d1861f22a4070d17959e0bd629516ee51d141d24",
+      "3e15a2628688f8a4b08e1be4c375f8d6a696b33f1ec7d7d22fa563b23dcc9e6a",
+      "974bff376f3ed8d8ad275b8de30ff195d585472c2e4c8a272893dacc58dd0e22",
+      "b13d1b09f06631a2e691fddf0d7a3781e2c2fef61ff7527239a6060c45159584",
+      "369b0570cf17ce59ae611a390134c9d0ef5b4b3d325750b5f77d4c63bf964321",
+      "1295a4259c67909d37685c304a4bbe77cef52e5c00822dca2e77f4e73687b574",
+      "f3b749333e56d7ca93abc3cdd04d51d98b130ad69db2c61169bf83ff0a5eeeca",
+      "4d219c80b1d091c3cb93d684353acdb3e6ea30ede836f9d3c88d3aa3523d1497",
+      "bc8cc73190f9fcc404e4169d2608b8b289d279ae7d73add60770bccd8f0b5be8",
+      "b6ce9fcfd16a0788846344c948ceb39a3a70736bf1ab065fc661a1ccb259082d"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-platetriagene",
+    "direction": "ne",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/far/01.webp",
+        "hash": "beb0d3ed891a7acf5ba265f72dfffd102a66520165ed077792e1311f43906997"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagene/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagene/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagene/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagene/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagene/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagene/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagene/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagene/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagene/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagene/10.webp"
+    ],
+    "hashes": [
+      "79fd5178b9c154a0731a42ee32b021e8631614fa13b1918e62696322494d0d8e",
+      "18f9d52b8ccf39c5b7de296f6298acea065fc7cbffbc04109d6b49846bf5d1ab",
+      "a95a81e7cbde2be8bd9bca2cc854171ed251d9aa2e4686a78e680b7d34c3476f",
+      "6366ea7d8368d2f47fad947d93b5f19ed45e244d7889cad6b2af5ab862e175c0",
+      "58f57281952817e857720ae88df9487151eb07030b934f672e73e279947f2474",
+      "e81caf4496e540a97725ff2ca34f438386b11035bbbb7bd78ca7fc7829294112",
+      "d13555da2677853b9fe808e3cfed7ec2cca82ca64a298b6932129aceac26abc7",
+      "7bb6f1b6142921c8707c6f43a71ebc57795a123876ea5c0192d63566ac9a354e",
+      "cf11dd99a6383b61def575c4801980b9be094a4c5fbd947258df5f432b28afeb",
+      "bb049e48781c2b595559999a2bb7cc18de226d8f7627d39f3867fe4ff4778c42"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-platepreparene",
+    "direction": "ne",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/far/01.webp",
+        "hash": "beb0d3ed891a7acf5ba265f72dfffd102a66520165ed077792e1311f43906997"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparene/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparene/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparene/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparene/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparene/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparene/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparene/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparene/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparene/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparene/10.webp"
+    ],
+    "hashes": [
+      "bb049e48781c2b595559999a2bb7cc18de226d8f7627d39f3867fe4ff4778c42",
+      "6799907e83cd107fd644358659231a0e46f50f0bf334b2aa6c8f025baba98ece",
+      "d86f527301ce7182f5d0428a1411480db518e45fc1a42ab21e7752391fbf5f83",
+      "1b28a3b36174809d05e46381dacc7a50c1cfc779fdc2b3c182db327689e34c51",
+      "c1384dc57790a64df423f13a99e49596020eb0349f00ed612e82340a47225a14",
+      "f0331ade24bf877e6934717d4e63c0cebb63796b58379c9a8fc4c88bda839fda",
+      "8765d09744e947f09b2a6eb1a87474c28d76c26b06c185115a67aa26c7a89cae",
+      "19d62b41a07aa0343c6d6b0b39582564a60ed19e8bb89f312cf26b31b39ca27a",
+      "13506516781ef371ec623f8aadec32986999af699aa0a6daf9bd884a0f318a4d",
+      "c80a02208f5559d4fb53d8d3f70307ce607a7007eb78150d53c60a34a4818dd7"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-plateadministerne",
+    "direction": "ne",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/far/01.webp",
+        "hash": "beb0d3ed891a7acf5ba265f72dfffd102a66520165ed077792e1311f43906997"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerne/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerne/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerne/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerne/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerne/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerne/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerne/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerne/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerne/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministerne/10.webp"
+    ],
+    "hashes": [
+      "c80a02208f5559d4fb53d8d3f70307ce607a7007eb78150d53c60a34a4818dd7",
+      "1a60c79a02790564b1dad9abb2ec370041ff58a0c2e9191170664d134a67fbd2",
+      "ba363114a5a07acf49b41449df4072c08d6677ba431774b4054cfd2cab8b154c",
+      "d06c0240996d78708bc2e706431547d1ddcb836112ac5fa0dc56cca27314232f",
+      "fbc4352b6501e0f5d479bb9f4fb5cc6b074344b01741d594e0cfe11cd184ab13",
+      "2612634e9a52ae53d81dd8f786a3c3d3d54b5135e284625718633ab7f33b6b03",
+      "f4c30343d63076fb1589ad0feca952395e92d2c8b0fee03ce23b7b160e0ddbc2",
+      "f0f2d874e00ab675351b2b51365d0a31362cfb265c59a8afbad7a24758079c8b",
+      "cf11dd99a6383b61def575c4801980b9be094a4c5fbd947258df5f432b28afeb",
+      "bb049e48781c2b595559999a2bb7cc18de226d8f7627d39f3867fe4ff4778c42"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-platetriagen",
+    "direction": "n",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/rear/01.webp",
+        "hash": "12b02c20c90c8eada1a41cf67926192b98d5c479b1063419c50674e66704d751"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagen/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagen/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagen/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagen/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagen/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagen/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagen/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagen/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagen/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platetriagen/10.webp"
+    ],
+    "hashes": [
+      "1b63c70b20730cabd7adccdd66e40eb4a9ebff8ef710d4b5fabec6b51d493bfa",
+      "54846843598572fc67ec5481fba5e6290c02ef5cc0378e0e0fd438bb2c79deb2",
+      "372ace7065a171c3215ea65cd5ceb48d1861b4d69c6139e102c1a6c3a37f26f6",
+      "f5aab51035a1121288bce194a4b08d2bb94fcbb4366784fdf04b2087abb45099",
+      "0aa779d12225dc283eb0abdeacd5ae563697621bf54f0b76d2a5beaa4e0be238",
+      "d3f082e40d5e4cb5f6d9b67c24ef0c908b9e7b92e4da2544fa88f303be63847b",
+      "871e46afc543916c250f52b1b55648aa60a6a1d7d3970715d725f3b47018ec72",
+      "f3d975f40e0618520e0db793652118b81665e3f3f478bb13d5be352f51101083",
+      "88a464550cff7ff53f562a0c5314eb4ccc43b1dbba741206bf55bf6cf4a0f8b0",
+      "def53a67501f6e3a87a323ed099e0b7cc89c9639acdf6798400a91eac3cb3b2e"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-platepreparen",
+    "direction": "n",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/rear/01.webp",
+        "hash": "12b02c20c90c8eada1a41cf67926192b98d5c479b1063419c50674e66704d751"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparen/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparen/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparen/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparen/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparen/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparen/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparen/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparen/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparen/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparen/10.webp"
+    ],
+    "hashes": [
+      "def53a67501f6e3a87a323ed099e0b7cc89c9639acdf6798400a91eac3cb3b2e",
+      "39e584853743bfb68050d6de55d717cea0cc972491b52bd3dfcfc0aece456be8",
+      "a28c72933900e34804783297183ce21f0d8f47b8398e3e9f77cd9207ee2bcd15",
+      "304d07c7261ea585605b6625e2332b8c11b81195e9d0840018256d359a8ae8a7",
+      "b5163b7ca2ac4d50ee0218e9ba0fa0eb761fda812caa5ae49e7cd345afa7047e",
+      "5dc283a852e70ed84c9fb665cf9131f121fa0fcc6a7a77853ecee242f1b87fd9",
+      "a63ac66e1642769d8101884e33efd4ec11838a9ee5c5411fef849cc5938407b1",
+      "cd00496b7b95526f80c8807238a0b9dc1af40b01744520d196477018c22311aa",
+      "69d44bf75ed8e9c817b373a37b6558b217a854453a3bedfcb32875d3ce51588c",
+      "bb902d3cf37ece6c1b9ad166257a4547236f29746c2dd8168723b34b095b04ea"
+    ]
+  },
+  {
+    "id": "sw-myconid-adult-pleamar-plateadministern",
+    "direction": "n",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+        "hash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-adult/rear/01.webp",
+        "hash": "12b02c20c90c8eada1a41cf67926192b98d5c479b1063419c50674e66704d751"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministern/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministern/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministern/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministern/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministern/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministern/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministern/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministern/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministern/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-plateadministern/10.webp"
+    ],
+    "hashes": [
+      "bb902d3cf37ece6c1b9ad166257a4547236f29746c2dd8168723b34b095b04ea",
+      "1ccbe5b781795f80b90cfc14819ba3fe849bfe94f823ce87e11ff49c96d9e96a",
+      "3e86e5c1ae2b49f2f94050460fd398bbacbc45159f8c19438744d85ca5909a15",
+      "5c87010a42ac340bb76a558c5f6ba02d735b38f629c518060f266e2959eafd68",
+      "131f7492db22992582a69304ece8a2c18e423da19a091bbd531e9ad50f4cdbad",
+      "4b29e217746e3f6c902c5af93b47c9c553bfcd9a658f88db7a9cd2226dec990f",
+      "1b1f23e209d46237851cc290c53e8236bb123135d7c5770164d61943f2329271",
+      "9f9c0a18f85547a3873719ad3196b5a7d212771aaf0a82217189daa293adb50a",
+      "88a464550cff7ff53f562a0c5314eb4ccc43b1dbba741206bf55bf6cf4a0f8b0",
+      "def53a67501f6e3a87a323ed099e0b7cc89c9639acdf6798400a91eac3cb3b2e"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-plateshelters",
+    "direction": "s",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/front/01.webp",
+        "hash": "3a850c76e57a65fef4a5a641c8d3f086f8f75901c4f0ae85718cfef564550b2c"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelters/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelters/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelters/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelters/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelters/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelters/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelters/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelters/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelters/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelters/10.webp"
+    ],
+    "hashes": [
+      "30718f135955a5de13c91b0c4c1551bb827bdf22bdbaa0a844a13a0a71d33119",
+      "4cc91fd25896f9af8dc4d03585809278dd9eece80a42fb393b4213bf2ba2bbc3",
+      "b96dd2b8d4ff47045e78b94275370542f4322889f773af58c8567dfb7808874b",
+      "9f2de24616c016faab5ee89030d36f3901fbd554210452d4c4660c6a46a30508",
+      "a3c172f37ab4fe978b77c6aec0438d83d0928c97175b6c60975bade79d8c734a",
+      "4f03b9e1c82f24aba51486b2aec3778f5d87341ee7b8910710c396cc11d2ea80",
+      "36dcb718a1c20998b7d1cb4780735f66931d9222868c635220b9a89297edf922",
+      "e931fc0bc2b1efe8f094cc871851df4d7edc07ba48740d199dcbf6ca25c2a95f",
+      "bdc7d16d4bbbab8d4bfb360567ff6d3e7bfc03a87488b77057d43901df829c75",
+      "83e1c0fc8c583cdf406e07f220ca7538d7858a1aa89eed92cf35e5b825cf12f7"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-platepeeks",
+    "direction": "s",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/front/01.webp",
+        "hash": "3a850c76e57a65fef4a5a641c8d3f086f8f75901c4f0ae85718cfef564550b2c"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeks/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeks/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeks/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeks/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeks/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeks/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeks/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeks/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeks/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeks/10.webp"
+    ],
+    "hashes": [
+      "83e1c0fc8c583cdf406e07f220ca7538d7858a1aa89eed92cf35e5b825cf12f7",
+      "51621da9d44162080784dcaa7b1f0a20dbfc780f98c3a2fafc539b05d593bc4f",
+      "41047ca300013a5876afd7a30160f521aeb8f590d41ab05cd9372beb9b8eac63",
+      "45c3a7db9f59021bdc9d0f1aa915125939444100998d108c9805e743a98c0dec",
+      "84f15364b6afd58fe5890fa34383d3352e7b3a9fcb40d7238ca7ca11e71a63da",
+      "675059ddb3c746be81c5e57e0e3ff0a5dda530478a99200b81012b096e2af8e9",
+      "ca6035ebe71b4deae5283222373f8c493892d1650966007fa38623b7642f472c",
+      "ca714823e447b1937084cd76b645e002e114a70491121743919bc2dfaa645cae",
+      "bdc7d16d4bbbab8d4bfb360567ff6d3e7bfc03a87488b77057d43901df829c75",
+      "83e1c0fc8c583cdf406e07f220ca7538d7858a1aa89eed92cf35e5b825cf12f7"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-platerejoices",
+    "direction": "s",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/front/01.webp",
+        "hash": "3a850c76e57a65fef4a5a641c8d3f086f8f75901c4f0ae85718cfef564550b2c"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoices/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoices/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoices/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoices/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoices/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoices/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoices/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoices/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoices/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoices/10.webp"
+    ],
+    "hashes": [
+      "83e1c0fc8c583cdf406e07f220ca7538d7858a1aa89eed92cf35e5b825cf12f7",
+      "8da73c9910cbd22a536b9f95416a74283b7d983fac6f23d87dc1f94067526f14",
+      "41047ca300013a5876afd7a30160f521aeb8f590d41ab05cd9372beb9b8eac63",
+      "8d47875e124dfc4320dbd8c6a48707144179ad54b0d2d9002d15467b9a629b6f",
+      "f6d9605a23200dbbae18259ec033fd2fd96fe2b79570f39bbba7d0915d38135f",
+      "a79782c20b52cc8d8b511c556850342c8826df56ab0ab29a0585cd0915749a5a",
+      "c841f24b8d5abc83609d7f72091ed7adedf790492db069d03247ed3550bc0c56",
+      "811323d3dbd2ea511c8f124efdf33c44b4f15b3a3fd832a71ad0dfbf2532876b",
+      "cce89207f9b3d8c4e81f2f26685bf496efdfb0fdc148de8f9df5c3eccc50381c",
+      "b137c8e9982b94becc76f57c0e03d2063b7614a03d4f7ad0cfcc2d72cb06fd47"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-plateshelterse",
+    "direction": "se",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/near/01.webp",
+        "hash": "a2316d0321e7f07beac6b88cb45521c67488700775a6ff1a673b6499bf0e0b92"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterse/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterse/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterse/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterse/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterse/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterse/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterse/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterse/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterse/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterse/10.webp"
+    ],
+    "hashes": [
+      "d41099d9a654ca391aacd7bf45743881edcd3364b447ef2d68f1aeda079be630",
+      "acc49e38b539ac23afe1ff8817a77ca0dbd76dca221b3425725f7ce449f6fc76",
+      "e1d8fa4e54a5052a960a9e53edeb947f9e98e7f34c08a9fb305fc5eb69cd8f01",
+      "c89c815b37dd1ad4612923d36b2338761f14e62d34c476b8f95006a37f5e8992",
+      "038f5c004b0b7a1d47fcc301c94fa8c85b9192b10f815305970cdd1366590966",
+      "cb3bc777b9b39cc441294a841e5a7ba9dace198070a3c061a6706dd3858ca229",
+      "59a69b6870122583797df3e110957df830b06c745e1b84c347b07ff50937ca96",
+      "113a1d12fe4befb09bda7ac37d43bf29520e59ded288700c75f9891088d299e0",
+      "320329b02f8a9186a39d9b3ffc2f443098a56b5d9fa657b2266d04445df8f747",
+      "42074e9d7e4450ac4e5ebc110685ab52ea7fcf722fa0d4bd7ed8316231c24adb"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-platepeekse",
+    "direction": "se",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/near/01.webp",
+        "hash": "a2316d0321e7f07beac6b88cb45521c67488700775a6ff1a673b6499bf0e0b92"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekse/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekse/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekse/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekse/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekse/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekse/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekse/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekse/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekse/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekse/10.webp"
+    ],
+    "hashes": [
+      "42074e9d7e4450ac4e5ebc110685ab52ea7fcf722fa0d4bd7ed8316231c24adb",
+      "5ff94eac080715c9e18225a24d1098f805301714b56912994e68e66d64fde464",
+      "dc9c6acbacb1b48d5af42c45892c0bb236e225fc3402bea2f2c7e47daa395d37",
+      "a8074fb8af13aabeaa7ece0386250b1a6b22bdad0751af43672839b30343e5cd",
+      "8c21d3394a8a2981404e2546a1a1d6c640e95f4e109b1ff7bc9666e6eebc04bf",
+      "28a5d9df3612d695f23f9dba27358b493f355ca633c95876635316f50112516a",
+      "794ca54729cfe879e38b4c3c0e7befdaba7ac7b2165fd6233826e870516d063c",
+      "424457d88fa810893d737b8e03623d0dd119aa8b80247adca017dcdfd9f17639",
+      "320329b02f8a9186a39d9b3ffc2f443098a56b5d9fa657b2266d04445df8f747",
+      "42074e9d7e4450ac4e5ebc110685ab52ea7fcf722fa0d4bd7ed8316231c24adb"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-platerejoicese",
+    "direction": "se",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/near/01.webp",
+        "hash": "a2316d0321e7f07beac6b88cb45521c67488700775a6ff1a673b6499bf0e0b92"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicese/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicese/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicese/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicese/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicese/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicese/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicese/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicese/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicese/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicese/10.webp"
+    ],
+    "hashes": [
+      "42074e9d7e4450ac4e5ebc110685ab52ea7fcf722fa0d4bd7ed8316231c24adb",
+      "480cce9b16a5155c1f39a4995fd54f5f8c785fd3aae77df961d4ac2aa3e97677",
+      "dc9c6acbacb1b48d5af42c45892c0bb236e225fc3402bea2f2c7e47daa395d37",
+      "5f521e3bebead12be2bd84c3750b40ace69bcc686f90fdd652e4827e7b5bc817",
+      "dbf8bb2bf58724bf862bbb05415ff4df573074ddccb5f67ccf05cc1992f90803",
+      "65b4366814e99cebde01c3d6acc9e0663fc92cf1d3795b3c6438ba07566748c2",
+      "b443f347b4d8339ed594bc81ae993b3e2d4dc0c4214c8e32ef4bc679f919a5f2",
+      "d6ac2916a9e797cc33afb417752fa471a08ae4469a3c0b6b8817657e7f01c44d",
+      "dd4a8d02746897b81438294ddccfbc49f911ea8f3db4bb9fa43d15924e1c27d9",
+      "5eb016e1f5d04fe4f8bb4262b4c9ab59f158dbb2294cc55494a04e40ef641306"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-platesheltere",
+    "direction": "e",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/side/01.webp",
+        "hash": "ef06db2dfdf632707f6eeeb3dc9519874df1df2d3ad2af2df06659663032c0a1"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltere/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltere/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltere/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltere/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltere/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltere/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltere/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltere/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltere/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltere/10.webp"
+    ],
+    "hashes": [
+      "60231f2b5c437dfb8a2a8629f33d1de9573c25b6d39f546bcbf3985ee130e1db",
+      "921494d1f8cf5095109fbcc937593347b39caaa7746b75f594e711561b52c1ce",
+      "24d8c77c219e3c16cdcf98d1ed4b86ed9f5e340689849802a75cc529d79bf7d2",
+      "31c685f444a7b376547f4fcef36c47cd6fa9d8e3a07345f665c044c808d94b8e",
+      "caabc26a18b62aa4154af2e0d44216c3a65a3d5ffd350d5f632e34da762cfff9",
+      "402a8dc0b3b976c877060a39159367ccbdf4c2b411401547570ba8798ef1ba40",
+      "d2d4bbb8d89dc793ba55dbf9c1abcddb16a0eb515e9055fc5e49f07af9f918ed",
+      "733241b56157049be1c6c8270dac10bcbc0af5d8e1bee2d46f23ace7f0115823",
+      "3c20c77aaa7b7ec8725e7f4620ae57ac22b92b876e91c2994cd0a444cb722c2d",
+      "dd66bf36ac599976409740b93af4f6cb81fbb0ca1d3c346f757b5f1d44c7549b"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-platepeeke",
+    "direction": "e",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/side/01.webp",
+        "hash": "ef06db2dfdf632707f6eeeb3dc9519874df1df2d3ad2af2df06659663032c0a1"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeke/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeke/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeke/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeke/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeke/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeke/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeke/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeke/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeke/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeeke/10.webp"
+    ],
+    "hashes": [
+      "dd66bf36ac599976409740b93af4f6cb81fbb0ca1d3c346f757b5f1d44c7549b",
+      "233c7582cc8b48475f0d0ba35c8f562c64ad4bb3b7b525e7dbe04819589d70ff",
+      "c6c915460f3b1a3400749588043fa67dce8b70333877944d3a123f6bad385873",
+      "ddbfb37c74c59a4032376b863e4bf5f18b4c28684e0d167420170f47373c2968",
+      "dae7a8477d450a6757ff695a25aa583e49d105f8e29bc83df5dddb6e0db9dafd",
+      "15e23b4b47c66e0959aa6ba8b3f5497d03eee1daa610c35e2dc6acbb9c07423a",
+      "6a8c73b86bd569a2a95dfcae3028acfe472f567d34a394d0400fe308a7dd6a1c",
+      "6b072e517f7451c20050b7e289044d1f142bf5924a56cd97eeb817c9bf870fe9",
+      "3c20c77aaa7b7ec8725e7f4620ae57ac22b92b876e91c2994cd0a444cb722c2d",
+      "dd66bf36ac599976409740b93af4f6cb81fbb0ca1d3c346f757b5f1d44c7549b"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-platerejoicee",
+    "direction": "e",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/side/01.webp",
+        "hash": "ef06db2dfdf632707f6eeeb3dc9519874df1df2d3ad2af2df06659663032c0a1"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicee/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicee/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicee/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicee/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicee/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicee/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicee/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicee/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicee/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicee/10.webp"
+    ],
+    "hashes": [
+      "dd66bf36ac599976409740b93af4f6cb81fbb0ca1d3c346f757b5f1d44c7549b",
+      "4cdcf285daee30b866fab8a52cbed84701cfe7d1358ce7376b8aed8ad8905e1c",
+      "c6c915460f3b1a3400749588043fa67dce8b70333877944d3a123f6bad385873",
+      "3c59f080b5e4ae9d120a41cf0e058172550961a5d5f65322a9bea0284f5f52a0",
+      "5f75a32ffba60919f966a24646675499de8badb94dede6e2c5236b80a17db839",
+      "779579548a6a31c47bb321023d1eda57de57d1632786f00ff00bf7a139c3a386",
+      "b24852619f5d6a8ffba416562386ac17d320fee5091005748036358d015ef402",
+      "7706e9c27a5e6d8eaf4621bbd1dd1a07df7090e3f3226fdb7b19279ec308f4d1",
+      "69cd5e48b34d02c3871a2398c5a04002d37a5bb8f7035f50f51f8d311b5bc4d4",
+      "3c3e71edf2e2678f4d6f45ce0ee235fa935b3ee56742c4ba53ac665778d9596a"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-plateshelterne",
+    "direction": "ne",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/far/01.webp",
+        "hash": "00c35b94e567823c4ffd97c1214fbccaa226a642ff878fa28da51b2f51eab194"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterne/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterne/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterne/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterne/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterne/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterne/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterne/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterne/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterne/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-plateshelterne/10.webp"
+    ],
+    "hashes": [
+      "287278a0eb8be6489d279b14f7f3cdd9a45cabd1197bed48fc05e3a9949e4484",
+      "a39aa89f003a5dad0a66cde4cbfd8e91e962937830f453ad2f050eb4d0eb4fc5",
+      "adbf047484e30e90d8a62922baad81596418ff5a7a9889de53e20f36b01aa32d",
+      "323c705c64356d88dbdf8561d44f27c1ee0f3c904fb68045dfdb5318698ff5e8",
+      "cbb476ff3b455dedf04791588fd795dd9f373c619439db3b1ca2f61cdd0b7249",
+      "82611d6ad31fb13966923efefa64cf8011860b59f69d540b21bf4cc5791d7398",
+      "4975c6cab84466f23fb9b4967fb8d46d3a55f36f8668d6f76f70950073092b48",
+      "c8617d33651c3788594c0c7a9c55ae7230e5c73b860870c2cad9795db9fad0bf",
+      "e1380440bb768c17387cdee6c07f136b16453db4387908812727ddcd58d0fa30",
+      "4dd3505797b6092b093ccfd25ead98b82eb8a6ff9011d49509ae90f8cc3829c5"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-platepeekne",
+    "direction": "ne",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/far/01.webp",
+        "hash": "00c35b94e567823c4ffd97c1214fbccaa226a642ff878fa28da51b2f51eab194"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekne/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekne/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekne/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekne/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekne/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekne/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekne/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekne/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekne/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekne/10.webp"
+    ],
+    "hashes": [
+      "4dd3505797b6092b093ccfd25ead98b82eb8a6ff9011d49509ae90f8cc3829c5",
+      "65187c14c3ac1ff8101767c0ef65c1dd5e37675c585d80474598f50b1db52781",
+      "aa87734182b092fa3dcdd05f1c69506629f0f57dd5f5c8e7ee5e135d284a54e6",
+      "3fa7ea15171b2417c9698c6810bd7ec3e828bb0b00a426549daa4bfb710dd43e",
+      "cce947f5bf2105cd13372943238a53c229ffcc5bd3473c6e0d548cc4a292d797",
+      "c1d1b768b3fb404169d66857c1f8dda62f4d345718bdec72520f267c2719bfdd",
+      "ab391d7d0f235c327024a5a7a692daa3a43f6ec2fc10efa3dc3f7756dc9c233a",
+      "663e7e28ca09149a34495779530760bfa21227ef89bf79a8994352c74a5ee02f",
+      "e1380440bb768c17387cdee6c07f136b16453db4387908812727ddcd58d0fa30",
+      "4dd3505797b6092b093ccfd25ead98b82eb8a6ff9011d49509ae90f8cc3829c5"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-platerejoicene",
+    "direction": "ne",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/far/01.webp",
+        "hash": "00c35b94e567823c4ffd97c1214fbccaa226a642ff878fa28da51b2f51eab194"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicene/10.webp"
+    ],
+    "hashes": [
+      "4dd3505797b6092b093ccfd25ead98b82eb8a6ff9011d49509ae90f8cc3829c5",
+      "a34feb84cb9ecd55ed9b77a9ad291af4b75a973c6b56c41ec66742f06a900fac",
+      "aa87734182b092fa3dcdd05f1c69506629f0f57dd5f5c8e7ee5e135d284a54e6",
+      "632f0418af81118d10991fb58265b76f4e22b6c7cf09e23b5c711352566c6b30",
+      "4fc84c8425f6720b7412af53c71f7a48fd000b48920829531c71bd063129bfd6",
+      "2dfcfe1bf6b59afd42dff14b86dc76a46cba6567812780897fedb5d8a79ba1c6",
+      "feb8ca9ab0f8882c2829f7e044a95bda148bdafe512157bc6e0ae100e9b5ee33",
+      "e2f0ab4c8ff809a58a138a7206a48fff42e163dee5b767cc3fdf08ed320b344c",
+      "4c221c34a51140461b35820423598e378cc044590f14e3e1753a936d90a5b6fe",
+      "2236288a307497aedf2df5696a6ee92ad343b289cb8311c962b4128f406f17a0"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-platesheltern",
+    "direction": "n",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rear/01.webp",
+        "hash": "d742dc3ec9e8e10f2553b1c4416ba4202d6cbec9874cca5ff6af1b6419461a91"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltern/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltern/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltern/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltern/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltern/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltern/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltern/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltern/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltern/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platesheltern/10.webp"
+    ],
+    "hashes": [
+      "5a23f5e27f36635df54e30f58d8089f20011aae7e872cb877a6281aae5be12f0",
+      "7db496f619cba4a2ed316f80549ce61c411f3231a7eec549a357d9e51adfec0c",
+      "76e69126e0ee2a43569ff3a4696366553a9093c45b32b0a1a59bfaa2aa27bde6",
+      "42904f5563d59a74309733430f6e474d8e47f283e4d48c5ab936bde7de1f13f8",
+      "0274fddfa232bb31d361ae46693a36dad742d8064a63a39a579bbdc736f3e4cd",
+      "5d65b755850838de7c3b48c4fd6892cee2601b5c2be39fd52a99b6da601fe678",
+      "ebff561bbb11cb9116a4a68f1f0c32acf9f18cd8e65e8e7ace7827d8be8ded28",
+      "971122ca0acd494b97760a84b9fddc50b7ca31a0f94329bb7cd09b923b20c066",
+      "60f78d562ed984f05469ec8f361e23a95cb2bd1fd6abe1627693a280523cdab1",
+      "f265aec02d94239aa41866581dd7473ad7e2dda80b06d158d3c81e23c56084d8"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-platepeekn",
+    "direction": "n",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rear/01.webp",
+        "hash": "d742dc3ec9e8e10f2553b1c4416ba4202d6cbec9874cca5ff6af1b6419461a91"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekn/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekn/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekn/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekn/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekn/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekn/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekn/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekn/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekn/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platepeekn/10.webp"
+    ],
+    "hashes": [
+      "f265aec02d94239aa41866581dd7473ad7e2dda80b06d158d3c81e23c56084d8",
+      "496d66e8025c0a7faa3f41a25eae2d00cf781099b9dea8a7aa1a9da693730bb2",
+      "13da1838d11c77acb09122ee90c77abd802128ae154a6fee29057688d5e53e05",
+      "5bb8d6a9e1dc73dd6fbd85e391be0059a50e24df8ad7dd273e887c692de9cd70",
+      "bbf63eaaeda94a66beffa018e0992f5532c43bbda8989302cbda026b8ff4a374",
+      "65b92bb07909aff7e28b59171932cfd0809d0e8202767c1e89c987d9469f1ada",
+      "f37c8696edfb9807ffcb5d62fd71b38d4c2b85a188de56af25d0924a2691016a",
+      "da400e6bca4de0c3675285ec4874c26b9ddc1b90cd1c4296847feb6803c7e928",
+      "60f78d562ed984f05469ec8f361e23a95cb2bd1fd6abe1627693a280523cdab1",
+      "f265aec02d94239aa41866581dd7473ad7e2dda80b06d158d3c81e23c56084d8"
+    ]
+  },
+  {
+    "id": "sw-myconid-sprout-pleamar-platerejoicen",
+    "direction": "n",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-sprout-care.png",
+        "hash": "460b7843f80d0ac12846ca4cc1af9e030b3f3f36278877b6b32f3a6364787ac4"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-myconid-sprout/rear/01.webp",
+        "hash": "d742dc3ec9e8e10f2553b1c4416ba4202d6cbec9874cca5ff6af1b6419461a91"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicen/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicen/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicen/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicen/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicen/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicen/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicen/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicen/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicen/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-sprout-pleamar-platerejoicen/10.webp"
+    ],
+    "hashes": [
+      "f265aec02d94239aa41866581dd7473ad7e2dda80b06d158d3c81e23c56084d8",
+      "aa4d05f81a80ecb96813cde32d533be8fefeb76319c99da15d99e52bda9e5d43",
+      "13da1838d11c77acb09122ee90c77abd802128ae154a6fee29057688d5e53e05",
+      "e6ac4c1747ee797c966fd011001cef270c5cdebc9df1eeed4b0b53ac9917d51b",
+      "0b872c00294ee9f94b28394e806bd2032cb7d3e6f96990890fc879205cd380bf",
+      "fa510d3df8f1e206d2423c0a247de2a4d73f999a674c799a08d0863e979157ec",
+      "a19b473f7b1a28d32153d24ff5501856bfc819946da7e47eb02fb20f876f9a14",
+      "ed77c93f4e6d9e00d5d783d82573ee28bd82f34dffc4bdbb01fdec374d5e3538",
+      "a50b02ec6ff610315eba1f7446750301c6ef2b987220f608cf4f12c2fc700c4a",
+      "ab875954a91817bdd6f08e9626020cc000e694796919a70a90451112819efa74"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-plateaccepts",
+    "direction": "s",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/front/01.webp",
+        "hash": "384bf82fa8b56adc4dd2b2e12a3fce0f42c1f6a55167adfc41fceef6e27564b4"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepts/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepts/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepts/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepts/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepts/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepts/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepts/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepts/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepts/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepts/10.webp"
+    ],
+    "hashes": [
+      "8658704cbd6f98a3a5b0658bf75e09afbeca6d9f689641eb7400af5bedb99601",
+      "6183cb89cca8026a36b5f9522990922023d893406cb8aeb4093c987c8bd4be77",
+      "ef1a22288849d7ce1d05909f6aea23e2558480d3c320dddc24a1aa01dd4e25f0",
+      "5ba3d8392d98d605f5d22cc2e1bd04807701eab02e3aed4a2adf361a118709c5",
+      "963d9029c25feedf8a0f6a8b4fdc76611923791b009f54ef62472f052a0cfb4d",
+      "edaa6540af25a9aae5db04907c9354f03aad67c3b9cfea241df33925a2c5ce65",
+      "aa9430703ef09a3f3198da834bfde2af6ac0788799d21540013ddf4d53436cb7",
+      "4fcbaf1843af34bfa0fb0b967992da0d81268c2121e17e26bebf8ce08f254f8b",
+      "94879161ef2b60e521c60379f5fc3e98474b077beb36316a8c64051b10cee0c0",
+      "2a62e883cee8327518fa332f640f9af63c182c43333ed8cd8c4e8aee102c2e9e"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-platereliefs",
+    "direction": "s",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/front/01.webp",
+        "hash": "384bf82fa8b56adc4dd2b2e12a3fce0f42c1f6a55167adfc41fceef6e27564b4"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefs/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefs/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefs/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefs/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefs/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefs/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefs/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefs/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefs/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefs/10.webp"
+    ],
+    "hashes": [
+      "2a62e883cee8327518fa332f640f9af63c182c43333ed8cd8c4e8aee102c2e9e",
+      "14814384bf5ce6614d2bd93ace96f20cbf6dbf9712b634aa005f01e383aca48a",
+      "c4cc4edcc2fb34b9630aa78179416a0d0c30412349b80521910b5cf8945a63d7",
+      "1abb4be066f5375a1c66b061940adac939656a22b0d20b37e25e74c5b7e8a1b4",
+      "d2018a3e27d6b1c0f35ed6e497f58d3139ab6a09926a02279bb08adeddac085a",
+      "b60d60705cf2a24ef672c63d80ae2cd91923325aa5f93cd3e65fa11f397c4937",
+      "44518c83d6f593886f50d162768dd2aa65fad8d3cf94b5108ecc524b534444df",
+      "f4cb40cac1972a9000881578c55d0b389769fbc034158e161e02f7eac0095754",
+      "909345508047f0af12ac4673d345129a8af8fd796fced8e50a5c2f50d89b370d",
+      "1732b6543cd41afa754457af396f483a32ad44c0afb4e787d290fe357e97e414"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-platerecovers",
+    "direction": "s",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/front/01.webp",
+        "hash": "384bf82fa8b56adc4dd2b2e12a3fce0f42c1f6a55167adfc41fceef6e27564b4"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovers/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovers/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovers/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovers/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovers/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovers/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovers/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovers/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovers/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovers/10.webp"
+    ],
+    "hashes": [
+      "1732b6543cd41afa754457af396f483a32ad44c0afb4e787d290fe357e97e414",
+      "7cd37bca592761212ab21ccb188566887c4f3d103f7fe221d21604d241ec7327",
+      "3f911c93e41e46bf12a0b6638c8c6e7e5a0bb70b4d8d8109e5a63370a6738538",
+      "926fff548dc5d329a4e66e534337ac062ee15a4aeef45321d49971c8672b0f1c",
+      "b12434a78bd14d62ece1ddb687f464eb0edca3b6380fcbe760705eedf2335e50",
+      "32b24f92f2a7384700a2528b3f8fece44cef18e5e445957487bcf3d1cc50d28b",
+      "f265e6c8f60ac5150e1283984bc351d83ff93f16c60aec420036f2cab56493a6",
+      "65c4bac49ba6f91a9805de5c00759867a241cb132a5764650a4fceee1b15ad0d",
+      "08821da1139e80307075fee4406adc924e52e9dc7008cc34ae0b8c96565155fb",
+      "94d04b5fd59f592d41ed623fad732888a98c2f7306bc4053ab492857b1b8402a"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-plateacceptse",
+    "direction": "se",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/near/01.webp",
+        "hash": "169d59877c5c8ba4e83a79dd857b2bcc2e404df60576de6f560969a06bfe8b9b"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptse/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptse/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptse/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptse/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptse/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptse/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptse/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptse/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptse/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptse/10.webp"
+    ],
+    "hashes": [
+      "ffc9aba01262db0b07d665f7b105fac8b077be623e8be3c0e92e3dd178142185",
+      "b612402e2bafdd603b253d58ce691b9dec469aa04e00352ec562b2eb9c135f28",
+      "480b9a292a8df73e14e8feef61a2c3f41f076213f542f31c8a80a7a9441d21b4",
+      "361c2cc6db77007d3581e137969039bb0732aa2a00d02eb1774610f185aa01ba",
+      "6e97bc12addc9a796801115999dfaeb377bfc0b698613bd81bdef3b72b71f304",
+      "63dd061aac727e74f2b3beecc911ce5421a349b0729a160cc6dd80de6d4f4e28",
+      "ed414c304608f61c2d258957557d89d95b1b1b45d06d76891ec6a9d8a7c77c25",
+      "942c69e2b9ed69c74079e5c4eaacd4705addcff67eff11a83dbe9f6c8216c588",
+      "e5f4f13ee89a4d03f43c622b8a401f1d8514776fbcb5c6ceb25223618b2e90e0",
+      "0b8a1056ec80e9cfd0453cb874f5350f4603c1b63e4e1965cd65bee102ec1c13"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-platereliefse",
+    "direction": "se",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/near/01.webp",
+        "hash": "169d59877c5c8ba4e83a79dd857b2bcc2e404df60576de6f560969a06bfe8b9b"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefse/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefse/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefse/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefse/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefse/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefse/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefse/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefse/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefse/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefse/10.webp"
+    ],
+    "hashes": [
+      "0b8a1056ec80e9cfd0453cb874f5350f4603c1b63e4e1965cd65bee102ec1c13",
+      "7f41de25a102b7a5bf3addd4e1f3419dd02b619a6ad4bb60fa13e09d6107daaa",
+      "8cf5aa38d334543c97fd536278537cbe550918e22f4e73a1e4f9b52b7fb61805",
+      "e60328a0ca268f7680b87f394c72178c0fb7e465a3932457a0a208a366dc953b",
+      "c93f2cca421a78c29f21ef1271a31fccc3bb86d74ec58bfcb2ae74c7e8fa46f2",
+      "c0447e47d8d1d816ead094be63dcab27f6925e5340d889f8ce82dfa70ff17120",
+      "21ed16d48a72a1d1796cde0748b914e5f5b0eaf13dd8e17fcef346c6122b4cc1",
+      "c43219fc2494d01e8025a311b02aed397ef48f79530994fa06b3c087992537d9",
+      "220f7993d745e67990c6e620959336c2439952ae714145ea86bbe00fd08caf9d",
+      "bd371896941070b08bb91c333381a668b9609f7acc97ea91027606aadd1dff7a"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-platerecoverse",
+    "direction": "se",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/near/01.webp",
+        "hash": "169d59877c5c8ba4e83a79dd857b2bcc2e404df60576de6f560969a06bfe8b9b"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverse/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverse/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverse/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverse/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverse/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverse/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverse/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverse/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverse/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverse/10.webp"
+    ],
+    "hashes": [
+      "bd371896941070b08bb91c333381a668b9609f7acc97ea91027606aadd1dff7a",
+      "761aef3e75ea8b688cc60a0db7348f1591b30be59de8a5d9a42cda2d69e8f319",
+      "81c95a5aa3236c4e8373163c2845a72ddb1257cd13888d13ee683b3b19ea9bfb",
+      "1172338f8e4bbb342684f79288c76ea6bd0a2361f796531f513240175f72b726",
+      "5ef300f4d2694e94d1934fe86e183cc0092d25d4caead01590687e2ea1f77efc",
+      "09248a44731e06f34827996fa8bca21a4100f96bc59b0a18729d0bd755337cc7",
+      "df1037b24c6665cbafd7d0e56babd19e259bf8168b4fcf3d4c377ce44b7e4f16",
+      "fe177be4b9d5bda0c999d47407a58c30492623bbbc6fe2d142345e4bacd14d34",
+      "a568c4d307b788e0168a2572a390d3dad431ae6f013d078a564b04ca1fd7a0d8",
+      "ed29acac33626d53986b9a13d93d9c6a8a52b799dd47a3bf44a50e0fa68e4886"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-plateaccepte",
+    "direction": "e",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/side/01.webp",
+        "hash": "d822c316fd870895f79164754c5669ec1116ef1ddfd38c65b20b769dd57f3344"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepte/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepte/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepte/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepte/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepte/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepte/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepte/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepte/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepte/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateaccepte/10.webp"
+    ],
+    "hashes": [
+      "5c7a938894cf6265c9597d04aa2bff694fec6a4cf1cad6994c7bbb1dcb968858",
+      "9fbff0a975b30b38863ddd230b0fabc74edf4c669db8ed1622ce24ad6a14ed68",
+      "2ccf4bd376ffdf5e56a2f822e5ca5b362d0fc2e3f5ec80c0dbbc1ad5b6a05651",
+      "8739b8ea010a6ba8b1d444c4a85a47190dec124da74d05ebc45873de39b760fd",
+      "a9313d665a27f684b83e98bccaac4ef7bfc3230a7af16c19f8c617c730bc4632",
+      "64cbb935c2a49618f84c8eeb5cc04ffd5aca1b90e6ae3a77e1d0c6c8240e3e3e",
+      "fd126ea53f6776339495d01a811a1599eacbd39ac05f7b067f03c978dda0b72e",
+      "f15e7ea1e71ca61a939a934586203bc33b4fa7123ad0804303afcca3f23386f8",
+      "4e6d9ba1e8c42bb5210bdddec814e5e33b4cf3fb82da433f4dd423cfafe7632e",
+      "a2c1f86da8823aa0f4e44cc502acdd6e60187e7193d08a80bcb3628048952267"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-platereliefe",
+    "direction": "e",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/side/01.webp",
+        "hash": "d822c316fd870895f79164754c5669ec1116ef1ddfd38c65b20b769dd57f3344"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefe/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefe/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefe/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefe/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefe/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefe/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefe/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefe/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefe/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefe/10.webp"
+    ],
+    "hashes": [
+      "a2c1f86da8823aa0f4e44cc502acdd6e60187e7193d08a80bcb3628048952267",
+      "3cfc8d99da40e246c5f35bc85665b5f0d3c5253f034783e35684566c6e8ad774",
+      "668056ec7067419e0e3655ad472a20b39f3875001b6a93720aa708602937464c",
+      "1cca9bcd2bce8bd159ce417460db0902bb15e1d1a34c6d5956dbe3c40f948510",
+      "f3f7261902f3ac82687ef4f6d074d533864ad705bf1f2d7f857310f2f50bfa3b",
+      "18172915ae97a0e776c5618f5ae3e8f323c835d4b254590887995e8608b55066",
+      "8cb543522caeff0727feb21e80047b09e0598c9e976c9a13ac4d6e9b60c5d9c0",
+      "7e046a0513710a75c1e8c9d09cca080f2faa3ad11657528f42be2561c6906ed2",
+      "f7f77f3f85b06952e00cca64438bd9bc340b7e1ee8e5d9da6dfbab46c5cb4f1f",
+      "e9b31b7f9fed497f6eb844e4bfe98e43230f14edd1fc23983414af699c3126a6"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-platerecovere",
+    "direction": "e",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/side/01.webp",
+        "hash": "d822c316fd870895f79164754c5669ec1116ef1ddfd38c65b20b769dd57f3344"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovere/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovere/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovere/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovere/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovere/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovere/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovere/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovere/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovere/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovere/10.webp"
+    ],
+    "hashes": [
+      "e9b31b7f9fed497f6eb844e4bfe98e43230f14edd1fc23983414af699c3126a6",
+      "68f860cc3e7f7e6f8ec6ee97933e64efc0884e7e77484d5da77673d807741961",
+      "189ac3956068793c5fbd6ecace18755d27dfd766ebd5dda4d6f84caafd0a1370",
+      "c85d0b986be96c6a7cd985635218b78b918031b76b2a7b831deee06a16175e04",
+      "d84db5b68f4bc2f3402955bf58f1f11a547b08879e41fc9008c693be86f0b18e",
+      "b80ea3cdba20bbe3562f72596eebd6c8288210c255d369370c977d23e7af9eeb",
+      "113507d222a8e19c7c1636ed8f58bc0c12a84d5464a59c3e8f90db2a41ab9947",
+      "7f57a784da6d0e153a5b6cfd7f152ab6c77463c0396666eac81422f0ca431d13",
+      "e96646b97016ddb4a84d20a1f865efd39e56fc4d9e88f05636f5cd5819e0fd06",
+      "1a88abf8eec0e9ae54c03d41cabd8231ffa43be24ffd2ff675cabcf92d7dfa03"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-plateacceptne",
+    "direction": "ne",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/01.webp",
+        "hash": "9a290f307a9b316b9c8c2c60f63233fd3ae091f8f0dd84ac078d6a91c439fcf0"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptne/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptne/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptne/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptne/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptne/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptne/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptne/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptne/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptne/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptne/10.webp"
+    ],
+    "hashes": [
+      "b154fefe1635f7ed84f32d7d2890bf5cd7189e4c80908b26b90d0afd07cbed27",
+      "f5782ed57907243ad0db6e17c86d5c013724da43c2407fff39eb1e92eded88b1",
+      "72d00b7511d9e3c2639eaf55933ecd1e8186f24421be7512e1ccb79c99e754e4",
+      "8bdfa016429f2199bb8022881301ae86afb2ade1eaa2baa837fe71da11b66beb",
+      "1c65a31b842926816bad52ea95f3ee30527761e6ecf7a572904ab7bc4b438940",
+      "e287c2f9e5fd455b6dbf024e49ad6d8a6f64f573e589b3b403626ce849d51d25",
+      "60fa972782928a5030e1cf1087fde380586360093044fb4a25231255e5d5e8c3",
+      "9371df72f890dfa74514798ec39b067a9b37001b07d88935ed265a332cb7df7a",
+      "ab1c532e61e0641b17a3dc23d8e74936bbaf698b9756ccb061ad3ed9632d7407",
+      "7d2f61b1b31fb32712b75f16d90c7a2c47782e85e1800ec849c2122def74a8dd"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-platereliefne",
+    "direction": "ne",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/01.webp",
+        "hash": "9a290f307a9b316b9c8c2c60f63233fd3ae091f8f0dd84ac078d6a91c439fcf0"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefne/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefne/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefne/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefne/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefne/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefne/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefne/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefne/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefne/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefne/10.webp"
+    ],
+    "hashes": [
+      "7d2f61b1b31fb32712b75f16d90c7a2c47782e85e1800ec849c2122def74a8dd",
+      "ccc434c9b1bef01ba9164933938816904573bd746c2f849aaf0bb954670f9720",
+      "6c2c426ea0195c3d5f2735fe6e69b009eeb4431692ac7eb3eb35a9cadbd3f043",
+      "6df6776ad5099d220dd23a5e21356db6667876a2e1e57532b5c818c1960e114e",
+      "c599259bbc03d49fd7bab9f967355034ff868497659aae27d58f212d10b93e9a",
+      "2d00a1bb41518b9330891b6cd5b140f4d548974113ab299d8efc11f08fe064b6",
+      "b645b82175308963b70a7949da833fe0ad133b5022d9ee4813bc2177dff77743",
+      "3b24b4fde3e413e779a337ed1c22b47bb82862d78a3708b4657495d2b92ff5e2",
+      "ab994785a1766fdcdf5218986232111c7e6b1128310372c069b63a2656958028",
+      "b9094d867cd4684fb264ffa788efbe64bbd91bf334ddd376202b6147e0168517"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-platerecoverne",
+    "direction": "ne",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/far/01.webp",
+        "hash": "9a290f307a9b316b9c8c2c60f63233fd3ae091f8f0dd84ac078d6a91c439fcf0"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverne/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverne/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverne/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverne/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverne/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverne/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverne/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverne/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverne/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecoverne/10.webp"
+    ],
+    "hashes": [
+      "b9094d867cd4684fb264ffa788efbe64bbd91bf334ddd376202b6147e0168517",
+      "f87ab3f466b5388255ce93644c5379bf41a80d5e13a3930186e83f81d909a7be",
+      "f1a2db166d2ac810b0ad46bbfa9ddc3a226efa7c4a03a29ba859a0bdcdfa8bb8",
+      "67307310ecefd10d484cc4ef732cea7c735e7f26e917657b5293bf8a00ce0fa0",
+      "e5c5baabe75e3af104d8139228ad81767511e01d64c98e1eff52996818199df8",
+      "9987acea8618446010e41170a36457400df86e400c9a50efce59bd1e6ba8ceb5",
+      "873857e6f2f378b70fc796d4cc96e3df400b503ae0bc1ec7b89e97c9eccdd9c6",
+      "c091439ec92e00dcfbe1af95ac7c71cfc06a8af83f081076a2d99fc5cda9968d",
+      "11a7dcdcc39e919176f03366159c9435d70246de452523a09b7e5451818c3e0c",
+      "0d240ffb4341f7322c4ab1e16205825ed578725898cbca5138c56fe2aae9b4eb"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-plateacceptn",
+    "direction": "n",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/rear/01.webp",
+        "hash": "0b117214f33230e891e9c4b31e252d5f8904e3645468ab914db5f8eb16226813"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptn/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptn/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptn/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptn/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptn/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptn/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptn/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptn/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptn/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-plateacceptn/10.webp"
+    ],
+    "hashes": [
+      "2bd937d3b57c9179f1a9cad7d117ab377af2e079e94ed1c83a877c20cecbb3da",
+      "24b58b44c02e993ed9a7f5d4a67237f798b84732b4f4ba740b675544135e230c",
+      "e82a7aadf26fd67a8840dc499baee8732ea41887ce3dc7ede2a49502020c6adf",
+      "2937f5a26b62ef2a387d57d66bee392171dbea29624e810f809733f2b1615ddb",
+      "762901545678b357bec8a384fdffb5a32ccd9356f02f3f5846925dadef6291ec",
+      "549e44789b95ce1c59aaf410a7555edb3d1ca2a6606a96d63896bc2dec9def79",
+      "aea3f65caaf96e7944d34f8717593d15cf8bc936f14b3a58cf2008f78280f9ff",
+      "40fdff44b7abafefb8bf5d96c8eb57321713609de736e9ad4f8a10dc00243300",
+      "4a289401adc37ca4a20bae67aed778aef8b87f4b9d9837de15fc00ca5146272e",
+      "386390a5deb8e217af97c4c0cf4adf60f92c88763e67b11080b2022a8fe8505b"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-platereliefn",
+    "direction": "n",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/rear/01.webp",
+        "hash": "0b117214f33230e891e9c4b31e252d5f8904e3645468ab914db5f8eb16226813"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefn/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefn/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefn/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefn/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefn/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefn/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefn/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefn/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefn/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platereliefn/10.webp"
+    ],
+    "hashes": [
+      "386390a5deb8e217af97c4c0cf4adf60f92c88763e67b11080b2022a8fe8505b",
+      "2fadf9cff9092cb56bbc02dcb9e8aff824e1763aa7bb0d4de7eca86d3bc2e6ae",
+      "d8056821da35dadbb2ef354d1d53886f59ffdb22f8e20fbb981acf57f214bad6",
+      "a3a605b744bf49f659dd7c9e10a1197d5eeeac6e839ad105f4f09a1ab80ca503",
+      "87faa65e2ddf742639bd818a5951fbc8aca937b79b847144384d69c67a7cf985",
+      "09c227ab91f37ace23ebff929c91cc8372a2109492c5beb7386466192d0d195e",
+      "4bbece8e033f76abe89f9502f62cd42faa7ba6b1cfceeb0a427f6306da7c3e18",
+      "c464ad199bf6596faee003107b44c076eabfd2ca90974131041094850f5c60a9",
+      "87c15d042ecbc44bcf17f301d92e8187ff4f52785fc9f24f86017acd9aa09e72",
+      "709f1ceac18898fe910a96e64b8a099dcefb9948e3e5b664aa7f6075e676327b"
+    ]
+  },
+  {
+    "id": "sw-sinensa-pleamar-platerecovern",
+    "direction": "n",
+    "sources": [
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-sinensa-care.png",
+        "hash": "26b2c716f6121b99beb6837bc5f14f4f3723d1e9852f5651e492a18943c96928"
+      },
+      {
+        "path": "campaigns/stormwreck-isle/public/art/characters/pleamar-colony-v1/sw-sinensa/rear/01.webp",
+        "hash": "0b117214f33230e891e9c4b31e252d5f8904e3645468ab914db5f8eb16226813"
+      }
+    ],
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovern/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovern/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovern/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovern/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovern/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovern/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovern/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovern/08.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovern/09.webp",
+      "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-sinensa-pleamar-platerecovern/10.webp"
+    ],
+    "hashes": [
+      "709f1ceac18898fe910a96e64b8a099dcefb9948e3e5b664aa7f6075e676327b",
+      "3f5a751045c5a92612b48fcf429a0b06622b2a2d8aa6aaec8d5be589317f7b60",
+      "3c2cdeb44436a4d3318d2834d865d2b8505614b9962853cdcee6d1ef51221e20",
+      "309b1bd75301b5331118984c241555a714cf9be3c3be87ec5250d084a85497b2",
+      "fa60a5600a7596f62bd7a5adeab5889c653a618970d8c213170f272e8f5fc0d8",
+      "0cdc2e6744df64c20ba39dd2b1c414121c667c3b2507de3a6cb745933f87f041",
+      "f42da57893fc8d40455bca8a9b0c705399f952a865105c1719eee4bb62bf24a4",
+      "c1119b6fbe84db9dd99e5eff1a5d55ca2161003f32affaf915c868fccd0c44ce",
+      "24d676dcff84883b41f4b25fbfccfb3f1b5d9a339a064a5dc0cb3e1aefd54552",
+      "82a5db4f2cc4d484fd472f5dbedeb94faaa82fc658b6fabc9011532645f30ba1"
+    ]
+  }
+]

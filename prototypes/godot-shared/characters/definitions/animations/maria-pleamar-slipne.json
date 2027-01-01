@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "maria-pleamar-slipne",
+  "character": "maria",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-small",
+  "action": "pleamar_slipne",
+  "direction": "ne",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 218,
+  "pivot": [
+    0.5,
+    0.9714285714285714
+  ],
+  "dependencies": [
+    "maria"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-slipne/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-slipne/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-slipne/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-slipne/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-slipne/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-slipne/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-slipne/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-slipne/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-slipne/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/maria-pleamar-slipne/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "maria-pleamar-scorch",
+    "source": "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-maria-rest-ne/01.webp",
+    "sourceHash": "4ed8585827323c762c75c6b8d2bdb6d0fe25fe7f7c1d8696c3c9d758abdead45",
+    "rig": "scripts/bake-pleamar-shores.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

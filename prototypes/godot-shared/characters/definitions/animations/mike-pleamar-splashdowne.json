@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "mike-pleamar-splashdowne",
+  "character": "mike",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "pleamar_splashdowne",
+  "direction": "e",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 218,
+  "pivot": [
+    0.5,
+    0.9714285714285714
+  ],
+  "dependencies": [
+    "mike"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-splashdowne/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-splashdowne/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-splashdowne/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-splashdowne/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-splashdowne/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-splashdowne/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-splashdowne/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-splashdowne/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-splashdowne/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-splashdowne/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "mike-pleamar-scorch",
+    "source": "prototypes/godot-shared/characters/sources/idle-compass/sw-compass-mike-rest-e/01.webp",
+    "sourceHash": "90b9561dd609c6c8cf7e5580bff8463654986434ed48144503004bbcfef96f86",
+    "rig": "scripts/bake-pleamar-shores.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

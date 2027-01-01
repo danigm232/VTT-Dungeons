@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "mike-pleamar-waistwades",
+  "character": "mike",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-tall",
+  "action": "pleamar_waistwades",
+  "direction": "s",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 218,
+  "pivot": [
+    0.5,
+    0.9714285714285714
+  ],
+  "dependencies": [
+    "mike"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-waistwades/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-waistwades/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-waistwades/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-waistwades/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-waistwades/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-waistwades/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-waistwades/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-waistwades/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-waistwades/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mike-pleamar-waistwades/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "mike-pleamar-scorch",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/mike-water.png",
+    "sourceHash": "d13095c975c7e6c55b17d8a673f2cbe26bc6535e871654b4fc83f46aa3ebfbd2",
+    "rig": "scripts/bake-pleamar-shores.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

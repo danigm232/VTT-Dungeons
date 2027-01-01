@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "mia-pleamar-kneewadese",
+  "character": "mia",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-dwarf",
+  "action": "pleamar_kneewadese",
+  "direction": "se",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 218,
+  "pivot": [
+    0.5,
+    0.9714285714285714
+  ],
+  "dependencies": [
+    "mia"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-kneewadese/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-kneewadese/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-kneewadese/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-kneewadese/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-kneewadese/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-kneewadese/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-kneewadese/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-kneewadese/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-kneewadese/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/mia-pleamar-kneewadese/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "mia-pleamar-scorch",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/mia-water.png",
+    "sourceHash": "530806c58fa2d0e100c9de4fd4a3d15c913172db55dad3b4bffa181b5781ef3b",
+    "rig": "scripts/bake-pleamar-shores.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

@@ -1,6 +1,41 @@
 extends Control
 const Targeting=preload("res://combat/action_targeting.gd")
 var controller: Node
+var _forecast_key: Array=[]
+var _forecast_data: Dictionary={}
+var _next_check:=0
+
+func _forecast(actor_id: String, action: Dictionary) -> Dictionary:
+	if not controller.rules.active or action.get("basic",false) or controller.ui.current_role=="projector": return {}
+	var tid: String=controller.preview_target
+	var known: bool=controller._is_known(tid)
+	var options: Dictionary=controller.action_options.duplicate()
+	options.trigger=controller.trigger
+	var key: Array=[actor_id,tid,action.id,options,known,controller.ui.current_role,controller.rules.turn_serial]
+	var now:=Time.get_ticks_msec()
+	if key!=_forecast_key or now>=_next_check:
+		_forecast_key=key
+		_next_check=now+120
+		_forecast_data=controller.rules.forecast(actor_id,action.id,tid,options,known)
+	return _forecast_data
+
+func _draw_forecast(anchor: Vector2, info: Dictionary, accent: Color) -> void:
+	var font:=ThemeDB.fallback_font
+	var width:=minf(336.0,size.x-24.0)
+	if width<160.0: return
+	var pos:=anchor+Vector2(42,-132)
+	if pos.x+width>size.x-12: pos.x=anchor.x-width-42
+	pos.x=clampf(pos.x,12,size.x-width-12)
+	pos.y=clampf(pos.y,12,maxf(12,size.y-100))
+	draw_rect(Rect2(pos,Vector2(width,86)),Color("0c151df5"))
+	draw_rect(Rect2(pos,Vector2(width,86)),Color("8f805f"),1.0)
+	draw_rect(Rect2(pos,Vector2(4,86)),accent)
+	var lines: Array=["%s   ·   %.1f / %.1f m" % [info.cost,info.meters,info.limit],str(info.note),"Movimiento restante  %.1f m"%info.movement]
+	if info.has("damage"): lines[2]="%s    ·    Movimiento %.1f m"%[info.damage,info.movement]
+	for i in 3:
+		var px:=17 if i==1 else 14
+		while px>11 and font.get_string_size(lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>width-26: px-=1
+		draw_string(font,pos+Vector2(14,21+25*i),lines[i],HORIZONTAL_ALIGNMENT_LEFT,width-24,px,accent if i==1 else Color("f5e6c6"))
 func _ready() -> void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE; set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visibility_changed.connect(_clear_hidden_range)
@@ -71,6 +106,10 @@ func _draw() -> void:
 	var line:=PackedVector2Array()
 	var basis: Basis = target.get_parent().global_basis
 	for i in range(33): line.append(camera.unproject_position(target.global_position+basis*Vector3(cos(TAU*i/32.0)*.65,.08,sin(TAU*i/32.0)*.65)))
+	var info:=_forecast(actor_id,action)
+	if not info.is_empty():
+		if not info.valid or info.get("warning",false): color=Color("ff9886")
+		_draw_forecast(camera.unproject_position(target.global_position),info,color)
 	draw_polyline(line,color,2,true)
 
 func _draw_bound(camera: Camera3D, frame: Node3D, origin: Vector3, radius: float, color: Color, dashed: bool) -> void:

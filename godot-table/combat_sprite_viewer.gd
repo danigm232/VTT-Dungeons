@@ -40,10 +40,11 @@ func setup(data: Dictionary,memory: Dictionary={},party: Dictionary={}) -> void:
 	for key in TITLES:
 		menu.add_item(TITLES[key])
 		options.append([profile,key])
-	var labels := {"combat_idle":"Guardia","idle":"Reposo","spell":"Conjuro","hit":"Impacto","attack":"Ataque"}
+	var labels := {"combat_idle":"Guardia","idle":"Reposo","spell":"Conjuro","hit":"Impacto","attack":"Ataque","attack_throw":"Lanzar hacha"}
 	for id in ["mia","mike"]:
 		if not party.has(id): continue
 		for key in labels:
+			if key == "attack_throw" and id != "mia": continue
 			menu.add_item(("Mía" if id=="mia" else "Mike")+" · "+labels[key])
 			options.append([party[id].profile,key])
 	bar.add_child(direction)
@@ -108,6 +109,8 @@ func render() -> void:
 	var dir: String = Library.DIRECTIONS[direction.selected]
 	var views: Dictionary = profile.get("dir_"+key,profile.dir_states.get(key,{}))
 	var clip: Dictionary = views.get(dir,profile.clips.get(key,{}))
+	var authored := preload("res://sprites/hero_combat.gd").clip(profile.get("hero_skin","rogue"),dir,key)
+	if not authored.is_empty(): clip = authored
 	if key=="idle" and profile.get("idle_hd",false):
 		clip = profile.clips.idle
 		views = {}
@@ -122,7 +125,7 @@ func render() -> void:
 	var f: Dictionary = clip.frames[index]
 	frame.texture = f.tex
 	frame.flip_h = f.get("flip_h",false) or clip.get("flip_h",false)
-	if views.is_empty() and dir in ["w","nw","sw"]: frame.flip_h = not frame.flip_h
+	if not clip.has("hero_sheet") and views.is_empty() and dir in ["w","nw","sw"]: frame.flip_h = not frame.flip_h
 	var h: float = f.height_scale*138
 	frame.size = f.tex.get_size()*(h/f.tex.get_height())
 	frame.position = Vector2(frame.get_parent().size.x*.5,168-h*(.5+f.get("floor_offset",0)))-frame.size*.5

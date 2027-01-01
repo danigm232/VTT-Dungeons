@@ -84,6 +84,7 @@ static func motion_profile(skin: String,ground_scale: Dictionary) -> Dictionary:
 	if skin=="rogue" and profile.get("idle_hd",false): Party.rogue(profile)
 	if profile.clips.has("fall"):
 		profile.clips.death = {"frames":[profile.clips.fall.frames[-1]],"fps":1,"loop":false}
+	profile.hero_skin = skin
 	return profile
 
 static func action_pose(action: Dictionary) -> String:
@@ -122,9 +123,8 @@ func pose(id: String,key: String,seconds: float) -> void:
 func clip_for(item: Dictionary,key: String) -> Dictionary:
 	var profile: Dictionary = item.profile
 	var dir := Facing.view_direction(item.sprite,item.dir)
-	if key.begins_with("hit") and profile.get("idle_hd", false) and not profile.has("npc_species"):
-		var reaction := Facing.impact_clip(profile, dir, key)
-		if not reaction.is_empty(): return reaction
+	var authored := preload("res://sprites/hero_combat.gd").clip(profile.get("hero_skin", ""), dir, key)
+	if not authored.is_empty(): return authored
 	if key in ["attack","walk","run"] and profile.get("dir_"+key,{}).has(dir): return profile["dir_"+key][dir]
 	if profile.get("dir_states",{}).get(key,{}).has(dir): return profile.dir_states[key][dir]
 	return profile.clips.get(key,profile.clips.get("combat_idle",{}))
@@ -166,7 +166,7 @@ func _process(delta: float) -> void:
 		var sprite: Sprite3D = item.sprite
 		sprite.texture = f.tex
 		sprite.flip_h = f.get("flip_h",false) or clip.get("flip_h",false)
-		if (key == "hit" and a.kind != "player" or key in ["attack_arrow","attack_throw","attack_unarmed","dodge","stealth","stand","fortitude","fall","prone","defeated","death"]) and not item.profile.get("dir_states",{}).has(key) and Facing.view_direction(sprite,item.dir) in ["w","nw","sw"]:
+		if (key == "hit" and a.kind != "player" or key in ["attack_arrow","attack_throw","attack_unarmed","dodge","stealth","stand","fortitude","fall","prone","defeated","death"]) and not clip.has("hero_sheet") and not item.profile.get("dir_states",{}).has(key) and Facing.view_direction(sprite,item.dir) in ["w","nw","sw"]:
 			sprite.flip_h = not sprite.flip_h
 		var h: float = a.height*f.height_scale
 		sprite.pixel_size = h/maxf(1,f.tex.get_height())
@@ -235,13 +235,18 @@ func play(event: Dictionary) -> void:
 			# First frame showing the release, indexed from zero.
 			var lead := 3 if key.begins_with("sneak_") else 0
 			var impact: int = lead+int({"attack_arrow":3,"attack_throw":4}.get(key.trim_prefix("sneak_"),(clip.frames.size()-lead)>>1))
+			impact = int(clip.get("release_frame", impact))
 			var release: float = length*mini(impact,clip.frames.size()-1)/clip.frames.size()
 			var start: Vector3 = a.position+Vector3.UP*a.eye
 			var finish: Vector3 = t.position+Vector3.UP*t.eye
 			if key=="spell":
 				start.y -= a.eye*.29
 				start += (finish-start).normalized()*.32
-			if key.ends_with("attack_throw"):
+			if clip.has("release_frame"):
+				var aim := finish - start
+				start.y = a.position.y + a.height * (0.71 if key.ends_with("attack_arrow") else 0.76)
+				start += aim.normalized() * minf(aim.length() * .27, .54 if key.ends_with("attack_arrow") else .38)
+			elif key.ends_with("attack_throw"):
 				start += (finish-start).normalized()*.41
 			var flight := clampf(start.distance_to(finish)/(12.5 if key.ends_with("attack_throw") else 21.0),.20,.65) if event.action.id!="sacred-flame" and cues.has_projectile(event.action.animationType) else 0.0
 			busy = maxf(length,release+flight+.62)

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-fire-snake-pleamar-plateslithere",
+  "character": "sw-fire-snake",
+  "campaign": "stormwreck-isle",
+  "anatomy": "serpentine",
+  "action": "pleamar_plateslithere",
+  "direction": "e",
+  "fps": 10,
+  "loop": true,
+  "referenceHeight": 355,
+  "pivot": [
+    0.5,
+    0.9666666666666667
+  ],
+  "dependencies": [
+    "sw-fire-snake"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/sw-fire-snake-pleamar-plateslithere/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/sw-fire-snake-pleamar-plateslithere/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/sw-fire-snake-pleamar-plateslithere/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/sw-fire-snake-pleamar-plateslithere/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/sw-fire-snake-pleamar-plateslithere/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/sw-fire-snake-pleamar-plateslithere/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/sw-fire-snake-pleamar-plateslithere/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/sw-fire-snake-pleamar-plateslithere/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/sw-fire-snake-pleamar-plateslithere/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/sw-fire-snake-pleamar-plateslithere/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "sw-fire-snake-pleamar-front",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/masters/slither.png",
+    "sourceHash": "656ccb1a35367eee14395dd848cf05e9daa0aaa1e189b1e0c54066f6d7af433e",
+    "rig": "scripts/bake-pleamar-embers.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

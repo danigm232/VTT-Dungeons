@@ -35,7 +35,7 @@ func _initialize():
 		for bearing in motions.FACING:
 			var poses=[selector._bearing_pose("",bearing,""),selector._bearing_pose("move",bearing,""),selector._bearing_pose("rush",bearing,"strike"),selector._bearing_pose("flinch",bearing,"hurt")]
 			if colony:
-				for prefix in ["fallen"]+{"sw-sinensa":["sick","rise"],"sw-myconid-adult":["nurse","trance","dreamfold","dreambow","dreamopen"],"sw-myconid-sprout":["carry","gather"]}[species]:
+				for prefix in ["fallen"]+{"sw-sinensa":["sick","rise","listen","welcome","visions"],"sw-myconid-adult":["protect","rapport","pacify","ruby","tend","nurse","trance","dreamfold","dreambow","dreamopen"],"sw-myconid-sprout":["carry","gather","spread","alarm","escape"]}[species]:
 					poses.append(selector._bearing_pose(prefix,bearing,""))
 			if species=="sw-stirge": poses.append(selector._bearing_pose("drink",bearing,"feed"))
 			for pose in poses:
@@ -44,7 +44,7 @@ func _initialize():
 					coverage+=1
 				else: print("Missing bearing ",species," ",bearing," ",pose)
 		selector.free()
-	print("Directional slots ",coverage,"/192" if colony else "/136")
+	print("Directional slots ",coverage,"/280" if colony else "/136")
 	var retained=0
 	for asset in builder._frame_cache.values():
 		for tex in asset.frames:
@@ -52,5 +52,5 @@ func _initialize():
 	print("Cached creature textures ",retained)
 	var bounded=builder._frame_cache.size()<=builder.FAUNA_CACHE_LIMIT
 	builder.free()
-	if colony: quit(int(clips!=138 or count!=2068 or coverage!=192 or not bounded)); return
+	if colony: quit(int(clips!=193 or count!=3058 or coverage!=280 or not bounded)); return
 	quit(int(clips!=108 or count!=1451 or coverage!=136 or not bounded))

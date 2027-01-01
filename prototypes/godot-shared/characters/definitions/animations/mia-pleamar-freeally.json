@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "mia-pleamar-freeally",
+  "character": "mia",
+  "campaign": "stormwreck-isle",
+  "anatomy": "humanoid-dwarf",
+  "action": "pleamar_freeally",
+  "direction": "se",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 181.10638297872342,
+  "pivot": [
+    0.5,
+    0.9764705882352941
+  ],
+  "dependencies": [
+    "mia"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-freeally/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-freeally/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-freeally/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-freeally/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-freeally/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-freeally/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-freeally/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-freeally/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-freeally/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/clips/mia-pleamar-freeally/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "mia-pleamar-scorch",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-embers-v1/masters/mia-aid.png",
+    "sourceHash": "e4192c215bab382dd6110d5ae4996f04291fb3245e232e1ed4767101956b7de0",
+    "rig": "scripts/bake-pleamar-embers.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

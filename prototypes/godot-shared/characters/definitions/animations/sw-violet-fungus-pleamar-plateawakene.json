@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-violet-fungus-pleamar-plateawakene",
+  "character": "sw-violet-fungus",
+  "campaign": "stormwreck-isle",
+  "anatomy": "plant",
+  "action": "pleamar_plateawakene",
+  "direction": "e",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 354,
+  "pivot": [
+    0.5,
+    0.9812206572769953
+  ],
+  "dependencies": [
+    "sw-violet-fungus"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-violet-fungus-pleamar-plateawakene/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-violet-fungus-pleamar-plateawakene/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-violet-fungus-pleamar-plateawakene/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-violet-fungus-pleamar-plateawakene/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-violet-fungus-pleamar-plateawakene/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-violet-fungus-pleamar-plateawakene/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-violet-fungus-pleamar-plateawakene/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-violet-fungus-pleamar-plateawakene/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-violet-fungus-pleamar-plateawakene/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/clips/sw-violet-fungus-pleamar-plateawakene/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "sw-violet-fungus-pleamar-front",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-gemini-v1/masters/09.webp",
+    "sourceHash": "127aa4a095f95f7b86bb15421ce262bad99c7ff09dc9f5bcc8fe4dce76a964d2",
+    "rig": "scripts/bake-pleamar-plates.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

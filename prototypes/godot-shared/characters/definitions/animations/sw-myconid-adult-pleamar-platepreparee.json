@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "animation",
+  "id": "sw-myconid-adult-pleamar-platepreparee",
+  "character": "sw-myconid-adult",
+  "campaign": "stormwreck-isle",
+  "anatomy": "fungal-biped",
+  "action": "pleamar_platepreparee",
+  "direction": "e",
+  "fps": 10,
+  "loop": false,
+  "referenceHeight": 215,
+  "pivot": [
+    0.5,
+    0.9714285714285714
+  ],
+  "dependencies": [
+    "sw-myconid-adult"
+  ],
+  "compatibility": {
+    "preservesAppearance": true,
+    "embeddedSlotsRetained": true,
+    "overlay": "none"
+  },
+  "frames": [
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/01.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/02.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/03.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/04.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/05.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/06.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/07.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/08.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/09.webp",
+    "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/clips/sw-myconid-adult-pleamar-platepreparee/10.webp"
+  ],
+  "minimumDistinctFrames": 10,
+  "production": {
+    "base": "sw-myconid-adult-pleamar-front",
+    "source": "campaigns/stormwreck-isle/public/art/characters/pleamar-shores-v1/masters/sw-myconid-adult-care.png",
+    "sourceHash": "817d3432de27807bdb8f964d56aaade948e9a7db2cabdb29f6b2d3a67bf2470e",
+    "rig": "scripts/bake-pleamar-shores.mjs"
+  },
+  "review": {
+    "visual": "pending",
+    "userAcceptance": "pending"
+  }
+}

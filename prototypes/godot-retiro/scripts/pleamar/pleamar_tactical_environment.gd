@@ -630,7 +630,7 @@ func _room_art_host(room_id: String) -> Node3D:
 # ==============================================================================
 
 func _register_factions_and_vips() -> void:
-	core.call("register_faction", "myconid_colony", "Colonia Micónida de Pleamar", 0)
+	core.call("register_faction", "myconid_colony", "Colonia Micónida de Pleamar", -2)
 	if is_instance_valid(npcs_builder) and npcs_builder.get("spawned_npcs") is Dictionary:
 		var sp: Dictionary = npcs_builder.get("spawned_npcs")
 		var sinensa_entry: Dictionary = sp.get("NPC_B5_Sinensa", {})
@@ -645,13 +645,11 @@ func _sync_with_interactables_signals() -> void:
 		interactables_controller.connect("interactable_state_changed", Callable(self, "_on_phase3_interactable_changed"))
 
 func _on_phase3_interactable_changed(iid: String, new_state: String) -> void:
-	if iid == "b3_stirge_nest" and new_state == "destroyed":
-		core.call("adjust_faction_attitude", "myconid_colony", 1, "destruir el nido de estirges de B3")
-	elif iid == "b6_orange_crystal" and new_state == "shattered":
+	if iid == "b6_orange_crystal" and new_state == "shattered":
 		var p: Dictionary = core.call("get_prop", "tac_b6_orange_crystal")
 		if not p.is_empty():
 			p["state"] = "destroyed"
-		core.call("adjust_faction_attitude", "myconid_colony", 2, "ventilar los vapores tóxicos de B6")
+		core.call("adjust_faction_attitude", "myconid_colony", 1-int(core.call("get_faction_attitude","myconid_colony")), "ventilar los vapores tóxicos de B6")
 
 func _on_prop_state_changed(prop_id: String, _old_state: String, new_state: String, context: Dictionary) -> void:
 	match prop_id:
@@ -682,7 +680,7 @@ func _on_prop_state_changed(prop_id: String, _old_state: String, new_state: Stri
 				if is_instance_valid(interactables_controller):
 					interactables_controller.call("reveal_violet_fungus", vi, false)
 				if new_state == "destroyed":
-					core.call("adjust_faction_attitude", "myconid_colony", 1, "abatir un Hongo Violeta invasor")
+					if main_ctrl.get("colony")!=null: main_ctrl.colony.fungus_down("NPC_B2_VioletFungus_%d" % (vi+1))
 			elif prop_id.begins_with("tac_b3_sac_") and new_state == "fallen":
 				stirge_sacs_dropped += 1
 				var p2: Dictionary = core.call("get_prop", prop_id)
@@ -915,11 +913,7 @@ func _on_faction_attitude_changed(faction_id: String, score: int, tier: String, 
 		return
 	var sp: Dictionary = npcs_builder.get("spawned_npcs")
 	var ring_mats: Dictionary = npcs_builder.get("_ring_mats")
-	# Despertar a los 4 micónidos en trance de B4 si la colonia entra en alerta o hostilidad
-	if score <= -1:
-		for mid in ["NPC_B4_Craterel", "NPC_B4_Pleuro", "NPC_B4_Subrufus", "NPC_B4_Virosa"]:
-			if sp.has(mid):
-				npcs_builder.call("_switch_pose", sp[mid], "idle")
+	# A faction change alone does not interrupt the four adults in meld.
 	# Actualizar color de anillo de facción de todos los micónidos según actitud
 	var target_mat_key := "hostile" if tier == "hostile" else ("elemental" if tier == "wary" else "myconid")
 	var mat_use: Material = ring_mats.get(target_mat_key, null)

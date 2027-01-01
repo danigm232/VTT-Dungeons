@@ -238,7 +238,9 @@ func can_place(body: CharacterBody3D, destination: Vector3) -> bool:
 		query.transform = shape.global_transform
 		query.transform.origin += destination-body.global_position
 		query.exclude = [body.get_rid()]
-		query.margin = 0.01
+		# resolve_surface_point leaves 1 cm under the feet. Keep a smaller
+		# safety margin so the supporting floor is not itself an obstacle.
+		query.margin = 0.005
 		if not camera.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
 			return false
 	return true

@@ -371,6 +371,7 @@ var clock_accum := 0.0
 var positions: Dictionary={}
 var portraits: Dictionary={}
 var _opening: Dictionary={}
+var _dm_history: Array[String]=[]
 var _refreshing := false
 var _acting_override := ""
 var _movement_waivers: Dictionary={}
@@ -380,6 +381,7 @@ var _continuation_key: String=""
 
 func setup(owner_ui: Node) -> void:
 	ui=owner_ui
+	rules.sight_check=_map_sight
 	name="CombatController"
 	preload("res://sprites/npc_encounter_variants.gd").install(ui)
 	if ui.tokens_by_node.has("ZombieToken") and not ui.enemies.any(func(enemy): return enemy.id=="zombie"):
@@ -415,12 +417,31 @@ func setup(owner_ui: Node) -> void:
 			if is_instance_valid(body) and body.has_method("_update_aquatic_breath"):
 				body._update_aquatic_breath(6.0, true)
 		)
-	ui.role_changed.connect(func(_role): dialog.hide(); _clear(dialog); refresh())
+	ui.role_changed.connect(func(_role):
+		dialog.hide()
+		_clear(dialog)
+		armed.clear()
+		action_options.clear()
+		preview_target=""
+		preview_valid=false
+		_continuation_key=""
+		refresh()
+	)
 	var button: Button=ui.player_hud.action_toggle_btn
 	for container in [button.get_parent().get_parent(),ui.player_hud.toast_panel.get_parent()]: container.minimum_size_changed.connect(func(): _layout.call_deferred())
 	for connection in button.pressed.get_connections(): button.pressed.disconnect(connection.callable)
 	button.pressed.connect(func(): wheel_open=not wheel_open; refresh())
 	_sync_positions(); refresh()
+
+func _map_sight(source_id: String, victim_id: String, previous: Vector3=Vector3.INF) -> Dictionary:
+	if not is_instance_valid(ui) or not is_instance_valid(ui.main_ctrl): return {}
+	var cave: Node3D=ui.main_ctrl.get_node_or_null("PleamarNpcsBuilder")
+	if not cave or not cave.has_method("combat_sight"): return {}
+	var source:=token(source_id)
+	var victim:=token(victim_id)
+	if not is_instance_valid(source) or not is_instance_valid(victim): return {}
+	var point:=previous if previous.is_finite() else victim.global_position
+	return cave.call("combat_sight",cave.to_local(source.global_position),cave.to_local(point))
 
 func token(id: String) -> Node3D:
 	var a: Dictionary=rules.actors.get(id,{})
@@ -470,6 +491,7 @@ func _build() -> void:
 	_button(dm_tools,"Añadir Anteros",func(): add_anteros())
 	_button(dm_tools,"Concentración",func(): concentration_menu())
 	_button(dm_tools,"Reacción",func(): reaction_menu())
+	_button(dm_tools,"Registro",_show_dm_history)
 	_button(dm_tools,"Conocimiento",func(): knowledge_menu())
 	_button(dm_tools,"Ficha combate",func(): edit_combatant())
 	_button(dm_tools,"Guardar mesa local",func(): save_local())
@@ -487,6 +509,7 @@ func refresh() -> void:
 	_refreshing=true
 	_sync_ui_state()
 	var projector: bool=ui.current_role=="projector"
+	_offer_opening()
 	for child in layer.get_children():
 		if child.get_meta("dm_only",false): child.visible=ui.current_role=="dm"
 		if child.get_meta("combat_setting",false): child.visible=false
@@ -509,16 +532,18 @@ func refresh() -> void:
 			_continuation_key=key; armed=rules.action_for(acting_id(),str(rules.sequence.action)).duplicate(true); wheel_open=false
 	timeline.visible=rules.active; prompt.visible=false
 	_refresh_timeline()
-	var actor: Dictionary=rules.actors.get(acting_id(),{})
 	budget.visible=rules.active and not projector
-	budget.text="Movimiento %.1f m · Acción %s · Adicional %s · Reacción %s" % [float(actor.get("movement",0)),"—" if actor.get("action_used",false) else "●","—" if actor.get("bonus_used",false) else "●","—" if actor.get("reaction_used",false) else "●"]
+	budget.text=_turn_budget()
+	if not rules.active: _movement_waivers.clear()
 	if rules.initiative_pending:
 		hint.text="Esperando iniciativas físicas · sin tiradas automáticas"
 		if not projector: _initiative_prompt()
 	elif not rules.pending.is_empty():
 		hint.text=""
-		if not projector and rules.pending.get("kind","") not in ["guided","basic","withdraw"]: _roll_prompt()
-	else: hint.text=""
+		if not projector and rules.pending.get("kind","") not in ["guided","basic","withdraw","prop"]: _roll_prompt()
+	else:
+		hint.text=""
+		if not projector and not rules.active and not _opening.is_empty(): _opening_prompt()
 	_refresh_action_tray()
 	_refresh_wheel()
 	for panel in [prompt,dialog]:
@@ -551,7 +576,9 @@ func _layout() -> void:
 	budget.set_anchors_preset(Control.PRESET_TOP_LEFT); budget.position=Vector2((viewport.x-600)*.5,viewport.y-56)
 	action_tray.position=Vector2(maxf(16,(viewport.x-560)*.5),viewport.y-170); action_tray.size=Vector2(minf(560,viewport.x-32),0)
 	var tools:=layer.get_node_or_null("CombatDmTools")
-	if tools: tools.set_anchors_preset(Control.PRESET_TOP_LEFT); tools.position=Vector2(220,viewport.y-145)
+	if tools:
+		tools.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		tools.position=Vector2(maxf(12,(viewport.x-tools.size.x)*.5),viewport.y-(262 if action_tray.visible else 145))
 	# Containers own their children's coordinates. Position the whole dock;
 	# placing a child at viewport coordinates would move it off screen.
 	var actions: Control=ui.player_hud.action_toggle_btn.get_parent().get_parent()
@@ -687,17 +714,13 @@ func _initiative_prompt() -> void:
 		var row:=HBoxContainer.new(); list.add_child(row); row.add_child(ThemeKit.make_label(str(a.name),14,ThemeKit.COL_INK))
 		if a.get("sunlight",false): row.add_child(ThemeKit.make_label("Sol · menor de 2d20",12,ThemeKit.COL_MUTED))
 		var input:=SpinBox.new(); input.min_value=-20; input.max_value=100; input.value=10; row.add_child(input)
-		_button(row,"Registrar",func(): rules.submit_initiative(id,int(input.value)); _after_start())
+		_button(row,"Registrar",func():
+			if not rules.submit_initiative(id,int(input.value)): ui.notify_mesa(rules.last_error)
+			_after_start()
+		)
 	list.add_child(ThemeKit.make_label("Cada jugador registra su iniciativa; el DM registra PNJ.\nLos empates conservan el orden de participantes elegido por el DM.",11,ThemeKit.COL_MUTED))
-	_button(list,"Tirar iniciativas auto (1d20 + DES)",func():
-		var rng_i := RandomNumberGenerator.new()
-		rng_i.randomize()
-		for pid in rules.order:
-			if rules.actors[pid].init == null:
-				var ib := int(rules.actors[pid].get("initiative_bonus", 1))
-				rules.submit_initiative(pid, _ability_die(rng_i, pid) + ib)
-		_after_start()
-	)
+	if ui.current_role=="dm":
+		_button(list,"Tirar solo las iniciativas pendientes de PNJ",_roll_enemy_initiatives)
 	if ui.current_role=="dm": _button(list,"Cancelar combate",func(): end_combat())
 	prompt.show()
 
@@ -747,18 +770,52 @@ func selected_action_id() -> String:
 
 func cancel_selection() -> void:
 	if not rules.pending.is_empty():
-		if rules.pending.get("actor","")!=acting_id() or not rules.cancel(): ui.notify_mesa("Termina de resolver el resultado confirmado."); return
+		if (ui.current_role!="dm" and rules.pending.get("actor","")!=acting_id()) or not rules.cancel(): ui.notify_mesa("Termina de resolver el resultado confirmado."); return
 	armed.clear(); action_options.clear(); preview_valid=false; preview_target=""; wheel_open=true; refresh()
+
+func _dm_decide(p: Dictionary,value: int) -> void:
+	if ui.current_role!="dm" or not is_same(rules.pending,p): return
+	if p.kind=="prop":
+		var core:=_tactical_core()
+		if not core or not core.call("is_prop_active_target",p.options.prop_id):
+			ui.notify_mesa("El objeto ya no está disponible.")
+			cancel_selection()
+			return
+	if not rules.submit(value,str(p.owner),str(Time.get_ticks_usec())): ui.notify_mesa(rules.last_error)
+	refresh()
 
 func _refresh_action_tray() -> void:
 	_clear(action_tray)
-	action_tray.visible=ui.current_role!="projector" and not rules.initiative_pending and (not armed.is_empty() or rules.pending.get("kind","") in ["guided","basic","withdraw"])
+	action_tray.visible=ui.current_role!="projector" and not rules.initiative_pending and (not armed.is_empty() or rules.pending.get("kind","") in ["guided","basic","withdraw","prop"])
 	if not action_tray.visible: return
 	if not rules.pending.is_empty():
 		var p: Dictionary=rules.pending
-		var caption:=ThemeKit.make_label("DM · "+str(p.get("action",{}).get("label",p.get("basic","Resolución"))).split("·")[0]+" · resolver efecto",13,ThemeKit.COL_HEADING); caption.tooltip_text=str(p.get("label","")); action_tray.add_child(caption)
-		if ui.current_role=="dm": _button(action_tray,"Aplicar resolución",func(): rules.submit(1,str(p.owner),str(Time.get_ticks_usec())); refresh())
-		else: action_tray.add_child(ThemeKit.make_label("Pendiente del DM · vuelve a pulsar la acción para quitarla",12,ThemeKit.COL_MUTED))
+		if ui.current_role!="dm":
+			action_tray.add_child(ThemeKit.make_label("Esperando la resolución del DM",13,ThemeKit.COL_HEADING))
+			return
+		var title:=str(p.get("action",{}).get("label",Catalogue.BASIC.get(p.get("basic",""),"Retirada"))).split("·")[0]
+		var target:=str(p.get("context",{}).get("target",p.get("target","")))
+		var caption:=ThemeKit.make_label("%s · %s"%[rules.actors[p.owner].name,title],14,ThemeKit.COL_HEADING)
+		if rules.actors.has(target) and target!=p.owner: caption.text+=" → "+str(rules.actors[target].name)
+		caption.tooltip_text=str(p.get("label",""))
+		action_tray.add_child(caption)
+		var row:=HBoxContainer.new()
+		action_tray.add_child(row)
+		if p.kind=="prop":
+			var total:=SpinBox.new()
+			total.min_value=0
+			total.max_value=10000
+			total.prefix="Daño"
+			row.add_child(total)
+			var apply_button:=_button(row,"Aplicar daño",func(): _dm_decide(p,int(total.value)))
+			apply_button.disabled=true
+			total.value_changed.connect(func(v): apply_button.disabled=v<=0)
+			_button(row,"Fallo",func(): _dm_decide(p,0))
+		elif p.kind=="basic" and p.basic in Rules.CHECK_ACTIONS:
+			_button(row,"Éxito",func(): _dm_decide(p,1))
+			_button(row,"Fallo · gasta acción",func(): _dm_decide(p,0))
+		else: _button(row,"Aplicar resolución",func(): _dm_decide(p,1))
+		_button(row,"Cancelar",cancel_selection)
 		return
 	var mode:=Targeting.mode(armed); var geometry:=Targeting.geometry(armed)
 	var instruction: String="Marca la dirección del cono" if geometry.get("placement","")=="direction" else "Marca la zona en el terreno" if mode=="point" else "Toca el objeto en el mapa" if mode=="object" else "Toca una criatura en el mapa"
@@ -773,7 +830,7 @@ func _refresh_action_tray() -> void:
 		var field:=LineEdit.new(); field.name="ObjectDescription"; field.placeholder_text="Objeto al alcance (o tócalo en el mapa)"; field.text=action_options.get("object_label",""); field.custom_minimum_size=Vector2(330,36); action_tray.add_child(field); field.text_changed.connect(func(value): action_options.object_label=value)
 	if _can_cast_freely() or armed.get("basic",false) or armed.get("resolution","")=="guided" or armed.get("healing",false): return
 	var options:=HBoxContainer.new(); action_tray.add_child(options)
-	for option in [["advantage","Ventaja"],["knockout","No letal"],["sneak","Furtivo"]]:
+	for option in [["advantage","Ventaja"],["disadvantage","Desventaja"],["knockout","No letal"],["sneak","Furtivo"]]:
 		if option[0]=="knockout" and armed.get("range",{}).get("kind","")!="melee": continue
 		if option[0]=="sneak" and not rules.actors[acting_id()].traits.has("sneakAttackDice"): continue
 		var box:=CheckBox.new(); box.text=option[1]; box.button_pressed=action_options.get(option[0],false); options.add_child(box); box.toggled.connect(func(value): action_options[option[0]]=value)
@@ -821,7 +878,10 @@ func _refresh_wheel() -> void:
 			if rules.active: items.append({"id":"withdraw","label":"Huir","basic":true})
 			if not str(actor.concentration).is_empty(): items.append({"id":"end-concentration","label":"Terminar concentración","basic":true})
 		elif category=="explore":
-			for ex in explore_list: items.append(ex)
+			for ex in explore_list:
+				if ex.id=="torch": items.push_front(ex)
+				elif ex.id=="search" and rules.active: items.append({"id":"search","label":Catalogue.BASIC.search,"basic":true})
+				else: items.append(ex)
 			for inv_act in inv_tactical: items.append(inv_act)
 			for key in explore_basic:
 				if Catalogue.BASIC.has(key) and key != "search": items.append({"id":key,"label":Catalogue.BASIC[key],"basic":true})
@@ -1244,12 +1304,15 @@ func declare_target(id: String,point:=Vector3.ZERO,free_cast: String="") -> void
 		if rules.request_basic(actor_id,str(armed.id),str(armed.label),"",context): armed.clear()
 		else: ui.notify_mesa(rules.last_error)
 		refresh(); return
-	if free_cast.is_empty() and not rules.active and not armed.has("secondaryDamage") and Targeting.mode(armed)=="enemy" and not armed.get("healing",false):
+	if free_cast.is_empty() and not rules.active and Targeting.mode(armed)=="enemy" and not armed.get("healing",false):
 		if not rules.actors.has(id) or rules.actors[id].dead: ui.notify_mesa("Elige una criatura válida."); return
 		var range_data: Dictionary=armed.get("range",{})
 		var max_rng := float(range_data.get("longMeters",range_data.get("normalMeters",1.5)))
-		if rules.distance(actor_id,id) > max_rng + 0.25: ui.notify_mesa("Objetivo fuera de alcance (máx. %.1f m)." % max_rng); return
-		_execute_dnd5e_opening_attack(actor_id, id, point)
+		if rules.distance(actor_id,id) > max_rng + 0.15: ui.notify_mesa("Objetivo fuera de alcance (máx. %.1f m)." % max_rng); return
+		if _map_sight(actor_id,id).get("blocked",false):
+			ui.notify_mesa("La roca bloquea la línea de visión.")
+			return
+		_request_opening(actor_id,id)
 		return
 	var origin:=token(actor_id)
 	var options: Dictionary={"point":point,"range_point":origin.get_parent().to_local(point) if origin else point,"trigger":trigger}
@@ -1323,32 +1386,42 @@ func _start_encounter(ids: Array) -> bool:
 			var extra := _ensure_pleamar_npc_registered(body)
 			if extra not in ids and rules.actors.has(extra) and not rules.actors[extra].defeated:
 				ids.append(extra)
-	return rules.start(ids)
+	var started: bool=rules.start(ids)
+	if started:
+		_dm_history.clear()
+		_movement_waivers.clear()
+	return started
 
 func show_roster(preselected: Array=[]) -> void:
 	if ui.current_role!="dm": return
 	if rules.active: ui.notify_mesa("Termina el encuentro actual antes de elegir otro."); return
 	_clear(dialog); var list:=VBoxContainer.new(); dialog.add_child(list)
 	list.add_child(ThemeKit.make_label("Implicados · iniciativa con dados físicos",16,ThemeKit.COL_HEADING))
+	if not _opening.is_empty() and preselected.is_empty(): preselected=_opening.involved
 	var checks: Dictionary={}
+	var scroll:=ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(0,minf(260.0,layer.size.y*.36))
+	list.add_child(scroll)
+	var participants:=VBoxContainer.new()
+	scroll.add_child(participants)
 	for id in rules.actors:
 		var body:=token(id)
 		if body==null or not body.is_visible_in_tree(): continue
-		var box:=CheckBox.new(); box.text=str(rules.actors[id].name); box.button_pressed=id in preselected or preselected.is_empty() and not rules.actors[id].defeated; list.add_child(box); checks[id]=box
+		var box:=CheckBox.new(); box.text=str(rules.actors[id].name); box.button_pressed=id in preselected or preselected.is_empty() and not rules.actors[id].defeated; participants.add_child(box); checks[id]=box
+		box.disabled=rules.actors[id].dead
 	_button(list,"Pedir iniciativas",func():
 		var ids: Array=[]
 		for id in checks:
 			if checks[id].button_pressed: ids.append(id)
+		if ui.current_role!="dm": return
 		if _start_encounter(ids): dialog.hide(); wheel_open=true; category=""; _fit_encounter(); ui.refresh_all(); refresh()
 		else: ui.notify_mesa(rules.last_error)
 	)
-	_button(list,"Cancelar",func(): dialog.hide()); dialog.show()
+	_button(list,"Volver",func(): dialog.hide(); refresh()); dialog.show(); refresh()
 
 func _after_start() -> void:
 	if not rules.initiative_pending:
 		wheel_open=true
-		if not _opening.is_empty() and rules.current_id()==_opening.actor: armed=rules.action_for(str(_opening.actor),str(_opening.action)).duplicate(true)
-		_opening.clear()
 	ui.refresh_all(); refresh()
 
 func _round_elapsed() -> void:
@@ -1357,16 +1430,61 @@ func _round_elapsed() -> void:
 	if tcore and tcore.has_method("advance_round"): tcore.call("advance_round",1)
 
 func next_turn() -> void:
-	if not rules.next_turn(str(ui.selected_actor_id),ui.current_role=="dm"): ui.notify_mesa(rules.last_error)
+	if not rules.next_turn(str(ui.selected_actor_id),ui.current_role=="dm"):
+		ui.notify_mesa(rules.last_error)
+		return
 	armed.clear(); wheel_open=true; page=0; ui.refresh_all(); refresh()
 
 func end_combat() -> void:
 	if ui.current_role!="dm": return
 	rules.finish("Combate cancelado/finalizado por el DM"); armed.clear(); wheel_open=false; ui.refresh_all(); refresh()
 
+func _remember_result(event: Dictionary) -> void:
+	if event.get("type","") not in ["action","basic"]: return
+	var source: Dictionary=rules.actors.get(event.get("actor",""),{})
+	var target: Dictionary=rules.actors.get(event.get("target",""),{})
+	var action: Dictionary=event.get("action",{})
+	var title:=str(Catalogue.BASIC.get(action.get("id",""),action.get("label","Acción"))).split("·")[0]
+	var destination:=str(target.get("name",""))
+	if event.get("kind","")=="prop": destination="Objeto del mapa"
+	var line: String=("R%d"%rules.round_number if rules.active else "Exploración")+"   "+str(source.get("name","—"))+"  ·  "+title
+	if not destination.is_empty(): line+="  →  "+destination
+	if event.has("natural"): line+="  ·  d20 %d"%event.natural
+	if event.get("cover",0)>0: line+="  ·  cobertura +%d"%event.cover
+	if event.type=="basic":
+		line+="  ·  "+("Aplicada" if event.get("success",true) else "Prueba fallida")
+	else:
+		line+="  ·  "+str({"hit":"Impacto","critical":"Crítico","miss":"Fallo","saved":"Salvación superada","blocked":"Bloqueo","heal":"Curación","absorbed":"Sin daño"}.get(event.get("outcome",""),"Resuelto"))
+		if event.get("amount",0)>0: line+="  ·  %d"%event.amount
+	_dm_history.push_front(line)
+	if _dm_history.size()>80: _dm_history.pop_back()
+
+func _show_dm_history() -> void:
+	if ui.current_role!="dm": return
+	_clear(dialog)
+	var list:=VBoxContainer.new()
+	dialog.add_child(list)
+	list.add_child(ThemeKit.make_label("Registro del encuentro · solo DM",17,ThemeKit.COL_HEADING))
+	var scroll:=ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(0,minf(320,layer.size.y*.42))
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	list.add_child(scroll)
+	var rows:=VBoxContainer.new()
+	rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(rows)
+	if _dm_history.is_empty(): rows.add_child(ThemeKit.make_label("Aún no se ha resuelto ninguna acción.",14,ThemeKit.COL_MUTED))
+	for line in _dm_history:
+		rows.add_child(ThemeKit.make_label(line,14,ThemeKit.COL_INK))
+		rows.add_child(HSeparator.new())
+	_button(list,"Volver al mapa",func(): dialog.hide();refresh())
+	dialog.show()
+	refresh()
+
 func _resolved(event: Dictionary) -> void:
+	_remember_result(event)
 	_sync_ui_state()
 	if event.get("type","")=="end":
+		_opening.clear()
 		if ui.camera: ui.camera.end_combat_framing()
 		armed.clear(); wheel_open=false
 		ui.notify_mesa(str(event.label))
@@ -1381,16 +1499,25 @@ func _resolved(event: Dictionary) -> void:
 		if int(event.amount)>0: summary += " · %d" % event.amount
 		ui.notify_mesa(summary)
 		var tcore_a := _tactical_core()
+		var victim: Dictionary=rules.actors.get(event.get("target",""),{})
+		if rules.active and rules.actors[event.actor].kind=="player" and victim.get("kind","")=="enemy" and Targeting.mode(event.action)=="enemy":
+			var body_hit:=token(str(event.target))
+			if body_hit: _disturb_pleamar_creatures_by_noise(body_hit.global_position,10.0,str(event.action.label))
+			if tcore_a and tcore_a.has_method("adjust_faction_attitude") and victim.get("faction","") in ["myconid","meld","sinensa"]:
+				tcore_a.call("adjust_faction_attitude","myconid_colony",-35,"%s atacó a %s"%[rules.actors[event.actor].name,victim.name])
 		if tcore_a:
 			var act_d: Dictionary = event.get("action", {})
 			var pt_a: Vector3 = event.get("point", Vector3.INF)
 			if not pt_a.is_finite() and event.has("target") and token(str(event.target)):
 				pt_a = token(str(event.target)).global_position
-			if pt_a.is_finite() and rules.causes_impact(event):
+			if event.get("kind","")=="prop" and rules.causes_impact(event):
+				tcore_a.call("apply_damage_to_prop",str(event.options.prop_id),str(act_d.get("damageType","")),int(event.amount),str(event.actor),str(act_d.id))
+			elif pt_a.is_finite() and rules.causes_impact(event):
 				var rad_a := 2.4 if str(act_d.get("id","")) == "burning-hands" else 1.25
 				tcore_a.call("apply_element_at_point", pt_a, str(act_d.get("damageType","")), rad_a, int(event.amount), str(event.actor), str(act_d.get("id","")))
 	elif event.get("type","")=="basic":
-		if str(event.get("action",{}).get("id","")) == "shove":
+		if not event.get("success",true): ui.notify_mesa("Prueba fallida · sin efecto")
+		if event.get("success",true) and str(event.get("action",{}).get("id","")) == "shove":
 			var tcore_s := _tactical_core()
 			var att_b := token(str(event.actor))
 			var tgt_b := token(str(event.get("target","")))
@@ -1407,8 +1534,13 @@ func _resolved(event: Dictionary) -> void:
 			var delta: Vector3 = goal-body.global_position
 			if not poses.is_empty() and event.action.id in ["help","stabilize","grapple","shove","influence","search","pick-lock","disarm-trap","climb","swim","use-object"] and delta.length_squared()>.001:
 				body.facing_dir = body._dir_from_vector(Vector2(delta.x,delta.z))
+			if event.action.id in ["search","study"] and ui and ui.main_ctrl and not (ui.preferences and ui.preferences.values.get("reducedMotion",false)):
+				var cave: Node = ui.main_ctrl.get_node_or_null("PleamarNpcsBuilder")
+				if cave and cave.has_method("party_action_clip"):
+					var specific: String = cave.call("party_action_clip",body,"sample" if event.action.id=="search" else "study")
+					if not specific.is_empty(): key=specific
 			var clip: Dictionary = body.char_profile.clips.get(key,{})
-			var duration := .65 if clip.is_empty() or poses.is_empty() else clampf(clip.frames.size()/float(clip.fps),.42,1.2)
+			var duration := .65 if clip.is_empty() or (poses.is_empty() and not key.begins_with("pleamar_")) else clampf(clip.frames.size()/float(clip.fps),.42,1.2)
 			body.play_action_animation(key,duration)
 			if is_instance_valid(visuals):
 				visuals.play_explore_cue(str(event.action.id), body.global_position, goal)
@@ -1434,8 +1566,31 @@ func _process(delta: float) -> void:
 	if not _layout_viewport.is_equal_approx(layer.get_viewport_rect().size): _layout()
 	clock_accum+=delta
 	if clock_accum>.3:
-		clock_accum=0; budget.text="Movimiento %.1f m · Acción %s · Adicional %s · Reacción %s" % _budget_values()
+		clock_accum=0; budget.text=_turn_budget()
 		if rules.active and not armed.is_empty(): _ensure_target_visible()
+
+func _turn_budget() -> String:
+	var id:=acting_id()
+	if not rules.active or ui.current_role=="projector" or not rules.actors.has(id): return ""
+	var text:="Movimiento %.1f m · Acción %s · Adicional %s · Reacción %s" % _budget_values()
+	if id!=rules.current_id() or not rules.pending.is_empty(): return text
+	var a: Dictionary=rules.actors[id]
+	var factor: float=rules.movement_factor(id,a.get("difficult",false))
+	var notes:=PackedStringArray()
+	if not rules.can_step(id,0.0): return text+"\nMovimiento bloqueado"
+	if factor>1: notes.append("Avance en este terreno %.1f m"%(float(a.movement)/factor))
+	if a.get("stance","")=="disengage":
+		notes.append("Retirada sin ataque de oportunidad")
+	else:
+		for enemy in rules.order:
+			if enemy==id or not _is_known(enemy): continue
+			var other:=token(enemy)
+			if not is_instance_valid(other) or not other.is_visible_in_tree(): continue
+			var dist: float=rules.distance(id,enemy)
+			if not rules.opportunity_weapon(enemy,id,dist,INF).is_empty():
+				notes.append("Salir de alcance puede provocar un ataque")
+				break
+	return text if notes.is_empty() else text+"\n"+" · ".join(notes)
 
 func _budget_values() -> Array:
 	var a: Dictionary=rules.actors.get(acting_id(),{})
@@ -1481,28 +1636,39 @@ func can_move(body: Node3D) -> bool:
 	if not rules.active: return true
 	var id:=str(body.get_meta("combat_id",""))
 	if rules.sequence.get("actor","")==id and rules.sequence.get("action","")=="magic-missile": return false
-	return id==rules.current_id() and rules.pending.is_empty() and not rules.actors[id].defeated and float(rules.actors[id].movement)>.001
+	return rules.can_step(id,0.0) and float(rules.actors[id].movement)>.001
 
 func moved(body: Node3D,before: Vector3) -> void:
 	if not rules.active: return
 	var id:=str(body.get_meta("combat_id",""))
 	if not rules.actors.has(id): return
 	var from: Vector3=body.get_parent().to_local(before); var to: Vector3=body.get_parent().to_local(body.global_position)
+	var meters:=maxf(absf(to.x-from.x),absf(to.z-from.z))
+	var difficult:=bool(rules.actors[id].get("difficult",false))
+	if not rules.can_step(id,meters,difficult):
+		body.global_position=before; body.velocity.x=0; body.velocity.z=0
+		return
+	var consumed: Array[String]=[]
 	if rules.pending.is_empty() and rules.actors[id].get("stance","")!="disengage":
 		for other in rules.order:
 			var enemy: Dictionary=rules.actors[other]
 			if enemy.kind==rules.actors[id].kind or enemy.defeated or enemy.reaction_used: continue
 			var key: String=other+":"+id+":"+str(rules.turn_serial)
-			if _movement_waivers.has(key): continue
 			var old_distance:=maxf(maxf(absf(from.x-enemy.position.x),absf(from.z-enemy.position.z)),absf(from.y-enemy.position.y))
 			var new_distance:=maxf(maxf(absf(to.x-enemy.position.x),absf(to.z-enemy.position.z)),absf(to.y-enemy.position.y))
-			if old_distance<=1.55 and new_distance>1.55:
-				for action in enemy.actions:
-					if action.get("range",{}).get("kind","")=="melee":
-						_movement_waivers[key]=true; body.global_position=before; body.velocity=Vector3.ZERO
-						rules.pending={"kind":"opportunity","owner":other,"target":id,"action_id":action.id,"label":"Sale de tu alcance · ¿usas tu reacción?","committed":true}; refresh(); return
-	var meters:=maxf(absf(to.x-from.x),absf(to.z-from.z))
-	if not rules.spend_movement(id,meters,bool(rules.actors[id].get("difficult",false))): body.global_position=before; body.velocity.x=0; body.velocity.z=0
+			var action: Dictionary=rules.opportunity_weapon(other,id,old_distance,new_distance,_map_sight.bind(before))
+			if action.is_empty(): continue
+			if _movement_waivers.get(key,"")==action.id:
+				consumed.append(key)
+				continue
+			_movement_waivers[key]=action.id
+			body.global_position=before; body.velocity=Vector3.ZERO
+			rules.actors[id].position=from
+			rules.pending={"kind":"opportunity","owner":other,"target":id,"action_id":action.id,"label":"Sale de tu alcance · ¿usas tu reacción?","committed":true}
+			refresh()
+			return
+	for key in consumed: _movement_waivers.erase(key)
+	rules.spend_movement(id,meters,difficult)
 
 func reaction_menu() -> void:
 	if ui.current_role!="dm": return
@@ -1631,11 +1797,6 @@ func _select_map_point(screen: Vector2) -> void:
 			var max_r := float(range_d.get("longMeters", range_d.get("normalMeters", 1.8))) + 0.35
 			var pleamar_npc := _pick_pleamar_npc_at_screen(screen)
 			if is_instance_valid(pleamar_npc) and act_tok:
-				if aid == "shove":
-					var tcore_sh := _tactical_core()
-					if tcore_sh and act_tok.global_position.distance_to(pleamar_npc.global_position) <= 2.4:
-						tcore_sh.call("execute_tactical_shove", act_tok, pleamar_npc, 1.85, false, false)
-						armed.clear(); wheel_open=false; refresh(); return
 				var cid := _ensure_pleamar_npc_registered(pleamar_npc)
 				if not cid.is_empty():
 					declare_target(cid, pleamar_npc.global_position)
@@ -1646,23 +1807,25 @@ func _select_map_point(screen: Vector2) -> void:
 			if tcore and act_tok:
 				if aid == "shove" and tenv and tenv.has_method("find_pleamar_npc_at_point"):
 					var npc_n: Node3D = tenv.call("find_pleamar_npc_at_point", preview_point, 1.75)
-					if is_instance_valid(npc_n) and act_tok.global_position.distance_to(npc_n.global_position) <= 2.4:
-						tcore.call("execute_tactical_shove", act_tok, npc_n, 1.85, false, false)
-						armed.clear(); wheel_open=false; refresh(); return
+					if is_instance_valid(npc_n):
+						var npc_id:=_ensure_pleamar_npc_registered(npc_n)
+						if not npc_id.is_empty(): declare_target(npc_id,npc_n.global_position)
+					return
 				var prop_hit: Dictionary = tcore.call("pick_prop_at_screen", ui.camera, screen, 56.0)
 				if prop_hit.is_empty() and preview_point.is_finite():
 					prop_hit = tcore.call("find_nearest_prop", preview_point, 1.55, true)
 				if not prop_hit.is_empty():
 					var ppos: Vector3 = prop_hit["pos"]
-					if act_tok.global_position.distance_to(ppos) <= max_r:
-						visuals.play({"type":"action","actor":acting_id(),"target":"","action":armed.duplicate(true),"point":ppos,"amount":0,"options":{"free_cast":"surface"}})
-						var dmg_type := str(armed.get("damageType",""))
-						tcore.call("apply_damage_to_prop", str(prop_hit["id"]), dmg_type, 8, acting_id(), aid)
-						if not str(act_tok.get_meta("dipped_element","")).is_empty():
-							tcore.call("apply_element_at_point", ppos, str(act_tok.get_meta("dipped_element","")), 1.2, 4, acting_id(), aid)
-						armed.clear(); wheel_open=false; refresh(); return
-					else:
-						ui.notify_mesa("Objeto fuera de alcance (máx. %.1f m)." % max_r); return
+					var cave: Node3D=ui.main_ctrl.get_node_or_null("PleamarNpcsBuilder")
+					if cave and cave.has_method("combat_sight") and cave.call("combat_sight",cave.to_local(act_tok.global_position),cave.to_local(ppos)).get("blocked",false):
+						ui.notify_mesa("La roca bloquea la línea de visión.")
+						return
+					if rules.request_prop_attack(acting_id(),aid,str(prop_hit.id),ppos,act_tok.global_position.distance_to(ppos)):
+						armed.clear()
+						wheel_open=false
+						refresh()
+					else: ui.notify_mesa(rules.last_error)
+					return
 			# 3. Ataque o lanzamiento libre sobre el entorno / aire fuera de combate (incl. lanzar hacha, arco, cuerpo a cuerpo, trucos · a43f3417)
 			if _can_cast_freely() and act_tok:
 				if preview_valid and preview_point.is_finite():
@@ -1781,12 +1944,21 @@ func add_anteros() -> void:
 func _place_new_token(body: CharacterBody3D,origin: Node3D,spacing: float) -> bool:
 	var previous: Node3D=ui.map_interaction.selected
 	ui.map_interaction.selected=body
-	for step in [Vector3(spacing,0,0),Vector3(-spacing,0,0),Vector3(0,0,spacing),Vector3(0,0,-spacing),Vector3(spacing,0,spacing),Vector3(-spacing,0,-spacing)]:
+	var offsets: Array[Vector3]=[]
+	for radius in [1,2]:
+		for x in range(-radius,radius+1):
+			for z in range(-radius,radius+1):
+				if maxi(absi(x),absi(z))==radius: offsets.append(Vector3(x,0,z)*(spacing if radius==1 else (spacing+1.5)/2.0))
+	offsets.sort_custom(func(a,b): return a.length_squared()<b.length_squared())
+	for step in offsets:
 		var candidate: Vector3=origin.global_position+origin.get_parent().global_basis*step
 		var up: Vector3=origin.get_parent().global_basis*Vector3.UP
 		var query:=PhysicsRayQueryParameters3D.create(candidate+up*1.5,candidate-up*2.0,1,[body.get_rid()])
 		var hit:=body.get_world_3d().direct_space_state.intersect_ray(query)
-		if not hit.is_empty() and ui.map_interaction.place_selected(hit.position):
+		if hit.is_empty() or hit.normal.dot(up.normalized())<.65: continue
+		var destination: Vector3=ui.map_interaction.resolve_surface_point(hit.position,.8,1.0)
+		if absf(destination.y-origin.global_position.y)>1.0 or not ui.map_interaction.can_place(body,destination): continue
+		if ui.map_interaction.place_selected(hit.position):
 			ui.map_interaction.selected=previous; return true
 	ui.map_interaction.selected=previous; ui.notify_mesa("No hay espacio libre cercano. Sitúa al personaje activo en una zona despejada y vuelve a añadir la miniatura."); return false
 
@@ -1806,6 +1978,9 @@ func restore_local(path: String="user://combat-local.v1.save") -> void:
 		ui.notify_mesa("El inventario guardado no corresponde a esta mesa.")
 		return
 	rules.actors=value.actors; rules.order.assign(value.order); rules.active=value.active; rules.initiative_pending=value.initiative; rules.round_number=value.round; rules.turn_index=value.turn; rules.turn_serial=value.turn_serial; rules.pending=value.pending; rules.effects.assign(value.effects); rules.sequence=value.sequence; rules.followups.assign(value.followups); rules.serial=value.serial; rules.completed=value.completed
+	_opening.clear()
+	_movement_waivers.clear()
+	_dm_history.clear()
 	rules.interrupted=value.get("interrupted",{})
 	rules.visual_queue.assign(value.get("visual_queue",[]))
 	for id in rules.actors:
@@ -1951,117 +2126,90 @@ func _ensure_pleamar_npc_registered(npc_node: Node3D) -> String:
 	rules.register(actor, sb["atk"], sb)
 	return cid
 
-func _roll_dice_expr(expr: String, bonus: int = 0) -> int:
-	var rng_r := RandomNumberGenerator.new()
-	rng_r.randomize()
-	var clean := expr.strip_edges().to_lower()
-	var parts := clean.split("d")
-	if parts.size() != 2:
-		return maxi(1, bonus + 3)
-	var cnt := maxi(1, int(parts[0]))
-	var faces := maxi(2, int(parts[1]))
-	var total := bonus
-	for _i in range(cnt):
-		total += rng_r.randi_range(1, faces)
-	return maxi(1, total)
+func _roll_enemy_initiatives() -> void:
+	if ui.current_role!="dm" or not rules.initiative_pending: return
+	var rng:=RandomNumberGenerator.new()
+	rng.randomize()
+	for pid in rules.order.duplicate():
+		var a: Dictionary=rules.actors[pid]
+		if a.kind=="enemy" and a.init==null:
+			rules.submit_initiative(pid,_ability_die(rng,pid)+int(a.get("initiative_bonus",0)))
+	_after_start()
 
-func _execute_dnd5e_opening_attack(actor_id: String, target_id: String, point: Vector3) -> void:
-	var act_tok := token(actor_id)
-	var tgt_tok := token(target_id)
-	var att: Dictionary = rules.actors.get(actor_id, {})
-	var tgt: Dictionary = rules.actors.get(target_id, {})
-	if att.is_empty() or tgt.is_empty():
+func _request_opening(actor_id: String, victim_id: String) -> void:
+	if ui.current_role=="projector" or not rules.pending.is_empty() or rules.active: return
+	if not _opening.is_empty():
+		ui.notify_mesa("Ya hay una propuesta de combate pendiente.")
 		return
-	var action_d := armed.duplicate(true)
-	var rng_c := RandomNumberGenerator.new()
-	rng_c.randomize()
+	var source:=token(actor_id)
+	var victim:=token(victim_id)
+	if not source or not victim or not victim.is_visible_in_tree(): return
+	if not Targeting.accepts(armed,rules.actors[actor_id],rules.actors[victim_id]):
+		ui.notify_mesa("Elige un objetivo válido.")
+		return
+	var issue: String=rules.availability(actor_id,armed)
+	if not issue.is_empty():
+		ui.notify_mesa(issue)
+		return
+	var involved: Array=[actor_id,victim_id]
+	for member in ui.actors:
+		var pid:=str(member.id)
+		if pid in involved or not rules.actors.has(pid) or rules.actors[pid].dead: continue
+		var body:=token(pid)
+		if body and body.is_visible_in_tree() and body.global_position.distance_to(source.global_position)<=18.0:
+			involved.append(pid)
+	_opening={"actor":actor_id,"action":str(armed.id),"target":victim_id,"involved":involved,"options":action_options.duplicate(true)}
+	armed.clear()
+	action_options.clear()
+	wheel_open=false
+	preview_valid=false
+	preview_target=""
+	refresh()
+	if ui.current_role=="dm": show_roster(involved)
 
-	# 1. Regla D&D 5e PHB Cap. 9: Alcance normal vs alcance largo (desventaja) + Sorpresa (Sigilo vs Percepción pasiva)
-	var range_data: Dictionary = action_d.get("range", {})
-	var normal_m := float(range_data.get("normalMeters", 1.5))
-	var dist_m := rules.distance(actor_id, target_id)
-	var is_long_range := dist_m > normal_m + 0.15
-	var is_hidden := is_instance_valid(act_tok) and bool(act_tok.get("is_stealth"))
-	var target_pp := int(tgt.get("passive_perception", 11))
-	var surprised := false
-	if is_hidden:
-		var des_val := int(_actor_profile_dict(actor_id).get("abilities", {}).get("DES", 12))
-		var stealth_roll := _ability_die(rng_c, actor_id) + floori(float(des_val - 10) / 2.0) + (2 if actor_id in ["maria", "trinity"] else 0)
-		surprised = stealth_roll >= target_pp
-		act_tok.set("is_stealth", false)
+func _opening_prompt() -> void:
+	if _opening.is_empty() or rules.active or ui.current_role=="projector": return
+	_clear(prompt)
+	var list:=VBoxContainer.new()
+	prompt.add_child(list)
+	var dm: bool=ui.current_role=="dm"
+	var own: bool=str(ui.selected_actor_id)==_opening.actor
+	list.add_child(ThemeKit.make_label("Propuesta de combate" if dm else "Esperando al DM",16,ThemeKit.COL_HEADING))
+	if dm or own:
+		var attack: Dictionary=rules.action_for(_opening.actor,_opening.action)
+		var victim: String=rules.actors[_opening.target].name if _is_known(_opening.target) else "Objetivo sin identificar"
+		list.add_child(ThemeKit.make_label("%s  →  %s  ·  %s"%[rules.actors[_opening.actor].name,victim,attack.get("label","Ataque")],14,ThemeKit.COL_INK))
+		list.add_child(ThemeKit.make_label("Sin gasto ni daño. Primero se decide la iniciativa.",12,ThemeKit.COL_MUTED))
+	if dm: _button(list,"Elegir participantes",func(): show_roster(_opening.involved))
+	if dm or own:
+		_button(list,"Descartar" if dm else "Retirar propuesta",func():
+			_opening.clear()
+			wheel_open=true
+			refresh()
+		)
+	prompt.show()
 
-	var adv := surprised or bool(action_options.get("advantage", false))
-	var disadv: bool = is_long_range or att.get("sunlight",false)
-	var d1 := rng_c.randi_range(1, 20)
-	var d2 := rng_c.randi_range(1, 20)
-	var nat_d20 := maxi(d1, d2) if (adv and not disadv) else (mini(d1, d2) if (disadv and not adv) else d1)
-	var atk_bonus := int(action_d.get("attackBonus", 4))
-	var atk_total := nat_d20 + atk_bonus
-	var tgt_ac := int(tgt.get("ac", 12))
-	var hit := bool(action_d.get("automaticHit", false)) or nat_d20 == 20 or (nat_d20 != 1 and atk_total >= tgt_ac)
-	var dmg := 0
-	if hit:
-		var dice_s := str(action_d.get("damageDice", "1d6"))
-		var dmg_b := int(action_d.get("damageBonus", 2))
-		dmg = _roll_dice_expr(dice_s, dmg_b)
-		if nat_d20 == 20:
-			dmg += _roll_dice_expr(dice_s, 0)
-		if is_instance_valid(act_tok) and not str(act_tok.get_meta("dipped_element", "")).is_empty():
-			dmg += rng_c.randi_range(1, 4)
-		dmg = rules.damage(target_id,dmg,str(action_d.get("damageType","")),nat_d20==20)
-		_sync_ui_state()
-
-	# 2. Reproducir animación, proyectil, impacto y audio reales (P0-1 corregido: pasar hit/critical sin free_cast)
-	var hit_pt := tgt_tok.global_position if is_instance_valid(tgt_tok) else point
-	visuals.play({"type":"action","actor":actor_id,"target":target_id,"action":action_d,"point":hit_pt,"hit":hit,"critical":nat_d20 == 20,"amount":dmg})
-
-	# 3. Consecuencias tácticas en Pleamar (despertar enemigos camuflados, reacción micónida, efectos elementales)
-	var tcore := _tactical_core()
-	if tcore:
-		if hit and dmg > 0 and not action_d.get("healing",false):
-			tcore.call("apply_element_at_point", hit_pt, str(action_d.get("damageType", "")), 1.35, dmg, actor_id, str(action_d.get("id", "")))
-		if str(tgt.get("faction", "")) in ["myconid", "meld", "sinensa"]:
-			tcore.call("adjust_faction_attitude", "myconid_colony", -35, "%s atacó a %s" % [str(att.get("name", actor_id)), str(tgt.get("name", target_id))])
-	_disturb_pleamar_creatures_by_noise(hit_pt, 10.0, str(action_d.get("label", "Ataque")))
-
-	if surprised:
-		rules.add_condition(target_id, "sorprendido")
-
-	var lbl_clean := str(action_d.get("label", "Ataque")).split("·")[0].strip_edges()
-	var range_tag := " [Alcance largo: desventaja]" if is_long_range else ""
-	var surp_tag := " · ¡SORPRESA D&D 5e (ventaja)!" if surprised else ""
-	var res_txt := "¡Impacto (%d vs CA %d · %d daño %s)!" % [atk_total, tgt_ac, dmg, str(action_d.get("damageType", ""))] if hit else "Fallo (%d vs CA %d)" % [atk_total, tgt_ac]
-
-	# 4. Iniciar Combate / Iniciativa según D&D 5e si el objetivo sigue vivo o hay aliados hostiles cerca
-	var involved: Array[String] = [actor_id]
-	for a_item in ui.actors:
-		var aid_p := str(a_item.get("id", ""))
-		if aid_p != actor_id and rules.actors.has(aid_p) and not bool(rules.actors[aid_p].get("dead", false)):
-			var pt_p := token(aid_p)
-			if is_instance_valid(pt_p) and is_instance_valid(act_tok) and pt_p.global_position.distance_to(act_tok.global_position) <= 18.0:
-				involved.append(aid_p)
-	if not bool(tgt.get("dead", false)):
-		involved.append(target_id)
-
-	armed.clear(); wheel_open = false; preview_valid = false; preview_target = ""
-	if involved.size() >= 2 and not bool(tgt.get("dead", false)):
-		_opening = {"actor": actor_id, "action": str(action_d.get("id", "")), "target": target_id, "point": hit_pt}
-		if ui.current_role == "dm":
-			ui.notify_mesa("⚔️ Apertura: %s → %s (%s): %s%s%s · Selecciona implicados para Iniciativa." % [str(att.name), str(tgt.name), lbl_clean, res_txt, range_tag, surp_tag])
-			show_roster(involved)
-		else:
-			if _start_encounter(involved):
-				# Registrar automáticamente la iniciativa de los PNJ enemigos (el jugador introduce su d20 o pulsa auto)
-				for pid in involved:
-					if str(rules.actors[pid].get("kind", "")) == "enemy":
-						var ib_e := int(rules.actors[pid].get("initiative_bonus", 0))
-						rules.submit_initiative(pid, _ability_die(rng_c, pid) + ib_e)
-				ui.notify_mesa("⚔️ %s usa %s contra %s: %s%s%s · ¡Combate D&D 5e iniciado! Tira Iniciativa." % [str(att.name), lbl_clean, str(tgt.name), res_txt, range_tag, surp_tag])
-			else:
-				ui.notify_mesa("⚔️ %s usa %s contra %s: %s%s%s" % [str(att.name), lbl_clean, str(tgt.name), res_txt, range_tag, surp_tag])
-	else:
-		ui.notify_mesa("⚔️ %s usa %s contra %s: %s%s%s" % [str(att.name), lbl_clean, str(tgt.name), res_txt, range_tag, surp_tag])
-	ui.refresh_all(); refresh()
+func _offer_opening() -> void:
+	if _opening.is_empty() or not rules.active or rules.initiative_pending: return
+	if rules.round_number!=1 or _opening.actor not in rules.order or _opening.target not in rules.order:
+		_opening.clear()
+		return
+	if rules.current_id()!=_opening.actor or acting_id()!=_opening.actor or ui.current_role=="projector": return
+	if rules.actors[_opening.actor].kind=="player" and ui.current_role!="player": return
+	if not armed.is_empty() or not rules.pending.is_empty(): return
+	var victim:=token(_opening.target)
+	if not victim or not victim.is_visible_in_tree() or rules.actors[_opening.target].defeated:
+		_opening.clear()
+		return
+	var attack: Dictionary=rules.action_for(_opening.actor,_opening.action)
+	if attack.is_empty() or not rules.availability(_opening.actor,attack).is_empty():
+		_opening.clear()
+		return
+	armed=attack.duplicate(true)
+	action_options=_opening.options.duplicate(true)
+	update_preview_point(victim.global_position,_opening.target)
+	_opening.clear()
+	wheel_open=true
 
 func _spawn_bg3_pulse_ring(center: Vector3, max_radius: float, col: Color) -> void:
 	if ui == null or ui.main_ctrl == null:

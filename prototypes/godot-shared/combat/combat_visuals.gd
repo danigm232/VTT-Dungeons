@@ -275,8 +275,8 @@ func _play_now(event: Dictionary) -> float:
 		release = duration * 0.5
 	if pose == "spell" and actor.char_profile.get("idle_hd", false):
 		release = duration * 0.5
-	if pose == "attack_arrow" and actor.char_key == "rogue":
-		release = 3.0 / maxf(1.0, actor.active_clip_fps)
+	if clip.has("release_frame"):
+		release = float(clip.release_frame) / maxf(1.0, actor.active_clip_fps)
 	var flight := 0.0
 	if projectile and not reduced:
 		var proj_speed := 12.5 if animation == "thrownWeapon" else (17.0 if action.id == "magic-missile" else 21.0)
@@ -339,6 +339,8 @@ func pose_for(actor: Node3D, action: Dictionary, view: String) -> String:
 		if action.id == "ghoul-claws": return _fallback_pose(actor, "claw", view)
 		if action.id == "ghoul-bite": return _fallback_pose(actor, "bite", view)
 	if not npc_pose.is_empty() and actor.char_profile.has("npc_species"): pose = npc_pose
+	if (pose == "attack_throw" and actor.char_key == "cleric") or (pose == "attack_arrow" and actor.char_key == "rogue"):
+		return pose
 	return _fallback_pose(actor, pose, view)
 
 func _has_pose(actor: Node3D, pose: String) -> bool:

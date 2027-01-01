@@ -1,0 +1,2258 @@
+[
+  {
+    "id": "sw-mike-seat-s",
+    "direction": "s",
+    "action": "seat",
+    "character": "mike",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-s.png"
+    ],
+    "hashes": [
+      "0771d3f1740ec102b1a8979d7f375d04d778f85ed3524f08a710087b6249e358"
+    ]
+  },
+  {
+    "id": "sw-mike-row-s",
+    "direction": "s",
+    "action": "row",
+    "character": "mike",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/s/08.webp"
+    ],
+    "hashes": [
+      "4ed45c44d77ab03e2e6a98d3300e31cf72b9ca4c0c3b7af4f4ecf296202f00c1",
+      "72785e005232b0fcb267b3c4b2fdf6d85ebd376fa044070b8f5f09e35dabd3c1",
+      "699036bcace7b6c667580dbdf6f2e1d1d742b0f1f285d2c56a6a39c7b0500f65",
+      "ae774bd9462c52cf21da163ca8db7320cb4481e26a961dbf6514e87472dd0659",
+      "31be47d9a0d67e156ac6771b5b51d9073fa7534b1e66b703d6496a9e4d836f1f",
+      "9b353d0d2ddb287585e534848b42357d4d865dbdc00ee48f7ab2db718c233052",
+      "7eb0ee28c8f0af9b9708185bd48a91f6074298927c0eff1277db74c79f5fa9ed",
+      "35d11a4cf5a56672e4d6ea4fd5d6254a3c9acf7d06e2a9fc207d5f3d1e8e0ea3"
+    ]
+  },
+  {
+    "id": "sw-mike-swim-s",
+    "direction": "s",
+    "action": "swim",
+    "character": "mike",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-s/ff5a4bc8fce4/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-s/ff5a4bc8fce4/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-s/ff5a4bc8fce4/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-s/ff5a4bc8fce4/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-s/ff5a4bc8fce4/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-s/ff5a4bc8fce4/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-s/ff5a4bc8fce4/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-s/ff5a4bc8fce4/08.webp"
+    ],
+    "hashes": [
+      "de80cff944020a197b22f46dea70528d744edfd6183e0969b7ad4f46cef370d0",
+      "eefc0c98beb67299ef301a73b4642bbd2adc8a3346ac1e5739af237b9f6da302",
+      "d27ef59baca1b75e3861af274431e064c4d8d0c65a4f0e82a5183e00763eefad",
+      "28d7b2faec530652f8b6fa7509f6bc3152798a6aeb001c362fe4cbb7096cde06",
+      "417e97a2981fa5a6cd3dc8c7399a9769485ec9b30b4a5da941dedd88e0429c58",
+      "f7d15a9f95236fe79b52249ff350e870baeb14388222e2788341bc89a4ab1738",
+      "921ab3b8fa2895ab3f77f92cfb68bb48271d4ce75b033e8669c41170fc9ddf92",
+      "41cf1b32c42dd6beb4204ba6d234b3ea0818931ba1e01a8829b8613aff45bb53"
+    ]
+  },
+  {
+    "id": "sw-mike-dive-s",
+    "direction": "s",
+    "action": "dive",
+    "character": "mike",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-s/6e56210789e3/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-s/6e56210789e3/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-s/6e56210789e3/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-s/6e56210789e3/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-s/6e56210789e3/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-s/6e56210789e3/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-s/6e56210789e3/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-s/6e56210789e3/08.webp"
+    ],
+    "hashes": [
+      "7a24be8598f05d98a828548b3640b3c69f9e81a03b758891d0cb8f33227122fa",
+      "8ac60a35bc123000d9a248783e0ce7b01935ace86be3390b6af5cc646ffc2593",
+      "851b495aa0bb6a38188dbc19663644d3e0b86dc5b953bcdd2fe8d0cd391f38ca",
+      "dad6302e1fc9fb94cbcf2aeb7e0319950035c21a0b861af7605c58ddcb91f43b",
+      "c2f981b71e44c19823f619e632f13d6d6469afb2ac9405c9a19570b23344c1ac",
+      "02dd6b2e3426d71ff610932fb8d1554cef08032174f6c5212b2d859b1d71a5ea",
+      "62666ca490b193f15715f3d30651f79dc08d5331d06200dad83b3870f38d0cd7",
+      "6fb66b9720ea766a58c10118f9667a005d31075247870e423c13f8c9e2e4749e"
+    ]
+  },
+  {
+    "id": "sw-mike-seat-se",
+    "direction": "se",
+    "action": "seat",
+    "character": "mike",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-se.png"
+    ],
+    "hashes": [
+      "c857c060d3d8792b67e673ccf96c695daa131ef0dff23ce34fe003c8a871a8ad"
+    ]
+  },
+  {
+    "id": "sw-mike-row-se",
+    "direction": "se",
+    "action": "row",
+    "character": "mike",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/se/08.webp"
+    ],
+    "hashes": [
+      "3a0ecdaefe608545ceb815ab35af7fd297d6e1deb2e52f251a8c5068a44d5a52",
+      "c7b26d037cd0a1d7a1998ba995c0e7396232098fa5af723b6e70ede45b033bb8",
+      "fa71189f855ed9fde8fad671f50e56092eefc805d0ef4f96f0f78056eff2e273",
+      "f8dfb304de4d7e1f577d95cb2d1ba2f12bc10616e775295c5bd6cc001e0d88d2",
+      "985bc3c453bc8d9acfc376e565a1a55018bf8bc6a7a6ce002dc9d85bbaa8e27e",
+      "4d31f665d33b27d7fab279c0f4786df138db4333d9348c21e861c148fcd5bfd7",
+      "e9a130f9e7f1c254031c1015626b34decccb91859fc575c79f960ee2b546d0a1",
+      "f5049acc79b04942a7df9e898996106ac59d23a08985b24ceef8d1bbbfd5fd19"
+    ]
+  },
+  {
+    "id": "sw-mike-swim-se",
+    "direction": "se",
+    "action": "swim",
+    "character": "mike",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-se/4accd4a94d24/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-se/4accd4a94d24/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-se/4accd4a94d24/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-se/4accd4a94d24/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-se/4accd4a94d24/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-se/4accd4a94d24/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-se/4accd4a94d24/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-se/4accd4a94d24/08.webp"
+    ],
+    "hashes": [
+      "97ceff5b137ebcca9a1988c2cd8ad88403a8574f9681019db4a57cf4c87d6d0b",
+      "b9dd4c1dcbee1bb9615c8885a2c3fd64b8a3a6983a5bd7c4e4cb1d34501d7340",
+      "a6317396bfa9f9916bdb9950a63bd4490c2c3e71acfa8633f83e3db264f777f8",
+      "38b092295347e19f0931a3e13a1e787a071b16b53d18493a4e21bddb9a8b5f8b",
+      "1a65d8167bafde9988aba525f28a60bf6329f59550cff3af2938fac715cc7524",
+      "cd7ac9f10a9e7cc6d22d8d6c5a2e881989d20cb8bc17da3adae5997aaa621afd",
+      "2a6ec8b550371f1f960f23eec07bb4a55319719c5de9721cc1b0144d59265d0c",
+      "10e1e3af4e2fba162744d907a6719290b7e63d8411807f41de3e26b1e6fdf401"
+    ]
+  },
+  {
+    "id": "sw-mike-dive-se",
+    "direction": "se",
+    "action": "dive",
+    "character": "mike",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-se/fc1e0654bc0c/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-se/fc1e0654bc0c/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-se/fc1e0654bc0c/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-se/fc1e0654bc0c/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-se/fc1e0654bc0c/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-se/fc1e0654bc0c/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-se/fc1e0654bc0c/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-se/fc1e0654bc0c/08.webp"
+    ],
+    "hashes": [
+      "d57c38b29cc4a78a3c3fce12a65a2ec581b1d114d8629df3002339e881f5a10a",
+      "5e34237aef16088cbe624d7f949365b0c01bdbbf3712807f0b58297c2766e3ea",
+      "ec5e1383cfb03059d456dbfb8775c0943c6ed6a8226ab8d5b89174c3cba29d49",
+      "caf107f744a9a6f92e25c58eb266d068b1186b98c3cccb23c45faf21bced1f4c",
+      "a9e2ed3b70957d65ac8405700e26d589c0b4b14ad272a29efdabc7e8638a9c81",
+      "803d0986da37e0d1b5c2afeb3b81c6f2b1d38b8c2d17c4eee91a1ba43b5e6548",
+      "c34f70307fdfc623620efed911cd7fdfb6ece64cfc00241fa4b343c7698f8e1b",
+      "3f2bdc261de5f94a737695ffecf6115202e4c82aead69662c9a69b6909910740"
+    ]
+  },
+  {
+    "id": "sw-mike-seat-e",
+    "direction": "e",
+    "action": "seat",
+    "character": "mike",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-e.png"
+    ],
+    "hashes": [
+      "ed167e6ddc6a738ff30b685b71ab171f9a5c94e9df75f315c18391a4a4c21d4a"
+    ]
+  },
+  {
+    "id": "sw-mike-row-e",
+    "direction": "e",
+    "action": "row",
+    "character": "mike",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/e/08.webp"
+    ],
+    "hashes": [
+      "8ad07902679d31a3f2081b0c889f6146cace007944c8828e36d597f1c7cbc577",
+      "cd002a6dad08915ba13550e47b122f7ab4facfeeab3bd0169103bd9458531df7",
+      "ad4602b2fe367f685532e3d25d318bf550d1a990324e480a0339d402e4c03d52",
+      "6d7f66e42baa80c0671a832be6d1c07cd06a697f684677768ac53ec22c218b90",
+      "20a1dded0b633686e130c47d3c2314c91b2f5d913c3d21742f6efdc115c1c1a7",
+      "727cbc58610835a304e932f241e56e80b419b356eadcb770058d842c57826799",
+      "bd803d88ade82239e16947d7e8736c122bb64bad4ed0ba95c9a906c1e8c9ea5f",
+      "e5573e4445f7c1ed3eb90a35d739b3b8a2b863bb881ab17bb44800886ddba5e5"
+    ]
+  },
+  {
+    "id": "sw-mike-swim-e",
+    "direction": "e",
+    "action": "swim",
+    "character": "mike",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-e/f50df3a00f69/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-e/f50df3a00f69/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-e/f50df3a00f69/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-e/f50df3a00f69/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-e/f50df3a00f69/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-e/f50df3a00f69/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-e/f50df3a00f69/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-e/f50df3a00f69/08.webp"
+    ],
+    "hashes": [
+      "1606c2b9aafad02f96986c47d3a5e9374d874f632764b2db594db1c8c9b32552",
+      "e5a4f02eb8f21a5704bf5390702145c8aeef4336b56f13cc94a05c2cb8edfc94",
+      "6976d18bbdfb889258dbfd1571e1ca499278cf1df0ee8c535633a33b6a235090",
+      "157cdd3e9fa52670d0f1c0bb211e5546d58b23d9af95d6b70054ed488e3d9f97",
+      "6e04955e278f99097521b72de0c0f5fb300ee9b16fcff29d0d185878b861bd51",
+      "d30dca5dd0b07501620aa8b273ab9848ff982013f9bc8d72503241cf6f26cb1c",
+      "00996ca3413543df4d7e64952aebac622b07cd3b9d8df819f7cb0e60c535e2b6",
+      "187da9a40678fce19eba4da1dbe639c273d1a750a4988420a46e8402ab28fd99"
+    ]
+  },
+  {
+    "id": "sw-mike-dive-e",
+    "direction": "e",
+    "action": "dive",
+    "character": "mike",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-e/fc63acc093a8/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-e/fc63acc093a8/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-e/fc63acc093a8/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-e/fc63acc093a8/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-e/fc63acc093a8/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-e/fc63acc093a8/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-e/fc63acc093a8/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-e/fc63acc093a8/08.webp"
+    ],
+    "hashes": [
+      "65ca5c637aec5adbac9b617b0bd42f0153addd04608bcb66273b5d5f9fa464a0",
+      "fa06493d76a188616b9ef70aaa8019a57afdef5949d48df57dd6ac6a387801ad",
+      "f7037b601c88776b7fc0156e59d4c52536b526bbc79e66b0c52a2ccd47590e3f",
+      "85d627391020dd8ec290af69df5602f60f2ef8ed0fe6b224ae4dd79596493def",
+      "60671491cbb5da322550b46adcae577173d5927f643bc1ad837a51e2f4f1e430",
+      "bb97c0e3c99bfbf1e4bb4c4057b8a8de4fc01973314465ea970f78ddbce6fe76",
+      "a18c2ccbff08b89a2d403e5a92bf958d0053946c28beb3d703f6bd4605fa4c9b",
+      "77dcae670924e87f8adaf3cbd044201b0f2812e8970f070eb3cea76d18ef3f95"
+    ]
+  },
+  {
+    "id": "sw-mike-seat-ne",
+    "direction": "ne",
+    "action": "seat",
+    "character": "mike",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-ne.png"
+    ],
+    "hashes": [
+      "7dc3d9450a688e6e58bda4320816f86c64171b4ffc5dee53ed659cf174441f9e"
+    ]
+  },
+  {
+    "id": "sw-mike-row-ne",
+    "direction": "ne",
+    "action": "row",
+    "character": "mike",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/ne/08.webp"
+    ],
+    "hashes": [
+      "f525136c9cc1a1d2e4f5951f5b3b9cd830f3da16819b953dbe9023d42622df8f",
+      "863cafc7fc3f008c8ddb8f816c4fd5898aa2a284ccd2e3557f6b06c96e083f53",
+      "c35f2db4786b26171b432d5a60aa36a1b2bd0f37596848ef44baae8852669d39",
+      "b949668552fd381e244b8f37954c08c8efeda47b5940a80f28165be10096febe",
+      "b2b8be5a5aa533e6af310f6a44030f4934a8cc8f0dd9f64a20ba30baad9354fe",
+      "6e8357cecd4061f0705f0b3a050f86c37c904245d3fed59a718f73892ad53e7f",
+      "f96082410871155854cb33e7b2857bdbb59307194888899a701608eec74e14fc",
+      "18b5ccb2211f2408fd284f830f15b51cb16fcfaea0283d3b18aa29e6babb6c84"
+    ]
+  },
+  {
+    "id": "sw-mike-swim-ne",
+    "direction": "ne",
+    "action": "swim",
+    "character": "mike",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-ne/ed609aafa70a/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-ne/ed609aafa70a/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-ne/ed609aafa70a/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-ne/ed609aafa70a/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-ne/ed609aafa70a/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-ne/ed609aafa70a/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-ne/ed609aafa70a/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-ne/ed609aafa70a/08.webp"
+    ],
+    "hashes": [
+      "0f9f85ab4fbaa2fc5947df087b598f8c92eef86c15121f8f2a239e94125c7474",
+      "e611dbfbf6a8d9941be9afef53f0bfb8d5b9a407bcce70151ba5c260373f9724",
+      "e255e0cb0e7acdd63503b920fad9180d30e51d14b7253378c523af17fae05c01",
+      "34c4248c852dbd933ba01444703d48794d26d26e7277807b4c913563221a8fbb",
+      "96bde809e06dc3bcae573055843de5b503652182cdcd69e3fe58fb49d3ed5bf0",
+      "c43f92f63430cad405e9b84a5eee181ef6894dbf8c7d3d8269a552031fd34f35",
+      "6b7a108375506e17f72320470a82b380e9b62e00e03c5525557a9af66484f072",
+      "146d133c40781d4d9cacb8414b6b086495a363225ed1277d5073a15ebc9c813f"
+    ]
+  },
+  {
+    "id": "sw-mike-dive-ne",
+    "direction": "ne",
+    "action": "dive",
+    "character": "mike",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-ne/1ba56fb691d0/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-ne/1ba56fb691d0/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-ne/1ba56fb691d0/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-ne/1ba56fb691d0/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-ne/1ba56fb691d0/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-ne/1ba56fb691d0/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-ne/1ba56fb691d0/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-ne/1ba56fb691d0/08.webp"
+    ],
+    "hashes": [
+      "37b743158b1aba97bd052c1467f0351b1020a9bb1ec7cab597ebfb5a0d3c69b4",
+      "9fddc4e487221bfd45f902e58aaf56b6e81a6a95608501c67496aa1dcba59bdb",
+      "ec777b2b2bd3512c7258f295119e2a18dcede30e2d9399dfc90f2a8a4e943aa7",
+      "317d96127b4f7500ae2074bfdd718f7ad9740f66342c77e90f199c0335109914",
+      "3ca57782d2f785417107218fbc135650132dc7a1b78511094246a2f13850a4b4",
+      "36e3ff9b133b1068e54a9a865fa3a53aed031006e0906480dd2dddcd656a27cf",
+      "19b0ce726ee8f107da4928ddbdf12c45fa1dbab0cf3f6309452948fb9226e2f4",
+      "cd778267134dd61ece7f41052af60249d545ee5532cded4d3bb42d74a47b73fa"
+    ]
+  },
+  {
+    "id": "sw-mike-seat-n",
+    "direction": "n",
+    "action": "seat",
+    "character": "mike",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-n.png"
+    ],
+    "hashes": [
+      "7663d0166583fa3626eab4efa54f3f3f23862a1188c7e138af398afd42a621fc"
+    ]
+  },
+  {
+    "id": "sw-mike-row-n",
+    "direction": "n",
+    "action": "row",
+    "character": "mike",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/n/08.webp"
+    ],
+    "hashes": [
+      "db52b34b28122c165b297665635e2be8ec9790ec5fb9f061fb6e31a6f6456f81",
+      "2c99a2681c44718c921a592a432b1a4838cf71a3388227fd17a7c57b134d376e",
+      "63873c85853431f0b24b93edeab6c48bc64d65690dba6114675f7dfa4c292468",
+      "a3fd72e679984f0cbe223e4831f0dc91a8c4fefbb059ef490e6d5f5b220da7ad",
+      "97c1ecb9273444bedcfa17c05fa5c9a05d033bc92170dc30878661bd126ef3ea",
+      "b7484977b16257d607ef6e65ed5e80b23fb3a5087ea82e04a16b44c7f444f129",
+      "df49873f83ef4ab15ecccddcbf7d57601d0743e9a1ef969d2cad9c7426c3a5c7",
+      "107c49105c2d52ac466f3ddaee5932ebae999abe8392395c435b087672f32c99"
+    ]
+  },
+  {
+    "id": "sw-mike-swim-n",
+    "direction": "n",
+    "action": "swim",
+    "character": "mike",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-n/71dc0fec44cd/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-n/71dc0fec44cd/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-n/71dc0fec44cd/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-n/71dc0fec44cd/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-n/71dc0fec44cd/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-n/71dc0fec44cd/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-n/71dc0fec44cd/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-n/71dc0fec44cd/08.webp"
+    ],
+    "hashes": [
+      "411516d1a660ba7ea09b2d14eface1baa7263d0eab983f828fb4278680a7da4d",
+      "70a967fce7e02e495e1e10b2b464a089960a66f6d3fc8ae34a18dacdb8ba0559",
+      "8daa7ff73558d4ae42112f620eb3a2e6ea6705ab3d65a13a0811f271dfc4c6b4",
+      "061a35abf3c4a757ab83a7718da4de47683dfb1223b69e7b80d3389a1ce9e1fa",
+      "e2c1b697ea164f54d31bf9619474ee081baf2d560a0a784673f0cad56da6f403",
+      "48c83efa27739314ef8d96176860522667059247074ddfb331a52da5f01cc63b",
+      "160ce77d35bff2607148d8b16d1b86c0740674be391ad17103a441dec446c096",
+      "d6805b21d0b6d08caa3bf8fe1b6089ceefb5b5a48b6d101afdfcc5507e0551fa"
+    ]
+  },
+  {
+    "id": "sw-mike-dive-n",
+    "direction": "n",
+    "action": "dive",
+    "character": "mike",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-n/48979cac79ce/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-n/48979cac79ce/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-n/48979cac79ce/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-n/48979cac79ce/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-n/48979cac79ce/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-n/48979cac79ce/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-n/48979cac79ce/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-n/48979cac79ce/08.webp"
+    ],
+    "hashes": [
+      "523f10099a7a441247eb6583202811d3e3295e8262f81201f69e38e43ccdc1b1",
+      "de2adde9608c5c19188a9d2ea36d948d8982537227297bae41d4aa6d0a3a923f",
+      "4a460cafa20a1af3ba8d92cbb13de73bccd60536303645a27810387513316d33",
+      "44f17f3a2aefdd7001fe84ccb792cc3e8496cd0e7988aac9efc219bee8887eca",
+      "9fca476a9249ab078fbe178485dfac06cd3e5ea09c4d676b882d29063ce22608",
+      "6bc19775d1e275f316acb789fdc8833a9fa91a86cfd758b7f07d8ebe3f953f09",
+      "b3881fcb8627312aa161684574cfe608c73cadb81b75d86db3342318f3d18e76",
+      "c0ff2e6eaa8e65764207c9be8d88ea6ee0539d15b024a79fde777207d4482108"
+    ]
+  },
+  {
+    "id": "sw-mike-seat-nw",
+    "direction": "nw",
+    "action": "seat",
+    "character": "mike",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-nw.png"
+    ],
+    "hashes": [
+      "d131c3975ac3a40b2021afe11e83b3a478a6a13881d7631e260753d4d8d6bdb8"
+    ]
+  },
+  {
+    "id": "sw-mike-row-nw",
+    "direction": "nw",
+    "action": "row",
+    "character": "mike",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/nw/08.webp"
+    ],
+    "hashes": [
+      "b63d4c764b9069ac5d761486794cbdf4d557fda6d7b7a9a7f710f221b6495977",
+      "f4a7dc33e1323fb8796b8801d839ecc8efd1e8186ea51c8bd4a3d1e964fc52c7",
+      "a5462c7c711de1c829ea0800f9593e97a44095db3089e550df0b71ad3d0fc4f2",
+      "d6461ea1653c9f7a84871ab4bfc5027b05c804bb5839d90ea9b2c71b333bc761",
+      "506bfe1ac49c5937667553a0d2a1f61649f1480149327c30d1319491c8f5796b",
+      "194ee1f5bb3fd7e71a25ad20408c59588f4bc3ea076a87d0dd85ff9f916bac66",
+      "a49cb889fc7598d1e5e6651a0aa334b92546a56246e53aaec7df5b0f2bcf70e6",
+      "b86ead7b1f417eb82186187bd0c6651c0377d8cf3a6128b7971f14f0260e7e3d"
+    ]
+  },
+  {
+    "id": "sw-mike-swim-nw",
+    "direction": "nw",
+    "action": "swim",
+    "character": "mike",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-nw/2d29d5a16ed0/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-nw/2d29d5a16ed0/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-nw/2d29d5a16ed0/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-nw/2d29d5a16ed0/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-nw/2d29d5a16ed0/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-nw/2d29d5a16ed0/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-nw/2d29d5a16ed0/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-nw/2d29d5a16ed0/08.webp"
+    ],
+    "hashes": [
+      "1ae285516b70d7fa0b5907e12a4757fd4f2059eea48b217eff7354e26122f664",
+      "5bf8aec2981ff578b1d7168963364dfe1a057fcd598ef3c50f11554d4aee26c9",
+      "f1cab7262d42f010285f416d5cc63fbfa14164cf61bf4f08989ecabd07d8908e",
+      "32f31c4aedaa058ec3b4be03c647a838198e3c1136c4f5905607f400d122b446",
+      "ceef8fea45b8ab49e3ea2435ec02421f6ea00da47c9bcb134b0957b6579370b5",
+      "0891e8083e1c63724ca7bfe9aea43b05d36ba3a7536dbee6d2872498faa5866c",
+      "13d75189117eefa2328b2cf7d4420b254454c018f045dad1d9e36c1c40ec8c6e",
+      "36a896bd71ebe53bd0f2bcf0f37c59b18dcda1845f5f2c59eef681dbb2b560d9"
+    ]
+  },
+  {
+    "id": "sw-mike-dive-nw",
+    "direction": "nw",
+    "action": "dive",
+    "character": "mike",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-nw/e7b47fe3288f/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-nw/e7b47fe3288f/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-nw/e7b47fe3288f/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-nw/e7b47fe3288f/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-nw/e7b47fe3288f/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-nw/e7b47fe3288f/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-nw/e7b47fe3288f/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-nw/e7b47fe3288f/08.webp"
+    ],
+    "hashes": [
+      "443b2cf4306de12ac3d3f5f32f7edc777d3a2bf473a78bd5578ac5abd9bf970c",
+      "4f9ca0bcb9b19281d44389240f1d13884ba098c40f090c9ca48e00936efa6609",
+      "6220349f92502b02f6506eac87b359669abcd98d9067f50bb7665971488c3998",
+      "b88d1670dfce0c3cfc6c0048a027603d02b4eafc2007384dde5152320d4d28ba",
+      "7fc1a05fac8f0582d47b564f642413f4758956259d935f5b9e568dab91824509",
+      "c4ddca2c1ea4e108e50a45070e4f585c65bc179fdc67e278ceff845da14a40d9",
+      "94406d8d147a069300075850863153d3d1578b8f72eaf191884e9071462e9349",
+      "3aeb35c76beec2621fd7df4dd8399c2015a1652a5cb71b622ab368f0450f4399"
+    ]
+  },
+  {
+    "id": "sw-mike-seat-w",
+    "direction": "w",
+    "action": "seat",
+    "character": "mike",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-w.png"
+    ],
+    "hashes": [
+      "41e6e5f3bf46215bd0c98213ebdc09828cd4faadc4f63ed3d72611dc0582fa49"
+    ]
+  },
+  {
+    "id": "sw-mike-row-w",
+    "direction": "w",
+    "action": "row",
+    "character": "mike",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/w/08.webp"
+    ],
+    "hashes": [
+      "26c3faf8f9c457c6017c1694ae1daeb0dacf5985ba428f3f903876b53154f91d",
+      "888edeafd27151c6ed989c4ca9b1eae646272cff59fa11efc6f9523406655d3e",
+      "e85a6275c8b7b5b6e9dc1bdcc2ad504ae5c6db707281468c9fcdce544833619f",
+      "d7a05f90a41dacc5359384772d74ba073eac84202db3853c47528c6ebb883313",
+      "1f7ca085e3c06ce65cfa1f17a27021c6e2f4795a4e83ccaa884997c2261d3910",
+      "95dd66db681b12637095aed0b5a90346d25a06dd1c34c5a7a2f12403b1383681",
+      "946a7eaa3f4da3e7b15365ef430987c1da97721428396f2d5e40308e565cb8a0",
+      "5fdead228ce14763af8ee65b1e4fc903950ff8fd6405f59cc997c3a809aeeab3"
+    ]
+  },
+  {
+    "id": "sw-mike-swim-w",
+    "direction": "w",
+    "action": "swim",
+    "character": "mike",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-w/aee736861ed4/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-w/aee736861ed4/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-w/aee736861ed4/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-w/aee736861ed4/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-w/aee736861ed4/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-w/aee736861ed4/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-w/aee736861ed4/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-w/aee736861ed4/08.webp"
+    ],
+    "hashes": [
+      "5c21e21cdda791cc7bad0bc9743df70f44bb924903d6ce324686be07827f124c",
+      "00b1bd5ba2d927542cd80925a060ba700c467f0978dabf126058e6a58c2cdbd8",
+      "f55c136bf603da6a7068872906c37bd887765a7af59839aa7e9257a1040992da",
+      "0f70b349104422acd5b4b47a88c5a0541a1a97455d9af270ba82fcc9e76bd6f9",
+      "7b0592145b4632b07ddefde7a674a3ca356ab9ef512cb3fc7c85ca0d518fc91b",
+      "5405ad903e67de058efe76c778879f74acf53ca14f8f8811955f6931f884f24a",
+      "285cd35f922e7e724936eca45ba67f6efb241125360e27ab0bc425d519a5a73c",
+      "179c1f973dcd8f203ffbf3be070293e2d198e2b30cf3a9d0f20fb3cd111f7e66"
+    ]
+  },
+  {
+    "id": "sw-mike-dive-w",
+    "direction": "w",
+    "action": "dive",
+    "character": "mike",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-w/ab58b2987dfe/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-w/ab58b2987dfe/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-w/ab58b2987dfe/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-w/ab58b2987dfe/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-w/ab58b2987dfe/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-w/ab58b2987dfe/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-w/ab58b2987dfe/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-w/ab58b2987dfe/08.webp"
+    ],
+    "hashes": [
+      "e3d89e5f9411747d96aae5e4c9fa68ae02ea3af099bd0c053037e65515bad162",
+      "6285a71baa48c66ca1c31508e12a82a921c70a525b0996f8dc828e6d7a97b706",
+      "f9cd4935c6db936a82adf4d84ba9dc23a21dcd034d185ceb7055670df9ad7231",
+      "3d082010df742b2c275616e8fdebba2a5cff661a2d2a512d4c63bf0db00af03d",
+      "a51ea092f4305cb35b656ebe622e85110757ed34a912cefac5721f6c0f15c300",
+      "c09e4a30f88c54db58a950a1b62369d73a128a78055ce599a7eeb783b60f0409",
+      "830d0547a3365cffbf56656c8b9de366a06eb04680ef21c2ed8bdad68c77a084",
+      "6c42d3944d112212dafe78c23d4f638f48675d7ffb764bf0377bd312668ba55b"
+    ]
+  },
+  {
+    "id": "sw-mike-seat-sw",
+    "direction": "sw",
+    "action": "seat",
+    "character": "mike",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mike/seat-sw.png"
+    ],
+    "hashes": [
+      "1a262c3a4eaa17f53bbcbef833abfdd72fee2640eaa1da94de176ab7ad432cdf"
+    ]
+  },
+  {
+    "id": "sw-mike-row-sw",
+    "direction": "sw",
+    "action": "row",
+    "character": "mike",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mike/sw/08.webp"
+    ],
+    "hashes": [
+      "68af5bd5335ccacb2c3698c22edabd45e39e645701102f74f4a665738f442199",
+      "b49559a27a6d75b9c0a0dbe2e6acd85601d01d0631191a42a81bcd019c993c67",
+      "f2cb6a308b6224dd25f30239bf63e73958e334f8d44f3ff9ff4539a8a9b34cd4",
+      "c166ab72d936e7a8d3d8306dba395e2174ccc7905d3c021bc8354b435138dd4b",
+      "0e4aa8eeaf94be77ef6fc7f3310463904315ff0547593a5890027581cadea4ea",
+      "d1894be688801494658fbb0b812105929b3ae56d0d3c139b0a7eb7f3fb0e6d28",
+      "3712bbbf3a1fae8671b978167a00b4b588690f716c63b6cd155ea8ce2d2444fe",
+      "9282517ce94665709e75cd236bcaf8a5ff25983ab0ae9ba4d05f950c8d625847"
+    ]
+  },
+  {
+    "id": "sw-mike-swim-sw",
+    "direction": "sw",
+    "action": "swim",
+    "character": "mike",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-sw/78e4a233d7c7/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-sw/78e4a233d7c7/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-sw/78e4a233d7c7/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-sw/78e4a233d7c7/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-sw/78e4a233d7c7/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-sw/78e4a233d7c7/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-sw/78e4a233d7c7/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-swim-sw/78e4a233d7c7/08.webp"
+    ],
+    "hashes": [
+      "ff23fe1ac6cfb37c75e2ac73f72294c39aeb88035b9c31fff30431f215b528b8",
+      "78d9ca1084d5aa2d418fc6c6d9a12c89134a5c237387f887de8b721fe1da20bb",
+      "b2aa7881acdf1aee80e7205a6379d7a54da8daf6ae5e4389c5721dae943bbb7c",
+      "a4b4da5216e02a1922aa054f4747762cd3e46476a508b6a8b045b0418ac43070",
+      "1c84ff1e2a107ada90183e6503711c8a174e1bf93be39fd356ee28adbb49f311",
+      "38ffacdcd67ae190373e9cb87b02973053629c647a79d8edf918fd30e37d6fb3",
+      "ed635d3bfc29c7eb3a34a08d58ca4f1eee8dcc80145c7aef4a2d4fa4fd0d361e",
+      "11bb0892dfc3f9e6da9cafed191dc0246e1430c1ecbe8d879d7384c5b57f6cf3"
+    ]
+  },
+  {
+    "id": "sw-mike-dive-sw",
+    "direction": "sw",
+    "action": "dive",
+    "character": "mike",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-sw/a52ba238e044/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-sw/a52ba238e044/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-sw/a52ba238e044/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-sw/a52ba238e044/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-sw/a52ba238e044/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-sw/a52ba238e044/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-sw/a52ba238e044/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mike-dive-sw/a52ba238e044/08.webp"
+    ],
+    "hashes": [
+      "2eec506c9e40376a58067f3bae425a63f8051a41d9b0e169753d4654898a272d",
+      "26c200622239e70aa15f8058f28bcfb91ea58e3cac66839642b99bdf80962a7b",
+      "42a037670b7107e61369c97e105eb6005697481c6d3278e962b4097391f54a92",
+      "8139bf8d8cd08e7236d365e77721297c996c116aa36dd0724c73bb1b6c27d197",
+      "a4029a8cb3dabc71872068671deb9191a7deab3562b4a99527974b670e4545ea",
+      "8e3d96d6ae7b94a50d598e69d8329b7feef9742c8c5220e23756c9a4c9ce1618",
+      "2994f095c3e4d4b0716cef49297d03bd01034dab2ffddf67ec5ae297b5e838f1",
+      "f169959c43b094be80640f681240cee32547fe473fc51b8940dc61db1285e8dd"
+    ]
+  },
+  {
+    "id": "sw-mia-seat-s",
+    "direction": "s",
+    "action": "seat",
+    "character": "mia",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-s.png"
+    ],
+    "hashes": [
+      "9fd746e17451ed40bf2f86eb211c3f2aa9ca608ca6db9d542e6aeccce5862fef"
+    ]
+  },
+  {
+    "id": "sw-mia-row-s",
+    "direction": "s",
+    "action": "row",
+    "character": "mia",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/s/08.webp"
+    ],
+    "hashes": [
+      "c80181e83d3a601b8f8809ead8ea97c2649dc55a5efcba4ab05e37193aaff357",
+      "2cf373f9ee4feef34eee23976f172fde28c7dcc60a81fdf3b21285d0fb7ec848",
+      "1411dc1c8dcc97847bf64a1ba955efc1597f891df2871a3ce74e2de7856bc72a",
+      "fbd5a78b966b4a9c7d11bdf238254c21a2734cc167528a37c8d95504ba3ba5bf",
+      "836c6f1bb26937ad0a36e5edfecbd0870f35a9a043c11455b355ff9e5278bcba",
+      "16072cc5720ad7dc7654d372f6f220cc27b4ccf354a91fc945726a8078a38e3f",
+      "18e0022197649ddb274592077638d0fa892156122ccfcf681e77b974ce2ce2da",
+      "16a68586137fbc228c94ef0c6d7af7626b6898a4074fc8fbed826ac768002f6c"
+    ]
+  },
+  {
+    "id": "sw-mia-swim-s",
+    "direction": "s",
+    "action": "swim",
+    "character": "mia",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-s/5bf3b372fd8d/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-s/5bf3b372fd8d/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-s/5bf3b372fd8d/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-s/5bf3b372fd8d/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-s/5bf3b372fd8d/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-s/5bf3b372fd8d/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-s/5bf3b372fd8d/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-s/5bf3b372fd8d/08.webp"
+    ],
+    "hashes": [
+      "f42836155c6f4fb33b1309e3a46d86a74d32de3f156888c40a37ca601e025997",
+      "2fce086558e12590504931285e74e1e695dead2ad579cd98cf28276037f83dab",
+      "113e33f919bb4a5316c2a57be378de6bf78714323d177db3c34193defa7aa05c",
+      "646647d9db396fe30ad23600d6ee379e99855121ac4445a2b1790a7edd40f7f6",
+      "9eace701ccf0c1ba2e71191d469cafaca50c63450f6a47561f6942c3b51e77d0",
+      "2093399f3266eb47438c00f42c5a05b544a79287b62350704d2bbbb27875fadc",
+      "11e93ad43520e0b1cb49a48ef097ffc478f86ec5cbceacd4afac82eaeadae7f5",
+      "32e306b021a2cec8fdb8a1b06ee219269b564cbff32cb7bed4958413cef36935"
+    ]
+  },
+  {
+    "id": "sw-mia-dive-s",
+    "direction": "s",
+    "action": "dive",
+    "character": "mia",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-s/7670b40b9072/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-s/7670b40b9072/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-s/7670b40b9072/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-s/7670b40b9072/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-s/7670b40b9072/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-s/7670b40b9072/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-s/7670b40b9072/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-s/7670b40b9072/08.webp"
+    ],
+    "hashes": [
+      "b3172e254fba49308b82f173419937786aed9fbba909e3e66cc087e1c66db221",
+      "9560fd454d61216f1e9f2e051b7c1416ff378208cd99828afd8a9d57f8ec44cc",
+      "5bd429572460704e4fadd4de7e2b76a8aaf0c3d38229fa0cb9cc9aa565f31aca",
+      "c6e2692203b90282bbba207c98599003734796894cb1098cece1cd29fe513bf6",
+      "67efc505100439ff38f85c7503a9ff1887a8c85f7455b16727d20cae143b29b2",
+      "2a4d01306ade02d72def310714bd95f01646b85ab5eec959c39180dd13e5a1ef",
+      "949b3a9cca571d1700aa27dbb3e96a84f163fb59e48def1680b881f0578652db",
+      "3b9fa0cd9c5f4eb5c2ccea16bf869c46ad2a2aca3939790a865d4b8bab4dc933"
+    ]
+  },
+  {
+    "id": "sw-mia-seat-se",
+    "direction": "se",
+    "action": "seat",
+    "character": "mia",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-se.png"
+    ],
+    "hashes": [
+      "c5be65f3c8c86b903a0b53af9b29fe8569f5acca15ea300e075e918ca5f2edee"
+    ]
+  },
+  {
+    "id": "sw-mia-row-se",
+    "direction": "se",
+    "action": "row",
+    "character": "mia",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/se/08.webp"
+    ],
+    "hashes": [
+      "4d9c1abedac158abfc1e80803ea6e87fb9976335495fb799a214fbeca123c28c",
+      "44310694c33409aec134a05d4092363bcf7ae66f4ee374bbe7dc92133f6ee1dd",
+      "b227abfb868ad992869551d44c30972cca57be2a4648923b6355728df5d05a08",
+      "ae14ced4190d0878c9c540073951d9a4c06a32f6f44d22a27c5456571c071ffb",
+      "c00f96425d0ddd403c5cfca160ba1d08e4d24763a3b646715d5343e07bd7c56a",
+      "4010eeff7d66aae602b4b7d5cfd3fed449aacebc2e018662322579dd478e12cb",
+      "6a2b2e57a6db3c44467262f280420a2081662b08cd5fe21fe98ba5f292b49be7",
+      "ff3ed92b0b6858bf6533bd0c2f66f11810760ed24517a252c88691f195595fc2"
+    ]
+  },
+  {
+    "id": "sw-mia-swim-se",
+    "direction": "se",
+    "action": "swim",
+    "character": "mia",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-se/b535e4b6caec/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-se/b535e4b6caec/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-se/b535e4b6caec/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-se/b535e4b6caec/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-se/b535e4b6caec/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-se/b535e4b6caec/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-se/b535e4b6caec/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-se/b535e4b6caec/08.webp"
+    ],
+    "hashes": [
+      "b0367074ee4582917c40438cdeca79216510d0c79e9ec3a35560afaa68a5065b",
+      "4fce5ee4d602d77fc089cc0f17c90580ce78464e2665e90d774b1e5bd42f36ab",
+      "74de424f7051244c0123ddebac2521f384bef38b042b9803001a5fe280a34fc3",
+      "fcceaad1962da39dace08c9382e83ccf2b81b66c5980ac92029458e4b2a2cdf6",
+      "e6373abe71b9631253a481c321d9767617cf14e2110ee76e23ea4006fba32aa0",
+      "e9f3b07aa2242cdc32cf2b894823f5b95287379afca4547055e0443e1000af47",
+      "f506301d9f34cfa424f28325e028be22303ee7da714553c41bf6ddbb4e496896",
+      "49cfed2391589bdcb7e367bdb361b595dc785eb4eae82bfafa7322dbb0492f65"
+    ]
+  },
+  {
+    "id": "sw-mia-dive-se",
+    "direction": "se",
+    "action": "dive",
+    "character": "mia",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-se/8afd517e91e4/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-se/8afd517e91e4/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-se/8afd517e91e4/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-se/8afd517e91e4/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-se/8afd517e91e4/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-se/8afd517e91e4/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-se/8afd517e91e4/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-se/8afd517e91e4/08.webp"
+    ],
+    "hashes": [
+      "125fb5f931194ffdc5b1f506bf75e477ef0e80c874faa9ab2da1660da824fed9",
+      "823c3615db5715b26ed8a32faebe905f66c280a0a3cf4f44faa64fe399d541c3",
+      "ece79c84a20f77b65e25cf6195af4bc45faa819bf2795e8708fc7b3aa0c25c84",
+      "9f00c3f97151616b161eedf1746a2e05a15e2f23bb96e2277c77f7c8d0fc8bc4",
+      "b39770535e006809bbc25363a321249d3c57d8abcf1a5f628b268a6d506b04b0",
+      "520c757d7c9b514804bdc9de4844592c682a2bdfbf48e140676bf650c0edaf1f",
+      "88718c45ff738c0d270ace25ba241292bb70c0142d1a171649ea761da07225cb",
+      "1b464a155c881864914a544cbac0562c886c91282923b4b29a96ab5a7067cc36"
+    ]
+  },
+  {
+    "id": "sw-mia-seat-e",
+    "direction": "e",
+    "action": "seat",
+    "character": "mia",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-e.png"
+    ],
+    "hashes": [
+      "994e635b4be65dcb2965bf50ff35a8f8c75ffab123c07ba9f32740b52f086518"
+    ]
+  },
+  {
+    "id": "sw-mia-row-e",
+    "direction": "e",
+    "action": "row",
+    "character": "mia",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/e/08.webp"
+    ],
+    "hashes": [
+      "db638b86cb42bb07e1fa18143c642e6ec4578594f0f9c01490b27f4b47eb2798",
+      "d135c41d612302f9498076505bedd4fcde30eaca2017d43962141ba53fbe31b9",
+      "951055794d0dcfa8e73eb00d493f8355bd76622e5279905e94d066906ac968bb",
+      "ac87be659e6bd3434a48ed82750ae819d2e7775ae69c23a0053df2be9e9f4ef3",
+      "3ce2d8102aa56708cc9aa404e30a6d1ed1463c95a0e513dc7db5d02691a15d33",
+      "5ef0e02140099fa16a7b9b5ea70aa172abd0c01b7528417a6cfeb18b85dac14d",
+      "c8b2fc1801987ee7d8826f5abffc915a5ace9cea877f29465e188577cf6294b0",
+      "167845c0ea8c55e93cec2d1194a33fb0f08cc298de18adcd586818242ba268f7"
+    ]
+  },
+  {
+    "id": "sw-mia-swim-e",
+    "direction": "e",
+    "action": "swim",
+    "character": "mia",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-e/54f6669b7233/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-e/54f6669b7233/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-e/54f6669b7233/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-e/54f6669b7233/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-e/54f6669b7233/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-e/54f6669b7233/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-e/54f6669b7233/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-e/54f6669b7233/08.webp"
+    ],
+    "hashes": [
+      "78e3160c6b7f26ea99d821209bd3a05c14ee2ffbfdbf6439cbc85d355e1dfcd3",
+      "ff8df71d9bbafb73fde483afde5d15c40b7057f8221d33026b1edfbfb0b6ac18",
+      "a0b3b1a63e60f56b4f326d280895a3dc64ea5e6a280aef167b093f33ed31f190",
+      "52cf616f06b8e5027cb87eafd441affd25dfcd67b43293c43e1e0066a0370389",
+      "eede278ef7aa390bfabd842407178c6c11ee28c8db1d1535ca23f08ef5a3be2e",
+      "3b1857240bc9c87f2f0e77ac9a7dcdc6f01d1e1bba8cceeecbfd44a4f6ff29ab",
+      "77531374f226df2869478d772f5ec04ff42b6538bee8e6f1898ab5666046b518",
+      "6aff0b08a40a74e592dff7f62ed69e1720dbf5e0bbf465e5ab27cfebe4782cd3"
+    ]
+  },
+  {
+    "id": "sw-mia-dive-e",
+    "direction": "e",
+    "action": "dive",
+    "character": "mia",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-e/9cad3d73273a/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-e/9cad3d73273a/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-e/9cad3d73273a/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-e/9cad3d73273a/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-e/9cad3d73273a/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-e/9cad3d73273a/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-e/9cad3d73273a/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-e/9cad3d73273a/08.webp"
+    ],
+    "hashes": [
+      "14b209ad1d83a9823608a0d0c4982761771acce0d588497e7e3c5b9205bf407c",
+      "f37937867d51d9285706aca0a0d0673551446c986df742e4b86114aaa6e9a835",
+      "630add0940dd6926d9ef5a330dc279fe6df8fe1ee55a817cb141d02d40b1b6ef",
+      "66c66d1ba2826de2d05b2a0728a5edd5913cece092bcafd4a9c2cc076ff7c61d",
+      "fa83eef4de9772955469768d3f66f840a2048e645244e6fc7e4cd014cb1146ee",
+      "36bfc2f1353393ed130324529d4bbeaa099cc2e416507743d842a0758fb4fc62",
+      "2d588d6c86c4384c97b833bb487b198902ecce9a678e734bd96dcfd2d534c135",
+      "8c10c074dfeed0c994592fc75edb9a2ecf43bb1a062df64c25b391eeae0b9471"
+    ]
+  },
+  {
+    "id": "sw-mia-seat-ne",
+    "direction": "ne",
+    "action": "seat",
+    "character": "mia",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-ne.png"
+    ],
+    "hashes": [
+      "196fd1b5e8f9a9af6b0c0bc9e9504b5a956ec74145fec1bdc93249b76ea35519"
+    ]
+  },
+  {
+    "id": "sw-mia-row-ne",
+    "direction": "ne",
+    "action": "row",
+    "character": "mia",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/ne/08.webp"
+    ],
+    "hashes": [
+      "6436a41d14982770d6d5326baf8129a114011730e2c8ca1edf65a1a61cedb641",
+      "f7eb61a3b7d592ba0d6f5584deb3a7fd41d55c69df62c551300cb5b0e3613bc6",
+      "77364e04c69a6e12b59fec2f6fd78214fb4ef9fc14290ea6a5fc8d613445601b",
+      "112f0f820a2890f43735d6826e330a888bd1c6d4aae3595f71bdac29bc3810cc",
+      "1243032fa60757602ba0f0bfe7d8c60e5475e2054cbfd5302bd4686f1fe98560",
+      "dc3b10e30cbc0f76e329f107be24fdd39c539617d059471e8835221e043c2c68",
+      "4cc4680adaee20bde8f94813bd54d4967a0f9ccf93aca941a524846ac9ce216a",
+      "9b0d9fca08ed8e417cfa795c1b81c1e46da3e45f93eeff5b43ea479224313a2e"
+    ]
+  },
+  {
+    "id": "sw-mia-swim-ne",
+    "direction": "ne",
+    "action": "swim",
+    "character": "mia",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-ne/2c21eb763566/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-ne/2c21eb763566/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-ne/2c21eb763566/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-ne/2c21eb763566/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-ne/2c21eb763566/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-ne/2c21eb763566/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-ne/2c21eb763566/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-ne/2c21eb763566/08.webp"
+    ],
+    "hashes": [
+      "6022e9c9cbe13e2e9570ac2c9d1c4187cc58bb240e82eeb4752234fccf6c10fd",
+      "a66d891642d57c179380b627e11b96f9f5842a00cf652bb7fda9e7c46d2dc5fb",
+      "901d4362fc94aae9579019c21ab540223bbfbde9213530492d92e98a9e7dbeff",
+      "b649f2ab79770d349d5de2db41313f9cc00fd6fcdb704446f483c4aa8a4220de",
+      "2aa9af3bc8f114f405e3a45323fdf231877584e6f254ac1e3cbd5f79248626ca",
+      "192c1eda948c5ad720403a599e73396460a95a3b6cb54a748d22aed852e1dcba",
+      "b0c9fede35ac1136e4d03f554f4491b62432422ba6c9643dabe8c41f00dae39e",
+      "57a3710273199b3686e26405dff550096040bf0afa2bb9942bbf92b6486a4562"
+    ]
+  },
+  {
+    "id": "sw-mia-dive-ne",
+    "direction": "ne",
+    "action": "dive",
+    "character": "mia",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-ne/5006dba2f38b/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-ne/5006dba2f38b/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-ne/5006dba2f38b/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-ne/5006dba2f38b/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-ne/5006dba2f38b/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-ne/5006dba2f38b/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-ne/5006dba2f38b/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-ne/5006dba2f38b/08.webp"
+    ],
+    "hashes": [
+      "31f5907508a4995a7325fae74b4426d7b168e538ba92c6b8d5a4823fd7459da6",
+      "f2ed37c7aa40cd3eac111d8823040f3717d4d28b497ae4da08741acd92e97ead",
+      "828545999a85191cf53261f4aa780581334e6f54bf6af9ed50127ddcb6354631",
+      "0e815c4b25a424031ab8ac7aad0b5dfe23f06b9610dbbea270b486e5d4c49669",
+      "5e1b7492554689ce9be2765b2dc861cbda47216cdd55c9db16c4833f711bb66b",
+      "69fb7f1d675d62c7c6f8b7bf00257a26680d91971449fb37e202462783e4fcaf",
+      "f1c5a4d3186e688ab0d23329f30ca38ca48a30e9728e17b356fd7b9248bbd386",
+      "637934045e2dbacc22d59b171b1a3fde89631fbe1dee247f474d0e087a5fa5f4"
+    ]
+  },
+  {
+    "id": "sw-mia-seat-n",
+    "direction": "n",
+    "action": "seat",
+    "character": "mia",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-n.png"
+    ],
+    "hashes": [
+      "5cc463de89b90728fc852ab2e472bc02d68e123c62685fa49060ebc140214121"
+    ]
+  },
+  {
+    "id": "sw-mia-row-n",
+    "direction": "n",
+    "action": "row",
+    "character": "mia",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/n/08.webp"
+    ],
+    "hashes": [
+      "1924daf68823a2762f9b61ce8dc012d2e8da57e1b1f567803bbae60a311b35c7",
+      "b3d20d1fe7323a7a7376334266db553be3db626310c233628f5dc1d938c9e70b",
+      "9c39811ddb2ce3adcf72a3e42461cffde7fbaafe667468d405b0795c4e083f83",
+      "ca552f7f99bbd89ec98a994f8261f915b417b1907337c0edd8b357b487ddbe07",
+      "9b410975154680546796af6cb942c12f5078f08291033f85d1191a451b9cd4c1",
+      "1eb5f73c79f0116a09ca09548035f33c8fd80e3cfdec973b9e2533b685a94bdf",
+      "aff6dff04783f92d52e6eb5c73154551e5c9e227488692de25cc5c9e319be046",
+      "46d0ce22b2a47bbe5b56228e9287f87f97cd5f7c63ff99af9e62603f915da681"
+    ]
+  },
+  {
+    "id": "sw-mia-swim-n",
+    "direction": "n",
+    "action": "swim",
+    "character": "mia",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-n/616b39cacc71/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-n/616b39cacc71/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-n/616b39cacc71/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-n/616b39cacc71/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-n/616b39cacc71/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-n/616b39cacc71/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-n/616b39cacc71/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-n/616b39cacc71/08.webp"
+    ],
+    "hashes": [
+      "dd1a2ecba18f379593455612f90fc057010896eb7ddf95b8efc9e1f503652f3e",
+      "b87aa3b63d12e841f756540a42ad5f7495dfdac052054e98f82fc1a4ab994471",
+      "a3240115bf10d668c83dc2f4b61cc277dac50b05935ab6a5d28fa35ce3ce33d7",
+      "1ad832ef0d5ef918fe59b6b5cd209e24ff30ceaa23cfaa9c62c32795c9d2cb57",
+      "31f43a08a3f2bf92d8b3b315151d629b6bf0c420797640c021c74d77f5fe733b",
+      "a6372ea8b23cd9b70f4b2a903039abc2b7ab7f3f85e4b45b046e6f3a92f386fd",
+      "e094cce4a4fff00e138d4624888cc7ca9806d9f6e84c1b14b5301c8b3226a98e",
+      "4bad966ec452c2fa235369315708bacea549a452b76996357fe086756f8cd252"
+    ]
+  },
+  {
+    "id": "sw-mia-dive-n",
+    "direction": "n",
+    "action": "dive",
+    "character": "mia",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-n/65026cb0b475/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-n/65026cb0b475/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-n/65026cb0b475/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-n/65026cb0b475/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-n/65026cb0b475/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-n/65026cb0b475/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-n/65026cb0b475/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-n/65026cb0b475/08.webp"
+    ],
+    "hashes": [
+      "6a57b1b90aebd53a481350d4b6dec9f7136539b16bfbae18083181bba5e3c79a",
+      "f08eb94ec45e17aed91b05d768fd2f2b132bb1690d68c4419361d8fa7219e2cd",
+      "51f3d46555809b9b70fc2304d6b744cbd0e5bfb594770bb3fa6415f40827da05",
+      "7e7a9434c688e1f0244a669399fec48d51c00e52cff892650b766b71eff4b648",
+      "5f2313c1f8a8b07b2f3bbc4f04b7b3777719c2aa870b3d27f4b10146caac7b7f",
+      "7983f5c6f8218572fbc079afbef5e2085fb2dc0ddc73454937d740906a7c8c83",
+      "27c4e4c5f31c1b5bd570deb7864479d34dfc6b6331ad14570897a0a3561e72f0",
+      "66ad47df2ff014892f424223824c4f5f12439915a6946a0020120dd9e66e2936"
+    ]
+  },
+  {
+    "id": "sw-mia-seat-nw",
+    "direction": "nw",
+    "action": "seat",
+    "character": "mia",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-nw.png"
+    ],
+    "hashes": [
+      "68029d3d349df377c1d3dcd1b2c984a8f214f22a44e4ff7565f43111938e41d3"
+    ]
+  },
+  {
+    "id": "sw-mia-row-nw",
+    "direction": "nw",
+    "action": "row",
+    "character": "mia",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/nw/08.webp"
+    ],
+    "hashes": [
+      "39499afbf5fb880348679efad3b857eb85001688b61f47fe6c130193d37c28c7",
+      "cfd6cecd252bf0c3cafd67bc3321707afa9a023ef134bf5c333c8af1ace4c375",
+      "0b3b78728f38e36a6cc7d8076ab3f1db448fc978445023c85b023f3b7e2feecd",
+      "a70213cf1e060ff99e3fd6c4ab7d29f44d6106edaa752f9acd98d941b99b6b10",
+      "b14d9f75cfb1477980b6f65874cef0549b1cd951a5c0084821f1eb3ed03f6316",
+      "2ad398340af5f82b991431f982fdc190d7e866e607ba7799698df3c674dbd9b6",
+      "eb8bb841e7b9046a4d30149f9ddb20fa02cef8d9bd7fa6b9146eff3d5202c634",
+      "105cdfbd4b2f270624abc673752378def68088959ce8959b379b310059d2ba40"
+    ]
+  },
+  {
+    "id": "sw-mia-swim-nw",
+    "direction": "nw",
+    "action": "swim",
+    "character": "mia",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-nw/70f3de99bf59/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-nw/70f3de99bf59/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-nw/70f3de99bf59/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-nw/70f3de99bf59/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-nw/70f3de99bf59/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-nw/70f3de99bf59/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-nw/70f3de99bf59/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-nw/70f3de99bf59/08.webp"
+    ],
+    "hashes": [
+      "b2627811e961b53327f9932c83c8e5d811cd4ba960902be371d845ad1ef5a99f",
+      "a4172b2072eb1306befa210babbf60aeeb703941c829c89f32fc0233271fa503",
+      "9388687a8ae5caae712b9caad3629d85463aa628cdf615dc040df873b9bc1d3f",
+      "e4dddb5ccdb7626c8d301a243901d3dc997543a90205aaa2d70fbed17ddb5264",
+      "e4d2f2297196c5521f15564371433aa3fbab85d31c3ed7157b273ac0b9df2d34",
+      "99e5af1aaca3393e01f6821bafe7bebdcf46699abda304571567142e9f07d48b",
+      "663298e7d5e75a8c8b6da59b34330d49961754ba6292cdc47d97f90555c47b81",
+      "571de14e3961370a17d238033229b0d5e2ad46d29367cecdc4576ce76f6dc0da"
+    ]
+  },
+  {
+    "id": "sw-mia-dive-nw",
+    "direction": "nw",
+    "action": "dive",
+    "character": "mia",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-nw/816d2e368517/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-nw/816d2e368517/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-nw/816d2e368517/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-nw/816d2e368517/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-nw/816d2e368517/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-nw/816d2e368517/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-nw/816d2e368517/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-nw/816d2e368517/08.webp"
+    ],
+    "hashes": [
+      "b10c28dadca784e56362860003a371b646cfe13eb4545ae315ad45bf7b72a298",
+      "998d2b6e9c527809ef9fdb21285119fff38c34986ed86e58adb03b90471569e8",
+      "1cabe208b39aee238a32d97b41b2585dc9e81e1eaef747726a4f8484ca6492ce",
+      "ee748934de3ca9a566b36f7b403fd0fc95e36b66835cee61e7b04ab4cb05bb64",
+      "52f38ffb5f37d7c02f5ed95432fb8fe0e3f7300b51a07753f2fddbb7ed58d6c1",
+      "43d6da96409d71474e0588cac8b6aaeedb3868fd1bed63b53e065a73a1e8bcea",
+      "6cf44c75d9b0f99549d1929d2f23fcdb5ecb896184e0ebe9ca840b70af344ff0",
+      "05cadeb72c7c353f2a18f89de2893a04f5fe0824bfe75cdbe5fbd001b8264c65"
+    ]
+  },
+  {
+    "id": "sw-mia-seat-w",
+    "direction": "w",
+    "action": "seat",
+    "character": "mia",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-w.png"
+    ],
+    "hashes": [
+      "8abb8c5b4da8eff4779f4d348dee03c4438d1467d96cfb1d0d86a17da8b2ec64"
+    ]
+  },
+  {
+    "id": "sw-mia-row-w",
+    "direction": "w",
+    "action": "row",
+    "character": "mia",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/w/08.webp"
+    ],
+    "hashes": [
+      "bb4c64e3b13cc207ba4c15eb2af8e8f7e23664e2b53d8b02499dda9e20c3e0bb",
+      "1d61174db96264b285c1acb4ddee5b326567734870477e31455a295e83aad03c",
+      "255bd67a6dff3c69e490076433c5c4c616644a374bb7ec318c1dbf3b3acffc67",
+      "a0049daafa19003aa876ee2c65fec6ec198e9ef1dac27cfca527875b30b3db88",
+      "ccd177b2fc80111a726bbfc78127cc8e3ed6dc0833ced332aca881925d8432b5",
+      "399692093fa367e1c37d55c0bd3ecb64dd6f56ab37130ee4317a985f55c112a3",
+      "3020813c2a9e06ca0783eae19517e452061eaefac1879e4f4ce82bbaa0c1c844",
+      "af3d01b367f6e67a0b4f26e03a42d8c276650260ca296bf06e136304bd22ba7b"
+    ]
+  },
+  {
+    "id": "sw-mia-swim-w",
+    "direction": "w",
+    "action": "swim",
+    "character": "mia",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-w/607f5a1e2db4/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-w/607f5a1e2db4/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-w/607f5a1e2db4/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-w/607f5a1e2db4/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-w/607f5a1e2db4/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-w/607f5a1e2db4/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-w/607f5a1e2db4/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-w/607f5a1e2db4/08.webp"
+    ],
+    "hashes": [
+      "dfa9d587846a35b9c180f5cd5150e6879b7d171b34ddfc91b551b11e8a8acd6f",
+      "bbb270b5d7b54586eb3567a237dfea83ae79487d97bf466bd72cdef590f32ac6",
+      "e7847f4851ae417953ed4b798633c812a5f54f5380904e206c6fb87785115467",
+      "cd6a84cf1dd8a68a00bb6f4f3f577d91865e9eba644f4ef1e95877be1d09ac57",
+      "6d2bdb4ea3c8cf58b1a09ebd6cf0c81657f4f6798b1764a32398bfe504f20203",
+      "5dfc44db4f19b795fb96489e2a642f77c4e6bb852aef6dd44677c891d44e4d9b",
+      "2e0cc00a00da007c5dfdf0567f3241580809ecb6f9d625a3d3ef2a6842c726e5",
+      "896ed135f104b4d722eb80c1e9bd4c1a0f51d3ba8fdbe3e7d5173e9ce205db3e"
+    ]
+  },
+  {
+    "id": "sw-mia-dive-w",
+    "direction": "w",
+    "action": "dive",
+    "character": "mia",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-w/2b71a8b2546d/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-w/2b71a8b2546d/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-w/2b71a8b2546d/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-w/2b71a8b2546d/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-w/2b71a8b2546d/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-w/2b71a8b2546d/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-w/2b71a8b2546d/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-w/2b71a8b2546d/08.webp"
+    ],
+    "hashes": [
+      "249ae38d3c0bb7038fc7090829e77fd1f696ba7e1511304f3e5b85a1928cf2ae",
+      "386743d68cc5b18385e024ec4cc851abcabd5fb8e07def423569e8aea1b9ab02",
+      "a4189a6208686ad334950098b52f4ff328c35ea8bd8f19c6ed57294da521117b",
+      "2a1f3e24e751c5eab81e3b9abaecc016e10d671d6f988777bcd954557b1aaf33",
+      "54d92cf481141003aaabeb7c4681d58f7a2db4bfca70213787b6a16d3e43b696",
+      "358ccf1c6382cdc2a79c1656bfee0ba620e2d89da791ad744981000040cdb22b",
+      "af6013e388d538e4becf28ff5398ec948ef0e4a9fdd3166e5897885787745c1a",
+      "ad1aca0bb3b09d3ec08e3052365f65732c2705450b45e2ce16bfc45af6e93dec"
+    ]
+  },
+  {
+    "id": "sw-mia-seat-sw",
+    "direction": "sw",
+    "action": "seat",
+    "character": "mia",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/party-seat-views-v1/mia/seat-sw.png"
+    ],
+    "hashes": [
+      "827345cde9390b50a4a9a41c16290203d64910ab7b68d41aed77d280bf152cb3"
+    ]
+  },
+  {
+    "id": "sw-mia-row-sw",
+    "direction": "sw",
+    "action": "row",
+    "character": "mia",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/mia/sw/08.webp"
+    ],
+    "hashes": [
+      "703bc586b4dfcd2dbf42edbb76b806184fe0ceb4a2179d3c0bba5abe42a61c8c",
+      "6573d30fd2ff710f4efbb1112805f10f8c63b30805a6a81e243b526ff3a29c53",
+      "f6049b8e74215898fe496d9d392b1fe0284f04cf900faf8a000ab8ac196c0720",
+      "36e0235978d4eb437c712fc221c29a3c6837924185e0e037ac7de92aa849582a",
+      "4025256b54d05d4691206908b6e8d5adbbb9f43e5ce186f9724b1a24dc1c55e1",
+      "a950a91d3407dd60c26bf1d2176a58f9b0663e98fa3997eaee570e0c51392b2b",
+      "9aaf5d0acd9c85774c7be85d9cc8f2d48d8a0fbfb7a0257b3f9b98b68457a3f2",
+      "e41d24ab40f4c83d8ab32fe8e6e17fb5bbf95a88a2e0d1955e872486c43aa47c"
+    ]
+  },
+  {
+    "id": "sw-mia-swim-sw",
+    "direction": "sw",
+    "action": "swim",
+    "character": "mia",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-sw/97546bf8b7cb/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-sw/97546bf8b7cb/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-sw/97546bf8b7cb/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-sw/97546bf8b7cb/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-sw/97546bf8b7cb/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-sw/97546bf8b7cb/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-sw/97546bf8b7cb/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-swim-sw/97546bf8b7cb/08.webp"
+    ],
+    "hashes": [
+      "f3afa42ce2a74e949d0b016c4aa8c154d51927460ed102b78dc7f0adb21ff225",
+      "c24e3447c9cfbf61725190ea6c0902cb441342d89e85cb8e5912c938f3b7e297",
+      "f5374982f537e35719f0570469a2a3d81f27e7f16ad5d92a5aa4a3efc6fb20d1",
+      "002a379c15734220629277265ef7278c3940a6570af426b30164ef7c4a0c416a",
+      "fdfc95b7d96499876f89f65c09993bb6a05765ed5ef84c8b02404aaaea3b2615",
+      "1221bc23fa6ae03a635b56d158bf0aa461736af6c1a6e5f9c34c96f3c705afde",
+      "c0015cf8933f9101344eb3e466890adf0381fba99dc47f4f1c52d75b2cee0562",
+      "bc85e116b4fa075d97a1ace36208f95b5473866558fa2109d81a0399b012dffc"
+    ]
+  },
+  {
+    "id": "sw-mia-dive-sw",
+    "direction": "sw",
+    "action": "dive",
+    "character": "mia",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-sw/355321d04d82/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-sw/355321d04d82/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-sw/355321d04d82/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-sw/355321d04d82/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-sw/355321d04d82/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-sw/355321d04d82/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-sw/355321d04d82/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-mia-dive-sw/355321d04d82/08.webp"
+    ],
+    "hashes": [
+      "6bed29b8f1256124a8cc4f8db707fadc7c1b0a2365bb3c87851e1c1b7903bb9f",
+      "7fa69dd6ed575c0bf01fe707eedb8134ad44bc5a7806165c9448069ee5ba2a9f",
+      "dc1f181f2038dc78070a5b7794abca081720fecb7cf75a84aedb7e86cb5c51fa",
+      "8f068022ad15c840eadf36e511ac27bd624f962466a6af8989b4f14e04d3dcf0",
+      "93fd0973255934817681e1abca12a34694690bd11f3b36c0b2a7c016b318f0c2",
+      "754886d0c5cbf20cfe762b97800151db86b604d4d3a41cb25fbdfbd1f333c232",
+      "0d6d64f86e0d3e18554933b6191e961d79727dfc4ddee5b5dbd7683b81eef0d9",
+      "85ec02af5d6ea9b082423af865697e6fbe6777a3978a20ece20f011b48846676"
+    ]
+  },
+  {
+    "id": "sw-maria-seat-s",
+    "direction": "s",
+    "action": "seat",
+    "character": "maria",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-s.png"
+    ],
+    "hashes": [
+      "448c33d8bbb71a76435793cac4db5d2dfd9123c159963a820bfa58b9de35c9ab"
+    ]
+  },
+  {
+    "id": "sw-maria-row-s",
+    "direction": "s",
+    "action": "row",
+    "character": "maria",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/s/08.webp"
+    ],
+    "hashes": [
+      "392828fd9be0d35877e1b4c007eeaf4eec14e94f73180b25ed0ae80ca8561c9b",
+      "2bb8eccf3892a18839e2d0bf7b5b075f650104332d98555f7071215426088a21",
+      "4a89897fd10a76425a2340c5b6be89480a90c6015e4d22a0b96cdcd988454c61",
+      "a8787d07a266287022b5ae0174555095550d978ae88d84245a9aaf2175a5d3fb",
+      "363afe7bfcb824802580d4630dd2bfcba6b7717fa8e05cde54ccf76ad6a75697",
+      "f03623b9daed46536e04304f25c8ef6687b6100eeecf4a44c734bedbb61e4383",
+      "4ff329cd7a44058588fef0d286e6ada7e27d005341b1dad2c8d43479a66f93a7",
+      "f6f95b1aabd878e1984597e6fea2421d32021bce97a45f08c27a9b8c5adc89d3"
+    ]
+  },
+  {
+    "id": "sw-maria-swim-s",
+    "direction": "s",
+    "action": "swim",
+    "character": "maria",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-s/198c3b0a31b3/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-s/198c3b0a31b3/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-s/198c3b0a31b3/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-s/198c3b0a31b3/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-s/198c3b0a31b3/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-s/198c3b0a31b3/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-s/198c3b0a31b3/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-s/198c3b0a31b3/08.webp"
+    ],
+    "hashes": [
+      "8a65def6c11c9d090b454fe92cab79362a7e7c29664e9ebe288cb602377436d5",
+      "c48818e978c2a05ecf9039df2393b9555c12f0da2ac2d1fa4820ed21563965e4",
+      "eaeaad83c3a61abf7ab672a297de7303bfd274ed4dd4ec691f00c99bf15afe5a",
+      "c82b2dd86864b1489350522ca4a7fdb70b56e1ed7395d86d50759330df9a8f13",
+      "b57765308c055d2bd6a2049ef51071ff81bfcc79b204b51cb5a9ede89700b820",
+      "19fcfe83c0d1d58cbdf95be002fb6e3b445f347cd30e29fd3cd090984d1b99eb",
+      "26aa61884ab0e1fad7419fdf8d8d695a9b7b262f5c75849f0b0dff4dca587de6",
+      "1ce48891873c3202d67149ea8f31dfcb86d460a244c1a6422f45a1a03b520450"
+    ]
+  },
+  {
+    "id": "sw-maria-dive-s",
+    "direction": "s",
+    "action": "dive",
+    "character": "maria",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-s/f7f1c2299b65/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-s/f7f1c2299b65/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-s/f7f1c2299b65/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-s/f7f1c2299b65/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-s/f7f1c2299b65/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-s/f7f1c2299b65/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-s/f7f1c2299b65/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-s/f7f1c2299b65/08.webp"
+    ],
+    "hashes": [
+      "8a9536d1b19803c1cef7cae282e82ba19dabe31745fe10540c3400397db35b23",
+      "db4fb17941616329a499bf1b886da8b7ed1e62fb5ce0a2f394fb929b06352007",
+      "81f22ef1bbe6173d75261a78771c7e976b8d7a56055ee25fb67fd944daa56aa0",
+      "cf1876a665c7dd165c75c1201b313ff61607421096da089f8f6b0931a84661fd",
+      "28c199f506e2fcca89d6670fa01c855940f5bc5a6e66e259793ead34d9f6feaa",
+      "d07e5bf700bab4954da1d4fb4ed50178f343dc0a23a0e082576e2d2af9e7e81c",
+      "c1c3b9aecc465e8b12577f2c1062a0efc1bd9721f4afd97898b86eb871c032ab",
+      "dfbd5418871427ccddb7fbbc26526d9d3f44537af50b6342a3732240736c4b4c"
+    ]
+  },
+  {
+    "id": "sw-maria-seat-se",
+    "direction": "se",
+    "action": "seat",
+    "character": "maria",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-sw.png"
+    ],
+    "hashes": [
+      "40ace7f8d6eb98b7c67f4f63dd2110315fd55b35d983bda8f5da3e9492de1b9c"
+    ]
+  },
+  {
+    "id": "sw-maria-row-se",
+    "direction": "se",
+    "action": "row",
+    "character": "maria",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/se/08.webp"
+    ],
+    "hashes": [
+      "707f086de40596153926dbe0463e050dfb7679a9cc57057fa42753da3f45a843",
+      "7901555ecf1e79de00a56c152fc7478753a845f01f10438f887b1cc0956ae598",
+      "4d6f7c7842ede84624d74ff1b84b44111ef19a4234823b8642f4b4b0c7cedbec",
+      "9389d9ada5d56fed1798c99447a188388805515a5a748ca49f8fcbdd541bbed3",
+      "cabfeeccab2a0e1b8f4e29dbe28cb7809898884f47730e0eed7c49fb4c4b719d",
+      "954f6c44ff64974ff763cea072c5d8db98ede9cb98361984ca11a2a55b07257f",
+      "423ad0a34bcaf3a13e7bd718f824ddc1e9e45fd8cded5a52445a67ce87e188d0",
+      "f49f17ada6de2969bc078db5dbda409addd7820247215bda03e4b34f6d1247f2"
+    ]
+  },
+  {
+    "id": "sw-maria-swim-se",
+    "direction": "se",
+    "action": "swim",
+    "character": "maria",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-se/ce9e25062bec/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-se/ce9e25062bec/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-se/ce9e25062bec/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-se/ce9e25062bec/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-se/ce9e25062bec/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-se/ce9e25062bec/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-se/ce9e25062bec/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-se/ce9e25062bec/08.webp"
+    ],
+    "hashes": [
+      "bb95b39fbd03e03b90b9be486a5be28c1a61804e0e8b14bd0258f60decdd8d33",
+      "4fcf62180d528748cd9fdcedca1236bf3b4512d28a9094aa33d982d372ef2049",
+      "c75539aa6c9ff41e191ec2aeb355944220bedcce82d354720b9de071b97f3306",
+      "8c04227d8452d3920f68da97f3029256f6915a67a6d31d44f066118e5b4eb220",
+      "9c54e7f155d572040eb1e1a6a30e65f8553cd3c2eb5dc9652ea55192504b86b7",
+      "e5bc88060fbf819e01dddf4e649fccaf4aff0d379da7ccd4606dbc718b828c2f",
+      "d38627a6947dab2cd0f86b77aba6a7e25b2730c0d8e84f7ea21f5f2f6f5e08b4",
+      "e65eb6fb72cccf5996047e7ecb36d369cb2b75fc98026911688d3ff410854748"
+    ]
+  },
+  {
+    "id": "sw-maria-dive-se",
+    "direction": "se",
+    "action": "dive",
+    "character": "maria",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-se/a3e3aa625976/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-se/a3e3aa625976/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-se/a3e3aa625976/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-se/a3e3aa625976/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-se/a3e3aa625976/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-se/a3e3aa625976/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-se/a3e3aa625976/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-se/a3e3aa625976/08.webp"
+    ],
+    "hashes": [
+      "f106cf53104e90c74b81d159a0f40425bde0b977a325a549afaf18f12a71badb",
+      "c1a6421ee47b0c7793c78355696794c14dd05009e74f4788ce0c2779f93d90f5",
+      "df425446ea28633dbf181fa879b1d6f386d8c363eea7dc2f57902d278539b0cb",
+      "928a60cf3dc393737f956dd0ad3ef937341b6c6706ed22f9f793ba860b5f7ece",
+      "f0bb68e8fc80bc5a0f8fa649bdf2ec0732d997d7d98a51219d42ce6d9e4978a3",
+      "7a933d4c303f23ea23ead119372015b14b8b47f05732d34e4dd85698caf41c55",
+      "545444e37813fac6252b66b7fa361f12f640c2b5d380682238988e24bba6babb",
+      "40d8f4a70b2cb471f334e7f1151dd88ac4978a5dd7a560da2dec3c5384cb79bc"
+    ]
+  },
+  {
+    "id": "sw-maria-seat-e",
+    "direction": "e",
+    "action": "seat",
+    "character": "maria",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-e.png"
+    ],
+    "hashes": [
+      "08b5ef315abaed695475d0fb14b25b8ce3a78ba3d3ffdf8ef81c76c39ea14439"
+    ]
+  },
+  {
+    "id": "sw-maria-row-e",
+    "direction": "e",
+    "action": "row",
+    "character": "maria",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/e/08.webp"
+    ],
+    "hashes": [
+      "e95bcfc73b40fec434b59dbff265ee5ced0cacdd7682ac95d3bed4c5c90da736",
+      "8ff9bf5f08c3d0617bdd1f55e88723cf375a6f11d3675ee75fc51c933801ace2",
+      "0f1da1ca42077ef724e0082f32bf59d74090cd503933af8b3d0ce2e187d20c97",
+      "328b678686ce3eb00958c2efc84f3a633517825f69739be496c66641c8cb619c",
+      "2abfb2e3d1dd473ad300cce63cfd0c3da1e552a209807f06688bf8152b205c4f",
+      "de2bae75920185ad115171828d0847de2b407434ea2f80378f61fc2a51afca52",
+      "0901f43fbfb81dcab8165c4368fd21730e1712472d61834de804cf19f1d758ef",
+      "32460b9f7f486a525a22ce0fd2b408a6d866aa7ca6652ae13d0666b545332fe1"
+    ]
+  },
+  {
+    "id": "sw-maria-swim-e",
+    "direction": "e",
+    "action": "swim",
+    "character": "maria",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-e/50ada1ba0add/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-e/50ada1ba0add/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-e/50ada1ba0add/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-e/50ada1ba0add/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-e/50ada1ba0add/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-e/50ada1ba0add/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-e/50ada1ba0add/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-e/50ada1ba0add/08.webp"
+    ],
+    "hashes": [
+      "ebdc29017bc03fabf37934b1569dac3949924369f18ef4a39aa3d8a023a38dbf",
+      "d9e4f09f7f6eeec959259c4daf9e54304dba9d83ecc09ccc5b4f04b5c8f76e28",
+      "30801f3baed82b360f1439118b4e9b87f40054b6a73d6a280177d728d70b363a",
+      "55c95ee43fa49e85dcd56a5a8a9560eaf71bd9275f0e01918b4670b70355fbb9",
+      "633b3add7aa7ec71f4028868fda4198511a78cd77f06310054a9894e0de6f8b4",
+      "490d17bd50c84ddfe345704a370c0c8b022f2ced6926e6be5fcdb70aebce62ac",
+      "a500a321f14681a8d8c7ec4f31fd064e4375649e5ae408ecf37219479b7e5205",
+      "c4ef490054d459ec19bf6a52dd32b9a796e86840d367b3d5694a44c490af6bbd"
+    ]
+  },
+  {
+    "id": "sw-maria-dive-e",
+    "direction": "e",
+    "action": "dive",
+    "character": "maria",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-e/efae4e003d68/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-e/efae4e003d68/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-e/efae4e003d68/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-e/efae4e003d68/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-e/efae4e003d68/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-e/efae4e003d68/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-e/efae4e003d68/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-e/efae4e003d68/08.webp"
+    ],
+    "hashes": [
+      "a5ca849bde236c9e308e546b3d6ffb60fabfef6dd104b8ee9ae4a985f2fc2078",
+      "4b9d5f62588e143233f759514bd4ec1ef108e77e39377b5cafa0404b96d0c4ab",
+      "636aa566f0796b808e8332a611c3a5d10bdcb18f82f47aa637e04406aad4c70e",
+      "03487a9e494f0e934884d9d5012d69dd15e60485743c063a25153526d151bf8d",
+      "c0c65cc6c5770a6069fb56c5397916921ae84f616dabbdf702a87921c5dcb6b4",
+      "654c421313eb98784af91881579598ce83806378253a0bdcf3b36ac048de3876",
+      "4534e62334ab6273ac9dd6bd58906f6a0d78e66ff12c07f95eb29c81ab8f19ed",
+      "cf86e4f2935ed82f680da3fc90833c2235605462d5f8f723f858242ce24b966a"
+    ]
+  },
+  {
+    "id": "sw-maria-seat-ne",
+    "direction": "ne",
+    "action": "seat",
+    "character": "maria",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-ne.png"
+    ],
+    "hashes": [
+      "a32a1120ff15cfdc21659c70aa5084b5a2946535bf44f168c4716bdb2cf4da04"
+    ]
+  },
+  {
+    "id": "sw-maria-row-ne",
+    "direction": "ne",
+    "action": "row",
+    "character": "maria",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/ne/08.webp"
+    ],
+    "hashes": [
+      "dac81523214e05c76bd826e00898a65de1015a9a67202fab32c178a5a0e2fc71",
+      "b271cbd9e5134652f24977f7a9368db7fe0bd37859ce5f80f1b923f56057a594",
+      "412be0f06447cf63f775d6f829abed805ddd892e6e6caa09c663a4fbc0c42058",
+      "62edec5f555e0672f2fe9fa836c0d2c47cd1cb4f8f2a9fe24b644268fef73f97",
+      "132f697f2bdf6ef679206f4acf19bfd2c3e3bd9eabdc44099fb9e906d64783e5",
+      "48f600f618bcbe3128186e42300d094c439b8f80cf8d50a98b78c571af6e6317",
+      "e29d3c1f3de72d88a7019dc417b4991ce9d6146888b9403ce83e8794ebff1bda",
+      "312baf3dbe0e50bb87d175024c17f3768fd4fe1d2f0464687ff7ef8b0452af4c"
+    ]
+  },
+  {
+    "id": "sw-maria-swim-ne",
+    "direction": "ne",
+    "action": "swim",
+    "character": "maria",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-ne/9f89e936346a/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-ne/9f89e936346a/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-ne/9f89e936346a/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-ne/9f89e936346a/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-ne/9f89e936346a/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-ne/9f89e936346a/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-ne/9f89e936346a/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-ne/9f89e936346a/08.webp"
+    ],
+    "hashes": [
+      "7104cfa619fa893400167d0700bbb180a7b7eb050d41ee5f7262ff7a507db103",
+      "30ff7faa0511ccde48b6a15616a1d8aba510f1cc1fae10e7cdffc0e0090a26f8",
+      "fd72169ec8e5a4a5a1a6bebe043079adf6f824b24626ccc35554049e269496a6",
+      "6f87ffc6504a09db04d959ab2346d49281b83031a66351dc45b1e7b551e21c40",
+      "0415d03adfc85cab01e7cd9492c8945702ef4b82634f35b08be41efb7aec5159",
+      "ba61ae9d706ae5d951c6e4fa6108f27b9562fec683b2417ca4612d290a687833",
+      "f3a7c390c1f236e327e6aaa7321e041afb3d641b06b4ae8dd8ff3aa5b11c0b02",
+      "72590aa19e9800f48f4b3a6fb190695468b6882edd1eb684018bc7e2632f0655"
+    ]
+  },
+  {
+    "id": "sw-maria-dive-ne",
+    "direction": "ne",
+    "action": "dive",
+    "character": "maria",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-ne/9ff7c0dea1d4/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-ne/9ff7c0dea1d4/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-ne/9ff7c0dea1d4/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-ne/9ff7c0dea1d4/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-ne/9ff7c0dea1d4/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-ne/9ff7c0dea1d4/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-ne/9ff7c0dea1d4/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-ne/9ff7c0dea1d4/08.webp"
+    ],
+    "hashes": [
+      "5e6bd8ac2c14c7ebca0680f92e819ea5bd9f6ceb3415df6d42c431af10c4d623",
+      "6ce3fa3d06e00384968cf4f638bc1c101c7085b117c6c3997c1731ee2f2d61ed",
+      "ac2d7ea8dc4f98a2846eab8690fd2072716d0fbbe978afedf6ba724c5ba24dbe",
+      "5e188de238426ae4352e30ed739a4733fcfacd6110b36e64e591e5079dfe79cd",
+      "b373b1da6fcd8881e7fd62d060f05b2be3264d91fec47639a4be83039b711a4f",
+      "649db15e98770f1f128c6884f6b4292448921fe77ff06c1b899561f95c61cde7",
+      "eb195ecef702e6d6f0a929512a1dd81ff4bea40ae52b9de894f3fd0662f15628",
+      "3121cc612f0070bc167f09090e026e668e18e1f51124a369bff0a9210f074e66"
+    ]
+  },
+  {
+    "id": "sw-maria-seat-n",
+    "direction": "n",
+    "action": "seat",
+    "character": "maria",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-n.png"
+    ],
+    "hashes": [
+      "aa2f97c848a9663d5ca3ea94c9bdecb9d8b2c2d4313b95fbb28973cbfe9850ee"
+    ]
+  },
+  {
+    "id": "sw-maria-row-n",
+    "direction": "n",
+    "action": "row",
+    "character": "maria",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/n/08.webp"
+    ],
+    "hashes": [
+      "5294517c0c389f7eaa7748565575a7be33342ec355fb9d800d084a4d1bcd34ae",
+      "ccbdf844b7f684c03ecea6bc6fe01438a3381a9786d0e9d424055bf42acf42a9",
+      "4c748dc111ed8d92ce8f3c951361de3eff60db34d43108445f5b48f206b00dc1",
+      "60e55ef4342fef9a633edce7a49ea46c564325c57e70a604eaa8ca8639272bd8",
+      "d13e54fe025ef5364f5d008ddd322d3978db3900d447f41ed79c2ea816ca4fdf",
+      "832c6a2f54816ac639d1ade51d63b313415073638942a0c88651246fdd05ad2f",
+      "1fa6148c5d9332bc44142e558c455a9fa9b6c8ce6f02cd1b9df4c52090f42ce4",
+      "67d60fe89e446e69f953e5b03359f0b0d3983ad6d85b2ebb03256b35e1f55db6"
+    ]
+  },
+  {
+    "id": "sw-maria-swim-n",
+    "direction": "n",
+    "action": "swim",
+    "character": "maria",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-n/58e4babfc379/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-n/58e4babfc379/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-n/58e4babfc379/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-n/58e4babfc379/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-n/58e4babfc379/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-n/58e4babfc379/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-n/58e4babfc379/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-n/58e4babfc379/08.webp"
+    ],
+    "hashes": [
+      "fb1e74a45eef6116644727d1e2ba9d406e70ed4e88b5b25d67812fd354117f6f",
+      "cf3bec66159a85d85fc85d6ea0eb6b38d8dd84c2aac27336947cc01a17f1e0c8",
+      "d0efdb853984fd86108f730945ebb95547a98ec7d096053fd53db005a571918b",
+      "38834b3082e7b47009afdee4205fc53dfeebf04ba3264e6ae6163ac42d8b1df9",
+      "eb2d415abe3d4b23740bf2e98c755dddb7cf9ff36072644a4d70a869fff7fb18",
+      "cdf9589ed749e20f93b21e04760704780dd635bff072fd476fc5a8434abc844f",
+      "d1053f3fea692e743e7dcee970b3f6bcb1acae03206a39add58961204e575010",
+      "8c9379ec472f04b1cf981f70debe0302a56f66c236d34b750c86002fa8135388"
+    ]
+  },
+  {
+    "id": "sw-maria-dive-n",
+    "direction": "n",
+    "action": "dive",
+    "character": "maria",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-n/5b685756c484/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-n/5b685756c484/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-n/5b685756c484/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-n/5b685756c484/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-n/5b685756c484/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-n/5b685756c484/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-n/5b685756c484/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-n/5b685756c484/08.webp"
+    ],
+    "hashes": [
+      "bf803c11f20872f71988eb6bb1f3c98e5ebc8b071ca82230b53ed1c118164cd1",
+      "28ee7c89b3d1faafae3e5ec941bc3593a5b9d7d9212adddd0c0666e02973289b",
+      "626cb8804ebb20d98cb58b9e1e1e6df0e4a3774d61f6ef2590eabd9db7294871",
+      "36c5bcaefab8efdde40a7727ae77ec5b62a5666358cc8be8c79db8e34cc03b32",
+      "f4c7c6af504a20e095fbd87111ebdb74346f0c74f49054bb71f707524d53f642",
+      "5a0351edbbfba95aeb6da03117729561e872d8517bf2e3c198a2699429f6c2ad",
+      "fad485529d5ab734ca58011d9e07b3105622556da49bf71b610dbbd8ae299899",
+      "ef71449a2cd7b8e957a93c306cfd158282c303685911815f7b66bcf5733b5190"
+    ]
+  },
+  {
+    "id": "sw-maria-seat-nw",
+    "direction": "nw",
+    "action": "seat",
+    "character": "maria",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-nw.png"
+    ],
+    "hashes": [
+      "721bbdde5165ee0758cf0725f92135383859ac0bd137f982199bbd8cb484b898"
+    ]
+  },
+  {
+    "id": "sw-maria-row-nw",
+    "direction": "nw",
+    "action": "row",
+    "character": "maria",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/nw/08.webp"
+    ],
+    "hashes": [
+      "75afc20791ac5f37bc1cdd206bd4b31ba4877f178e687e8b3d13ae560cc93898",
+      "f60d1a587aa50e85c51c573a8eb41bb2fb318fb2999df9b712e6439a070e3600",
+      "3b3972b19cba98c26a15b7d25e7b78769794d18887c5b9e15995b73c6a708847",
+      "de1439f156bbe1be31a15cce646c8b9155b9f96b133d4eba721bd19fcc5f4662",
+      "b79449f448464a888fb2c68cac7fc47c32c05465038afc225675b5c05bc50d18",
+      "6c23e43dd432a2e39bfe7d7b0b3c9a577479eca4d8c4d8eb8ce3c2e7c380efca",
+      "89daf7e99e4e218d5db291b1ffc369153d1fc6c4bedb7a065eba17c5f4ea0e82",
+      "c3c64813543941c9640014abe35e5fc7fe466b1d3bc73222e7ca4bf16994ac1f"
+    ]
+  },
+  {
+    "id": "sw-maria-swim-nw",
+    "direction": "nw",
+    "action": "swim",
+    "character": "maria",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-nw/f4774321437b/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-nw/f4774321437b/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-nw/f4774321437b/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-nw/f4774321437b/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-nw/f4774321437b/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-nw/f4774321437b/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-nw/f4774321437b/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-nw/f4774321437b/08.webp"
+    ],
+    "hashes": [
+      "2f7f040fad2d7b37e6c31ce016df0cdf113c4024ae90cf3ab257c8c4baba9827",
+      "f2a590a36dcff7e9a6586418bf8bbe377d42930e561b0aac08c876003f3bd3f1",
+      "c0385acfe2d430b6747b96414850d7b1767c3797eb68e90c2f87477ccd764a6b",
+      "033f508891e56da72e981bcb3abbf7076ea2e15bc06ab9acdfb2e692b7133603",
+      "ec8826e60d1f372e55eeacda863d572fe1971cbe8fe6d77cc1a36c096569ad77",
+      "ee156050253b1255aac128d9d34e130545e3f94f979620fdc8fd9b1aa59ecba2",
+      "e3de07ce179c686cef7cabc0cf9cbdd7f5e96f83d916252a1c662bc61c426ceb",
+      "4481d1faa0e6183174c5ee322181da30ed7625020a225d42d8976bd2c19fce7a"
+    ]
+  },
+  {
+    "id": "sw-maria-dive-nw",
+    "direction": "nw",
+    "action": "dive",
+    "character": "maria",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-nw/1917f7b2cd2a/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-nw/1917f7b2cd2a/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-nw/1917f7b2cd2a/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-nw/1917f7b2cd2a/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-nw/1917f7b2cd2a/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-nw/1917f7b2cd2a/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-nw/1917f7b2cd2a/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-nw/1917f7b2cd2a/08.webp"
+    ],
+    "hashes": [
+      "d006369c178bf5d712384cb43c57a3fb49a3e484ebd3c192332787024ec43f71",
+      "4e1708d792533316f725307ccda73f15f1dcfc36138b416173d8f457d7ea621d",
+      "4fc1f15457eeb843859ce97377da922e34718bcaec536b099e57ad623b604378",
+      "c644e760e0b2bdffb80a41628444e71f2e0c967500c440c81f5708c00139d638",
+      "f4703c9fc0017d782a794a9542c7f1cd4ccf6d34df4a7bedb1b02a366c83a425",
+      "56969464d29e42527cf5c19fb0302d971ad917363cb49793543588261504a6a5",
+      "686a6fe5841eddcbdf33c940a405cd1230465a7518f4ff2469fae27bc39fd2d7",
+      "50c3909f77e30d6b3d78d6520530171f6704a37ec05891c5db01d77c65af3a85"
+    ]
+  },
+  {
+    "id": "sw-maria-seat-w",
+    "direction": "w",
+    "action": "seat",
+    "character": "maria",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-w.png"
+    ],
+    "hashes": [
+      "811c62d03b3c1bcac8213c3efbcacb6aefe84d2372bae986a69b05c3ac211907"
+    ]
+  },
+  {
+    "id": "sw-maria-row-w",
+    "direction": "w",
+    "action": "row",
+    "character": "maria",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/w/08.webp"
+    ],
+    "hashes": [
+      "23d6088dbcc6026c7955b78b060be2e1c6ba78463bcc9d6e5b0cc1f58e22c818",
+      "38a31124b7cc7b4f6a3a0b097f410ce3d86b5ca5b727d6d92d44a02079067254",
+      "ddd28c13947617745c24e8fdbee274b05f28d5f13b17fbdbe2b03e72fe28e98b",
+      "b0fe45477823ccf476d182ced1ad9bb0f0611be17944c53e397455f8e44b53af",
+      "7b21c432a00ce2a91c31a1f2ac05eedb68e016a310bcadb1cbdcd295ff2a7392",
+      "c161e874910d4a9aa918050adfd13514b6348c7fad0a3fbe63e58a1aa257a4e0",
+      "763b3e71b0acc15d94cd6b978fbdb3c607729fc4270d67d7263d452509ee432a",
+      "617a93347ae2fcdbc6c89990b68c22d82846db56979069dc7eab6723b25632ff"
+    ]
+  },
+  {
+    "id": "sw-maria-swim-w",
+    "direction": "w",
+    "action": "swim",
+    "character": "maria",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-w/9e0670f3fb90/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-w/9e0670f3fb90/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-w/9e0670f3fb90/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-w/9e0670f3fb90/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-w/9e0670f3fb90/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-w/9e0670f3fb90/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-w/9e0670f3fb90/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-w/9e0670f3fb90/08.webp"
+    ],
+    "hashes": [
+      "1173f222fff71ff58badbf6f6418c27a503bc12e43a17fd5eea00e5ddc66148d",
+      "80c3be6478d4815d368c90a200bbb6fca042280ef35eb4073087306f4e369e28",
+      "4601eef9948ac8d95c93b13db37aa4c75b6aac68ece2d54d65bec5f485526a70",
+      "3b33932e1726739b8f234543a7261e51976ec64b0471d38c2853291328916463",
+      "9a78bb361217369b16b0156fac80852dc59ec3ce20d82f00bfbb47edfed3e6f6",
+      "13dabaa56ac6a656fb3c083f07f1c7a4bee549de0d2889d32257090a9614478c",
+      "c29df68dbd1e27aa7682801c09fafff321acbb803c73d0b593ee489d31d72031",
+      "7439e86c3ae82fa694632424476fb33d9b78cfee7da7c129bf00bbbdc9f4a687"
+    ]
+  },
+  {
+    "id": "sw-maria-dive-w",
+    "direction": "w",
+    "action": "dive",
+    "character": "maria",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-w/67772368edc4/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-w/67772368edc4/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-w/67772368edc4/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-w/67772368edc4/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-w/67772368edc4/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-w/67772368edc4/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-w/67772368edc4/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-w/67772368edc4/08.webp"
+    ],
+    "hashes": [
+      "0c6523391152a199ba2448e35dc7c544e7f3528db6a39570d81ce89af436ffca",
+      "470b51e0acc0bdb8c33cba49424ad41833f32747760e964d1abcdf3c809b5ceb",
+      "e84663cfbb1ffe1f113e2e4879fd3b4c360bc0d3566ded9a211486793d6e76c0",
+      "98f978ff78659c107a0704e72078e12d600f2ba924db09bb158f85e197987962",
+      "6d9f643e3df9e75cf5b218726ff00235870c09ffd540c6984b805cb5f8b19193",
+      "4b2c7acb9247658500bd056b92388e82943d5c2483eb2448e9430752012b51e4",
+      "04abb1e9e796045ae72825e6fa239828f32f594cf9956bd33d4001278b4feed8",
+      "d1ab54684a25fc76bc5e8a04b1d3e8796c5c1acd0a8ef29ed2a1aa2409f116ea"
+    ]
+  },
+  {
+    "id": "sw-maria-seat-sw",
+    "direction": "sw",
+    "action": "seat",
+    "character": "maria",
+    "fps": 1,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/seat-views-v1/trinity-seated-sw.png"
+    ],
+    "hashes": [
+      "40ace7f8d6eb98b7c67f4f63dd2110315fd55b35d983bda8f5da3e9492de1b9c"
+    ]
+  },
+  {
+    "id": "sw-maria-row-sw",
+    "direction": "sw",
+    "action": "row",
+    "character": "maria",
+    "fps": 8,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/rowing-v1/maria/sw/08.webp"
+    ],
+    "hashes": [
+      "ba86bf589da31b23da594b52e8a81f5011eee46a3810ed74e51741f83d556027",
+      "111dde7ccfbe838a3e0b3787687b189b4e6c7019171669b6fb837ad09ba9c95c",
+      "93eba45ece8ff514673b84fd1032c45888050ed1adafad904daac5728935b433",
+      "267a842e978936d3d71719c831e390d18b34ea7e8bdf9d82c2209190fc537543",
+      "35766c317a14f5e2fff454981933b26ce5da9c3d40fc7cda51ce6c4202112f9f",
+      "4e4782d4b8c45e06078c8b1e25b26b28cf9c782908ebb9f095eb6816755c6906",
+      "c8f72f08ae7ce2ff798e5f805367d066a495b886ab9f4f624fadfc8d54abda76",
+      "20f6ec117fa11361dc134b45de0878e2d25dfeb2bf95fd419c7a7c11d23a3f6f"
+    ]
+  },
+  {
+    "id": "sw-maria-swim-sw",
+    "direction": "sw",
+    "action": "swim",
+    "character": "maria",
+    "fps": 9,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-sw/7f5ec16b50e5/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-sw/7f5ec16b50e5/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-sw/7f5ec16b50e5/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-sw/7f5ec16b50e5/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-sw/7f5ec16b50e5/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-sw/7f5ec16b50e5/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-sw/7f5ec16b50e5/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-swim-sw/7f5ec16b50e5/08.webp"
+    ],
+    "hashes": [
+      "915189243025fd90b1ae48e5decac9e1750f4d2ecca49435828905bbc3424a74",
+      "69e419688f0fa30aaeef90c8322086f1fc85d54e97db8a25b586a5d6bf830f7e",
+      "943f43aa00d37d510274e82f7ce1d9273f719acbe71b8d311f44d0faf2c7efc6",
+      "b353b8a960a79a38a9150addcfcd20bbc2d6ea3d29224ca0cb4f9cd302dddc05",
+      "9850da826a879f5d96be4885f3eed42ca38922a8f7bd6a5e8c9a4b2abec1f2b9",
+      "bdb3a0c2c9aab437ee36a0f762f79b65cdfa7423ac612b869d4e9b13cb095067",
+      "2347063ff2c868c5728e2a0b3cf3209afd7b6e5e7852e202d11a0e7bcf4b751d",
+      "9487793df9d63f7bf177c0508bf937d8c4f12ef6dcd1e5fe0e744764167e554f"
+    ]
+  },
+  {
+    "id": "sw-maria-dive-sw",
+    "direction": "sw",
+    "action": "dive",
+    "character": "maria",
+    "fps": 10,
+    "frames": [
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-sw/a05a30587ae9/01.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-sw/a05a30587ae9/02.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-sw/a05a30587ae9/03.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-sw/a05a30587ae9/04.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-sw/a05a30587ae9/05.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-sw/a05a30587ae9/06.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-sw/a05a30587ae9/07.webp",
+      "campaigns/stormwreck-isle/public/art/characters/motion-detail-v1/sw-maria-dive-sw/a05a30587ae9/08.webp"
+    ],
+    "hashes": [
+      "ab698145a3765e2d0bff993d617a0d2a4f12e30c32b5766f2acad22e8af8dc06",
+      "e8d30e362414984f871f230a23659d0064a6fbe4583ef1fc1bf071292da5af14",
+      "80aa4b7ed0d7c5c1ba60a7b9a080fa205b2ba81fa788e16bbd7f0b6916fe5d69",
+      "d2863ad2283a045c3254586d64c0ce9e600947e10735784387e1fb688423c07b",
+      "90ff7a7f7f2f640a4c87be7960f6ffb381e2264dc2731c4de230b0859266a26d",
+      "399b3e23e023f16b9105a9a404d88e05fb60a2d6f535892c7ba8179cd699eb90",
+      "f249685d855beb3e5b0061ac55f00e61cbd7f4de9dab20107893e90c66d8f58c",
+      "7dd7db0a07ec1533f58a2c6c050178ab8ed6b6b0b9fb1556735c5d7473d38f58"
+    ]
+  }
+]
